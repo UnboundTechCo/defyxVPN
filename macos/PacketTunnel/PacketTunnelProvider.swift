@@ -19,6 +19,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         super.init()
         TunnelCrashRecorder.install()
         MacosSetProgressListener(ProgressStreamHandler())
+        MacosSetCrashCallback(TunnelPanicListener())
     }
 
     override func startTunnel(
@@ -280,5 +281,26 @@ enum TunnelCrashRecorder {
         // returns and ends the process as before, with Apple's crash report
         // still pointing at it; abort() raises again itself.
         signal(sig, SIG_DFL)
+    }
+}
+
+/// Panics the core recovers from, into the app-group list the app forwards to
+/// Crashlytics (DefyxChannels.getCrashes), as on iOS.
+class TunnelPanicListener: NSObject, MacosCrashListenerProtocol {
+    func onCrash(_ functionName: String?, errorMessage: String?, stackTrace: String?) {
+        guard let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn") else {
+            return
+        }
+        var crashes = defaults.array(forKey: "go_crashes") as? [[String: String]] ?? []
+        crashes.append([
+            "functionName": functionName ?? "unknown",
+            "errorMessage": errorMessage ?? "unknown",
+            "stackTrace": stackTrace ?? "",
+            "platform": "macos-tunnel",
+            "timestamp": ISO8601DateFormatter().string(from: Date()),
+        ])
+        if crashes.count > 100 { crashes = Array(crashes.suffix(100)) }
+        defaults.set(crashes, forKey: "go_crashes")
+        defaults.synchronize()
     }
 }

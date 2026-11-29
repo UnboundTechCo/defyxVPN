@@ -17,8 +17,7 @@ class VpnPlugin: VpnStatusDelegate {
     init() {
         VpnService.shared.statusDelegate = self
         MacosSetProgressListener(ProgressStreamHandlerMacOS())
-        // The macOS core has no SetCrashCallback yet, so Go panics in the app
-        // are not forwarded to Flutter the way they are on iOS.
+        MacosSetCrashCallback(CrashStreamHandlerMacOS())
     }
 
     // MARK: - Event Sink
@@ -378,5 +377,26 @@ class ProgressStreamHandlerMacOS: NSObject, MacosProgressListenerProtocol {
             defaults.set(logs, forKey: "vpn_logs")
             defaults.synchronize()
         }
+    }
+}
+
+/// Panics the core recovers from, into the app-group list the app forwards to
+/// Crashlytics (DefyxChannels.getCrashes), as on iOS.
+class CrashStreamHandlerMacOS: NSObject, MacosCrashListenerProtocol {
+    func onCrash(_ functionName: String?, errorMessage: String?, stackTrace: String?) {
+        guard let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn") else {
+            return
+        }
+        var crashes = defaults.array(forKey: "go_crashes") as? [[String: String]] ?? []
+        crashes.append([
+            "functionName": functionName ?? "unknown",
+            "errorMessage": errorMessage ?? "unknown",
+            "stackTrace": stackTrace ?? "",
+            "platform": "macos",
+            "timestamp": ISO8601DateFormatter().string(from: Date()),
+        ])
+        if crashes.count > 100 { crashes = Array(crashes.suffix(100)) }
+        defaults.set(crashes, forKey: "go_crashes")
+        defaults.synchronize()
     }
 }
