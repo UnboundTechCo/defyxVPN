@@ -158,12 +158,21 @@ class _SyncMenuDropdownState extends ConsumerState<SyncMenuDropdown>
                     type: FileType.custom,
                     allowedExtensions: ['dfx'],
                   ).then((result) async {
-                    if (result != null) {
-                      await flowline.saveFlowline(
-                        offlineMode: true,
-                        flowLine: await result.xFile.readAsString(),
-                      );
+                    if (result == null) return;
+                    final String content;
+                    try {
+                      content = await result.xFile.readAsString();
+                    } catch (e) {
+                      // Android pickers don't always enforce the extension:
+                      // a binary file fails to decode as UTF-8. Like a file
+                      // that fails verification, it is ignored.
+                      debugPrint('Failed to read imported config: $e');
+                      return;
                     }
+                    await flowline.saveFlowline(
+                      offlineMode: true,
+                      flowLine: content,
+                    );
                   });
                   _closeMenu();
                 },
