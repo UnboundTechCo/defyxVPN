@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 
 import 'package:defyx_vpn/modules/premium/presentation/screens/wallet_screen.dart';
 import 'package:defyx_vpn/modules/premium/providers/premium_wallet_provider.dart';
@@ -52,8 +53,12 @@ void main() {
           container: container,
           child: ScreenUtilInit(
             designSize: const Size(393, 852),
-            builder: (context, child) =>
-                const MaterialApp(home: WalletScreen()),
+            // The wallet is localized (AppLocalizations.of in its build).
+            builder: (context, child) => const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: WalletScreen(),
+            ),
           ),
         ),
       );
