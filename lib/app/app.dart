@@ -163,7 +163,7 @@ class _AppState extends ConsumerState<App> {
   }
 
   Widget _buildApp(BuildContext context) {
-    final router = ref.watch(routerProvider);
+    final routerConfig = ref.watch(routerConfigProvider);
     final languageState = ref.watch(languageProvider);
     final designSize = _getDesignSize(context);
 
@@ -185,7 +185,7 @@ class _AppState extends ConsumerState<App> {
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
             themeMode: ThemeMode.light,
-            routerConfig: router,
+            routerConfig: routerConfig,
             builder: _appBuilder,
             debugShowCheckedModeBanner: false,
             locale: languageState.language.locale,

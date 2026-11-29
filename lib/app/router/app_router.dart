@@ -188,6 +188,35 @@ class _ShellBackHandlerState extends State<_ShellBackHandler> {
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
+/// [routerProvider]'s router for MaterialApp.router, behind a
+/// [SafeBackButtonDispatcher].
+final routerConfigProvider = Provider((ref) {
+  final router = ref.watch(routerProvider);
+  return RouterConfig(
+    routeInformationProvider: router.routeInformationProvider,
+    routeInformationParser: router.routeInformationParser,
+    routerDelegate: router.routerDelegate,
+    backButtonDispatcher: SafeBackButtonDispatcher(),
+  );
+});
+
+/// go_router's popRoute force-unwraps the ShellRoute's navigator
+/// (`_findCurrentNavigator`, still so upstream), which isn't built yet just
+/// after a route change. A back press then threw "Null check operator used
+/// on a null value". It counts as handled instead (so the app stays open);
+/// the next press works.
+class SafeBackButtonDispatcher extends RootBackButtonDispatcher {
+  @override
+  Future<bool> didPopRoute() async {
+    try {
+      return await super.didPopRoute();
+    } catch (e) {
+      debugPrint('Back press failed: $e');
+      return true;
+    }
+  }
+}
+
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,
