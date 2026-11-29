@@ -4,6 +4,7 @@ import android.Android
 import android.Manifest
 import android.ProgressListener
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -47,6 +48,7 @@ class MainActivity : FlutterActivity() {
     private var eventSink: EventChannel.EventSink? = null
     private var pendingVpnResult: MethodChannel.Result? = null
     private var pendingConnectArgs: Map<String, Any>? = null
+    private var vpnServiceStarted = false
     private val NOTIFICATION_PERMISSION_REQUEST_CODE = 1010
     private lateinit var vibrationPlugin: VibrationPlugin
     private val iconPermits = Semaphore(2)
@@ -104,12 +106,19 @@ class MainActivity : FlutterActivity() {
         }
     }
     private fun grantNotificationPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+                        PackageManager.PERMISSION_GRANTED
+        ) return
+        // Some ROMs (seen on Huawei) have no permission screen to start.
+        try {
             ActivityCompat.requestPermissions(
                     this,
                     arrayOf(Manifest.permission.POST_NOTIFICATIONS),
                     NOTIFICATION_PERMISSION_REQUEST_CODE
             )
+        } catch (e: ActivityNotFoundException) {
+            Log.e(TAG, "No screen to ask for the notification permission", e)
         }
     }
 
@@ -136,10 +145,28 @@ class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val intent = Intent(this, DefyxVpnService::class.java)
         grantNotificationPermission()
         requestIgnoreBatteryOptimizations()
-        startService(intent)
+        startVpnService()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!vpnServiceStarted) startVpnService()
+    }
+
+    // Android refuses to start a service while the app counts as in the
+    // background, which it can still be in onCreate (an activity created
+    // behind the lock screen, for one). Tried again once it is in front.
+    private fun startVpnService() {
+        vpnServiceStarted =
+                try {
+                    startService(Intent(this, DefyxVpnService::class.java))
+                    true
+                } catch (e: IllegalStateException) {
+                    Log.w(TAG, "Service start refused in the background", e)
+                    false
+                }
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
