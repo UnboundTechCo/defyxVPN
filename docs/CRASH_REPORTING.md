@@ -26,10 +26,11 @@ Crashlytics starts switched off (the flags in `AndroidManifest.xml` and
 | Uncaught Dart errors | `FlutterError.onError`, `PlatformDispatcher.onError` (`main.dart`); installed right after `.env` loads | fatal |
 | Failed image downloads | Same handler; `library == 'image resource service'` | non-fatal (the app keeps running) |
 | Java/Kotlin crashes, ANRs | Crashlytics Android SDK | fatal / ANR |
-| Native crashes on Android 11+ (signals in the engine, plugins, the core's non-Go code) | `CrashReports`: `ApplicationExitInfo` `REASON_CRASH_NATIVE`, read on the next start | non-fatal `NativeCrash` (no frames) |
+| Native crashes on Android (signals in the engine, plugins, the core's non-Go code) | Crashlytics NDK library (`firebase-crashlytics-ndk`). Its handler is installed at start-up, before DXcore loads, so the Go runtime keeps its own faults and forwards only others | fatal, with native frames (addresses: no native symbols are uploaded) |
 | Go crash that kills the process (unrecovered panic, `fatal error:`) | DXcore writes Go's crash output to `<cacheDir>/dxcore-crash.tmp` and moves it to `dxcore-crash.log` on the next `SetCacheDir`. `CoreCrashLog.reportPrevious` (`main.dart`) reports it and deletes the file | fatal `GoCrash`, Go output in the log |
 | ... from the iOS/macOS tunnel extension | Same file: the extension shares the app-group directory | same |
-| Recovered Go panics (DXcore `SafeExec`) | Android: `CrashReports`, native, for the whole process. iOS: `vpn.dart` → `recordGoPanic` | non-fatal `GoCrash` / `GoPanic` |
+| Recovered Go panics (DXcore `SafeExec`) | Android: `CrashReports`, native, for the whole process. iOS app and tunnel extension: app-group `go_crashes` list → `AppDelegate.getCrashes` → `vpn.dart` → `recordGoPanic` | non-fatal `GoCrash` / `GoPanic` |
+| Uncaught Objective-C exceptions in the iOS/macOS tunnel extension | `TunnelCrashRecorder` (`NSSetUncaughtExceptionHandler`) writes `<app group>/defyx/tunnel-exception.log`; `TunnelCrashLog.reportPrevious` (`main.dart`) reports and deletes it | fatal `TunnelCrash`, call stack in the log |
 | Desktop tunnel process dying | `DesktopTunnel._reportUnexpectedEnd`: link dropped without the app ending it; last 60 output lines | fatal; local log + analytics |
 | iOS/macOS native crashes in the app | Crashlytics Apple SDK; dSYMs uploaded | fatal |
 
@@ -39,14 +40,38 @@ each Go crash site becomes its own Crashlytics issue.
 
 ### Not captured
 
-- Swift crashes inside the iOS/macOS tunnel extensions: there is no Firebase
-  in the extensions. Their Go crashes are captured, through the shared crash
-  log.
+- Swift runtime traps (a force unwrap of nil, an index out of range) inside
+  the iOS/macOS tunnel extensions. These are signals, and signals in the
+  extension belong to the Go runtime. Apple still collects these crashes
+  from users who share analytics: see Xcode Organizer → Crashes (app
+  extensions are listed there).
 - Recovered Go panics on macOS: the macOS core has no `SetCrashCallback`.
-- Native crashes before Android 11. Native frames: there is no NDK library,
-  because its signal handlers would sit next to the Go runtime's.
+  This needs a DXcore export (like `IosSetCrashCallback`) and a release.
 - Go crashes in the desktop tunnel process are seen only through its output
   (above). It runs elevated, so it doesn't write the shared crash log.
+
+## Crash-prone patterns this app has hit
+
+- **Sending to a Flutter engine that isn't running (iOS).** With scenes, iOS
+  can stop the engine while the app lives on. The resulting
+  `NSInternalInconsistencyException` can't be caught. Native code sends to
+  Dart only when `EngineGate.isRunning` (`AppDelegate.swift`) says it can.
+- **Native → Dart floods (Android).** One main-thread task per core message
+  stalled the main thread (ANR) and filled the heap (OOM).
+  `ProgressStreamHandler` batches these, and drops plain log lines past a cap,
+  never `Data:` state messages.
+- **Blocking calls on the Android main thread.** Binder calls (battery level)
+  and calls into the core (`Android.log`) can block for seconds. Run them on
+  a background thread or task queue.
+- **Unbounded app-group lists (iOS/macOS).** The extensions write logs for
+  the app to collect. While the app is closed, nothing collects them, so
+  every writer caps its list.
+- **Channels registered after the engine starts.** Register them where the
+  engine is made (`MainFlutterWindow`, `didInitializeImplicitFlutterEngine`,
+  `configureFlutterEngine`). Otherwise Dart can listen first and gets
+  `MissingPluginException`.
+- **`ref` after an `await` in widgets.** Read providers before the first
+  await. After it, the widget may be gone.
 
 ## What a report contains
 
