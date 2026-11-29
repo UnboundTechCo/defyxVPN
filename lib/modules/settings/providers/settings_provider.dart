@@ -64,7 +64,13 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
       (key, group) => MapEntry(key, group.toJson()),
     );
     final jsonString = jsonEncode(jsonMap);
-    await _secureStorage?.write(SettingsStorageKey.appSettings, jsonString);
+    // Callers don't await this. On some devices the keystore fails ("Failed
+    // to generate key pair"); the settings then only last until restart.
+    try {
+      await _secureStorage?.write(SettingsStorageKey.appSettings, jsonString);
+    } catch (e) {
+      debugPrint('Failed to save settings: $e');
+    }
   }
 
   Future<List<dynamic>> _loadFlowLine() async {
