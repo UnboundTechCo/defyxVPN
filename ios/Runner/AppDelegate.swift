@@ -8,6 +8,8 @@ import google_mobile_ads
   private var vpnPlugin: VpnPlugin?
   private var vibrationPlugin: VibrationPlugin?
   private var eventSink: FlutterEventSink?
+  private var logTimer: Timer?
+  private var crashTimer: Timer?
 
   override func application(
     _ application: UIApplication,
@@ -27,7 +29,10 @@ import google_mobile_ads
     )
 
     let messenger = engineBridge.applicationRegistrar.messenger()
+    let gate = EngineGate(registry: engineBridge.pluginRegistry)
+    engineBridge.pluginRegistry.registrar(forPlugin: "DefyxEngineGate")?.publish(gate)
     let vpnPlugin = VpnPlugin()
+    vpnPlugin.engineGate = gate
     let vibrationPlugin = VibrationPlugin()
 
     self.vpnPlugin = vpnPlugin
@@ -59,23 +64,27 @@ import google_mobile_ads
       name: "com.defyx.progress_events",
       binaryMessenger: messenger
     )
-    let progressHandler = ProgressStreamHandler()
+    let progressHandler = ProgressStreamHandler(gate: gate)
     progressChannel.setStreamHandler(progressHandler)
 
     let crashChannel = FlutterEventChannel(
       name: "com.defyx.crash_events",
       binaryMessenger: messenger
     )
-    let crashHandler = CrashStreamHandler()
+    let crashHandler = CrashStreamHandler(gate: gate)
     crashChannel.setStreamHandler(crashHandler)
 
-    getLogs(progressHandler)
-    getCrashes(crashHandler)
+    getLogs(progressHandler, gate: gate)
+    getCrashes(crashHandler, gate: gate)
   }
 
-  func getLogs(_ progressHandler: ProgressStreamHandler) {
-    Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { _ in
-      guard let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn"),
+  // A new engine replaces the timers of the last one.
+  func getLogs(_ progressHandler: ProgressStreamHandler, gate: EngineGate) {
+    logTimer?.invalidate()
+    logTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { _ in
+      // Left in place while the engine is stopped, for its next run.
+      guard gate.isRunning,
+        let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn"),
         var logs = defaults.stringArray(forKey: "vpn_logs"),
         !logs.isEmpty
       else { return }
@@ -99,9 +108,11 @@ import google_mobile_ads
     }
   }
 
-  func getCrashes(_ crashHandler: CrashStreamHandler) {
-    Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
-      guard let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn"),
+  func getCrashes(_ crashHandler: CrashStreamHandler, gate: EngineGate) {
+    crashTimer?.invalidate()
+    crashTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
+      guard gate.isRunning,
+        let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn"),
         var crashes = defaults.array(forKey: "go_crashes") as? [[String: String]],
         !crashes.isEmpty
       else { return }
@@ -126,8 +137,46 @@ import google_mobile_ads
   }
 }
 
+/// Whether the Flutter engine can take messages.
+///
+/// With scenes, iOS can stop the engine while the app lives on in the
+/// background. A message sent then raises NSInternalInconsistencyException
+/// ("Sending a message before the FlutterEngine has been run"), which Swift
+/// can't catch: the app ends. VPN status changes did that (Crashlytics), and
+/// the log and crash timers could. Every send to Dart checks this first.
+final class EngineGate: NSObject, FlutterPlugin {
+  private weak var engine: FlutterEngine?
+  private let knowsEngine: Bool
+  private var detached = false
+
+  init(registry: Any) {
+    engine = registry as? FlutterEngine
+    knowsEngine = engine != nil
+    super.init()
+  }
+
+  static func register(with registrar: FlutterPluginRegistrar) {}
+
+  func detachFromEngine(for registrar: FlutterPluginRegistrar) {
+    detached = true
+  }
+
+  /// The engine has a UI isolate only while it runs.
+  var isRunning: Bool {
+    if detached { return false }
+    guard knowsEngine else { return true }
+    return engine?.isolateId != nil
+  }
+}
+
 class ProgressStreamHandler: NSObject, FlutterStreamHandler {
   private var eventSink: FlutterEventSink?
+  private let gate: EngineGate
+
+  init(gate: EngineGate) {
+    self.gate = gate
+    super.init()
+  }
 
   func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink)
     -> FlutterError?
@@ -142,6 +191,7 @@ class ProgressStreamHandler: NSObject, FlutterStreamHandler {
   }
 
   func send(_ log: String) {
+    guard gate.isRunning else { return }
     eventSink?(log)
   }
 }
@@ -169,6 +219,12 @@ class StatusStreamHandler: NSObject, FlutterStreamHandler {
 
 class CrashStreamHandler: NSObject, FlutterStreamHandler {
   private var eventSink: FlutterEventSink?
+  private let gate: EngineGate
+
+  init(gate: EngineGate) {
+    self.gate = gate
+    super.init()
+  }
 
   func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink)
     -> FlutterError?
@@ -183,6 +239,7 @@ class CrashStreamHandler: NSObject, FlutterStreamHandler {
   }
 
   func send(_ crashInfo: [String: String]) {
+    guard gate.isRunning else { return }
     eventSink?(crashInfo)
   }
 }

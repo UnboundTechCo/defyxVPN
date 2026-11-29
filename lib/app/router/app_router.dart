@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:defyx_vpn/shared/services/crash_reporting_service.dart';
 
 import '../../modules/main/presentation/screens/main_screen.dart';
 import '../../modules/splash/presentation/splash_screen.dart';
@@ -187,6 +188,40 @@ class _ShellBackHandlerState extends State<_ShellBackHandler> {
 }
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
+
+/// [routerProvider]'s router for MaterialApp.router, behind a
+/// [SafeBackButtonDispatcher].
+final routerConfigProvider = Provider((ref) {
+  final router = ref.watch(routerProvider);
+  return RouterConfig(
+    routeInformationProvider: router.routeInformationProvider,
+    routeInformationParser: router.routeInformationParser,
+    routerDelegate: router.routerDelegate,
+    backButtonDispatcher: SafeBackButtonDispatcher(),
+  );
+});
+
+/// go_router's popRoute force-unwraps the ShellRoute's navigator
+/// (`_findCurrentNavigator`, still so upstream), which isn't built yet just
+/// after a route change. A back press then threw "Null check operator used
+/// on a null value". It counts as handled instead (so the app stays open);
+/// the next press works.
+class SafeBackButtonDispatcher extends RootBackButtonDispatcher {
+  @override
+  Future<bool> didPopRoute() async {
+    try {
+      return await super.didPopRoute();
+    } catch (e, stack) {
+      debugPrint('Back press failed: $e');
+      CrashReportingService().recordError(
+        e,
+        stack,
+        reason: 'Back press failed (go_router popRoute)',
+      );
+      return true;
+    }
+  }
+}
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(

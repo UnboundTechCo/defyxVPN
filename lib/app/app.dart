@@ -21,6 +21,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:defyx_vpn/shared/services/animation_service.dart';
 import 'package:defyx_vpn/shared/services/alert_service.dart';
+import 'package:defyx_vpn/shared/services/crash_context.dart';
 import 'package:toastification/toastification.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
@@ -46,6 +47,13 @@ class _AppState extends ConsumerState<App> {
 
   bool get _isMobilePlatform =>
       !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+
+  @override
+  void initState() {
+    super.initState();
+    // Keeps crash reports' custom keys and log lines current.
+    CrashContext.attach(ref);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -163,7 +171,7 @@ class _AppState extends ConsumerState<App> {
   }
 
   Widget _buildApp(BuildContext context) {
-    final router = ref.watch(routerProvider);
+    final routerConfig = ref.watch(routerConfigProvider);
     final languageState = ref.watch(languageProvider);
     final designSize = _getDesignSize(context);
 
@@ -185,7 +193,7 @@ class _AppState extends ConsumerState<App> {
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
             themeMode: ThemeMode.light,
-            routerConfig: router,
+            routerConfig: routerConfig,
             builder: _appBuilder,
             debugShowCheckedModeBanner: false,
             locale: languageState.language.locale,

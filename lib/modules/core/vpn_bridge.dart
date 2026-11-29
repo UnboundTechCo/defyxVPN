@@ -70,6 +70,19 @@ class VpnBridge {
       })) ??
       false;
 
+  /// SHA-256 fingerprints ("AA:BB:...") of the certificates the Android
+  /// install is signed with; empty when unknown. See AppIntegrity.
+  Future<List<String>> getSigningCertificates() async {
+    try {
+      return await _methodChannel.invokeListMethod<String>(
+            'getSigningCertificates',
+          ) ??
+          const [];
+    } catch (_) {
+      return const [];
+    }
+  }
+
   /// The Private DNS hostname on Android, or empty when Private DNS is off or
   /// automatic.
   Future<String> getPrivateDnsHost() async {
