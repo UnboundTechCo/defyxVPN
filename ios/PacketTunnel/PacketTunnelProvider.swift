@@ -381,6 +381,11 @@ class ProgressStreamHandler: NSObject, IosProgressListenerProtocol {
         if let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn") {
             var logs = defaults.stringArray(forKey: "vpn_logs") ?? []
             logs.append(msg ?? "")
+            // Only the app empties this list, so while it is closed the list
+            // only grew, and every line rewrote all of it: memory and time
+            // in an extension the system kills past its memory limit (and
+            // the VPN with it). The newest lines are kept.
+            if logs.count > 500 { logs.removeFirst(logs.count - 500) }
             defaults.set(logs, forKey: "vpn_logs")
             defaults.synchronize()
         }
