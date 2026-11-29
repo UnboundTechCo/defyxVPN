@@ -95,7 +95,14 @@ void main(List<String> arguments) async {
     // Pass all uncaught Flutter errors to Crashlytics. Without consent they
     // stay on the device and are deleted if the user declines.
     FlutterError.onError = (errorDetails) {
-      FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
+      // A picture that failed to download (an ad banner on a dropped or
+      // filtered connection, after its widget was gone) is not a crash: the
+      // app carries on without it. Kept as a non-fatal.
+      if (errorDetails.library == 'image resource service') {
+        FirebaseCrashlytics.instance.recordFlutterError(errorDetails);
+      } else {
+        FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
+      }
       // Also print to console in debug mode
       FlutterError.presentError(errorDetails);
     };
