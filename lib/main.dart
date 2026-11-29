@@ -8,6 +8,7 @@ import 'package:defyx_vpn/shared/providers/haptics_provider.dart';
 import 'package:defyx_vpn/shared/services/app_traffic.dart';
 import 'package:defyx_vpn/shared/services/crash_reporting_service.dart';
 import 'package:defyx_vpn/shared/services/desktop_error_logger.dart';
+import 'package:defyx_vpn/shared/services/go_crash.dart';
 import 'package:defyx_vpn/shared/services/telemetry_consent.dart';
 import 'package:defyx_vpn/shared/tv/tv_support.dart';
 import 'package:flutter/material.dart';
@@ -37,6 +38,10 @@ void main(List<String> arguments) async {
   }
 
   await dotenv.load();
+
+  // Error reporting comes first, so the rest of start-up is covered too.
+  // (Firebase needs the .env values.)
+  await _setUpErrorReporting();
 
   // While connected, the app's own HTTP goes through the VPN.
   AppTraffic.install();
@@ -73,67 +78,22 @@ void main(List<String> arguments) async {
   // Note: VPN cache directory will be initialized after app starts
   // because native channel handler is not ready yet during main()
   // Initialize cache directory for VPN core
+  String vpnCacheDir = '';
   try {
-    final String vpnCacheDir = await VpnBridge().getSharedDirectory();
+    vpnCacheDir = await VpnBridge().getSharedDirectory();
     await VpnBridge().setCacheDir(vpnCacheDir);
   } catch (e) {
     debugPrint('Failed to set cache directory: $e');
     await DesktopErrorLogger().logError('setCacheDir', e);
   }
 
-  // The Firebase SDKs exist for Android, iOS and macOS. Windows and Linux
-  // report through DesktopAnalytics instead (see CrashReportingService).
-  if (!Platform.isWindows && !Platform.isLinux) {
-    await Firebase.initializeApp(
-      name: "defyx-vpn",
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
+  // Analytics and crash reports stay off until the user agrees to them.
+  // Without consent, crashes stay on the device and are deleted if the user
+  // declines.
+  await TelemetryConsent.load(prefs);
 
-    // Analytics and Crashlytics stay off until the user agrees to them.
-    await TelemetryConsent.load(prefs);
-
-    // Pass all uncaught Flutter errors to Crashlytics. Without consent they
-    // stay on the device and are deleted if the user declines.
-    FlutterError.onError = (errorDetails) {
-      // A picture that failed to download (an ad banner on a dropped or
-      // filtered connection, after its widget was gone) is not a crash: the
-      // app carries on without it. Kept as a non-fatal.
-      if (errorDetails.library == 'image resource service') {
-        FirebaseCrashlytics.instance.recordFlutterError(errorDetails);
-      } else {
-        FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
-      }
-      // Also print to console in debug mode
-      FlutterError.presentError(errorDetails);
-    };
-
-    // Pass all uncaught asynchronous errors to Crashlytics
-    PlatformDispatcher.instance.onError = (error, stack) {
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-      return true;
-    };
-  } else {
-    // Usage statistics and error events stay off until the user agrees.
-    await TelemetryConsent.load(prefs);
-
-    // No Crashlytics on Windows/Linux: errors go to a local file, and with
-    // consent to analytics as `exception` events.
-    FlutterError.onError = (errorDetails) {
-      DesktopErrorLogger().logError(
-        'FlutterError',
-        errorDetails.exception,
-        errorDetails.stack,
-      );
-      CrashReportingService().recordFlutterFatalError(errorDetails);
-      FlutterError.presentError(errorDetails);
-    };
-
-    PlatformDispatcher.instance.onError = (error, stack) {
-      DesktopErrorLogger().logError('PlatformDispatcher', error, stack);
-      CrashReportingService().recordError(error, stack, fatal: true);
-      return true;
-    };
-  }
+  // A Go crash in the last run, which setCacheDir has just moved aside.
+  await CoreCrashLog.reportPrevious(vpnCacheDir);
 
   // Only lock orientation on mobile devices, not on Android TV
   if (Platform.isAndroid || Platform.isIOS) {
@@ -164,4 +124,52 @@ void main(List<String> arguments) async {
       child: const App(),
     ),
   );
+}
+
+/// Sends uncaught errors to Crashlytics (Android, iOS, macOS) or, on Windows
+/// and Linux, to the local log and with consent to analytics as `exception`
+/// events (DesktopAnalytics; the Firebase SDKs don't exist there).
+Future<void> _setUpErrorReporting() async {
+  if (Platform.isWindows || Platform.isLinux) {
+    FlutterError.onError = (errorDetails) {
+      DesktopErrorLogger().logError(
+        'FlutterError',
+        errorDetails.exception,
+        errorDetails.stack,
+      );
+      CrashReportingService().recordFlutterFatalError(errorDetails);
+      FlutterError.presentError(errorDetails);
+    };
+
+    PlatformDispatcher.instance.onError = (error, stack) {
+      DesktopErrorLogger().logError('PlatformDispatcher', error, stack);
+      CrashReportingService().recordError(error, stack, fatal: true);
+      return true;
+    };
+    return;
+  }
+
+  await Firebase.initializeApp(
+    name: "defyx-vpn",
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  FlutterError.onError = (errorDetails) {
+    // A picture that failed to download (an ad banner on a dropped or
+    // filtered connection, after its widget was gone) is not a crash: the
+    // app carries on without it. Kept as a non-fatal.
+    if (errorDetails.library == 'image resource service') {
+      FirebaseCrashlytics.instance.recordFlutterError(errorDetails);
+    } else {
+      FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
+    }
+    // Also print to console in debug mode
+    FlutterError.presentError(errorDetails);
+  };
+
+  // Pass all uncaught asynchronous errors to Crashlytics
+  PlatformDispatcher.instance.onError = (error, stack) {
+    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+    return true;
+  };
 }

@@ -219,24 +219,24 @@ class VPN {
       // Log the crash
       log.addLog('[CRASH] Go panic in $functionName: $errorMessage');
 
-      // Get current VPN state for context
+      // Android records it natively (also while no UI is attached).
+      if (crashData['recorded'] == true) return;
+
+      // Context first: keys set after recording only reach the next report.
       final connectionState = _container?.read(connectionStateProvider);
       final vpnState = connectionState?.status.toString() ?? 'unknown';
       final currentGroup = _container?.read(groupStateProvider).groupName;
-
-      // Report to Crashlytics with VPN context
-      crashReportingService.recordGoPanic(
-        functionName,
-        errorMessage,
-        stackTrace,
-      );
-
-      // Add VPN-specific context
       crashReportingService.setCustomKey('vpn_state', vpnState);
       if (currentGroup != null) {
         crashReportingService.setCustomKey('vpn_group', currentGroup);
       }
       crashReportingService.setCustomKey('crash_platform', platform);
+
+      crashReportingService.recordGoPanic(
+        functionName,
+        errorMessage,
+        stackTrace,
+      );
 
       debugPrint(
         'Go panic reported to Crashlytics: $functionName - $errorMessage',
