@@ -135,6 +135,12 @@ class AdStrategyManager {
   final bool _hasGoogleStrategy;
 
   ProviderSubscription<conn.ConnectionState>? _connectionSubscription;
+  ProviderSubscription<AsyncValue<AdEnvironment>>? _environmentSubscription;
+
+  // The ad environment changed (the provider then builds a new manager) or
+  // this one was disposed. `_ref` is outdated then: reading through it
+  // fails Riverpod's check.
+  bool _replaced = false;
 
   // DXcore is switching method or reconnecting while connected: analyzing
   // right after connected. The tunnel stays up throughout.
@@ -311,17 +317,25 @@ class AdStrategyManager {
   }
 
   /// Initialize both strategies
-  Future<void> initialize() async {
-    await _internalStrategy.initialize(_ref);
-    if (_hasGoogleStrategy) {
-      await _googleStrategy!.initialize(_ref);
-    }
+  ///
+  /// Runs in the provider's build. The setup stays synchronous: after an
+  /// await the environment may have changed already, and `_ref` with it.
+  void initialize() {
+    _environmentSubscription = _ref.listen(
+      adEnvironmentProvider,
+      (_, _) => _replaced = true,
+    );
+    _internalStrategy.initialize(_ref);
+    _googleStrategy?.initialize(_ref);
 
     // Start-up: AdMob users get an ad loaded (not shown) for the connect
     // tap, if the tunnel is down. (Already connected: the listener's replay
-    // of the starting state brings the in-house ad.)
+    // of the starting state brings the in-house ad.) After the build, as it
+    // can change the ads state, and only if this manager is still current.
     if (_hasGoogleStrategy) {
-      _googleStrategy!.preload(_ref);
+      Future.microtask(() {
+        if (!_replaced) _googleStrategy!.preload(_ref);
+      });
     }
   }
 
@@ -387,6 +401,8 @@ class AdStrategyManager {
   /// Dispose strategies and subscriptions
   void dispose() {
     debugPrint('AdStrategyManager - Disposing');
+    _replaced = true;
+    _environmentSubscription?.close();
     _connectionSubscription?.close();
     _internalStrategy.dispose();
     _googleStrategy?.dispose();
