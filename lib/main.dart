@@ -92,8 +92,10 @@ void main(List<String> arguments) async {
   // declines.
   await TelemetryConsent.load(prefs);
 
-  // A Go crash in the last run, which setCacheDir has just moved aside.
+  // A Go crash in the last run, which setCacheDir has just moved aside, and
+  // an exception of the iOS/macOS tunnel extension.
   await CoreCrashLog.reportPrevious(vpnCacheDir);
+  await TunnelCrashLog.reportPrevious(vpnCacheDir);
 
   // Only lock orientation on mobile devices, not on Android TV
   if (Platform.isAndroid || Platform.isIOS) {

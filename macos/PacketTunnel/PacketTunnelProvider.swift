@@ -17,6 +17,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
 
     override init() {
         super.init()
+        TunnelCrashRecorder.install()
         MacosSetProgressListener(ProgressStreamHandler())
     }
 
@@ -196,6 +197,32 @@ class ProgressStreamHandler: NSObject, MacosProgressListenerProtocol {
             if logs.count > 500 { logs.removeFirst(logs.count - 500) }
             defaults.set(logs, forKey: "vpn_logs")
             defaults.synchronize()
+        }
+    }
+}
+
+/// Uncaught Objective-C exceptions in the tunnel extension (a NetworkExtension
+/// or Foundation call refusing what it was given), which nothing else sees:
+/// there is no Crashlytics in the extension. Written to the app group's
+/// directory; the app reports it on its next start (TunnelCrashLog in
+/// lib/shared/services/go_crash.dart). Go crashes have their own log, and
+/// signals are left to the Go runtime.
+enum TunnelCrashRecorder {
+    static func install() {
+        NSSetUncaughtExceptionHandler { exception in
+            guard
+                let dir = FileManager.default.containerURL(
+                    forSecurityApplicationGroupIdentifier: "group.de.unboundtech.defyxvpn"
+                )?.appendingPathComponent("defyx")
+            else { return }
+            let text =
+                "\(exception.name.rawValue): \(exception.reason ?? "")\n"
+                + exception.callStackSymbols.joined(separator: "\n")
+            try? FileManager.default.createDirectory(
+                at: dir, withIntermediateDirectories: true)
+            try? text.write(
+                to: dir.appendingPathComponent("tunnel-exception.log"),
+                atomically: true, encoding: .utf8)
         }
     }
 }

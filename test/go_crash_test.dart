@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:defyx_vpn/shared/services/go_crash.dart';
 import 'package:flutter_test/flutter_test.dart';
 // The parser the Crashlytics plugin uses for stack traces.
@@ -91,5 +93,35 @@ github.com/unboundtech/dxcore/DXcore/common.MeasurePing()
     final trace = GoTrace.parse('fatal error: out of memory\n');
     expect(trace.summary, 'fatal error: out of memory');
     expect(framesOf(trace), isEmpty);
+  });
+
+  group('crash files left by an earlier run', () {
+    late Directory dir;
+    setUp(() => dir = Directory.systemTemp.createTempSync('crash_log_test'));
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    // Crashlytics isn't set up in tests; reporting fails quietly, and the
+    // file must still be gone so it is never reported twice.
+    test('the core crash log is taken once', () async {
+      final file = File('${dir.path}/${CoreCrashLog.fileName}')
+        ..writeAsStringSync('panic: boom\n\ngoroutine 1 [running]:\n');
+      await CoreCrashLog.reportPrevious(dir.path);
+      expect(file.existsSync(), isFalse);
+    });
+
+    test('the tunnel exception log is taken once', () async {
+      final file = File('${dir.path}/${TunnelCrashLog.fileName}')
+        ..writeAsStringSync('NSInvalidArgumentException: bad\n0 Foo 0x1 bar');
+      await TunnelCrashLog.reportPrevious(dir.path);
+      expect(
+        file.existsSync(),
+        Platform.isIOS || Platform.isMacOS ? isFalse : isTrue,
+      );
+    });
+
+    test('nothing to report without a file or a directory', () async {
+      await CoreCrashLog.reportPrevious(dir.path);
+      await CoreCrashLog.reportPrevious('');
+    });
   });
 }

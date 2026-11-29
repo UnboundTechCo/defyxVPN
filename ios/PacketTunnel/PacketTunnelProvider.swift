@@ -16,8 +16,10 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
 
     override init() {
         super.init()
+        TunnelCrashRecorder.install()
         let progressStream = ProgressStreamHandler()
         IosSetProgressListener(progressStream)
+        IosSetCrashCallback(TunnelPanicListener())
     }
 
     override func startTunnel(
@@ -389,5 +391,54 @@ class ProgressStreamHandler: NSObject, IosProgressListenerProtocol {
             defaults.set(logs, forKey: "vpn_logs")
             defaults.synchronize()
         }
+    }
+}
+
+/// Uncaught Objective-C exceptions in the tunnel extension (a NetworkExtension
+/// or Foundation call refusing what it was given), which nothing else sees:
+/// there is no Crashlytics in the extension. Written to the app group's
+/// directory; the app reports it on its next start (TunnelCrashLog in
+/// lib/shared/services/go_crash.dart). Go crashes have their own log, and
+/// signals are left to the Go runtime.
+enum TunnelCrashRecorder {
+    static func install() {
+        NSSetUncaughtExceptionHandler { exception in
+            guard
+                let dir = FileManager.default.containerURL(
+                    forSecurityApplicationGroupIdentifier: "group.de.unboundtech.defyxvpn"
+                )?.appendingPathComponent("defyx")
+            else { return }
+            let text =
+                "\(exception.name.rawValue): \(exception.reason ?? "")\n"
+                + exception.callStackSymbols.joined(separator: "\n")
+            try? FileManager.default.createDirectory(
+                at: dir, withIntermediateDirectories: true)
+            try? text.write(
+                to: dir.appendingPathComponent("tunnel-exception.log"),
+                atomically: true, encoding: .utf8)
+        }
+    }
+}
+
+/// Panics the core recovers from in the extension, into the same app-group
+/// list as the app's own (CrashStreamHandlerIOS): the app forwards them to
+/// Crashlytics (AppDelegate.getCrashes). Before, the extension registered
+/// no crash callback and they were lost.
+class TunnelPanicListener: NSObject, IosCrashListenerProtocol {
+    func onCrash(_ functionName: String?, errorMessage: String?, stackTrace: String?) {
+        guard let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn") else {
+            return
+        }
+        var crashes = defaults.array(forKey: "go_crashes") as? [[String: String]] ?? []
+        crashes.append([
+            "functionName": functionName ?? "unknown",
+            "errorMessage": errorMessage ?? "unknown",
+            "stackTrace": stackTrace ?? "",
+            "platform": "ios-tunnel",
+            "timestamp": ISO8601DateFormatter().string(from: Date()),
+        ])
+        if crashes.count > 100 { crashes = Array(crashes.suffix(100)) }
+        defaults.set(crashes, forKey: "go_crashes")
+        defaults.synchronize()
     }
 }

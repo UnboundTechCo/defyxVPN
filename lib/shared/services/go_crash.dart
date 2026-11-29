@@ -113,18 +113,8 @@ class CoreCrashLog {
   static const _maxLogChars = 60000;
 
   static Future<void> reportPrevious(String cacheDir) async {
-    if (cacheDir.isEmpty) return;
-    final file = File('$cacheDir/$fileName');
-    final String text;
-    try {
-      if (!await file.exists()) return;
-      text = (await file.readAsString()).trim();
-      await file.delete();
-    } catch (e) {
-      debugPrint('Failed to read the DXcore crash log: $e');
-      return;
-    }
-    if (text.isEmpty) return;
+    final text = await _take(cacheDir, fileName);
+    if (text == null) return;
 
     final trace = GoTrace.parse(text);
     const reason = 'DXcore crashed in an earlier run';
@@ -158,5 +148,60 @@ class CoreCrashLog {
     } catch (e) {
       debugPrint('Failed to report the DXcore crash: $e');
     }
+  }
+}
+
+/// An uncaught Objective-C exception in the iOS/macOS tunnel extension,
+/// which has no Crashlytics. TunnelCrashRecorder (PacketTunnelProvider.swift)
+/// writes it to the app group's directory, shared with the app; this reports
+/// it on the app's next start, like [CoreCrashLog].
+class TunnelCrashLog {
+  TunnelCrashLog._();
+
+  static const fileName = 'tunnel-exception.log';
+
+  static Future<void> reportPrevious(String cacheDir) async {
+    if (!Platform.isIOS && !Platform.isMacOS) return;
+    final text = await _take(cacheDir, fileName);
+    if (text == null) return;
+    final summary = text.split('\n').first;
+    try {
+      final crashlytics = FirebaseCrashlytics.instance;
+      await crashlytics.log('Tunnel extension exception:\n$text');
+      await crashlytics.recordError(
+        TunnelCrash(summary),
+        StackTrace.empty,
+        reason: 'The tunnel extension crashed in an earlier run',
+        fatal: true,
+      );
+    } catch (e) {
+      debugPrint('Failed to report the tunnel extension crash: $e');
+    }
+  }
+}
+
+/// An uncaught exception of the tunnel extension; see [TunnelCrashLog].
+class TunnelCrash implements Exception {
+  TunnelCrash(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+/// Reads and deletes a crash file left by an earlier run, so it is reported
+/// once. Null when there is none.
+Future<String?> _take(String cacheDir, String fileName) async {
+  if (cacheDir.isEmpty) return null;
+  final file = File('$cacheDir/$fileName');
+  try {
+    if (!await file.exists()) return null;
+    final text = (await file.readAsString()).trim();
+    await file.delete();
+    return text.isEmpty ? null : text;
+  } catch (e) {
+    debugPrint('Failed to read $fileName: $e');
+    return null;
   }
 }
