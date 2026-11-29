@@ -1,16 +1,12 @@
 package de.unboundtech.defyxvpn
 
-import android.app.ActivityManager
-import android.app.ApplicationExitInfo
-import android.content.Context
-import android.os.Build
 import android.util.Log
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 
 /**
  * Crash reports that need the native side: what happens while no Flutter UI
- * is attached (the VPN service keeps running without it), and what the
- * process dies of where neither Dart nor Crashlytics' Java handler sees it.
+ * is attached (the VPN service keeps running without it). Native crashes
+ * are Crashlytics' NDK library's (see build.gradle.kts).
  *
  * Crashlytics only sends with the user's consent (TelemetryConsent sets its
  * collection flag). Crashes are recorded either way: like the uncaught ones,
@@ -19,9 +15,6 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics
  */
 object CrashReports {
     private const val TAG = "CrashReports"
-    private const val PREFS = "defyx_crash_reports"
-    private const val LAST_EXIT_KEY = "last_native_exit_reported_at"
-    private const val FIRST_RUN_WINDOW_MS = 7L * 24 * 60 * 60 * 1000
 
     @Volatile private var started = false
 
@@ -29,11 +22,10 @@ object CrashReports {
     @Volatile var panicForwarder: ((Map<String, Any>) -> Unit)? = null
 
     /** Once per process, from the activity or the service, whichever starts first. */
-    fun onProcessStart(context: Context) {
+    fun onProcessStart() {
         if (started) return
         started = true
         registerGoPanicCallback()
-        reportNativeCrashesOfEarlierRuns(context.applicationContext)
     }
 
     /** An error the app survived but that breaks something, with consent. */
@@ -84,57 +76,6 @@ object CrashReports {
             Log.w(TAG, "Failed to register the DXcore crash callback", e)
         }
     }
-
-    // A native crash (a signal in the Flutter engine, a plugin or the core's
-    // non-Go code) kills the process before anything can report it, and
-    // Crashlytics without its NDK library doesn't see it. Android keeps a
-    // record of how earlier processes ended (Android 11+); each native
-    // crash is reported once, on the next start.
-    private fun reportNativeCrashesOfEarlierRuns(context: Context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
-        try {
-            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            val now = System.currentTimeMillis()
-            val since = prefs.getLong(LAST_EXIT_KEY, now - FIRST_RUN_WINDOW_MS)
-            val activityManager =
-                    context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-            val crashes =
-                    activityManager
-                            .getHistoricalProcessExitReasons(context.packageName, 0, 16)
-                            .filter {
-                                it.reason == ApplicationExitInfo.REASON_CRASH_NATIVE &&
-                                        it.timestamp > since
-                            }
-                            .sortedBy { it.timestamp }
-            if (crashes.isEmpty()) return
-
-            val crashlytics = FirebaseCrashlytics.getInstance()
-            for (exit in crashes) {
-                crashlytics.log(
-                        "Earlier run ended in a native crash at ${exit.timestamp}: " +
-                                "process=${exit.processName} importance=${exit.importance} " +
-                                "pss=${exit.pss}kB rss=${exit.rss}kB " +
-                                "description=${exit.description ?: "-"}"
-                )
-                crashlytics.recordException(
-                        NativeCrash(
-                                "Native crash in an earlier run" +
-                                        (exit.description?.let { ": $it" } ?: "") +
-                                        " (signal ${exit.status})"
-                        )
-                )
-            }
-            prefs.edit().putLong(LAST_EXIT_KEY, crashes.last().timestamp).apply()
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed to read earlier process exits", e)
-        }
-    }
-}
-
-/** A native crash of an earlier process, from ApplicationExitInfo. */
-class NativeCrash(message: String) : RuntimeException(message) {
-    // Android gives no frames; ours (this reporter) would only mislead.
-    override fun fillInStackTrace(): Throwable = this
 }
 
 /**

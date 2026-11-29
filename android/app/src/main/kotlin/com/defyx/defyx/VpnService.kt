@@ -64,7 +64,7 @@ class DefyxVpnService : VpnService() {
 
     override fun onCreate() {
         super.onCreate()
-        CrashReports.onProcessStart(this)
+        CrashReports.onProcessStart()
         instance = this
         AppProxy.install()
         createNotificationChannel()
@@ -175,7 +175,7 @@ class DefyxVpnService : VpnService() {
                 NotificationCompat.Builder(this, CHANNEL_ID)
                         .setContentTitle(title)
                         .setContentText(contentText)
-                        .setSmallIcon(android.R.drawable.ic_lock_lock)
+                        .setSmallIcon(R.drawable.ic_stat_vpn)
                         .setContentIntent(pendingIntent)
                         .setOngoing(true)
                         .setAutoCancel(false)
