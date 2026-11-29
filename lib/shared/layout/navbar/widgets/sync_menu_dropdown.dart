@@ -120,18 +120,21 @@ class _SyncMenuDropdownState extends ConsumerState<SyncMenuDropdown>
                   color: const Color(0xFF7B7B7B),
                 ),
                 onTap: () async {
+                  // Read providers before awaiting: the fetch can outlive
+                  // this widget, and `ref` throws once it is disposed.
+                  final flowline = ref.read(flowlineServiceProvider);
+                  final settings = ref.read(settingsProvider.notifier);
                   _closeMenu();
                   if (_animationService.shouldAnimate()) {
                     _rotationController.forward().then((_) {
                       _rotationController.reset();
                     });
                   }
-                  await ref
-                      .read(flowlineServiceProvider)
-                      .saveFlowline(offlineMode: false, forceUpdate: true);
-                  ref
-                      .read(settingsProvider.notifier)
-                      .updateSettingsBasedOnFlowLine();
+                  await flowline.saveFlowline(
+                    offlineMode: false,
+                    forceUpdate: true,
+                  );
+                  await settings.updateSettingsBasedOnFlowLine();
                 },
               ),
               Divider(
@@ -148,17 +151,18 @@ class _SyncMenuDropdownState extends ConsumerState<SyncMenuDropdown>
                 ),
                 icon: AppIcons.importConfig(width: 20, height: 20),
                 onTap: () {
+                  // Read before the picker opens; this widget can be gone by
+                  // the time it returns.
+                  final flowline = ref.read(flowlineServiceProvider);
                   FilePicker.pickFile(
                     type: FileType.custom,
                     allowedExtensions: ['dfx'],
                   ).then((result) async {
                     if (result != null) {
-                      ref
-                          .read(flowlineServiceProvider)
-                          .saveFlowline(
-                            offlineMode: true,
-                            flowLine: await result.xFile.readAsString(),
-                          );
+                      await flowline.saveFlowline(
+                        offlineMode: true,
+                        flowLine: await result.xFile.readAsString(),
+                      );
                     }
                   });
                   _closeMenu();
