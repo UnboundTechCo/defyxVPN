@@ -35,6 +35,7 @@ import io.flutter.plugins.googlemobileads.GoogleMobileAdsPlugin
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.*
+import java.security.MessageDigest
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -136,6 +137,43 @@ class MainActivity : FlutterActivity() {
             vibrationPlugin.handleMethodCall(call, result)
         }
     }
+    /**
+     * SHA-256 fingerprints ("AA:BB:...") of the certificates this install is
+     * signed with, past ones included after a key rotation. For AppIntegrity
+     * (Dart), which tells our builds from repackaged copies.
+     */
+    private fun signingCertificates(): List<String> {
+        val signatures =
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        val info =
+                                packageManager
+                                        .getPackageInfo(
+                                                packageName,
+                                                PackageManager.GET_SIGNING_CERTIFICATES
+                                        )
+                                        .signingInfo
+                        when {
+                            info == null -> null
+                            info.hasMultipleSigners() -> info.apkContentsSigners
+                            else -> info.signingCertificateHistory
+                        }
+                    } else {
+                        @Suppress("DEPRECATION")
+                        packageManager
+                                .getPackageInfo(packageName, PackageManager.GET_SIGNATURES)
+                                .signatures
+                    }
+                } catch (e: Exception) {
+                    null
+                }
+        return signatures.orEmpty().map { signature ->
+            MessageDigest.getInstance("SHA-256").digest(signature.toByteArray()).joinToString(
+                    ":"
+            ) { "%02X".format(it) }
+        }
+    }
+
     private fun grantNotificationPermission() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
         if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
@@ -246,6 +284,11 @@ class MainActivity : FlutterActivity() {
                 "login" -> login(call.arguments as? Map<String, Any>, result)
                 "loginByCode" -> loginByCode(call.arguments as? Map<String, Any>, result)
                 "getPrivateDnsHost" -> result.success(PrivateDns.host(this) ?: "")
+                "getSigningCertificates" -> {
+                    // A binder call: off the main thread.
+                    val certificates = withContext(Dispatchers.IO) { signingCertificates() }
+                    result.success(certificates)
+                }
                 "openNetworkSettings" -> result.success(PrivateDns.openSettings(this))
                 else -> result.notImplemented()
             }

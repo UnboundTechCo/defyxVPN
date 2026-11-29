@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:defyx_vpn/shared/services/app_integrity.dart';
 import 'package:defyx_vpn/shared/services/desktop_analytics.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -25,7 +26,9 @@ class TelemetryConsent {
   static bool _granted = false;
   static bool _decided = false;
 
-  static bool get isGranted => _granted;
+  /// Agreed to, and not a repackaged copy (AppIntegrity).
+  static bool get isGranted =>
+      _granted && (_isDesktop || AppIntegrity.isOfficial);
 
   /// Whether the user has answered the question at all.
   static bool get isDecided => _decided;
@@ -33,9 +36,10 @@ class TelemetryConsent {
   static bool get _isDesktop => Platform.isWindows || Platform.isLinux;
 
   /// Android, iOS and macOS have the Firebase SDKs. Windows and Linux only
-  /// report when the build has the Measurement Protocol stream set up.
+  /// report when the build has the Measurement Protocol stream set up. A
+  /// repackaged copy (AppIntegrity) never reports, and isn't asked.
   static bool get isSupported =>
-      _isDesktop ? DesktopAnalytics.isSupported : true;
+      _isDesktop ? DesktopAnalytics.isSupported : AppIntegrity.isOfficial;
 
   /// Reads the stored choice and applies it. Call once Firebase is ready.
   static Future<void> load(SharedPreferences? prefs) async {
@@ -58,17 +62,20 @@ class TelemetryConsent {
   }
 
   static Future<void> _apply({required bool discardStored}) async {
-    if (!isSupported) return;
     if (_isDesktop) {
+      if (!isSupported) return;
       if (discardStored) await DesktopAnalytics.instance.reset();
       return;
     }
+    // A repackaged copy: off, and nothing kept, whatever was chosen.
+    final enabled = _granted && AppIntegrity.isOfficial;
+    final discard = discardStored || !AppIntegrity.isOfficial;
     try {
-      await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(_granted);
+      await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(enabled);
       await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
-        _granted,
+        enabled,
       );
-      if (discardStored) {
+      if (discard) {
         await FirebaseCrashlytics.instance.deleteUnsentReports();
       }
     } catch (e) {

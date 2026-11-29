@@ -6,6 +6,7 @@ import 'package:defyx_vpn/modules/core/vpn_bridge.dart';
 import 'package:defyx_vpn/shared/providers/language_provider.dart';
 import 'package:defyx_vpn/shared/providers/haptics_provider.dart';
 import 'package:defyx_vpn/shared/services/app_traffic.dart';
+import 'package:defyx_vpn/shared/services/app_integrity.dart';
 import 'package:defyx_vpn/shared/services/crash_reporting_service.dart';
 import 'package:defyx_vpn/shared/services/desktop_error_logger.dart';
 import 'package:defyx_vpn/shared/services/go_crash.dart';
@@ -86,6 +87,9 @@ void main(List<String> arguments) async {
     debugPrint('Failed to set cache directory: $e');
     await DesktopErrorLogger().logError('setCacheDir', e);
   }
+
+  // Repackaged copies of the app don't report (AppIntegrity).
+  await AppIntegrity.check();
 
   // Analytics and crash reports stay off until the user agrees to them.
   // Without consent, crashes stay on the device and are deleted if the user
