@@ -448,14 +448,6 @@ class DefyxVpnService : VpnService() {
         }
     }
 
-    fun setTimezone(timezone: Float) {
-        try {
-            Android.setTimeZone(timezone)
-        } catch (e: Exception) {
-            log("Set Local Timezone failed: ${e.message}")
-        }
-    }
-
     fun getFlowLine(isTest: Boolean, token: String): String {
         return try {
             Android.getFlowLine(isTest, token)

@@ -497,9 +497,10 @@ class MainActivity : FlutterActivity() {
                     }
                     return@launch
                 }
-                val timezoneFloat = timezone.toFloat()
-                DefyxVpnService.getInstance().setTimezone(timezoneFloat)
-                result.success(true)
+                // Straight to the core: the service may not be created yet
+                // this early (its instance is then uninitialized).
+                Android.setTimeZone(timezone.toFloat())
+                withContext(Dispatchers.Main) { result.success(true) }
             } catch (e: Exception) {
                 Log.e("Set Local Timezone", "Set Local Timezone failed: ${e.message}", e)
                 withContext(Dispatchers.Main) {

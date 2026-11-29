@@ -80,7 +80,10 @@ class VPN {
     final now = DateTime.now();
     final offset = now.timeZoneOffset;
     final offsetInHours = offset.inMinutes / 60.0;
-    _vpnBridge.setTimezone(offsetInHours.toString());
+    // Not awaited: a failure must not become an uncaught error.
+    _vpnBridge
+        .setTimezone(offsetInHours.toString())
+        .catchError((Object e) => debugPrint('setTimezone failed: $e'));
     vpnUpdates.listen((msg) {
       _handleVPNUpdates(msg);
     });
