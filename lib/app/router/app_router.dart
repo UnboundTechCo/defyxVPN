@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:defyx_vpn/shared/services/crash_reporting_service.dart';
 
 import '../../modules/main/presentation/screens/main_screen.dart';
 import '../../modules/splash/presentation/splash_screen.dart';
@@ -210,8 +211,13 @@ class SafeBackButtonDispatcher extends RootBackButtonDispatcher {
   Future<bool> didPopRoute() async {
     try {
       return await super.didPopRoute();
-    } catch (e) {
+    } catch (e, stack) {
       debugPrint('Back press failed: $e');
+      CrashReportingService().recordError(
+        e,
+        stack,
+        reason: 'Back press failed (go_router popRoute)',
+      );
       return true;
     }
   }

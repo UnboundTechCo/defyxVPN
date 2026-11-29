@@ -10,6 +10,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:defyx_vpn/shared/services/crash_reporting_service.dart';
 
 class SyncMenuDropdown extends ConsumerStatefulWidget {
   const SyncMenuDropdown({super.key});
@@ -162,11 +163,16 @@ class _SyncMenuDropdownState extends ConsumerState<SyncMenuDropdown>
                     final String content;
                     try {
                       content = await result.xFile.readAsString();
-                    } catch (e) {
+                    } catch (e, stack) {
                       // Android pickers don't always enforce the extension:
                       // a binary file fails to decode as UTF-8. Like a file
                       // that fails verification, it is ignored.
                       debugPrint('Failed to read imported config: $e');
+                      CrashReportingService().recordError(
+                        e,
+                        stack,
+                        reason: 'Imported config is not text',
+                      );
                       return;
                     }
                     await flowline.saveFlowline(

@@ -4,6 +4,7 @@ import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage_const.da
 import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:defyx_vpn/shared/services/crash_reporting_service.dart';
 import '../models/method_sections.dart';
 import '../models/settings_item.dart';
 import '../models/settings_group.dart';
@@ -68,8 +69,13 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
     // to generate key pair"); the settings then only last until restart.
     try {
       await _secureStorage?.write(SettingsStorageKey.appSettings, jsonString);
-    } catch (e) {
+    } catch (e, stack) {
       debugPrint('Failed to save settings: $e');
+      CrashReportingService().recordError(
+        e,
+        stack,
+        reason: 'Settings not saved (secure storage)',
+      );
     }
   }
 
