@@ -12,7 +12,6 @@ import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import java.io.File
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -63,6 +62,7 @@ class DefyxVpnService : VpnService() {
 
     override fun onCreate() {
         super.onCreate()
+        CrashReports.onProcessStart(this)
         instance = this
         AppProxy.install()
         createNotificationChannel()
@@ -127,7 +127,7 @@ class DefyxVpnService : VpnService() {
             }
             true
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to start foreground: ${e.message}", e)
+            CrashReports.recordNonFatal("startForeground", e)
             false
         }
     }
@@ -500,18 +500,6 @@ class DefyxVpnService : VpnService() {
 
     fun setConnectionMethod(method: String) {
         connectionMethod = method
-    }
-
-    fun setCacheDir(cacheDir: String) {
-        try {
-            val directory = File(cacheDir)
-            if (!directory.exists()) {
-                directory.mkdirs()
-            }
-            Android.setCacheDir(cacheDir)
-        } catch (e: Exception) {
-            log("Set Cache Dir failed: ${e.message}")
-        }
     }
 
     fun login(email: String, password: String): String {

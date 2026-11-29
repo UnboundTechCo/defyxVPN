@@ -118,7 +118,7 @@ class MainActivity : FlutterActivity() {
                     NOTIFICATION_PERMISSION_REQUEST_CODE
             )
         } catch (e: ActivityNotFoundException) {
-            Log.e(TAG, "No screen to ask for the notification permission", e)
+            CrashReports.recordNonFatal("notification permission request", e)
         }
     }
 
@@ -144,6 +144,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CrashReports.onProcessStart(this)
 
         grantNotificationPermission()
         requestIgnoreBatteryOptimizations()
@@ -164,7 +165,7 @@ class MainActivity : FlutterActivity() {
                     startService(Intent(this, DefyxVpnService::class.java))
                     true
                 } catch (e: IllegalStateException) {
-                    Log.w(TAG, "Service start refused in the background", e)
+                    CrashReports.recordNonFatal("VPN service start in onCreate", e)
                     false
                 }
     }
@@ -502,7 +503,7 @@ class MainActivity : FlutterActivity() {
                 Android.setTimeZone(timezone.toFloat())
                 withContext(Dispatchers.Main) { result.success(true) }
             } catch (e: Exception) {
-                Log.e("Set Local Timezone", "Set Local Timezone failed: ${e.message}", e)
+                CrashReports.recordNonFatal("setTimezone", e)
                 withContext(Dispatchers.Main) {
                     result.error("PING_ERROR", "Failed to Set Local Timezone", e.localizedMessage)
                 }
@@ -614,10 +615,15 @@ class MainActivity : FlutterActivity() {
                     }
                     return@launch
                 }
-                DefyxVpnService.getInstance().setCacheDir(cacheDir)
-                result.success(true)
+                // Straight to the core, like setTimezone: called at start-up,
+                // before the service exists. The core also points Go's crash
+                // output here, and moves the last run's aside for main.dart
+                // to report.
+                File(cacheDir).mkdirs()
+                Android.setCacheDir(cacheDir)
+                withContext(Dispatchers.Main) { result.success(true) }
             } catch (e: Exception) {
-                Log.e("Set Cache Dir", "Set Cache Dir failed: ${e.message}", e)
+                CrashReports.recordNonFatal("setCacheDir", e)
                 withContext(Dispatchers.Main) {
                     result.error(
                             "SET_CACHE_DIR_ERROR",
@@ -727,32 +733,15 @@ class ProgressStreamHandler : EventChannel.StreamHandler, ProgressListener {
 
 class CrashStreamHandler : EventChannel.StreamHandler {
 
-    private var eventSink: EventChannel.EventSink? = null
-
+    // CrashReports records recovered Go panics for the whole process; this
+    // only shows them in the app's log while a UI listens.
     override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
-        this.eventSink = events
-        
-        // Register crash callback with Go library
-        Android.setCrashCallback(object : android.CrashListener {
-            override fun onCrash(functionName: String, errorMessage: String, stackTrace: String) {
-                // Forward crash info to Flutter via event channel
-                CoroutineScope(Dispatchers.Main).launch {
-                    eventSink?.success(
-                        mapOf(
-                            "functionName" to functionName,
-                            "errorMessage" to errorMessage,
-                            "stackTrace" to stackTrace,
-                            "platform" to "android"
-                        )
-                    )
-                }
-            }
-        })
+        CrashReports.panicForwarder = { crash ->
+            CoroutineScope(Dispatchers.Main).launch { events?.success(crash) }
+        }
     }
 
     override fun onCancel(arguments: Any?) {
-        this.eventSink = null
-        // Optionally unregister callback
-        Android.setCrashCallback(null)
+        CrashReports.panicForwarder = null
     }
 }
