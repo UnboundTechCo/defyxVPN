@@ -32,7 +32,11 @@ class AnimationService {
 
   void conditionalRepeat(AnimationController controller,
       {bool reverse = false}) {
-    if (shouldAnimate()) {
+    // A controller made on low battery got a zero duration from
+    // adjustDuration. Repeating that divides by a zero period (NaN toInt)
+    // once the battery is back up, so it stays still instead.
+    final duration = controller.duration;
+    if (shouldAnimate() && duration != null && duration > Duration.zero) {
       controller.repeat(reverse: reverse);
     } else {
       controller.stop();
