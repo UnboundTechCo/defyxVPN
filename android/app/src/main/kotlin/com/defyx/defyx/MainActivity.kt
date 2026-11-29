@@ -15,6 +15,7 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.net.VpnService
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -29,10 +30,14 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugin.common.StandardMethodCodec
 import io.flutter.plugins.googlemobileads.GoogleMobileAdsPlugin
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.*
+import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -45,6 +50,7 @@ class MainActivity : FlutterActivity() {
     private val CHANNEL = "com.defyx.vpn"
     private val STATUS_CHANNEL = "com.defyx.vpn_events"
     private val VIBRATION_CHANNEL = "com.defyx.vibration"
+    private val BATTERY_CHANNEL = "com.defyx.battery"
     private var eventSink: EventChannel.EventSink? = null
     private var pendingVpnResult: MethodChannel.Result? = null
     private var pendingConnectArgs: Map<String, Any>? = null
@@ -100,6 +106,31 @@ class MainActivity : FlutterActivity() {
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "com.defyx.crash_events")
                 .setStreamHandler(CrashStreamHandler())
         
+        // The battery level for AnimationService, off the main thread:
+        // BatteryManager asks a system service over binder, which can block
+        // for seconds (battery_plus ran it on the main thread: ANR).
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+        MethodChannel(
+                        messenger,
+                        BATTERY_CHANNEL,
+                        StandardMethodCodec.INSTANCE,
+                        messenger.makeBackgroundTaskQueue()
+                )
+                .setMethodCallHandler { call, result ->
+                    if (call.method != "level") {
+                        result.notImplemented()
+                        return@setMethodCallHandler
+                    }
+                    val level =
+                            try {
+                                (getSystemService(Context.BATTERY_SERVICE) as BatteryManager)
+                                        .getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+                            } catch (e: Exception) {
+                                -1
+                            }
+                    result.success(if (level in 0..100) level else -1)
+                }
+
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, VIBRATION_CHANNEL).setMethodCallHandler {
                 call, result ->
             vibrationPlugin.handleMethodCall(call, result)
@@ -713,9 +744,26 @@ private class MainThreadResult(private val result: MethodChannel.Result) : Metho
     }
 }
 
+/**
+ * The core's progress messages to Dart: state ("Data: VPN connected", ...)
+ * and a log line for nearly everything it does.
+ *
+ * Each message used to wait as its own main-thread task. A busy core logs
+ * faster than the main thread delivers, so the backlog grew until the main
+ * thread stalled (ANR in EventSink.success) or the heap ran out (OOM in
+ * onProgress). Messages now queue here and go out in batches, a few per
+ * main-loop turn. Past [MAX_PENDING], plain log lines are dropped and
+ * counted; state messages, which the app acts on, never are.
+ */
 class ProgressStreamHandler : EventChannel.StreamHandler, ProgressListener {
 
-    private var eventSink: EventChannel.EventSink? = null
+    @Volatile private var eventSink: EventChannel.EventSink? = null
+
+    private val queue = ConcurrentLinkedQueue<String>()
+    private val pending = AtomicInteger()
+    private val dropped = AtomicInteger()
+    private val scheduled = AtomicBoolean(false)
+    private val main = Handler(Looper.getMainLooper())
 
     override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
         this.eventSink = events
@@ -727,7 +775,51 @@ class ProgressStreamHandler : EventChannel.StreamHandler, ProgressListener {
     }
 
     override fun onProgress(msg: String?) {
-        CoroutineScope(Dispatchers.Main).launch { eventSink?.success(msg) }
+        val message = msg ?: return
+        if (!isState(message) && pending.get() >= MAX_PENDING) {
+            dropped.incrementAndGet()
+            return
+        }
+        queue.add(message)
+        pending.incrementAndGet()
+        if (scheduled.compareAndSet(false, true)) main.post(drain)
+    }
+
+    private val drain =
+            object : Runnable {
+                override fun run() {
+                    // Without a UI (the service runs on) they are let go.
+                    val sink = eventSink
+                    val skipped = dropped.getAndSet(0)
+                    if (skipped > 0) {
+                        sink?.success("[$skipped log lines dropped: the core logged faster than the app could take them]")
+                    }
+                    var sent = 0
+                    while (sent < BATCH) {
+                        val message = queue.poll() ?: break
+                        pending.decrementAndGet()
+                        sink?.success(message)
+                        sent++
+                    }
+                    if (queue.isNotEmpty()) {
+                        main.post(this) // The rest next turn, after other work.
+                        return
+                    }
+                    scheduled.set(false)
+                    // A message added after the last poll saw `scheduled` set.
+                    if (queue.isNotEmpty() && scheduled.compareAndSet(false, true)) {
+                        main.post(this)
+                    }
+                }
+            }
+
+    companion object {
+        private const val MAX_PENDING = 2000
+        private const val BATCH = 100
+
+        /** Messages the app acts on (see _handleVPNUpdates in vpn.dart). */
+        fun isState(message: String) =
+                message.startsWith("Data: ") || message.contains("VPN Service Destroyed")
     }
 }
 

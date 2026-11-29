@@ -43,6 +43,8 @@ class DefyxVpnService : VpnService() {
         // during a connect cannot leave an interface that nothing reads.
         private val lifecycle = Mutex()
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        @OptIn(ExperimentalCoroutinesApi::class)
+        private val logDispatcher = Dispatchers.IO.limitedParallelism(1)
 
         @Volatile private var vpnInterface: ParcelFileDescriptor? = null
         @Volatile private var listener: ((String) -> Unit)? = null
@@ -475,11 +477,17 @@ class DefyxVpnService : VpnService() {
         }
     }
 
+    // Into the core's log, off the calling thread: Android.log waits for
+    // the core's logger, which can be held while the core is busy (stopping,
+    // for one). onDestroy called it on the main thread: ANR. One at a time,
+    // so the lines keep their order.
     fun log(message: String) {
-        try {
-            Android.log(message)
-        } catch (e: Exception) {
-            Log.e("Get Flow Line", "Get Flow Line failed: ${e.message}", e)
+        scope.launch(logDispatcher) {
+            try {
+                Android.log(message)
+            } catch (e: Exception) {
+                Log.e(TAG, "Core log failed: ${e.message}", e)
+            }
         }
     }
 
