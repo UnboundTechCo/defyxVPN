@@ -89,9 +89,9 @@ class VPN {
     });
 
     // Listen for Go crash events and report to Crashlytics.
-    // Only mobile platforms implement the crash_events channel natively,
-    // so skip it on desktop to avoid MissingPluginException noise.
-    if (Platform.isAndroid || Platform.isIOS) {
+    // Android, iOS and macOS implement the crash_events channel natively;
+    // Windows and Linux don't (MissingPluginException).
+    if (Platform.isAndroid || Platform.isIOS || Platform.isMacOS) {
       crashUpdates.listen((crashData) {
         _handleCrashEvent(crashData);
       });

@@ -38,7 +38,38 @@ enum DefyxChannels {
     let progressHandler = ProgressStreamHandler()
     progressChannel.setStreamHandler(progressHandler)
 
+    let crashChannel = FlutterEventChannel(
+      name: "com.defyx.crash_events", binaryMessenger: messenger)
+    let crashHandler = CrashStreamHandler()
+    crashChannel.setStreamHandler(crashHandler)
+
     getLogs(progressHandler)
+    getCrashes(crashHandler)
+  }
+
+  /// Recovered Go panics from the app's core and the tunnel extension's,
+  /// collected in the app group (CrashStreamHandlerMacOS,
+  /// TunnelPanicListener), to Dart, which reports them (vpn.dart).
+  static func getCrashes(_ crashHandler: CrashStreamHandler) {
+    Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
+      guard let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn"),
+        let crashes = defaults.array(forKey: "go_crashes") as? [[String: String]],
+        !crashes.isEmpty
+      else { return }
+
+      for crash in crashes {
+        crashHandler.send(crash)
+      }
+
+      var current = defaults.array(forKey: "go_crashes") as? [[String: String]] ?? []
+      if current.count >= crashes.count {
+        current.removeFirst(crashes.count)
+      } else {
+        current.removeAll()
+      }
+      defaults.set(current, forKey: "go_crashes")
+      defaults.synchronize()
+    }
   }
 
   static func getLogs(_ progressHandler: ProgressStreamHandler) {
@@ -106,5 +137,25 @@ class StatusStreamHandler: NSObject, FlutterStreamHandler {
   func onCancel(withArguments arguments: Any?) -> FlutterError? {
     plugin.setEventSink({ _ in })
     return nil
+  }
+}
+
+class CrashStreamHandler: NSObject, FlutterStreamHandler {
+  private var eventSink: FlutterEventSink?
+
+  func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink)
+    -> FlutterError?
+  {
+    self.eventSink = events
+    return nil
+  }
+
+  func onCancel(withArguments arguments: Any?) -> FlutterError? {
+    self.eventSink = nil
+    return nil
+  }
+
+  func send(_ crashInfo: [String: String]) {
+    eventSink?(crashInfo)
   }
 }
