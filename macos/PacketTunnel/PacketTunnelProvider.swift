@@ -190,6 +190,10 @@ class ProgressStreamHandler: NSObject, MacosProgressListenerProtocol {
         if let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn") {
             var logs = defaults.stringArray(forKey: "vpn_logs") ?? []
             logs.append(msg ?? "")
+            // Only the app empties this list, so while it is closed the list
+            // only grew, and every line rewrote all of it. The newest lines
+            // are kept.
+            if logs.count > 500 { logs.removeFirst(logs.count - 500) }
             defaults.set(logs, forKey: "vpn_logs")
             defaults.synchronize()
         }

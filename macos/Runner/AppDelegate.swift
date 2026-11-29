@@ -3,40 +3,45 @@ import FlutterMacOS
 
 @main
 class AppDelegate: FlutterAppDelegate {
-  private var vpnPlugin: VpnPlugin?
-  private var eventSink: FlutterEventSink?
-
   override func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
     return true
   }
 
-  override func applicationDidFinishLaunching(_ notification: Notification) {
-    vpnPlugin = VpnPlugin()
+  override func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {
+    return true
+  }
+}
 
-    let controller = mainFlutterWindow?.contentViewController as! FlutterViewController
-    
-    let channel = FlutterMethodChannel(
-      name: "com.defyx.vpn",
-      binaryMessenger: controller.engine.binaryMessenger)
-    channel.setMethodCallHandler { [weak self] (call, result) in
-      self?.vpnPlugin?.handleMethodCall(call, result: result)
+/// The app's own channels. Registered by MainFlutterWindow right where the
+/// engine is made, before Dart runs: registered later (in
+/// applicationDidFinishLaunching, as before), Dart could listen first and
+/// get MissingPluginException for com.defyx.vpn_events (Crashlytics).
+enum DefyxChannels {
+  private static var vpnPlugin: VpnPlugin?
+
+  static func register(with controller: FlutterViewController) {
+    let vpnPlugin = VpnPlugin()
+    self.vpnPlugin = vpnPlugin
+    let messenger = controller.engine.binaryMessenger
+
+    let channel = FlutterMethodChannel(name: "com.defyx.vpn", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      vpnPlugin.handleMethodCall(call, result: result)
     }
 
     let eventChannel = FlutterEventChannel(
-      name: "com.defyx.vpn_events",
-      binaryMessenger: controller.engine.binaryMessenger)
-    eventChannel.setStreamHandler(StatusStreamHandler(plugin: vpnPlugin!))
+      name: "com.defyx.vpn_events", binaryMessenger: messenger)
+    eventChannel.setStreamHandler(StatusStreamHandler(plugin: vpnPlugin))
 
     let progressChannel = FlutterEventChannel(
-      name: "com.defyx.progress_events",
-      binaryMessenger: controller.engine.binaryMessenger)
+      name: "com.defyx.progress_events", binaryMessenger: messenger)
     let progressHandler = ProgressStreamHandler()
     progressChannel.setStreamHandler(progressHandler)
 
     getLogs(progressHandler)
   }
 
-  func getLogs(_ progressHandler: ProgressStreamHandler) {
+  static func getLogs(_ progressHandler: ProgressStreamHandler) {
     Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { _ in
       guard let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn"),
         let logs = defaults.stringArray(forKey: "vpn_logs"),

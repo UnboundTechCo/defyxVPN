@@ -366,13 +366,15 @@ class VpnPlugin: VpnStatusDelegate {
 private let appGroup = "group.de.unboundtech.defyxvpn"
 
 // The core reports progress from the app process here. Messages go through the
-// app group's defaults, where AppDelegate picks them up together with the ones
+// app group's defaults, where DefyxChannels picks them up together with the ones
 // the tunnel extension writes.
 class ProgressStreamHandlerMacOS: NSObject, MacosProgressListenerProtocol {
     func onProgress(_ msg: String?) {
         if let defaults = UserDefaults(suiteName: appGroup) {
             var logs = defaults.stringArray(forKey: "vpn_logs") ?? []
             logs.append(msg ?? "")
+            // Only the app empties this list; see PacketTunnelProvider.
+            if logs.count > 500 { logs.removeFirst(logs.count - 500) }
             defaults.set(logs, forKey: "vpn_logs")
             defaults.synchronize()
         }
