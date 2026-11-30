@@ -581,6 +581,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Speed test results go to Cloudflare when you run a test.';
 
   @override
+  String get privacyNoticeUsageCount =>
+      'Once a day while you\'re connected, the app sends DefyxVPN\'s servers an anonymous count: the platform and whether it\'s a TV, the app version, where you got the app, and whether you share usage statistics. No identifier, account or IP address is kept; it only tells us how many people use DefyxVPN.';
+
+  @override
   String get privacyNoticeOwnTraffic =>
       'While the VPN is connected, the app sends its own connections through it as well, apart from those that set up the VPN.';
 

@@ -11,6 +11,7 @@ import 'package:defyx_vpn/shared/services/crash_reporting_service.dart';
 import 'package:defyx_vpn/shared/services/desktop_error_logger.dart';
 import 'package:defyx_vpn/shared/services/go_crash.dart';
 import 'package:defyx_vpn/shared/services/telemetry_consent.dart';
+import 'package:defyx_vpn/shared/services/usage_count.dart';
 import 'package:defyx_vpn/shared/tv/tv_support.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,6 +59,10 @@ void main(List<String> arguments) async {
     debugPrint('Failed to load SharedPreferences: $e');
     await DesktopErrorLogger().logError('SharedPreferences.getInstance', e);
   }
+
+  // Before anything else writes preferences: tells a fresh install from an
+  // update, for the anonymous user count.
+  await UsageCount.recordInstallState(prefs);
 
   // On Windows/Linux, the native VPN engine cache can hold data from an older
   // app version that the current version can't parse. Clear it on upgrade so

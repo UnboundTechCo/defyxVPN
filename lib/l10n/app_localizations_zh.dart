@@ -560,6 +560,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get privacyNoticeSpeedTest => '运行测速时，测速结果会发送至 Cloudflare。';
 
   @override
+  String get privacyNoticeUsageCount =>
+      '连接期间，应用每天会向 DefyxVPN 的服务器发送一次匿名计数：平台及是否为电视、应用版本、您获取应用的渠道，以及您是否发送使用统计。不会保存任何标识符、账户或 IP 地址，这只是让我们了解有多少人在使用 DefyxVPN。';
+
+  @override
   String get privacyNoticeOwnTraffic =>
       'VPN 连接期间，应用自身的连接也会经过 VPN，建立 VPN 本身的连接除外。';
 
