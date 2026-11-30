@@ -1,0 +1,134 @@
+name: Build Windows Store
+
+on:
+  workflow_call:
+    inputs:
+      publish:
+        description: "Upload the MSIX to a Partner Center draft submission"
+        type: boolean
+        default: false
+
+jobs:
+  build-windows-store:
+    runs-on: windows-2022
+
+    steps:
+      - name: Check secrets
+        if: inputs.publish
+        shell: bash
+        env:
+          PARTNER_CENTER_TENANT_ID: ${{ secrets.PARTNER_CENTER_TENANT_ID }}
+          PARTNER_CENTER_SELLER_ID: ${{ secrets.PARTNER_CENTER_SELLER_ID }}
+          PARTNER_CENTER_CLIENT_ID: ${{ secrets.PARTNER_CENTER_CLIENT_ID }}
+          PARTNER_CENTER_CLIENT_SECRET: ${{ secrets.PARTNER_CENTER_CLIENT_SECRET }}
+        run: |
+          missing=()
+          for name in PARTNER_CENTER_TENANT_ID PARTNER_CENTER_SELLER_ID PARTNER_CENTER_CLIENT_ID PARTNER_CENTER_CLIENT_SECRET; do
+            [ -n "${!name}" ] || missing+=("$name")
+          done
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::Missing repository secrets: ${missing[*]}"
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: "3.47.6"
+          channel: "stable"
+          architecture: "x64"
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Get app version
+        id: get_version
+        uses: ./.github/actions/get-version
+
+      - name: Generate .env
+        uses: ./.github/actions/create-env
+        with:
+          secret_blob: ${{ toJson(secrets) }}
+          var_blob: ${{ toJson(vars) }}
+          os_name: "windows"
+
+      - name: Download DXcore-windows.zip
+        uses: ./.github/actions/fetch-dxcore
+        with:
+          asset: DXcore-windows.zip
+          path: DXcore-windows.zip
+          token: ${{ secrets.DXCORE_PRIVATE_ACCESS_TOKEN }}
+
+      - name: Unpack Windows Framework
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "windows/runner" | Out-Null
+          Expand-Archive -Path "DXcore-windows.zip" -DestinationPath "windows/runner" -Force
+          Move-Item "windows/runner/build/windows/*" "windows/runner/" -Force
+          Remove-Item "DXcore-windows.zip"
+
+      - name: Set build type
+        shell: bash
+        run: |
+          sed -i "s/appBuildType = '[^']*'/appBuildType = 'microsoftStore'/" lib/shared/global_vars.dart
+          grep -q "appBuildType = 'microsoftStore'" lib/shared/global_vars.dart
+
+      - name: Build Windows Release
+        shell: bash
+        run: flutter build windows --release
+
+      - name: Package MSIX
+        shell: bash
+        env:
+          VERSION: ${{ steps.get_version.outputs.version }}
+        run: |
+          mkdir -p build/windows/msix
+          dart run msix:create --store --build-windows false \
+            --version "$VERSION.0" \
+            --output-path build/windows/msix \
+            --output-name DefyxVPN-Windows-Store-x64
+          if [ ! -f build/windows/msix/DefyxVPN-Windows-Store-x64.msix ]; then
+            echo "::error::msix:create made no build/windows/msix/DefyxVPN-Windows-Store-x64.msix"
+            exit 1
+          fi
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        with:
+          subject-path: build/windows/msix/DefyxVPN-Windows-Store-x64.msix
+
+      - name: Upload MSIX artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-store
+          path: build/windows/msix/DefyxVPN-Windows-Store-x64.msix
+
+      - name: Set up Microsoft Store CLI
+        if: inputs.publish
+        uses: microsoft/microsoft-store-apppublisher@cc9910a8d59f2eb55cbb83df0a3800cf3b5300e0 # v1.4
+        with:
+          version: v0.4.4
+
+      - name: Upload to Partner Center (draft)
+        if: inputs.publish
+        shell: pwsh
+        env:
+          PARTNER_CENTER_TENANT_ID: ${{ secrets.PARTNER_CENTER_TENANT_ID }}
+          PARTNER_CENTER_SELLER_ID: ${{ secrets.PARTNER_CENTER_SELLER_ID }}
+          PARTNER_CENTER_CLIENT_ID: ${{ secrets.PARTNER_CENTER_CLIENT_ID }}
+          PARTNER_CENTER_CLIENT_SECRET: ${{ secrets.PARTNER_CENTER_CLIENT_SECRET }}
+        run: |
+          msstore reconfigure `
+            --tenantId $env:PARTNER_CENTER_TENANT_ID `
+            --sellerId $env:PARTNER_CENTER_SELLER_ID `
+            --clientId $env:PARTNER_CENTER_CLIENT_ID `
+            --clientSecret $env:PARTNER_CENTER_CLIENT_SECRET
+          if ($LASTEXITCODE -ne 0) { throw "msstore reconfigure failed" }
+
+          msstore publish build/windows/msix/DefyxVPN-Windows-Store-x64.msix `
+            --appId 9N0QTBZZ4KX4 `
+            --noCommit
+          if ($LASTEXITCODE -ne 0) { throw "msstore publish failed" }
