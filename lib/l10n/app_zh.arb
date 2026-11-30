@@ -181,6 +181,7 @@
   "privacyNoticeTelemetry": "仅在您于下方允许时：使用统计和崩溃报告会发送至 Google Firebase，其中包括您的网络服务提供商名称、连接方式以及 VPN 出口所在国家。",
   "privacyNoticeAds": "广告由 Google AdMob 提供，它可能会征求您对个性化广告的同意。",
   "privacyNoticeSpeedTest": "运行测速时，测速结果会发送至 Cloudflare。",
+  "privacyNoticeUsageCount": "连接期间，应用每天会向 DefyxVPN 的服务器发送一次匿名计数：平台及是否为电视、应用版本、您获取应用的渠道，以及您是否发送使用统计。不会保存任何标识符、账户或 IP 地址，这只是让我们了解有多少人在使用 DefyxVPN。",
   "privacyNoticeOwnTraffic": "VPN 连接期间，应用自身的连接也会经过 VPN，建立 VPN 本身的连接除外。",
   "privacyNoticeLocal": "您的网络服务提供商名称还会保存在本设备上，以加快之后的连接。",
   "privacyNoticeChangeLater": "您可以随时在“设置”>“诊断与实验”中更改此选择。",

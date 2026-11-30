@@ -46,8 +46,18 @@ class TelemetryConsent {
     final stored = prefs?.getBool(_key);
     _decided = stored != null;
     _granted = stored ?? false;
-    await _apply(discardStored: false);
+    await _apply(
+      discardStored: discardOnLoad(decided: _decided, granted: _granted),
+    );
   }
+
+  /// Whether reports kept on the device are deleted at start-up: while the
+  /// user has declined. Otherwise crashes recorded after a decline would
+  /// pile up and be sent if they agreed later. Before any answer they are
+  /// kept, and sent or deleted with the answer.
+  @visibleForTesting
+  static bool discardOnLoad({required bool decided, required bool granted}) =>
+      decided && !granted;
 
   static Future<void> set(bool granted) async {
     _granted = granted;

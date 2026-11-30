@@ -10,6 +10,7 @@ import 'package:defyx_vpn/shared/utils/tv_keyboard_helper.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Says what the app sends and where, and asks whether usage statistics and
 /// crash reports may be sent. Nothing goes to Firebase until the user ticks
@@ -29,6 +30,27 @@ class PrivacyNoticeDialog extends StatefulWidget {
 
   @override
   State<PrivacyNoticeDialog> createState() => _PrivacyNoticeDialogState();
+
+  /// Raised when the notice says something new: installs that accepted an
+  /// earlier one see it again, once (MainScreen). 2: the anonymous daily
+  /// user count (privacyNoticeUsageCount).
+  static const version = 2;
+  static const _versionKey = 'privacy_notice_version';
+
+  /// Whether this install accepted the current notice.
+  static Future<bool> hasAcceptedCurrent() async {
+    final prefs = await SharedPreferences.getInstance();
+    return (prefs.getInt(_versionKey) ?? 0) >= version;
+  }
+
+  static Future<void> _markAccepted() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_versionKey, version);
+    } catch (e) {
+      debugPrint('Failed to store the privacy notice version: $e');
+    }
+  }
 
   static Future<void> show(
     BuildContext context,
@@ -136,6 +158,7 @@ class _PrivacyNoticeDialogState extends State<PrivacyNoticeDialog> {
         await TelemetryConsent.set(_shareDiagnostics);
       }
       final accepted = await widget.onAccept();
+      if (accepted) await PrivacyNoticeDialog._markAccepted();
       if (!mounted) return;
       setState(() => _isLoading = false);
       if (accepted) {
@@ -151,6 +174,7 @@ class _PrivacyNoticeDialogState extends State<PrivacyNoticeDialog> {
 
   List<String> _items(AppLocalizations l10n) => [
     l10n.privacyNoticeConnection,
+    l10n.privacyNoticeUsageCount,
     if (TelemetryConsent.isSupported) l10n.privacyNoticeTelemetry,
     if (_isMobile) l10n.privacyNoticeAds,
     l10n.privacyNoticeSpeedTest,

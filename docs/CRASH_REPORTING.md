@@ -7,17 +7,25 @@ events.
 
 ## Consent
 
-Nothing leaves the device until the user agrees (`TelemetryConsent`).
-Crashlytics starts switched off (the flags in `AndroidManifest.xml` and
-`Info.plist`).
+No crash report or analytics event leaves the device until the user agrees
+(`TelemetryConsent`). Crashlytics and Analytics start switched off (the flags
+in `AndroidManifest.xml` and `Info.plist`).
 
-- **Crashes** are recorded either way. They stay on the device and are sent
-  after the user agrees, or deleted if the user declines.
+- **Crashes** are recorded either way. Before the user answers, they stay on
+  the device and are sent if the user agrees, or deleted if the user
+  declines. While the user has declined, they are deleted at every start, so
+  a later "yes" never sends crashes from a time they said no.
 - **Non-fatals** are recorded only with consent:
   - Dart: `CrashReportingService.recordError`
   - Kotlin: `CrashReports.recordNonFatal`
 - **Context** (custom keys and log lines) is written either way. It only
   travels inside reports, so the same rule applies to it.
+
+Separate from crash reporting, and not covered by this choice: the
+anonymous daily user count (`lib/shared/services/usage_count.dart`). Once a
+UTC day while connected, each official install tells DefyxVPN's servers its
+platform, TV or not, version, channel and consent answer, with no
+identifier. The privacy notice says so (`privacyNoticeUsageCount`).
 
 ## What is captured
 
