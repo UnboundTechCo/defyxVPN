@@ -74,12 +74,12 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       final adReadiness = ref.read(adReadinessCoordinatorProvider);
       if (adReadiness.canShowPrivacyDialog) {
         _showPrivacyNoticeDialog();
-      } else if ((TelemetryConsent.isSupported &&
+      } else if ((TelemetryConsent.asksConsent &&
               !TelemetryConsent.isDecided) ||
           !await PrivacyNoticeDialog.hasAcceptedCurrent()) {
-        // Users who accepted an earlier notice: they were never asked about
-        // telemetry, which now stays off until they answer, or the notice
-        // has said something new since (PrivacyNoticeDialog.version).
+        // Users who accepted an earlier notice: in the EU, EEA, UK and
+        // Switzerland they must answer before anything is shared, or the
+        // notice has said something new since (PrivacyNoticeDialog.version).
         if (!mounted) return;
         PrivacyNoticeDialog.show(
           context,

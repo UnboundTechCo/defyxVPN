@@ -37,8 +37,9 @@
         android:banner="@drawable/tv_banner"
         android:networkSecurityConfig="@xml/network_security_config">
 
-        <!-- Telemetry stays off until the user agrees to it, see
-             TelemetryConsent. Firebase Sessions follows Crashlytics. -->
+        <!-- Telemetry starts off; TelemetryConsent turns it on at start-up
+             when the user's choice, or the default for their region,
+             allows it. Firebase Sessions follows Crashlytics. -->
         <meta-data
             android:name="firebase_analytics_collection_enabled"
             android:value="false" />

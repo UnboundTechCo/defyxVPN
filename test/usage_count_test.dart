@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:defyx_vpn/shared/services/telemetry_consent.dart';
 import 'package:defyx_vpn/shared/services/usage_count.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -133,7 +136,7 @@ void main() {
     var accept = true;
     final now = DateTime.utc(2026, 11, 30, 8);
 
-    setUp(() {
+    setUp(() async {
       sent.clear();
       accept = true;
       PackageInfo.setMockInitialValues(
@@ -144,6 +147,7 @@ void main() {
         buildSignature: '',
       );
       SharedPreferences.setMockInitialValues({UsageCount.installKey: 'new'});
+      await TelemetryConsent.load(null); // on by default
       UsageCount.isEnabled = () => true;
       UsageCount.send = (body) async {
         sent.add(body);
@@ -173,21 +177,44 @@ void main() {
         );
         expect(sent.single, containsPair('version', '5.16.9+340'));
         expect(sent.single, containsPair('new_install', true));
-        expect(sent.single, containsPair('consent', 'undecided'));
+        expect(sent.single, containsPair('consent', 'yes'));
 
         final prefs = await SharedPreferences.getInstance();
         expect(prefs.getString(UsageCount.installKey), 'counted');
       },
     );
 
-    test('a count the server did not take is sent again', () async {
+    // A timeout can hide that the server took it: never send a day twice.
+    test('a count without an answer is not sent again that day', () async {
       accept = false;
       await UsageCount.countToday(now: now);
       accept = true;
       await UsageCount.countToday(now: now);
 
+      expect(sent, hasLength(1));
+      await UsageCount.countToday(now: now.add(const Duration(days: 1)));
       expect(sent, hasLength(2));
-      expect(sent.last, containsPair('new_install', true));
+      expect(sent.last, containsPair('new_install', false));
+    });
+
+    test('a send that throws still marks the day', () async {
+      UsageCount.send = (body) async {
+        sent.add(body);
+        throw const SocketException('timed out');
+      };
+      await UsageCount.countToday(now: now);
+      await UsageCount.countToday(now: now);
+      expect(sent, hasLength(1));
+    });
+
+    test('reports usage statistics turned off', () async {
+      SharedPreferences.setMockInitialValues({
+        UsageCount.installKey: 'new',
+        'telemetry_consent': false,
+      });
+      await TelemetryConsent.load(await SharedPreferences.getInstance());
+      await UsageCount.countToday(now: now);
+      expect(sent.single, containsPair('consent', 'no'));
     });
 
     test('nothing goes out when counting is off', () async {

@@ -12,9 +12,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Says what the app sends and where, and asks whether usage statistics and
-/// crash reports may be sent. Nothing goes to Firebase until the user ticks
-/// the box; it starts unticked.
+/// Says what the app sends and where. Usage statistics and crash reports
+/// are on by default and turned off in Settings › Diagnostics & Experiments.
+/// In the EU, the EEA, the UK and Switzerland they start off, and the notice
+/// asks with a checkbox, unticked (TelemetryConsent.asksConsent).
 class PrivacyNoticeDialog extends StatefulWidget {
   final Future<bool> Function() onAccept;
 
@@ -33,8 +34,9 @@ class PrivacyNoticeDialog extends StatefulWidget {
 
   /// Raised when the notice says something new: installs that accepted an
   /// earlier one see it again, once (MainScreen). 2: the anonymous daily
-  /// user count (privacyNoticeUsageCount).
-  static const version = 2;
+  /// user count (privacyNoticeUsageCount). 3: usage statistics are on by
+  /// default, turned off in Settings.
+  static const version = 3;
   static const _versionKey = 'privacy_notice_version';
 
   /// Whether this install accepted the current notice.
@@ -93,6 +95,7 @@ class _PrivacyNoticeDialogState extends State<PrivacyNoticeDialog> {
   static const Color _panelColor = Color(0xFFF4F5F6);
 
   bool _isLoading = false;
+  final _asksConsent = TelemetryConsent.asksConsent;
   late bool _shareDiagnostics = TelemetryConsent.isGranted;
   final _scroll = ScrollController();
 
@@ -154,9 +157,7 @@ class _PrivacyNoticeDialogState extends State<PrivacyNoticeDialog> {
       if (_isLoading) return;
       setState(() => _isLoading = true);
 
-      if (TelemetryConsent.isSupported) {
-        await TelemetryConsent.set(_shareDiagnostics);
-      }
+      if (_asksConsent) await TelemetryConsent.set(_shareDiagnostics);
       final accepted = await widget.onAccept();
       if (accepted) await PrivacyNoticeDialog._markAccepted();
       if (!mounted) return;
@@ -175,7 +176,10 @@ class _PrivacyNoticeDialogState extends State<PrivacyNoticeDialog> {
   List<String> _items(AppLocalizations l10n) => [
     l10n.privacyNoticeConnection,
     l10n.privacyNoticeUsageCount,
-    if (TelemetryConsent.isSupported) l10n.privacyNoticeTelemetry,
+    if (TelemetryConsent.isSupported)
+      _asksConsent
+          ? l10n.privacyNoticeTelemetryOptIn
+          : l10n.privacyNoticeTelemetry,
     if (_isMobile) l10n.privacyNoticeAds,
     l10n.privacyNoticeSpeedTest,
     l10n.privacyNoticeOwnTraffic,
@@ -356,7 +360,7 @@ class _PrivacyNoticeDialogState extends State<PrivacyNoticeDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (TelemetryConsent.isSupported) ...[
+          if (_asksConsent) ...[
             _buildConsent(l10n, bodySize, hint),
             SizedBox(height: 14),
           ],
