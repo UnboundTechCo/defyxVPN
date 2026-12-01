@@ -2,20 +2,21 @@
 
 Where crashes are captured, what a report contains, and how to read them.
 Crashlytics covers Android, iOS and macOS. Windows and Linux have no
-Crashlytics; they log locally and, with consent, send analytics `exception`
-events.
+Crashlytics; they log locally and, while sharing is on, send analytics
+`exception` events.
 
 ## Consent
 
-No crash report or analytics event leaves the device until the user agrees
-(`TelemetryConsent`). Crashlytics and Analytics start switched off (the flags
-in `AndroidManifest.xml` and `Info.plist`).
+Crash reports and analytics are on by default. The user turns them off with
+Share Diagnostics in Settings › Diagnostics & Experiments (`TelemetryConsent`).
+The privacy notice says so; it doesn't ask. Crashlytics and Analytics start
+switched off (the flags in `AndroidManifest.xml` and `Info.plist`) and are
+switched on at start-up, unless the user turned them off.
 
-- **Crashes** are recorded either way. Before the user answers, they stay on
-  the device and are sent if the user agrees, or deleted if the user
-  declines. While the user has declined, they are deleted at every start, so
-  a later "yes" never sends crashes from a time they said no.
-- **Non-fatals** are recorded only with consent:
+- **Crashes** are recorded either way. While sharing is off, they are deleted
+  at every start, so turning it back on never sends crashes from a time it
+  was off.
+- **Non-fatals** are recorded only while sharing is on:
   - Dart: `CrashReportingService.recordError`
   - Kotlin: `CrashReports.recordNonFatal`
 - **Context** (custom keys and log lines) is written either way. It only
@@ -24,8 +25,9 @@ in `AndroidManifest.xml` and `Info.plist`).
 Separate from crash reporting, and not covered by this choice: the
 anonymous daily user count (`lib/shared/services/usage_count.dart`). Once a
 UTC day while connected, each official install tells DefyxVPN's servers its
-platform, TV or not, version, channel and consent answer, with no
-identifier. The privacy notice says so (`privacyNoticeUsageCount`).
+platform, TV or not, version, channel and whether sharing is on, with no
+identifier. It goes out at most once a day: the day is marked before it's
+sent, so a count the server took but whose answer was lost isn't sent again. The privacy notice says so (`privacyNoticeUsageCount`).
 
 ## What is captured
 
@@ -105,7 +107,7 @@ Log lines (Crashlytics keeps the last 64 KB per session):
 - `app: paused`
 - Go crash output, for core crashes
 
-With analytics consent, analytics events show up as breadcrumbs too.
+While analytics is on, analytics events show up as breadcrumbs too.
 
 Only the app's own state goes into context. No server addresses, accounts or
 traffic, and no raw core logs.
@@ -142,7 +144,7 @@ Repackaged copies carry our Firebase settings, so their crashes land in our
 project. `AppIntegrity` (`lib/shared/services/app_integrity.dart`) compares
 the Android install's signing certificate with `officialSigners`. For any
 other signer, `TelemetryConsent` keeps Crashlytics and Analytics off,
-deletes stored reports, and doesn't ask the question.
+deletes stored reports, and Settings doesn't offer the switch.
 
 The check is off while `officialSigners` is empty. Fill it with the SHA-256
 of every key we sign with:

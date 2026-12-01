@@ -34,7 +34,7 @@
 		<array>
 			<string>packet-tunnel-provider</string>
 		</array>
-		<!-- Telemetry stays off until the user agrees to it, see TelemetryConsent. -->
+		<!-- Telemetry starts off; TelemetryConsent turns it on at start-up unless the user turned it off in Settings. -->
 		<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
 		<false />
 		<key>FirebaseCrashlyticsCollectionEnabled</key>

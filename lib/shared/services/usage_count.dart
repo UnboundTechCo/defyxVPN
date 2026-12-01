@@ -19,8 +19,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///
 /// Once a UTC day, the first time the VPN is connected, the app tells
 /// DefyxVPN's servers (POST /analytics/app-usage) its platform, whether it's
-/// a TV, its version, where it came from and the user's answer to sharing
-/// usage statistics, plus whether this is its first count this week, this
+/// a TV, its version, where it came from and whether usage statistics are
+/// shared (on unless turned off in Settings), plus whether this is its first count this week, this
 /// month and ever. No identifier, account or token goes with it, and only
 /// while connected, so it leaves through the tunnel. The privacy notice says
 /// so (privacyNoticeUsageCount).
@@ -88,8 +88,10 @@ class UsageCount {
     }, fireImmediately: true);
   }
 
-  /// Sends today's count unless it went out already. On failure it's tried
-  /// again on the next connect.
+  /// Sends today's count unless it went out already. At most once a day: the
+  /// day is marked before the count goes out, so a count the server took but
+  /// whose answer never arrived (a timeout through the tunnel) isn't sent
+  /// twice. A failed count is lost, not retried.
   @visibleForTesting
   static Future<void> countToday({DateTime? now}) async {
     if (_sending || !isEnabled()) return;
@@ -98,8 +100,9 @@ class UsageCount {
       final prefs = await SharedPreferences.getInstance();
       final due = pending(UsageCountState.from(prefs), now ?? DateTime.now());
       if (due == null) return;
-      if (!await send(await _body(due))) return;
+      final body = await _body(due);
       await due.save(prefs);
+      if (!await send(body)) debugPrint('Usage count not taken');
     } catch (e) {
       debugPrint('Usage count failed: $e');
     } finally {
@@ -158,11 +161,7 @@ class UsageCount {
           ? info.version
           : '${info.version}+${info.buildNumber}',
       'tv': TvSupport.isTv,
-      'consent': !TelemetryConsent.isDecided
-          ? 'undecided'
-          : TelemetryConsent.isGranted
-          ? 'yes'
-          : 'no',
+      'consent': TelemetryConsent.isGranted ? 'yes' : 'no',
       'first_week': due.firstWeek,
       'first_month': due.firstMonth,
       'new_install': due.newInstall,
@@ -228,7 +227,7 @@ class DueCount {
   final bool firstMonth;
   final bool newInstall;
 
-  /// After the server took it, so a failed count is sent again.
+  /// Before it goes out, so it goes out at most once.
   Future<void> save(SharedPreferences prefs) async {
     await prefs.setString(UsageCount.dayKey, day);
     await prefs.setString(UsageCount.weekKey, week);

@@ -96,9 +96,8 @@ void main(List<String> arguments) async {
   // Repackaged copies of the app don't report (AppIntegrity).
   await AppIntegrity.check();
 
-  // Analytics and crash reports stay off until the user agrees to them.
-  // Without consent, crashes stay on the device and are deleted if the user
-  // declines.
+  // Analytics and crash reports are on unless the user turned them off in
+  // Settings. While off, crashes recorded on the device are deleted.
   await TelemetryConsent.load(prefs);
 
   // A Go crash in the last run, which setCacheDir has just moved aside, and
@@ -138,8 +137,8 @@ void main(List<String> arguments) async {
 }
 
 /// Sends uncaught errors to Crashlytics (Android, iOS, macOS) or, on Windows
-/// and Linux, to the local log and with consent to analytics as `exception`
-/// events (DesktopAnalytics; the Firebase SDKs don't exist there).
+/// and Linux, to the local log and, while sharing is on, to analytics as
+/// `exception` events (DesktopAnalytics; the Firebase SDKs don't exist there).
 Future<void> _setUpErrorReporting() async {
   if (Platform.isWindows || Platform.isLinux) {
     FlutterError.onError = (errorDetails) {

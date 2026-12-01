@@ -20,7 +20,6 @@ import 'package:defyx_vpn/modules/main/presentation/widgets/tips_widget.dart';
 import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
 import 'package:defyx_vpn/shared/providers/ad_readiness_coordinator.dart';
 import 'package:defyx_vpn/shared/services/animation_service.dart';
-import 'package:defyx_vpn/shared/services/telemetry_consent.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flame/game.dart';
@@ -74,12 +73,9 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       final adReadiness = ref.read(adReadinessCoordinatorProvider);
       if (adReadiness.canShowPrivacyDialog) {
         _showPrivacyNoticeDialog();
-      } else if ((TelemetryConsent.isSupported &&
-              !TelemetryConsent.isDecided) ||
-          !await PrivacyNoticeDialog.hasAcceptedCurrent()) {
-        // Users who accepted an earlier notice: they were never asked about
-        // telemetry, which now stays off until they answer, or the notice
-        // has said something new since (PrivacyNoticeDialog.version).
+      } else if (!await PrivacyNoticeDialog.hasAcceptedCurrent()) {
+        // Users who accepted an earlier notice: it has said something new
+        // since (PrivacyNoticeDialog.version).
         if (!mounted) return;
         PrivacyNoticeDialog.show(
           context,

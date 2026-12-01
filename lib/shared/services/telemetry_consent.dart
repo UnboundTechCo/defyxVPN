@@ -7,17 +7,20 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Whether the user agreed to share usage statistics and crash reports.
+/// Whether usage statistics and crash reports are shared.
+///
+/// On unless the user turns it off, in Settings › Diagnostics & Experiments
+/// (the privacy notice says so; it no longer asks). Only a choice made there
+/// is stored.
 ///
 /// Firebase Analytics and Crashlytics start switched off (see the flags in
 /// AndroidManifest.xml and Info.plist) and send nothing, not even their
-/// settings requests, until [set] is called with true. Firebase Sessions
-/// follows Crashlytics. Crashes recorded before the choice stay on the device;
-/// they are sent after the user agrees and deleted if they decline.
+/// settings requests, until [load] applies the choice at start-up. Firebase
+/// Sessions follows Crashlytics. While the user has it off, nothing is sent
+/// and reports kept on the device are deleted.
 ///
 /// Windows and Linux send through DesktopAnalytics, which sends nothing
-/// without consent and forgets the install's analytics ID when the user
-/// declines.
+/// while it's off and forgets the install's analytics ID when turned off.
 class TelemetryConsent {
   TelemetryConsent._();
 
@@ -26,18 +29,20 @@ class TelemetryConsent {
   static bool _granted = false;
   static bool _decided = false;
 
-  /// Agreed to, and not a repackaged copy (AppIntegrity).
+  /// On, and not a repackaged copy (AppIntegrity).
   static bool get isGranted =>
       _granted && (_isDesktop || AppIntegrity.isOfficial);
 
-  /// Whether the user has answered the question at all.
-  static bool get isDecided => _decided;
+  /// Without a stored choice: on.
+  @visibleForTesting
+  static const defaultGranted = true;
 
   static bool get _isDesktop => Platform.isWindows || Platform.isLinux;
 
   /// Android, iOS and macOS have the Firebase SDKs. Windows and Linux only
   /// report when the build has the Measurement Protocol stream set up. A
-  /// repackaged copy (AppIntegrity) never reports, and isn't asked.
+  /// repackaged copy (AppIntegrity) never reports, and Settings doesn't
+  /// offer the switch.
   static bool get isSupported =>
       _isDesktop ? DesktopAnalytics.isSupported : AppIntegrity.isOfficial;
 
@@ -45,16 +50,15 @@ class TelemetryConsent {
   static Future<void> load(SharedPreferences? prefs) async {
     final stored = prefs?.getBool(_key);
     _decided = stored != null;
-    _granted = stored ?? false;
+    _granted = stored ?? defaultGranted;
     await _apply(
       discardStored: discardOnLoad(decided: _decided, granted: _granted),
     );
   }
 
   /// Whether reports kept on the device are deleted at start-up: while the
-  /// user has declined. Otherwise crashes recorded after a decline would
-  /// pile up and be sent if they agreed later. Before any answer they are
-  /// kept, and sent or deleted with the answer.
+  /// user has it off. Otherwise crashes recorded while it was off would pile
+  /// up and be sent if they turned it on later.
   @visibleForTesting
   static bool discardOnLoad({required bool decided, required bool granted}) =>
       decided && !granted;

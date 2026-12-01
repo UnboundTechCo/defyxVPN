@@ -570,7 +570,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyNoticeTelemetry =>
-      'Only if you allow it below: usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit.';
+      'Usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments.';
 
   @override
   String get privacyNoticeAds =>
@@ -593,16 +593,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your internet provider\'s name is also kept on this device to speed up later connections.';
 
   @override
-  String get privacyNoticeChangeLater =>
-      'You can change this at any time in Settings › Diagnostics & Experiments.';
-
-  @override
   String get privacyNoticeVpnProfile =>
       'By continuing, you agree to install the VPN profile.';
-
-  @override
-  String get privacyNoticeShareDiagnostics =>
-      'Share usage statistics and crash reports';
 
   @override
   String get privacyNoticeGotIt => 'Got it';

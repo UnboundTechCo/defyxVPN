@@ -17,8 +17,8 @@ class FirebaseAnalyticsService {
 
   bool get _usesDesktopAnalytics => Platform.isWindows || Platform.isLinux;
 
-  // Null until the user agrees to share usage statistics, so no event is even
-  // handed to Firebase before that.
+  // Null while the user has usage statistics turned off (TelemetryConsent),
+  // so no event is even handed to Firebase then.
   FirebaseAnalytics? get _analyticsInstance {
     if (_usesDesktopAnalytics || !TelemetryConsent.isGranted) return null;
     _analytics ??= FirebaseAnalytics.instance;

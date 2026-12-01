@@ -568,7 +568,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get privacyNoticeTelemetry =>
-      'فقط اگر پایین اجازه بدی: آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره.';
+      'آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره. اگه نخوای، می‌تونی «ارسال داده‌های عیب‌یابی» رو توی ترجیحات، بخش «عیب‌یابی و آزمایش‌ها»، خاموش کنی.';
 
   @override
   String get privacyNoticeAds =>
@@ -591,16 +591,8 @@ class AppLocalizationsFa extends AppLocalizations {
       'نام ارائه‌دهنده اینترنتت روی همین دستگاه نگه داشته میشه، تا اتصال‌های بعدی سریع‌تر برقرار بشن.';
 
   @override
-  String get privacyNoticeChangeLater =>
-      'هر وقت خواستی می‌تونی این انتخاب رو توی ترجیحات، بخش «عیب‌یابی و آزمایش‌ها»، عوض کنی.';
-
-  @override
   String get privacyNoticeVpnProfile =>
       'با ادامه، با نصب پروفایل VPN موافقت می‌کنی.';
-
-  @override
-  String get privacyNoticeShareDiagnostics =>
-      'ارسال آمار استفاده و گزارش‌های خرابی';
 
   @override
   String get privacyNoticeGotIt => 'متوجه شدم';
