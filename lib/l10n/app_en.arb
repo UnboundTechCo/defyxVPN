@@ -898,7 +898,19 @@
 
   "privacyNoticeTelemetry": "Usage statistics and crash reports go to Google Firebase. They include your internet provider's name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments.",
   "@privacyNoticeTelemetry": {
-    "description": "Privacy notice item about Firebase: on by default, turned off in Settings. Shown as a list item; the app draws the bullet, so do not add one."
+    "description": "Privacy notice item about Firebase: on by default, turned off in Settings. Shown outside the EU, EEA, UK and Switzerland. Shown as a list item; the app draws the bullet, so do not add one."
+  },
+  "privacyNoticeTelemetryOptIn": "Only if you allow it below: usage statistics and crash reports go to Google Firebase. They include your internet provider's name, the connection method and the country of the VPN exit.",
+  "@privacyNoticeTelemetryOptIn": {
+    "description": "Privacy notice item about Firebase, shown in the EU, EEA, UK and Switzerland, where the notice asks with a checkbox below it. Shown as a list item; the app draws the bullet, so do not add one."
+  },
+  "privacyNoticeShareDiagnostics": "Share usage statistics and crash reports",
+  "@privacyNoticeShareDiagnostics": {
+    "description": "Label of the consent checkbox in the privacy notice (EU, EEA, UK and Switzerland only)"
+  },
+  "privacyNoticeChangeLater": "You can change this at any time in Settings › Diagnostics & Experiments.",
+  "@privacyNoticeChangeLater": {
+    "description": "Privacy notice hint under the consent checkbox. Use the names shown for Settings and for the Diagnostics & Experiments entry in this language."
   },
 
   "privacyNoticeAds": "Ads come from Google AdMob, which may ask for your consent to personalize them.",

@@ -8,14 +8,22 @@ Crashlytics; they log locally and, while sharing is on, send analytics
 ## Consent
 
 Crash reports and analytics are on by default. The user turns them off with
-Share Diagnostics in Settings › Diagnostics & Experiments (`TelemetryConsent`).
-The privacy notice says so; it doesn't ask. Crashlytics and Analytics start
-switched off (the flags in `AndroidManifest.xml` and `Info.plist`) and are
-switched on at start-up, unless the user turned them off.
+Share Diagnostics in Settings › Diagnostics & Experiments (`TelemetryConsent`),
+and the privacy notice says so.
 
-- **Crashes** are recorded either way. While sharing is off, they are deleted
-  at every start, so turning it back on never sends crashes from a time it
-  was off.
+In the EU, the EEA, the UK and Switzerland they are off until the user
+agrees: the notice asks with a checkbox, unticked. `ConsentRegion` decides
+this on the device, from the time zone (the IP address is the VPN exit's),
+and from the locales when the time zone is unknown or UTC.
+
+Crashlytics and Analytics start switched off (the flags in
+`AndroidManifest.xml` and `Info.plist`). At start-up they are switched on
+when the user's choice, or the default for their region, allows it.
+
+- **Crashes** are recorded either way. Until a user who is asked answers,
+  they stay on the device, to be sent on a yes. While sharing is off, they
+  are deleted at every start, so turning it back on never sends crashes from
+  a time it was off.
 - **Non-fatals** are recorded only while sharing is on:
   - Dart: `CrashReportingService.recordError`
   - Kotlin: `CrashReports.recordNonFatal`
@@ -144,7 +152,8 @@ Repackaged copies carry our Firebase settings, so their crashes land in our
 project. `AppIntegrity` (`lib/shared/services/app_integrity.dart`) compares
 the Android install's signing certificate with `officialSigners`. For any
 other signer, `TelemetryConsent` keeps Crashlytics and Analytics off,
-deletes stored reports, and Settings doesn't offer the switch.
+deletes stored reports, and neither the notice nor Settings offers the
+choice.
 
 The check is off while `officialSigners` is empty. Fill it with the SHA-256
 of every key we sign with:

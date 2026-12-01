@@ -13,8 +13,9 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Says what the app sends and where. Usage statistics and crash reports
-/// are on by default and turned off in Settings › Diagnostics & Experiments
-/// (TelemetryConsent); the notice no longer asks.
+/// are on by default and turned off in Settings › Diagnostics & Experiments.
+/// In the EU, the EEA, the UK and Switzerland they start off, and the notice
+/// asks with a checkbox, unticked (TelemetryConsent.asksConsent).
 class PrivacyNoticeDialog extends StatefulWidget {
   final Future<bool> Function() onAccept;
 
@@ -91,8 +92,11 @@ class _PrivacyNoticeDialogState extends State<PrivacyNoticeDialog> {
   static const Color _bodyColor = Color(0xFF595959);
   static const Color _hintColor = Color(0xFF6B6B6B);
   static const Color _dividerColor = Color(0xFFE6E6E6);
+  static const Color _panelColor = Color(0xFFF4F5F6);
 
   bool _isLoading = false;
+  final _asksConsent = TelemetryConsent.asksConsent;
+  late bool _shareDiagnostics = TelemetryConsent.isGranted;
   final _scroll = ScrollController();
 
   // Dividers show only while text is hidden past that edge.
@@ -153,6 +157,7 @@ class _PrivacyNoticeDialogState extends State<PrivacyNoticeDialog> {
       if (_isLoading) return;
       setState(() => _isLoading = true);
 
+      if (_asksConsent) await TelemetryConsent.set(_shareDiagnostics);
       final accepted = await widget.onAccept();
       if (accepted) await PrivacyNoticeDialog._markAccepted();
       if (!mounted) return;
@@ -171,7 +176,10 @@ class _PrivacyNoticeDialogState extends State<PrivacyNoticeDialog> {
   List<String> _items(AppLocalizations l10n) => [
     l10n.privacyNoticeConnection,
     l10n.privacyNoticeUsageCount,
-    if (TelemetryConsent.isSupported) l10n.privacyNoticeTelemetry,
+    if (TelemetryConsent.isSupported)
+      _asksConsent
+          ? l10n.privacyNoticeTelemetryOptIn
+          : l10n.privacyNoticeTelemetry,
     if (_isMobile) l10n.privacyNoticeAds,
     l10n.privacyNoticeSpeedTest,
     l10n.privacyNoticeOwnTraffic,
@@ -342,7 +350,8 @@ class _PrivacyNoticeDialogState extends State<PrivacyNoticeDialog> {
     );
   }
 
-  // Fixed below the scrolling text, so the button is always in reach.
+  // Fixed below the scrolling text, so the choice and the button are
+  // always in reach.
   Widget _buildFooter(AppLocalizations l10n, double bodySize, TextStyle hint) {
     final showVpnProfile = _isMobile && widget.mentionVpnProfile;
     return Padding(
@@ -351,6 +360,10 @@ class _PrivacyNoticeDialogState extends State<PrivacyNoticeDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (_asksConsent) ...[
+            _buildConsent(l10n, bodySize, hint),
+            SizedBox(height: 14),
+          ],
           // Right above the button it describes.
           if (showVpnProfile) ...[
             Text(
@@ -393,6 +406,59 @@ class _PrivacyNoticeDialogState extends State<PrivacyNoticeDialog> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  // One focus stop for the remote: the whole panel toggles, the checkbox
+  // itself does not take focus. The hint sits under the label it explains.
+  Widget _buildConsent(AppLocalizations l10n, double bodySize, TextStyle hint) {
+    final label = TextStyle(
+      fontFamily: AppTheme.fontFamily,
+      fontSize: bodySize,
+      height: 1.4,
+      fontWeight: FontWeight.w500,
+      color: _titleColor,
+    );
+    // Centre the label's first line on the 48px checkbox.
+    final labelTop = math.max(0.0, (48 - bodySize * 1.4) / 2);
+    return Material(
+      color: _panelColor,
+      borderRadius: BorderRadius.circular(12),
+      child: TvFocusable(
+        onTap: () => setState(() => _shareDiagnostics = !_shareDiagnostics),
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(2, 0, 14, 10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExcludeFocus(
+                child: Checkbox(
+                  value: _shareDiagnostics,
+                  activeColor: _accent,
+                  side: const BorderSide(color: Color(0xFF8A8A8A), width: 1.5),
+                  onChanged: (value) =>
+                      setState(() => _shareDiagnostics = value ?? false),
+                ),
+              ),
+              SizedBox(width: 2),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(top: labelTop),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.privacyNoticeShareDiagnostics, style: label),
+                      SizedBox(height: 2),
+                      Text(l10n.privacyNoticeChangeLater, style: hint),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

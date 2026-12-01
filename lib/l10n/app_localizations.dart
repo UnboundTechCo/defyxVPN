@@ -1164,11 +1164,29 @@ abstract class AppLocalizations {
   /// **'When the app starts and when you connect, it fetches connection settings and looks up your internet provider from your IP address, using DefyxVPN\'s servers and IP lookup services such as freeipapi.com and ip.sb. Your account details are sent when you sign in to Premium.'**
   String get privacyNoticeConnection;
 
-  /// Privacy notice item about Firebase: on by default, turned off in Settings. Shown as a list item; the app draws the bullet, so do not add one.
+  /// Privacy notice item about Firebase: on by default, turned off in Settings. Shown outside the EU, EEA, UK and Switzerland. Shown as a list item; the app draws the bullet, so do not add one.
   ///
   /// In en, this message translates to:
   /// **'Usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments.'**
   String get privacyNoticeTelemetry;
+
+  /// Privacy notice item about Firebase, shown in the EU, EEA, UK and Switzerland, where the notice asks with a checkbox below it. Shown as a list item; the app draws the bullet, so do not add one.
+  ///
+  /// In en, this message translates to:
+  /// **'Only if you allow it below: usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit.'**
+  String get privacyNoticeTelemetryOptIn;
+
+  /// Label of the consent checkbox in the privacy notice (EU, EEA, UK and Switzerland only)
+  ///
+  /// In en, this message translates to:
+  /// **'Share usage statistics and crash reports'**
+  String get privacyNoticeShareDiagnostics;
+
+  /// Privacy notice hint under the consent checkbox. Use the names shown for Settings and for the Diagnostics & Experiments entry in this language.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change this at any time in Settings › Diagnostics & Experiments.'**
+  String get privacyNoticeChangeLater;
 
   /// Privacy notice item about AdMob. Shown as a list item; the app draws the bullet, so do not add one.
   ///

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:defyx_vpn/shared/services/app_integrity.dart';
+import 'package:defyx_vpn/shared/services/consent_region.dart';
 import 'package:defyx_vpn/shared/services/desktop_analytics.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -9,9 +10,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Whether usage statistics and crash reports are shared.
 ///
-/// On unless the user turns it off, in Settings › Diagnostics & Experiments
-/// (the privacy notice says so; it no longer asks). Only a choice made there
-/// is stored.
+/// On unless the user turns it off, in Settings › Diagnostics & Experiments;
+/// the privacy notice says so. In the EU, the EEA, the UK and Switzerland
+/// (ConsentRegion) it starts off and the notice asks, with a checkbox. Only
+/// a choice the user made is stored.
 ///
 /// Firebase Analytics and Crashlytics start switched off (see the flags in
 /// AndroidManifest.xml and Info.plist) and send nothing, not even their
@@ -33,20 +35,27 @@ class TelemetryConsent {
   static bool get isGranted =>
       _granted && (_isDesktop || AppIntegrity.isOfficial);
 
-  /// Without a stored choice: on.
-  @visibleForTesting
-  static const defaultGranted = true;
+  /// Whether the user has made a choice, rather than having the default.
+  static bool get isDecided => _decided;
+
+  /// Without a stored choice: on, except where consent comes first.
+  static bool get defaultGranted => !ConsentRegion.requiresOptIn;
+
+  /// Whether the privacy notice asks, rather than only saying where to turn
+  /// it off.
+  static bool get asksConsent => isSupported && ConsentRegion.requiresOptIn;
 
   static bool get _isDesktop => Platform.isWindows || Platform.isLinux;
 
   /// Android, iOS and macOS have the Firebase SDKs. Windows and Linux only
   /// report when the build has the Measurement Protocol stream set up. A
-  /// repackaged copy (AppIntegrity) never reports, and Settings doesn't
-  /// offer the switch.
+  /// repackaged copy (AppIntegrity) never reports, and neither the notice
+  /// nor Settings offers the choice.
   static bool get isSupported =>
       _isDesktop ? DesktopAnalytics.isSupported : AppIntegrity.isOfficial;
 
-  /// Reads the stored choice and applies it. Call once Firebase is ready.
+  /// Reads the stored choice and applies it. Call once Firebase is ready,
+  /// after ConsentRegion.detect.
   static Future<void> load(SharedPreferences? prefs) async {
     final stored = prefs?.getBool(_key);
     _decided = stored != null;
@@ -58,7 +67,8 @@ class TelemetryConsent {
 
   /// Whether reports kept on the device are deleted at start-up: while the
   /// user has it off. Otherwise crashes recorded while it was off would pile
-  /// up and be sent if they turned it on later.
+  /// up and be sent if they turned it on later. Until a user who is asked
+  /// answers, they stay, to be sent if the answer is yes.
   @visibleForTesting
   static bool discardOnLoad({required bool decided, required bool granted}) =>
       decided && !granted;

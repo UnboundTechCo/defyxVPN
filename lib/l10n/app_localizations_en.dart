@@ -573,6 +573,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments.';
 
   @override
+  String get privacyNoticeTelemetryOptIn =>
+      'Only if you allow it below: usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit.';
+
+  @override
+  String get privacyNoticeShareDiagnostics =>
+      'Share usage statistics and crash reports';
+
+  @override
+  String get privacyNoticeChangeLater =>
+      'You can change this at any time in Settings › Diagnostics & Experiments.';
+
+  @override
   String get privacyNoticeAds =>
       'Ads come from Google AdMob, which may ask for your consent to personalize them.';
 

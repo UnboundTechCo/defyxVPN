@@ -554,6 +554,16 @@ class AppLocalizationsZh extends AppLocalizations {
       '使用统计和崩溃报告会发送至 Google Firebase，其中包括您的网络服务提供商名称、连接方式以及 VPN 出口所在国家。如不希望发送，可在“设置”>“诊断与实验”中关闭“发送诊断数据”。';
 
   @override
+  String get privacyNoticeTelemetryOptIn =>
+      '仅在您于下方允许时：使用统计和崩溃报告会发送至 Google Firebase，其中包括您的网络服务提供商名称、连接方式以及 VPN 出口所在国家。';
+
+  @override
+  String get privacyNoticeShareDiagnostics => '发送使用统计和崩溃报告';
+
+  @override
+  String get privacyNoticeChangeLater => '您可以随时在“设置”>“诊断与实验”中更改此选择。';
+
+  @override
   String get privacyNoticeAds => '广告由 Google AdMob 提供，它可能会征求您对个性化广告的同意。';
 
   @override

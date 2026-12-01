@@ -20,6 +20,7 @@ import 'package:defyx_vpn/modules/main/presentation/widgets/tips_widget.dart';
 import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
 import 'package:defyx_vpn/shared/providers/ad_readiness_coordinator.dart';
 import 'package:defyx_vpn/shared/services/animation_service.dart';
+import 'package:defyx_vpn/shared/services/telemetry_consent.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flame/game.dart';
@@ -73,9 +74,12 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       final adReadiness = ref.read(adReadinessCoordinatorProvider);
       if (adReadiness.canShowPrivacyDialog) {
         _showPrivacyNoticeDialog();
-      } else if (!await PrivacyNoticeDialog.hasAcceptedCurrent()) {
-        // Users who accepted an earlier notice: it has said something new
-        // since (PrivacyNoticeDialog.version).
+      } else if ((TelemetryConsent.asksConsent &&
+              !TelemetryConsent.isDecided) ||
+          !await PrivacyNoticeDialog.hasAcceptedCurrent()) {
+        // Users who accepted an earlier notice: in the EU, EEA, UK and
+        // Switzerland they must answer before anything is shared, or the
+        // notice has said something new since (PrivacyNoticeDialog.version).
         if (!mounted) return;
         PrivacyNoticeDialog.show(
           context,

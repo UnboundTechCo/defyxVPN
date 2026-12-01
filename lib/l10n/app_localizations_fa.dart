@@ -571,6 +571,18 @@ class AppLocalizationsFa extends AppLocalizations {
       'آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره. اگه نخوای، می‌تونی «ارسال داده‌های عیب‌یابی» رو توی ترجیحات، بخش «عیب‌یابی و آزمایش‌ها»، خاموش کنی.';
 
   @override
+  String get privacyNoticeTelemetryOptIn =>
+      'فقط اگر پایین اجازه بدی: آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره.';
+
+  @override
+  String get privacyNoticeShareDiagnostics =>
+      'ارسال آمار استفاده و گزارش‌های خرابی';
+
+  @override
+  String get privacyNoticeChangeLater =>
+      'هر وقت خواستی می‌تونی این انتخاب رو توی ترجیحات، بخش «عیب‌یابی و آزمایش‌ها»، عوض کنی.';
+
+  @override
   String get privacyNoticeAds =>
       'تبلیغات از Google AdMob نمایش داده میشه که ممکنه برای شخصی‌سازیشون ازت رضایت بخواد.';
 

@@ -7,6 +7,7 @@ import 'package:defyx_vpn/shared/providers/language_provider.dart';
 import 'package:defyx_vpn/shared/providers/haptics_provider.dart';
 import 'package:defyx_vpn/shared/services/app_traffic.dart';
 import 'package:defyx_vpn/shared/services/app_integrity.dart';
+import 'package:defyx_vpn/shared/services/consent_region.dart';
 import 'package:defyx_vpn/shared/services/crash_reporting_service.dart';
 import 'package:defyx_vpn/shared/services/desktop_error_logger.dart';
 import 'package:defyx_vpn/shared/services/go_crash.dart';
@@ -97,7 +98,9 @@ void main(List<String> arguments) async {
   await AppIntegrity.check();
 
   // Analytics and crash reports are on unless the user turned them off in
-  // Settings. While off, crashes recorded on the device are deleted.
+  // Settings, or, in the EU, EEA, UK and Switzerland, until the user agrees.
+  // While off, crashes recorded on the device are deleted.
+  await ConsentRegion.detect();
   await TelemetryConsent.load(prefs);
 
   // A Go crash in the last run, which setCacheDir has just moved aside, and
