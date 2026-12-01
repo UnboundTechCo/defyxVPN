@@ -82,6 +82,15 @@ jobs:
           sudo wget -O /usr/local/bin/appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
           sudo chmod +x /usr/local/bin/appimagetool
 
+      - name: Set build type
+        shell: bash
+        # GitHub Releases is where these builds go. Without this they keep the
+        # default (appStore): the update button opens the App Store link and
+        # the usage count reports the channel as other.
+        run: |
+          sed -i "s/appBuildType = '[^']*'/appBuildType = 'github'/" lib/shared/global_vars.dart
+          grep -q "appBuildType = 'github'" lib/shared/global_vars.dart
+
       - name: Activate and Run FastForge Bundle Build
         shell: bash
         env:
