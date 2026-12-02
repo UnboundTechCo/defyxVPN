@@ -11,6 +11,7 @@ import 'package:defyx_vpn/shared/services/consent_region.dart';
 import 'package:defyx_vpn/shared/services/crash_reporting_service.dart';
 import 'package:defyx_vpn/shared/services/desktop_error_logger.dart';
 import 'package:defyx_vpn/shared/services/go_crash.dart';
+import 'package:defyx_vpn/shared/services/preferences_loader.dart';
 import 'package:defyx_vpn/shared/services/telemetry_consent.dart';
 import 'package:defyx_vpn/shared/services/usage_count.dart';
 import 'package:defyx_vpn/shared/tv/tv_support.dart';
@@ -21,7 +22,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'app/app.dart';
 
 void main(List<String> arguments) async {
@@ -52,23 +52,18 @@ void main(List<String> arguments) async {
   // Detect Android TV so the UI can show D-pad focus from the first frame.
   await TvSupport.init();
 
-  // Initialize language provider
-  SharedPreferences? prefs;
-  try {
-    prefs = await SharedPreferences.getInstance();
-  } catch (e) {
-    debugPrint('Failed to load SharedPreferences: $e');
-    await DesktopErrorLogger().logError('SharedPreferences.getInstance', e);
-  }
+  // Never throws, so start-up always reaches runApp: an unreadable
+  // preferences file is moved aside and the app starts with the defaults.
+  final (:prefs, :settingsLost) = await PreferencesLoader.load();
 
   // Before anything else writes preferences: tells a fresh install from an
   // update, for the anonymous user count.
-  await UsageCount.recordInstallState(prefs);
+  await UsageCount.recordInstallState(prefs, settingsLost: settingsLost);
 
   // On Windows/Linux, the native VPN engine cache can hold data from an older
   // app version that the current version can't parse. Clear it on upgrade so
   // stale cache never blocks startup (any cached offline flowline is refetched).
-  if (prefs != null && (Platform.isWindows || Platform.isLinux)) {
+  if (Platform.isWindows || Platform.isLinux) {
     try {
       final currentVersion = (await PackageInfo.fromPlatform()).version;
       final lastVersion = prefs.getString(lastAppVersionKey);
@@ -123,7 +118,6 @@ void main(List<String> arguments) async {
     }
   }
 
-  prefs ??= await SharedPreferences.getInstance();
   final languageNotifier = LanguageNotifier(prefs);
   final hapticsNotifier = HapticsNotifier(prefs);
 

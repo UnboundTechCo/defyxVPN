@@ -65,13 +65,17 @@ class UsageCount {
   /// Once in main(), right after SharedPreferences loads and before anything
   /// writes to them: a fresh install has nothing stored yet, an update to
   /// this version does. Without this, every install updated to this version
-  /// would count as new.
-  static Future<void> recordInstallState(SharedPreferences? prefs) async {
+  /// would count as new. Preferences that were lost (PreferencesLoader) are
+  /// empty too, but that isn't a new install.
+  static Future<void> recordInstallState(
+    SharedPreferences? prefs, {
+    bool settingsLost = false,
+  }) async {
     if (prefs == null || prefs.containsKey(installKey)) return;
     try {
       await prefs.setString(
         installKey,
-        prefs.getKeys().isEmpty ? 'new' : 'existing',
+        prefs.getKeys().isEmpty && !settingsLost ? 'new' : 'existing',
       );
     } catch (e) {
       debugPrint('Failed to record the install state: $e');

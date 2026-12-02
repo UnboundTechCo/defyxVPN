@@ -16,6 +16,7 @@ dependencies:
   flutter_riverpod: ^2.5.1
   go_router: ^14.3.1
   shared_preferences: ^2.2.2
+  shared_preferences_platform_interface: ^2.4.2
   dio: ^5.7.0
   dio_http_formatter: ^3.2.1
   shimmer: ^3.0.0
