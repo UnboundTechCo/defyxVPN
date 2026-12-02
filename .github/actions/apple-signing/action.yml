@@ -35,7 +35,7 @@ inputs:
     description: "App Store provisioning profile of the PacketTunnel extension for this platform, base64"
     required: true
   controls-profile-base64:
-    description: "iOS: App Store provisioning profile of the DefyxControls extension (the Control Center control), base64"
+    description: "App Store provisioning profile of the DefyxControls extension (the Control Center control) for this platform, base64"
     required: false
     default: ""
   project:
@@ -57,6 +57,9 @@ outputs:
   extension-profile:
     description: "UUID of the extension's profile"
     value: ${{ steps.profiles.outputs.extension-profile }}
+  controls-profile:
+    description: "UUID of the DefyxControls profile, when one was given"
+    value: ${{ steps.profiles.outputs.controls-profile }}
 
 runs:
   using: composite
@@ -117,7 +120,7 @@ runs:
               --github-output "$GITHUB_OUTPUT")
         if [ -n "$CONTROLS_PROFILE_BASE64" ]; then
           printf '%s' "$CONTROLS_PROFILE_BASE64" | base64 --decode > "$profiles/controls.profile"
-          args+=(--extra-profile "$profiles/controls.profile")
+          args+=(--controls-profile "$profiles/controls.profile")
         fi
         if [ "$PLATFORM" = ios ]; then
           export_options="$RUNNER_TEMP/ExportOptions.plist"

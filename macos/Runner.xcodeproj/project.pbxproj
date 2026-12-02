@@ -21,14 +21,18 @@
 /* End PBXAggregateTarget section */
 
 /* Begin PBXBuildFile section */
+		11729D669F8F1457D921B8D3 /* VpnControlShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26EDF8CCF308EB31292D5FB /* VpnControlShared.swift */; };
+		266D5FB01591084FCD8FF229 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 32A3FC59C3514F8CA05BDAB3 /* Assets.xcassets */; };
 		331C80D8294CF71000263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C80D7294CF71000263BE5 /* RunnerTests.swift */; };
 		335BBD1B22A9A15E00E9071D /* GeneratedPluginRegistrant.swift in Sources */ = {isa = PBXBuildFile; fileRef = 335BBD1A22A9A15E00E9071D /* GeneratedPluginRegistrant.swift */; };
 		33CC10F12044A3C60003C045 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC10F02044A3C60003C045 /* AppDelegate.swift */; };
 		33CC10F32044A3C60003C045 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 33CC10F22044A3C60003C045 /* Assets.xcassets */; };
 		33CC10F62044A3C60003C045 /* MainMenu.xib in Resources */ = {isa = PBXBuildFile; fileRef = 33CC10F42044A3C60003C045 /* MainMenu.xib */; };
 		33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC11122044BFA00003C045 /* MainFlutterWindow.swift */; };
+		341788A3A98D45FBC33365EE /* DefyxControls.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D3CBE78E40A344B178667AAC /* DefyxControls.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		37B9DF208766FD7CAFBBE8F1 /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FA502AF28DAFB529CFC2038F /* Pods_Runner.framework */; };
 		563181D4042B279C8B5B34D5 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 95B72415C5702F648F54E4D0 /* Pods_RunnerTests.framework */; };
+		978F3A9410DF02A521619DDD /* VpnControlShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26EDF8CCF308EB31292D5FB /* VpnControlShared.swift */; };
 		D84311F9D669012D007453F0 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = B16E9912E31EE4693B4D8D99 /* GoogleService-Info.plist */; };
 		F118A0892EAA553B00250D69 /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F16AC71E2EA983D00026FB64 /* NetworkExtension.framework */; };
 		F118A08C2EAA553C00250D69 /* MacDXcore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F16AC7302EA984240026FB64 /* MacDXcore.xcframework */; };
@@ -41,6 +45,7 @@
 		F16AC7292EA983D00026FB64 /* PacketTunnel.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F16AC71D2EA983D00026FB64 /* PacketTunnel.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F1D0AC012F00000000DEFA01 /* MacDXcore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F16AC7302EA984240026FB64 /* MacDXcore.xcframework */; };
 		F1D0AC022F00000000DEFA01 /* libresolv.9.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = F13C993C2EAA19FD0050B18B /* libresolv.9.tbd */; };
+		FD4B1211E495569838BD3CB7 /* DefyxControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6101C2523CFD829FE90BC6D /* DefyxControls.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -57,6 +62,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 33CC111A2044C6BA0003C045;
 			remoteInfo = FLX;
+		};
+		9C948FF488D2CE015884AF40 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 33CC10E52044A3C60003C045 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5FA97FBB420D9FCDC5F3305F;
+			remoteInfo = DefyxControls;
 		};
 		F16AC7272EA983D00026FB64 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -85,6 +97,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				F16AC7292EA983D00026FB64 /* PacketTunnel.appex in Embed Foundation Extensions */,
+				341788A3A98D45FBC33365EE /* DefyxControls.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -92,7 +105,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		1C66D354FC10D39334BECEB7 /* DefyxControls.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = DefyxControls.entitlements; sourceTree = "<group>"; };
 		1D8F03861B50E54BE67329FB /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
+		32A3FC59C3514F8CA05BDAB3 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = ../ios/DefyxControls/Assets.xcassets; sourceTree = SOURCE_ROOT; };
 		331C80D5294CF71000263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		331C80D7294CF71000263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		333000ED22D3DE5D00554162 /* Warnings.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Warnings.xcconfig; sourceTree = "<group>"; };
@@ -114,10 +129,14 @@
 		8D72CADD516AD6BA4F121AD2 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
 		95B72415C5702F648F54E4D0 /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
+		A26EDF8CCF308EB31292D5FB /* VpnControlShared.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = VpnControlShared.swift; path = ../ios/Runner/VpnControlShared.swift; sourceTree = SOURCE_ROOT; };
 		B16E9912E31EE4693B4D8D99 /* GoogleService-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "Runner/GoogleService-Info.plist"; sourceTree = "<group>"; };
 		B46238621370A7C89DED4BF1 /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
 		C16632A14CFCDF2AEB4918DE /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
 		D1D42809B5199FBC1BBCC970 /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
+		D3CBE78E40A344B178667AAC /* DefyxControls.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = DefyxControls.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		E6101C2523CFD829FE90BC6D /* DefyxControls.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = DefyxControls.swift; path = ../ios/DefyxControls/DefyxControls.swift; sourceTree = SOURCE_ROOT; };
+		E7C9EC9FBD2B90E58ACFD24B /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F13C993B2EAA19F70050B18B /* libresolv.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libresolv.tbd; path = usr/lib/libresolv.tbd; sourceTree = SDKROOT; };
 		F13C993C2EAA19FD0050B18B /* libresolv.9.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libresolv.9.tbd; path = usr/lib/libresolv.9.tbd; sourceTree = SDKROOT; };
 		F13C994D2EAA1BC20050B18B /* VPNPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VPNPlugin.swift; sourceTree = "<group>"; };
@@ -185,6 +204,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F4FC99324BC50035BDB35FB8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -219,6 +245,7 @@
 				FE81CEABEE1F2AB2B49C0C32 /* Pods */,
 				F16AC7302EA984240026FB64 /* MacDXcore.xcframework */,
 				F1E3625A30B34B11007E146C /* Recovered References */,
+				FD78C4964FC25D54601A14C2 /* DefyxControls */,
 			);
 			sourceTree = "<group>";
 		};
@@ -228,6 +255,7 @@
 				33CC10ED2044A3C60003C045 /* Defyx.app */,
 				331C80D5294CF71000263BE5 /* RunnerTests.xctest */,
 				F16AC71D2EA983D00026FB64 /* PacketTunnel.appex */,
+				D3CBE78E40A344B178667AAC /* DefyxControls.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -289,6 +317,19 @@
 			name = "Recovered References";
 			sourceTree = "<group>";
 		};
+		FD78C4964FC25D54601A14C2 /* DefyxControls */ = {
+			isa = PBXGroup;
+			children = (
+				E7C9EC9FBD2B90E58ACFD24B /* Info.plist */,
+				1C66D354FC10D39334BECEB7 /* DefyxControls.entitlements */,
+				E6101C2523CFD829FE90BC6D /* DefyxControls.swift */,
+				32A3FC59C3514F8CA05BDAB3 /* Assets.xcassets */,
+				A26EDF8CCF308EB31292D5FB /* VpnControlShared.swift */,
+			);
+			name = DefyxControls;
+			path = DefyxControls;
+			sourceTree = "<group>";
+		};
 		FE81CEABEE1F2AB2B49C0C32 /* Pods */ = {
 			isa = PBXGroup;
 			children = (
@@ -342,11 +383,29 @@
 			dependencies = (
 				33CC11202044C79F0003C045 /* PBXTargetDependency */,
 				F16AC7282EA983D00026FB64 /* PBXTargetDependency */,
+				4B393E274BA56E17B663FA89 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			productName = Runner;
 			productReference = 33CC10ED2044A3C60003C045 /* Defyx.app */;
 			productType = "com.apple.product-type.application";
+		};
+		5FA97FBB420D9FCDC5F3305F /* DefyxControls */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0C1D102BF8A34B888054502E /* Build configuration list for PBXNativeTarget "DefyxControls" */;
+			buildPhases = (
+				5C1B7527B70878EA0D38589A /* Sources */,
+				F4FC99324BC50035BDB35FB8 /* Frameworks */,
+				D171F51A6766DFC76EA6DDC2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DefyxControls;
+			productName = DefyxControls;
+			productReference = D3CBE78E40A344B178667AAC /* DefyxControls.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 		F16AC71C2EA983D00026FB64 /* PacketTunnel */ = {
 			isa = PBXNativeTarget;
@@ -421,6 +480,7 @@
 				331C80D4294CF70F00263BE5 /* RunnerTests */,
 				33CC111A2044C6BA0003C045 /* Flutter Assemble */,
 				F16AC71C2EA983D00026FB64 /* PacketTunnel */,
+				5FA97FBB420D9FCDC5F3305F /* DefyxControls */,
 			);
 		};
 /* End PBXProject section */
@@ -440,6 +500,14 @@
 				33CC10F32044A3C60003C045 /* Assets.xcassets in Resources */,
 				33CC10F62044A3C60003C045 /* MainMenu.xib in Resources */,
 				D84311F9D669012D007453F0 /* GoogleService-Info.plist in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D171F51A6766DFC76EA6DDC2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				266D5FB01591084FCD8FF229 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -572,6 +640,16 @@
 				F13C994E2EAA1BC50050B18B /* VPNPlugin.swift in Sources */,
 				33CC10F12044A3C60003C045 /* AppDelegate.swift in Sources */,
 				335BBD1B22A9A15E00E9071D /* GeneratedPluginRegistrant.swift in Sources */,
+				11729D669F8F1457D921B8D3 /* VpnControlShared.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5C1B7527B70878EA0D38589A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FD4B1211E495569838BD3CB7 /* DefyxControls.swift in Sources */,
+				978F3A9410DF02A521619DDD /* VpnControlShared.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -594,6 +672,12 @@
 			isa = PBXTargetDependency;
 			target = 33CC111A2044C6BA0003C045 /* Flutter Assemble */;
 			targetProxy = 33CC111F2044C79F0003C045 /* PBXContainerItemProxy */;
+		};
+		4B393E274BA56E17B663FA89 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = DefyxControls;
+			target = 5FA97FBB420D9FCDC5F3305F /* DefyxControls */;
+			targetProxy = 9C948FF488D2CE015884AF40 /* PBXContainerItemProxy */;
 		};
 		F16AC7282EA983D00026FB64 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -930,6 +1014,110 @@
 			};
 			name = Release;
 		};
+		858497C66897E80AEA480DA4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_ENTITLEMENTS = DefyxControls/DefyxControls.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = RTUZ6NNG47;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_INCOMING_NETWORK_CONNECTIONS = NO;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = DefyxControls/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = DefyxVPN;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				OTHER_LDFLAGS = "";
+				PRODUCT_BUNDLE_IDENTIFIER = de.unboundtech.defyxvpn.Controls;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				REGISTER_APP_GROUPS = YES;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		980F144C5B794E1C60E4C623 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_ENTITLEMENTS = DefyxControls/DefyxControls.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = RTUZ6NNG47;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_INCOMING_NETWORK_CONNECTIONS = NO;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = DefyxControls/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = DefyxVPN;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				MTL_FAST_MATH = YES;
+				OTHER_LDFLAGS = "";
+				PRODUCT_BUNDLE_IDENTIFIER = de.unboundtech.defyxvpn.Controls;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				REGISTER_APP_GROUPS = YES;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Profile;
+		};
 		F16AC72B2EA983D00026FB64 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1085,9 +1273,70 @@
 			};
 			name = Profile;
 		};
+		F790401543E6DCED8CAB5D1C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_ENTITLEMENTS = DefyxControls/DefyxControls.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = RTUZ6NNG47;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_INCOMING_NETWORK_CONNECTIONS = NO;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = DefyxControls/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = DefyxVPN;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				MTL_FAST_MATH = YES;
+				OTHER_LDFLAGS = "";
+				PRODUCT_BUNDLE_IDENTIFIER = de.unboundtech.defyxvpn.Controls;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "$(MACOS_CONTROLS_PROFILE)";
+				REGISTER_APP_GROUPS = YES;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		0C1D102BF8A34B888054502E /* Build configuration list for PBXNativeTarget "DefyxControls" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				858497C66897E80AEA480DA4 /* Debug */,
+				F790401543E6DCED8CAB5D1C /* Release */,
+				980F144C5B794E1C60E4C623 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		331C80DE294CF71000263BE5 /* Build configuration list for PBXNativeTarget "RunnerTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

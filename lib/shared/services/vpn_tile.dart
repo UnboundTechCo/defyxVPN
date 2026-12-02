@@ -15,7 +15,8 @@ enum VpnTileAction { connect, disconnect }
 final vpnTileActionProvider = StateProvider<VpnTileAction?>((ref) => null);
 
 /// The VPN switch outside the app: Android's Quick Settings tile
-/// (VpnTileService) and iOS's Control Center control (DefyxControls).
+/// (VpnTileService) and the Control Center control on iOS and macOS
+/// (DefyxControls).
 ///
 /// Connecting from it opens the app. Disconnecting does too, for the ad
 /// shown there, except for premium users (no ads): theirs disconnects
@@ -27,7 +28,9 @@ class VpnTile {
   static AppLifecycleListener? _lifecycle;
 
   static void attach(WidgetRef ref) {
-    if (kIsWeb || !(Platform.isAndroid || Platform.isIOS)) return;
+    if (kIsWeb || !(Platform.isAndroid || Platform.isIOS || Platform.isMacOS)) {
+      return;
+    }
 
     ref.listenManual(premiumStatusProvider, (_, premium) {
       // Unknown just after launch: the tile keeps the last answer.

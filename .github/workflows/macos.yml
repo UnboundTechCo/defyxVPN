@@ -24,6 +24,7 @@ jobs:
           MACOS_INSTALLER_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_INSTALLER_CERTIFICATE_PASSWORD }}
           MACOS_PROVISION_MAIN: ${{ secrets.MACOS_PROVISION_MAIN }}
           MACOS_PROVISION_TUNNEL: ${{ secrets.MACOS_PROVISION_TUNNEL }}
+          MACOS_PROVISION_CONTROLS: ${{ secrets.MACOS_PROVISION_CONTROLS }}
           FIREBASE_IOS_API_KEY: ${{ secrets.FIREBASE_IOS_API_KEY }}
           FIREBASE_IOS_APP_ID: ${{ secrets.FIREBASE_IOS_APP_ID }}
           FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
@@ -35,7 +36,7 @@ jobs:
         run: |
           required=(IOS_BUILD_CERTIFICATE_BASE64 IOS_BUILD_CERTIFICATE_PASSWORD
                     MACOS_INSTALLER_CERTIFICATE_BASE64 MACOS_INSTALLER_CERTIFICATE_PASSWORD
-                    MACOS_PROVISION_MAIN MACOS_PROVISION_TUNNEL
+                    MACOS_PROVISION_MAIN MACOS_PROVISION_TUNNEL MACOS_PROVISION_CONTROLS
                     FIREBASE_IOS_API_KEY FIREBASE_IOS_APP_ID FIREBASE_PROJECT_ID FIREBASE_PROJECT_NUMBER)
           if [ "$PUBLISH" = true ]; then
             required+=(APPSTORE_API_KEY_ID APPSTORE_API_KEY_ISSUER APPSTORE_API_PRIVATE_KEY)
@@ -114,11 +115,13 @@ jobs:
           installer-certificate-password: ${{ secrets.MACOS_INSTALLER_CERTIFICATE_PASSWORD }}
           app-profile-base64: ${{ secrets.MACOS_PROVISION_MAIN }}
           extension-profile-base64: ${{ secrets.MACOS_PROVISION_TUNNEL }}
+          controls-profile-base64: ${{ secrets.MACOS_PROVISION_CONTROLS }}
 
       - name: Build package
         env:
           MACOS_APP_PROFILE: ${{ steps.signing.outputs.app-profile }}
           MACOS_TUNNEL_PROFILE: ${{ steps.signing.outputs.extension-profile }}
+          MACOS_CONTROLS_PROFILE: ${{ steps.signing.outputs.controls-profile }}
         run: |
           bash scripts/build_release.sh <<EOF
           2

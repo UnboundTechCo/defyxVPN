@@ -2,7 +2,7 @@
 """Manual App Store signing for the iOS and macOS builds in CI.
 
 Installs the app's and the extensions' App Store provisioning profiles
-(PacketTunnel, and on iOS the DefyxControls control) where Xcode looks for them and finds the identity in the keychain that both
+(PacketTunnel and the DefyxControls control) where Xcode looks for them and finds the identity in the keychain that both
 allow. For iOS it then switches each target of the project whose bundle id
 has a profile to manual signing with it (see manual_signing.rb) and writes
 the export options for flutter build ipa. For macOS, scripts/platform/macos.sh
@@ -205,24 +205,25 @@ def main():
     parser.add_argument("--app-profile", required=True, type=Path)
     parser.add_argument("--extension-profile", required=True, type=Path)
     parser.add_argument(
-        "--extra-profile",
-        action="append",
-        default=[],
+        "--controls-profile",
         type=Path,
-        help="another target's profile (iOS: the DefyxControls extension); repeatable",
+        help="profile of the DefyxControls extension, the Control Center control",
     )
     parser.add_argument("--project", help="iOS: the project to switch to manual signing")
     parser.add_argument("--configuration", default="Release")
     parser.add_argument("--export-options", help="iOS: where to write ExportOptions.plist")
-    parser.add_argument("--github-output", help="file to append app-profile= and extension-profile= to")
+    parser.add_argument(
+        "--github-output",
+        help="file to append app-profile=, extension-profile= and controls-profile= to",
+    )
     args = parser.parse_args()
     if args.platform == "ios" and not (args.project and args.export_options):
         parser.error("iOS needs --project and --export-options")
 
     app = read_profile(args.app_profile, args.platform)
     extension = read_profile(args.extension_profile, args.platform)
-    extras = [read_profile(path, args.platform) for path in args.extra_profile]
-    profiles = [app, extension, *extras]
+    controls = read_profile(args.controls_profile, args.platform) if args.controls_profile else None
+    profiles = [app, extension] + ([controls] if controls else [])
 
     bundle_ids = [profile["bundle_id"] for profile in profiles]
     for bundle_id in sorted(set(bundle_ids)):
@@ -283,6 +284,8 @@ def main():
     if args.github_output:
         with open(args.github_output, "a") as file:
             file.write(f"app-profile={app['uuid']}\nextension-profile={extension['uuid']}\n")
+            if controls:
+                file.write(f"controls-profile={controls['uuid']}\n")
 
     if args.platform != "ios":
         return
