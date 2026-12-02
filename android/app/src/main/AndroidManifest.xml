@@ -64,7 +64,7 @@
         <service
             android:name="de.unboundtech.defyxvpn.VpnTileService"
             android:exported="true"
-            android:icon="@drawable/ic_stat_vpn"
+            android:icon="@drawable/ic_tile_defyx"
             android:label="DefyxVPN"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
