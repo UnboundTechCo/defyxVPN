@@ -34,6 +34,10 @@ inputs:
   extension-profile-base64:
     description: "App Store provisioning profile of the PacketTunnel extension for this platform, base64"
     required: true
+  controls-profile-base64:
+    description: "iOS: App Store provisioning profile of the DefyxControls extension (the Control Center control), base64"
+    required: false
+    default: ""
   project:
     description: "iOS: the Xcode project to switch to manual signing"
     required: false
@@ -96,6 +100,7 @@ runs:
         PLATFORM: ${{ inputs.platform }}
         APP_PROFILE_BASE64: ${{ inputs.app-profile-base64 }}
         EXTENSION_PROFILE_BASE64: ${{ inputs.extension-profile-base64 }}
+        CONTROLS_PROFILE_BASE64: ${{ inputs.controls-profile-base64 }}
         KEYCHAIN: ${{ steps.keychain.outputs.keychain }}
         PROJECT: ${{ inputs.project }}
         CONFIGURATION: ${{ inputs.configuration }}
@@ -110,6 +115,10 @@ runs:
               --app-profile "$profiles/app.profile"
               --extension-profile "$profiles/extension.profile"
               --github-output "$GITHUB_OUTPUT")
+        if [ -n "$CONTROLS_PROFILE_BASE64" ]; then
+          printf '%s' "$CONTROLS_PROFILE_BASE64" | base64 --decode > "$profiles/controls.profile"
+          args+=(--extra-profile "$profiles/controls.profile")
+        fi
         if [ "$PLATFORM" = ios ]; then
           export_options="$RUNNER_TEMP/ExportOptions.plist"
           args+=(--project "$PROJECT" --configuration "$CONFIGURATION" --export-options "$export_options")

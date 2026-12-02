@@ -1,20 +1,5 @@
 name: Build iOS
 
-# Builds the App Store IPA and, with publish on, uploads it to TestFlight.
-# Signing needs these repository secrets:
-#   IOS_BUILD_CERTIFICATE_BASE64    Apple Distribution certificate with its
-#                                   private key, a base64 .p12
-#   IOS_BUILD_CERTIFICATE_PASSWORD  its password
-#   IOS_PROVISION_MAIN              App Store profile of de.unboundtech.defyxvpn
-#   IOS_PROVISION_TUNNEL            App Store profile of
-#                                   de.unboundtech.defyxvpn.PacketTunnel
-#                                   (both base64, made in the Apple Developer
-#                                   portal: Xcode-managed ones do not work)
-# the app these, besides those every platform's .env takes:
-#   FIREBASE_IOS_API_KEY, FIREBASE_IOS_APP_ID, IOS_AD_APP_ID, IOS_AD_UNIT_ID
-# and the upload these, from an App Store Connect API key:
-#   APPSTORE_API_KEY_ID, APPSTORE_API_KEY_ISSUER, APPSTORE_API_PRIVATE_KEY
-
 on:
   workflow_call:
     inputs:
@@ -31,15 +16,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Fails in seconds, not after a 20 minute build. The env writer turns a
-      # missing secret into the text "undefined", which would otherwise end
-      # up in the app (Firebase or AdMob not working).
       - name: Check secrets
         env:
           IOS_BUILD_CERTIFICATE_BASE64: ${{ secrets.IOS_BUILD_CERTIFICATE_BASE64 }}
           IOS_BUILD_CERTIFICATE_PASSWORD: ${{ secrets.IOS_BUILD_CERTIFICATE_PASSWORD }}
           IOS_PROVISION_MAIN: ${{ secrets.IOS_PROVISION_MAIN }}
           IOS_PROVISION_TUNNEL: ${{ secrets.IOS_PROVISION_TUNNEL }}
+          IOS_PROVISION_CONTROLS: ${{ secrets.IOS_PROVISION_CONTROLS }}
           FIREBASE_IOS_API_KEY: ${{ secrets.FIREBASE_IOS_API_KEY }}
           FIREBASE_IOS_APP_ID: ${{ secrets.FIREBASE_IOS_APP_ID }}
           FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
@@ -52,6 +35,7 @@ jobs:
           PUBLISH: ${{ inputs.publish }}
         run: |
           required=(IOS_BUILD_CERTIFICATE_BASE64 IOS_BUILD_CERTIFICATE_PASSWORD IOS_PROVISION_MAIN IOS_PROVISION_TUNNEL
+                    IOS_PROVISION_CONTROLS
                     FIREBASE_IOS_API_KEY FIREBASE_IOS_APP_ID FIREBASE_PROJECT_ID FIREBASE_PROJECT_NUMBER
                     IOS_AD_APP_ID IOS_AD_UNIT_ID)
           if [ "$PUBLISH" = true ]; then
@@ -75,8 +59,6 @@ jobs:
           flutter-version: "3.47.6"
           channel: "stable"
 
-      # build_release.sh patches packages in the pub cache before its own
-      # pub get, and logs an error when they are not there yet.
       - name: Get dependencies
         run: flutter pub get
 
@@ -113,9 +95,8 @@ jobs:
           certificate-password: ${{ secrets.IOS_BUILD_CERTIFICATE_PASSWORD }}
           app-profile-base64: ${{ secrets.IOS_PROVISION_MAIN }}
           extension-profile-base64: ${{ secrets.IOS_PROVISION_TUNNEL }}
+          controls-profile-base64: ${{ secrets.IOS_PROVISION_CONTROLS }}
 
-      # Menu answers: production, iOS App Store, same version. The App Store
-      # build type is what TestFlight builds get promoted from.
       - name: Build IPA
         env:
           IOS_EXPORT_OPTIONS_PLIST: ${{ steps.signing.outputs.export-options }}
@@ -148,7 +129,6 @@ jobs:
           name: ios-release
           path: ${{ steps.ipa.outputs.path }}
 
-      # Crash reports from TestFlight and the App Store symbolicate with these.
       - name: Upload dSYMs artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -156,8 +136,6 @@ jobs:
           path: build/ios/archive/Runner.xcarchive/dSYMs
           if-no-files-found: warn
 
-      # Skips waiting for App Store Connect to process the build, which also
-      # skips the action's check of the TestFlight test information.
       - name: Upload to TestFlight
         if: inputs.publish
         uses: apple-actions/upload-testflight-build@665328adbecbc3ad929d3da710696d928b8a7ba9 # v5.9.0

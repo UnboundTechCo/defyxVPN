@@ -74,6 +74,9 @@ each Go crash site becomes its own Crashlytics issue.
   can stop the engine while the app lives on. The resulting
   `NSInternalInconsistencyException` can't be caught. Native code sends to
   Dart only when `EngineGate.isRunning` (`AppDelegate.swift`) says it can.
+  `google_mobile_ads` sends ad events regardless, so `AdMobEngineGuard`
+  drops its messages while the engine has no isolate (tested in
+  `ios/RunnerTests`).
 - **Native → Dart floods (Android).** One main-thread task per core message
   stalled the main thread (ANR) and filled the heap (OOM).
   `ProgressStreamHandler` batches these, and drops plain log lines past a cap,
