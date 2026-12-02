@@ -86,10 +86,31 @@ jobs:
           VERSION: ${{ steps.get_version.outputs.version }}
         run: |
           mkdir -p build/windows/msix
-          dart run msix:create --store --build-windows false \
-            --version "$VERSION.0" \
-            --output-path build/windows/msix \
-            --output-name DefyxVPN-Windows-Store-x64
+          args=(--store --build-windows false
+            --version "$VERSION.0"
+            --output-path build/windows/msix
+            --output-name DefyxVPN-Windows-Store-x64)
+
+          dart run msix:build "${args[@]}"
+
+          # The system proxy is set in HKCU\...\Internet Settings. Turn off
+          # MSIX registry and file virtualization so those writes reach the
+          # real hive (uses the unvirtualizedResources capability in pubspec).
+          manifest=build/windows/x64/runner/Release/AppxManifest.xml
+          if [ ! -f "$manifest" ]; then
+            echo "::error::msix:build made no $manifest"
+            exit 1
+          fi
+          sed -i \
+            -e 's#IgnorableNamespaces="uap3 desktop"#IgnorableNamespaces="uap3 desktop desktop6 rescap"#' \
+            -e 's#</Description>#</Description>\n      <desktop6:RegistryWriteVirtualization>disabled</desktop6:RegistryWriteVirtualization>\n      <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>#' \
+            "$manifest"
+          grep -q '<desktop6:RegistryWriteVirtualization>disabled' "$manifest" || {
+            echo "::error::could not add desktop6 virtualization settings to $manifest"
+            exit 1
+          }
+
+          dart run msix:pack "${args[@]}"
           if [ ! -f build/windows/msix/DefyxVPN-Windows-Store-x64.msix ]; then
             echo "::error::msix:create made no build/windows/msix/DefyxVPN-Windows-Store-x64.msix"
             exit 1

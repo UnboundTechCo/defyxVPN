@@ -1,0 +1,19 @@
+# TEMPORARY: tests the Windows Store build and Partner Center draft upload
+# on the feature branch. Delete this file before merging.
+name: Test Windows Store (temporary)
+
+on:
+  push:
+    branches:
+      - chore/windows-store-workflow
+
+jobs:
+  windows-store:
+    uses: ./.github/workflows/windows-store.yml
+    with:
+      publish: true
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
