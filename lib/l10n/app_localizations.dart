@@ -906,6 +906,12 @@ abstract class AppLocalizations {
   /// **'You are currently signed in with the email address'**
   String get signedInAs;
 
+  /// Premium account tab - shown instead of the email address when signed in with an Apple guest account (created automatically when buying without signing in)
+  ///
+  /// In en, this message translates to:
+  /// **'You are currently signed in with a guest account.'**
+  String get signedInAsGuest;
+
   /// Premium trouble dialog - import instructions
   ///
   /// In en, this message translates to:
@@ -1158,11 +1164,29 @@ abstract class AppLocalizations {
   /// **'When the app starts and when you connect, it fetches connection settings and looks up your internet provider from your IP address, using DefyxVPN\'s servers and IP lookup services such as freeipapi.com and ip.sb. Your account details are sent when you sign in to Premium.'**
   String get privacyNoticeConnection;
 
-  /// Privacy notice item about Firebase; only sent after consent. Shown as a list item; the app draws the bullet, so do not add one.
+  /// Privacy notice item about Firebase: on by default, turned off in Settings. Shown outside the EU, EEA, UK and Switzerland. Shown as a list item; the app draws the bullet, so do not add one.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments.'**
+  String get privacyNoticeTelemetry;
+
+  /// Privacy notice item about Firebase, shown in the EU, EEA, UK and Switzerland, where the notice asks with a checkbox below it. Shown as a list item; the app draws the bullet, so do not add one.
   ///
   /// In en, this message translates to:
   /// **'Only if you allow it below: usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit.'**
-  String get privacyNoticeTelemetry;
+  String get privacyNoticeTelemetryOptIn;
+
+  /// Label of the consent checkbox in the privacy notice (EU, EEA, UK and Switzerland only)
+  ///
+  /// In en, this message translates to:
+  /// **'Share usage statistics and crash reports'**
+  String get privacyNoticeShareDiagnostics;
+
+  /// Privacy notice hint under the consent checkbox. Use the names shown for Settings and for the Diagnostics & Experiments entry in this language.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change this at any time in Settings › Diagnostics & Experiments.'**
+  String get privacyNoticeChangeLater;
 
   /// Privacy notice item about AdMob. Shown as a list item; the app draws the bullet, so do not add one.
   ///
@@ -1176,6 +1200,12 @@ abstract class AppLocalizations {
   /// **'Speed test results go to Cloudflare when you run a test.'**
   String get privacyNoticeSpeedTest;
 
+  /// Privacy notice item about the anonymous daily user count, sent whatever the user chooses below. Shown as a list item; the app draws the bullet, so do not add one.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day while you\'re connected, the app sends DefyxVPN\'s servers an anonymous count: the platform and whether it\'s a TV, the app version, where you got the app, and whether you share usage statistics. No identifier, account or IP address is kept; it only tells us how many people use DefyxVPN.'**
+  String get privacyNoticeUsageCount;
+
   /// Privacy notice item: the app's own traffic also goes through the VPN. Shown as a list item; the app draws the bullet, so do not add one.
   ///
   /// In en, this message translates to:
@@ -1188,23 +1218,11 @@ abstract class AppLocalizations {
   /// **'Your internet provider\'s name is also kept on this device to speed up later connections.'**
   String get privacyNoticeLocal;
 
-  /// Privacy notice hint under the consent checkbox. Use the names shown for Settings and for the Diagnostics & Experiments entry in this language.
-  ///
-  /// In en, this message translates to:
-  /// **'You can change this at any time in Settings › Diagnostics & Experiments.'**
-  String get privacyNoticeChangeLater;
-
   /// Privacy notice line on Android and iOS
   ///
   /// In en, this message translates to:
   /// **'By continuing, you agree to install the VPN profile.'**
   String get privacyNoticeVpnProfile;
-
-  /// Label of the consent checkbox in the privacy notice
-  ///
-  /// In en, this message translates to:
-  /// **'Share usage statistics and crash reports'**
-  String get privacyNoticeShareDiagnostics;
 
   /// Button that closes the privacy notice
   ///
@@ -1403,6 +1421,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Website'**
   String get website;
+
+  /// Connection methods section: subscriptions bought from Defyx
+  ///
+  /// In en, this message translates to:
+  /// **'PREMIUM'**
+  String get settingsMethodsPremium;
+
+  /// Connection methods section: configs bought from other sellers in the marketplace
+  ///
+  /// In en, this message translates to:
+  /// **'MARKET'**
+  String get settingsMethodsMarket;
+
+  /// Connection methods section: the methods every user has
+  ///
+  /// In en, this message translates to:
+  /// **'BUILT-IN'**
+  String get settingsMethodsBuiltIn;
+
+  /// Connection methods section: free methods with limited time and data (invites, free trial, queue, gifts)
+  ///
+  /// In en, this message translates to:
+  /// **'REWARDS'**
+  String get settingsMethodsRewards;
+
+  /// Connection methods section header: how many of its methods are switched on, e.g. 2 of 3
+  ///
+  /// In en, this message translates to:
+  /// **'{active} of {total}'**
+  String settingsMethodsOnCount(int active, int total);
+
+  /// Under a market config: who sells it
+  ///
+  /// In en, this message translates to:
+  /// **'by {seller}'**
+  String settingsMethodsBySeller(String seller);
+
+  /// Under a paid plan or reward: days until it ends
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day left} other{{days} days left}}'**
+  String settingsMethodsDaysLeft(int days);
+
+  /// Under a plan or reward that has ended
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get settingsMethodsExpired;
+
+  /// Under a plan: the row for the plan's own config (its subscription), next to its locations and SOS backup
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get settingsMethodsSubscription;
 }
 
 class _AppLocalizationsDelegate

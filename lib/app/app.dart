@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:defyx_vpn/app/ad_director_provider.dart';
+import 'package:defyx_vpn/shared/providers/premium_provider.dart';
 import 'package:defyx_vpn/app/router/app_router.dart';
 import 'package:defyx_vpn/app/router/dpad_shell_page.dart';
 import 'package:defyx_vpn/shared/layout/navbar/defyx_navbar.dart';
@@ -20,6 +21,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:defyx_vpn/shared/services/animation_service.dart';
 import 'package:defyx_vpn/shared/services/alert_service.dart';
+import 'package:defyx_vpn/shared/services/crash_context.dart';
+import 'package:defyx_vpn/shared/services/usage_count.dart';
 import 'package:toastification/toastification.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
@@ -47,9 +50,28 @@ class _AppState extends ConsumerState<App> {
       !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
   @override
+  void initState() {
+    super.initState();
+    // Keeps crash reports' custom keys and log lines current.
+    CrashContext.attach(ref);
+    // The anonymous once-a-day user count, on connect.
+    UsageCount.attach(ref);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    // Eagerly trigger environment computation
-    final environmentAsync = ref.watch(adEnvironmentProvider);
+    // The AdMob decision can arrive after the privacy notice was accepted
+    // (fresh install) or change when new server settings are saved. Listening
+    // also creates the provider eagerly, without rebuilding the app.
+    ref.listen(adEnvironmentProvider, (previous, next) => _maybeStartAdFlow());
+
+    // Ads only for users known not to be premium. Once that is known (the
+    // settings loaded, or a plan ended), set ads up and fill the box.
+    ref.listen(adsAllowedProvider, (previous, allowed) {
+      if (!allowed) return;
+      _maybeStartAdFlow();
+      ref.read(adStrategyManagerProvider)?.preloadGoogleAd();
+    });
 
     // Keep the vibration alert backend in sync with the Haptic Feedback setting
     ref.listen(hapticsProvider, (previous, next) {
@@ -64,15 +86,14 @@ class _AppState extends ConsumerState<App> {
 
       // When canInitializeAdMob transitions to true, start the flow
       if (next.canInitializeAdMob && !previous.canInitializeAdMob) {
-        environmentAsync.whenData((environment) {
-          if (environment.shouldInitializeAdMob) {
-            _initializeAdFlow();
-          } else {
-            debugPrint(
-              '📱 Using internal ads only (${environment.adMobIsDisabled ? "Iranian user" : "desktop platform"})',
-            );
-          }
-        });
+        _maybeStartAdFlow();
+      }
+
+      // The consent the loaded AdMob ads were requested with no longer holds
+      // (the launch's consent refresh withdrew it, or a form was answered
+      // again): drop them, shown or held. Loads again once allowed.
+      if (previous.canLoadAds && !next.canLoadAds) {
+        ref.read(adStrategyManagerProvider)?.dropGoogleAds();
       }
 
       // When consent completes and we're disconnected, retry ad load
@@ -81,7 +102,7 @@ class _AppState extends ConsumerState<App> {
         if (connectionState == conn.ConnectionStatus.disconnected) {
           debugPrint('Consent complete & disconnected - triggering ad load');
           Future.delayed(const Duration(milliseconds: 100), () {
-            ref.read(adStrategyManagerProvider)?.retryGoogleAdLoad();
+            ref.read(adStrategyManagerProvider)?.preloadGoogleAd();
           });
         }
       }
@@ -96,7 +117,7 @@ class _AppState extends ConsumerState<App> {
           _hasCheckedInitialization = true;
 
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            _checkAndInitializeAds(environmentAsync);
+            _maybeStartAdFlow();
           });
         }
         return _buildApp(context);
@@ -122,18 +143,20 @@ class _AppState extends ConsumerState<App> {
     await AnimationService().init();
   }
 
-  /// Check if ad initialization should happen (for migration/restart cases)
-  void _checkAndInitializeAds(AsyncValue<AdEnvironment> environmentAsync) {
-    final adReadiness = ref.read(adReadinessCoordinatorProvider);
-
-    // If canInitializeAdMob is already true (e.g., after migration), trigger flow
-    if (adReadiness.canInitializeAdMob) {
-      environmentAsync.whenData((environment) {
-        if (environment.shouldInitializeAdMob) {
-          _initializeAdFlow();
-        }
-      });
+  /// Runs the consent check and AdMob setup once both the AdMob decision and
+  /// the privacy notice allow it. Safe to call repeatedly: the coordinator
+  /// runs the flow once per launch.
+  void _maybeStartAdFlow() {
+    // Premium users get no ads, so no ad consent form or AdMob setup either.
+    if (!ref.read(adsAllowedProvider)) return;
+    final environment = ref.read(adEnvironmentProvider).valueOrNull;
+    if (environment == null) return; // Server settings not saved yet.
+    if (!environment.shouldInitializeAdMob) {
+      debugPrint('Using in-house ads only ($environment)');
+      return;
     }
+    if (!ref.read(adReadinessCoordinatorProvider).canInitializeAdMob) return;
+    _initializeAdFlow();
   }
 
   /// Initialize ad flow using the coordinator
@@ -142,16 +165,16 @@ class _AppState extends ConsumerState<App> {
     final umpService = ref.read(umpServiceProvider);
 
     coordinator.initializeAdFlow(
+      // Returns whether a consent form was shown.
       onRunUMP: (shouldRequestUMP) async {
-        if (shouldRequestUMP) {
-          await umpService.requestConsentWithATT(ref: ref, onDone: () {});
-        }
+        if (!shouldRequestUMP) return false;
+        return umpService.requestConsentWithATT(ref: ref, onDone: () {});
       },
     );
   }
 
   Widget _buildApp(BuildContext context) {
-    final router = ref.watch(routerProvider);
+    final routerConfig = ref.watch(routerConfigProvider);
     final languageState = ref.watch(languageProvider);
     final designSize = _getDesignSize(context);
 
@@ -173,7 +196,7 @@ class _AppState extends ConsumerState<App> {
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
             themeMode: ThemeMode.light,
-            routerConfig: router,
+            routerConfig: routerConfig,
             builder: _appBuilder,
             debugShowCheckedModeBanner: false,
             locale: languageState.language.locale,

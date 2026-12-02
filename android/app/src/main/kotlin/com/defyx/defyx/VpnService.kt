@@ -12,7 +12,6 @@ import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import java.io.File
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -44,6 +43,8 @@ class DefyxVpnService : VpnService() {
         // during a connect cannot leave an interface that nothing reads.
         private val lifecycle = Mutex()
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        @OptIn(ExperimentalCoroutinesApi::class)
+        private val logDispatcher = Dispatchers.IO.limitedParallelism(1)
 
         @Volatile private var vpnInterface: ParcelFileDescriptor? = null
         @Volatile private var listener: ((String) -> Unit)? = null
@@ -63,6 +64,7 @@ class DefyxVpnService : VpnService() {
 
     override fun onCreate() {
         super.onCreate()
+        CrashReports.onProcessStart()
         instance = this
         AppProxy.install()
         createNotificationChannel()
@@ -127,7 +129,7 @@ class DefyxVpnService : VpnService() {
             }
             true
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to start foreground: ${e.message}", e)
+            CrashReports.recordNonFatal("startForeground", e)
             false
         }
     }
@@ -173,7 +175,7 @@ class DefyxVpnService : VpnService() {
                 NotificationCompat.Builder(this, CHANNEL_ID)
                         .setContentTitle(title)
                         .setContentText(contentText)
-                        .setSmallIcon(android.R.drawable.ic_lock_lock)
+                        .setSmallIcon(R.drawable.ic_stat_vpn)
                         .setContentIntent(pendingIntent)
                         .setOngoing(true)
                         .setAutoCancel(false)
@@ -448,14 +450,6 @@ class DefyxVpnService : VpnService() {
         }
     }
 
-    fun setTimezone(timezone: Float) {
-        try {
-            Android.setTimeZone(timezone)
-        } catch (e: Exception) {
-            log("Set Local Timezone failed: ${e.message}")
-        }
-    }
-
     fun getFlowLine(isTest: Boolean, token: String): String {
         return try {
             Android.getFlowLine(isTest, token)
@@ -483,11 +477,17 @@ class DefyxVpnService : VpnService() {
         }
     }
 
+    // Into the core's log, off the calling thread: Android.log waits for
+    // the core's logger, which can be held while the core is busy (stopping,
+    // for one). onDestroy called it on the main thread: ANR. One at a time,
+    // so the lines keep their order.
     fun log(message: String) {
-        try {
-            Android.log(message)
-        } catch (e: Exception) {
-            Log.e("Get Flow Line", "Get Flow Line failed: ${e.message}", e)
+        scope.launch(logDispatcher) {
+            try {
+                Android.log(message)
+            } catch (e: Exception) {
+                Log.e(TAG, "Core log failed: ${e.message}", e)
+            }
         }
     }
 
@@ -508,18 +508,6 @@ class DefyxVpnService : VpnService() {
 
     fun setConnectionMethod(method: String) {
         connectionMethod = method
-    }
-
-    fun setCacheDir(cacheDir: String) {
-        try {
-            val directory = File(cacheDir)
-            if (!directory.exists()) {
-                directory.mkdirs()
-            }
-            Android.setCacheDir(cacheDir)
-        } catch (e: Exception) {
-            log("Set Cache Dir failed: ${e.message}")
-        }
     }
 
     fun login(email: String, password: String): String {

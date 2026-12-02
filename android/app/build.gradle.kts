@@ -84,6 +84,11 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:34.4.0"))
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-crashlytics")
+    // Native crashes (signals in the Flutter engine, plugins, the core's
+    // non-Go code), on every Android version and with frames. Its handler is
+    // installed at start-up, before DXcore loads: the Go runtime then keeps
+    // its own faults and forwards only others to it.
+    implementation("com.google.firebase:firebase-crashlytics-ndk")
     implementation("com.google.android.ump:user-messaging-platform:3.1.0")
 
     // Android TV support

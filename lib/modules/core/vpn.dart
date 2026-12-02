@@ -80,15 +80,18 @@ class VPN {
     final now = DateTime.now();
     final offset = now.timeZoneOffset;
     final offsetInHours = offset.inMinutes / 60.0;
-    _vpnBridge.setTimezone(offsetInHours.toString());
+    // Not awaited: a failure must not become an uncaught error.
+    _vpnBridge
+        .setTimezone(offsetInHours.toString())
+        .catchError((Object e) => debugPrint('setTimezone failed: $e'));
     vpnUpdates.listen((msg) {
       _handleVPNUpdates(msg);
     });
 
     // Listen for Go crash events and report to Crashlytics.
-    // Only mobile platforms implement the crash_events channel natively,
-    // so skip it on desktop to avoid MissingPluginException noise.
-    if (Platform.isAndroid || Platform.isIOS) {
+    // Android, iOS and macOS implement the crash_events channel natively;
+    // Windows and Linux don't (MissingPluginException).
+    if (Platform.isAndroid || Platform.isIOS || Platform.isMacOS) {
       crashUpdates.listen((crashData) {
         _handleCrashEvent(crashData);
       });
@@ -216,24 +219,24 @@ class VPN {
       // Log the crash
       log.addLog('[CRASH] Go panic in $functionName: $errorMessage');
 
-      // Get current VPN state for context
+      // Android records it natively (also while no UI is attached).
+      if (crashData['recorded'] == true) return;
+
+      // Context first: keys set after recording only reach the next report.
       final connectionState = _container?.read(connectionStateProvider);
       final vpnState = connectionState?.status.toString() ?? 'unknown';
       final currentGroup = _container?.read(groupStateProvider).groupName;
-
-      // Report to Crashlytics with VPN context
-      crashReportingService.recordGoPanic(
-        functionName,
-        errorMessage,
-        stackTrace,
-      );
-
-      // Add VPN-specific context
       crashReportingService.setCustomKey('vpn_state', vpnState);
       if (currentGroup != null) {
         crashReportingService.setCustomKey('vpn_group', currentGroup);
       }
       crashReportingService.setCustomKey('crash_platform', platform);
+
+      crashReportingService.recordGoPanic(
+        functionName,
+        errorMessage,
+        stackTrace,
+      );
 
       debugPrint(
         'Go panic reported to Crashlytics: $functionName - $errorMessage',

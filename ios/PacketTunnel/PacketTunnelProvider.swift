@@ -16,8 +16,10 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
 
     override init() {
         super.init()
+        TunnelCrashRecorder.install()
         let progressStream = ProgressStreamHandler()
         IosSetProgressListener(progressStream)
+        IosSetCrashCallback(TunnelPanicListener())
     }
 
     override func startTunnel(
@@ -353,27 +355,6 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         return path
     }
 
-    private func saveLogToFile(_ logData: Data) {
-        let fileName = "warp_logs.txt"
-        let fileURL = FileManager.default
-            .urls(for: .documentDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent(fileName)
-
-        do {
-            if FileManager.default.fileExists(atPath: fileURL.path) {
-                let fileHandle = try FileHandle(forWritingTo: fileURL)
-                fileHandle.seekToEndOfFile()
-                fileHandle.write(logData)
-                fileHandle.closeFile()
-            } else {
-                try logData.write(to: fileURL, options: .atomic)
-            }
-        } catch {
-            os_log(
-                "[DXcore] ERROR: Writing Log File: %@", log: .default, type: .error,
-                error.localizedDescription)
-        }
-    }
 }
 
 class ProgressStreamHandler: NSObject, IosProgressListenerProtocol {
@@ -381,8 +362,118 @@ class ProgressStreamHandler: NSObject, IosProgressListenerProtocol {
         if let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn") {
             var logs = defaults.stringArray(forKey: "vpn_logs") ?? []
             logs.append(msg ?? "")
+            // Only the app empties this list, so while it is closed the list
+            // only grew, and every line rewrote all of it: memory and time
+            // in an extension the system kills past its memory limit (and
+            // the VPN with it). The newest lines are kept.
+            if logs.count > 500 { logs.removeFirst(logs.count - 500) }
             defaults.set(logs, forKey: "vpn_logs")
             defaults.synchronize()
         }
+    }
+}
+
+/// Crashes inside the tunnel extension that nothing else sees: there is no
+/// Crashlytics in the extension. Written to the app group's directory; the
+/// app reports them on its next start (TunnelCrashLog in
+/// lib/shared/services/go_crash.dart). Go crashes have their own log.
+///
+/// - Uncaught Objective-C exceptions (a NetworkExtension or Foundation call
+///   refusing what it was given).
+/// - Swift runtime traps (a force unwrap of nil, an index out of range,
+///   fatalError): SIGTRAP on arm64, SIGILL on Intel. Also SIGABRT.
+///
+/// The Go runtime, linked in as an archive, only claims SIGSEGV, SIGBUS,
+/// SIGFPE, SIGPIPE and its preemption signal (sigInstallGoHandler in
+/// runtime/signal_unix.go), so these handlers sit beside it, not in its way.
+enum TunnelCrashRecorder {
+    // All prepared in install(): a signal handler may only make
+    // async-signal-safe calls, so it allocates nothing and touches no
+    // Swift object that isn't ready.
+    private static var path: UnsafeMutablePointer<CChar>?
+    private static var frames: UnsafeMutablePointer<UnsafeMutableRawPointer?>?
+    private static var trapHeader: UnsafeMutablePointer<CChar>?
+    private static var illegalHeader: UnsafeMutablePointer<CChar>?
+    private static var abortHeader: UnsafeMutablePointer<CChar>?
+    private static let frameCapacity: Int32 = 128
+
+    static func install() {
+        guard
+            let dir = FileManager.default.containerURL(
+                forSecurityApplicationGroupIdentifier: "group.de.unboundtech.defyxvpn"
+            )?.appendingPathComponent("defyx")
+        else { return }
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        path = strdup(dir.appendingPathComponent("tunnel-exception.log").path)
+        frames = UnsafeMutablePointer<UnsafeMutableRawPointer?>.allocate(
+            capacity: Int(frameCapacity))
+        trapHeader = strdup("SIGTRAP: Swift runtime trap in the tunnel extension\n")
+        illegalHeader = strdup("SIGILL: Swift runtime trap in the tunnel extension\n")
+        abortHeader = strdup("SIGABRT: abort in the tunnel extension\n")
+
+        NSSetUncaughtExceptionHandler { exception in
+            guard let path = TunnelCrashRecorder.path else { return }
+            let text =
+                "\(exception.name.rawValue): \(exception.reason ?? "")\n"
+                + exception.callStackSymbols.joined(separator: "\n") + "\n"
+            // abort() follows, and its handler adds to this file.
+            try? text.write(
+                toFile: String(cString: path), atomically: true, encoding: .utf8)
+        }
+
+        for sig in [SIGTRAP, SIGILL, SIGABRT] {
+            var action = sigaction()
+            action.__sigaction_u.__sa_sigaction = { sig, _, _ in
+                TunnelCrashRecorder.record(sig)
+            }
+            action.sa_flags = SA_SIGINFO
+            sigemptyset(&action.sa_mask)
+            sigaction(sig, &action, nil)
+        }
+    }
+
+    private static func record(_ sig: Int32) {
+        if let path, let frames {
+            let fd = open(path, O_WRONLY | O_CREAT | O_APPEND, 0o644)
+            if fd >= 0 {
+                let header =
+                    sig == SIGTRAP ? trapHeader : sig == SIGILL ? illegalHeader : abortHeader
+                if let header {
+                    _ = write(fd, header, strlen(header))
+                }
+                // Frames as "image address image + offset": symbolicate
+                // with atos and the build's dSYM.
+                let count = backtrace(frames, frameCapacity)
+                backtrace_symbols_fd(frames, count, fd)
+                close(fd)
+            }
+        }
+        // The default action again. A trap re-runs its instruction once this
+        // returns and ends the process as before, with Apple's crash report
+        // still pointing at it; abort() raises again itself.
+        signal(sig, SIG_DFL)
+    }
+}
+
+/// Panics the core recovers from in the extension, into the same app-group
+/// list as the app's own (CrashStreamHandlerIOS): the app forwards them to
+/// Crashlytics (AppDelegate.getCrashes). Before, the extension registered
+/// no crash callback and they were lost.
+class TunnelPanicListener: NSObject, IosCrashListenerProtocol {
+    func onCrash(_ functionName: String?, errorMessage: String?, stackTrace: String?) {
+        guard let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn") else {
+            return
+        }
+        var crashes = defaults.array(forKey: "go_crashes") as? [[String: String]] ?? []
+        crashes.append([
+            "functionName": functionName ?? "unknown",
+            "errorMessage": errorMessage ?? "unknown",
+            "stackTrace": stackTrace ?? "",
+            "platform": "ios-tunnel",
+            "timestamp": ISO8601DateFormatter().string(from: Date()),
+        ])
+        if crashes.count > 100 { crashes = Array(crashes.suffix(100)) }
+        defaults.set(crashes, forKey: "go_crashes")
+        defaults.synchronize()
     }
 }

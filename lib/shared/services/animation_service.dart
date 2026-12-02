@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import 'package:battery_plus/battery_plus.dart';
+import 'package:defyx_vpn/shared/tv/tv_support.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class AnimationService {
   AnimationService._internal();
@@ -10,16 +14,31 @@ class AnimationService {
   int _batteryLevel = 100;
   static const int _lowBatteryThreshold = 10;
 
+  // Android: read on a background thread (MainActivity). battery_plus asks
+  // over binder on the main thread, which can block for seconds (ANR).
+  static const _androidBattery = MethodChannel('com.defyx.battery');
+
   Future<void> init() async {
+    if (TvSupport.isTv) return; // No battery.
     try {
-      _battery.onBatteryStateChanged.listen((BatteryState state) async {
-        await _battery.batteryLevel
-            .then((value) => _batteryLevel = value)
-            .catchError((error) => _batteryLevel = 100);
-      });
+      // Android repeats the state with every battery broadcast; the level
+      // is only read again when the state really changes.
+      _battery.onBatteryStateChanged.distinct().listen((_) async {
+        try {
+          _batteryLevel = await _readLevel();
+        } catch (_) {
+          _batteryLevel = 100;
+        }
+      }, onError: (Object e) => debugPrint('Battery state failed: $e'));
     } catch (e) {
       debugPrint('Error initializing animation service: $e');
     }
+  }
+
+  Future<int> _readLevel() async {
+    if (!Platform.isAndroid) return _battery.batteryLevel;
+    final level = await _androidBattery.invokeMethod<int>('level');
+    return (level == null || level < 0) ? 100 : level;
   }
 
   bool shouldAnimate() {
@@ -32,7 +51,11 @@ class AnimationService {
 
   void conditionalRepeat(AnimationController controller,
       {bool reverse = false}) {
-    if (shouldAnimate()) {
+    // A controller made on low battery got a zero duration from
+    // adjustDuration. Repeating that divides by a zero period (NaN toInt)
+    // once the battery is back up, so it stays still instead.
+    final duration = controller.duration;
+    if (shouldAnimate() && duration != null && duration > Duration.zero) {
       controller.repeat(reverse: reverse);
     } else {
       controller.stop();

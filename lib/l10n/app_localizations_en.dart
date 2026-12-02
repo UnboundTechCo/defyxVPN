@@ -427,6 +427,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signedInAs => 'You are currently signed in with the email address';
 
   @override
+  String get signedInAsGuest =>
+      'You are currently signed in with a guest account.';
+
+  @override
   String get premiumImportDescription =>
       'If your Premium subscriptions cannot be loaded due to internet restrictions and you\'re unable to connect using the available methods, you can import the file obtained from the Marketplace into the app.';
 
@@ -566,7 +570,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyNoticeTelemetry =>
+      'Usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments.';
+
+  @override
+  String get privacyNoticeTelemetryOptIn =>
       'Only if you allow it below: usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit.';
+
+  @override
+  String get privacyNoticeShareDiagnostics =>
+      'Share usage statistics and crash reports';
+
+  @override
+  String get privacyNoticeChangeLater =>
+      'You can change this at any time in Settings › Diagnostics & Experiments.';
 
   @override
   String get privacyNoticeAds =>
@@ -577,6 +593,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Speed test results go to Cloudflare when you run a test.';
 
   @override
+  String get privacyNoticeUsageCount =>
+      'Once a day while you\'re connected, the app sends DefyxVPN\'s servers an anonymous count: the platform and whether it\'s a TV, the app version, where you got the app, and whether you share usage statistics. No identifier, account or IP address is kept; it only tells us how many people use DefyxVPN.';
+
+  @override
   String get privacyNoticeOwnTraffic =>
       'While the VPN is connected, the app sends its own connections through it as well, apart from those that set up the VPN.';
 
@@ -585,16 +605,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your internet provider\'s name is also kept on this device to speed up later connections.';
 
   @override
-  String get privacyNoticeChangeLater =>
-      'You can change this at any time in Settings › Diagnostics & Experiments.';
-
-  @override
   String get privacyNoticeVpnProfile =>
       'By continuing, you agree to install the VPN profile.';
-
-  @override
-  String get privacyNoticeShareDiagnostics =>
-      'Share usage statistics and crash reports';
 
   @override
   String get privacyNoticeGotIt => 'Got it';
@@ -699,4 +711,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get website => 'Website';
+
+  @override
+  String get settingsMethodsPremium => 'PREMIUM';
+
+  @override
+  String get settingsMethodsMarket => 'MARKET';
+
+  @override
+  String get settingsMethodsBuiltIn => 'BUILT-IN';
+
+  @override
+  String get settingsMethodsRewards => 'REWARDS';
+
+  @override
+  String settingsMethodsOnCount(int active, int total) {
+    return '$active of $total';
+  }
+
+  @override
+  String settingsMethodsBySeller(String seller) {
+    return 'by $seller';
+  }
+
+  @override
+  String settingsMethodsDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsMethodsExpired => 'Expired';
+
+  @override
+  String get settingsMethodsSubscription => 'Subscription';
 }

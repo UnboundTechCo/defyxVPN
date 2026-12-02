@@ -1,17 +1,28 @@
 import 'dart:io';
 
+import 'package:defyx_vpn/shared/services/app_integrity.dart';
+import 'package:defyx_vpn/shared/services/consent_region.dart';
+import 'package:defyx_vpn/shared/services/desktop_analytics.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Whether the user agreed to share usage statistics and crash reports.
+/// Whether usage statistics and crash reports are shared.
+///
+/// On unless the user turns it off, in Settings › Diagnostics & Experiments;
+/// the privacy notice says so. In the EU, the EEA, the UK and Switzerland
+/// (ConsentRegion) it starts off and the notice asks, with a checkbox. Only
+/// a choice the user made is stored.
 ///
 /// Firebase Analytics and Crashlytics start switched off (see the flags in
 /// AndroidManifest.xml and Info.plist) and send nothing, not even their
-/// settings requests, until [set] is called with true. Firebase Sessions
-/// follows Crashlytics. Crashes recorded before the choice stay on the device;
-/// they are sent after the user agrees and deleted if they decline.
+/// settings requests, until [load] applies the choice at start-up. Firebase
+/// Sessions follows Crashlytics. While the user has it off, nothing is sent
+/// and reports kept on the device are deleted.
+///
+/// Windows and Linux send through DesktopAnalytics, which sends nothing
+/// while it's off and forgets the install's analytics ID when turned off.
 class TelemetryConsent {
   TelemetryConsent._();
 
@@ -20,21 +31,47 @@ class TelemetryConsent {
   static bool _granted = false;
   static bool _decided = false;
 
-  static bool get isGranted => _granted;
+  /// On, and not a repackaged copy (AppIntegrity).
+  static bool get isGranted =>
+      _granted && (_isDesktop || AppIntegrity.isOfficial);
 
-  /// Whether the user has answered the question at all.
+  /// Whether the user has made a choice, rather than having the default.
   static bool get isDecided => _decided;
 
-  /// Firebase runs everywhere but Windows and Linux.
-  static bool get isSupported => !(Platform.isWindows || Platform.isLinux);
+  /// Without a stored choice: on, except where consent comes first.
+  static bool get defaultGranted => !ConsentRegion.requiresOptIn;
 
-  /// Reads the stored choice and applies it. Call once Firebase is ready.
+  /// Whether the privacy notice asks, rather than only saying where to turn
+  /// it off.
+  static bool get asksConsent => isSupported && ConsentRegion.requiresOptIn;
+
+  static bool get _isDesktop => Platform.isWindows || Platform.isLinux;
+
+  /// Android, iOS and macOS have the Firebase SDKs. Windows and Linux only
+  /// report when the build has the Measurement Protocol stream set up. A
+  /// repackaged copy (AppIntegrity) never reports, and neither the notice
+  /// nor Settings offers the choice.
+  static bool get isSupported =>
+      _isDesktop ? DesktopAnalytics.isSupported : AppIntegrity.isOfficial;
+
+  /// Reads the stored choice and applies it. Call once Firebase is ready,
+  /// after ConsentRegion.detect.
   static Future<void> load(SharedPreferences? prefs) async {
     final stored = prefs?.getBool(_key);
     _decided = stored != null;
-    _granted = stored ?? false;
-    await _apply(discardStored: false);
+    _granted = stored ?? defaultGranted;
+    await _apply(
+      discardStored: discardOnLoad(decided: _decided, granted: _granted),
+    );
   }
+
+  /// Whether reports kept on the device are deleted at start-up: while the
+  /// user has it off. Otherwise crashes recorded while it was off would pile
+  /// up and be sent if they turned it on later. Until a user who is asked
+  /// answers, they stay, to be sent if the answer is yes.
+  @visibleForTesting
+  static bool discardOnLoad({required bool decided, required bool granted}) =>
+      decided && !granted;
 
   static Future<void> set(bool granted) async {
     _granted = granted;
@@ -49,13 +86,20 @@ class TelemetryConsent {
   }
 
   static Future<void> _apply({required bool discardStored}) async {
-    if (!isSupported) return;
+    if (_isDesktop) {
+      if (!isSupported) return;
+      if (discardStored) await DesktopAnalytics.instance.reset();
+      return;
+    }
+    // A repackaged copy: off, and nothing kept, whatever was chosen.
+    final enabled = _granted && AppIntegrity.isOfficial;
+    final discard = discardStored || !AppIntegrity.isOfficial;
     try {
-      await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(_granted);
+      await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(enabled);
       await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
-        _granted,
+        enabled,
       );
-      if (discardStored) {
+      if (discard) {
         await FirebaseCrashlytics.instance.deleteUnsentReports();
       }
     } catch (e) {

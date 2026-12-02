@@ -416,6 +416,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get signedInAs => '您当前登录所用的邮箱地址为';
 
   @override
+  String get signedInAsGuest => '您当前使用访客账户登录。';
+
+  @override
   String get premiumImportDescription =>
       '如果由于网络限制无法加载您的高级订阅，且无法通过现有连接方式连接，您可以将从商店获取的文件导入应用。';
 
@@ -548,13 +551,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get privacyNoticeTelemetry =>
+      '使用统计和崩溃报告会发送至 Google Firebase，其中包括您的网络服务提供商名称、连接方式以及 VPN 出口所在国家。如不希望发送，可在“设置”>“诊断与实验”中关闭“发送诊断数据”。';
+
+  @override
+  String get privacyNoticeTelemetryOptIn =>
       '仅在您于下方允许时：使用统计和崩溃报告会发送至 Google Firebase，其中包括您的网络服务提供商名称、连接方式以及 VPN 出口所在国家。';
+
+  @override
+  String get privacyNoticeShareDiagnostics => '发送使用统计和崩溃报告';
+
+  @override
+  String get privacyNoticeChangeLater => '您可以随时在“设置”>“诊断与实验”中更改此选择。';
 
   @override
   String get privacyNoticeAds => '广告由 Google AdMob 提供，它可能会征求您对个性化广告的同意。';
 
   @override
   String get privacyNoticeSpeedTest => '运行测速时，测速结果会发送至 Cloudflare。';
+
+  @override
+  String get privacyNoticeUsageCount =>
+      '连接期间，应用每天会向 DefyxVPN 的服务器发送一次匿名计数：平台及是否为电视、应用版本、您获取应用的渠道，以及您是否发送使用统计。不会保存任何标识符、账户或 IP 地址，这只是让我们了解有多少人在使用 DefyxVPN。';
 
   @override
   String get privacyNoticeOwnTraffic =>
@@ -564,13 +581,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get privacyNoticeLocal => '您的网络服务提供商名称还会保存在本设备上，以加快之后的连接。';
 
   @override
-  String get privacyNoticeChangeLater => '您可以随时在“设置”>“诊断与实验”中更改此选择。';
-
-  @override
   String get privacyNoticeVpnProfile => '继续即表示您同意安装 VPN 配置文件。';
-
-  @override
-  String get privacyNoticeShareDiagnostics => '发送使用统计和崩溃报告';
 
   @override
   String get privacyNoticeGotIt => '知道了';
@@ -672,4 +683,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get website => '网站';
+
+  @override
+  String get settingsMethodsPremium => '高级';
+
+  @override
+  String get settingsMethodsMarket => '商店';
+
+  @override
+  String get settingsMethodsBuiltIn => '内置';
+
+  @override
+  String get settingsMethodsRewards => '奖励';
+
+  @override
+  String settingsMethodsOnCount(int active, int total) {
+    return '$active/$total';
+  }
+
+  @override
+  String settingsMethodsBySeller(String seller) {
+    return '由 $seller 提供';
+  }
+
+  @override
+  String settingsMethodsDaysLeft(int days) {
+    return '剩余 $days 天';
+  }
+
+  @override
+  String get settingsMethodsExpired => '已过期';
+
+  @override
+  String get settingsMethodsSubscription => '订阅';
 }

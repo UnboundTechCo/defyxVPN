@@ -29,69 +29,44 @@ class LogsState {
 class LogsNotifier extends StateNotifier<LogsState> {
   LogsNotifier() : super(LogsState());
   Timer? _refreshTimer;
-  bool _isFetching = false; // Track if a fetch operation is in progress
-  final Set<String> _existingLogs = {};
-  final log = Log(); // Track existing logs to avoid duplicates
+  final log = Log();
 
+  /// Lines shown at most.
+  static const shownLines = 200;
+
+  // Where in the log the shown lines end (Log.position).
+  int _seen = 0;
+
+  /// Shows the newest lines, from the start: when the log screen opens.
+  void showLatest() {
+    final latest = log.linesSince(0);
+    _seen = latest.position;
+    final lines = latest.lines;
+    state = state.copyWith(
+      logs: lines.length > shownLines
+          ? lines.sublist(lines.length - shownLines)
+          : lines,
+    );
+  }
+
+  /// Adds the lines logged since the last look. Only the new ones are read:
+  /// the whole log was split and compared every second before.
   Future<void> fetchLogs() async {
-    // Don't start a new fetch if one is already in progress
-    if (_isFetching) return;
-
-    _isFetching = true;
-    state = state.copyWith(isLoading: true);
-
     try {
-      // Get only new logs from native code
-
-      final String newLogs = log.getLogs();
-
-      if (newLogs.isNotEmpty) {
-        // Split new logs by newline
-        List<String> newLogEntries = newLogs.split('\n');
-
-        // Filter out empty lines and already shown logs
-        List<String> filteredNewLogs = newLogEntries
-            .where((log) => log.isNotEmpty && !_existingLogs.contains(log))
-            .toList();
-
-        if (filteredNewLogs.isNotEmpty) {
-          // Add new logs to the existing logs set to avoid duplicates
-          _existingLogs.addAll(filteredNewLogs);
-
-          // Create the updated log list
-          List<String> updatedLogs = [...state.logs, ...filteredNewLogs];
-
-          // Keep only the most recent 100 lines (increased from 50 to show more context)
-          if (updatedLogs.length > 200) {
-            int excessEntries = updatedLogs.length - 200;
-            // Remove excess entries from both the list and the set
-            for (int i = 0; i < excessEntries; i++) {
-              _existingLogs.remove(updatedLogs[i]);
-            }
-            updatedLogs = updatedLogs.sublist(excessEntries);
-          }
-
-          state = state.copyWith(logs: updatedLogs);
-        }
+      final update = log.linesSince(_seen);
+      _seen = update.position;
+      if (update.lines.isEmpty) return;
+      var updated = [...state.logs, ...update.lines];
+      if (updated.length > shownLines) {
+        updated = updated.sublist(updated.length - shownLines);
       }
+      state = state.copyWith(logs: updated);
     } catch (e) {
       debugPrint('Error fetching logs: $e');
-
-      // If there was an error, make sure the timer is still running
-      // This ensures auto-refresh recovers from errors
-      if (_refreshTimer == null || !_refreshTimer!.isActive) {
-        startAutoRefresh();
-      }
-    } finally {
-      // Always make sure to reset the flags even if an error occurred
-      _isFetching = false;
-      state = state.copyWith(isLoading: false);
     }
   }
 
   void clearLogs() {
-    // Clear tracking set and state logs
-    _existingLogs.clear();
     state = state.copyWith(logs: []);
 
     // Clear logs in WarpPlus too and ensure clearUILogs is true since this is explicitly called to clear UI
@@ -168,36 +143,23 @@ class LogPopupContent extends ConsumerStatefulWidget {
 
 class _LogPopupContentState extends ConsumerState<LogPopupContent> {
   final ScrollController scrollController = ScrollController();
+  late final LogsNotifier _logs = ref.read(logsProvider.notifier);
 
   @override
   void initState() {
     super.initState();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final logsNotifier = ref.read(logsProvider.notifier);
-
-      final allLogs = Log().getLogs();
-
-      if (allLogs.isNotEmpty) {
-        List<String> logEntries = allLogs.split('\n');
-        List<String> filteredLogs = logEntries
-            .where((log) => log.isNotEmpty)
-            .toList();
-
-        if (filteredLogs.isNotEmpty) {
-          logsNotifier._existingLogs.clear();
-          logsNotifier._existingLogs.addAll(filteredLogs);
-          logsNotifier.state = logsNotifier.state.copyWith(logs: filteredLogs);
-        }
-      }
-
-      logsNotifier.startAutoRefresh();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _logs.showLatest();
+      _logs.startAutoRefresh();
     });
   }
 
   @override
   void dispose() {
-    ProviderContainer().read(logsProvider.notifier).stopAutoRefresh();
+    // The notifier read in initState: ProviderContainer() here was a new,
+    // empty container, so the real timer kept running after the popup.
+    _logs.stopAutoRefresh();
     scrollController.dispose();
     super.dispose();
   }
@@ -414,7 +376,8 @@ class _LogPopupContentState extends ConsumerState<LogPopupContent> {
                   label: AppLocalizations.of(context).copyLogs,
                   onPressed: () {
                     Clipboard.setData(
-                      ClipboardData(text: logsState.logs.join('\n')),
+                      // The whole kept log, not only the lines shown.
+                      ClipboardData(text: Log().getLogs()),
                     );
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
@@ -450,29 +413,7 @@ class _LogScreenState extends ConsumerState<LogScreen> {
 
     // Show logs immediately
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      // Get the full logs from WarpPlus
-      final allLogs = Log().getLogs();
-
-      if (allLogs.isNotEmpty) {
-        final logsNotifier = ref.read(logsProvider.notifier);
-
-        // Process the logs
-        List<String> logEntries = allLogs.split('\n');
-
-        // Filter out empty entries
-        List<String> filteredLogs = logEntries
-            .where((log) => log.isNotEmpty)
-            .toList();
-
-        if (filteredLogs.isNotEmpty) {
-          // Reset existing logs set to avoid duplicates with a fresh start
-          logsNotifier._existingLogs.clear();
-          logsNotifier._existingLogs.addAll(filteredLogs);
-
-          // Update the state with all logs
-          logsNotifier.state = logsNotifier.state.copyWith(logs: filteredLogs);
-        }
-      }
+      ref.read(logsProvider.notifier).showLatest();
 
       // Start auto-refresh to get new logs
       ref.read(logsProvider.notifier).startAutoRefresh();

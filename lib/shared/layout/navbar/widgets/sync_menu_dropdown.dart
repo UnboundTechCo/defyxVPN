@@ -10,6 +10,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:defyx_vpn/shared/services/crash_reporting_service.dart';
 
 class SyncMenuDropdown extends ConsumerStatefulWidget {
   const SyncMenuDropdown({super.key});
@@ -120,18 +121,21 @@ class _SyncMenuDropdownState extends ConsumerState<SyncMenuDropdown>
                   color: const Color(0xFF7B7B7B),
                 ),
                 onTap: () async {
+                  // Read providers before awaiting: the fetch can outlive
+                  // this widget, and `ref` throws once it is disposed.
+                  final flowline = ref.read(flowlineServiceProvider);
+                  final settings = ref.read(settingsProvider.notifier);
                   _closeMenu();
                   if (_animationService.shouldAnimate()) {
                     _rotationController.forward().then((_) {
                       _rotationController.reset();
                     });
                   }
-                  await ref
-                      .read(flowlineServiceProvider)
-                      .saveFlowline(offlineMode: false, forceUpdate: true);
-                  ref
-                      .read(settingsProvider.notifier)
-                      .updateSettingsBasedOnFlowLine();
+                  await flowline.saveFlowline(
+                    offlineMode: false,
+                    forceUpdate: true,
+                  );
+                  await settings.updateSettingsBasedOnFlowLine();
                 },
               ),
               Divider(
@@ -148,18 +152,33 @@ class _SyncMenuDropdownState extends ConsumerState<SyncMenuDropdown>
                 ),
                 icon: AppIcons.importConfig(width: 20, height: 20),
                 onTap: () {
+                  // Read before the picker opens; this widget can be gone by
+                  // the time it returns.
+                  final flowline = ref.read(flowlineServiceProvider);
                   FilePicker.pickFile(
                     type: FileType.custom,
                     allowedExtensions: ['dfx'],
                   ).then((result) async {
-                    if (result != null) {
-                      ref
-                          .read(flowlineServiceProvider)
-                          .saveFlowline(
-                            offlineMode: true,
-                            flowLine: await result.xFile.readAsString(),
-                          );
+                    if (result == null) return;
+                    final String content;
+                    try {
+                      content = await result.xFile.readAsString();
+                    } catch (e, stack) {
+                      // Android pickers don't always enforce the extension:
+                      // a binary file fails to decode as UTF-8. Like a file
+                      // that fails verification, it is ignored.
+                      debugPrint('Failed to read imported config: $e');
+                      CrashReportingService().recordError(
+                        e,
+                        stack,
+                        reason: 'Imported config is not text',
+                      );
+                      return;
                     }
+                    await flowline.saveFlowline(
+                      offlineMode: true,
+                      flowLine: content,
+                    );
                   });
                   _closeMenu();
                 },

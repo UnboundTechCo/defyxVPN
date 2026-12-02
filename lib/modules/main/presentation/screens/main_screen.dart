@@ -12,6 +12,7 @@ import 'package:defyx_vpn/modules/main/presentation/widgets/connection_button.da
 import 'package:defyx_vpn/modules/main/presentation/widgets/ads_widget.dart';
 import 'package:defyx_vpn/modules/main/presentation/widgets/dino.dart';
 import 'package:defyx_vpn/modules/settings/providers/settings_provider.dart';
+import 'package:defyx_vpn/shared/providers/premium_provider.dart';
 import 'package:defyx_vpn/shared/layout/main_screen_background.dart';
 import 'package:defyx_vpn/shared/layout/navbar/defyx_navbar.dart';
 import 'package:defyx_vpn/modules/main/presentation/widgets/header_section.dart';
@@ -73,9 +74,13 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       final adReadiness = ref.read(adReadinessCoordinatorProvider);
       if (adReadiness.canShowPrivacyDialog) {
         _showPrivacyNoticeDialog();
-      } else if (TelemetryConsent.isSupported && !TelemetryConsent.isDecided) {
-        // Users who accepted an earlier notice were never asked about
-        // telemetry, which now stays off until they answer.
+      } else if ((TelemetryConsent.asksConsent &&
+              !TelemetryConsent.isDecided) ||
+          !await PrivacyNoticeDialog.hasAcceptedCurrent()) {
+        // Users who accepted an earlier notice: in the EU, EEA, UK and
+        // Switzerland they must answer before anything is shared, or the
+        // notice has said something new since (PrivacyNoticeDialog.version).
+        if (!mounted) return;
         PrivacyNoticeDialog.show(
           context,
           () async => true,
@@ -193,7 +198,6 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     final adBox = _adBoxGeometry(
       context,
       shieldTip: connectionButtonTop + ConnectionButton.shieldBottom,
-      inHouseAd: connectionState.status == ConnectionStatus.connected,
     );
 
     if (!(Platform.isAndroid || Platform.isIOS)) {
@@ -327,12 +331,11 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   /// It hangs just below the shield, at the same spot in every state, so the
   /// page never has to move. (It used to follow the header, which grows by
   /// the flag/ping row once connected, and the page scrolled to keep it
-  /// above the nav bar.) On short screens it shrinks or rises to stay clear
-  /// of the nav bar.
+  /// above the nav bar.) On short screens it shrinks, and only past that
+  /// rises, to stay clear of the nav bar.
   ({double top, double height}) _adBoxGeometry(
     BuildContext context, {
     required double shieldTip,
-    required bool inHouseAd,
   }) {
     final preferredTop = shieldTip + 8.h;
     final bottomLimit =
@@ -341,11 +344,11 @@ class _MainScreenState extends ConsumerState<MainScreen> {
         DefyxNavBar.coveredHeight(context) -
         8.h;
     final fullHeight = 280.h;
-    // In-house pictures scale to fit, so their box may shrink. AdMob's
-    // native template keeps its standard size.
-    final height = inHouseAd
-        ? (bottomLimit - preferredTop).clamp(200.h, fullHeight)
-        : fullHeight;
+    // Shrink first: the AdMob card appears just as the user taps the shield
+    // (to connect), so it shouldn't sit over the shield. The AdMob card
+    // (DefyxNativeAdFactory, Android and iOS) and the in-house pictures fit
+    // any height.
+    final height = (bottomLimit - preferredTop).clamp(200.h, fullHeight);
     // Rise to clear the nav bar, but never over more than the bottom quarter
     // of the shield.
     final top = (bottomLimit - height).clamp(
@@ -356,8 +359,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   }
 
   bool get _shouldShowAd =>
-      ref.watch(hasActiveAdProvider) &&
-      !ref.read(settingsProvider.notifier).isPremiumCustomer();
+      ref.watch(hasActiveAdProvider) && ref.watch(adsAllowedProvider);
 
   /// What sits under the header when no ad is showing (the dino game while
   /// offline).

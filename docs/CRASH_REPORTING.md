@@ -1,0 +1,177 @@
+# Crash reporting
+
+Where crashes are captured, what a report contains, and how to read them.
+Crashlytics covers Android, iOS and macOS. Windows and Linux have no
+Crashlytics; they log locally and, while sharing is on, send analytics
+`exception` events.
+
+## Consent
+
+Crash reports and analytics are on by default. The user turns them off with
+Share Diagnostics in Settings › Diagnostics & Experiments (`TelemetryConsent`),
+and the privacy notice says so.
+
+In the EU, the EEA, the UK and Switzerland they are off until the user
+agrees: the notice asks with a checkbox, unticked. `ConsentRegion` decides
+this on the device, from the time zone (the IP address is the VPN exit's),
+and from the locales when the time zone is unknown or UTC.
+
+Crashlytics and Analytics start switched off (the flags in
+`AndroidManifest.xml` and `Info.plist`). At start-up they are switched on
+when the user's choice, or the default for their region, allows it.
+
+- **Crashes** are recorded either way. Until a user who is asked answers,
+  they stay on the device, to be sent on a yes. While sharing is off, they
+  are deleted at every start, so turning it back on never sends crashes from
+  a time it was off.
+- **Non-fatals** are recorded only while sharing is on:
+  - Dart: `CrashReportingService.recordError`
+  - Kotlin: `CrashReports.recordNonFatal`
+- **Context** (custom keys and log lines) is written either way. It only
+  travels inside reports, so the same rule applies to it.
+
+Separate from crash reporting, and not covered by this choice: the
+anonymous daily user count (`lib/shared/services/usage_count.dart`). Once a
+UTC day while connected, each official install tells DefyxVPN's servers its
+platform, TV or not, version, channel and whether sharing is on, with no
+identifier. It goes out at most once a day: the day is marked before it's
+sent, so a count the server took but whose answer was lost isn't sent again. The privacy notice says so (`privacyNoticeUsageCount`).
+
+## What is captured
+
+| Source | How | Reported as |
+|---|---|---|
+| Uncaught Dart errors | `FlutterError.onError`, `PlatformDispatcher.onError` (`main.dart`); installed right after `.env` loads | fatal |
+| Failed image downloads | Same handler; `library == 'image resource service'` | non-fatal (the app keeps running) |
+| Java/Kotlin crashes, ANRs | Crashlytics Android SDK | fatal / ANR |
+| Native crashes on Android (signals in the engine, plugins, the core's non-Go code) | Crashlytics NDK library (`firebase-crashlytics-ndk`). Its handler is installed at start-up, before DXcore loads, so the Go runtime keeps its own faults and forwards only others | fatal, with native frames (addresses: no native symbols are uploaded) |
+| Go crash that kills the process (unrecovered panic, `fatal error:`) | DXcore writes Go's crash output to `<cacheDir>/dxcore-crash.tmp` and moves it to `dxcore-crash.log` on the next `SetCacheDir`. `CoreCrashLog.reportPrevious` (`main.dart`) reports it and deletes the file | fatal `GoCrash`, Go output in the log |
+| ... from the iOS/macOS tunnel extension | Same file: the extension shares the app-group directory | same |
+| Recovered Go panics (DXcore `SafeExec`) | Android: `CrashReports`, native, for the whole process. iOS app and tunnel extension: app-group `go_crashes` list → `AppDelegate.getCrashes` → `vpn.dart` → `recordGoPanic` | non-fatal `GoCrash` / `GoPanic` |
+| Crashes in the iOS/macOS tunnel extension: uncaught Objective-C exceptions, Swift traps (SIGTRAP on arm64, SIGILL on Intel), `abort()` | `TunnelCrashRecorder` (`NSSetUncaughtExceptionHandler`, plus handlers for SIGTRAP, SIGILL, SIGABRT; Go only claims SIGSEGV, SIGBUS, SIGFPE, SIGPIPE and its preemption signal) appends to `<app group>/defyx/tunnel-exception.log`. The handler then restores the default action, so the crash still ends the process with Apple's report. `TunnelCrashLog.reportPrevious` (`main.dart`) reports and deletes the file | fatal `TunnelCrash`, backtrace in the log (addresses: symbolicate with `atos` and the build's dSYM) |
+| Desktop tunnel process dying | `DesktopTunnel._reportUnexpectedEnd`: link dropped without the app ending it; last 60 output lines | fatal; local log + analytics |
+| iOS/macOS native crashes in the app | Crashlytics Apple SDK; dSYMs uploaded | fatal |
+
+Go tracebacks are turned into real frames (`GoTrace` in
+`lib/shared/services/go_crash.dart`, `GoPanic` in `CrashReports.kt`), so
+each Go crash site becomes its own Crashlytics issue.
+
+### Not captured
+
+- Recovered Go panics on macOS: the macOS core's exports aren't wrapped in
+  `SafeExec`, so a panic in one isn't recovered. It crashes the process,
+  and is captured as a Go crash (above). Recovering it needs a DXcore change:
+  `SafeExec` around the macOS exports plus a `SetCrashCallback` export, like
+  iOS has.
+- Repackaged copies: once `AppIntegrity.officialSigners` lists our signing
+  keys, copies signed by someone else don't report at all (see below).
+- Go crashes in the desktop tunnel process are seen only through its output
+  (above). It runs elevated, so it doesn't write the shared crash log.
+
+## Crash-prone patterns this app has hit
+
+- **Sending to a Flutter engine that isn't running (iOS).** With scenes, iOS
+  can stop the engine while the app lives on. The resulting
+  `NSInternalInconsistencyException` can't be caught. Native code sends to
+  Dart only when `EngineGate.isRunning` (`AppDelegate.swift`) says it can.
+- **Native → Dart floods (Android).** One main-thread task per core message
+  stalled the main thread (ANR) and filled the heap (OOM).
+  `ProgressStreamHandler` batches these, and drops plain log lines past a cap,
+  never `Data:` state messages.
+- **Blocking calls on the Android main thread.** Binder calls (battery level)
+  and calls into the core (`Android.log`) can block for seconds. Run them on
+  a background thread or task queue.
+- **Unbounded app-group lists (iOS/macOS).** The extensions write logs for
+  the app to collect. While the app is closed, nothing collects them, so
+  every writer caps its list.
+- **Channels registered after the engine starts.** Register them where the
+  engine is made (`MainFlutterWindow`, `didInitializeImplicitFlutterEngine`,
+  `configureFlutterEngine`). Otherwise Dart can listen first and gets
+  `MissingPluginException`.
+- **`ref` after an `await` in widgets.** Read providers before the first
+  await. After it, the widget may be gone.
+
+## What a report contains
+
+Custom keys, kept current by `CrashContext` (`lib/shared/services/crash_context.dart`):
+
+| Key | Value |
+|---|---|
+| `connection_status` | `disconnected`, `loading`, `connected`, `analyzing`, `disconnecting`, `error`, `noInternet`, `coreDown` |
+| `connection_method` | Current method group, e.g. `MITM`, `GOOL` |
+| `screen` | Route path, e.g. `/main`, `/settings/split_tunnel` |
+| `app_state` | `resumed`, `inactive`, `paused`, ... |
+| `premium` | `true`, `false` or `unknown` |
+| `build_type` | `GlobalVars.appBuildType` (store flavour) |
+| `tv`, `locale` | Android TV, device locale |
+| `vpn_state`, `vpn_server`, `vpn_protocol`, `vpn_connection_method` | Set when a VPN error is recorded (`recordVpnError`) |
+| `go_panic_function` | Set when a recovered Go panic is recorded |
+
+Log lines (Crashlytics keeps the last 64 KB per session):
+
+- `connection: loading -> connected`
+- `method: GOOL`
+- `screen: /settings`
+- `app: paused`
+- Go crash output, for core crashes
+
+While analytics is on, analytics events show up as breadcrumbs too.
+
+Only the app's own state goes into context. No server addresses, accounts or
+traffic, and no raw core logs.
+
+## Recording errors in new code
+
+- **Something the user can't see but that breaks a feature:** record a
+  non-fatal with a short reason.
+  - Dart: `CrashReportingService().recordError(e, stack, reason: '...')`
+  - Kotlin: `CrashReports.recordNonFatal("where", e)`
+- **Don't swallow** an error with only `debugPrint`: release builds silence
+  it, so it disappears.
+- **Unawaited futures** need their own `catchError`. Otherwise a failure is
+  an uncaught error, which counts as a fatal crash.
+
+## Reading crashes without the console
+
+`firebase-tools` has an MCP server with Crashlytics tools. With the CLI
+logged in (`npx -y firebase-tools@latest login`), run
+`npx -y firebase-tools@latest mcp`. Connect it to an MCP client, or speak
+JSON-RPC to it over stdio. Useful calls:
+
+- `crashlytics_get_report` with `report: topIssues`, filtered by
+  `issueErrorTypes: [FATAL]`. Use `topVersions` with an `issueId` to see
+  which builds an issue still hits.
+- `crashlytics_batch_get_events` with each issue's `sampleEvent`, for stack
+  traces, keys, logs and breadcrumbs.
+
+Every call needs the Firebase app ID (`FIREBASE_*_APP_ID` in `.env`).
+
+## Repackaged copies
+
+Repackaged copies carry our Firebase settings, so their crashes land in our
+project. `AppIntegrity` (`lib/shared/services/app_integrity.dart`) compares
+the Android install's signing certificate with `officialSigners`. For any
+other signer, `TelemetryConsent` keeps Crashlytics and Analytics off,
+deletes stored reports, and neither the notice nor Settings offers the
+choice.
+
+The check is off while `officialSigners` is empty. Fill it with the SHA-256
+of every key we sign with:
+
+- Play's app signing key: Play Console → Test and release → App integrity →
+  App signing.
+- The key of the GitHub and website APKs:
+  `apksigner verify --print-certs app-release.apk` or `keytool -list -v`.
+
+Leave none out: an install signed with a missing key loses its reports.
+
+## Known noise
+
+These issues are not from this app's code:
+
+- `com.my.dialog.UpdateDialogHelper`, and `tg://resolve?domain=VPNbaz`: a
+  repackaged copy of the app, with someone else's update dialog.
+- `GoogleCertificatesRslt: not allowed` with an unknown certificate hash: a
+  re-signed copy.
+- `Could not find 'libflutter.so'`: an install without its native libraries
+  (a sideloaded base APK).

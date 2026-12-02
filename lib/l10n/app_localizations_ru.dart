@@ -429,6 +429,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Вы в настоящее время вошли в систему с адресом электронной почты';
 
   @override
+  String get signedInAsGuest =>
+      'Вы в настоящее время вошли в систему с гостевой учётной записью.';
+
+  @override
   String get premiumImportDescription =>
       'Если ваши премиум-подписки не загружаются из-за интернет-ограничений и вы не можете подключиться доступными методами, импортируйте в приложение файл, полученный в Магазине.';
 
@@ -569,7 +573,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get privacyNoticeTelemetry =>
+      'Статистика использования и отчёты о сбоях отправляются в Google Firebase. Они включают название вашего интернет-провайдера, способ подключения и страну выхода VPN. Чтобы отключить это, выключите «Отправка диагностики» в настройках, в разделе «Диагностика и эксперименты».';
+
+  @override
+  String get privacyNoticeTelemetryOptIn =>
       'Только если вы разрешите это ниже: статистика использования и отчёты о сбоях отправляются в Google Firebase. Они включают название вашего интернет-провайдера, способ подключения и страну выхода VPN.';
+
+  @override
+  String get privacyNoticeShareDiagnostics =>
+      'Отправлять статистику использования и отчёты о сбоях';
+
+  @override
+  String get privacyNoticeChangeLater =>
+      'Изменить выбор можно в любое время в настройках, в разделе «Диагностика и эксперименты».';
 
   @override
   String get privacyNoticeAds =>
@@ -580,6 +596,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Результаты теста скорости отправляются в Cloudflare, когда вы запускаете тест.';
 
   @override
+  String get privacyNoticeUsageCount =>
+      'Раз в день, пока вы подключены, приложение отправляет на серверы DefyxVPN анонимный подсчёт: платформу и то, телевизор ли это, версию приложения, откуда вы его получили, и отправляете ли вы статистику использования. Никакие идентификаторы, учётные записи и IP-адреса не сохраняются — это лишь показывает, сколько людей пользуется DefyxVPN.';
+
+  @override
   String get privacyNoticeOwnTraffic =>
       'Пока VPN подключён, приложение направляет через него и собственные соединения, кроме тех, которые устанавливают сам VPN.';
 
@@ -588,16 +608,8 @@ class AppLocalizationsRu extends AppLocalizations {
       'Название вашего интернет-провайдера также хранится на этом устройстве, чтобы ускорить последующие подключения.';
 
   @override
-  String get privacyNoticeChangeLater =>
-      'Изменить выбор можно в любое время в настройках, в разделе «Диагностика и эксперименты».';
-
-  @override
   String get privacyNoticeVpnProfile =>
       'Продолжая, вы соглашаетесь установить профиль VPN.';
-
-  @override
-  String get privacyNoticeShareDiagnostics =>
-      'Отправлять статистику использования и отчёты о сбоях';
 
   @override
   String get privacyNoticeGotIt => 'Понятно';
@@ -703,4 +715,45 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get website => 'Веб-сайт';
+
+  @override
+  String get settingsMethodsPremium => 'ПРЕМИУМ';
+
+  @override
+  String get settingsMethodsMarket => 'МАГАЗИН';
+
+  @override
+  String get settingsMethodsBuiltIn => 'ВСТРОЕННЫЕ';
+
+  @override
+  String get settingsMethodsRewards => 'БОНУСЫ';
+
+  @override
+  String settingsMethodsOnCount(int active, int total) {
+    return '$active из $total';
+  }
+
+  @override
+  String settingsMethodsBySeller(String seller) {
+    return 'от $seller';
+  }
+
+  @override
+  String settingsMethodsDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Осталось $days дня',
+      many: 'Осталось $days дней',
+      few: 'Осталось $days дня',
+      one: 'Остался $days день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsMethodsExpired => 'Истёк';
+
+  @override
+  String get settingsMethodsSubscription => 'Подписка';
 }

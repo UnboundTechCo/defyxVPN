@@ -12,6 +12,11 @@ class VpnBridge {
   Future<String?> getVpnStatus() async =>
       await _methodChannel.invokeMethod('getVpnStatus');
 
+  /// Android: sends the app to the background (like Home) instead of closing
+  /// it.
+  Future<void> moveToBackground() async =>
+      await _methodChannel.invokeMethod('moveToBackground');
+
   Future<void> setAsnName() async =>
       await _methodChannel.invokeMethod('setAsnName');
 
@@ -64,6 +69,19 @@ class VpnBridge {
         if (dns.isNotEmpty) "dns": dns,
       })) ??
       false;
+
+  /// SHA-256 fingerprints ("AA:BB:...") of the certificates the Android
+  /// install is signed with; empty when unknown. See AppIntegrity.
+  Future<List<String>> getSigningCertificates() async {
+    try {
+      return await _methodChannel.invokeListMethod<String>(
+            'getSigningCertificates',
+          ) ??
+          const [];
+    } catch (_) {
+      return const [];
+    }
+  }
 
   /// The Private DNS hostname on Android, or empty when Private DNS is off or
   /// automatic.

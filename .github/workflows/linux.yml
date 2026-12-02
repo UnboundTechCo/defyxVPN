@@ -9,7 +9,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
@@ -81,6 +81,15 @@ jobs:
         run: |
           sudo wget -O /usr/local/bin/appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
           sudo chmod +x /usr/local/bin/appimagetool
+
+      - name: Set build type
+        shell: bash
+        # GitHub Releases is where these builds go. Without this they keep the
+        # default (appStore): the update button opens the App Store link and
+        # the usage count reports the channel as other.
+        run: |
+          sed -i "s/appBuildType = '[^']*'/appBuildType = 'github'/" lib/shared/global_vars.dart
+          grep -q "appBuildType = 'github'" lib/shared/global_vars.dart
 
       - name: Activate and Run FastForge Bundle Build
         shell: bash
@@ -222,7 +231,7 @@ jobs:
           done
 
       - name: Upload All Linux Distribution Artifacts
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: linux-release
           path: |
