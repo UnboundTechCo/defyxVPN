@@ -3,7 +3,8 @@ import Foundation
 import NetworkExtension
 import WidgetKit
 
-// Built into both the app and DefyxControls, the Control Center control.
+// Built into the iOS and macOS apps and their DefyxControls extensions, the
+// Control Center control (macos/Runner.xcodeproj takes this file from here).
 //
 // Connecting from the control opens the app, which connects as a tap on the
 // connect button would. Disconnecting opens it too, for the ad shown there,
@@ -49,7 +50,7 @@ enum VpnControl {
 
     /// Asks Control Center to show the VPN's state again.
     static func reload() {
-        if #available(iOS 18.0, *) {
+        if #available(iOS 18.0, macOS 26.0, *) {
             ControlCenter.shared.reloadControls(ofKind: kind)
         }
     }
@@ -81,7 +82,7 @@ enum VpnControl {
 }
 
 /// The control's action: decides when tapped whether the app has to open.
-@available(iOS 18.2, *)
+@available(iOS 18.2, macOS 26.0, *)
 struct ToggleVpnIntent: SetValueIntent {
     static let title: LocalizedStringResource = "Turn DefyxVPN on or off"
     static let isDiscoverable = false
@@ -89,7 +90,7 @@ struct ToggleVpnIntent: SetValueIntent {
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     /// iOS 26 and later decide here whether to open the app.
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, macOS 26.0, *)
     static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
     @Parameter(title: "On")
@@ -108,7 +109,7 @@ struct ToggleVpnIntent: SetValueIntent {
 
         // Left before the app opens, so it's there when the app looks.
         VpnControl.leaveRequest(value ? "connect" : "disconnect")
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             try await continueInForeground(alwaysConfirm: false)
             return .result()
         }
@@ -117,7 +118,7 @@ struct ToggleVpnIntent: SetValueIntent {
 }
 
 /// Opens the app, where the request the control left is carried out.
-@available(iOS 18.2, *)
+@available(iOS 18.2, macOS 26.0, *)
 struct OpenDefyxIntent: AppIntent {
     static let title: LocalizedStringResource = "Open DefyxVPN"
     static let isDiscoverable = false
