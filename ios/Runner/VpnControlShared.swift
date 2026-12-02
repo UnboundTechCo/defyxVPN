@@ -97,7 +97,10 @@ struct ToggleVpnIntent: SetValueIntent {
 
     init() {}
 
-    func perform() async throws -> some IntentResult {
+    // OpensIntent must be declared for the hand-off below: AppIntents checks
+    // the result against this signature at run time and stops the app
+    // ("Did not declare OpensIntent but provided one").
+    func perform() async throws -> some IntentResult & OpensIntent {
         if !value, VpnControl.isPremium, await VpnControl.stopTunnel() {
             VpnControl.reload()
             return .result()
