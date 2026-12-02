@@ -43,6 +43,15 @@ enum DefyxChannels {
     let crashHandler = CrashStreamHandler()
     crashChannel.setStreamHandler(crashHandler)
 
+    // The Control Center control left a request (VpnControlShared.swift):
+    // Dart takes it, also when the app is already in front, which clicking
+    // the control in the menu bar leaves it.
+    let controlChannel = FlutterMethodChannel(
+      name: "com.defyx.vpn_control", binaryMessenger: messenger)
+    VpnControl.observeRequests {
+      controlChannel.invokeMethod("requestLeft", arguments: nil)
+    }
+
     getLogs(progressHandler)
     getCrashes(crashHandler)
   }

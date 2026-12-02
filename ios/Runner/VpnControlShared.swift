@@ -33,10 +33,32 @@ enum VpnControl {
         defaults?.set(premium, forKey: premiumKey)
     }
 
+    /// Told across processes when the control leaves a request. An app that
+    /// is already in front does not come back to it, so it would not look:
+    /// on the Mac, opening Control Center leaves the app in front. Prefixed
+    /// with the app group, which the Mac sandbox requires.
+    private static let requestNotification = "group.de.unboundtech.defyxvpn.vpn-control-request"
+    private static var onRequest: (() -> Void)?
+
     /// Leaves "connect" or "disconnect" for the app, before it opens.
     static func leaveRequest(_ action: String) {
         defaults?.set(action, forKey: requestKey)
         defaults?.set(Date().timeIntervalSince1970, forKey: requestTimeKey)
+        CFNotificationCenterPostNotification(
+            CFNotificationCenterGetDarwinNotifyCenter(),
+            CFNotificationName(requestNotification as CFString), nil, nil, true)
+    }
+
+    /// The app: calls handler on the main queue whenever the control leaves
+    /// a request. A later call replaces the handler (a new Flutter engine).
+    static func observeRequests(_ handler: @escaping () -> Void) {
+        let first = onRequest == nil
+        onRequest = handler
+        guard first else { return }
+        CFNotificationCenterAddObserver(
+            CFNotificationCenterGetDarwinNotifyCenter(), nil,
+            { _, _, _, _, _ in DispatchQueue.main.async { VpnControl.onRequest?() } },
+            requestNotification as CFString, nil, .deliverImmediately)
     }
 
     /// The control's request, once; nil when there is none or it is stale.

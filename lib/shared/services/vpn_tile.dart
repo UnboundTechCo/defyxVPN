@@ -25,6 +25,8 @@ class VpnTile {
   VpnTile._();
 
   static const _channel = MethodChannel('com.defyx.vpn');
+  // iOS and macOS say here when the control left a request.
+  static const _controlChannel = MethodChannel('com.defyx.vpn_control');
   static AppLifecycleListener? _lifecycle;
 
   static void attach(WidgetRef ref) {
@@ -43,6 +45,11 @@ class VpnTile {
     // A tap that started the app, then any that brings it back to front.
     _take(ref);
     _lifecycle ??= AppLifecycleListener(onResume: () => _take(ref));
+    // And one while the app is already in front: on the Mac, clicking the
+    // control in the menu bar leaves the app in front, so it never resumes.
+    _controlChannel.setMethodCallHandler((call) async {
+      if (call.method == 'requestLeft') await _take(ref);
+    });
   }
 
   static Future<void> _take(WidgetRef ref) async {
