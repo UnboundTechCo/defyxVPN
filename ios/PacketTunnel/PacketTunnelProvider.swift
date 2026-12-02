@@ -1,5 +1,6 @@
 import IosDXcore
 import NetworkExtension
+import WidgetKit
 import os.log
 
 class PacketTunnelProvider: NEPacketTunnelProvider {
@@ -39,6 +40,16 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             self?.appliedSettings = settings
             os_log("Tunnel settings applied, waiting for the core to be ready")
             completionHandler(nil)
+            Self.reloadControl()
+        }
+    }
+
+    // The Control Center control (DefyxControls) shows whether the tunnel is
+    // up. The tunnel also goes up and down while the app isn't running: from
+    // Settings, or when iOS stops it.
+    private static func reloadControl() {
+        if #available(iOS 18.0, *) {
+            ControlCenter.shared.reloadControls(ofKind: "de.unboundtech.defyxvpn.vpn")
         }
     }
 
@@ -92,6 +103,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         IosStopVPN()
         os_log("Tunnel stopped successfully.")
         completionHandler()
+        Self.reloadControl()
     }
 
     override func handleAppMessage(_ messageData: Data, completionHandler: ((Data?) -> Void)?) {

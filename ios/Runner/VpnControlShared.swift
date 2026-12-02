@@ -1,0 +1,128 @@
+import AppIntents
+import Foundation
+import NetworkExtension
+import WidgetKit
+
+// Built into both the app and DefyxControls, the Control Center control.
+//
+// Connecting from the control opens the app, which connects as a tap on the
+// connect button would. Disconnecting opens it too, for the ad shown there,
+// except for premium users (no ads): their control stops the tunnel without
+// opening the app. The app tells the control who is premium and picks up
+// what the control asked for (VPNPlugin: setTilePremium, takeTileAction).
+
+enum VpnControl {
+    /// The control's kind, for reloading it.
+    static let kind = "de.unboundtech.defyxvpn.vpn"
+    static let tunnelBundleId = "de.unboundtech.defyxvpn.PacketTunnel"
+
+    private static let appGroup = "group.de.unboundtech.defyxvpn"
+    private static let premiumKey = "vpn_control_premium"
+    private static let requestKey = "vpn_control_request"
+    private static let requestTimeKey = "vpn_control_request_at"
+    /// A request the app hasn't picked up by then is dropped, so a later
+    /// launch doesn't act on it.
+    private static let requestLifetime: TimeInterval = 60
+
+    private static var defaults: UserDefaults? { UserDefaults(suiteName: appGroup) }
+
+    static var isPremium: Bool { defaults?.bool(forKey: premiumKey) ?? false }
+
+    static func setPremium(_ premium: Bool) {
+        defaults?.set(premium, forKey: premiumKey)
+    }
+
+    /// Leaves "connect" or "disconnect" for the app, before it opens.
+    static func leaveRequest(_ action: String) {
+        defaults?.set(action, forKey: requestKey)
+        defaults?.set(Date().timeIntervalSince1970, forKey: requestTimeKey)
+    }
+
+    /// The control's request, once; nil when there is none or it is stale.
+    static func takeRequest() -> String? {
+        guard let defaults, let action = defaults.string(forKey: requestKey) else { return nil }
+        let at = defaults.double(forKey: requestTimeKey)
+        defaults.removeObject(forKey: requestKey)
+        defaults.removeObject(forKey: requestTimeKey)
+        return Date().timeIntervalSince1970 - at < requestLifetime ? action : nil
+    }
+
+    /// Asks Control Center to show the VPN's state again.
+    static func reload() {
+        if #available(iOS 18.0, *) {
+            ControlCenter.shared.reloadControls(ofKind: kind)
+        }
+    }
+
+    /// The app's tunnel configuration, if there is one.
+    static func tunnelManager() async throws -> NETunnelProviderManager? {
+        try await NETunnelProviderManager.loadAllFromPreferences().first {
+            ($0.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier
+                == tunnelBundleId
+        }
+    }
+
+    /// Connected, or on the way there.
+    static func isOn(_ status: NEVPNStatus) -> Bool {
+        switch status {
+        case .connected, .connecting, .reasserting: return true
+        default: return false
+        }
+    }
+
+    /// Stops the tunnel, which stops the core with it (PacketTunnelProvider),
+    /// as turning the VPN off in Settings does. False when the configuration
+    /// can't be read here.
+    static func stopTunnel() async -> Bool {
+        guard let manager = try? await tunnelManager() else { return false }
+        manager.connection.stopVPNTunnel()
+        return true
+    }
+}
+
+/// The control's action: decides when tapped whether the app has to open.
+@available(iOS 18.2, *)
+struct ToggleVpnIntent: SetValueIntent {
+    static let title: LocalizedStringResource = "Turn DefyxVPN on or off"
+    static let isDiscoverable = false
+    // Nothing changes from the Lock Screen without unlocking first.
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
+
+    /// iOS 26 and later decide here whether to open the app.
+    @available(iOS 26.0, *)
+    static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
+
+    @Parameter(title: "On")
+    var value: Bool
+
+    init() {}
+
+    func perform() async throws -> some IntentResult {
+        if !value, VpnControl.isPremium, await VpnControl.stopTunnel() {
+            VpnControl.reload()
+            return .result()
+        }
+
+        // Left before the app opens, so it's there when the app looks.
+        VpnControl.leaveRequest(value ? "connect" : "disconnect")
+        if #available(iOS 26.0, *) {
+            try await continueInForeground(alwaysConfirm: false)
+            return .result()
+        }
+        return .result(opensIntent: OpenDefyxIntent())
+    }
+}
+
+/// Opens the app, where the request the control left is carried out.
+@available(iOS 18.2, *)
+struct OpenDefyxIntent: AppIntent {
+    static let title: LocalizedStringResource = "Open DefyxVPN"
+    static let isDiscoverable = false
+    static let openAppWhenRun = true
+
+    init() {}
+
+    func perform() async throws -> some IntentResult {
+        .result()
+    }
+}

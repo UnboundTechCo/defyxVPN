@@ -23,6 +23,7 @@ import 'package:defyx_vpn/shared/services/animation_service.dart';
 import 'package:defyx_vpn/shared/services/alert_service.dart';
 import 'package:defyx_vpn/shared/services/crash_context.dart';
 import 'package:defyx_vpn/shared/services/usage_count.dart';
+import 'package:defyx_vpn/shared/services/vpn_tile.dart';
 import 'package:toastification/toastification.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
@@ -56,6 +57,9 @@ class _AppState extends ConsumerState<App> {
     CrashContext.attach(ref);
     // The anonymous once-a-day user count, on connect.
     UsageCount.attach(ref);
+    // Android's Quick Settings tile and iOS's Control Center control: who is
+    // premium, and what they asked for.
+    VpnTile.attach(ref);
   }
 
   @override

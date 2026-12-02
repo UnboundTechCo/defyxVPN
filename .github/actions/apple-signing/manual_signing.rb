@@ -6,8 +6,9 @@
 #                 "profiles": {bundle id: {"uuid", "name"}}}
 #
 # Every target whose bundle id has a profile signs with it in that build
-# configuration. Fails unless each profile is used. Uses the xcodeproj gem,
-# which comes with CocoaPods.
+# configuration. Fails unless each profile is used, and when the app or one
+# of its extensions has none. Uses the xcodeproj gem, which comes with
+# CocoaPods.
 
 require 'json'
 
@@ -23,6 +24,10 @@ profiles = settings.fetch('profiles')
 
 project = Xcodeproj::Project.open(project_path)
 used = []
+# What goes into the .ipa. Left on automatic signing, any of these fails the
+# archive with an error that doesn't say which profile is missing.
+shipped_types = ['com.apple.product-type.application', 'com.apple.product-type.app-extension']
+unsigned = []
 
 project.native_targets.each do |target|
   configuration = target.build_configurations.find { |c| c.name == settings.fetch('configuration') }
@@ -31,7 +36,10 @@ project.native_targets.each do |target|
   build_settings = configuration.build_settings
   bundle_id = build_settings['PRODUCT_BUNDLE_IDENTIFIER']
   profile = profiles[bundle_id]
-  next unless profile
+  unless profile
+    unsigned << "#{target.name} (#{bundle_id})" if shipped_types.include?(target.product_type)
+    next
+  end
 
   # Drop SDK-conditional values in the target, which would win over the
   # plain ones. (Plain target values do win over the project's
@@ -46,6 +54,11 @@ project.native_targets.each do |target|
 
   used << bundle_id
   puts "#{target.name} (#{bundle_id}): manual signing with \"#{profile.fetch('name')}\""
+end
+
+unless unsigned.empty?
+  abort "No App Store profile for #{unsigned.join(', ')}. Each target in the app " \
+        'needs one; see the secrets listed in .github/workflows/ios.yml.'
 end
 
 unused = profiles.keys - used

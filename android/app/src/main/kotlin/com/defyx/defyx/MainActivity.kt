@@ -55,6 +55,7 @@ class MainActivity : FlutterActivity() {
     private var eventSink: EventChannel.EventSink? = null
     private var pendingVpnResult: MethodChannel.Result? = null
     private var pendingConnectArgs: Map<String, Any>? = null
+    private var pendingTileAction: String? = null
     private var vpnServiceStarted = false
     private val NOTIFICATION_PERMISSION_REQUEST_CODE = 1010
     private lateinit var vibrationPlugin: VibrationPlugin
@@ -215,9 +216,26 @@ class MainActivity : FlutterActivity() {
         super.onCreate(savedInstanceState)
         CrashReports.onProcessStart()
 
+        // A restored activity gets its old intent again: that tap was handled.
+        if (savedInstanceState == null) takeTileAction(intent)
         grantNotificationPermission()
         requestIgnoreBatteryOptimizations()
         startVpnService()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        takeTileAction(intent)
+    }
+
+    // A tap on the Quick Settings tile, kept for Flutter to pick up
+    // (takeTileAction) once it is in front. Not from recents, which repeat
+    // the intent the task started with.
+    private fun takeTileAction(intent: Intent?) {
+        if (intent == null) return
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        pendingTileAction = intent.getStringExtra(VpnTileService.EXTRA_ACTION) ?: return
+        intent.removeExtra(VpnTileService.EXTRA_ACTION)
     }
 
     override fun onResume() {
@@ -290,6 +308,14 @@ class MainActivity : FlutterActivity() {
                     result.success(certificates)
                 }
                 "openNetworkSettings" -> result.success(PrivateDns.openSettings(this))
+                "takeTileAction" -> {
+                    result.success(pendingTileAction)
+                    pendingTileAction = null
+                }
+                "setTilePremium" -> {
+                    VpnTileService.setPremium(this, call.argument<Boolean>("premium") == true)
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         } catch (e: Exception) {
