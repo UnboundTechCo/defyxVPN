@@ -8,10 +8,11 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics
  * is attached (the VPN service keeps running without it). Native crashes
  * are Crashlytics' NDK library's (see build.gradle.kts).
  *
- * Crashlytics only sends with the user's consent (TelemetryConsent sets its
- * collection flag). Crashes are recorded either way: like the uncaught ones,
- * they stay on the device until the user decides. Non-fatals are recorded
- * only with consent, as on the Dart side.
+ * Crashlytics only sends while sharing is on: by default, or in the EU,
+ * EEA, UK and Switzerland once the user agrees (TelemetryConsent sets its
+ * collection flag). Crashes are recorded either way and deleted at
+ * start-up while it's off. Non-fatals are recorded only while it's on, as
+ * on the Dart side.
  */
 object CrashReports {
     private const val TAG = "CrashReports"
@@ -28,7 +29,7 @@ object CrashReports {
         registerGoPanicCallback()
     }
 
-    /** An error the app survived but that breaks something, with consent. */
+    /** An error the app survived but that breaks something, while sharing is on. */
     fun recordNonFatal(where: String, error: Throwable) {
         Log.w(TAG, "$where: ${error.message}", error)
         try {

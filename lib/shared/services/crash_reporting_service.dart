@@ -19,9 +19,7 @@ class CrashReportingService {
 
   bool get _isDesktopPlatform => Platform.isWindows || Platform.isLinux;
 
-  // Null until the user agrees to share crash reports. Uncaught crashes are
-  // still kept on the device by the handlers in main.dart, see
-  // TelemetryConsent.
+  // Null while the user has crash reports turned off (TelemetryConsent).
   FirebaseCrashlytics? get _crashlyticsInstance {
     if (_isDesktopPlatform || !TelemetryConsent.isGranted) return null;
     _crashlytics ??= FirebaseCrashlytics.instance;

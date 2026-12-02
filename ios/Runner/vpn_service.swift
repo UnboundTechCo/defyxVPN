@@ -167,6 +167,7 @@ class VpnService {
             let status = manager.connection.status
             self.updateVPNStatus(status)
             self.statusDelegate?.vpnStatusDidChange(status)
+            VpnControl.reload()
         }
     }
 

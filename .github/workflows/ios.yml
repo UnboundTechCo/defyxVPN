@@ -22,6 +22,7 @@ jobs:
           IOS_BUILD_CERTIFICATE_PASSWORD: ${{ secrets.IOS_BUILD_CERTIFICATE_PASSWORD }}
           IOS_PROVISION_MAIN: ${{ secrets.IOS_PROVISION_MAIN }}
           IOS_PROVISION_TUNNEL: ${{ secrets.IOS_PROVISION_TUNNEL }}
+          IOS_PROVISION_CONTROLS: ${{ secrets.IOS_PROVISION_CONTROLS }}
           FIREBASE_IOS_API_KEY: ${{ secrets.FIREBASE_IOS_API_KEY }}
           FIREBASE_IOS_APP_ID: ${{ secrets.FIREBASE_IOS_APP_ID }}
           FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
@@ -34,6 +35,7 @@ jobs:
           PUBLISH: ${{ inputs.publish }}
         run: |
           required=(IOS_BUILD_CERTIFICATE_BASE64 IOS_BUILD_CERTIFICATE_PASSWORD IOS_PROVISION_MAIN IOS_PROVISION_TUNNEL
+                    IOS_PROVISION_CONTROLS
                     FIREBASE_IOS_API_KEY FIREBASE_IOS_APP_ID FIREBASE_PROJECT_ID FIREBASE_PROJECT_NUMBER
                     IOS_AD_APP_ID IOS_AD_UNIT_ID)
           if [ "$PUBLISH" = true ]; then
@@ -93,6 +95,7 @@ jobs:
           certificate-password: ${{ secrets.IOS_BUILD_CERTIFICATE_PASSWORD }}
           app-profile-base64: ${{ secrets.IOS_PROVISION_MAIN }}
           extension-profile-base64: ${{ secrets.IOS_PROVISION_TUNNEL }}
+          controls-profile-base64: ${{ secrets.IOS_PROVISION_CONTROLS }}
 
       - name: Build IPA
         env:

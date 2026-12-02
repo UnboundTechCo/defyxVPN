@@ -115,7 +115,7 @@
 		<array>
 			<string>group.de.unboundtech.defyxvpn</string>
 		</array>
-		<!-- Telemetry stays off until the user agrees to it, see TelemetryConsent. -->
+		<!-- Telemetry starts off; TelemetryConsent turns it on at start-up when the user's choice, or the default for their region, allows it. -->
 	<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
 	<false/>
 	<key>FirebaseCrashlyticsCollectionEnabled</key>

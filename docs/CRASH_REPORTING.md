@@ -2,22 +2,40 @@
 
 Where crashes are captured, what a report contains, and how to read them.
 Crashlytics covers Android, iOS and macOS. Windows and Linux have no
-Crashlytics; they log locally and, with consent, send analytics `exception`
-events.
+Crashlytics; they log locally and, while sharing is on, send analytics
+`exception` events.
 
 ## Consent
 
-Nothing leaves the device until the user agrees (`TelemetryConsent`).
-Crashlytics starts switched off (the flags in `AndroidManifest.xml` and
-`Info.plist`).
+Crash reports and analytics are on by default. The user turns them off with
+Share Diagnostics in Settings › Diagnostics & Experiments (`TelemetryConsent`),
+and the privacy notice says so.
 
-- **Crashes** are recorded either way. They stay on the device and are sent
-  after the user agrees, or deleted if the user declines.
-- **Non-fatals** are recorded only with consent:
+In the EU, the EEA, the UK and Switzerland they are off until the user
+agrees: the notice asks with a checkbox, unticked. `ConsentRegion` decides
+this on the device, from the time zone (the IP address is the VPN exit's),
+and from the locales when the time zone is unknown or UTC.
+
+Crashlytics and Analytics start switched off (the flags in
+`AndroidManifest.xml` and `Info.plist`). At start-up they are switched on
+when the user's choice, or the default for their region, allows it.
+
+- **Crashes** are recorded either way. Until a user who is asked answers,
+  they stay on the device, to be sent on a yes. While sharing is off, they
+  are deleted at every start, so turning it back on never sends crashes from
+  a time it was off.
+- **Non-fatals** are recorded only while sharing is on:
   - Dart: `CrashReportingService.recordError`
   - Kotlin: `CrashReports.recordNonFatal`
 - **Context** (custom keys and log lines) is written either way. It only
   travels inside reports, so the same rule applies to it.
+
+Separate from crash reporting, and not covered by this choice: the
+anonymous daily user count (`lib/shared/services/usage_count.dart`). Once a
+UTC day while connected, each official install tells DefyxVPN's servers its
+platform, TV or not, version, channel and whether sharing is on, with no
+identifier. It goes out at most once a day: the day is marked before it's
+sent, so a count the server took but whose answer was lost isn't sent again. The privacy notice says so (`privacyNoticeUsageCount`).
 
 ## What is captured
 
@@ -56,6 +74,9 @@ each Go crash site becomes its own Crashlytics issue.
   can stop the engine while the app lives on. The resulting
   `NSInternalInconsistencyException` can't be caught. Native code sends to
   Dart only when `EngineGate.isRunning` (`AppDelegate.swift`) says it can.
+  `google_mobile_ads` sends ad events regardless, so `AdMobEngineGuard`
+  drops its messages while the engine has no isolate (tested in
+  `ios/RunnerTests`).
 - **Native → Dart floods (Android).** One main-thread task per core message
   stalled the main thread (ANR) and filled the heap (OOM).
   `ProgressStreamHandler` batches these, and drops plain log lines past a cap,
@@ -97,7 +118,7 @@ Log lines (Crashlytics keeps the last 64 KB per session):
 - `app: paused`
 - Go crash output, for core crashes
 
-With analytics consent, analytics events show up as breadcrumbs too.
+While analytics is on, analytics events show up as breadcrumbs too.
 
 Only the app's own state goes into context. No server addresses, accounts or
 traffic, and no raw core logs.
@@ -134,7 +155,8 @@ Repackaged copies carry our Firebase settings, so their crashes land in our
 project. `AppIntegrity` (`lib/shared/services/app_integrity.dart`) compares
 the Android install's signing certificate with `officialSigners`. For any
 other signer, `TelemetryConsent` keeps Crashlytics and Analytics off,
-deletes stored reports, and doesn't ask the question.
+deletes stored reports, and neither the notice nor Settings offers the
+choice.
 
 The check is off while `officialSigners` is empty. Fill it with the SHA-256
 of every key we sign with:

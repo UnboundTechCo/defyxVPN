@@ -19,9 +19,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// last 64 KB of a session, show the steps that led up to it. Only the app's
 /// own state: no addresses, accounts or traffic.
 ///
-/// Written straight to Crashlytics, even before the user's choice: keys and
-/// logs only travel inside reports, which are sent only with consent and
-/// deleted when the user declines (TelemetryConsent). Windows and Linux
+/// Written straight to Crashlytics either way: keys and logs only travel
+/// inside reports, which are sent only while sharing is on and deleted while
+/// it's off (TelemetryConsent). Windows and Linux
 /// have no Crashlytics, and their analytics exceptions carry no context.
 class CrashContext {
   CrashContext._();

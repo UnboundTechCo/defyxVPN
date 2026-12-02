@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import java.util.concurrent.CopyOnWriteArraySet
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -51,15 +52,28 @@ class DefyxVpnService : VpnService() {
         @Volatile private var isVpnConnected = false
         private var connectionMethod: String? = ""
 
+        // Besides the activity's listener: the Quick Settings tile, while
+        // the panel is open.
+        private val statusObservers = CopyOnWriteArraySet<(String) -> Unit>()
+
         fun setVpnStatusListener(l: (String) -> Unit) {
             listener = l
         }
         fun clearVpnStatusListener(l: (String) -> Unit) {
             if (listener === l) listener = null
         }
+        fun addStatusObserver(o: (String) -> Unit) {
+            statusObservers.add(o)
+        }
+        fun removeStatusObserver(o: (String) -> Unit) {
+            statusObservers.remove(o)
+        }
         fun notifyVpnStatus(status: String) {
             listener?.invoke(status)
+            statusObservers.forEach { it(status) }
         }
+
+        fun isConnected(): Boolean = isVpnConnected
     }
 
     override fun onCreate() {
