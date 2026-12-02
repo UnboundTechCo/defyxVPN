@@ -55,9 +55,11 @@ enum VpnControl {
         }
     }
 
-    /// The app's tunnel configuration, if there is one.
-    static func tunnelManager() async throws -> NETunnelProviderManager? {
-        try await NETunnelProviderManager.loadAllFromPreferences().first {
+    /// The app's tunnel configurations. Usually one, but a Mac that ran other
+    /// builds of the app (the App Store one, development ones) has one from
+    /// each, and only one of them is in use.
+    static func tunnelManagers() async throws -> [NETunnelProviderManager] {
+        try await NETunnelProviderManager.loadAllFromPreferences().filter {
             ($0.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier
                 == tunnelBundleId
         }
@@ -71,12 +73,20 @@ enum VpnControl {
         }
     }
 
-    /// Stops the tunnel, which stops the core with it (PacketTunnelProvider),
-    /// as turning the VPN off in Settings does. False when the configuration
-    /// can't be read here.
+    /// Whether any of the app's tunnels is up. False when they can't be read.
+    static func isTunnelOn() async -> Bool {
+        guard let managers = try? await tunnelManagers() else { return false }
+        return managers.contains { isOn($0.connection.status) }
+    }
+
+    /// Stops the tunnels that are up, which stops the core with them
+    /// (PacketTunnelProvider), as turning the VPN off in Settings does. False
+    /// when the configurations can't be read here.
     static func stopTunnel() async -> Bool {
-        guard let manager = try? await tunnelManager() else { return false }
-        manager.connection.stopVPNTunnel()
+        guard let managers = try? await tunnelManagers() else { return false }
+        for manager in managers where isOn(manager.connection.status) {
+            manager.connection.stopVPNTunnel()
+        }
         return true
     }
 }

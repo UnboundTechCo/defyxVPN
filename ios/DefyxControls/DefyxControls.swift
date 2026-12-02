@@ -35,8 +35,7 @@ struct VpnControlWidget: ControlWidget {
         var previewValue: Bool { false }
 
         func currentValue() async throws -> Bool {
-            guard let manager = try await VpnControl.tunnelManager() else { return false }
-            return VpnControl.isOn(manager.connection.status)
+            await VpnControl.isTunnelOn()
         }
     }
 }
