@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: "Publish to Play internal (draft), TestFlight, Microsoft Store (draft), GitHub Releases and Telegram. Off: build only."
+        description: "Publish to Play internal (draft), TestFlight, Microsoft Store (certification), GitHub Releases and Telegram. Off: build only."
         type: boolean
         default: false
 
