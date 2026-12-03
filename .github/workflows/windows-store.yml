@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       publish:
-        description: "Upload the MSIX to a Partner Center draft submission"
+        description: "Submit the MSIX to Partner Center for certification"
         type: boolean
         default: false
 
@@ -110,6 +110,14 @@ jobs:
             exit 1
           }
 
+          # Check here: msix:pack packs this manifest, then deletes it.
+          packaged=$(grep -o '<Identity Name="[^"]*" Version="[^"]*"' "$manifest" | sed 's/.*Version="\([^"]*\)"/\1/')
+          echo "MSIX package version: $packaged"
+          if [ "$packaged" != "$VERSION.0" ]; then
+            echo "::error::MSIX version is '$packaged', expected '$VERSION.0' from pubspec.yaml"
+            exit 1
+          fi
+
           dart run msix:pack "${args[@]}"
           if [ ! -f build/windows/msix/DefyxVPN-Windows-Store-x64.msix ]; then
             echo "::error::msix:create made no build/windows/msix/DefyxVPN-Windows-Store-x64.msix"
@@ -133,8 +141,17 @@ jobs:
         with:
           version: v0.4.4
 
-      - name: Upload to Partner Center (draft)
+      # Commits the submission, which sends it to certification. Partner
+      # Center only takes in an uploaded package on commit: with --noCommit
+      # the draft kept the last published package (5.12.6.0) and the new MSIX
+      # never appeared. Whether a certified build goes live at once follows
+      # the publishing hold option, which each new submission copies from the
+      # last published one ("Don't publish until I select Publish now" keeps
+      # the go-live manual). The CLI waits only for the commit, not for
+      # certification; it can hang in CommitStarted, hence the timeout.
+      - name: Submit to Partner Center
         if: inputs.publish
+        timeout-minutes: 45
         shell: pwsh
         env:
           PARTNER_CENTER_TENANT_ID: ${{ secrets.PARTNER_CENTER_TENANT_ID }}
@@ -150,6 +167,5 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "msstore reconfigure failed" }
 
           msstore publish build/windows/msix/DefyxVPN-Windows-Store-x64.msix `
-            --appId 9N0QTBZZ4KX4 `
-            --noCommit
+            --appId 9N0QTBZZ4KX4
           if ($LASTEXITCODE -ne 0) { throw "msstore publish failed" }

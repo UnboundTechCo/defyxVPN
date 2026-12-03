@@ -3,7 +3,8 @@ import Foundation
 import NetworkExtension
 import WidgetKit
 
-// Built into both the app and DefyxControls, the Control Center control.
+// Built into the iOS and macOS apps and their DefyxControls extensions, the
+// Control Center control (macos/Runner.xcodeproj takes this file from here).
 //
 // Connecting from the control opens the app, which connects as a tap on the
 // connect button would. Disconnecting opens it too, for the ad shown there,
@@ -32,10 +33,32 @@ enum VpnControl {
         defaults?.set(premium, forKey: premiumKey)
     }
 
+    /// Told across processes when the control leaves a request. An app that
+    /// is already in front does not come back to it, so it would not look:
+    /// on the Mac, opening Control Center leaves the app in front. Prefixed
+    /// with the app group, which the Mac sandbox requires.
+    private static let requestNotification = "group.de.unboundtech.defyxvpn.vpn-control-request"
+    private static var onRequest: (() -> Void)?
+
     /// Leaves "connect" or "disconnect" for the app, before it opens.
     static func leaveRequest(_ action: String) {
         defaults?.set(action, forKey: requestKey)
         defaults?.set(Date().timeIntervalSince1970, forKey: requestTimeKey)
+        CFNotificationCenterPostNotification(
+            CFNotificationCenterGetDarwinNotifyCenter(),
+            CFNotificationName(requestNotification as CFString), nil, nil, true)
+    }
+
+    /// The app: calls handler on the main queue whenever the control leaves
+    /// a request. A later call replaces the handler (a new Flutter engine).
+    static func observeRequests(_ handler: @escaping () -> Void) {
+        let first = onRequest == nil
+        onRequest = handler
+        guard first else { return }
+        CFNotificationCenterAddObserver(
+            CFNotificationCenterGetDarwinNotifyCenter(), nil,
+            { _, _, _, _, _ in DispatchQueue.main.async { VpnControl.onRequest?() } },
+            requestNotification as CFString, nil, .deliverImmediately)
     }
 
     /// The control's request, once; nil when there is none or it is stale.
@@ -49,14 +72,16 @@ enum VpnControl {
 
     /// Asks Control Center to show the VPN's state again.
     static func reload() {
-        if #available(iOS 18.0, *) {
+        if #available(iOS 18.0, macOS 26.0, *) {
             ControlCenter.shared.reloadControls(ofKind: kind)
         }
     }
 
-    /// The app's tunnel configuration, if there is one.
-    static func tunnelManager() async throws -> NETunnelProviderManager? {
-        try await NETunnelProviderManager.loadAllFromPreferences().first {
+    /// The app's tunnel configurations. Usually one, but a Mac that ran other
+    /// builds of the app (the App Store one, development ones) has one from
+    /// each, and only one of them is in use.
+    static func tunnelManagers() async throws -> [NETunnelProviderManager] {
+        try await NETunnelProviderManager.loadAllFromPreferences().filter {
             ($0.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier
                 == tunnelBundleId
         }
@@ -70,18 +95,26 @@ enum VpnControl {
         }
     }
 
-    /// Stops the tunnel, which stops the core with it (PacketTunnelProvider),
-    /// as turning the VPN off in Settings does. False when the configuration
-    /// can't be read here.
+    /// Whether any of the app's tunnels is up. False when they can't be read.
+    static func isTunnelOn() async -> Bool {
+        guard let managers = try? await tunnelManagers() else { return false }
+        return managers.contains { isOn($0.connection.status) }
+    }
+
+    /// Stops the tunnels that are up, which stops the core with them
+    /// (PacketTunnelProvider), as turning the VPN off in Settings does. False
+    /// when the configurations can't be read here.
     static func stopTunnel() async -> Bool {
-        guard let manager = try? await tunnelManager() else { return false }
-        manager.connection.stopVPNTunnel()
+        guard let managers = try? await tunnelManagers() else { return false }
+        for manager in managers where isOn(manager.connection.status) {
+            manager.connection.stopVPNTunnel()
+        }
         return true
     }
 }
 
 /// The control's action: decides when tapped whether the app has to open.
-@available(iOS 18.2, *)
+@available(iOS 18.2, macOS 26.0, *)
 struct ToggleVpnIntent: SetValueIntent {
     static let title: LocalizedStringResource = "Turn DefyxVPN on or off"
     static let isDiscoverable = false
@@ -89,7 +122,7 @@ struct ToggleVpnIntent: SetValueIntent {
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     /// iOS 26 and later decide here whether to open the app.
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, macOS 26.0, *)
     static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
     @Parameter(title: "On")
@@ -108,7 +141,7 @@ struct ToggleVpnIntent: SetValueIntent {
 
         // Left before the app opens, so it's there when the app looks.
         VpnControl.leaveRequest(value ? "connect" : "disconnect")
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             try await continueInForeground(alwaysConfirm: false)
             return .result()
         }
@@ -117,7 +150,7 @@ struct ToggleVpnIntent: SetValueIntent {
 }
 
 /// Opens the app, where the request the control left is carried out.
-@available(iOS 18.2, *)
+@available(iOS 18.2, macOS 26.0, *)
 struct OpenDefyxIntent: AppIntent {
     static let title: LocalizedStringResource = "Open DefyxVPN"
     static let isDiscoverable = false

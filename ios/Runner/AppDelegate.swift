@@ -75,6 +75,17 @@ import google_mobile_ads
     let crashHandler = CrashStreamHandler(gate: gate)
     crashChannel.setStreamHandler(crashHandler)
 
+    // The Control Center control left a request (VpnControlShared.swift):
+    // Dart takes it, also when the app is already in front.
+    let controlChannel = FlutterMethodChannel(
+      name: "com.defyx.vpn_control",
+      binaryMessenger: messenger
+    )
+    VpnControl.observeRequests {
+      guard gate.isRunning else { return }
+      controlChannel.invokeMethod("requestLeft", arguments: nil)
+    }
+
     getLogs(progressHandler, gate: gate)
     getCrashes(crashHandler, gate: gate)
   }
