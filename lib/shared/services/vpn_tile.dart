@@ -15,7 +15,8 @@ enum VpnTileAction { connect, disconnect }
 final vpnTileActionProvider = StateProvider<VpnTileAction?>((ref) => null);
 
 /// The VPN switch outside the app: Android's Quick Settings tile
-/// (VpnTileService) and iOS's Control Center control (DefyxControls).
+/// (VpnTileService) and the Control Center control on iOS and macOS
+/// (DefyxControls).
 ///
 /// Connecting from it opens the app. Disconnecting does too, for the ad
 /// shown there, except for premium users (no ads): theirs disconnects
@@ -24,10 +25,14 @@ class VpnTile {
   VpnTile._();
 
   static const _channel = MethodChannel('com.defyx.vpn');
+  // iOS and macOS say here when the control left a request.
+  static const _controlChannel = MethodChannel('com.defyx.vpn_control');
   static AppLifecycleListener? _lifecycle;
 
   static void attach(WidgetRef ref) {
-    if (kIsWeb || !(Platform.isAndroid || Platform.isIOS)) return;
+    if (kIsWeb || !(Platform.isAndroid || Platform.isIOS || Platform.isMacOS)) {
+      return;
+    }
 
     ref.listenManual(premiumStatusProvider, (_, premium) {
       // Unknown just after launch: the tile keeps the last answer.
@@ -40,6 +45,11 @@ class VpnTile {
     // A tap that started the app, then any that brings it back to front.
     _take(ref);
     _lifecycle ??= AppLifecycleListener(onResume: () => _take(ref));
+    // And one while the app is already in front: on the Mac, clicking the
+    // control in the menu bar leaves the app in front, so it never resumes.
+    _controlChannel.setMethodCallHandler((call) async {
+      if (call.method == 'requestLeft') await _take(ref);
+    });
   }
 
   static Future<void> _take(WidgetRef ref) async {

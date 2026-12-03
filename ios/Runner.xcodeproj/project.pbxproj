@@ -27,6 +27,7 @@
 		A0CABC262DEF33BC00154A44 /* Tun2SocksKit in Frameworks */ = {isa = PBXBuildFile; productRef = A0CABC252DEF33BC00154A44 /* Tun2SocksKit */; };
 		A0CABC282DEF33BC00154A44 /* Tun2SocksKitC in Frameworks */ = {isa = PBXBuildFile; productRef = A0CABC272DEF33BC00154A44 /* Tun2SocksKitC */; };
 		B341012B18FF558692385B3A /* DefyxControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0325C57CFD795504244ABB9 /* DefyxControls.swift */; };
+		E5861D7591174AAE4F4DD529 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C4BFA45F99297DD5F5A10939 /* Assets.xcassets */; };
 		E640D9F7888558C3BD23A668 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = AE9BD0D6942BB307941DBA0D /* GoogleService-Info.plist */; };
 		F1D23AC02E83A529002FF2F6 /* IosDXcore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F1D23ABF2E83A528002FF2F6 /* IosDXcore.xcframework */; };
 		F1D584A52E7B5D3B00076143 /* VPNPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1D584A42E7B5D3B00076143 /* VPNPlugin.swift */; };
@@ -112,6 +113,7 @@
 		A0FE506B2DEF106E0019DB1D /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		A69E3C3662E3F0DABBB40127 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		AE9BD0D6942BB307941DBA0D /* GoogleService-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "Runner/GoogleService-Info.plist"; sourceTree = "<group>"; };
+		C4BFA45F99297DD5F5A10939 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		CF5BBF040FE65BCE457FAE34 /* DefyxControls.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = DefyxControls.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		D683E9F46E64BAD1683F7092 /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		E0325C57CFD795504244ABB9 /* DefyxControls.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DefyxControls.swift; sourceTree = "<group>"; };
@@ -285,6 +287,7 @@
 				E0325C57CFD795504244ABB9 /* DefyxControls.swift */,
 				99ABF3E6516CE28422DFCC6F /* Info.plist */,
 				5DA90C110E2AA4E13352E4B3 /* DefyxControls.entitlements */,
+				C4BFA45F99297DD5F5A10939 /* Assets.xcassets */,
 			);
 			name = DefyxControls;
 			path = DefyxControls;
@@ -451,6 +454,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E5861D7591174AAE4F4DD529 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

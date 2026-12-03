@@ -57,8 +57,8 @@ class _AppState extends ConsumerState<App> {
     CrashContext.attach(ref);
     // The anonymous once-a-day user count, on connect.
     UsageCount.attach(ref);
-    // Android's Quick Settings tile and iOS's Control Center control: who is
-    // premium, and what they asked for.
+    // Android's Quick Settings tile and the iOS and macOS Control Center
+    // control: who is premium, and what they asked for.
     VpnTile.attach(ref);
   }
 

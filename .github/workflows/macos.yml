@@ -24,6 +24,7 @@ jobs:
           MACOS_INSTALLER_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_INSTALLER_CERTIFICATE_PASSWORD }}
           MACOS_PROVISION_MAIN: ${{ secrets.MACOS_PROVISION_MAIN }}
           MACOS_PROVISION_TUNNEL: ${{ secrets.MACOS_PROVISION_TUNNEL }}
+          MACOS_PROVISION_CONTROLS: ${{ secrets.MACOS_PROVISION_CONTROLS }}
           FIREBASE_IOS_API_KEY: ${{ secrets.FIREBASE_IOS_API_KEY }}
           FIREBASE_IOS_APP_ID: ${{ secrets.FIREBASE_IOS_APP_ID }}
           FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
@@ -35,7 +36,7 @@ jobs:
         run: |
           required=(IOS_BUILD_CERTIFICATE_BASE64 IOS_BUILD_CERTIFICATE_PASSWORD
                     MACOS_INSTALLER_CERTIFICATE_BASE64 MACOS_INSTALLER_CERTIFICATE_PASSWORD
-                    MACOS_PROVISION_MAIN MACOS_PROVISION_TUNNEL
+                    MACOS_PROVISION_MAIN MACOS_PROVISION_TUNNEL MACOS_PROVISION_CONTROLS
                     FIREBASE_IOS_API_KEY FIREBASE_IOS_APP_ID FIREBASE_PROJECT_ID FIREBASE_PROJECT_NUMBER)
           if [ "$PUBLISH" = true ]; then
             required+=(APPSTORE_API_KEY_ID APPSTORE_API_KEY_ISSUER APPSTORE_API_PRIVATE_KEY)
@@ -81,9 +82,16 @@ jobs:
 
           # The tunnel links the core, so it runs only on the macOS the core
           # was built for. Fail when that is newer than the app supports.
-          target=$(grep -oE 'MACOSX_DEPLOYMENT_TARGET = [0-9.]+' macos/Runner.xcodeproj/project.pbxproj | awk '{print $3}' | sort -u)
+          # The Control Center control extension (bundle id *.Controls) is
+          # left out: controls need macOS 26, and it does not link the core.
+          target=$(awk '
+            /isa = XCBuildConfiguration;/ { t = ""; id = "" }
+            /MACOSX_DEPLOYMENT_TARGET = / { t = $3; sub(/;$/, "", t) }
+            /PRODUCT_BUNDLE_IDENTIFIER = / { id = $3; sub(/;$/, "", id) }
+            /^[[:space:]]*name = / { if (t != "" && id !~ /\.Controls$/) print t; t = "" }
+          ' macos/Runner.xcodeproj/project.pbxproj | sort -u)
           if [ "$(printf '%s\n' "$target" | grep -c .)" -ne 1 ]; then
-            echo "::error::macos/Runner.xcodeproj should have one MACOSX_DEPLOYMENT_TARGET, has: $(echo $target)"
+            echo "::error::macos/Runner.xcodeproj should have one MACOSX_DEPLOYMENT_TARGET outside the Controls extension, has: $(echo $target)"
             exit 1
           fi
           binary=$(find macos/MacDXcore.xcframework -type f -path '*/Versions/A/MacDXcore' | head -1)
@@ -114,11 +122,13 @@ jobs:
           installer-certificate-password: ${{ secrets.MACOS_INSTALLER_CERTIFICATE_PASSWORD }}
           app-profile-base64: ${{ secrets.MACOS_PROVISION_MAIN }}
           extension-profile-base64: ${{ secrets.MACOS_PROVISION_TUNNEL }}
+          controls-profile-base64: ${{ secrets.MACOS_PROVISION_CONTROLS }}
 
       - name: Build package
         env:
           MACOS_APP_PROFILE: ${{ steps.signing.outputs.app-profile }}
           MACOS_TUNNEL_PROFILE: ${{ steps.signing.outputs.extension-profile }}
+          MACOS_CONTROLS_PROFILE: ${{ steps.signing.outputs.controls-profile }}
         run: |
           bash scripts/build_release.sh <<EOF
           2
