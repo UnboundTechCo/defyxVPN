@@ -82,9 +82,16 @@ jobs:
 
           # The tunnel links the core, so it runs only on the macOS the core
           # was built for. Fail when that is newer than the app supports.
-          target=$(grep -oE 'MACOSX_DEPLOYMENT_TARGET = [0-9.]+' macos/Runner.xcodeproj/project.pbxproj | awk '{print $3}' | sort -u)
+          # The Control Center control extension (bundle id *.Controls) is
+          # left out: controls need macOS 26, and it does not link the core.
+          target=$(awk '
+            /isa = XCBuildConfiguration;/ { t = ""; id = "" }
+            /MACOSX_DEPLOYMENT_TARGET = / { t = $3; sub(/;$/, "", t) }
+            /PRODUCT_BUNDLE_IDENTIFIER = / { id = $3; sub(/;$/, "", id) }
+            /^[[:space:]]*name = / { if (t != "" && id !~ /\.Controls$/) print t; t = "" }
+          ' macos/Runner.xcodeproj/project.pbxproj | sort -u)
           if [ "$(printf '%s\n' "$target" | grep -c .)" -ne 1 ]; then
-            echo "::error::macos/Runner.xcodeproj should have one MACOSX_DEPLOYMENT_TARGET, has: $(echo $target)"
+            echo "::error::macos/Runner.xcodeproj should have one MACOSX_DEPLOYMENT_TARGET outside the Controls extension, has: $(echo $target)"
             exit 1
           fi
           binary=$(find macos/MacDXcore.xcframework -type f -path '*/Versions/A/MacDXcore' | head -1)
