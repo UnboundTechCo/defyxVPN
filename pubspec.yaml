@@ -60,6 +60,7 @@ dependencies:
   device_info_plus: ^13.3.0
   android_id: ^1.0.0
   file_picker: ^13.1.0
+  webview_flutter_android: ^4.14.1
 
 dev_dependencies:
   flutter_test:

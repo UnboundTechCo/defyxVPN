@@ -155,17 +155,19 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
     final premiumService = await widget.ref.watch(
       premiumApiServiceProvider.future,
     );
-    await premiumService.subscribeToPlan(widget.plan.id).then((_) {
-      ToastUtil.showToast(
-        AppLocalizations.of(context).subscriptionSuccess,
-      );
-      widget.onPaymentSuccess();
-    }).whenComplete(() {
-      setState(() {
-        _isLoading = false;
-      });
-    }).catchError((error) {
-      ToastUtil.showToast(error.toString());
-    });
+    await premiumService
+        .subscribeToPlan(widget.plan.id)
+        .then((_) {
+          ToastUtil.showToast(AppLocalizations.of(context).subscriptionSuccess);
+          widget.onPaymentSuccess();
+        })
+        .whenComplete(() {
+          setState(() {
+            _isLoading = false;
+          });
+        })
+        .catchError((error) {
+          ToastUtil.showToast(error.toString());
+        });
   }
 }
