@@ -15,6 +15,7 @@ import google_mobile_ads
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    AdMobEngineGuard.install()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
@@ -73,6 +74,17 @@ import google_mobile_ads
     )
     let crashHandler = CrashStreamHandler(gate: gate)
     crashChannel.setStreamHandler(crashHandler)
+
+    // The Control Center control left a request (VpnControlShared.swift):
+    // Dart takes it, also when the app is already in front.
+    let controlChannel = FlutterMethodChannel(
+      name: "com.defyx.vpn_control",
+      binaryMessenger: messenger
+    )
+    VpnControl.observeRequests {
+      guard gate.isRunning else { return }
+      controlChannel.invokeMethod("requestLeft", arguments: nil)
+    }
 
     getLogs(progressHandler, gate: gate)
     getCrashes(crashHandler, gate: gate)
@@ -166,6 +178,61 @@ final class EngineGate: NSObject, FlutterPlugin {
     if detached { return false }
     guard knowsEngine else { return true }
     return engine?.isolateId != nil
+  }
+}
+
+/// Keeps google_mobile_ads from ending the app while iOS has the Flutter
+/// engine stopped (see EngineGate).
+///
+/// An ad that finishes loading then still sends its event to Dart
+/// (FLTAdInstanceManager), and FlutterEngine asserts: "Sending a message
+/// before the FlutterEngine has been run", an NSInternalInconsistencyException
+/// that ends the app (Crashlytics: onAdLoaded and onAdFailedToLoad, in the
+/// background). With no Dart running, nothing would take the event, so it's
+/// dropped. The engine clears isolateId as it stops (destroyContext) and sets
+/// it once its isolate runs; ads are only loaded from Dart, so an ad event
+/// without an isolate is always one that would assert. Only the AdMob
+/// channel is touched. google_mobile_ads 9.2.0, the latest, has no fix.
+enum AdMobEngineGuard {
+  static let channel = "plugins.flutter.io/google_mobile_ads"
+  private static var installed = false
+
+  /// Once, before any engine starts.
+  static func install() {
+    guard !installed else { return }
+    installed = true
+    // FlutterEngine implements FlutterBinaryMessenger without declaring it
+    // in its header, so the selector is named here.
+    guard
+      let original = class_getInstanceMethod(
+        FlutterEngine.self,
+        NSSelectorFromString("sendOnChannel:message:binaryReply:")),
+      let guarded = class_getInstanceMethod(
+        FlutterEngine.self,
+        #selector(FlutterEngine.defyx_send(onChannel:message:binaryReply:)))
+    else { return }
+    method_exchangeImplementations(original, guarded)
+  }
+
+  static func drops(channel: String, isolateId: String?) -> Bool {
+    channel == Self.channel && isolateId == nil
+  }
+}
+
+extension FlutterEngine {
+  // After install(), this runs in place of sendOnChannel:message:binaryReply:,
+  // and calling it calls the engine's own.
+  @objc(defyx_sendOnChannel:message:binaryReply:)
+  dynamic func defyx_send(
+    onChannel channel: String,
+    message: Data?,
+    binaryReply callback: FlutterBinaryReply?
+  ) {
+    if AdMobEngineGuard.drops(channel: channel, isolateId: isolateId) {
+      callback?(nil)
+      return
+    }
+    defyx_send(onChannel: channel, message: message, binaryReply: callback)
   }
 }
 

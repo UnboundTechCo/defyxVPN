@@ -21,6 +21,7 @@ import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
 import 'package:defyx_vpn/shared/providers/ad_readiness_coordinator.dart';
 import 'package:defyx_vpn/shared/services/animation_service.dart';
 import 'package:defyx_vpn/shared/services/telemetry_consent.dart';
+import 'package:defyx_vpn/shared/services/vpn_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flame/game.dart';
@@ -39,6 +40,8 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   final AnimationService _animationService = AnimationService();
   bool _showHeaderShadow = false;
   ConnectionStatus? _previousConnectionStatus;
+  // Set once the start-up checks ran: tile taps wait for them.
+  bool _tileActionsReady = false;
   late MainScreenLogic _logic;
   late final AdsWidget _adsWidget;
   late SecretTapHandler _secretTapHandler;
@@ -72,7 +75,9 @@ class _MainScreenState extends ConsumerState<MainScreen> {
 
       // Check if privacy notice should be shown using coordinator
       final adReadiness = ref.read(adReadinessCoordinatorProvider);
+      var askedPrivacy = false;
       if (adReadiness.canShowPrivacyDialog) {
+        askedPrivacy = true;
         _showPrivacyNoticeDialog();
       } else if ((TelemetryConsent.asksConsent &&
               !TelemetryConsent.isDecided) ||
@@ -81,11 +86,21 @@ class _MainScreenState extends ConsumerState<MainScreen> {
         // Switzerland they must answer before anything is shared, or the
         // notice has said something new since (PrivacyNoticeDialog.version).
         if (!mounted) return;
+        askedPrivacy = true;
         PrivacyNoticeDialog.show(
           context,
           () async => true,
           mentionVpnProfile: false,
         );
+      }
+
+      // A tile tap while the privacy notice waits for an answer is dropped:
+      // nothing connects before it is answered.
+      _tileActionsReady = true;
+      if (askedPrivacy) {
+        ref.read(vpnTileActionProvider.notifier).state = null;
+      } else {
+        _runTileAction();
       }
 
       _checkInitialConnectionState();
@@ -134,6 +149,27 @@ class _MainScreenState extends ConsumerState<MainScreen> {
         });
       }
     });
+  }
+
+  // Carries out a tap on the tile (VpnTile) as a tap on the connect button
+  // would, if the VPN is still as the tile saw it. iOS's control shows the
+  // VPN on from the moment the tunnel starts, while a method is still found.
+  void _runTileAction() {
+    final action = ref.read(vpnTileActionProvider);
+    if (action == null) return;
+    ref.read(vpnTileActionProvider.notifier).state = null;
+
+    final status = ref.read(connectionStateProvider).status;
+    final stillAsSeen = switch (action) {
+      VpnTileAction.connect =>
+        status == ConnectionStatus.disconnected ||
+            status == ConnectionStatus.error ||
+            status == ConnectionStatus.noInternet,
+      VpnTileAction.disconnect =>
+        status == ConnectionStatus.connected ||
+            status == ConnectionStatus.analyzing,
+    };
+    if (stillAsSeen) _logic.connectOrDisconnect();
   }
 
   void _checkInitialConnectionState() {
@@ -199,6 +235,10 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       context,
       shieldTip: connectionButtonTop + ConnectionButton.shieldBottom,
     );
+
+    ref.listen<VpnTileAction?>(vpnTileActionProvider, (_, action) {
+      if (action != null && _tileActionsReady) _runTileAction();
+    });
 
     if (!(Platform.isAndroid || Platform.isIOS)) {
       ref.listen<int>(trayConnectionToggleTriggerProvider, (previous, next) {

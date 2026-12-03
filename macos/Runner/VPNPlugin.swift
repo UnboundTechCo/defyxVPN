@@ -99,6 +99,12 @@ class VpnPlugin: VpnStatusDelegate {
             prepareVPN(reply)
         case "isVPNPrepared":
             isVPNPrepared(reply)
+        // The Control Center control (ios/Runner/VpnControlShared.swift).
+        case "takeTileAction":
+            reply(VpnControl.takeRequest())
+        case "setTilePremium":
+            VpnControl.setPremium(args?["premium"] as? Bool ?? false)
+            reply(nil)
         case "login":
             login(args, reply)
         case "loginByCode":

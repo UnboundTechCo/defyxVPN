@@ -27,17 +27,19 @@ build_macos() {
     team_id=$(grep -m1 -oE 'DEVELOPMENT_TEAM = [A-Z0-9]+' "$macos_dir/Runner.xcodeproj/project.pbxproj" | awk '{print $3}')
 
     # CI installs the Mac App Store profiles and names them in
-    # MACOS_APP_PROFILE and MACOS_TUNNEL_PROFILE, which the Release settings
-    # of the app and the tunnel read. A Mac with a signed-in Xcode account
-    # signs automatically instead.
+    # MACOS_APP_PROFILE, MACOS_TUNNEL_PROFILE and MACOS_CONTROLS_PROFILE,
+    # which the Release settings of the app, the tunnel and the Control
+    # Center control read. A Mac with a signed-in Xcode account signs
+    # automatically instead.
     local archive_signing export_signing
-    if [ -n "${MACOS_APP_PROFILE:-}" ] && [ -n "${MACOS_TUNNEL_PROFILE:-}" ]; then
-        echo -e "${BLUE}🔏 Signing with profiles \"$MACOS_APP_PROFILE\" and \"$MACOS_TUNNEL_PROFILE\"${NC}"
+    if [ -n "${MACOS_APP_PROFILE:-}" ] && [ -n "${MACOS_TUNNEL_PROFILE:-}" ] && [ -n "${MACOS_CONTROLS_PROFILE:-}" ]; then
+        echo -e "${BLUE}🔏 Signing with profiles \"$MACOS_APP_PROFILE\", \"$MACOS_TUNNEL_PROFILE\" and \"$MACOS_CONTROLS_PROFILE\"${NC}"
         archive_signing=(
             CODE_SIGN_STYLE=Manual
             "CODE_SIGN_IDENTITY=Apple Distribution"
             "MACOS_APP_PROFILE=$MACOS_APP_PROFILE"
             "MACOS_TUNNEL_PROFILE=$MACOS_TUNNEL_PROFILE"
+            "MACOS_CONTROLS_PROFILE=$MACOS_CONTROLS_PROFILE"
         )
         export_signing="	<key>signingStyle</key>
 	<string>manual</string>
@@ -51,6 +53,8 @@ build_macos() {
 		<string>$MACOS_APP_PROFILE</string>
 		<key>de.unboundtech.defyxvpn.PacketTunnel</key>
 		<string>$MACOS_TUNNEL_PROFILE</string>
+		<key>de.unboundtech.defyxvpn.Controls</key>
+		<string>$MACOS_CONTROLS_PROFILE</string>
 	</dict>"
     else
         archive_signing=(-allowProvisioningUpdates)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Manual App Store signing for the iOS and macOS builds in CI.
 
-Installs the app's and the extension's App Store provisioning profiles
-where Xcode looks for them and finds the identity in the keychain that both
+Installs the app's and the extensions' App Store provisioning profiles
+(PacketTunnel and the DefyxControls control) where Xcode looks for them and finds the identity in the keychain that both
 allow. For iOS it then switches each target of the project whose bundle id
 has a profile to manual signing with it (see manual_signing.rb) and writes
 the export options for flutter build ipa. For macOS, scripts/platform/macos.sh
@@ -204,33 +204,46 @@ def main():
     parser.add_argument("--keychain", required=True)
     parser.add_argument("--app-profile", required=True, type=Path)
     parser.add_argument("--extension-profile", required=True, type=Path)
+    parser.add_argument(
+        "--controls-profile",
+        type=Path,
+        help="profile of the DefyxControls extension, the Control Center control",
+    )
     parser.add_argument("--project", help="iOS: the project to switch to manual signing")
     parser.add_argument("--configuration", default="Release")
     parser.add_argument("--export-options", help="iOS: where to write ExportOptions.plist")
-    parser.add_argument("--github-output", help="file to append app-profile= and extension-profile= to")
+    parser.add_argument(
+        "--github-output",
+        help="file to append app-profile=, extension-profile= and controls-profile= to",
+    )
     args = parser.parse_args()
     if args.platform == "ios" and not (args.project and args.export_options):
         parser.error("iOS needs --project and --export-options")
 
     app = read_profile(args.app_profile, args.platform)
     extension = read_profile(args.extension_profile, args.platform)
-    profiles = [app, extension]
+    controls = read_profile(args.controls_profile, args.platform) if args.controls_profile else None
+    profiles = [app, extension] + ([controls] if controls else [])
 
-    if app["bundle_id"] == extension["bundle_id"]:
-        fail(f"Both profiles are for {app['bundle_id']}.")
-    if app["team"] != extension["team"]:
-        fail(f"The profiles belong to different teams: {app['team']}, {extension['team']}")
+    bundle_ids = [profile["bundle_id"] for profile in profiles]
+    for bundle_id in sorted(set(bundle_ids)):
+        if bundle_ids.count(bundle_id) > 1:
+            fail(f"More than one profile is for {bundle_id}.")
+    teams = sorted({profile["team"] for profile in profiles})
+    if len(teams) > 1:
+        fail(f"The profiles belong to different teams: {', '.join(teams)}")
     team = app["team"]
 
     identities = keychain_identities(args.keychain)
-    allowed = set(app["certificates"]) & set(extension["certificates"])
+    allowed = set.intersection(*(set(profile["certificates"]) for profile in profiles))
     usable = sorted(sha1 for sha1 in identities if sha1 in allowed)
     if not usable:
         found = ", ".join(f'"{name}"' for name in identities.values()) or "none"
+        names = ", ".join(f'"{profile["name"]}"' for profile in profiles)
         fail(
-            "The certificate is not one both profiles allow, or it is not a "
+            "The certificate is not one all profiles allow, or it is not a "
             f"valid signing identity. Identities in the keychain: {found}. "
-            f'Profiles: "{app["name"]}", "{extension["name"]}".'
+            f"Profiles: {names}."
         )
     identity_sha1 = usable[0]
     identity_name = identities[identity_sha1]
@@ -271,6 +284,8 @@ def main():
     if args.github_output:
         with open(args.github_output, "a") as file:
             file.write(f"app-profile={app['uuid']}\nextension-profile={extension['uuid']}\n")
+            if controls:
+                file.write(f"controls-profile={controls['uuid']}\n")
 
     if args.platform != "ios":
         return

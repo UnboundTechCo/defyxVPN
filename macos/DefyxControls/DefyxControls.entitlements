@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The Control Center control. Its code and icon are shared with iOS:
+	     ios/DefyxControls and ios/Runner/VpnControlShared.swift. -->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<!-- Reads and stops the app's tunnel configuration. -->
+	<key>com.apple.developer.networking.networkextension</key>
+	<array>
+		<string>packet-tunnel-provider</string>
+	</array>
+	<!-- The premium flag and the request left for the app. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.de.unboundtech.defyxvpn</string>
+	</array>
+</dict>
+</plist>
