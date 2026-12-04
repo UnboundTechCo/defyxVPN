@@ -89,6 +89,136 @@ github.com/unboundtech/dxcore/DXcore/common.MeasurePing()
     expect(framesOf(trace).single.member, 'common.MeasurePing');
   });
 
+  // What the core's crash file holds after a stack overflow: Go 1.27,
+  // -trimpath, GOTRACEBACK=system (the fp/sp/pc of a Go library's crash
+  // level), from a copy of the recursion in DXcore r6.4.5's ParseConfigs.
+  // Go writes "fatal error: stack overflow" before it starts copying to the
+  // file, so the file begins at "runtime stack:".
+  test('a stack overflow is blamed on the call that recurses', () {
+    final output = File(
+      'test/fixtures/go_stack_overflow.txt',
+    ).readAsStringSync();
+    expect(output.trimLeft(), startsWith('runtime stack:'));
+
+    final trace = GoTrace.parse(output);
+
+    expect(trace.summary, 'fatal error in runtime.newstack: stack overflow');
+    final frames = framesOf(trace);
+    expect(frames, everyElement(isNot(isA<UnparsedFrame>())));
+    expect(frames.map((f) => f.member), [
+      'xray.ParseConfigs-range1',
+      'strings.splitSeq.func1',
+      'xray.ParseConfigs',
+      'common.tryStep',
+      'common.startVPN',
+      'common.StartVPN.gowrap1',
+      'runtime.goexit',
+      'common.StartVPN',
+    ]);
+    expect(frames.first.line, 30);
+    expect(
+      frames.first.uri.path,
+      'github.com/unboundtech/dxcore/DXcore/common/xray/shared.go',
+    );
+  });
+
+  test('frames with fp, sp and pc are read', () {
+    const output = '''
+goroutine 57 gp=0x8f60b408 m=4 mp=0x8f080008 [running]:
+runtime.throw({0xb2c4a1f0, 0xd})
+	runtime/panic.go:1245 +0x48 fp=0x8fc5d6f0 sp=0x8fc5d6dc pc=0xb0a2a788
+runtime.(*mcache).refill(0xa1b2c3d4, 0x12)
+	runtime/mcache.go:207 +0x2bc fp=0x8fc5d718 sp=0x8fc5d6f0 pc=0xb09f1e2c
+runtime.(*mcache).nextFree(0xa1b2c3d4, 0x12)
+	runtime/malloc.go:1010 +0x80 fp=0x8fc5d740 sp=0x8fc5d718 pc=0xb09f5a10
+runtime.mallocgc(0x10000, 0x0, 0x1)
+	runtime/malloc.go:1150 +0x60 fp=0x8fc5d770 sp=0x8fc5d740 pc=0xb09f6b20
+github.com/unboundtech/dxcore/DXcore/common.readBody(...)
+	github.com/unboundtech/dxcore@v0.0.0-00010101000000-000000000000/DXcore/common/io.go:40
+github.com/unboundtech/dxcore/DXcore/common.startVPN(0x8e1a2000)
+	github.com/unboundtech/dxcore@v0.0.0-00010101000000-000000000000/DXcore/common/vpn.go:130 +0x5c fp=0x8fc5d7c0 sp=0x8fc5d770 pc=0xb2a01d3c
+created by github.com/unboundtech/dxcore/DXcore/common.StartVPN in goroutine 31
+	github.com/unboundtech/dxcore@v0.0.0-00010101000000-000000000000/DXcore/common/vpn.go:218 +0x15c
+''';
+    final trace = GoTrace.parse(output);
+
+    expect(
+      trace.summary,
+      'fatal error in runtime.(*mcache).refill: out of memory',
+    );
+    final frames = framesOf(trace);
+    expect(frames.map((f) => f.member), [
+      'common.readBody',
+      'common.startVPN',
+      'common.StartVPN',
+    ]);
+    expect(frames.map((f) => f.line), [40, 130, 218]);
+  });
+
+  test('a fatal error without its line says where it was thrown', () {
+    const output = '''
+goroutine 25 gp=0x4000102a80 m=3 mp=0x4000100808 [running]:
+internal/runtime/maps.fatal({0x1c2d3e4?, 0x0?})
+	runtime/panic.go:1150 +0x20 fp=0x40001f1d40 sp=0x40001f1d20 pc=0x10044a3d0
+runtime.mapassign_faststr(0x4000180000, 0x4000140060, {0x4000a1c000, 0x9})
+	internal/runtime/maps/runtime_faststr.go:263 +0x3c fp=0x40001f1d90 sp=0x40001f1d40 pc=0x10040d12c
+github.com/sagernet/sing-box/route.(*Router).cache(...)
+	github.com/sagernet/sing-box@v1.12.0/route/router.go:88 +0x50 fp=0x40001f1dd0 sp=0x40001f1d90 pc=0x1009f0a50
+''';
+    final trace = GoTrace.parse(output);
+
+    expect(
+      trace.summary,
+      'fatal error in runtime.mapassign_faststr: concurrent map access',
+    );
+    expect(framesOf(trace).single.member, 'route.(*Router).cache');
+  });
+
+  test('an unknown thrower is still named', () {
+    const output = '''
+runtime stack:
+runtime.throw({0x1ad8ed0?, 0x2f19d296e008?})
+	runtime/panic.go:1245 +0x48 fp=0x206992e28 sp=0x206992df8 pc=0x1abae68
+runtime.(*gcWork).tryGet(0x4000037738)
+	runtime/mgcwork.go:310 +0x30 fp=0x206992f58 sp=0x206992e28 pc=0x1aa071d
+''';
+    expect(
+      GoTrace.parse(output).summary,
+      'fatal error in runtime.(*gcWork).tryGet',
+    );
+  });
+
+  test('the crash output is logged head first, in lines kept whole', () {
+    final output = File(
+      'test/fixtures/go_stack_overflow.txt',
+    ).readAsStringSync();
+    final long = '$output\n${'goroutine 9 [select]:\nmain.wait()\n' * 4000}';
+
+    final lines = CoreCrashLog.logLines(long);
+
+    expect(lines.first, startsWith('DXcore crash output (1/'));
+    expect(lines.first, contains('runtime.newstack()'));
+    expect(lines.first, isNot(contains(' fp=0x')));
+    expect(lines, everyElement(hasLength(lessThan(12100))));
+    expect(
+      lines.fold<int>(0, (total, line) => total + line.length),
+      lessThan(48500),
+    );
+    // The crashing goroutine, all of it, before anything is left out.
+    final logged = lines.join();
+    expect(logged, contains('created by github.com/unboundtech/dxcore'));
+    expect(lines.last, endsWith('more lines not logged'));
+  });
+
+  test('a short crash output is one line', () {
+    final lines = CoreCrashLog.logLines(
+      'panic: boom\n\ngoroutine 1 [running]:',
+    );
+    expect(lines, [
+      'DXcore crash output (1/1):\npanic: boom\n\ngoroutine 1 [running]:\n',
+    ]);
+  });
+
   test('text without a goroutine still has a summary', () {
     final trace = GoTrace.parse('fatal error: out of memory\n');
     expect(trace.summary, 'fatal error: out of memory');
