@@ -383,9 +383,13 @@ class MainActivity : FlutterActivity() {
             }
         } catch (e: SecurityException) {
             Log.e(TAG, "SecurityException requesting VPN permission", e)
+            // Answered here; a dialog result that still comes must not
+            // answer it again.
+            if (pendingVpnResult === result) pendingVpnResult = null
             result.error("VPN_PERMISSION_DENIED", "VPN permission denied", e.message)
         } catch (e: Exception) {
             Log.e(TAG, "Exception requesting VPN permission", e)
+            if (pendingVpnResult === result) pendingVpnResult = null
             result.error("VPN_PERMISSION_ERROR", "Failed to request VPN permission", e.message)
         }
     }
@@ -791,13 +795,28 @@ class MainActivity : FlutterActivity() {
  * Replies to Flutter on the main thread, where the embedding expects them,
  * whichever thread the handler finished on. Several handlers finish on
  * Dispatchers.IO.
+ *
+ * Only the first reply goes through. Flutter throws on a second one, and a
+ * VPN permission answered twice crashed the app that way (Crashlytics:
+ * "Reply already submitted" from onActivityResult, on a Xiaomi TV).
  */
 private class MainThreadResult(private val result: MethodChannel.Result) : MethodChannel.Result {
+    // Read and written on the main thread only.
+    private var replied = false
+
     private fun reply(block: () -> Unit) {
+        val once: () -> Unit = {
+            if (replied) {
+                Log.w(TAG, "A method call was answered twice; the second answer is dropped")
+            } else {
+                replied = true
+                block()
+            }
+        }
         if (Looper.myLooper() == Looper.getMainLooper()) {
-            block()
+            once()
         } else {
-            mainHandler.post(block)
+            mainHandler.post(once)
         }
     }
 
