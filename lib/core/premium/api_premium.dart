@@ -96,11 +96,11 @@ class PremiumApiService {
     }
   }
 
-  Future<void> subscribeToPlan(int planId) async {
+  Future<void> subscribeToPlan(int planId, String timezone) async {
     try {
       final response = await _dio.post(
         '/subscription/subscribe-app-with-balance/',
-        data: {'subscription_plan_id': planId},
+        data: {'subscription_plan_id': planId, 'timezone': timezone},
       );
 
       if (response.statusCode != 201) {
