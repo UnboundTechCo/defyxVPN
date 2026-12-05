@@ -56,6 +56,29 @@ Go tracebacks are turned into real frames (`GoTrace` in
 `lib/shared/services/go_crash.dart`, `GoPanic` in `CrashReports.kt`), so
 each Go crash site becomes its own Crashlytics issue.
 
+What a core crash file holds, and how it is read:
+
+- Go prints `fatal error: <reason>` (and, for a stack overflow, the
+  `runtime: goroutine stack exceeds` lines) before it starts copying to the
+  `SetCrashOutput` file, so a fatal error's file starts at `runtime stack:`
+  or at the crashing goroutine. `GoTrace` then names the function that
+  threw, and the reason where that function has one, e.g. `fatal error in
+  runtime.newstack: stack overflow`. Panics keep their `panic:` line.
+- The Android and iOS core is a Go library, which crashes at traceback level
+  `crash`: every frame carries `fp= sp= pc=`. Until December 2026 `GoTrace`
+  dropped those frames, keeping only inlined ones and `created by`.
+- A stack overflow is blamed on the outermost recursive call, so one
+  recursion is one issue wherever the stack ran out.
+- The output is logged head first, in lines of at most 12,000 characters
+  and 48,000 in all, without the addresses. On Android Crashlytics cuts a
+  longer line to its last 16 KB, which lost the crashing goroutine.
+- On Android a Go fatal error ends in `abort()`, which the NDK reports as a
+  SIGABRT in libgojni.so (or "Missing information" on 32-bit). The same
+  crash then comes again as the `GoCrash` on the next start, with the
+  frames.
+- `test/fixtures/go_stack_overflow.txt` is a real Go 1.27 crash file
+  (`-trimpath`, `GOTRACEBACK=system`).
+
 ### Not captured
 
 - Recovered Go panics on macOS: the macOS core's exports aren't wrapped in
@@ -116,7 +139,7 @@ Log lines (Crashlytics keeps the last 64 KB per session):
 - `method: GOOL`
 - `screen: /settings`
 - `app: paused`
-- Go crash output, for core crashes
+- Go crash output, for core crashes (head first, in several lines)
 
 While analytics is on, analytics events show up as breadcrumbs too.
 
