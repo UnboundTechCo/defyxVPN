@@ -391,7 +391,7 @@ class LoggerStatusWidget extends ConsumerWidget {
             ? '${groupName.substring(0, 10)}...'
             : groupName;
         return (text: l10n.connectingVia(fixedGroupName), color: defaultColor);
-      case LoggerStatus.switching_method:
+      case LoggerStatus.switchingMethod:
         return (text: l10n.switchingMethod, color: defaultColor);
       default:
         return (text: 'LOADING', color: defaultColor);

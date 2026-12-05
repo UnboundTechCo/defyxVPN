@@ -138,40 +138,35 @@ class DinoGame extends FlameGame with TapDetector, HasCollisionDetection {
       );
     }
 
-    ground =
-        SpriteComponent()
-          ..sprite = groundSprite
-          ..size = Vector2(size.x * 2, 25)
-          ..position = Vector2(0, size.y - 12);
+    ground = SpriteComponent()
+      ..sprite = groundSprite
+      ..size = Vector2(size.x * 2, 25)
+      ..position = Vector2(0, size.y - 12);
     add(ground);
 
-    dino =
-        SpriteComponent()
-          ..sprite = dinoSprite1
-          ..size = Vector2(40, 40)
-          ..position = Vector2(50, size.y - 40);
+    dino = SpriteComponent()
+      ..sprite = dinoSprite1
+      ..size = Vector2(40, 40)
+      ..position = Vector2(50, size.y - 40);
     add(dino);
 
-    gameOverComponent =
-        SpriteComponent()
-          ..sprite = gameOverSprite
-          ..size = Vector2(175, 81)
-          ..position = Vector2(size.x / 2, size.y / 2)
-          ..anchor = Anchor.center;
+    gameOverComponent = SpriteComponent()
+      ..sprite = gameOverSprite
+      ..size = Vector2(175, 81)
+      ..position = Vector2(size.x / 2, size.y / 2)
+      ..anchor = Anchor.center;
 
-    restartComponent =
-        SpriteComponent()
-          ..sprite = restartSprite
-          ..size = Vector2(36, 32)
-          ..position = Vector2(size.x / 2 - 18, size.y / 2)
-          ..anchor = Anchor.center;
+    restartComponent = SpriteComponent()
+      ..sprite = restartSprite
+      ..size = Vector2(36, 32)
+      ..position = Vector2(size.x / 2 - 18, size.y / 2)
+      ..anchor = Anchor.center;
 
-    startGameComponent =
-        SpriteComponent()
-          ..sprite = startGameSprite
-          ..size = Vector2(241, 20)
-          ..position = Vector2(size.x / 2, size.y / 2)
-          ..anchor = Anchor.center;
+    startGameComponent = SpriteComponent()
+      ..sprite = startGameSprite
+      ..size = Vector2(241, 20)
+      ..position = Vector2(size.x / 2, size.y / 2)
+      ..anchor = Anchor.center;
 
     if (!isGameStarted && !isGameOver) {
       add(startGameComponent);
@@ -303,11 +298,10 @@ class DinoGame extends FlameGame with TapDetector, HasCollisionDetection {
       final heightVariation = 0.9 + (random.nextDouble() * 0.2);
       final finalHeight = height * heightVariation;
 
-      final cactus =
-          SpriteComponent()
-            ..sprite = sprite
-            ..size = Vector2(width, finalHeight)
-            ..position = Vector2(baseX + xOffset, size.y - finalHeight);
+      final cactus = SpriteComponent()
+        ..sprite = sprite
+        ..size = Vector2(width, finalHeight)
+        ..position = Vector2(baseX + xOffset, size.y - finalHeight);
 
       obstacles.add(cactus);
       add(cactus);
@@ -340,14 +334,13 @@ class DinoGame extends FlameGame with TapDetector, HasCollisionDetection {
 
       final xOffset = i * (100 + random.nextDouble() * 200);
 
-      final cloudComponent =
-          SpriteComponent()
-            ..sprite = cloud
-            ..size = Vector2(cloudWidth, cloudHeight)
-            ..position = Vector2(size.x + 50 + xOffset, cloudY);
+      final cloudComponent = SpriteComponent()
+        ..sprite = cloud
+        ..size = Vector2(cloudWidth, cloudHeight)
+        ..position = Vector2(size.x + 50 + xOffset, cloudY);
 
-      cloudComponent.paint =
-          Paint()..color = const Color.fromRGBO(255, 255, 255, 0.7);
+      cloudComponent.paint = Paint()
+        ..color = const Color.fromRGBO(255, 255, 255, 0.7);
 
       clouds.add(cloudComponent);
       add(cloudComponent);
@@ -459,11 +452,10 @@ class DinoGame extends FlameGame with TapDetector, HasCollisionDetection {
 
     for (int i = 0; i < scoreStr.length; i++) {
       int digitValue = int.parse(scoreStr[i]);
-      final digitSprite =
-          SpriteComponent()
-            ..sprite = numberSprites[digitValue]
-            ..size = Vector2(9, 11)
-            ..position = Vector2(size.x - 70 + (i * 12), 20);
+      final digitSprite = SpriteComponent()
+        ..sprite = numberSprites[digitValue]
+        ..size = Vector2(9, 11)
+        ..position = Vector2(size.x - 70 + (i * 12), 20);
 
       scoreDigits.add(digitSprite);
       add(digitSprite);
@@ -478,22 +470,20 @@ class DinoGame extends FlameGame with TapDetector, HasCollisionDetection {
 
     String highScoreStr = highScore.toString().padLeft(5, '0');
 
-    final hiTextSprite =
-        SpriteComponent()
-          ..sprite = highScoreText
-          ..size = Vector2(19, 11)
-          ..position = Vector2(size.x - 195, 20);
+    final hiTextSprite = SpriteComponent()
+      ..sprite = highScoreText
+      ..size = Vector2(19, 11)
+      ..position = Vector2(size.x - 195, 20);
 
     highScoreDigits.add(hiTextSprite);
     add(hiTextSprite);
 
     for (int i = 0; i < highScoreStr.length; i++) {
       int digitValue = int.parse(highScoreStr[i]);
-      final digitSprite =
-          SpriteComponent()
-            ..sprite = numberSprites[digitValue]
-            ..size = Vector2(9, 11)
-            ..position = Vector2(size.x - 165 + (i * 12), 20);
+      final digitSprite = SpriteComponent()
+        ..sprite = numberSprites[digitValue]
+        ..size = Vector2(9, 11)
+        ..position = Vector2(size.x - 165 + (i * 12), 20);
 
       highScoreDigits.add(digitSprite);
       add(digitSprite);
