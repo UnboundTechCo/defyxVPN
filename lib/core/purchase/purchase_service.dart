@@ -41,6 +41,7 @@ class BalancePurchaseService extends ChangeNotifier {
   bool isPurchasing = false;
   double balance = 0;
   String? errorMessage;
+  int recoveredCount = 0;
   Set<String> missingProductIds = <String>{};
   Completer<void>? _purchaseCompletion;
   static Future<void>? _pendingGooglePlayRecovery;
@@ -108,18 +109,16 @@ class BalancePurchaseService extends ChangeNotifier {
   }
 
   /// Credits paid Google Play purchases that were never credited, independently
-  /// of starting a new purchase, then refreshes the balance. Does nothing on
-  /// other platforms or when the store is unavailable. Throws if recovery fails.
+  /// of starting a new purchase. Does nothing on other platforms or when the
+  /// store is unavailable. Throws if recovery fails. The caller refreshes the
+  /// balance, using [recoveredCount] to see whether anything was credited.
   Future<void> recoverPendingPurchases() async {
+    recoveredCount = 0;
     if (!Platform.isAndroid || !await _store.isAvailable()) {
       return;
     }
 
-    try {
-      await _recoverGooglePlayPurchases();
-    } finally {
-      await _refreshBalance();
-    }
+    await _recoverGooglePlayPurchases();
   }
 
   /// Credits Google Play purchases that were paid for but never credited, such
@@ -194,6 +193,7 @@ class BalancePurchaseService extends ChangeNotifier {
           productId: purchase.productID,
           outcome: 'credited',
         );
+        recoveredCount++;
       } catch (error) {
         _logStage(
           'purchase_recovery',

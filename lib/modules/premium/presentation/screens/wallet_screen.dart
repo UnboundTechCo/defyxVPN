@@ -27,7 +27,12 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
       productIds: balanceProductIds,
       refreshBalance: _refreshBalance,
     );
-    WidgetsBinding.instance.addPostFrameCallback((_) => _recoverPurchases());
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _recoverPurchases();
+      if (mounted && _recoveryService.recoveredCount > 0) {
+        await _refreshBalance();
+      }
+    });
   }
 
   @override
