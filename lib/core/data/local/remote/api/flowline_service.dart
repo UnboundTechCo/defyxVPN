@@ -4,6 +4,7 @@ import 'package:defyx_vpn/core/data/local/remote/api/flowline_settings.dart';
 import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage_interface.dart';
+import 'package:defyx_vpn/core/premium/api_premium.dart';
 import 'package:defyx_vpn/core/utils/update_version.dart';
 import 'package:defyx_vpn/modules/core/vpn_bridge.dart';
 import 'package:defyx_vpn/modules/settings/factories/settings_factory.dart';
@@ -164,6 +165,7 @@ class FlowlineService implements IFlowlineService {
             <String, dynamic>{};
         await _secureStorage.writeMap(apiAvertiseKey, advertiseStorageMap);
         await _secureStorage.writeMap(flowlineSettingsKey, settingsStorageMap);
+        _container.invalidate(premiumApiServiceProvider);
         _container.read(flowlineSettingsRevisionProvider.notifier).state++;
 
         // Save tips if available
