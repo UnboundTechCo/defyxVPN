@@ -9,7 +9,6 @@ import google_mobile_ads
   private var vibrationPlugin: VibrationPlugin?
   private var eventSink: FlutterEventSink?
   private var logTimer: Timer?
-  private var crashTimer: Timer?
 
   override func application(
     _ application: UIApplication,
@@ -68,13 +67,6 @@ import google_mobile_ads
     let progressHandler = ProgressStreamHandler(gate: gate)
     progressChannel.setStreamHandler(progressHandler)
 
-    let crashChannel = FlutterEventChannel(
-      name: "com.defyx.crash_events",
-      binaryMessenger: messenger
-    )
-    let crashHandler = CrashStreamHandler(gate: gate)
-    crashChannel.setStreamHandler(crashHandler)
-
     // The Control Center control left a request (VpnControlShared.swift):
     // Dart takes it, also when the app is already in front.
     let controlChannel = FlutterMethodChannel(
@@ -87,7 +79,7 @@ import google_mobile_ads
     }
 
     getLogs(progressHandler, gate: gate)
-    getCrashes(crashHandler, gate: gate)
+    AppleGoCrashQueue.migrate()
   }
 
   // A new engine replaces the timers of the last one.
@@ -119,34 +111,6 @@ import google_mobile_ads
       defaults.synchronize()
     }
   }
-
-  func getCrashes(_ crashHandler: CrashStreamHandler, gate: EngineGate) {
-    crashTimer?.invalidate()
-    crashTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
-      guard gate.isRunning,
-        let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn"),
-        var crashes = defaults.array(forKey: "go_crashes") as? [[String: String]],
-        !crashes.isEmpty
-      else { return }
-
-      let crashesToSend = crashes
-
-      for crash in crashesToSend {
-        crashHandler.send(crash)
-      }
-
-      var currentCrashes = defaults.array(forKey: "go_crashes") as? [[String: String]] ?? []
-
-      if currentCrashes.count >= crashesToSend.count {
-        currentCrashes.removeFirst(crashesToSend.count)
-      } else {
-        currentCrashes.removeAll()
-      }
-
-      defaults.set(currentCrashes, forKey: "go_crashes")
-      defaults.synchronize()
-    }
-  }
 }
 
 /// Whether the Flutter engine can take messages.
@@ -155,7 +119,7 @@ import google_mobile_ads
 /// background. A message sent then raises NSInternalInconsistencyException
 /// ("Sending a message before the FlutterEngine has been run"), which Swift
 /// can't catch: the app ends. VPN status changes did that (Crashlytics), and
-/// the log and crash timers could. Every send to Dart checks this first.
+/// the log timer could. Every send to Dart checks this first.
 final class EngineGate: NSObject, FlutterPlugin {
   private weak var engine: FlutterEngine?
   private let knowsEngine: Bool
@@ -281,33 +245,6 @@ class StatusStreamHandler: NSObject, FlutterStreamHandler {
   func onCancel(withArguments arguments: Any?) -> FlutterError? {
     plugin.setEventSink({ _ in })
     return nil
-  }
-}
-
-class CrashStreamHandler: NSObject, FlutterStreamHandler {
-  private var eventSink: FlutterEventSink?
-  private let gate: EngineGate
-
-  init(gate: EngineGate) {
-    self.gate = gate
-    super.init()
-  }
-
-  func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink)
-    -> FlutterError?
-  {
-    self.eventSink = events
-    return nil
-  }
-
-  func onCancel(withArguments arguments: Any?) -> FlutterError? {
-    self.eventSink = nil
-    return nil
-  }
-
-  func send(_ crashInfo: [String: String]) {
-    guard gate.isRunning else { return }
-    eventSink?(crashInfo)
   }
 }
 

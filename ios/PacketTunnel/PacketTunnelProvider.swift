@@ -467,25 +467,8 @@ enum TunnelCrashRecorder {
     }
 }
 
-/// Panics the core recovers from in the extension, into the same app-group
-/// list as the app's own (CrashStreamHandlerIOS): the app forwards them to
-/// Crashlytics (AppDelegate.getCrashes). Before, the extension registered
-/// no crash callback and they were lost.
 class TunnelPanicListener: NSObject, IosCrashListenerProtocol {
     func onCrash(_ functionName: String?, errorMessage: String?, stackTrace: String?) {
-        guard let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn") else {
-            return
-        }
-        var crashes = defaults.array(forKey: "go_crashes") as? [[String: String]] ?? []
-        crashes.append([
-            "functionName": functionName ?? "unknown",
-            "errorMessage": errorMessage ?? "unknown",
-            "stackTrace": stackTrace ?? "",
-            "platform": "ios-tunnel",
-            "timestamp": ISO8601DateFormatter().string(from: Date()),
-        ])
-        if crashes.count > 100 { crashes = Array(crashes.suffix(100)) }
-        defaults.set(crashes, forKey: "go_crashes")
-        defaults.synchronize()
+        AppleGoCrashQueue.record(functionName: functionName, stackTrace: stackTrace, source: "tunnel")
     }
 }
