@@ -47,8 +47,10 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
   }
 
   Future<void> _recoverPurchases() async {
-    if (!mounted || !ref.read(authProvider.notifier).isLoggedIn) return;
+    if (!mounted) return;
     try {
+      final auth = await ref.read(authProvider.future);
+      if (!mounted || !auth.isLoggedIn) return;
       await _recoveryService.recoverPendingPurchases();
     } catch (error) {
       if (mounted) ToastUtil.showToast(error.toString());
