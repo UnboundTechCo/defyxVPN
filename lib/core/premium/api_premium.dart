@@ -4,6 +4,7 @@ import 'package:defyx_vpn/common/dtos/balance_dto.dart';
 import 'package:defyx_vpn/common/dtos/plans_dto.dart';
 import 'package:defyx_vpn/common/dtos/login_response_dto.dart';
 import 'package:defyx_vpn/common/dtos/subscription_usage_dto.dart';
+import 'package:defyx_vpn/core/data/local/remote/api/flowline_service.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,7 +23,15 @@ class PremiumApiServiceNotifier extends AsyncNotifier<PremiumApiService> {
   @override
   Future<PremiumApiService> build() async {
     final storage = ref.read(secureStorageProvider);
-    final baseUrl = dotenv.env['API_BASE_URL'] ?? '';
+    String baseUrl = "";
+    final flowlineSettings = await ref
+        .read(flowlineServiceProvider)
+        .getSavedFlowlineSettings();
+    if (flowlineSettings != null && flowlineSettings.baseUrls.isNotEmpty) {
+      baseUrl = flowlineSettings.baseUrls.first;
+    } else {
+      baseUrl = dotenv.env['API_BASE_URL'] ?? '';
+    }
 
     final token = await storage.read(premiumTokenKey);
 
