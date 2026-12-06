@@ -36,13 +36,7 @@ class _PremiumTopUpState extends State<PremiumTopUp> {
     super.initState();
     _purchaseService = BalancePurchaseService(
       ref: widget.ref,
-      productIds: const {
-        'de.unboundtech.defyxvpn.balance.1',
-        'de.unboundtech.defyxvpn.balance.2',
-        'de.unboundtech.defyxvpn.balance.3',
-        'de.unboundtech.defyxvpn.balance.5',
-        'de.unboundtech.defyxvpn.balance.10',
-      },
+      productIds: balanceProductIds,
       refreshBalance: refreshBalance,
     );
   }
