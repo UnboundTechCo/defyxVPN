@@ -143,37 +143,35 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
     setState(() {
       _isLoading = true;
     });
-    final auth = await widget.ref.read(authProvider.future);
-    if (!auth.isLoggedIn) {
-      final registered = await Register(ref: widget.ref).guestModeLogin();
-      if (!registered) {
+
+    try {
+      final auth = await widget.ref.read(authProvider.future);
+      if (!auth.isLoggedIn) {
+        final registered = await Register(ref: widget.ref).guestModeLogin();
+        if (!registered) {
+          return;
+        }
+      }
+      final premiumService = await widget.ref.watch(
+        premiumApiServiceProvider.future,
+      );
+
+      final String currentTimeZone = (await FlutterTimezone.getLocalTimezone())
+          .identifier
+          .toLowerCase();
+
+      await premiumService.subscribeToPlan(widget.plan.id, currentTimeZone);
+      if (!mounted) return;
+      ToastUtil.showToast(AppLocalizations.of(context).subscriptionSuccess);
+      widget.onPaymentSuccess();
+    } catch (error) {
+      ToastUtil.showToast(error.toString());
+    } finally {
+      if (mounted) {
         setState(() {
           _isLoading = false;
         });
-        return;
       }
     }
-    final premiumService = await widget.ref.watch(
-      premiumApiServiceProvider.future,
-    );
-
-    final String currentTimeZone = (await FlutterTimezone.getLocalTimezone())
-        .identifier
-        .toLowerCase();
-
-    await premiumService
-        .subscribeToPlan(widget.plan.id, currentTimeZone)
-        .then((_) {
-          ToastUtil.showToast(AppLocalizations.of(context).subscriptionSuccess);
-          widget.onPaymentSuccess();
-        })
-        .whenComplete(() {
-          setState(() {
-            _isLoading = false;
-          });
-        })
-        .catchError((error) {
-          ToastUtil.showToast(error.toString());
-        });
   }
 }
