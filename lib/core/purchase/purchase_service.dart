@@ -43,6 +43,7 @@ class BalancePurchaseService extends ChangeNotifier {
   String? errorMessage;
   Set<String> missingProductIds = <String>{};
   Completer<void>? _purchaseCompletion;
+  static Future<void>? _pendingGooglePlayRecovery;
 
   static String _newCorrelationId() =>
       DateTime.now().toUtc().microsecondsSinceEpoch.toRadixString(16);
@@ -74,7 +75,7 @@ class BalancePurchaseService extends ChangeNotifier {
 
       await Future.wait(<Future<void>>[
         _loadProducts(),
-        _recoverGooglePlayPurchases().then((_) => _refreshBalance()),
+        _recoverGooglePlayPurchases().whenComplete(_refreshBalance),
       ]);
     } catch (error) {
       _logStage('initialization', error: error);
@@ -129,6 +130,27 @@ class BalancePurchaseService extends ChangeNotifier {
   /// Throws if the purchases cannot be queried or any of them cannot be
   /// credited, so a retry is possible before the user buys the same product.
   Future<void> _recoverGooglePlayPurchases() async {
+    if (!Platform.isAndroid) {
+      return;
+    }
+
+    final pendingRecovery = _pendingGooglePlayRecovery;
+    if (pendingRecovery != null) {
+      await pendingRecovery;
+      return;
+    }
+
+    late final Future<void> recovery;
+    recovery = _performGooglePlayPurchaseRecovery().whenComplete(() {
+      if (identical(_pendingGooglePlayRecovery, recovery)) {
+        _pendingGooglePlayRecovery = null;
+      }
+    });
+    _pendingGooglePlayRecovery = recovery;
+    await recovery;
+  }
+
+  Future<void> _performGooglePlayPurchaseRecovery() async {
     if (!Platform.isAndroid) {
       return;
     }
