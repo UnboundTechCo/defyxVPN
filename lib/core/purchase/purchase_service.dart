@@ -26,7 +26,7 @@ class BalancePurchaseService extends ChangeNotifier {
     required Future<void> Function() refreshBalance,
   }) : _refreshBalance = refreshBalance;
 
-  final WidgetRef ref;
+  final Ref ref;
   final Set<String> productIds;
   final Future<void> Function() _refreshBalance;
   final InAppPurchase _store = InAppPurchase.instance;
@@ -44,7 +44,7 @@ class BalancePurchaseService extends ChangeNotifier {
   int recoveredCount = 0;
   Set<String> missingProductIds = <String>{};
   Completer<void>? _purchaseCompletion;
-  static Future<void>? _pendingGooglePlayRecovery;
+  Future<void>? _pendingGooglePlayRecovery;
 
   static String _newCorrelationId() =>
       DateTime.now().toUtc().microsecondsSinceEpoch.toRadixString(16);

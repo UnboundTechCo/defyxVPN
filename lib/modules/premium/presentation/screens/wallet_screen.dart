@@ -1,4 +1,3 @@
-import 'package:defyx_vpn/core/purchase/purchase_service.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/modules/premium/presentation/widgets/premium_wallet_topup_form.dart';
 import 'package:defyx_vpn/modules/premium/presentation/widgets/premium_wallet_view.dart';
@@ -17,28 +16,17 @@ class WalletScreen extends ConsumerStatefulWidget {
 
 class _WalletScreenState extends ConsumerState<WalletScreen> {
   bool _showTopUpForm = false;
-  late final BalancePurchaseService _recoveryService;
 
   @override
   void initState() {
     super.initState();
-    _recoveryService = BalancePurchaseService(
-      ref: ref,
-      productIds: balanceProductIds,
-      refreshBalance: _refreshBalance,
-    );
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _recoverPurchases();
-      if (mounted && _recoveryService.recoveredCount > 0) {
+      if (mounted &&
+          ref.read(balancePurchaseServiceProvider).recoveredCount > 0) {
         await _refreshBalance();
       }
     });
-  }
-
-  @override
-  void dispose() {
-    _recoveryService.dispose();
-    super.dispose();
   }
 
   Future<void> _refreshBalance() async {
@@ -51,7 +39,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
     try {
       final auth = await ref.read(authProvider.future);
       if (!mounted || !auth.isLoggedIn) return;
-      await _recoveryService.recoverPendingPurchases();
+      await ref.read(balancePurchaseServiceProvider).recoverPendingPurchases();
     } catch (error) {
       if (mounted) ToastUtil.showToast(error.toString());
     }
