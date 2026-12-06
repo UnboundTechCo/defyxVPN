@@ -1,13 +1,12 @@
 import 'dart:io';
 
-import 'package:defyx_vpn/shared/services/desktop_analytics.dart';
 import 'package:defyx_vpn/shared/services/desktop_crash_reporter.dart';
 import 'package:defyx_vpn/shared/services/telemetry_consent.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 
-/// Crash reports: Crashlytics on Android, iOS and macOS. Windows and Linux
-/// use the Defyx intake for crashes and DesktopAnalytics for routine errors.
+/// Crashlytics on Android and Apple systems, and a Firebase HTTPS function
+/// on Windows and Linux.
 class CrashReportingService {
   CrashReportingService._internal();
   static final CrashReportingService _instance =
@@ -37,15 +36,13 @@ class CrashReportingService {
   }) async {
     if (_isDesktopPlatform) {
       debugPrint('Crash report (desktop): $exception');
-      if (fatal && DesktopCrashReporter.isSupported) {
+      if (exception != null) {
         await DesktopCrashReporter.instance.enqueue(
           source: source,
           type: type,
           fatal: fatal,
           stack: stack,
         );
-      } else {
-        await _recordDesktopException(exception, reason: reason, fatal: fatal);
       }
       return;
     }
@@ -155,18 +152,5 @@ class CrashReportingService {
     } catch (e) {
       debugPrint('Failed to record VPN error to Crashlytics: $e');
     }
-  }
-
-  Future<void> _recordDesktopException(
-    Object? exception, {
-    String? reason,
-    bool fatal = false,
-  }) async {
-    if (exception == null || !TelemetryConsent.isGranted) return;
-    await DesktopAnalytics.instance.logException(
-      exception,
-      reason: reason,
-      fatal: fatal,
-    );
   }
 }

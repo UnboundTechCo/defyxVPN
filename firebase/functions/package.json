@@ -1,0 +1,12 @@
+{
+  "name": "defyx-desktop-crash",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "engines": { "node": "22" },
+  "scripts": { "test": "node --test" },
+  "dependencies": {
+    "firebase-functions": "7.4.0",
+    "google-auth-library": "11.3.4"
+  }
+}
