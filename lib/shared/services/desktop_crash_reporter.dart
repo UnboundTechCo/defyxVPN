@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:defyx_vpn/shared/services/crash_frames.dart';
+import 'package:defyx_vpn/shared/services/desktop_crash_endpoint.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -21,8 +22,8 @@ enum CrashType {
   final String? wireName;
 }
 
-/// Windows and Linux send a bounded queue of sanitized events to Defyx's
-/// intake. A 204 acknowledges Cloud Logging acceptance.
+/// Windows and Linux send sanitized events to the Firebase HTTPS function.
+/// A 204 acknowledges Cloud Logging acceptance.
 class DesktopCrashReporter {
   DesktopCrashReporter._();
 
@@ -30,6 +31,7 @@ class DesktopCrashReporter {
   static const _retention = Duration(days: 7);
   static const _timeout = Duration(seconds: 12);
   static const _maxReports = 48;
+  static const _maxNonFatalPerRun = 25;
   static final _validFile = RegExp(r'^[a-f0-9]{32}\.json$');
   static final _validVersion = RegExp(
     r'^\d{1,5}\.\d{1,5}\.\d{1,5}(?:\+\d{1,10})?$',
@@ -43,15 +45,13 @@ class DesktopCrashReporter {
   Timer? _timer;
   HttpClient? _client;
   bool _flushing = false;
+  int _nonFatalReports = 0;
   Future<void> _diskWork = Future<void>.value();
 
   static Uri? get _endpoint {
     if (kDebugMode || !(Platform.isWindows || Platform.isLinux)) return null;
     if (!dotenv.isInitialized) return null;
-    final base = dotenv.env['API_BASE_URL']?.replaceFirst(RegExp(r'/+$'), '');
-    if (base == null || base.isEmpty) return null;
-    final uri = Uri.tryParse('$base/analytics/desktop-crash');
-    return uri?.scheme == 'https' && uri!.host.isNotEmpty ? uri : null;
+    return desktopCrashEndpoint(dotenv.env['FIREBASE_PROJECT_ID']);
   }
 
   static bool get isSupported => _endpoint != null;
@@ -107,6 +107,7 @@ class DesktopCrashReporter {
     var saved = false;
     await _onDisk(() async {
       if (!_enabled) return;
+      if (!fatal && _nonFatalReports >= _maxNonFatalPerRun) return;
       final info = await PackageInfo.fromPlatform();
       final version = info.buildNumber.isEmpty
           ? info.version
@@ -133,6 +134,7 @@ class DesktopCrashReporter {
         final pending = File('${file.path}.tmp');
         await pending.writeAsString(jsonEncode(body), flush: true);
         await pending.rename(file.path);
+        if (!fatal) _nonFatalReports++;
       }
       saved = true;
       final files = await _pending(directory);
@@ -168,7 +170,9 @@ class DesktopCrashReporter {
         final response = await request.close().timeout(_timeout);
         final status = response.statusCode;
         await response.drain<void>().timeout(_timeout);
-        if (status != HttpStatus.noContent && status != HttpStatus.badRequest) {
+        if (status != HttpStatus.noContent &&
+            status != HttpStatus.badRequest &&
+            status != HttpStatus.requestEntityTooLarge) {
           return;
         }
         if (await file.exists()) await file.delete();

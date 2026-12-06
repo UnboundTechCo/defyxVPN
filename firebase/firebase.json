@@ -1,0 +1,10 @@
+{
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "desktop-crash",
+      "runtime": "nodejs22",
+      "ignore": ["node_modules", "*.test.js"]
+    }
+  ]
+}
