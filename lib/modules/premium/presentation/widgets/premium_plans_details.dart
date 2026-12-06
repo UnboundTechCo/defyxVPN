@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:defyx_vpn/core/utils/plans_price.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 
 class PremiumPlanDetails extends StatefulWidget {
   final PlansResponse plan;
@@ -142,30 +143,35 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
     setState(() {
       _isLoading = true;
     });
-    final auth = await widget.ref.read(authProvider.future);
-    if (!auth.isLoggedIn) {
-      final registered = await Register(ref: widget.ref).guestModeLoginApple();
-      if (!registered) {
+
+    try {
+      final auth = await widget.ref.read(authProvider.future);
+      if (!auth.isLoggedIn) {
+        final registered = await Register(ref: widget.ref).guestModeLogin();
+        if (!registered) {
+          return;
+        }
+      }
+      final premiumService = await widget.ref.watch(
+        premiumApiServiceProvider.future,
+      );
+
+      final String currentTimeZone = (await FlutterTimezone.getLocalTimezone())
+          .identifier
+          .toLowerCase();
+
+      await premiumService.subscribeToPlan(widget.plan.id, currentTimeZone);
+      if (!mounted) return;
+      ToastUtil.showToast(AppLocalizations.of(context).subscriptionSuccess);
+      widget.onPaymentSuccess();
+    } catch (error) {
+      ToastUtil.showToast(error.toString());
+    } finally {
+      if (mounted) {
         setState(() {
           _isLoading = false;
         });
-        return;
       }
     }
-    final premiumService = await widget.ref.watch(
-      premiumApiServiceProvider.future,
-    );
-    await premiumService.subscribeToPlan(widget.plan.id).then((_) {
-      ToastUtil.showToast(
-        AppLocalizations.of(context).subscriptionSuccess,
-      );
-      widget.onPaymentSuccess();
-    }).whenComplete(() {
-      setState(() {
-        _isLoading = false;
-      });
-    }).catchError((error) {
-      ToastUtil.showToast(error.toString());
-    });
   }
 }

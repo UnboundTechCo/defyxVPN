@@ -364,6 +364,14 @@ class GoogleAdStrategy implements AdLoadingStrategy {
   @override
   Future<AdLoadResult> loadAd({required Ref ref}) => _loadAdInstance(ref);
 
+  /// The ad environment changed while a load waited: Riverpod disposed this
+  /// strategy right away, but builds the next one later, and until then it
+  /// refuses reads through the old Ref (an assertion, so in debug builds).
+  static AdLoadResult _replacedWhileLoading() => AdLoadResult.failure(
+    errorCode: 'REPLACED',
+    errorMessage: 'The ad strategy was replaced while loading',
+  );
+
   Future<AdLoadResult> _loadAdInstance(
     Ref ref, {
     bool forRotation = false,
@@ -398,6 +406,7 @@ class GoogleAdStrategy implements AdLoadingStrategy {
         errorMessage: 'AdMob SDK not ready: $e',
       );
     }
+    if (_disposed) return _replacedWhileLoading();
 
     // CRITICAL: Check ad readiness (privacy accepted + consent complete + AdMob initialized)
     final adReadiness = ref.read(adReadinessCoordinatorProvider);
@@ -452,6 +461,7 @@ class GoogleAdStrategy implements AdLoadingStrategy {
       // Check network connectivity
       final network = NetworkStatus();
       final hasNetwork = await network.checkConnectivity();
+      if (_disposed) return _replacedWhileLoading();
       if (!hasNetwork) {
         debugPrint('$logPrefix No network connectivity');
         return AdLoadResult.failure(

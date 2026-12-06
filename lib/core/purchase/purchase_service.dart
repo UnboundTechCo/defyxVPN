@@ -7,8 +7,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:defyx_vpn/shared/services/crash_reporting_service.dart';
+
+const Set<String> balanceProductIds = {
+  'de.unboundtech.defyxvpn.balance.1',
+  'de.unboundtech.defyxvpn.balance.2',
+  'de.unboundtech.defyxvpn.balance.3',
+  'de.unboundtech.defyxvpn.balance.5',
+  'de.unboundtech.defyxvpn.balance.10',
+};
 
 class BalancePurchaseService extends ChangeNotifier {
   BalancePurchaseService({
@@ -17,12 +26,12 @@ class BalancePurchaseService extends ChangeNotifier {
     required Future<void> Function() refreshBalance,
   }) : _refreshBalance = refreshBalance;
 
-  final WidgetRef ref;
+  final Ref ref;
   final Set<String> productIds;
   final Future<void> Function() _refreshBalance;
   final InAppPurchase _store = InAppPurchase.instance;
   final Set<String> _processing = <String>{};
-  late String _correlationId;
+  String _correlationId = _newCorrelationId();
 
   StreamSubscription<List<PurchaseDetails>>? _subscription;
   List<ProductDetails> _products = <ProductDetails>[];
@@ -32,16 +41,18 @@ class BalancePurchaseService extends ChangeNotifier {
   bool isPurchasing = false;
   double balance = 0;
   String? errorMessage;
+  int _recoveredCount = 0;
   Set<String> missingProductIds = <String>{};
   Completer<void>? _purchaseCompletion;
+  Future<void>? _pendingGooglePlayRecovery;
+
+  static String _newCorrelationId() =>
+      DateTime.now().toUtc().microsecondsSinceEpoch.toRadixString(16);
 
   List<ProductDetails> get products => List.unmodifiable(_products);
 
   Future<void> initialize() async {
-    _correlationId = DateTime.now()
-        .toUtc()
-        .microsecondsSinceEpoch
-        .toRadixString(16);
+    _correlationId = _newCorrelationId();
     _subscription ??= _store.purchaseStream.listen(
       _handlePurchaseUpdates,
       onError: _handleStreamError,
@@ -65,7 +76,7 @@ class BalancePurchaseService extends ChangeNotifier {
 
       await Future.wait(<Future<void>>[
         _loadProducts(),
-        Future<void>.sync(_refreshBalance),
+        _recoverGooglePlayPurchases(),
       ]);
     } catch (error) {
       _logStage('initialization', error: error);
@@ -95,6 +106,124 @@ class BalancePurchaseService extends ChangeNotifier {
           'success returned=${_products.length} not_found=${missingProductIds.join(',')}',
     );
     notifyListeners();
+  }
+
+  /// Credits paid Google Play purchases that were never credited, independently
+  /// of starting a new purchase. Does nothing on other platforms or when the
+  /// store is unavailable. Throws if recovery fails. The balance is refreshed
+  /// once the recovery run ends if it credited anything.
+  Future<void> recoverPendingPurchases() async {
+    if (!Platform.isAndroid || !await _store.isAvailable()) {
+      return;
+    }
+
+    await _recoverGooglePlayPurchases();
+  }
+
+  /// Credits Google Play purchases that were paid for but never credited, such
+  /// as when the app closed before verification. The backend consumes a
+  /// purchase once it credits it, so one still held here was not credited, and
+  /// Play will not sell that product again until it is consumed.
+  ///
+  /// Throws if the purchases cannot be queried or any of them cannot be
+  /// credited, so a retry is possible before the user buys the same product.
+  Future<void> _recoverGooglePlayPurchases() async {
+    if (!Platform.isAndroid) {
+      return;
+    }
+
+    final pendingRecovery = _pendingGooglePlayRecovery;
+    if (pendingRecovery != null) {
+      await pendingRecovery;
+      return;
+    }
+
+    late final Future<void> recovery;
+    recovery = _recoverAndRefreshBalance().whenComplete(() {
+      if (identical(_pendingGooglePlayRecovery, recovery)) {
+        _pendingGooglePlayRecovery = null;
+      }
+    });
+    _pendingGooglePlayRecovery = recovery;
+    await recovery;
+  }
+
+  /// The refresh lives here, on the shared run, so it happens even if the
+  /// screen that started or joined the recovery is gone by the time it ends.
+  Future<void> _recoverAndRefreshBalance() async {
+    _recoveredCount = 0;
+    try {
+      await _performGooglePlayPurchaseRecovery();
+    } finally {
+      if (_recoveredCount > 0) {
+        await _refreshBalance();
+      }
+    }
+  }
+
+  Future<void> _performGooglePlayPurchaseRecovery() async {
+    if (!Platform.isAndroid) {
+      return;
+    }
+
+    final QueryPurchaseDetailsResponse response;
+    try {
+      response = await _store
+          .getPlatformAddition<InAppPurchaseAndroidPlatformAddition>()
+          .queryPastPurchases();
+    } catch (error) {
+      _logStage('purchase_recovery', error: error);
+      rethrow;
+    }
+
+    if (response.error != null) {
+      _logStage('purchase_recovery', error: response.error);
+      throw StateError(response.error!.message);
+    }
+
+    Object? firstFailure;
+    for (final purchase in response.pastPurchases) {
+      if (purchase.status != PurchaseStatus.purchased ||
+          !productIds.contains(purchase.productID)) {
+        continue;
+      }
+
+      final key = _purchaseKey(purchase);
+      if (!_processing.add(key)) {
+        continue;
+      }
+
+      try {
+        _logStage(
+          'purchase_recovery',
+          productId: purchase.productID,
+          outcome: 'started',
+        );
+        await _creditOnBackend(purchase);
+        _logStage(
+          'purchase_recovery',
+          productId: purchase.productID,
+          outcome: 'credited',
+        );
+        _recoveredCount++;
+      } catch (error) {
+        _logStage(
+          'purchase_recovery',
+          productId: purchase.productID,
+          error: error,
+        );
+        firstFailure ??= error;
+      } finally {
+        _processing.remove(key);
+      }
+    }
+
+    if (firstFailure != null) {
+      throw StateError(
+        'A previous purchase could not be credited: '
+        '${_messageFrom(firstFailure)}',
+      );
+    }
   }
 
   ProductDetails? productById(String productId) {
@@ -132,6 +261,8 @@ class BalancePurchaseService extends ChangeNotifier {
     try {
       final started = await _store.buyConsumable(
         purchaseParam: PurchaseParam(productDetails: product),
+        // StoreKit requires true. On Google Play the backend consumes the
+        // purchase once it credits it, and refuses one the app consumed.
         autoConsume: Platform.isIOS || Platform.isMacOS,
       );
 
@@ -225,9 +356,33 @@ class BalancePurchaseService extends ChangeNotifier {
     }
   }
 
+  String _purchaseKey(PurchaseDetails purchase) =>
+      purchase.purchaseID ?? purchase.verificationData.serverVerificationData;
+
+  /// Has the backend verify [purchase] and credit the balance, then updates
+  /// [balance]. For Google Play the backend also consumes the purchase.
+  Future<void> _creditOnBackend(PurchaseDetails purchase) async {
+    final premiumService = await ref.read(premiumApiServiceProvider.future);
+    final response = await premiumService.verifyAndCredit(purchase);
+
+    final data = response.data;
+    final value = data?['balance'];
+    final verified = data?['success'] == true && value is num;
+    _logStage(
+      'backend_verification_response',
+      productId: purchase.productID,
+      outcome: 'http=${response.statusCode} verified=$verified',
+    );
+
+    if (!verified) {
+      throw StateError('The store purchase could not be verified');
+    }
+
+    balance = value.toDouble();
+  }
+
   Future<void> _verifyAndCredit(PurchaseDetails purchase) async {
-    final proof = purchase.verificationData.serverVerificationData;
-    final key = purchase.purchaseID ?? proof;
+    final key = _purchaseKey(purchase);
 
     if (!_processing.add(key)) {
       return;
@@ -240,30 +395,16 @@ class BalancePurchaseService extends ChangeNotifier {
         productId: purchase.productID,
         outcome: 'started',
       );
-      final premiumService = await ref.read(premiumApiServiceProvider.future);
-      final response = await premiumService.verifyAndCredit(purchase);
-
-      final data = response.data;
-      final value = data?['balance'];
-      final verified = data?['success'] == true && value is num;
-      _logStage(
-        'backend_verification_response',
-        productId: purchase.productID,
-        outcome: 'http=${response.statusCode} verified=$verified',
-      );
-
-      if (!verified) {
-        throw StateError('The store purchase could not be verified');
-      }
-
+      await _creditOnBackend(purchase);
       _logStage(
         'backend_verification',
         productId: purchase.productID,
-        outcome: 'verified http=${response.statusCode}',
+        outcome: 'verified',
       );
-      balance = value.toDouble();
 
-      if (purchase.pendingCompletePurchase) {
+      // Consuming a Google Play purchase acknowledges it, and the backend did
+      // that while crediting, so only StoreKit transactions are finished here.
+      if (purchase.pendingCompletePurchase && !Platform.isAndroid) {
         failureStage = 'transaction_completion';
         _logStage(
           failureStage,

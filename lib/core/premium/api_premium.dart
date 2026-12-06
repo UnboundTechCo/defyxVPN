@@ -4,6 +4,7 @@ import 'package:defyx_vpn/common/dtos/balance_dto.dart';
 import 'package:defyx_vpn/common/dtos/plans_dto.dart';
 import 'package:defyx_vpn/common/dtos/login_response_dto.dart';
 import 'package:defyx_vpn/common/dtos/subscription_usage_dto.dart';
+import 'package:defyx_vpn/core/data/local/remote/api/flowline_service.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,7 +23,15 @@ class PremiumApiServiceNotifier extends AsyncNotifier<PremiumApiService> {
   @override
   Future<PremiumApiService> build() async {
     final storage = ref.read(secureStorageProvider);
-    final baseUrl = dotenv.env['API_BASE_URL'] ?? '';
+    String baseUrl = "";
+    final flowlineSettings = await ref
+        .read(flowlineServiceProvider)
+        .getSavedFlowlineSettings();
+    if (flowlineSettings != null && flowlineSettings.baseUrls.isNotEmpty) {
+      baseUrl = flowlineSettings.baseUrls.first;
+    } else {
+      baseUrl = dotenv.env['API_BASE_URL'] ?? '';
+    }
 
     final token = await storage.read(premiumTokenKey);
 
@@ -96,11 +105,11 @@ class PremiumApiService {
     }
   }
 
-  Future<void> subscribeToPlan(int planId) async {
+  Future<void> subscribeToPlan(int planId, String timezone) async {
     try {
       final response = await _dio.post(
         '/subscription/subscribe-app-with-balance/',
-        data: {'subscription_plan_id': planId},
+        data: {'subscription_plan_id': planId, 'timezone': timezone},
       );
 
       if (response.statusCode != 201) {
@@ -128,7 +137,8 @@ class PremiumApiService {
       final response = await _dio.post<Map<String, dynamic>>(
         '/iap/verify',
         data: <String, dynamic>{
-          'platform': Platform.isIOS ? 'ios' : 'android',
+          // macOS buys through the App Store too, so its receipts go as 'ios'.
+          'platform': Platform.isAndroid ? 'android' : 'ios',
           'product_id': purchase.productID,
           'verification_data': proof,
         },
@@ -157,10 +167,19 @@ class PremiumApiService {
     }
   }
 
-  Future<LoginResponse> guestModeLoginApple(String uniqueIdentifier) async {
+  Future<LoginResponse> guestModeLoginApple(String uniqueIdentifier) =>
+      _guestModeLogin('/auth/customer/apple/guest', uniqueIdentifier);
+
+  Future<LoginResponse> guestModeLoginAndroid(String uniqueIdentifier) =>
+      _guestModeLogin('/auth/customer/android/guest', uniqueIdentifier);
+
+  Future<LoginResponse> _guestModeLogin(
+    String path,
+    String uniqueIdentifier,
+  ) async {
     try {
       final response = await _dio.post(
-        '/auth/customer/apple/guest',
+        path,
         data: {'unique_identifier': uniqueIdentifier},
       );
 

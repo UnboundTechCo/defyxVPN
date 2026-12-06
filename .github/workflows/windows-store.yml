@@ -110,16 +110,17 @@ jobs:
             exit 1
           }
 
-          dart run msix:pack "${args[@]}"
-          if [ ! -f build/windows/msix/DefyxVPN-Windows-Store-x64.msix ]; then
-            echo "::error::msix:create made no build/windows/msix/DefyxVPN-Windows-Store-x64.msix"
-            exit 1
-          fi
-
+          # Check here: msix:pack packs this manifest, then deletes it.
           packaged=$(grep -o '<Identity Name="[^"]*" Version="[^"]*"' "$manifest" | sed 's/.*Version="\([^"]*\)"/\1/')
           echo "MSIX package version: $packaged"
           if [ "$packaged" != "$VERSION.0" ]; then
             echo "::error::MSIX version is '$packaged', expected '$VERSION.0' from pubspec.yaml"
+            exit 1
+          fi
+
+          dart run msix:pack "${args[@]}"
+          if [ ! -f build/windows/msix/DefyxVPN-Windows-Store-x64.msix ]; then
+            echo "::error::msix:create made no build/windows/msix/DefyxVPN-Windows-Store-x64.msix"
             exit 1
           fi
 

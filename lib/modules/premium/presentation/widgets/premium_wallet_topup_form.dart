@@ -1,5 +1,4 @@
 import 'package:defyx_vpn/common/components/button.dart';
-import 'package:defyx_vpn/core/purchase/purchase_service.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/modules/core/register.dart';
 import 'package:defyx_vpn/modules/premium/providers/premium_wallet_provider.dart';
@@ -29,29 +28,6 @@ class _PremiumTopUpState extends State<PremiumTopUp> {
   final List<int> _amountOptions = [1, 2, 3, 5, 10];
   int? _selectedAmount;
   bool _isProcessing = false;
-  late final BalancePurchaseService _purchaseService;
-
-  @override
-  void initState() {
-    super.initState();
-    _purchaseService = BalancePurchaseService(
-      ref: widget.ref,
-      productIds: const {
-        'de.unboundtech.defyxvpn.balance.1',
-        'de.unboundtech.defyxvpn.balance.2',
-        'de.unboundtech.defyxvpn.balance.3',
-        'de.unboundtech.defyxvpn.balance.5',
-        'de.unboundtech.defyxvpn.balance.10',
-      },
-      refreshBalance: refreshBalance,
-    );
-  }
-
-  @override
-  void dispose() {
-    _purchaseService.dispose();
-    super.dispose();
-  }
 
   Future<void> refreshBalance() async {
     widget.ref.invalidate(balanceProvider);
@@ -64,9 +40,7 @@ class _PremiumTopUpState extends State<PremiumTopUp> {
     try {
       final isLoggedIn = widget.ref.read(authProvider.notifier).isLoggedIn;
       if (!isLoggedIn) {
-        final registered = await Register(
-          ref: widget.ref,
-        ).guestModeLoginApple();
+        final registered = await Register(ref: widget.ref).guestModeLogin();
         if (!mounted || !registered) return;
       }
 
@@ -78,12 +52,13 @@ class _PremiumTopUpState extends State<PremiumTopUp> {
         return;
       }
 
-      await _purchaseService.initialize();
-      if (_purchaseService.errorMessage != null) {
-        throw StateError(_purchaseService.errorMessage!);
+      final purchaseService = widget.ref.read(balancePurchaseServiceProvider);
+      await purchaseService.initialize();
+      if (purchaseService.errorMessage != null) {
+        throw StateError(purchaseService.errorMessage!);
       }
 
-      await _purchaseService.purchase(
+      await purchaseService.purchase(
         'de.unboundtech.defyxvpn.balance.$amount',
       );
 

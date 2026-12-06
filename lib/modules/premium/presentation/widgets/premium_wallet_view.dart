@@ -13,12 +13,14 @@ class PremiumWalletView extends StatefulWidget {
     required this.balance,
     required this.showTopUpForm,
     required this.isLoading,
+    required this.recoverPurchases,
     required this.ref,
   });
 
   final double balance;
   final VoidCallback showTopUpForm;
   final bool isLoading;
+  final Future<void> Function() recoverPurchases;
   final WidgetRef ref;
 
   @override
@@ -44,6 +46,7 @@ class _PremiumWalletViewState extends State<PremiumWalletView>
     setState(() => _isRefreshing = true);
     _refreshController.repeat();
     try {
+      await widget.recoverPurchases();
       ref.invalidate(balanceProvider);
       await ref.read(balanceProvider.future);
     } catch (_) {
