@@ -20,18 +20,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await _recoverPurchases();
-      if (mounted &&
-          ref.read(balancePurchaseServiceProvider).recoveredCount > 0) {
-        await _refreshBalance();
-      }
-    });
-  }
-
-  Future<void> _refreshBalance() async {
-    ref.invalidate(balanceProvider);
-    await ref.read(balanceProvider.future);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _recoverPurchases());
   }
 
   Future<void> _recoverPurchases() async {

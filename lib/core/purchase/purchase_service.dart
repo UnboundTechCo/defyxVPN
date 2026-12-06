@@ -41,7 +41,7 @@ class BalancePurchaseService extends ChangeNotifier {
   bool isPurchasing = false;
   double balance = 0;
   String? errorMessage;
-  int recoveredCount = 0;
+  int _recoveredCount = 0;
   Set<String> missingProductIds = <String>{};
   Completer<void>? _purchaseCompletion;
   Future<void>? _pendingGooglePlayRecovery;
@@ -76,7 +76,7 @@ class BalancePurchaseService extends ChangeNotifier {
 
       await Future.wait(<Future<void>>[
         _loadProducts(),
-        _recoverGooglePlayPurchases().whenComplete(_refreshBalance),
+        _recoverGooglePlayPurchases(),
       ]);
     } catch (error) {
       _logStage('initialization', error: error);
@@ -110,10 +110,9 @@ class BalancePurchaseService extends ChangeNotifier {
 
   /// Credits paid Google Play purchases that were never credited, independently
   /// of starting a new purchase. Does nothing on other platforms or when the
-  /// store is unavailable. Throws if recovery fails. The caller refreshes the
-  /// balance, using [recoveredCount] to see whether anything was credited.
+  /// store is unavailable. Throws if recovery fails. The balance is refreshed
+  /// once the recovery run ends if it credited anything.
   Future<void> recoverPendingPurchases() async {
-    recoveredCount = 0;
     if (!Platform.isAndroid || !await _store.isAvailable()) {
       return;
     }
@@ -140,13 +139,26 @@ class BalancePurchaseService extends ChangeNotifier {
     }
 
     late final Future<void> recovery;
-    recovery = _performGooglePlayPurchaseRecovery().whenComplete(() {
+    recovery = _recoverAndRefreshBalance().whenComplete(() {
       if (identical(_pendingGooglePlayRecovery, recovery)) {
         _pendingGooglePlayRecovery = null;
       }
     });
     _pendingGooglePlayRecovery = recovery;
     await recovery;
+  }
+
+  /// The refresh lives here, on the shared run, so it happens even if the
+  /// screen that started or joined the recovery is gone by the time it ends.
+  Future<void> _recoverAndRefreshBalance() async {
+    _recoveredCount = 0;
+    try {
+      await _performGooglePlayPurchaseRecovery();
+    } finally {
+      if (_recoveredCount > 0) {
+        await _refreshBalance();
+      }
+    }
   }
 
   Future<void> _performGooglePlayPurchaseRecovery() async {
@@ -193,7 +205,7 @@ class BalancePurchaseService extends ChangeNotifier {
           productId: purchase.productID,
           outcome: 'credited',
         );
-        recoveredCount++;
+        _recoveredCount++;
       } catch (error) {
         _logStage(
           'purchase_recovery',
