@@ -1,6 +1,8 @@
 import 'dart:io';
 
+import 'package:defyx_vpn/shared/services/crash_frames.dart';
 import 'package:defyx_vpn/shared/services/go_crash.dart';
+import 'package:defyx_vpn/shared/services/telemetry_consent.dart';
 import 'package:flutter_test/flutter_test.dart';
 // The parser the Crashlytics plugin uses for stack traces.
 // ignore: depend_on_referenced_packages
@@ -95,9 +97,8 @@ github.com/unboundtech/dxcore/DXcore/common.MeasurePing()
   // Go writes "fatal error: stack overflow" before it starts copying to the
   // file, so the file begins at "runtime stack:".
   test('a stack overflow is blamed on the call that recurses', () {
-    final output = File(
-      'test/fixtures/go_stack_overflow.txt',
-    ).readAsStringSync();
+    final output = File('test/fixtures/go_stack_overflow.txt')
+        .readAsStringSync();
     expect(output.trimLeft(), startsWith('runtime stack:'));
 
     final trace = GoTrace.parse(output);
@@ -188,35 +189,22 @@ runtime.(*gcWork).tryGet(0x4000037738)
     );
   });
 
-  test('the crash output is logged head first, in lines kept whole', () {
-    final output = File(
-      'test/fixtures/go_stack_overflow.txt',
-    ).readAsStringSync();
-    final long = '$output\n${'goroutine 9 [select]:\nmain.wait()\n' * 4000}';
-
-    final lines = CoreCrashLog.logLines(long);
-
-    expect(lines.first, startsWith('DXcore crash output (1/'));
-    expect(lines.first, contains('runtime.newstack()'));
-    expect(lines.first, isNot(contains(' fp=0x')));
-    expect(lines, everyElement(hasLength(lessThan(12100))));
-    expect(
-      lines.fold<int>(0, (total, line) => total + line.length),
-      lessThan(48500),
+  test('crash frames keep source locations and strip private paths', () {
+    final stack = StackTrace.fromString(
+      '#0      common.(*AppState).Stop (file:///home/somebody/build/core.go:19)\n'
+      '#1      Vpn.connect (package:defyx_vpn/core/vpn.dart:51:6)\n'
+      '#2      secret (https://192.0.2.1/token.go:9)\n'
+      '#3      invalid (file:///build/somebody@example.com.go:5)',
     );
-    // The crashing goroutine, all of it, before anything is left out.
-    final logged = lines.join();
-    expect(logged, contains('created by github.com/unboundtech/dxcore'));
-    expect(lines.last, endsWith('more lines not logged'));
-  });
 
-  test('a short crash output is one line', () {
-    final lines = CoreCrashLog.logLines(
-      'panic: boom\n\ngoroutine 1 [running]:',
-    );
-    expect(lines, [
-      'DXcore crash output (1/1):\npanic: boom\n\ngoroutine 1 [running]:\n',
+    expect(CrashFrame.fromStack(stack).map((frame) => frame.toJson()), [
+      {'symbol': 'common.(*AppState).Stop', 'file': 'core.go', 'line': 19},
+      {'symbol': 'Vpn.connect', 'file': 'vpn.dart', 'line': 51},
     ]);
+    final sanitized = CrashFrame.sanitizedStack(stack).toString();
+    expect(sanitized, isNot(contains('somebody')));
+    expect(sanitized, isNot(contains('192.0.2.1')));
+    expect(Trace.parseVM(sanitized).frames, hasLength(2));
   });
 
   test('text without a goroutine still has a summary', () {
@@ -228,30 +216,34 @@ runtime.(*gcWork).tryGet(0x4000037738)
   group('crash files left by an earlier run', () {
     late Directory dir;
     setUp(() => dir = Directory.systemTemp.createTempSync('crash_log_test'));
-    tearDown(() => dir.deleteSync(recursive: true));
-
-    // Crashlytics isn't set up in tests; reporting fails quietly, and the
-    // file must still be gone so it is never reported twice.
-    test('the core crash log is taken once', () async {
-      final file = File('${dir.path}/${CoreCrashLog.fileName}')
-        ..writeAsStringSync('panic: boom\n\ngoroutine 1 [running]:\n');
-      await CoreCrashLog.reportPrevious(dir.path);
-      expect(file.existsSync(), isFalse);
+    tearDown(() async {
+      await PreviousCrashReports.instance.start('');
+      dir.deleteSync(recursive: true);
     });
 
-    test('the tunnel exception log is taken once', () async {
-      final file = File('${dir.path}/${TunnelCrashLog.fileName}')
-        ..writeAsStringSync('NSInvalidArgumentException: bad\n0 Foo 0x1 bar');
-      await TunnelCrashLog.reportPrevious(dir.path);
-      expect(
-        file.existsSync(),
-        Platform.isIOS || Platform.isMacOS ? isFalse : isTrue,
-      );
+    test('a pending report survives until consent is decided', () async {
+      final file = File('${dir.path}/dxcore-crash.log')
+        ..writeAsStringSync('panic: boom\n\ngoroutine 1 [running]:\n');
+      await PreviousCrashReports.instance.start(dir.path);
+      expect(file.existsSync(), isFalse);
+      final pending = dir.listSync().single as File;
+      expect(pending.path, endsWith('.pending'));
+      expect(pending.readAsStringSync(), startsWith('panic:'));
+      await PreviousCrashReports.instance.poll();
+      expect(pending.existsSync(), isTrue);
+    });
+
+    test('an explicit opt-out drops a pending report', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      File('${dir.path}/dxcore-crash.log').writeAsStringSync('panic: boom');
+      await TelemetryConsent.set(false);
+      await PreviousCrashReports.instance.start(dir.path);
+      expect(dir.listSync(), isEmpty);
     });
 
     test('nothing to report without a file or a directory', () async {
-      await CoreCrashLog.reportPrevious(dir.path);
-      await CoreCrashLog.reportPrevious('');
+      await PreviousCrashReports.instance.start(dir.path);
+      await PreviousCrashReports.instance.start('');
     });
   });
 }

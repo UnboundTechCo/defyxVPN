@@ -88,11 +88,10 @@ class VPN {
       _handleVPNUpdates(msg);
     });
 
-    // Listen for Go crash events and report to Crashlytics.
-    // Android, iOS and macOS implement the crash_events channel natively;
-    // Windows and Linux don't (MissingPluginException).
-    if (Platform.isAndroid || Platform.isIOS || Platform.isMacOS) {
-      crashUpdates.listen((crashData) {
+    // Android records these natively and forwards them for the in-app log.
+    // The Apple app and extension leave reports in a shared spool instead.
+    if (Platform.isAndroid) {
+      _crashSub = crashUpdates.listen((crashData) {
         _handleCrashEvent(crashData);
       });
     }
@@ -210,40 +209,9 @@ class VPN {
   }
 
   void _handleCrashEvent(Map<dynamic, dynamic> crashData) {
-    try {
-      final functionName = crashData['functionName'] as String? ?? 'unknown';
-      final errorMessage = crashData['errorMessage'] as String? ?? 'unknown';
-      final stackTrace = crashData['stackTrace'] as String? ?? '';
-      final platform = crashData['platform'] as String? ?? 'unknown';
-
-      // Log the crash
-      log.addLog('[CRASH] Go panic in $functionName: $errorMessage');
-
-      // Android records it natively (also while no UI is attached).
-      if (crashData['recorded'] == true) return;
-
-      // Context first: keys set after recording only reach the next report.
-      final connectionState = _container?.read(connectionStateProvider);
-      final vpnState = connectionState?.status.toString() ?? 'unknown';
-      final currentGroup = _container?.read(groupStateProvider).groupName;
-      crashReportingService.setCustomKey('vpn_state', vpnState);
-      if (currentGroup != null) {
-        crashReportingService.setCustomKey('vpn_group', currentGroup);
-      }
-      crashReportingService.setCustomKey('crash_platform', platform);
-
-      crashReportingService.recordGoPanic(
-        functionName,
-        errorMessage,
-        stackTrace,
-      );
-
-      debugPrint(
-        'Go panic reported to Crashlytics: $functionName - $errorMessage',
-      );
-    } catch (e) {
-      debugPrint('Error handling crash event: $e');
-    }
+    final functionName = crashData['functionName'] as String? ?? 'unknown';
+    final errorMessage = crashData['errorMessage'] as String? ?? 'unknown';
+    log.addLog('[CRASH] Go panic in $functionName: $errorMessage');
   }
 
   Future<void> _connect() async {

@@ -1,7 +1,12 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
-import 'package:defyx_vpn/shared/services/crash_reporting_service.dart';
+import 'package:defyx_vpn/shared/services/app_integrity.dart';
+import 'package:defyx_vpn/shared/services/crash_frames.dart';
+import 'package:defyx_vpn/shared/services/desktop_crash_reporter.dart';
 import 'package:defyx_vpn/shared/services/desktop_error_logger.dart';
+import 'package:defyx_vpn/shared/services/telemetry_consent.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 
@@ -51,6 +56,7 @@ class GoTrace {
     // the one that recovered).
     final runtimeStack = _framesAfter(lines, (l) => l == 'runtime stack:');
     var frames = _framesAfter(lines, (l) => l.startsWith('goroutine '));
+    if (frames.isEmpty) frames = runtimeStack;
 
     final first = lines.firstWhere(
       (l) => l.trim().isNotEmpty,
@@ -191,152 +197,207 @@ class GoTrace {
 
 typedef _GoFrame = ({String function, String file, int line});
 
-/// DXcore sends Go's crash output (an unrecovered panic, a fatal runtime
-/// error) to `dxcore-crash.tmp` in its cache directory, and its next
-/// SetCacheDir moves a non-empty one to `dxcore-crash.log`. The process is
-/// gone by then, so nothing else reports these: this reads the file once
-/// the next run has set the cache directory, reports it and deletes it.
-///
-/// On iOS and macOS the tunnel extension shares the directory, so its Go
-/// crashes come through here too.
-class CoreCrashLog {
-  CoreCrashLog._();
+/// Reads reports from earlier runs and from the Apple packet tunnel. Each
+/// input stays on disk until Crashlytics records it or the desktop spool
+/// accepts it. The desktop spool owns network retries after that point.
+class PreviousCrashReports {
+  PreviousCrashReports._();
 
-  static const fileName = 'dxcore-crash.log';
+  static final instance = PreviousCrashReports._();
+  static const _maxInputBytes = 512 * 1024;
+  static const _retention = Duration(days: 7);
+  static const _sources = {
+    'dxcore-crash.log': 'dxcore-crash',
+    'tunnel-exception.log': 'tunnel-exception',
+  };
+  static final _id = RegExp(r'^[a-f0-9]{32}$');
 
-  // Crashlytics keeps the last 64 KB of log lines with a report, and on
-  // Android cuts a longer line to its last 16 KB. The output used to go in
-  // one line and lost its head, which is what matters: Go writes the
-  // crashing goroutine first. Now it goes head first, in lines Crashlytics
-  // keeps whole, up to a total that leaves room for the rest of the log.
-  static const _logLineChars = 12000;
-  static const _logChars = 48000;
+  String _cacheDir = '';
+  Timer? _timer;
+  bool _polling = false;
 
-  // Each frame's addresses, which say nothing without the binary.
-  static final _addresses = RegExp(
-    r' fp=0x[0-9a-f]+ sp=0x[0-9a-f]+ pc=0x[0-9a-f]+',
-  );
-
-  /// [text] as Crashlytics log lines: the start of the output, cut into
-  /// lines under [_logLineChars] and [_logChars] in all.
-  @visibleForTesting
-  static List<String> logLines(String text) {
-    final lines = text.replaceAll(_addresses, '').split('\n');
-    final chunks = <String>[];
-    var chunk = StringBuffer();
-    var total = 0;
-    var kept = 0;
-    for (; kept < lines.length; kept++) {
-      var line = lines[kept];
-      if (line.length >= _logLineChars) {
-        line = '${line.substring(0, _logLineChars - 4)}...';
-      }
-      if (total + line.length + 1 > _logChars) break;
-      if (chunk.length + line.length + 1 > _logLineChars) {
-        chunks.add(chunk.toString());
-        chunk = StringBuffer();
-      }
-      chunk.writeln(line);
-      total += line.length + 1;
-    }
-    if (chunk.isNotEmpty) chunks.add(chunk.toString());
-    final rest = lines.length - kept;
-    return [
-      for (var i = 0; i < chunks.length; i++)
-        'DXcore crash output (${i + 1}/${chunks.length}):\n${chunks[i]}',
-      if (rest > 0) 'DXcore crash output: $rest more lines not logged',
-    ];
+  Future<void> start(String cacheDir) async {
+    _cacheDir = cacheDir;
+    _timer?.cancel();
+    if (cacheDir.isEmpty) return;
+    _timer = Timer.periodic(const Duration(seconds: 15), (_) => poll());
+    await poll();
   }
 
-  static Future<void> reportPrevious(String cacheDir) async {
-    final text = await _take(cacheDir, fileName);
-    if (text == null) return;
-
-    final trace = GoTrace.parse(text);
-    const reason = 'DXcore crashed in an earlier run';
-
-    if (Platform.isWindows || Platform.isLinux) {
-      await DesktopErrorLogger().logError(reason, text);
-      await CrashReportingService().recordError(
-        GoCrash(trace.summary),
-        trace.stackTrace,
-        reason: reason,
-        fatal: true,
-      );
-      return;
-    }
-
-    // Straight to Crashlytics, like the uncaught errors in main.dart: before
-    // the user's choice it stays on the device, and is deleted if they
-    // decline (TelemetryConsent).
+  Future<void> poll() async {
+    if (_cacheDir.isEmpty || _polling) return;
+    _polling = true;
     try {
-      final crashlytics = FirebaseCrashlytics.instance;
-      for (final line in logLines(text)) {
-        await crashlytics.log(line);
+      final directory = Directory(_cacheDir);
+      if (!await directory.exists()) return;
+      final desktop = Platform.isWindows || Platform.isLinux;
+      for (final entry in _sources.entries) {
+        if (desktop && entry.key == 'tunnel-exception.log') continue;
+        final source = File.fromUri(directory.uri.resolve(entry.key));
+        if (await source.exists()) {
+          final id = DesktopCrashReporter.newId();
+          await source.rename(
+            directory.uri.resolve('${entry.value}.$id.pending').toFilePath(),
+          );
+        }
       }
-      await crashlytics.recordError(
-        GoCrash(trace.summary),
-        trace.stackTrace,
-        reason: reason,
-        fatal: true,
-      );
-    } catch (e) {
-      debugPrint('Failed to report the DXcore crash: $e');
+
+      await for (final file in directory.list(followLinks: false)) {
+        if (file is! File) continue;
+        final parts = file.uri.pathSegments.last.split('.');
+        if (parts.length != 3 ||
+            parts.last != 'pending' ||
+            !_id.hasMatch(parts[1])) {
+          continue;
+        }
+        if (!_sources.values.contains(parts.first)) continue;
+        await _deliver(
+          file,
+          parts[1],
+          tunnelException: parts.first == 'tunnel-exception',
+        );
+      }
+
+      if (Platform.isIOS || Platform.isMacOS) {
+        final panics = Directory.fromUri(directory.uri.resolve('go-panics/'));
+        if (!await panics.exists()) return;
+        await for (final file in panics.list(followLinks: false)) {
+          if (file is! File) continue;
+          final parts = file.uri.pathSegments.last.split('.');
+          if (parts.length != 2 ||
+              parts.last != 'json' ||
+              !_id.hasMatch(parts.first)) {
+            continue;
+          }
+          await _deliver(file, parts.first, recovered: true);
+        }
+      }
+    } catch (_) {
+      debugPrint('Could not read all pending crash reports');
+    } finally {
+      _polling = false;
     }
   }
-}
 
-/// An uncaught Objective-C exception in the iOS/macOS tunnel extension,
-/// which has no Crashlytics. TunnelCrashRecorder (PacketTunnelProvider.swift)
-/// writes it to the app group's directory, shared with the app; this reports
-/// it on the app's next start, like [CoreCrashLog].
-class TunnelCrashLog {
-  TunnelCrashLog._();
-
-  static const fileName = 'tunnel-exception.log';
-
-  static Future<void> reportPrevious(String cacheDir) async {
-    if (!Platform.isIOS && !Platform.isMacOS) return;
-    final text = await _take(cacheDir, fileName);
-    if (text == null) return;
-    final summary = text.split('\n').first;
+  Future<void> _deliver(
+    File file,
+    String id, {
+    bool recovered = false,
+    bool tunnelException = false,
+  }) async {
     try {
-      final crashlytics = FirebaseCrashlytics.instance;
-      await crashlytics.log('Tunnel extension exception:\n$text');
-      await crashlytics.recordError(
-        TunnelCrash(summary),
-        StackTrace.empty,
-        reason: 'The tunnel extension crashed in an earlier run',
-        fatal: true,
-      );
-    } catch (e) {
-      debugPrint('Failed to report the tunnel extension crash: $e');
+      final modified = await file.lastModified();
+      if (!AppIntegrity.isOfficial ||
+          (TelemetryConsent.isDecided && !TelemetryConsent.isGranted) ||
+          DateTime.now().difference(modified) > _retention) {
+        await file.delete();
+        return;
+      }
+      if (!TelemetryConsent.isGranted) return;
+
+      final reader = await file.open();
+      final bytes = await (() async {
+        try {
+          return await reader.read(_maxInputBytes);
+        } finally {
+          await reader.close();
+        }
+      })();
+      final text = utf8.decode(bytes, allowMalformed: true).trimRight();
+      if (text.isEmpty) {
+        await file.delete();
+        return;
+      }
+
+      final report = recovered ? _readPanic(text) : null;
+      if (recovered && report == null) {
+        await file.delete();
+        return;
+      }
+      final stack = tunnelException
+          ? StackTrace.empty
+          : GoTrace.parse(report?.stack ?? text).stackTrace;
+      final reason = recovered
+          ? 'Go runtime panic recovered'
+          : tunnelException
+          ? 'The tunnel extension crashed in an earlier run'
+          : 'DXcore crashed in an earlier run';
+      final summary = tunnelException
+          ? _tunnelSummary(text)
+          : recovered
+          ? 'Go panic recovered'
+          : 'Fatal Go crash';
+
+      if (!TelemetryConsent.isGranted) return;
+      if (Platform.isWindows || Platform.isLinux) {
+        final saved = await DesktopCrashReporter.instance.enqueue(
+          id: id,
+          occurredAt: modified,
+          source: CrashSource.dxcore,
+          type: CrashType.goFatal,
+          fatal: true,
+          stack: stack,
+        );
+        if (!saved) return;
+        await DesktopErrorLogger().logError(reason, text);
+      } else {
+        final crashlytics = FirebaseCrashlytics.instance;
+        final coreVersion = await DesktopCrashReporter.readCoreVersion();
+        if (!TelemetryConsent.isGranted) return;
+        if (tunnelException) {
+          for (final frame in _nativeTunnelFrames(text)) {
+            await crashlytics.log(frame);
+          }
+        }
+        if (!TelemetryConsent.isGranted) return;
+        await crashlytics.recordError(
+          GoCrash(summary),
+          CrashFrame.sanitizedStack(stack),
+          reason: reason,
+          fatal: !recovered,
+          information: [
+            'report_id: $id',
+            'process: ${tunnelException || report?.fromTunnel == true ? 'tunnel' : 'dxcore'}',
+            if (coreVersion != null) 'dxcore_version: $coreVersion',
+          ],
+        );
+      }
+      await file.delete();
+    } catch (_) {
+      debugPrint('Could not accept a pending crash report');
     }
   }
-}
 
-/// An uncaught exception of the tunnel extension; see [TunnelCrashLog].
-class TunnelCrash implements Exception {
-  TunnelCrash(this.message);
+  ({String stack, bool fromTunnel})? _readPanic(String text) {
+    try {
+      final decoded = jsonDecode(text);
+      if (decoded is! Map<String, dynamic> ||
+          decoded['stackTrace'] is! String) {
+        return null;
+      }
+      return (
+        stack: decoded['stackTrace'] as String,
+        fromTunnel: decoded['source'] == 'tunnel',
+      );
+    } on FormatException {
+      return null;
+    }
+  }
 
-  final String message;
+  String _tunnelSummary(String text) {
+    final signal = RegExp(r'^(SIGTRAP|SIGILL|SIGABRT):').firstMatch(text)?[1];
+    return signal == null
+        ? 'Tunnel extension exception'
+        : 'Tunnel extension exception ($signal)';
+  }
 
-  @override
-  String toString() => message;
-}
-
-/// Reads and deletes a crash file left by an earlier run, so it is reported
-/// once. Null when there is none.
-Future<String?> _take(String cacheDir, String fileName) async {
-  if (cacheDir.isEmpty) return null;
-  final file = File('$cacheDir/$fileName');
-  try {
-    if (!await file.exists()) return null;
-    final text = (await file.readAsString()).trim();
-    await file.delete();
-    return text.isEmpty ? null : text;
-  } catch (e) {
-    debugPrint('Failed to read $fileName: $e');
-    return null;
+  Iterable<String> _nativeTunnelFrames(String text) {
+    // Keep image names, symbols, and addresses for dSYM symbolication. The
+    // exception reason and arbitrary text in the dump stay on the device.
+    final frame = RegExp(
+      r'^\s*\d{1,3}\s+[\w.-]{1,80}\s+0x[0-9a-f]{6,16}\s+'
+      r'[\w.$<>-]{1,140}\s+\+\s+\d{1,12}$',
+    );
+    return text.split('\n').where(frame.hasMatch).take(24);
   }
 }

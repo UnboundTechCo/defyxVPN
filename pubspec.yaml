@@ -83,6 +83,7 @@ flutter:
     enable-swift-package-manager: false
 
   assets:
+    - .github/dxcore.lock
     - assets/images/
     - assets/icons/
     - assets/icons/apps/
