@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:defyx_vpn/core/utils/plans_price.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 
 class PremiumPlanDetails extends StatefulWidget {
   final PlansResponse plan;
@@ -144,7 +145,7 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
     });
     final auth = await widget.ref.read(authProvider.future);
     if (!auth.isLoggedIn) {
-      final registered = await Register(ref: widget.ref).guestModeLoginApple();
+      final registered = await Register(ref: widget.ref).guestModeLogin();
       if (!registered) {
         setState(() {
           _isLoading = false;
@@ -155,17 +156,24 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
     final premiumService = await widget.ref.watch(
       premiumApiServiceProvider.future,
     );
-    await premiumService.subscribeToPlan(widget.plan.id).then((_) {
-      ToastUtil.showToast(
-        AppLocalizations.of(context).subscriptionSuccess,
-      );
-      widget.onPaymentSuccess();
-    }).whenComplete(() {
-      setState(() {
-        _isLoading = false;
-      });
-    }).catchError((error) {
-      ToastUtil.showToast(error.toString());
-    });
+
+    final String currentTimeZone = (await FlutterTimezone.getLocalTimezone())
+        .identifier
+        .toLowerCase();
+
+    await premiumService
+        .subscribeToPlan(widget.plan.id, currentTimeZone)
+        .then((_) {
+          ToastUtil.showToast(AppLocalizations.of(context).subscriptionSuccess);
+          widget.onPaymentSuccess();
+        })
+        .whenComplete(() {
+          setState(() {
+            _isLoading = false;
+          });
+        })
+        .catchError((error) {
+          ToastUtil.showToast(error.toString());
+        });
   }
 }
