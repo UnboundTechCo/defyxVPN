@@ -58,10 +58,15 @@ class ElevatedLauncher {
     String executable,
     List<String> arguments,
   ) async {
-    final String argumentList = arguments.map(_quote).join(',');
+    // Start-Process does not quote argument-list entries when it joins them.
+    // Keep explicit Windows quotes around each value so session paths with
+    // spaces remain one argument in the elevated process.
+    final String argumentList = arguments
+        .map((String argument) => '"$argument"')
+        .join(' ');
     final String command =
         'Start-Process -FilePath ${_quote(executable)} '
-        '-ArgumentList $argumentList -Verb RunAs -WindowStyle Hidden';
+        '-ArgumentList ${_quote(argumentList)} -Verb RunAs -WindowStyle Hidden';
 
     try {
       final ProcessResult result = await Process.run('powershell', <String>[
