@@ -1,14 +1,13 @@
 import 'dart:io';
 
 import 'package:defyx_vpn/shared/services/desktop_analytics.dart';
-import 'package:defyx_vpn/shared/services/go_crash.dart';
+import 'package:defyx_vpn/shared/services/desktop_crash_reporter.dart';
 import 'package:defyx_vpn/shared/services/telemetry_consent.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 
 /// Crash reports: Crashlytics on Android, iOS and macOS. Windows and Linux
-/// have no Crashlytics, so errors go to analytics as `exception` events
-/// through DesktopAnalytics, and to the local log (see DesktopErrorLogger).
+/// use the Defyx intake for crashes and DesktopAnalytics for routine errors.
 class CrashReportingService {
   CrashReportingService._internal();
   static final CrashReportingService _instance =
@@ -33,10 +32,21 @@ class CrashReportingService {
     String? reason,
     bool fatal = false,
     Iterable<Object> information = const [],
+    CrashSource source = CrashSource.app,
+    CrashType type = CrashType.exception,
   }) async {
     if (_isDesktopPlatform) {
       debugPrint('Crash report (desktop): $exception');
-      await _recordDesktopException(exception, reason: reason, fatal: fatal);
+      if (fatal && DesktopCrashReporter.isSupported) {
+        await DesktopCrashReporter.instance.enqueue(
+          source: source,
+          type: type,
+          fatal: fatal,
+          stack: stack,
+        );
+      } else {
+        await _recordDesktopException(exception, reason: reason, fatal: fatal);
+      }
       return;
     }
 
@@ -59,19 +69,18 @@ class CrashReportingService {
     StackTrace? stack, {
     String? reason,
   }) async {
-    return recordError(
-      exception,
-      stack,
-      reason: reason,
-      fatal: true,
-    );
+    return recordError(exception, stack, reason: reason, fatal: true);
   }
 
   /// Record a Flutter error (from FlutterErrorDetails)
   Future<void> recordFlutterFatalError(FlutterErrorDetails errorDetails) async {
     if (_isDesktopPlatform) {
       debugPrint('Flutter error (desktop): ${errorDetails.exception}');
-      await _recordDesktopException(errorDetails.exception, fatal: true);
+      await recordError(
+        errorDetails.exception,
+        errorDetails.stack,
+        fatal: true,
+      );
       return;
     }
 
@@ -145,33 +154,6 @@ class CrashReportingService {
       );
     } catch (e) {
       debugPrint('Failed to record VPN error to Crashlytics: $e');
-    }
-  }
-
-  /// Record Go panic from native crash callback
-  Future<void> recordGoPanic(
-    String functionName,
-    String errorMessage,
-    String stackTrace,
-  ) async {
-    try {
-      await setCustomKey('go_panic_function', functionName);
-      await log('Go panic in $functionName: $errorMessage');
-
-      // With the Go frames as frames, so each panic site is its own issue.
-      final trace = GoTrace.parse(
-        stackTrace,
-        fallbackSummary: 'Go panic in $functionName: $errorMessage',
-      );
-      // Record as non-fatal since we recovered from it
-      await recordError(
-        GoCrash(trace.summary),
-        trace.stackTrace,
-        reason: 'Go runtime panic recovered',
-        fatal: false,
-      );
-    } catch (e) {
-      debugPrint('Failed to record Go panic to Crashlytics: $e');
     }
   }
 
