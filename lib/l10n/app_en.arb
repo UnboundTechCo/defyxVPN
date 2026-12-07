@@ -896,11 +896,11 @@
     "description": "Privacy notice item about the app's own requests. Shown as a list item; the app draws the bullet, so do not add one."
   },
 
-  "privacyNoticeTelemetry": "Usage statistics and crash reports go to Google Firebase. They include your internet provider's name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments. On Windows and Linux, DefyxVPN forwards crash diagnostics to Google Cloud Logging.",
+  "privacyNoticeTelemetry": "Usage statistics and crash reports go to Google Firebase. They include your internet provider's name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.",
   "@privacyNoticeTelemetry": {
     "description": "Privacy notice item about Firebase: on by default, turned off in Settings. Shown outside the EU, EEA, UK and Switzerland. Shown as a list item; the app draws the bullet, so do not add one."
   },
-  "privacyNoticeTelemetryOptIn": "Only if you allow it below: usage statistics and crash reports go to Google Firebase. They include your internet provider's name, the connection method and the country of the VPN exit. On Windows and Linux, DefyxVPN forwards crash diagnostics to Google Cloud Logging.",
+  "privacyNoticeTelemetryOptIn": "Only if you allow it below: usage statistics and crash reports go to Google Firebase. They include your internet provider's name, the connection method and the country of the VPN exit. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.",
   "@privacyNoticeTelemetryOptIn": {
     "description": "Privacy notice item about Firebase, shown in the EU, EEA, UK and Switzerland, where the notice asks with a checkbox below it. Shown as a list item; the app draws the bullet, so do not add one."
   },

@@ -573,11 +573,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get privacyNoticeTelemetry =>
-      'Статистика использования и отчёты о сбоях отправляются в Google Firebase. Они включают название вашего интернет-провайдера, способ подключения и страну выхода VPN. Чтобы отключить это, выключите «Отправка диагностики» в настройках, в разделе «Диагностика и эксперименты». На Windows и Linux DefyxVPN передаёт отчёты о сбоях в Google Cloud Logging.';
+      'Статистика использования и отчёты о сбоях отправляются в Google Firebase. Они включают название вашего интернет-провайдера, способ подключения и страну выхода VPN. Чтобы отключить это, выключите «Отправка диагностики» в настройках, в разделе «Диагностика и эксперименты». На Windows и Linux DefyxVPN передаёт отчёты о сбоях в Cloud Firestore.';
 
   @override
   String get privacyNoticeTelemetryOptIn =>
-      'Только если вы разрешите это ниже: статистика использования и отчёты о сбоях отправляются в Google Firebase. Они включают название вашего интернет-провайдера, способ подключения и страну выхода VPN. На Windows и Linux DefyxVPN передаёт отчёты о сбоях в Google Cloud Logging.';
+      'Только если вы разрешите это ниже: статистика использования и отчёты о сбоях отправляются в Google Firebase. Они включают название вашего интернет-провайдера, способ подключения и страну выхода VPN. На Windows и Linux DefyxVPN передаёт отчёты о сбоях в Cloud Firestore.';
 
   @override
   String get privacyNoticeShareDiagnostics =>

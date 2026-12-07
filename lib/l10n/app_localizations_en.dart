@@ -570,11 +570,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyNoticeTelemetry =>
-      'Usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments. On Windows and Linux, DefyxVPN forwards crash diagnostics to Google Cloud Logging.';
+      'Usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.';
 
   @override
   String get privacyNoticeTelemetryOptIn =>
-      'Only if you allow it below: usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. On Windows and Linux, DefyxVPN forwards crash diagnostics to Google Cloud Logging.';
+      'Only if you allow it below: usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.';
 
   @override
   String get privacyNoticeShareDiagnostics =>
