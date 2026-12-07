@@ -1,40 +1,43 @@
-# Desktop crash reporting
+# Crash reporting in Firebase
 
-The `desktopCrash` HTTPS function accepts diagnostic reports from the Windows
-and Linux apps. It writes sanitized reports to the Firebase project's
-`defyx-desktop-crash` log in Cloud Logging. Android, Android TV, iOS, and macOS
-report through their existing Firebase Crashlytics integrations.
+Windows and Linux send opted-in, sanitized app, DXcore, and tunnel reports
+directly to Cloud Firestore. Android, Android TV, iOS, and macOS use Firebase
+Crashlytics. Desktop report IDs are stable across retries and documents live in
+`desktopCrashReports`.
 
-The desktop app builds its endpoint from the same `FIREBASE_PROJECT_ID` as the
-other platforms. It sends a saved report only while Share Diagnostics is
-enabled, and retries if the function is unavailable, rate-limited, or unable
-to write to Cloud Logging.
+## Set up the Spark project
 
-## Deploy the function
+1. In `defyx-21c31`, create the free-eligible `(default)` Cloud Firestore
+   Standard database if needed. Spark provides free storage and operation
+   quotas. Uploads can pause when a quota is reached.
+2. Publish the rules from `firestore.rules`. If the database already serves
+   other collections, merge these rules into the existing rules. Review any
+   overlapping `allow` clauses before enabling anonymous sign-in.
+3. In Firebase Authentication, enable the Anonymous sign-in provider. The
+   desktop client uses a separate anonymous Firebase session for diagnostics.
+   It keeps the session credential in local secure storage when available
+   and clears it when diagnostics sharing is turned off.
+4. Confirm the Windows and Linux release builds have `FIREBASE_PROJECT_ID`
+   and the matching Firebase web API key in `FIREBASE_DESKTOP_API_KEY`. If
+   the key is API-restricted, allow Identity Toolkit and Secure Token Service.
+5. In a release desktop build, enable **Share Diagnostics**, generate a test
+   report, and check `desktopCrashReports` in the Firebase console. Desktop
+   apps can only create reports. Inspect and remove reports via the console
+   with a project account authorized to manage Firestore data.
 
-Use the Google Cloud project linked to the production Firebase app and a
-Firebase CLI login with permission to deploy HTTP functions. The project needs
-the Blaze plan. Set `DEFYX_FIREBASE_PROJECT` to the release builds' Firebase
-project ID.
-
-One-time setup for the function's service account:
+For a database whose complete rules are in this directory, publish only the
+rules from an authenticated Firebase CLI session:
 
 ```sh
-gcloud iam service-accounts create defyx-crash-writer \
-  --project "$DEFYX_FIREBASE_PROJECT"
-gcloud projects add-iam-policy-binding "$DEFYX_FIREBASE_PROJECT" \
-  --member "serviceAccount:defyx-crash-writer@${DEFYX_FIREBASE_PROJECT}.iam.gserviceaccount.com" \
-  --role roles/logging.logWriter
+cd firebase
+npx -y firebase-tools@latest deploy --project defyx-21c31 --only firestore:rules
 ```
 
-From this directory, install, test, and deploy just the crash codebase:
+## Test locally
+
+From this directory, run the Auth and Firestore emulators with a demo project:
 
 ```sh
-npm --prefix functions ci
-npm --prefix functions test
-firebase deploy --project "$DEFYX_FIREBASE_PROJECT" --only functions:desktop-crash
+npx -y firebase-tools@latest emulators:exec --project demo-defyx-crashes \
+  --only auth,firestore 'node --test test-firestore.mjs'
 ```
-
-The function is public and applies a per-instance write limit. It accepts a
-bounded list of source locations and build metadata. Use Logs Explorer with
-`log_id("defyx-desktop-crash")` to verify a desktop test crash.

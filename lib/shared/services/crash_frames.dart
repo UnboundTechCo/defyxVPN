@@ -46,6 +46,23 @@ class CrashFrame {
         .join('\n'),
   );
 
+  static CrashFrame? fromJson(Object? value) {
+    if (value is! Map) return null;
+    final symbol = value['symbol'];
+    final file = value['file'];
+    final line = value['line'];
+    if (symbol is! String ||
+        !_symbol.hasMatch(symbol) ||
+        file is! String ||
+        !_file.hasMatch(file) ||
+        line is! int ||
+        line < 1 ||
+        line > 1000000) {
+      return null;
+    }
+    return CrashFrame(symbol, file, line);
+  }
+
   Map<String, Object> toJson() => {
     'symbol': symbol,
     'file': file,
