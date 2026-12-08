@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function validFrames(frames) {
+      let frame = '[A-Za-z_$<][A-Za-z0-9_.$<>*()\\[\\]-]{0,119} [A-Za-z0-9_-][A-Za-z0-9_.-]{0,100}\\.(dart|go|cpp|cc|c|h):([1-9][0-9]{0,5}|1000000)';
+      return frames is string && frames.size() <= 8192
+        && (frames == '' || (
+          frames.split('\\n').size() <= 32
+          && frames.matches('^' + frame + '(\\n' + frame + ')*$')
+        ));
+    }
+
+    function validReport(reportId, report) {
+      let required = [
+        'id', 'platform', 'source', 'type', 'fatal', 'app_version',
+        'occurred_at', 'frames'
+      ];
+      return report.keys().hasAll(required)
+        && report.keys().hasOnly(required.concat(['core_version']))
+        && reportId.matches('^[a-f0-9]{32}$')
+        && report.id == reportId
+        && report.platform in ['linux', 'windows']
+        && report.source in ['app', 'dxcore', 'tunnel']
+        && report.type in ['exception', 'go_panic', 'go_fatal', 'tunnel_exit']
+        && report.fatal is bool
+        && report.app_version is string
+        && report.app_version.matches('^[0-9]{1,5}\\.[0-9]{1,5}\\.[0-9]{1,5}(\\+[0-9]{1,10})?$')
+        && (!('core_version' in report) || (
+          report.core_version is string
+          && report.core_version.matches('^r[0-9]{1,5}\\.[0-9]{1,5}\\.[0-9]{1,5}$')
+        ))
+        && report.occurred_at is timestamp
+        && report.occurred_at >= request.time - duration.value(7, 'd')
+        && report.occurred_at <= request.time + duration.value(1, 'd')
+        && validFrames(report.frames);
+    }
+
+    match /desktopCrashReports/{reportId} {
+      allow create: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'anonymous'
+        && validReport(reportId, request.resource.data);
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -13,6 +14,8 @@ if (keystorePropertiesFile.exists()) {
 // Build that bundle with: flutter build appbundle -P tvBuild=true
 val tvBuild = (project.findProperty("tvBuild") as String?)?.toBoolean() == true
 val tvVersionCodeOffset = 1_000_000
+val dxcoreVersion = rootProject.file("../.github/dxcore.lock")
+    .useLines { lines -> lines.first { it.startsWith("tag=") }.substringAfter('=') }
 
 plugins {
     id("com.android.application")
@@ -38,7 +41,10 @@ android {
         versionCode = flutter.versionCode + if (tvBuild) tvVersionCodeOffset else 0
         versionName = flutter.versionName
         manifestPlaceholders["leanbackRequired"] = tvBuild.toString()
+        buildConfigField("String", "DXCORE_VERSION", "\"$dxcoreVersion\"")
     }
+
+    buildFeatures { buildConfig = true }
 
     signingConfigs {
         if (keystorePropertiesFile.exists()) {
@@ -53,6 +59,9 @@ android {
 
     buildTypes {
         getByName("release") {
+            configure<CrashlyticsExtension> {
+                nativeSymbolUploadEnabled = true
+            }
             // R8 shrinks and obfuscates the DEX; Play flags 0% obfuscation otherwise.
             isMinifyEnabled = true
             isShrinkResources = true

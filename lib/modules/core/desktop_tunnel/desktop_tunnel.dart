@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:defyx_vpn/modules/core/desktop_tunnel/elevated_launcher.dart';
 import 'package:defyx_vpn/modules/core/desktop_tunnel/tunnel_link.dart';
 import 'package:defyx_vpn/shared/services/crash_reporting_service.dart';
+import 'package:defyx_vpn/shared/services/desktop_crash_reporter.dart';
 import 'package:defyx_vpn/shared/services/desktop_error_logger.dart';
 import 'package:defyx_vpn/shared/services/go_crash.dart';
 import 'package:path_provider/path_provider.dart';
@@ -20,6 +21,8 @@ class DesktopTunnel {
   ServerSocket? _server;
   TunnelLink? _link;
   Process? _process;
+  Future<void>? _processOutputDone;
+  StringBuffer? _goCrashOutput;
   File? _sessionFile;
   String? _token;
   Completer<bool>? _handshake;
@@ -144,20 +147,41 @@ class DesktopTunnel {
       }
 
       _process = result.process;
-      final StringBuffer output = StringBuffer();
-      void collect(String chunk) {
-        output.write(chunk);
-        final String text = chunk.trim();
-        if (text.isEmpty) return;
-        _remember(text);
-        onLog?.call(text);
+      final process = result.process;
+      if (process != null) {
+        final goCrash = _goCrashOutput = StringBuffer();
+        final header = RegExp(r'^(panic|fatal error): ');
+        void collect(String line, {required bool stderr}) {
+          if (stderr && (goCrash.isNotEmpty || header.hasMatch(line))) {
+            const maxChars = 48 * 1024;
+            final space = maxChars - goCrash.length - 1;
+            if (space > 0) {
+              goCrash.writeln(
+                line.length > space ? line.substring(0, space) : line,
+              );
+            }
+          }
+          if (line.trim().isEmpty) return;
+          _remember(line);
+          onLog?.call(line);
+        }
+
+        const decoder = Utf8Decoder(allowMalformed: true);
+        _processOutputDone = Future.wait<void>([
+          process.stdout
+              .transform(decoder)
+              .transform(const LineSplitter())
+              .forEach((line) => collect(line, stderr: false)),
+          process.stderr
+              .transform(decoder)
+              .transform(const LineSplitter())
+              .forEach((line) => collect(line, stderr: true)),
+        ]).then<void>((_) {}, onError: (Object _) {});
       }
 
-      _process?.stdout.transform(utf8.decoder).listen(collect);
-      _process?.stderr.transform(utf8.decoder).listen(collect);
       _process?.exitCode.then((int code) {
         if (!handshake.isCompleted) {
-          final String details = output.toString().trim();
+          final String details = _recentOutput.join('\n').trim();
           _lastError = details.isEmpty
               ? 'the tunnel process exited with code $code'
               : 'the tunnel process exited with code $code: $details';
@@ -250,7 +274,15 @@ class DesktopTunnel {
       }
     }
     _requests.clear();
-    if (!_exiting) _reportUnexpectedEnd();
+    if (!_exiting) {
+      unawaited(
+        _reportUnexpectedEnd(
+          _recentOutput.join('\n'),
+          _goCrashOutput,
+          _processOutputDone,
+        ),
+      );
+    }
   }
 
   void _remember(String text) {
@@ -262,8 +294,19 @@ class DesktopTunnel {
   // The tunnel process runs the core outside the app, so its crashes reach
   // neither the app's error handlers nor the core's crash log: what is left
   // is the link dropping, and the process's last words.
-  void _reportUnexpectedEnd() {
-    final String output = _recentOutput.join('\n');
+  Future<void> _reportUnexpectedEnd(
+    String recentOutput,
+    StringBuffer? goCrash,
+    Future<void>? outputDone,
+  ) async {
+    // The link can close before the kernel delivers the rest of stderr.
+    await outputDone?.timeout(
+      const Duration(milliseconds: 350),
+      onTimeout: () {},
+    );
+    final output = goCrash != null && goCrash.isNotEmpty
+        ? goCrash.toString()
+        : recentOutput;
     const String reason = 'The tunnel process ended unexpectedly';
     DesktopErrorLogger().logError(
       reason,
@@ -278,9 +321,11 @@ class DesktopTunnel {
         : null;
     CrashReportingService().recordError(
       trace != null ? GoCrash(trace.summary) : StateError(reason),
-      trace?.stackTrace ?? StackTrace.current,
+      trace?.stackTrace,
       reason: reason,
       fatal: true,
+      source: CrashSource.tunnel,
+      type: trace == null ? CrashType.tunnelExit : CrashType.goFatal,
     );
   }
 
@@ -342,6 +387,8 @@ class DesktopTunnel {
     _handshake = null;
     _token = null;
     _process = null;
+    _processOutputDone = null;
+    _goCrashOutput = null;
     _requests.clear();
     await link?.dispose();
     await _server?.close();

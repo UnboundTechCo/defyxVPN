@@ -551,11 +551,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get privacyNoticeTelemetry =>
-      '使用统计和崩溃报告会发送至 Google Firebase，其中包括您的网络服务提供商名称、连接方式以及 VPN 出口所在国家。如不希望发送，可在“设置”>“诊断与实验”中关闭“发送诊断数据”。';
+      '使用统计和崩溃报告会发送至 Google Firebase，其中包括您的网络服务提供商名称、连接方式以及 VPN 出口所在国家。如不希望发送，可在“设置”>“诊断与实验”中关闭“发送诊断数据”。 在 Windows 和 Linux 上，DefyxVPN 会将崩溃诊断数据转发至 Cloud Firestore。';
 
   @override
   String get privacyNoticeTelemetryOptIn =>
-      '仅在您于下方允许时：使用统计和崩溃报告会发送至 Google Firebase，其中包括您的网络服务提供商名称、连接方式以及 VPN 出口所在国家。';
+      '仅在您于下方允许时：使用统计和崩溃报告会发送至 Google Firebase，其中包括您的网络服务提供商名称、连接方式以及 VPN 出口所在国家。 在 Windows 和 Linux 上，DefyxVPN 会将崩溃诊断数据转发至 Cloud Firestore。';
 
   @override
   String get privacyNoticeShareDiagnostics => '发送使用统计和崩溃报告';
