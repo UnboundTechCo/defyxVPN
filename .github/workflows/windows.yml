@@ -57,6 +57,15 @@ jobs:
       - name: Enable Windows Desktop support
         run: flutter config --enable-windows-desktop
 
+      - name: Set build type
+        shell: bash
+        # GitHub Releases is where these builds go. Without this they keep the
+        # default (appStore): the update button opens the App Store link and
+        # the usage count reports the channel as other.
+        run: |
+          sed -i "s/appBuildType = '[^']*'/appBuildType = 'github'/" lib/shared/global_vars.dart
+          grep -q "appBuildType = 'github'" lib/shared/global_vars.dart
+
       - name: Build Windows Release
         shell: bash
         run: flutter build windows --release

@@ -10,6 +10,8 @@ class VpnPlugin: VpnStatusDelegate {
 
     private var flutterResult: FlutterResult?
     private var eventSink: FlutterEventSink?
+    /// Set by AppDelegate; status is only sent while the engine runs.
+    var engineGate: EngineGate?
     private var connectionMethod: String?
     private let goQueue = DispatchQueue(label: "go.runtime.queue", qos: .userInitiated)
 
@@ -38,6 +40,14 @@ class VpnPlugin: VpnStatusDelegate {
     }
 
     private func sendVpnStatusToFlutter(_ status: NEVPNStatus) {
+        // Channels are main-thread only.
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { self.sendVpnStatusToFlutter(status) }
+            return
+        }
+        // A stopped engine would raise an exception that ends the app; Dart
+        // asks for the status again when it next listens (setEventSink).
+        guard engineGate?.isRunning ?? true else { return }
         var statusString = ""
 
         switch status {
@@ -97,6 +107,13 @@ class VpnPlugin: VpnStatusDelegate {
             prepareVPN(result)
         case "isVPNPrepared":
             isVPNPrepared(result)
+        // The Control Center control (VpnControlShared.swift).
+        case "takeTileAction":
+            result(VpnControl.takeRequest())
+        case "setTilePremium":
+            let args = call.arguments as? [String: Any]
+            VpnControl.setPremium(args?["premium"] as? Bool ?? false)
+            result(nil)
         case "login":
             login(call.arguments as? [String: Any], result)
         case "loginByCode":
@@ -473,6 +490,8 @@ class ProgressStreamHandlerIOS: NSObject, IosProgressListenerProtocol {
         if let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn") {
             var logs = defaults.stringArray(forKey: "vpn_logs") ?? []
             logs.append(msg ?? "")
+            // Only the app empties this list; see PacketTunnelProvider.
+            if logs.count > 500 { logs.removeFirst(logs.count - 500) }
             defaults.set(logs, forKey: "vpn_logs")
             defaults.synchronize()
         }

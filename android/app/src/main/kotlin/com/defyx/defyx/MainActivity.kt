@@ -4,6 +4,7 @@ import android.Android
 import android.Manifest
 import android.ProgressListener
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -14,6 +15,7 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.net.VpnService
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -28,9 +30,15 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugin.common.StandardMethodCodec
+import io.flutter.plugins.googlemobileads.GoogleMobileAdsPlugin
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.*
+import java.security.MessageDigest
+import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -43,9 +51,12 @@ class MainActivity : FlutterActivity() {
     private val CHANNEL = "com.defyx.vpn"
     private val STATUS_CHANNEL = "com.defyx.vpn_events"
     private val VIBRATION_CHANNEL = "com.defyx.vibration"
+    private val BATTERY_CHANNEL = "com.defyx.battery"
     private var eventSink: EventChannel.EventSink? = null
     private var pendingVpnResult: MethodChannel.Result? = null
     private var pendingConnectArgs: Map<String, Any>? = null
+    private var pendingTileAction: String? = null
+    private var vpnServiceStarted = false
     private val NOTIFICATION_PERMISSION_REQUEST_CODE = 1010
     private lateinit var vibrationPlugin: VibrationPlugin
     private val iconPermits = Semaphore(2)
@@ -58,6 +69,13 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        // The AdMob native card on the main screen.
+        GoogleMobileAdsPlugin.registerNativeAdFactory(
+                flutterEngine,
+                DefyxNativeAdFactory.FACTORY_ID,
+                DefyxNativeAdFactory(this),
+        )
 
         DefyxVpnService.setVpnStatusListener(vpnStatusListener)
         vibrationPlugin = VibrationPlugin(applicationContext)
@@ -90,18 +108,87 @@ class MainActivity : FlutterActivity() {
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "com.defyx.crash_events")
                 .setStreamHandler(CrashStreamHandler())
         
+        // The battery level for AnimationService, off the main thread:
+        // BatteryManager asks a system service over binder, which can block
+        // for seconds (battery_plus ran it on the main thread: ANR).
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+        MethodChannel(
+                        messenger,
+                        BATTERY_CHANNEL,
+                        StandardMethodCodec.INSTANCE,
+                        messenger.makeBackgroundTaskQueue()
+                )
+                .setMethodCallHandler { call, result ->
+                    if (call.method != "level") {
+                        result.notImplemented()
+                        return@setMethodCallHandler
+                    }
+                    val level =
+                            try {
+                                (getSystemService(Context.BATTERY_SERVICE) as BatteryManager)
+                                        .getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+                            } catch (e: Exception) {
+                                -1
+                            }
+                    result.success(if (level in 0..100) level else -1)
+                }
+
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, VIBRATION_CHANNEL).setMethodCallHandler {
                 call, result ->
             vibrationPlugin.handleMethodCall(call, result)
         }
     }
+    /**
+     * SHA-256 fingerprints ("AA:BB:...") of the certificates this install is
+     * signed with, past ones included after a key rotation. For AppIntegrity
+     * (Dart), which tells our builds from repackaged copies.
+     */
+    private fun signingCertificates(): List<String> {
+        val signatures =
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        val info =
+                                packageManager
+                                        .getPackageInfo(
+                                                packageName,
+                                                PackageManager.GET_SIGNING_CERTIFICATES
+                                        )
+                                        .signingInfo
+                        when {
+                            info == null -> null
+                            info.hasMultipleSigners() -> info.apkContentsSigners
+                            else -> info.signingCertificateHistory
+                        }
+                    } else {
+                        @Suppress("DEPRECATION")
+                        packageManager
+                                .getPackageInfo(packageName, PackageManager.GET_SIGNATURES)
+                                .signatures
+                    }
+                } catch (e: Exception) {
+                    null
+                }
+        return signatures.orEmpty().map { signature ->
+            MessageDigest.getInstance("SHA-256").digest(signature.toByteArray()).joinToString(
+                    ":"
+            ) { "%02X".format(it) }
+        }
+    }
+
     private fun grantNotificationPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+                        PackageManager.PERMISSION_GRANTED
+        ) return
+        // Some ROMs (seen on Huawei) have no permission screen to start.
+        try {
             ActivityCompat.requestPermissions(
                     this,
                     arrayOf(Manifest.permission.POST_NOTIFICATIONS),
                     NOTIFICATION_PERMISSION_REQUEST_CODE
             )
+        } catch (e: ActivityNotFoundException) {
+            CrashReports.recordNonFatal("notification permission request", e)
         }
     }
 
@@ -127,11 +214,55 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CrashReports.onProcessStart()
 
-        val intent = Intent(this, DefyxVpnService::class.java)
+        // A restored activity gets its old intent again: that tap was handled.
+        if (savedInstanceState == null) takeTileAction(intent)
         grantNotificationPermission()
         requestIgnoreBatteryOptimizations()
-        startService(intent)
+        startVpnService()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        takeTileAction(intent)
+    }
+
+    // A tap on the Quick Settings tile, kept for Flutter to pick up
+    // (takeTileAction) once it is in front. Not from recents, which repeat
+    // the intent the task started with.
+    private fun takeTileAction(intent: Intent?) {
+        if (intent == null) return
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        pendingTileAction = intent.getStringExtra(VpnTileService.EXTRA_ACTION) ?: return
+        intent.removeExtra(VpnTileService.EXTRA_ACTION)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!vpnServiceStarted) startVpnService()
+    }
+
+    // Android refuses to start a service while the app counts as in the
+    // background, which it can still be in onCreate (an activity created
+    // behind the lock screen, for one). Tried again once it is in front.
+    private fun startVpnService() {
+        vpnServiceStarted =
+                try {
+                    startService(Intent(this, DefyxVpnService::class.java))
+                    true
+                } catch (e: IllegalStateException) {
+                    CrashReports.recordNonFatal("VPN service start in onCreate", e)
+                    false
+                }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        GoogleMobileAdsPlugin.unregisterNativeAdFactory(
+                flutterEngine,
+                DefyxNativeAdFactory.FACTORY_ID,
+        )
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     override fun onDestroy() {
@@ -147,6 +278,10 @@ class MainActivity : FlutterActivity() {
                 "isVPNPrepared" -> result.success(true)
                 "prepareVPN" -> grantVpnPermission(result)
                 "getVpnStatus" -> getVpnStatus(result)
+                // Back on the main screen: leave the app in the background
+                // instead of finishing the activity, so the Flutter side (and
+                // an ad on screen) survives and reopening comes straight back.
+                "moveToBackground" -> result.success(moveTaskToBack(true))
                 "isTunnelRunning" -> isTunnelRunning(result)
                 "calculatePing" -> calculatePing(result)
                 "getFlag" -> getFlag(result)
@@ -167,7 +302,20 @@ class MainActivity : FlutterActivity() {
                 "login" -> login(call.arguments as? Map<String, Any>, result)
                 "loginByCode" -> loginByCode(call.arguments as? Map<String, Any>, result)
                 "getPrivateDnsHost" -> result.success(PrivateDns.host(this) ?: "")
+                "getSigningCertificates" -> {
+                    // A binder call: off the main thread.
+                    val certificates = withContext(Dispatchers.IO) { signingCertificates() }
+                    result.success(certificates)
+                }
                 "openNetworkSettings" -> result.success(PrivateDns.openSettings(this))
+                "takeTileAction" -> {
+                    result.success(pendingTileAction)
+                    pendingTileAction = null
+                }
+                "setTilePremium" -> {
+                    VpnTileService.setPremium(this, call.argument<Boolean>("premium") == true)
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         } catch (e: Exception) {
@@ -450,11 +598,12 @@ class MainActivity : FlutterActivity() {
                     }
                     return@launch
                 }
-                val timezoneFloat = timezone.toFloat()
-                DefyxVpnService.getInstance().setTimezone(timezoneFloat)
-                result.success(true)
+                // Straight to the core: the service may not be created yet
+                // this early (its instance is then uninitialized).
+                Android.setTimeZone(timezone.toFloat())
+                withContext(Dispatchers.Main) { result.success(true) }
             } catch (e: Exception) {
-                Log.e("Set Local Timezone", "Set Local Timezone failed: ${e.message}", e)
+                CrashReports.recordNonFatal("setTimezone", e)
                 withContext(Dispatchers.Main) {
                     result.error("PING_ERROR", "Failed to Set Local Timezone", e.localizedMessage)
                 }
@@ -566,10 +715,15 @@ class MainActivity : FlutterActivity() {
                     }
                     return@launch
                 }
-                DefyxVpnService.getInstance().setCacheDir(cacheDir)
-                result.success(true)
+                // Straight to the core, like setTimezone: called at start-up,
+                // before the service exists. The core also points Go's crash
+                // output here, and moves the last run's aside for main.dart
+                // to report.
+                File(cacheDir).mkdirs()
+                Android.setCacheDir(cacheDir)
+                withContext(Dispatchers.Main) { result.success(true) }
             } catch (e: Exception) {
-                Log.e("Set Cache Dir", "Set Cache Dir failed: ${e.message}", e)
+                CrashReports.recordNonFatal("setCacheDir", e)
                 withContext(Dispatchers.Main) {
                     result.error(
                             "SET_CACHE_DIR_ERROR",
@@ -659,9 +813,26 @@ private class MainThreadResult(private val result: MethodChannel.Result) : Metho
     }
 }
 
+/**
+ * The core's progress messages to Dart: state ("Data: VPN connected", ...)
+ * and a log line for nearly everything it does.
+ *
+ * Each message used to wait as its own main-thread task. A busy core logs
+ * faster than the main thread delivers, so the backlog grew until the main
+ * thread stalled (ANR in EventSink.success) or the heap ran out (OOM in
+ * onProgress). Messages now queue here and go out in batches, a few per
+ * main-loop turn. Past [MAX_PENDING], plain log lines are dropped and
+ * counted; state messages, which the app acts on, never are.
+ */
 class ProgressStreamHandler : EventChannel.StreamHandler, ProgressListener {
 
-    private var eventSink: EventChannel.EventSink? = null
+    @Volatile private var eventSink: EventChannel.EventSink? = null
+
+    private val queue = ConcurrentLinkedQueue<String>()
+    private val pending = AtomicInteger()
+    private val dropped = AtomicInteger()
+    private val scheduled = AtomicBoolean(false)
+    private val main = Handler(Looper.getMainLooper())
 
     override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
         this.eventSink = events
@@ -673,38 +844,65 @@ class ProgressStreamHandler : EventChannel.StreamHandler, ProgressListener {
     }
 
     override fun onProgress(msg: String?) {
-        CoroutineScope(Dispatchers.Main).launch { eventSink?.success(msg) }
+        val message = msg ?: return
+        if (!isState(message) && pending.get() >= MAX_PENDING) {
+            dropped.incrementAndGet()
+            return
+        }
+        queue.add(message)
+        pending.incrementAndGet()
+        if (scheduled.compareAndSet(false, true)) main.post(drain)
+    }
+
+    private val drain =
+            object : Runnable {
+                override fun run() {
+                    // Without a UI (the service runs on) they are let go.
+                    val sink = eventSink
+                    val skipped = dropped.getAndSet(0)
+                    if (skipped > 0) {
+                        sink?.success("[$skipped log lines dropped: the core logged faster than the app could take them]")
+                    }
+                    var sent = 0
+                    while (sent < BATCH) {
+                        val message = queue.poll() ?: break
+                        pending.decrementAndGet()
+                        sink?.success(message)
+                        sent++
+                    }
+                    if (queue.isNotEmpty()) {
+                        main.post(this) // The rest next turn, after other work.
+                        return
+                    }
+                    scheduled.set(false)
+                    // A message added after the last poll saw `scheduled` set.
+                    if (queue.isNotEmpty() && scheduled.compareAndSet(false, true)) {
+                        main.post(this)
+                    }
+                }
+            }
+
+    companion object {
+        private const val MAX_PENDING = 2000
+        private const val BATCH = 100
+
+        /** Messages the app acts on (see _handleVPNUpdates in vpn.dart). */
+        fun isState(message: String) =
+                message.startsWith("Data: ") || message.contains("VPN Service Destroyed")
     }
 }
 
 class CrashStreamHandler : EventChannel.StreamHandler {
 
-    private var eventSink: EventChannel.EventSink? = null
-
+    // CrashReports records recovered Go panics for the whole process; this
+    // only shows them in the app's log while a UI listens.
     override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
-        this.eventSink = events
-        
-        // Register crash callback with Go library
-        Android.setCrashCallback(object : android.CrashListener {
-            override fun onCrash(functionName: String, errorMessage: String, stackTrace: String) {
-                // Forward crash info to Flutter via event channel
-                CoroutineScope(Dispatchers.Main).launch {
-                    eventSink?.success(
-                        mapOf(
-                            "functionName" to functionName,
-                            "errorMessage" to errorMessage,
-                            "stackTrace" to stackTrace,
-                            "platform" to "android"
-                        )
-                    )
-                }
-            }
-        })
+        CrashReports.panicForwarder = { crash ->
+            CoroutineScope(Dispatchers.Main).launch { events?.success(crash) }
+        }
     }
 
     override fun onCancel(arguments: Any?) {
-        this.eventSink = null
-        // Optionally unregister callback
-        Android.setCrashCallback(null)
+        CrashReports.panicForwarder = null
     }
 }

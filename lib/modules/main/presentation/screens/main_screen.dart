@@ -21,6 +21,7 @@ import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
 import 'package:defyx_vpn/shared/providers/ad_readiness_coordinator.dart';
 import 'package:defyx_vpn/shared/services/animation_service.dart';
 import 'package:defyx_vpn/shared/services/telemetry_consent.dart';
+import 'package:defyx_vpn/shared/services/vpn_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flame/game.dart';
@@ -39,6 +40,8 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   final AnimationService _animationService = AnimationService();
   bool _showHeaderShadow = false;
   ConnectionStatus? _previousConnectionStatus;
+  // Set once the start-up checks ran: tile taps wait for them.
+  bool _tileActionsReady = false;
   late MainScreenLogic _logic;
   late final AdsWidget _adsWidget;
   late SecretTapHandler _secretTapHandler;
@@ -72,16 +75,32 @@ class _MainScreenState extends ConsumerState<MainScreen> {
 
       // Check if privacy notice should be shown using coordinator
       final adReadiness = ref.read(adReadinessCoordinatorProvider);
+      var askedPrivacy = false;
       if (adReadiness.canShowPrivacyDialog) {
+        askedPrivacy = true;
         _showPrivacyNoticeDialog();
-      } else if (TelemetryConsent.isSupported && !TelemetryConsent.isDecided) {
-        // Users who accepted an earlier notice were never asked about
-        // telemetry, which now stays off until they answer.
+      } else if ((TelemetryConsent.asksConsent &&
+              !TelemetryConsent.isDecided) ||
+          !await PrivacyNoticeDialog.hasAcceptedCurrent()) {
+        // Users who accepted an earlier notice: in the EU, EEA, UK and
+        // Switzerland they must answer before anything is shared, or the
+        // notice has said something new since (PrivacyNoticeDialog.version).
+        if (!mounted) return;
+        askedPrivacy = true;
         PrivacyNoticeDialog.show(
           context,
           () async => true,
           mentionVpnProfile: false,
         );
+      }
+
+      // A tile tap while the privacy notice waits for an answer is dropped:
+      // nothing connects before it is answered.
+      _tileActionsReady = true;
+      if (askedPrivacy) {
+        ref.read(vpnTileActionProvider.notifier).state = null;
+      } else {
+        _runTileAction();
       }
 
       _checkInitialConnectionState();
@@ -130,6 +149,27 @@ class _MainScreenState extends ConsumerState<MainScreen> {
         });
       }
     });
+  }
+
+  // Carries out a tap on the tile (VpnTile) as a tap on the connect button
+  // would, if the VPN is still as the tile saw it. iOS's control shows the
+  // VPN on from the moment the tunnel starts, while a method is still found.
+  void _runTileAction() {
+    final action = ref.read(vpnTileActionProvider);
+    if (action == null) return;
+    ref.read(vpnTileActionProvider.notifier).state = null;
+
+    final status = ref.read(connectionStateProvider).status;
+    final stillAsSeen = switch (action) {
+      VpnTileAction.connect =>
+        status == ConnectionStatus.disconnected ||
+            status == ConnectionStatus.error ||
+            status == ConnectionStatus.noInternet,
+      VpnTileAction.disconnect =>
+        status == ConnectionStatus.connected ||
+            status == ConnectionStatus.analyzing,
+    };
+    if (stillAsSeen) _logic.connectOrDisconnect();
   }
 
   void _checkInitialConnectionState() {
@@ -194,8 +234,11 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     final adBox = _adBoxGeometry(
       context,
       shieldTip: connectionButtonTop + ConnectionButton.shieldBottom,
-      inHouseAd: connectionState.status == ConnectionStatus.connected,
     );
+
+    ref.listen<VpnTileAction?>(vpnTileActionProvider, (_, action) {
+      if (action != null && _tileActionsReady) _runTileAction();
+    });
 
     if (!(Platform.isAndroid || Platform.isIOS)) {
       ref.listen<int>(trayConnectionToggleTriggerProvider, (previous, next) {
@@ -328,12 +371,11 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   /// It hangs just below the shield, at the same spot in every state, so the
   /// page never has to move. (It used to follow the header, which grows by
   /// the flag/ping row once connected, and the page scrolled to keep it
-  /// above the nav bar.) On short screens it shrinks or rises to stay clear
-  /// of the nav bar.
+  /// above the nav bar.) On short screens it shrinks, and only past that
+  /// rises, to stay clear of the nav bar.
   ({double top, double height}) _adBoxGeometry(
     BuildContext context, {
     required double shieldTip,
-    required bool inHouseAd,
   }) {
     final preferredTop = shieldTip + 8.h;
     final bottomLimit =
@@ -342,11 +384,11 @@ class _MainScreenState extends ConsumerState<MainScreen> {
         DefyxNavBar.coveredHeight(context) -
         8.h;
     final fullHeight = 280.h;
-    // In-house pictures scale to fit, so their box may shrink. AdMob's
-    // native template keeps its standard size.
-    final height = inHouseAd
-        ? (bottomLimit - preferredTop).clamp(200.h, fullHeight)
-        : fullHeight;
+    // Shrink first: the AdMob card appears just as the user taps the shield
+    // (to connect), so it shouldn't sit over the shield. The AdMob card
+    // (DefyxNativeAdFactory, Android and iOS) and the in-house pictures fit
+    // any height.
+    final height = (bottomLimit - preferredTop).clamp(200.h, fullHeight);
     // Rise to clear the nav bar, but never over more than the bottom quarter
     // of the shield.
     final top = (bottomLimit - height).clamp(

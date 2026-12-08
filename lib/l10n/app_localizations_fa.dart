@@ -568,7 +568,19 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get privacyNoticeTelemetry =>
+      'آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره. اگه نخوای، می‌تونی «ارسال داده‌های عیب‌یابی» رو توی ترجیحات، بخش «عیب‌یابی و آزمایش‌ها»، خاموش کنی.';
+
+  @override
+  String get privacyNoticeTelemetryOptIn =>
       'فقط اگر پایین اجازه بدی: آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره.';
+
+  @override
+  String get privacyNoticeShareDiagnostics =>
+      'ارسال آمار استفاده و گزارش‌های خرابی';
+
+  @override
+  String get privacyNoticeChangeLater =>
+      'هر وقت خواستی می‌تونی این انتخاب رو توی ترجیحات، بخش «عیب‌یابی و آزمایش‌ها»، عوض کنی.';
 
   @override
   String get privacyNoticeAds =>
@@ -579,6 +591,10 @@ class AppLocalizationsFa extends AppLocalizations {
       'هنگام اجرای تست سرعت، نتایجش به کلودفلر ارسال میشه.';
 
   @override
+  String get privacyNoticeUsageCount =>
+      'روزی یک بار، وقتی وصلی، برنامه یه شمارش ناشناس به سرورهای دیفیکس می‌فرسته: سیستم‌عامل و اینکه تلویزیونه یا نه، نسخه برنامه، جایی که برنامه رو ازش گرفتی و اینکه آمار استفاده رو ارسال می‌کنی یا نه. هیچ شناسه، حساب یا نشانی IP نگه داشته نمیشه؛ فقط می‌فهمیم چند نفر از دیفیکس استفاده می‌کنن.';
+
+  @override
   String get privacyNoticeOwnTraffic =>
       'هنگام اتصال VPN، برنامه اتصال‌های خودش رو هم از طریق اون می‌فرسته، به جز اتصال‌هایی که خود VPN رو برقرار می‌کنن.';
 
@@ -587,16 +603,8 @@ class AppLocalizationsFa extends AppLocalizations {
       'نام ارائه‌دهنده اینترنتت روی همین دستگاه نگه داشته میشه، تا اتصال‌های بعدی سریع‌تر برقرار بشن.';
 
   @override
-  String get privacyNoticeChangeLater =>
-      'هر وقت خواستی می‌تونی این انتخاب رو توی ترجیحات، بخش «عیب‌یابی و آزمایش‌ها»، عوض کنی.';
-
-  @override
   String get privacyNoticeVpnProfile =>
       'با ادامه، با نصب پروفایل VPN موافقت می‌کنی.';
-
-  @override
-  String get privacyNoticeShareDiagnostics =>
-      'ارسال آمار استفاده و گزارش‌های خرابی';
 
   @override
   String get privacyNoticeGotIt => 'متوجه شدم';

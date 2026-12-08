@@ -4,6 +4,9 @@ import 'dart:io';
 
 import 'package:defyx_vpn/modules/core/desktop_tunnel/elevated_launcher.dart';
 import 'package:defyx_vpn/modules/core/desktop_tunnel/tunnel_link.dart';
+import 'package:defyx_vpn/shared/services/crash_reporting_service.dart';
+import 'package:defyx_vpn/shared/services/desktop_error_logger.dart';
+import 'package:defyx_vpn/shared/services/go_crash.dart';
 import 'package:path_provider/path_provider.dart';
 
 class DesktopTunnel {
@@ -26,6 +29,14 @@ class DesktopTunnel {
   int _nextRequestId = 1;
   bool _tunnelUp = false;
   String? _lastError;
+
+  // Set while the app itself ends the tunnel process.
+  bool _exiting = false;
+
+  // The tunnel process's last output lines (its stderr carries a Go panic),
+  // for the report when it ends without being asked to.
+  static const int _recentOutputLines = 60;
+  final List<String> _recentOutput = <String>[];
 
   void Function(String message)? onLog;
 
@@ -85,12 +96,17 @@ class DesktopTunnel {
   }
 
   Future<void> dispose() async {
-    if (_link != null) {
-      try {
-        await _request('exit').timeout(const Duration(seconds: 5));
-      } catch (_) {}
+    _exiting = true;
+    try {
+      if (_link != null) {
+        try {
+          await _request('exit').timeout(const Duration(seconds: 5));
+        } catch (_) {}
+      }
+      await _teardown();
+    } finally {
+      _exiting = false;
     }
-    await _teardown();
   }
 
   Future<bool> _spawn() async {
@@ -132,7 +148,9 @@ class DesktopTunnel {
       void collect(String chunk) {
         output.write(chunk);
         final String text = chunk.trim();
-        if (text.isNotEmpty) onLog?.call(text);
+        if (text.isEmpty) return;
+        _remember(text);
+        onLog?.call(text);
       }
 
       _process?.stdout.transform(utf8.decoder).listen(collect);
@@ -213,7 +231,10 @@ class DesktopTunnel {
         if (message['name'] == 'tunnelStopped') _tunnelUp = false;
         if (message['name'] == 'log') {
           final String text = '${message['message']}'.trim();
-          if (text.isNotEmpty) onLog?.call(text);
+          if (text.isNotEmpty) {
+            _remember(text);
+            onLog?.call(text);
+          }
         }
         break;
     }
@@ -225,12 +246,42 @@ class DesktopTunnel {
     _tunnelUp = false;
     for (final Completer<Map<String, dynamic>> completer in _requests.values) {
       if (!completer.isCompleted) {
-        completer.completeError(
-          StateError('the tunnel process disconnected'),
-        );
+        completer.completeError(StateError('the tunnel process disconnected'));
       }
     }
     _requests.clear();
+    if (!_exiting) _reportUnexpectedEnd();
+  }
+
+  void _remember(String text) {
+    _recentOutput.addAll(text.split('\n'));
+    final int extra = _recentOutput.length - _recentOutputLines;
+    if (extra > 0) _recentOutput.removeRange(0, extra);
+  }
+
+  // The tunnel process runs the core outside the app, so its crashes reach
+  // neither the app's error handlers nor the core's crash log: what is left
+  // is the link dropping, and the process's last words.
+  void _reportUnexpectedEnd() {
+    final String output = _recentOutput.join('\n');
+    const String reason = 'The tunnel process ended unexpectedly';
+    DesktopErrorLogger().logError(
+      reason,
+      output.isEmpty ? 'no output' : output,
+    );
+
+    final int panic = output.indexOf(
+      RegExp(r'^(panic|fatal error): ', multiLine: true),
+    );
+    final GoTrace? trace = panic >= 0
+        ? GoTrace.parse(output.substring(panic))
+        : null;
+    CrashReportingService().recordError(
+      trace != null ? GoCrash(trace.summary) : StateError(reason),
+      trace?.stackTrace ?? StackTrace.current,
+      reason: reason,
+      fatal: true,
+    );
   }
 
   Future<Map<String, dynamic>> _request(

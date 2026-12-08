@@ -115,10 +115,16 @@
 		<array>
 			<string>group.de.unboundtech.defyxvpn</string>
 		</array>
-		<!-- Telemetry stays off until the user agrees to it, see TelemetryConsent. -->
+		<!-- Telemetry starts off; TelemetryConsent turns it on at start-up when the user's choice, or the default for their region, allows it. -->
 	<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
 	<false/>
 	<key>FirebaseCrashlyticsCollectionEnabled</key>
+	<false/>
+	<!-- Export compliance, the owner's declaration (2026-11-27): no encryption
+	     documentation needed, so App Store Connect stops asking per build. The
+	     tunnel uses standard algorithms; Apple wants a French encryption
+	     declaration for that only if the app is on the App Store in France. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 </dict>
 </plist>

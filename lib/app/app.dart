@@ -21,6 +21,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:defyx_vpn/shared/services/animation_service.dart';
 import 'package:defyx_vpn/shared/services/alert_service.dart';
+import 'package:defyx_vpn/shared/services/crash_context.dart';
+import 'package:defyx_vpn/shared/services/usage_count.dart';
+import 'package:defyx_vpn/shared/services/vpn_tile.dart';
 import 'package:toastification/toastification.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
@@ -48,6 +51,18 @@ class _AppState extends ConsumerState<App> {
       !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
   @override
+  void initState() {
+    super.initState();
+    // Keeps crash reports' custom keys and log lines current.
+    CrashContext.attach(ref);
+    // The anonymous once-a-day user count, on connect.
+    UsageCount.attach(ref);
+    // Android's Quick Settings tile and the iOS and macOS Control Center
+    // control: who is premium, and what they asked for.
+    VpnTile.attach(ref);
+  }
+
+  @override
   Widget build(BuildContext context) {
     // The AdMob decision can arrive after the privacy notice was accepted
     // (fresh install) or change when new server settings are saved. Listening
@@ -59,7 +74,7 @@ class _AppState extends ConsumerState<App> {
     ref.listen(adsAllowedProvider, (previous, allowed) {
       if (!allowed) return;
       _maybeStartAdFlow();
-      ref.read(adStrategyManagerProvider)?.retryGoogleAdLoad();
+      ref.read(adStrategyManagerProvider)?.preloadGoogleAd();
     });
 
     // Keep the vibration alert backend in sync with the Haptic Feedback setting
@@ -78,13 +93,20 @@ class _AppState extends ConsumerState<App> {
         _maybeStartAdFlow();
       }
 
+      // The consent the loaded AdMob ads were requested with no longer holds
+      // (the launch's consent refresh withdrew it, or a form was answered
+      // again): drop them, shown or held. Loads again once allowed.
+      if (previous.canLoadAds && !next.canLoadAds) {
+        ref.read(adStrategyManagerProvider)?.dropGoogleAds();
+      }
+
       // When consent completes and we're disconnected, retry ad load
       if (next.canLoadAds && !previous.canLoadAds) {
         final connectionState = ref.read(conn.connectionStateProvider).status;
         if (connectionState == conn.ConnectionStatus.disconnected) {
           debugPrint('Consent complete & disconnected - triggering ad load');
           Future.delayed(const Duration(milliseconds: 100), () {
-            ref.read(adStrategyManagerProvider)?.retryGoogleAdLoad();
+            ref.read(adStrategyManagerProvider)?.preloadGoogleAd();
           });
         }
       }
@@ -147,16 +169,16 @@ class _AppState extends ConsumerState<App> {
     final umpService = ref.read(umpServiceProvider);
 
     coordinator.initializeAdFlow(
+      // Returns whether a consent form was shown.
       onRunUMP: (shouldRequestUMP) async {
-        if (shouldRequestUMP) {
-          await umpService.requestConsentWithATT(ref: ref, onDone: () {});
-        }
+        if (!shouldRequestUMP) return false;
+        return umpService.requestConsentWithATT(ref: ref, onDone: () {});
       },
     );
   }
 
   Widget _buildApp(BuildContext context) {
-    final router = ref.watch(routerProvider);
+    final routerConfig = ref.watch(routerConfigProvider);
     final languageState = ref.watch(languageProvider);
     final designSize = _getDesignSize(context);
 
@@ -178,7 +200,7 @@ class _AppState extends ConsumerState<App> {
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
             themeMode: ThemeMode.light,
-            routerConfig: router,
+            routerConfig: routerConfig,
             builder: _appBuilder,
             debugShowCheckedModeBanner: false,
             locale: languageState.language.locale,
