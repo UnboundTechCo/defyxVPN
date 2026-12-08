@@ -34,12 +34,12 @@ extension ConnectionStatusExtension on ConnectionStatus {
 
 class ConnectionState {
   final ConnectionStatus status;
+  final DateTime? connectedAt;
 
-  const ConnectionState({this.status = ConnectionStatus.disconnected});
-
-  ConnectionState copyWith({ConnectionStatus? status}) {
-    return ConnectionState(status: status ?? this.status);
-  }
+  const ConnectionState({
+    this.status = ConnectionStatus.disconnected,
+    this.connectedAt,
+  });
 }
 
 final connectionStateProvider =
@@ -49,6 +49,7 @@ final connectionStateProvider =
 
 class ConnectionStateNotifier extends StateNotifier<ConnectionState> {
   static const String _connectionStatusKey = 'connection_status';
+  static const String _connectedAtKey = 'connected_at';
 
   // Method channel for receiving events from iOS
   static const EventChannel _eventChannel = EventChannel(
@@ -116,49 +117,52 @@ class ConnectionStateNotifier extends StateNotifier<ConnectionState> {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt(_connectionStatusKey, state.status.toInt());
+      final connectedAt = state.connectedAt;
+      if (connectedAt != null) {
+        await prefs.setInt(_connectedAtKey, connectedAt.millisecondsSinceEpoch);
+      } else {
+        await prefs.remove(_connectedAtKey);
+      }
       debugPrint('Saved connection state: ${state.status}');
     } catch (e) {
       debugPrint('Error saving connection state: $e');
     }
   }
 
-  void setLoading() {
-    state = state.copyWith(status: ConnectionStatus.loading);
-    _saveState();
-  }
+  void setLoading() => _setStatus(ConnectionStatus.loading);
 
   void setConnected() {
-    state = state.copyWith(status: ConnectionStatus.connected);
-    _saveState();
+    if (state.status == ConnectionStatus.connected) return;
+    _setStatus(ConnectionStatus.connected, connectedAt: DateTime.now());
   }
 
-  void setDisconnected() {
-    state = state.copyWith(status: ConnectionStatus.disconnected);
-    _saveState();
+  Future<void> restoreConnected() async {
+    if (state.status == ConnectionStatus.connected) return;
+    final prefs = await SharedPreferences.getInstance();
+    final storedMs = prefs.getInt(_connectedAtKey);
+    final connectedAt = storedMs != null
+        ? DateTime.fromMillisecondsSinceEpoch(storedMs)
+        : DateTime.now();
+    _setStatus(ConnectionStatus.connected, connectedAt: connectedAt);
   }
 
-  void setDisconnecting() {
-    state = state.copyWith(status: ConnectionStatus.disconnecting);
-    _saveState();
-  }
+  void setDisconnected() => _setStatus(ConnectionStatus.disconnected);
 
-  void setError() {
-    state = state.copyWith(status: ConnectionStatus.error);
-    _saveState();
-  }
+  void setDisconnecting() => _setStatus(ConnectionStatus.disconnecting);
 
-  void setNoInternet() {
-    state = state.copyWith(status: ConnectionStatus.noInternet);
-    _saveState();
-  }
+  void setError() => _setStatus(ConnectionStatus.error);
 
-  void setAnalyzing() {
-    state = state.copyWith(status: ConnectionStatus.analyzing);
-    _saveState();
-  }
+  void setNoInternet() => _setStatus(ConnectionStatus.noInternet);
+
+  void setAnalyzing() => _setStatus(ConnectionStatus.analyzing);
 
   void setCoreDown() {
-    state = state.copyWith(status: ConnectionStatus.coreDown);
+    state = const ConnectionState(status: ConnectionStatus.coreDown);
+  }
+
+  void _setStatus(ConnectionStatus status, {DateTime? connectedAt}) {
+    state = ConnectionState(status: status, connectedAt: connectedAt);
+    _saveState();
   }
 
   @override

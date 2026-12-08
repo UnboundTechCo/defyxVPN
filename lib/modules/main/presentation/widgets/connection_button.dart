@@ -12,7 +12,6 @@ import 'package:defyx_vpn/shared/providers/connection_state_provider.dart'
 import 'package:path_drawing/path_drawing.dart';
 import 'dart:async';
 import 'dart:math' as math;
-import 'package:shared_preferences/shared_preferences.dart';
 
 class ConnectionButton extends StatefulWidget {
   final VoidCallback onTap;
@@ -41,14 +40,6 @@ class _ConnectionButtonState extends State<ConnectionButton>
   late Animation<double> _pulseAnimation;
   late Animation<double> _shieldRotationAnimation;
 
-  Timer? _timer;
-  int _seconds = 0;
-  String _formattedTime = "00:00:00";
-
-  static const String _connectionStartTimeKey = 'connection_start_time';
-  static const String _lastSecondsCountKey = 'last_seconds_count';
-  static const String _isConnectedKey = 'is_connected';
-
   // Responsive dimensions
   late double _buttonSize;
   late double _iconSize;
@@ -60,7 +51,6 @@ class _ConnectionButtonState extends State<ConnectionButton>
     super.initState();
     _initializeDimensions();
     _setupAnimations();
-    _loadConnectionTime();
   }
 
   void _initializeDimensions() {
@@ -98,114 +88,9 @@ class _ConnectionButtonState extends State<ConnectionButton>
 
   @override
   void dispose() {
-    _timer?.cancel();
-    _timer = null;
     _animationController.dispose();
     _shieldLoadingController.dispose();
     super.dispose();
-  }
-
-  // Load connection time from shared preferences
-  Future<void> _loadConnectionTime() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final isConnected = prefs.getBool(_isConnectedKey) ?? false;
-
-      if (isConnected) {
-        if (prefs.containsKey(_lastSecondsCountKey)) {
-          _seconds = prefs.getInt(_lastSecondsCountKey) ?? 0;
-        } else if (prefs.containsKey(_connectionStartTimeKey)) {
-          final startTimeMs = prefs.getInt(_connectionStartTimeKey) ?? 0;
-          if (startTimeMs > 0) {
-            final currentTimeMs = DateTime.now().millisecondsSinceEpoch;
-            _seconds = ((currentTimeMs - startTimeMs) / 1000).floor();
-          }
-        }
-        _updateFormattedTime();
-      }
-    } catch (e) {
-      debugPrint('Error loading connection time: $e');
-    }
-  }
-
-  Future<void> _saveConnectionTime({bool isConnected = true}) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-
-      if (isConnected) {
-        if (!prefs.containsKey(_connectionStartTimeKey)) {
-          final currentTimeMs = DateTime.now().millisecondsSinceEpoch;
-          final startTimeMs = currentTimeMs - (_seconds * 1000);
-          await prefs.setInt(_connectionStartTimeKey, startTimeMs);
-        }
-        await prefs.setInt(_lastSecondsCountKey, _seconds);
-        await prefs.setBool(_isConnectedKey, true);
-      } else {
-        await prefs.remove(_connectionStartTimeKey);
-        await prefs.setBool(_isConnectedKey, false);
-      }
-    } catch (e) {
-      debugPrint('Error saving connection time: $e');
-    }
-  }
-
-  void _startTimer() {
-    _timer?.cancel();
-    _updateFormattedTime();
-
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (!mounted) return;
-
-      _seconds++;
-      _updateFormattedTime();
-
-      // CRITICAL FIX: Only setState if actually mounted and timer display is needed
-      if (mounted) {
-        setState(() {});
-      }
-
-      // Save less frequently to reduce I/O operations
-      if (_seconds % 10 == 0) {
-        _saveConnectionTime();
-      }
-    });
-
-    _saveConnectionTime();
-  }
-
-  void _stopTimer() {
-    _timer?.cancel();
-    _timer = null;
-    _saveConnectionTime(isConnected: false);
-  }
-
-  Future<void> _resetTimer() async {
-    _timer?.cancel();
-    _timer = null;
-
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_connectionStartTimeKey);
-      await prefs.remove(_lastSecondsCountKey);
-      await prefs.setBool(_isConnectedKey, false);
-
-      setState(() {
-        _seconds = 0;
-        _updateFormattedTime();
-      });
-    } catch (e) {
-      debugPrint('Error resetting timer: $e');
-    }
-  }
-
-  void _updateFormattedTime() {
-    final hours = _seconds ~/ 3600;
-    final minutes = (_seconds % 3600) ~/ 60;
-    final seconds = _seconds % 60;
-    _formattedTime =
-        "${hours.toString().padLeft(2, '0')}:"
-        "${minutes.toString().padLeft(2, '0')}:"
-        "${seconds.toString().padLeft(2, '0')}";
   }
 
   @override
@@ -214,8 +99,7 @@ class _ConnectionButtonState extends State<ConnectionButton>
       builder: (context, ref, child) {
         final connectionState = ref.watch(vpn.connectionStateProvider);
 
-        // Handle timer based on connection status
-        _handleTimerState(connectionState.status);
+        _handleShieldAnimation(connectionState.status);
 
         return Stack(
           alignment: Alignment.center,
@@ -226,47 +110,20 @@ class _ConnectionButtonState extends State<ConnectionButton>
             // Main connection button
             _buildMainButton(connectionState),
 
-            // Timer display
-            _buildTimerDisplay(connectionState.status),
+            _buildTimerDisplay(connectionState),
           ],
         );
       },
     );
   }
 
-  void _handleTimerState(vpn.ConnectionStatus status) {
+  void _handleShieldAnimation(vpn.ConnectionStatus status) {
     switch (status) {
-      case vpn.ConnectionStatus.connected:
-        if (_timer == null || !_timer!.isActive) {
-          _startTimer();
-        }
-        _shieldLoadingController.stop();
-        break;
-      case vpn.ConnectionStatus.disconnected:
-        if (_timer != null && _timer!.isActive) {
-          _stopTimer();
-        }
-        if (_seconds > 0) {
-          _resetTimer();
-        }
-        _shieldLoadingController.stop();
-        break;
-      case vpn.ConnectionStatus.loading:
-        _shieldLoadingController.stop();
-        break;
       case vpn.ConnectionStatus.analyzing:
-        _animationService.conditionalRepeat(_shieldLoadingController);
-        break;
       case vpn.ConnectionStatus.disconnecting:
-        if (_timer != null && _timer!.isActive) {
-          _stopTimer();
-        }
         _animationService.conditionalRepeat(_shieldLoadingController);
         break;
       default:
-        if (_timer != null && _timer!.isActive) {
-          _stopTimer();
-        }
         _shieldLoadingController.stop();
     }
   }
@@ -451,24 +308,67 @@ class _ConnectionButtonState extends State<ConnectionButton>
     );
   }
 
-  Widget _buildTimerDisplay(vpn.ConnectionStatus status) {
-    if (status != vpn.ConnectionStatus.connected) {
+  Widget _buildTimerDisplay(vpn.ConnectionState connectionState) {
+    final connectedAt = connectionState.connectedAt;
+    if (connectionState.status != vpn.ConnectionStatus.connected ||
+        connectedAt == null) {
       return const SizedBox.shrink();
     }
 
     return Positioned(
       bottom: 70.h,
-      child: Text(
-        _formattedTime,
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: 16.sp,
-          fontFamily: AppTheme.fontFamily,
-          fontWeight: FontWeight.w500,
-          letterSpacing: 2.0,
-        ),
+      child: _ConnectionTimer(connectedAt: connectedAt),
+    );
+  }
+}
+
+class _ConnectionTimer extends StatefulWidget {
+  final DateTime connectedAt;
+
+  const _ConnectionTimer({required this.connectedAt});
+
+  @override
+  State<_ConnectionTimer> createState() => _ConnectionTimerState();
+}
+
+class _ConnectionTimerState extends State<_ConnectionTimer> {
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => setState(() {}),
+    );
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final elapsed = DateTime.now().difference(widget.connectedAt);
+    return Text(
+      _format(elapsed.isNegative ? Duration.zero : elapsed),
+      style: TextStyle(
+        color: Colors.white,
+        fontSize: 16.sp,
+        fontFamily: AppTheme.fontFamily,
+        fontWeight: FontWeight.w500,
+        letterSpacing: 2.0,
       ),
     );
+  }
+
+  String _format(Duration elapsed) {
+    final hours = elapsed.inHours.toString().padLeft(2, '0');
+    final minutes = elapsed.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final seconds = elapsed.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$hours:$minutes:$seconds';
   }
 }
 

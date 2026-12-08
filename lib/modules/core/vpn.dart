@@ -674,7 +674,7 @@ class VPN {
       connectionStateProvider.notifier,
     );
     if (status == "connected") {
-      connectionNotifier?.setConnected();
+      await connectionNotifier?.restoreConnected();
       await refreshPing();
     } else {
       connectionNotifier?.setDisconnected();
