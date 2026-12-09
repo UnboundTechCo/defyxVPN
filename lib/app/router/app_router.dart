@@ -14,6 +14,7 @@ import '../../modules/splash/presentation/splash_screen.dart';
 import '../../modules/settings/presentation/screens/settings_screen.dart';
 import '../../modules/settings/presentation/screens/split_tunnel_screen.dart';
 import '../../modules/speed_test/presentation/screens/speed_test_screen.dart';
+import '../../modules/premium/presentation/screens/premium_landing_screen.dart';
 import '../../modules/premium/presentation/screens/premium_screen.dart';
 import '../../shared/layout/navbar/defyx_navbar.dart';
 import 'dpad_shell_page.dart';
@@ -26,6 +27,7 @@ enum DefyxVPNRoutes {
   settings("/settings"),
   speedTest("/speedTest"),
   premium("/premium"),
+  premiumMarketplace("/premium/marketplace"),
   splitTunnel("/settings/split_tunnel");
 
   final String route;
@@ -109,9 +111,10 @@ CustomTransitionPage<void> _createPageAnimation(
 }
 
 /// Makes the system Back button step back through the app instead of closing
-/// it: Settings and Speed Test go Home, Premium and Split Tunnel go to
-/// Settings. Home leaves the app only on a second Back press shortly after
-/// the first, which shows an exit hint instead.
+/// it: Settings, Speed Test and Premium go Home, the Premium marketplace goes
+/// to Premium and Split Tunnel goes to Settings. Home leaves the app only on a
+/// second Back press shortly after the first, which shows an exit hint
+/// instead.
 ///
 /// The top-level screens are opened with `go`, so there is no route to pop;
 /// go_router then asks the shell's route, which honors this [PopScope].
@@ -132,8 +135,10 @@ class _ShellBackHandlerState extends State<_ShellBackHandler> {
 
   static String? _parentOf(String path) {
     if (path == DefyxVPNRoutes.main.route) return null;
-    if (path == DefyxVPNRoutes.premium.route ||
-        path.startsWith('${DefyxVPNRoutes.settings.route}/')) {
+    if (path == DefyxVPNRoutes.premiumMarketplace.route) {
+      return DefyxVPNRoutes.premium.route;
+    }
+    if (path.startsWith('${DefyxVPNRoutes.settings.route}/')) {
       return DefyxVPNRoutes.settings.route;
     }
     return DefyxVPNRoutes.main.route;
@@ -291,6 +296,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: DefyxVPNRoutes.premium.route,
+            pageBuilder: (context, state) => _createPageAnimation(
+              const PremiumLandingScreen(),
+              state.pageKey,
+              SlideDirection.rightToLeft,
+            ),
+          ),
+          GoRoute(
+            path: DefyxVPNRoutes.premiumMarketplace.route,
             pageBuilder: (context, state) => _createPageAnimation(
               const PremiumScreen(),
               state.pageKey,

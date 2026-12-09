@@ -756,4 +756,32 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsMethodsSubscription => 'Подписка';
+
+  @override
+  String get premiumLandingHeadline => 'ОТКРОЙТЕ';
+
+  @override
+  String get premiumLandingSubheadline => 'Больше возможностей';
+
+  @override
+  String get premiumLandingDescription =>
+      'Получите эксклюзивный доступ к выделенным серверам, выбору локации и работе без рекламы';
+
+  @override
+  String get premiumFeatureDedicatedServers => 'ВЫДЕЛЕННЫЕ СЕРВЕРЫ';
+
+  @override
+  String get premiumFeatureAdFree => 'БЕЗ РЕКЛАМЫ';
+
+  @override
+  String get premiumFeatureChooseLocation => 'ВЫБОР ЛОКАЦИИ';
+
+  @override
+  String get premiumFeatureHigherSpeeds => 'ВЫСОКАЯ СКОРОСТЬ';
+
+  @override
+  String get premiumUnlockAccess => 'ПОЛУЧИТЬ ДОСТУП';
+
+  @override
+  String get premiumLetsExplore => 'ПОСМОТРЕТЬ';
 }

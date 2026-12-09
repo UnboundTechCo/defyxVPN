@@ -42,5 +42,26 @@
 		<!-- Export compliance: see ios/Runner/Info.plist. -->
 		<key>ITSAppUsesNonExemptEncryption</key>
 		<false />
-	</dict>
+		<key>UTImportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+				<string>public.content</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>DefyX Configuration File</string>
+			<key>UTTypeIdentifier</key>
+			<string>de.unboundtech.defyxvpn.dfx</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>dfx</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
+</dict>
 </plist>
