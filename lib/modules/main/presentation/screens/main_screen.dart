@@ -45,6 +45,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   late MainScreenLogic _logic;
   late final AdsWidget _adsWidget;
   late SecretTapHandler _secretTapHandler;
+  late final AppLifecycleListener _updateLifecycle;
 
   DinoGame? _dinoGame;
 
@@ -53,6 +54,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     super.initState();
     _logic = MainScreenLogic(ref);
     _secretTapHandler = SecretTapHandler();
+    _updateLifecycle = AppLifecycleListener(onResume: _checkForUpdates);
 
     _adsWidget = AdsWidget(
       backgroundColor: const Color(0xFF19312F),
@@ -108,10 +110,14 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       if (!(Platform.isAndroid || Platform.isIOS)) {
         await _logic.triggerAutoConnectIfEnabled();
       }
-      if (mounted) {
-        UpdateDialogHandler.checkAndShowUpdates(context, _logic.checkForUpdate);
-      }
+      _checkForUpdates();
     });
+  }
+
+  void _checkForUpdates() {
+    if (mounted) {
+      UpdateDialogHandler.checkAndShowUpdates(context, _logic.checkForUpdate);
+    }
   }
 
   @override
@@ -126,6 +132,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
 
   @override
   void dispose() {
+    _updateLifecycle.dispose();
     if (_dinoGame != null) {
       _dinoGame!.pauseEngine();
       _dinoGame!.onRemove();

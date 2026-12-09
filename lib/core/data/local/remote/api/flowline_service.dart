@@ -177,8 +177,11 @@ class FlowlineService implements IFlowlineService {
         final forceUpdateMap = decoded['forceUpdate'] as Map?;
         final versionStorageMap = {
           'api_app_version': version,
-          'forceUpdate': forceUpdateMap?[version],
           'minForcedVersion': minimumForcedVersion(forceUpdateMap, version),
+          'recommendedVersion': recommendedVersionFor(
+            decoded['recommendedVersion'],
+            version,
+          ),
           'changeLog': (decoded['changeLog'] as Map?)?[version],
         };
 

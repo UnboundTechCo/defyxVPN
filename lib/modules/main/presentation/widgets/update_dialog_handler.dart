@@ -1,57 +1,55 @@
+import 'package:defyx_vpn/core/utils/update_version.dart';
 import 'package:flutter/material.dart';
 import 'package:defyx_vpn/modules/main/presentation/widgets/update_dialog.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class UpdateDialogHandler {
-  static bool dialogShowedOnce = false;
+  static const _lastReminderKey = 'update_reminder_shown_at';
+  static bool _busy = false;
+
   static Future<void> checkAndShowUpdates(
     BuildContext context,
-    Future<Map<String, dynamic>> Function() checkForUpdate,
+    Future<UpdateCheck> Function() checkForUpdate,
   ) async {
+    if (_busy || !context.mounted) return;
+    _busy = true;
     try {
-      if (dialogShowedOnce) return;
+      final check = await checkForUpdate();
       if (!context.mounted) return;
 
-      final updateInfo = await checkForUpdate();
-
-      if (!context.mounted) return;
-
-      if (updateInfo['forceUpdate'] && updateInfo['update']) {
-        await showUpdateDialog(context, true, []);
-        dialogShowedOnce = true;
-      } else if (updateInfo['update']) {
-        await showUpdateDialog(context, false, updateInfo['changeLog']);
-        dialogShowedOnce = true;
+      switch (check.prompt) {
+        case UpdatePrompt.required:
+          await CustomUpdateDialog.showUpdateDialog(
+            context,
+            updateType: UpdateType.required,
+          );
+        case UpdatePrompt.recommended:
+          if (await _claimReminder() && context.mounted) {
+            await CustomUpdateDialog.showUpdateDialog(
+              context,
+              updateType: UpdateType.optional,
+              features: check.changeLog ?? const [],
+            );
+          }
+        case UpdatePrompt.none:
+          break;
       }
     } catch (e) {
       debugPrint('Error checking for updates: $e');
+    } finally {
+      _busy = false;
     }
   }
 
-  static Future<void> showUpdateDialog(
-    BuildContext context,
-    bool forceUpdate,
-    List<dynamic> updateInfo,
-  ) async {
-    if (!context.mounted) {
-      debugPrint('Widget is not mounted, cannot show dialog');
-      return;
-    }
-
-    try {
-      if (forceUpdate) {
-        await CustomUpdateDialog.showUpdateDialog(
-          context,
-          updateType: UpdateType.required,
-        );
-      } else {
-        await CustomUpdateDialog.showUpdateDialog(
-          context,
-          updateType: UpdateType.optional,
-          features: updateInfo,
-        );
-      }
-    } catch (e) {
-      debugPrint('Error showing update dialog: $e');
-    }
+  static Future<bool> _claimReminder() async {
+    final prefs = await SharedPreferences.getInstance();
+    final lastShownMillis = prefs.getInt(_lastReminderKey);
+    final now = DateTime.now();
+    final lastShown = lastShownMillis == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(lastShownMillis);
+    if (!isUpdateReminderDue(lastShown, now)) return false;
+    await prefs.setInt(_lastReminderKey, now.millisecondsSinceEpoch);
+    return true;
   }
 }
