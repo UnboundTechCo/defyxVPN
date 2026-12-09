@@ -238,5 +238,7 @@
   "premiumFeatureChooseLocation": "انتخاب لوکیشن",
   "premiumFeatureHigherSpeeds": "سرعت بالاتر",
   "premiumUnlockAccess": "دریافت دسترسی",
-  "premiumLetsExplore": "بزن بریم"
+  "premiumLetsExplore": "بزن بریم",
+  "nextConfigAction": "بعدی",
+  "nextConfig": "کانفیگ {action}"
 }

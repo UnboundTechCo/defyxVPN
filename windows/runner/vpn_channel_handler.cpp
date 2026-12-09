@@ -551,6 +551,24 @@ void VPNChannelHandler::SetupMethodChannel() {
           return;
         }
 
+        if (method == "nextStep") {
+          const bool switching = dxcore_->NextStep() != 0;
+          if (switching) {
+            {
+              std::lock_guard<std::mutex> lock(status_mutex_);
+              vpn_status_ = "connecting";
+            }
+
+            if (system_tray_) {
+              system_tray_->UpdateIcon(SystemTray::TrayIconStatus::Connecting);
+              system_tray_->UpdateTooltip(L"DefyxVPN - Connecting ...");
+              system_tray_->UpdateConnectionStatus(SystemTray::ConnectionStatus::Connecting);
+            }
+          }
+          result->Success(flutter::EncodableValue(switching));
+          return;
+        }
+
         if (method == "stopVPN") {
           {
             std::lock_guard<std::mutex> lock(status_mutex_);

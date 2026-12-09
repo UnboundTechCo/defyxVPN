@@ -1529,6 +1529,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'LET\'S EXPLORE'**
   String get premiumLetsExplore;
+
+  /// The word of nextConfig drawn in green: the action of the control
+  ///
+  /// In en, this message translates to:
+  /// **'NEXT'**
+  String get nextConfigAction;
+
+  /// Control under the ad on the main screen while connected: slide or tap it to switch to the next config. Keep it short, it sits in a small pill.
+  ///
+  /// In en, this message translates to:
+  /// **'{action} CONFIG'**
+  String nextConfig(String action);
 }
 
 class _AppLocalizationsDelegate

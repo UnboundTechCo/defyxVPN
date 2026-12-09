@@ -784,4 +784,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get premiumLetsExplore => 'ПОСМОТРЕТЬ';
+
+  @override
+  String get nextConfigAction => 'СЛЕДУЮЩИЙ';
+
+  @override
+  String nextConfig(String action) {
+    return '$action КОНФИГ';
+  }
 }

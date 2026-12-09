@@ -770,4 +770,12 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get premiumLetsExplore => 'بزن بریم';
+
+  @override
+  String get nextConfigAction => 'بعدی';
+
+  @override
+  String nextConfig(String action) {
+    return 'کانفیگ $action';
+  }
 }

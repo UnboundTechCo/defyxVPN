@@ -1222,5 +1222,21 @@
   "premiumLetsExplore": "LET'S EXPLORE",
   "@premiumLetsExplore": {
     "description": "Premium tab - button shown when signed in; opens the Premium plans"
+  },
+
+  "nextConfigAction": "NEXT",
+  "@nextConfigAction": {
+    "description": "The word of nextConfig drawn in green: the action of the control"
+  },
+
+  "nextConfig": "{action} CONFIG",
+  "@nextConfig": {
+    "description": "Control under the ad on the main screen while connected: slide or tap it to switch to the next config. Keep it short, it sits in a small pill.",
+    "placeholders": {
+      "action": {
+        "type": "String",
+        "example": "NEXT"
+      }
+    }
   }
 }

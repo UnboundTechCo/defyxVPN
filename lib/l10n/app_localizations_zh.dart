@@ -743,4 +743,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get premiumLetsExplore => '开始探索';
+
+  @override
+  String get nextConfigAction => '下一个';
+
+  @override
+  String nextConfig(String action) {
+    return '$action配置';
+  }
 }

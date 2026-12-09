@@ -238,5 +238,7 @@
   "premiumFeatureChooseLocation": "ВЫБОР ЛОКАЦИИ",
   "premiumFeatureHigherSpeeds": "ВЫСОКАЯ СКОРОСТЬ",
   "premiumUnlockAccess": "ПОЛУЧИТЬ ДОСТУП",
-  "premiumLetsExplore": "ПОСМОТРЕТЬ"
+  "premiumLetsExplore": "ПОСМОТРЕТЬ",
+  "nextConfigAction": "СЛЕДУЮЩИЙ",
+  "nextConfig": "{action} КОНФИГ"
 }

@@ -75,6 +75,8 @@ class VpnPlugin: VpnStatusDelegate {
             startVPN(args, reply)
         case "stopVPN":
             stopVPN(reply)
+        case "nextStep":
+            nextStep(reply)
         case "setAsnName":
             setAsnName(reply)
         case "setTimezone":
@@ -259,6 +261,12 @@ class VpnPlugin: VpnStatusDelegate {
         }
         VpnService.shared.sendTunnelMessage(["command": "STOP_VPN"]) { _ in disconnect() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) { disconnect() }
+    }
+
+    private func nextStep(_ result: @escaping FlutterResult) {
+        VpnService.shared.sendTunnelMessage(["command": "NEXT_STEP"]) { response in
+            result(response == "NEXT_STEP_STARTED")
+        }
     }
 
     private func startTunnel(_ arguments: [String: Any]?, _ result: @escaping FlutterResult) {

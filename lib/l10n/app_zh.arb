@@ -238,5 +238,7 @@
   "premiumFeatureChooseLocation": "自选位置",
   "premiumFeatureHigherSpeeds": "更快速度",
   "premiumUnlockAccess": "立即解锁",
-  "premiumLetsExplore": "开始探索"
+  "premiumLetsExplore": "开始探索",
+  "nextConfigAction": "下一个",
+  "nextConfig": "{action}配置"
 }

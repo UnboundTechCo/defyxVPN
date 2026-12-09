@@ -653,6 +653,23 @@ class VPN {
     }
   }
 
+  Future<bool> nextConfig() async {
+    final status = _container?.read(connectionStateProvider).status;
+    if (status != ConnectionStatus.connected) return false;
+
+    final hadTunnel = _isReconnectMode;
+    _isReconnectMode = false;
+    final switching = await _vpnBridge.nextStep();
+    if (switching) {
+      _connectionStartTime = DateTime.now();
+      log.addLog('[INFO] Switching to the next config');
+    } else {
+      _isReconnectMode = hadTunnel;
+      log.addLog('[INFO] Next config refused: no config is connected');
+    }
+    return switching;
+  }
+
   Future<void> disconnectIfRunning(WidgetRef ref) async {
     switch (ref.read(connectionStateProvider).status) {
       case ConnectionStatus.connected:

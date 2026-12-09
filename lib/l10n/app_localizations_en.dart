@@ -778,4 +778,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumLetsExplore => 'LET\'S EXPLORE';
+
+  @override
+  String get nextConfigAction => 'NEXT';
+
+  @override
+  String nextConfig(String action) {
+    return '$action CONFIG';
+  }
 }
