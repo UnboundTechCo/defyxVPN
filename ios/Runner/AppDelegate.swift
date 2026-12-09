@@ -87,28 +87,51 @@ import google_mobile_ads
     logTimer?.invalidate()
     logTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { _ in
       // Left in place while the engine is stopped, for its next run.
-      guard gate.isRunning,
-        let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn"),
-        var logs = defaults.stringArray(forKey: "vpn_logs"),
-        !logs.isEmpty
+      guard gate.isRunning else { return }
+
+      for line in ProgressStreamHandlerIOS.take() {
+        progressHandler.send(line)
+      }
+
+      guard let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn") else { return }
+
+      if let logs = defaults.stringArray(forKey: "vpn_logs"), !logs.isEmpty {
+        for line in logs {
+          progressHandler.send(line)
+        }
+        var current = defaults.stringArray(forKey: "vpn_logs") ?? []
+        current.removeFirst(min(logs.count, current.count))
+        defaults.set(current, forKey: "vpn_logs")
+        defaults.synchronize()
+      }
+
+      guard let progress = defaults.dictionary(forKey: "vpn_progress"),
+        let seqs = progress["seq"] as? [Int],
+        let lines = progress["lines"] as? [String],
+        seqs.count == lines.count
       else { return }
 
-      let logsToSend = logs
-
-      for log in logsToSend {
-        progressHandler.send(log)
+      let read = defaults.integer(forKey: "vpn_progress_read")
+      var last = read
+      var unread: [String] = []
+      var dropped = 0
+      for (seq, line) in zip(seqs, lines) where seq > last {
+        dropped += seq - last - 1
+        unread.append(line)
+        last = seq
       }
 
-      var currentLogs = defaults.stringArray(forKey: "vpn_logs") ?? []
-
-      if currentLogs.count >= logsToSend.count {
-        currentLogs.removeFirst(logsToSend.count)
-      } else {
-        currentLogs.removeAll()
+      if dropped > 0 {
+        progressHandler.send("[\(dropped) log lines dropped before the app read them]")
+      }
+      for line in unread {
+        progressHandler.send(line)
       }
 
-      defaults.set(currentLogs, forKey: "vpn_logs")
-      defaults.synchronize()
+      if last != read {
+        defaults.set(last, forKey: "vpn_progress_read")
+        defaults.synchronize()
+      }
     }
   }
 }

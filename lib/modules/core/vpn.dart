@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 
@@ -62,6 +63,9 @@ class VPN {
   StreamSubscription<String>? _vpnSub;
   StreamSubscription<Map<dynamic, dynamic>>? _crashSub;
   DateTime? _connectionStartTime;
+  final _pendingUpdates = ListQueue<String>();
+  bool _handlingUpdates = false;
+  static const _updateTimeout = Duration(seconds: 60);
 
   void _init(ProviderContainer container) {
     if (_initialized) return;
@@ -84,9 +88,7 @@ class VPN {
     _vpnBridge
         .setTimezone(offsetInHours.toString())
         .catchError((Object e) => debugPrint('setTimezone failed: $e'));
-    vpnUpdates.listen((msg) {
-      _handleVPNUpdates(msg);
-    });
+    _vpnSub = vpnUpdates.listen(_onVPNUpdate);
 
     // Android records these natively and forwards them for the in-app log.
     // The Apple app and extension leave reports in a shared spool instead.
@@ -129,7 +131,51 @@ class VPN {
     });
   }
 
-  void _handleVPNUpdates(String msg) {
+  void _onVPNUpdate(String msg) {
+    if (!msg.startsWith("Data: Firebase ")) {
+      log.addLog(msg);
+    }
+    if (!msg.startsWith("Data: ") && !msg.contains("VPN Service Destroyed")) {
+      return;
+    }
+    _pendingUpdates.add(msg);
+    if (!_handlingUpdates) {
+      unawaited(_handlePendingUpdates());
+    }
+  }
+
+  Future<void> _handlePendingUpdates() async {
+    _handlingUpdates = true;
+    try {
+      while (_pendingUpdates.isNotEmpty) {
+        final msg = _pendingUpdates.removeFirst();
+        await _handleVPNUpdates(msg)
+            .catchError((Object e, StackTrace s) => _onUpdateFailed(e, s))
+            .timeout(
+              _updateTimeout,
+              onTimeout: () => log.addLog(
+                '[WARN] Still handling "$msg" after '
+                '${_updateTimeout.inSeconds}s, moving on',
+              ),
+            );
+      }
+    } finally {
+      _handlingUpdates = false;
+    }
+  }
+
+  void _onUpdateFailed(Object error, StackTrace stack) {
+    log.addLog(
+      '[ERROR] Core message not handled: ${'$error'.split('\n').first}',
+    );
+    crashReportingService.recordError(
+      error,
+      stack,
+      reason: 'Core message handling failed',
+    );
+  }
+
+  Future<void> _handleVPNUpdates(String msg) async {
     final ref = _container!;
     final loggerNotifier = ref.read(loggerStateProvider.notifier);
     final groupNotifier = ref.read(groupStateProvider.notifier);
@@ -155,22 +201,22 @@ class VPN {
     }
 
     if (msg.startsWith("Data: VPN connected")) {
-      _onSuccessConnect();
+      await _onSuccessConnect();
     }
     if (msg.startsWith("Data: VPN failed")) {
-      _onFailerConnect();
+      await _onFailerConnect();
     }
     if (msg.startsWith("Data: VPN cancelled")) {
-      _closeTunnel(keepConnectionStatus: connectionStateIsError);
+      await _closeTunnel(keepConnectionStatus: connectionStateIsError);
     }
     if (msg.startsWith("Data: VPN group failed")) {
       loggerNotifier.setSwitchingMethod();
     }
     if (msg.startsWith("Data: VPN stopped")) {
-      _onProxyStopped(keepConnectionStatus: connectionStateIsError);
+      await _onProxyStopped(keepConnectionStatus: connectionStateIsError);
     }
     if (msg.startsWith("Data: VPN connecting")) {
-      _onLoading();
+      await _onLoading();
     }
     if (msg.startsWith("Data: Config label: ")) {
       final configLabel = msg.replaceAll("Data: Config label: ", "");
@@ -202,10 +248,8 @@ class VPN {
     }
 
     if (msg.contains("VPN Service Destroyed")) {
-      _onTunnelClosed();
+      await _onTunnelClosed();
     }
-
-    log.addLog(msg);
   }
 
   void _handleCrashEvent(Map<dynamic, dynamic> crashData) {
@@ -222,20 +266,15 @@ class VPN {
     final settings = _container?.read(settingsProvider.notifier);
 
     _setConnectionStep(1);
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      connectionNotifier?.setLoading();
-      loggerNotifier?.setLoading();
-    });
+    connectionNotifier?.setLoading();
+    loggerNotifier?.setLoading();
 
     alertService.heartbeat();
 
     final networkIsConnected = await _networkStatus.checkConnectivity();
     if (!networkIsConnected) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        connectionNotifier?.setNoInternet();
-        alertService.error();
-      });
+      connectionNotifier?.setNoInternet();
+      alertService.error();
 
       // Report network connectivity failure
       crashReportingService.recordVpnError(
@@ -280,9 +319,11 @@ class VPN {
         isDeep,
         healthCheckEnabled,
       );
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+      final status = _container?.read(connectionStateProvider).status;
+      if (status != ConnectionStatus.connected &&
+          status != ConnectionStatus.error) {
         connectionNotifier?.setAnalyzing();
-      });
+      }
     } catch (e, stack) {
       // Report VPN start error
       crashReportingService.recordVpnError(
@@ -334,9 +375,10 @@ class VPN {
     final connectionNotifier = _container?.read(
       connectionStateProvider.notifier,
     );
-    final connectionState = _container?.read(connectionStateProvider);
     final vpnData = await _container?.read(vpnDataProvider.future);
-    if (connectionState?.status != ConnectionStatus.analyzing) {
+    final status = _container?.read(connectionStateProvider).status;
+    if (status != ConnectionStatus.loading &&
+        status != ConnectionStatus.analyzing) {
       return;
     }
 
@@ -350,6 +392,10 @@ class VPN {
     }
     connectionNotifier?.setConnected();
     vpnData?.enableVPN();
+    unawaited(_afterConnected());
+  }
+
+  Future<void> _afterConnected() async {
     await refreshPing();
     alertService.success();
     unawaited(_noticePrivateDns());
