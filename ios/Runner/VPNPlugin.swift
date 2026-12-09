@@ -486,15 +486,33 @@ class VpnPlugin: VpnStatusDelegate {
 }
 
 class ProgressStreamHandlerIOS: NSObject, IosProgressListenerProtocol {
+    private static let lock = NSLock()
+    private static var pending: [String] = []
+    private static var dropped = 0
+
     func onProgress(_ msg: String?) {
-        if let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn") {
-            var logs = defaults.stringArray(forKey: "vpn_logs") ?? []
-            logs.append(msg ?? "")
-            // Only the app empties this list; see PacketTunnelProvider.
-            if logs.count > 500 { logs.removeFirst(logs.count - 500) }
-            defaults.set(logs, forKey: "vpn_logs")
-            defaults.synchronize()
+        let line = msg ?? ""
+        Self.lock.lock()
+        defer { Self.lock.unlock() }
+        if Self.pending.count >= 2000 && !line.hasPrefix("Data: ") {
+            Self.dropped += 1
+        } else {
+            Self.pending.append(line)
         }
+    }
+
+    static func take() -> [String] {
+        lock.lock()
+        defer { lock.unlock() }
+        var lines = pending
+        if dropped > 0 {
+            lines.insert(
+                "[\(dropped) log lines dropped: the core logged faster than the app could take them]",
+                at: 0)
+        }
+        pending = []
+        dropped = 0
+        return lines
     }
 }
 

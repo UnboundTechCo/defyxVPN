@@ -191,10 +191,8 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
       return 0;
     }
     case WM_PROGRESS_RESULT: {
-      std::unique_ptr<std::string> msg_ptr(reinterpret_cast<std::string*>(lparam));
       if (vpn_channel_handler_) {
-        const std::string msg = msg_ptr ? *msg_ptr : std::string();
-        vpn_channel_handler_->HandleProgressResult(msg);
+        vpn_channel_handler_->DrainProgress();
       }
       return 0;
     }

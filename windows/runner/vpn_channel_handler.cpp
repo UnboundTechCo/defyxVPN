@@ -1,6 +1,8 @@
 #include "vpn_channel_handler.h"
 
+#include <cstdint>
 #include <thread>
+#include <utility>
 #include "dxcore_bridge.h"
 #include "system_tray.h"
 
@@ -101,8 +103,7 @@ void VPNChannelHandler::SetupProgressChannel() {
           return;
         }
 
-        PostMessage(parent->window_handle_, WM_PROGRESS_RESULT, 0,
-                    reinterpret_cast<LPARAM>(new std::string(msg)));
+        parent->EnqueueProgress(msg);
 
         if (msg.find("Data: VPN connected") != std::string::npos) {
           {
@@ -665,13 +666,72 @@ void VPNChannelHandler::HandlePingResult(int ping_value) {
   }
 }
 
-void VPNChannelHandler::HandleProgressResult(const std::string& message) {
-  if (progress_sink_) {
+bool VPNChannelHandler::IsStateMessage(const std::string& message) {
+  return message.rfind("Data: ", 0) == 0 ||
+         message.find("VPN Service Destroyed") != std::string::npos;
+}
+
+void VPNChannelHandler::EnqueueProgress(const std::string& message) {
+  std::lock_guard<std::mutex> lock(progress_mutex_);
+  if (progress_queue_.size() < kMaxPendingProgress || IsStateMessage(message)) {
+    progress_queue_.push_back(message);
+  } else {
+    ++progress_dropped_;
+  }
+  if (!progress_wake_posted_) {
+    progress_wake_posted_ =
+        PostMessage(window_handle_, WM_PROGRESS_RESULT, 0, 0) != FALSE;
+  }
+}
+
+void VPNChannelHandler::DrainProgress() {
+  bool more = true;
+  while (more) {
+    ProgressBatch batch;
+    {
+      std::lock_guard<std::mutex> lock(progress_mutex_);
+      batch = TakeProgressLocked(kProgressBatch);
+      progress_wake_posted_ = !progress_queue_.empty();
+      more = progress_wake_posted_ &&
+             PostMessage(window_handle_, WM_PROGRESS_RESULT, 0, 0) == FALSE;
+    }
+    SendProgress(batch);
+  }
+}
+
+VPNChannelHandler::ProgressBatch VPNChannelHandler::TakeProgressLocked(
+    size_t max_lines) {
+  ProgressBatch batch;
+  batch.dropped = progress_dropped_;
+  progress_dropped_ = 0;
+  while (!progress_queue_.empty() && batch.lines.size() < max_lines) {
+    batch.lines.push_back(std::move(progress_queue_.front()));
+    progress_queue_.pop_front();
+  }
+  return batch;
+}
+
+void VPNChannelHandler::SendProgress(const ProgressBatch& batch) {
+  if (!progress_sink_) {
+    return;
+  }
+  if (batch.dropped > 0) {
+    progress_sink_->Success(flutter::EncodableValue(
+        "[" + std::to_string(batch.dropped) +
+        " log lines dropped: the core logged faster than the app could take them]"));
+  }
+  for (const std::string& message : batch.lines) {
     progress_sink_->Success(flutter::EncodableValue(message));
   }
 }
 
 void VPNChannelHandler::HandleStatusResult(const std::string& status) {
+  ProgressBatch pending;
+  {
+    std::lock_guard<std::mutex> lock(progress_mutex_);
+    pending = TakeProgressLocked(SIZE_MAX);
+  }
+  SendProgress(pending);
   if (status_sink_) {
     flutter::EncodableMap m;
     m[flutter::EncodableValue("status")] = flutter::EncodableValue(status);
