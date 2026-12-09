@@ -113,7 +113,7 @@ dependencies {
     implementation(files("libs/DXcore.aar"))
 
     implementation("androidx.activity:activity-ktx:1.7.2")
-    implementation("androidx.core:core-ktx:1.12.0")
+    implementation("androidx.core:core-ktx:1.17.0")
     // Web view proxy override, see AppProxy. Same version webview_flutter uses.
     implementation("androidx.webkit:webkit:1.15.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")

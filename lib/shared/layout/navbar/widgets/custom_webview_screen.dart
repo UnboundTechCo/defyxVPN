@@ -1,5 +1,7 @@
 import 'dart:io';
+
 import 'package:defyx_vpn/core/theme/app_colors.dart';
+import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/shared/tv/tv_support.dart';
 import 'package:defyx_vpn/shared/utils/tv_keyboard_helper.dart';
 import 'package:flutter/material.dart';
@@ -278,23 +280,27 @@ class _CustomWebViewScreenState extends State<CustomWebViewScreen> {
               fontWeight: FontWeight.w600,
             ),
           ),
+          systemOverlayStyle: AppTheme.lightSystemBarIcons,
         ),
-        body: Stack(
-          children: [
-            if (_controller != null)
-              // On TV the web view is not a D-pad focus stop (it would trap
-              // focus); Up/Down scroll it instead, see _handleScrollKeys.
-              ExcludeFocus(
-                excluding: TvSupport.isTv,
-                child: WebViewWidget(controller: _controller!),
-              )
-            else
-              const SizedBox.shrink(),
-            if (_isLoading)
-              Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
-              ),
-          ],
+        body: SafeArea(
+          top: false,
+          child: Stack(
+            children: [
+              if (_controller != null)
+                // On TV the web view is not a D-pad focus stop (it would trap
+                // focus); Up/Down scroll it instead, see _handleScrollKeys.
+                ExcludeFocus(
+                  excluding: TvSupport.isTv,
+                  child: WebViewWidget(controller: _controller!),
+                )
+              else
+                const SizedBox.shrink(),
+              if (_isLoading)
+                Center(
+                  child: CircularProgressIndicator(color: AppColors.primary),
+                ),
+            ],
+          ),
         ),
       ),
     );

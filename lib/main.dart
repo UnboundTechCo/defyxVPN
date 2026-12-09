@@ -37,6 +37,10 @@ void main(List<String> arguments) async {
     return;
   }
 
+  if (Platform.isAndroid) {
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  }
+
   // Silence Dart console logging in release builds.
   // Debug builds keep logs so developers can still trace issues.
   if (kReleaseMode) {

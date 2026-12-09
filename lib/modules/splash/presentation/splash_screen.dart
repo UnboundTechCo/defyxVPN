@@ -4,6 +4,7 @@ import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/modules/core/vpn.dart';
 import 'package:defyx_vpn/modules/core/vpn_bridge.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -65,21 +66,24 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _buildBackground(
-        child: SafeArea(
-          child: Center(
-            child: Column(
-              children: [
-                const Spacer(flex: 8),
-                _buildLogo(),
-                20.h.verticalSpace,
-                _buildTitle(),
-                const Spacer(flex: 9),
-                _buildSubtitle(),
-                60.h.verticalSpace,
-                _buildLoadingIndicator(),
-                const Spacer(flex: 1),
-              ],
+      body: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: AppTheme.lightSystemBarIcons,
+        child: _buildBackground(
+          child: SafeArea(
+            child: Center(
+              child: Column(
+                children: [
+                  const Spacer(flex: 8),
+                  _buildLogo(),
+                  20.h.verticalSpace,
+                  _buildTitle(),
+                  const Spacer(flex: 9),
+                  _buildSubtitle(),
+                  60.h.verticalSpace,
+                  _buildLoadingIndicator(),
+                  const Spacer(flex: 1),
+                ],
+              ),
             ),
           ),
         ),

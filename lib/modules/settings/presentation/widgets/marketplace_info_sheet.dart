@@ -23,6 +23,7 @@ class MarketplaceInfoSheet extends ConsumerStatefulWidget {
     return showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
+      useSafeArea: true,
       isScrollControlled: true,
       enableDrag: false,
       backgroundColor: Colors.transparent,
