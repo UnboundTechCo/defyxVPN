@@ -750,4 +750,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMethodsSubscription => 'Subscription';
+
+  @override
+  String get nextConfigAction => 'NEXT';
+
+  @override
+  String nextConfig(String action) {
+    return '$action CONFIG';
+  }
 }

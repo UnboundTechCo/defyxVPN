@@ -229,5 +229,7 @@
   "settingsMethodsBySeller": "由 {seller} 提供",
   "settingsMethodsDaysLeft": "剩余 {days} 天",
   "settingsMethodsExpired": "已过期",
-  "settingsMethodsSubscription": "订阅"
+  "settingsMethodsSubscription": "订阅",
+  "nextConfigAction": "下一个",
+  "nextConfig": "{action}配置"
 }

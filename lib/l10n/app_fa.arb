@@ -229,5 +229,7 @@
   "settingsMethodsBySeller": "از {seller}",
   "settingsMethodsDaysLeft": "{days} روز مانده",
   "settingsMethodsExpired": "منقضی شده",
-  "settingsMethodsSubscription": "اشتراک"
+  "settingsMethodsSubscription": "اشتراک",
+  "nextConfigAction": "بعدی",
+  "nextConfig": "کانفیگ {action}"
 }

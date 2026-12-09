@@ -716,4 +716,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsMethodsSubscription => '订阅';
+
+  @override
+  String get nextConfigAction => '下一个';
+
+  @override
+  String nextConfig(String action) {
+    return '$action配置';
+  }
 }

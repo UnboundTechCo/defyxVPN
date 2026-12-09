@@ -742,4 +742,12 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get settingsMethodsSubscription => 'اشتراک';
+
+  @override
+  String get nextConfigAction => 'بعدی';
+
+  @override
+  String nextConfig(String action) {
+    return 'کانفیگ $action';
+  }
 }

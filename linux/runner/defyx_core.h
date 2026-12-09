@@ -10,6 +10,7 @@ void LogMessage(const std::string& msg);
 
 bool StartVPN(const std::string& cacheDir, const std::string& flowLine, const std::string& pattern, bool deepScan = false, bool healthCheck = false);
 bool StopVPN();
+bool NextStep();
 void StartTun2Socks(long long fd, const std::string& addr);
 void StopTun2Socks();
 

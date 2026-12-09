@@ -1167,13 +1167,13 @@ abstract class AppLocalizations {
   /// Privacy notice item about Firebase: on by default, turned off in Settings. Shown outside the EU, EEA, UK and Switzerland. Shown as a list item; the app draws the bullet, so do not add one.
   ///
   /// In en, this message translates to:
-  /// **'Usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments.'**
+  /// **'Usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.'**
   String get privacyNoticeTelemetry;
 
   /// Privacy notice item about Firebase, shown in the EU, EEA, UK and Switzerland, where the notice asks with a checkbox below it. Shown as a list item; the app draws the bullet, so do not add one.
   ///
   /// In en, this message translates to:
-  /// **'Only if you allow it below: usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit.'**
+  /// **'Only if you allow it below: usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.'**
   String get privacyNoticeTelemetryOptIn;
 
   /// Label of the consent checkbox in the privacy notice (EU, EEA, UK and Switzerland only)
@@ -1475,6 +1475,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Subscription'**
   String get settingsMethodsSubscription;
+
+  /// The word of nextConfig drawn in green: the action of the control
+  ///
+  /// In en, this message translates to:
+  /// **'NEXT'**
+  String get nextConfigAction;
+
+  /// Control under the ad on the main screen while connected: slide or tap it to switch to the next config. Keep it short, it sits in a small pill.
+  ///
+  /// In en, this message translates to:
+  /// **'{action} CONFIG'**
+  String nextConfig(String action);
 }
 
 class _AppLocalizationsDelegate

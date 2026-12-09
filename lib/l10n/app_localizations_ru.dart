@@ -756,4 +756,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsMethodsSubscription => 'Подписка';
+
+  @override
+  String get nextConfigAction => 'СЛЕДУЮЩИЙ';
+
+  @override
+  String nextConfig(String action) {
+    return '$action КОНФИГ';
+  }
 }

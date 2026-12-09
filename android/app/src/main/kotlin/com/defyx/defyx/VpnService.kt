@@ -227,6 +227,7 @@ class DefyxVpnService : VpnService() {
             splitApps: String
     ): Boolean {
         Log.d(TAG, "startVpn called")
+        val previous = vpnInterface
         try {
             notifyVpnStatus("connecting")
             if (!startAsForeground("DefyxVPN", "Connecting...")) {
@@ -248,7 +249,6 @@ class DefyxVpnService : VpnService() {
 
             applySplitApps(builder, context.packageName, splitMode, splitApps)
 
-            releaseTunnel()
             vpnInterface = builder.establish()
 
             val fd = vpnInterface?.fd ?: -1
@@ -280,6 +280,12 @@ class DefyxVpnService : VpnService() {
             Log.e(TAG, "startVpn failed: ${e.message}", e)
             failTunnel()
             return false
+        } finally {
+            if (previous !== vpnInterface) {
+                try {
+                    previous?.close()
+                } catch (_: Exception) {}
+            }
         }
     }
 
@@ -444,6 +450,15 @@ class DefyxVpnService : VpnService() {
             Android.stopVPN()
         } catch (e: Exception) {
             log("Stop VPN failed: ${e.message}")
+        }
+    }
+
+    fun nextStep(): Boolean {
+        return try {
+            Android.nextStep()
+        } catch (e: Exception) {
+            log("Next step failed: ${e.message}")
+            false
         }
     }
 

@@ -823,6 +823,25 @@ void VPNChannelHandler::HandleMethodCall(FlMethodChannel *channel,
 
             FinishWithBool(method_call, true);
         }
+        else if (strcmp(method, "nextStep") == 0)
+        {
+            const bool switching = defyx_core::NextStep();
+            if (switching)
+            {
+                {
+                    std::lock_guard<std::mutex> lock(self->status_mutex_);
+                    self->vpn_status_ = "connecting";
+                }
+
+                if (self->system_tray_)
+                {
+                    self->system_tray_->UpdateIcon(SystemTray::TrayIconStatus::Connecting);
+                    self->system_tray_->UpdateTooltip("DefyxVPN - Connecting ...");
+                    self->system_tray_->UpdateConnectionStatus(SystemTray::ConnectionStatus::Connecting);
+                }
+            }
+            FinishWithBool(method_call, switching);
+        }
         else if (strcmp(method, "stopVPN") == 0)
         {
             {

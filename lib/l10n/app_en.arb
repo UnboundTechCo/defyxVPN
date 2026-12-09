@@ -1177,5 +1177,21 @@
   "settingsMethodsSubscription": "Subscription",
   "@settingsMethodsSubscription": {
     "description": "Under a plan: the row for the plan's own config (its subscription), next to its locations and SOS backup"
+  },
+
+  "nextConfigAction": "NEXT",
+  "@nextConfigAction": {
+    "description": "The word of nextConfig drawn in green: the action of the control"
+  },
+
+  "nextConfig": "{action} CONFIG",
+  "@nextConfig": {
+    "description": "Control under the ad on the main screen while connected: slide or tap it to switch to the next config. Keep it short, it sits in a small pill.",
+    "placeholders": {
+      "action": {
+        "type": "String",
+        "example": "NEXT"
+      }
+    }
   }
 }
