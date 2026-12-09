@@ -229,5 +229,14 @@
   "settingsMethodsBySeller": "由 {seller} 提供",
   "settingsMethodsDaysLeft": "剩余 {days} 天",
   "settingsMethodsExpired": "已过期",
-  "settingsMethodsSubscription": "订阅"
+  "settingsMethodsSubscription": "订阅",
+  "premiumLandingHeadline": "解锁",
+  "premiumLandingSubheadline": "更多可能",
+  "premiumLandingDescription": "专享独立服务器、自选位置以及无广告体验",
+  "premiumFeatureDedicatedServers": "独立服务器",
+  "premiumFeatureAdFree": "无广告",
+  "premiumFeatureChooseLocation": "自选位置",
+  "premiumFeatureHigherSpeeds": "更快速度",
+  "premiumUnlockAccess": "立即解锁",
+  "premiumLetsExplore": "开始探索"
 }

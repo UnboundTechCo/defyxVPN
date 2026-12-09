@@ -750,4 +750,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMethodsSubscription => 'Subscription';
+
+  @override
+  String get premiumLandingHeadline => 'UNLOCK';
+
+  @override
+  String get premiumLandingSubheadline => 'More Possibilities';
+
+  @override
+  String get premiumLandingDescription =>
+      'Get exclusive access to dedicated servers, preferred locations, and an ad-free experience';
+
+  @override
+  String get premiumFeatureDedicatedServers => 'DEDICATED SERVERS';
+
+  @override
+  String get premiumFeatureAdFree => 'AD-FREE';
+
+  @override
+  String get premiumFeatureChooseLocation => 'CHOOSE YOUR LOCATION';
+
+  @override
+  String get premiumFeatureHigherSpeeds => 'HIGHER SPEEDS';
+
+  @override
+  String get premiumUnlockAccess => 'UNLOCK ACCESS';
+
+  @override
+  String get premiumLetsExplore => 'LET\'S EXPLORE';
 }

@@ -716,4 +716,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsMethodsSubscription => '订阅';
+
+  @override
+  String get premiumLandingHeadline => '解锁';
+
+  @override
+  String get premiumLandingSubheadline => '更多可能';
+
+  @override
+  String get premiumLandingDescription => '专享独立服务器、自选位置以及无广告体验';
+
+  @override
+  String get premiumFeatureDedicatedServers => '独立服务器';
+
+  @override
+  String get premiumFeatureAdFree => '无广告';
+
+  @override
+  String get premiumFeatureChooseLocation => '自选位置';
+
+  @override
+  String get premiumFeatureHigherSpeeds => '更快速度';
+
+  @override
+  String get premiumUnlockAccess => '立即解锁';
+
+  @override
+  String get premiumLetsExplore => '开始探索';
 }

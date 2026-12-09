@@ -39,7 +39,7 @@ class PremiumScreen extends ConsumerWidget {
                       // The nav bar is hidden here, so on TV focus starts on
                       // the back button.
                       child: TvFocusable(
-                        onTap: () => context.go(DefyxVPNRoutes.settings.route),
+                        onTap: () => context.go(DefyxVPNRoutes.premium.route),
                         autofocus: TvSupport.isTv,
                         behavior: HitTestBehavior.deferToChild,
                         borderRadius: BorderRadius.circular(12.r),

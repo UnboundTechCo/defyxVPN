@@ -742,4 +742,32 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get settingsMethodsSubscription => 'اشتراک';
+
+  @override
+  String get premiumLandingHeadline => 'دسترسی به';
+
+  @override
+  String get premiumLandingSubheadline => 'امکانات بیشتر';
+
+  @override
+  String get premiumLandingDescription =>
+      'به سرورهای اختصاصی، لوکیشن‌های دلخواه و تجربه‌ای بدون تبلیغات دسترسی ویژه داشته باشید';
+
+  @override
+  String get premiumFeatureDedicatedServers => 'سرورهای اختصاصی';
+
+  @override
+  String get premiumFeatureAdFree => 'بدون تبلیغات';
+
+  @override
+  String get premiumFeatureChooseLocation => 'انتخاب لوکیشن';
+
+  @override
+  String get premiumFeatureHigherSpeeds => 'سرعت بالاتر';
+
+  @override
+  String get premiumUnlockAccess => 'دریافت دسترسی';
+
+  @override
+  String get premiumLetsExplore => 'بزن بریم';
 }

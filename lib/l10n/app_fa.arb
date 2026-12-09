@@ -229,5 +229,14 @@
   "settingsMethodsBySeller": "از {seller}",
   "settingsMethodsDaysLeft": "{days} روز مانده",
   "settingsMethodsExpired": "منقضی شده",
-  "settingsMethodsSubscription": "اشتراک"
+  "settingsMethodsSubscription": "اشتراک",
+  "premiumLandingHeadline": "دسترسی به",
+  "premiumLandingSubheadline": "امکانات بیشتر",
+  "premiumLandingDescription": "به سرورهای اختصاصی، لوکیشن‌های دلخواه و تجربه‌ای بدون تبلیغات دسترسی ویژه داشته باشید",
+  "premiumFeatureDedicatedServers": "سرورهای اختصاصی",
+  "premiumFeatureAdFree": "بدون تبلیغات",
+  "premiumFeatureChooseLocation": "انتخاب لوکیشن",
+  "premiumFeatureHigherSpeeds": "سرعت بالاتر",
+  "premiumUnlockAccess": "دریافت دسترسی",
+  "premiumLetsExplore": "بزن بریم"
 }

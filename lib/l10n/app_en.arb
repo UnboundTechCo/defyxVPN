@@ -1177,5 +1177,50 @@
   "settingsMethodsSubscription": "Subscription",
   "@settingsMethodsSubscription": {
     "description": "Under a plan: the row for the plan's own config (its subscription), next to its locations and SOS backup"
+  },
+
+  "premiumLandingHeadline": "UNLOCK",
+  "@premiumLandingHeadline": {
+    "description": "Premium tab - first line of the headline, in large green letters, above premiumLandingSubheadline"
+  },
+
+  "premiumLandingSubheadline": "More Possibilities",
+  "@premiumLandingSubheadline": {
+    "description": "Premium tab - second line of the headline, under premiumLandingHeadline"
+  },
+
+  "premiumLandingDescription": "Get exclusive access to dedicated servers, preferred locations, and an ad-free experience",
+  "@premiumLandingDescription": {
+    "description": "Premium tab - text under the headline"
+  },
+
+  "premiumFeatureDedicatedServers": "DEDICATED SERVERS",
+  "@premiumFeatureDedicatedServers": {
+    "description": "Premium tab - feature badge"
+  },
+
+  "premiumFeatureAdFree": "AD-FREE",
+  "@premiumFeatureAdFree": {
+    "description": "Premium tab - feature badge"
+  },
+
+  "premiumFeatureChooseLocation": "CHOOSE YOUR LOCATION",
+  "@premiumFeatureChooseLocation": {
+    "description": "Premium tab - feature badge"
+  },
+
+  "premiumFeatureHigherSpeeds": "HIGHER SPEEDS",
+  "@premiumFeatureHigherSpeeds": {
+    "description": "Premium tab - feature badge"
+  },
+
+  "premiumUnlockAccess": "UNLOCK ACCESS",
+  "@premiumUnlockAccess": {
+    "description": "Premium tab - button shown when signed out; opens the Premium sign-in"
+  },
+
+  "premiumLetsExplore": "LET'S EXPLORE",
+  "@premiumLetsExplore": {
+    "description": "Premium tab - button shown when signed in; opens the Premium plans"
   }
 }

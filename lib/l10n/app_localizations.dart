@@ -1167,13 +1167,13 @@ abstract class AppLocalizations {
   /// Privacy notice item about Firebase: on by default, turned off in Settings. Shown outside the EU, EEA, UK and Switzerland. Shown as a list item; the app draws the bullet, so do not add one.
   ///
   /// In en, this message translates to:
-  /// **'Usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments.'**
+  /// **'Usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.'**
   String get privacyNoticeTelemetry;
 
   /// Privacy notice item about Firebase, shown in the EU, EEA, UK and Switzerland, where the notice asks with a checkbox below it. Shown as a list item; the app draws the bullet, so do not add one.
   ///
   /// In en, this message translates to:
-  /// **'Only if you allow it below: usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit.'**
+  /// **'Only if you allow it below: usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.'**
   String get privacyNoticeTelemetryOptIn;
 
   /// Label of the consent checkbox in the privacy notice (EU, EEA, UK and Switzerland only)
@@ -1475,6 +1475,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Subscription'**
   String get settingsMethodsSubscription;
+
+  /// Premium tab - first line of the headline, in large green letters, above premiumLandingSubheadline
+  ///
+  /// In en, this message translates to:
+  /// **'UNLOCK'**
+  String get premiumLandingHeadline;
+
+  /// Premium tab - second line of the headline, under premiumLandingHeadline
+  ///
+  /// In en, this message translates to:
+  /// **'More Possibilities'**
+  String get premiumLandingSubheadline;
+
+  /// Premium tab - text under the headline
+  ///
+  /// In en, this message translates to:
+  /// **'Get exclusive access to dedicated servers, preferred locations, and an ad-free experience'**
+  String get premiumLandingDescription;
+
+  /// Premium tab - feature badge
+  ///
+  /// In en, this message translates to:
+  /// **'DEDICATED SERVERS'**
+  String get premiumFeatureDedicatedServers;
+
+  /// Premium tab - feature badge
+  ///
+  /// In en, this message translates to:
+  /// **'AD-FREE'**
+  String get premiumFeatureAdFree;
+
+  /// Premium tab - feature badge
+  ///
+  /// In en, this message translates to:
+  /// **'CHOOSE YOUR LOCATION'**
+  String get premiumFeatureChooseLocation;
+
+  /// Premium tab - feature badge
+  ///
+  /// In en, this message translates to:
+  /// **'HIGHER SPEEDS'**
+  String get premiumFeatureHigherSpeeds;
+
+  /// Premium tab - button shown when signed out; opens the Premium sign-in
+  ///
+  /// In en, this message translates to:
+  /// **'UNLOCK ACCESS'**
+  String get premiumUnlockAccess;
+
+  /// Premium tab - button shown when signed in; opens the Premium plans
+  ///
+  /// In en, this message translates to:
+  /// **'LET\'S EXPLORE'**
+  String get premiumLetsExplore;
 }
 
 class _AppLocalizationsDelegate

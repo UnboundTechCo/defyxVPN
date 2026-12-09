@@ -229,5 +229,14 @@
   "settingsMethodsBySeller": "от {seller}",
   "settingsMethodsDaysLeft": "{days, plural, one{Остался {days} день} few{Осталось {days} дня} many{Осталось {days} дней} other{Осталось {days} дня}}",
   "settingsMethodsExpired": "Истёк",
-  "settingsMethodsSubscription": "Подписка"
+  "settingsMethodsSubscription": "Подписка",
+  "premiumLandingHeadline": "ОТКРОЙТЕ",
+  "premiumLandingSubheadline": "Больше возможностей",
+  "premiumLandingDescription": "Получите эксклюзивный доступ к выделенным серверам, выбору локации и работе без рекламы",
+  "premiumFeatureDedicatedServers": "ВЫДЕЛЕННЫЕ СЕРВЕРЫ",
+  "premiumFeatureAdFree": "БЕЗ РЕКЛАМЫ",
+  "premiumFeatureChooseLocation": "ВЫБОР ЛОКАЦИИ",
+  "premiumFeatureHigherSpeeds": "ВЫСОКАЯ СКОРОСТЬ",
+  "premiumUnlockAccess": "ПОЛУЧИТЬ ДОСТУП",
+  "premiumLetsExplore": "ПОСМОТРЕТЬ"
 }
