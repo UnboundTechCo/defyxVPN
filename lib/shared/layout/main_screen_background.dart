@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:defyx_vpn/core/theme/app_colors.dart';
+import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
 
 class MainScreenBackground extends StatelessWidget {
@@ -15,24 +16,25 @@ class MainScreenBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      extendBody: true,
-      appBar: connectionStatus == ConnectionStatus.connected
-          ? AppBar(
-              backgroundColor: Colors.black,
-              elevation: 0,
-              systemOverlayStyle: SystemUiOverlayStyle.light,
-              toolbarHeight: 0,
-            )
-          : null,
-      body: AnimatedContainer(
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeInOut,
-        width: double.infinity,
-        decoration: BoxDecoration(
-          gradient: _getCurrentGradient(connectionStatus),
+    final gradient = _getCurrentGradient(connectionStatus);
+    final bottomBrightness = ThemeData.estimateBrightnessForColor(
+      gradient.colors.last,
+    );
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.lightSystemBarIcons.copyWith(
+        systemNavigationBarIconBrightness: bottomBrightness == Brightness.dark
+            ? Brightness.light
+            : Brightness.dark,
+      ),
+      child: Scaffold(
+        extendBody: true,
+        body: AnimatedContainer(
+          duration: const Duration(milliseconds: 400),
+          curve: Curves.easeInOut,
+          width: double.infinity,
+          decoration: BoxDecoration(gradient: gradient),
+          child: child,
         ),
-        child: child,
       ),
     );
   }

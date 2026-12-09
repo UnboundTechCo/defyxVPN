@@ -83,6 +83,8 @@ class VpnPlugin: VpnStatusDelegate {
             startVPN(call.arguments as? [String: Any], result)
         case "stopVPN":
             stopVPN(result)
+        case "nextStep":
+            nextStep(result)
         case "setAsnName":
             setAsnName(result)
         case "setTimezone":
@@ -432,6 +434,12 @@ class VpnPlugin: VpnStatusDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) { disconnect() }
     }
 
+    private func nextStep(_ result: @escaping FlutterResult) {
+        VpnService.shared.sendTunnelMessage(["command": "NEXT_STEP"]) { response in
+            DispatchQueue.main.async { result(response == "NEXT_STEP_STARTED") }
+        }
+    }
+
     private func startTunnel(_ arguments: [String: Any]?, _ result: @escaping FlutterResult) {
         let message = [
             "command": "START_TUNNEL",
@@ -486,44 +494,38 @@ class VpnPlugin: VpnStatusDelegate {
 }
 
 class ProgressStreamHandlerIOS: NSObject, IosProgressListenerProtocol {
+    private static let lock = NSLock()
+    private static var pending: [String] = []
+    private static var dropped = 0
+
     func onProgress(_ msg: String?) {
-        if let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn") {
-            var logs = defaults.stringArray(forKey: "vpn_logs") ?? []
-            logs.append(msg ?? "")
-            // Only the app empties this list; see PacketTunnelProvider.
-            if logs.count > 500 { logs.removeFirst(logs.count - 500) }
-            defaults.set(logs, forKey: "vpn_logs")
-            defaults.synchronize()
+        let line = msg ?? ""
+        Self.lock.lock()
+        defer { Self.lock.unlock() }
+        if Self.pending.count >= 2000 && !line.hasPrefix("Data: ") {
+            Self.dropped += 1
+        } else {
+            Self.pending.append(line)
         }
+    }
+
+    static func take() -> [String] {
+        lock.lock()
+        defer { lock.unlock() }
+        var lines = pending
+        if dropped > 0 {
+            lines.insert(
+                "[\(dropped) log lines dropped: the core logged faster than the app could take them]",
+                at: 0)
+        }
+        pending = []
+        dropped = 0
+        return lines
     }
 }
 
 class CrashStreamHandlerIOS: NSObject, IosCrashListenerProtocol {
     func onCrash(_ functionName: String?, errorMessage: String?, stackTrace: String?) {
-        // Store crash info in UserDefaults for main app to retrieve
-        if let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn") {
-            var crashes = defaults.array(forKey: "go_crashes") as? [[String: String]] ?? []
-            
-            let crashInfo: [String: String] = [
-                "functionName": functionName ?? "unknown",
-                "errorMessage": errorMessage ?? "unknown",
-                "stackTrace": stackTrace ?? "",
-                "platform": "ios",
-                "timestamp": ISO8601DateFormatter().string(from: Date())
-            ]
-            
-            crashes.append(crashInfo)
-            
-            // Keep only last 100 crashes to avoid excessive storage
-            if crashes.count > 100 {
-                crashes = Array(crashes.suffix(100))
-            }
-            
-            defaults.set(crashes, forKey: "go_crashes")
-            defaults.synchronize()
-            
-            // Also log to console for debugging
-            print("🔥 Go panic recovered: \(functionName ?? "unknown") - \(errorMessage ?? "unknown")")
-        }
+        AppleGoCrashQueue.record(functionName: functionName, stackTrace: stackTrace, source: "dxcore")
     }
 }

@@ -47,6 +47,15 @@ class MainScreenLogic {
     }
   }
 
+  Future<bool> nextConfig() async {
+    try {
+      return await VPN(ProviderScope.containerOf(ref.context)).nextConfig();
+    } catch (e) {
+      debugPrint('Next config failed: $e');
+      return false;
+    }
+  }
+
   Future<void> checkAndReconnect() async {
     final connectionState = ref.read(connectionStateProvider);
     if (connectionState.status == ConnectionStatus.connected) {

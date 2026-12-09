@@ -896,11 +896,11 @@
     "description": "Privacy notice item about the app's own requests. Shown as a list item; the app draws the bullet, so do not add one."
   },
 
-  "privacyNoticeTelemetry": "Usage statistics and crash reports go to Google Firebase. They include your internet provider's name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments.",
+  "privacyNoticeTelemetry": "Usage statistics and crash reports go to Google Firebase. They include your internet provider's name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.",
   "@privacyNoticeTelemetry": {
     "description": "Privacy notice item about Firebase: on by default, turned off in Settings. Shown outside the EU, EEA, UK and Switzerland. Shown as a list item; the app draws the bullet, so do not add one."
   },
-  "privacyNoticeTelemetryOptIn": "Only if you allow it below: usage statistics and crash reports go to Google Firebase. They include your internet provider's name, the connection method and the country of the VPN exit.",
+  "privacyNoticeTelemetryOptIn": "Only if you allow it below: usage statistics and crash reports go to Google Firebase. They include your internet provider's name, the connection method and the country of the VPN exit. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.",
   "@privacyNoticeTelemetryOptIn": {
     "description": "Privacy notice item about Firebase, shown in the EU, EEA, UK and Switzerland, where the notice asks with a checkbox below it. Shown as a list item; the app draws the bullet, so do not add one."
   },
@@ -1177,5 +1177,66 @@
   "settingsMethodsSubscription": "Subscription",
   "@settingsMethodsSubscription": {
     "description": "Under a plan: the row for the plan's own config (its subscription), next to its locations and SOS backup"
+  },
+
+  "premiumLandingHeadline": "UNLOCK",
+  "@premiumLandingHeadline": {
+    "description": "Premium tab - first line of the headline, in large green letters, above premiumLandingSubheadline"
+  },
+
+  "premiumLandingSubheadline": "More Possibilities",
+  "@premiumLandingSubheadline": {
+    "description": "Premium tab - second line of the headline, under premiumLandingHeadline"
+  },
+
+  "premiumLandingDescription": "Get exclusive access to dedicated servers, preferred locations, and an ad-free experience",
+  "@premiumLandingDescription": {
+    "description": "Premium tab - text under the headline"
+  },
+
+  "premiumFeatureDedicatedServers": "DEDICATED SERVERS",
+  "@premiumFeatureDedicatedServers": {
+    "description": "Premium tab - feature badge"
+  },
+
+  "premiumFeatureAdFree": "AD-FREE",
+  "@premiumFeatureAdFree": {
+    "description": "Premium tab - feature badge"
+  },
+
+  "premiumFeatureChooseLocation": "CHOOSE YOUR LOCATION",
+  "@premiumFeatureChooseLocation": {
+    "description": "Premium tab - feature badge"
+  },
+
+  "premiumFeatureHigherSpeeds": "HIGHER SPEEDS",
+  "@premiumFeatureHigherSpeeds": {
+    "description": "Premium tab - feature badge"
+  },
+
+  "premiumUnlockAccess": "UNLOCK ACCESS",
+  "@premiumUnlockAccess": {
+    "description": "Premium tab - button shown when signed out; opens the Premium sign-in"
+  },
+
+  "premiumLetsExplore": "LET'S EXPLORE",
+  "@premiumLetsExplore": {
+    "description": "Premium tab - button shown when signed in; opens the Premium plans"
+  },
+
+  "nextConfigAction": "NEXT",
+  "@nextConfigAction": {
+    "description": "The word of nextConfig drawn in green: the action of the control"
+  },
+
+  "nextConfig": "{action} CONFIG",
+  "@nextConfig": {
+    "description": "Control under the ad on the main screen while connected: slide or tap it to switch to the next config. Keep it short, it sits in a small pill.",
+    "placeholders": {
+      "action": {
+        "type": "String",
+        "example": "NEXT"
+      }
+    }
   }
 }

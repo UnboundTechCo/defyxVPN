@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:defyx_vpn/firebase_options.dart';
 import 'package:defyx_vpn/modules/core/desktop_tunnel/tunnel_process.dart';
@@ -22,6 +24,7 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'app/app.dart';
 
 void main(List<String> arguments) async {
@@ -32,6 +35,10 @@ void main(List<String> arguments) async {
   if (TunnelProcess.matches(arguments)) {
     await TunnelProcess.run(arguments);
     return;
+  }
+
+  if (Platform.isAndroid) {
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   }
 
   // Silence Dart console logging in release builds.
@@ -105,8 +112,7 @@ void main(List<String> arguments) async {
 
   // A Go crash in the last run, which setCacheDir has just moved aside, and
   // an exception of the iOS/macOS tunnel extension.
-  await CoreCrashLog.reportPrevious(vpnCacheDir);
-  await TunnelCrashLog.reportPrevious(vpnCacheDir);
+  unawaited(PreviousCrashReports.instance.start(vpnCacheDir));
 
   // Only lock orientation on mobile devices, not on Android TV
   if (Platform.isAndroid || Platform.isIOS) {
@@ -139,9 +145,8 @@ void main(List<String> arguments) async {
   );
 }
 
-/// Sends uncaught errors to Crashlytics (Android, iOS, macOS) or, on Windows
-/// and Linux, to the local log and, while sharing is on, to analytics as
-/// `exception` events (DesktopAnalytics; the Firebase SDKs don't exist there).
+/// Sends uncaught errors to Crashlytics on Android and Apple systems and
+/// records them locally and via the crash intake on Windows and Linux.
 Future<void> _setUpErrorReporting() async {
   if (Platform.isWindows || Platform.isLinux) {
     FlutterError.onError = (errorDetails) {

@@ -11,6 +11,7 @@ import 'package:defyx_vpn/modules/main/application/main_screen_provider.dart';
 import 'package:defyx_vpn/modules/main/presentation/widgets/connection_button.dart';
 import 'package:defyx_vpn/modules/main/presentation/widgets/ads_widget.dart';
 import 'package:defyx_vpn/modules/main/presentation/widgets/dino.dart';
+import 'package:defyx_vpn/modules/main/presentation/widgets/next_config_slider.dart';
 import 'package:defyx_vpn/modules/settings/providers/settings_provider.dart';
 import 'package:defyx_vpn/shared/providers/premium_provider.dart';
 import 'package:defyx_vpn/shared/layout/main_screen_background.dart';
@@ -18,6 +19,7 @@ import 'package:defyx_vpn/shared/layout/navbar/defyx_navbar.dart';
 import 'package:defyx_vpn/modules/main/presentation/widgets/header_section.dart';
 import 'package:defyx_vpn/modules/main/presentation/widgets/tips_widget.dart';
 import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
+import 'package:defyx_vpn/shared/providers/flow_line_provider.dart';
 import 'package:defyx_vpn/shared/providers/ad_readiness_coordinator.dart';
 import 'package:defyx_vpn/shared/services/animation_service.dart';
 import 'package:defyx_vpn/shared/services/telemetry_consent.dart';
@@ -229,6 +231,11 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     final hasActiveAd = ref.watch(hasActiveAdProvider);
     final showTips =
         connectionState.status == ConnectionStatus.disconnected && !hasActiveAd;
+    final totalSteps = ref.watch(
+      flowLineProvider.select((state) => state.totalSteps),
+    );
+    final showNextConfig =
+        connectionState.status == ConnectionStatus.connected && totalSteps != 1;
 
     final connectionButtonTop = 130.h;
     final adBox = _adBoxGeometry(
@@ -357,6 +364,24 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                     bottom: DefyxNavBar.coveredHeight(context) + 15.h,
                     child: const TipsSlider(),
                   ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: DefyxNavBar.coveredHeight(context) + _nextConfigGap,
+                  child: Center(
+                    child: AnimatedSwitcher(
+                      duration: _animationService.adjustDuration(
+                        const Duration(milliseconds: 300),
+                      ),
+                      child: showNextConfig
+                          ? NextConfigSlider(
+                              key: const ValueKey('nextConfig'),
+                              onNext: _logic.nextConfig,
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -382,7 +407,8 @@ class _MainScreenState extends ConsumerState<MainScreen> {
         MediaQuery.sizeOf(context).height -
         MediaQuery.paddingOf(context).top -
         DefyxNavBar.coveredHeight(context) -
-        8.h;
+        NextConfigSlider.height -
+        2 * _nextConfigGap;
     final fullHeight = 280.h;
     // Shrink first: the AdMob card appears just as the user taps the shield
     // (to connect), so it shouldn't sit over the shield. The AdMob card
@@ -397,6 +423,8 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     );
     return (top: top, height: height);
   }
+
+  double get _nextConfigGap => 12.h;
 
   bool get _shouldShowAd =>
       ref.watch(hasActiveAdProvider) && ref.watch(adsAllowedProvider);

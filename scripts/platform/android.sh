@@ -17,12 +17,14 @@ build_android() {
         local bundle_dir="$PROJECT_ROOT/build/app/outputs/bundle"
         echo -e "${GREEN}Building Android TV appbundle for Google Play...${NC}"
         flutter build appbundle --release -P tvBuild=true || exit 1
+        upload_android_crash_symbols -PtvBuild=true
         mkdir -p "$bundle_dir/tv"
         mv "$bundle_dir/release/app-release.aab" "$bundle_dir/tv/app-tv-release.aab" || exit 1
         echo -e "${GREEN}✅ TV AAB built: $bundle_dir/tv/app-tv-release.aab${NC}"
 
         echo -e "${GREEN}Building appbundle for Google Play...${NC}"
         flutter build appbundle --release || exit 1
+        upload_android_crash_symbols
         echo -e "${GREEN}✅ AAB built successfully${NC}"
     elif [ "$build_type" == "github" ]; then
         echo -e "${GREEN}Building APKs for GitHub...${NC}"
@@ -30,6 +32,7 @@ build_android() {
         # later, at attestation, with "Could not find subject".
         flutter build apk --release || exit 1
         flutter build apk --split-per-abi --release || exit 1
+        upload_android_crash_symbols
         
         # Get version for file renaming
         local version=$(grep "^version: " "$PUBSPEC_FILE" | cut -d' ' -f2)
@@ -66,5 +69,11 @@ build_android() {
     else
         echo -e "${RED}❌ Invalid Android build type: $build_type${NC}"
         exit 1
+    fi
+}
+
+upload_android_crash_symbols() {
+    if ! (cd "$PROJECT_ROOT/android" && ./gradlew :app:uploadCrashlyticsSymbolFileRelease "$@"); then
+        echo -e "${YELLOW}⚠️ Android Crashlytics native symbol upload failed${NC}"
     fi
 }

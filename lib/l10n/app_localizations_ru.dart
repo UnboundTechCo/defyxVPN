@@ -573,11 +573,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get privacyNoticeTelemetry =>
-      'Статистика использования и отчёты о сбоях отправляются в Google Firebase. Они включают название вашего интернет-провайдера, способ подключения и страну выхода VPN. Чтобы отключить это, выключите «Отправка диагностики» в настройках, в разделе «Диагностика и эксперименты».';
+      'Статистика использования и отчёты о сбоях отправляются в Google Firebase. Они включают название вашего интернет-провайдера, способ подключения и страну выхода VPN. Чтобы отключить это, выключите «Отправка диагностики» в настройках, в разделе «Диагностика и эксперименты». На Windows и Linux DefyxVPN передаёт отчёты о сбоях в Cloud Firestore.';
 
   @override
   String get privacyNoticeTelemetryOptIn =>
-      'Только если вы разрешите это ниже: статистика использования и отчёты о сбоях отправляются в Google Firebase. Они включают название вашего интернет-провайдера, способ подключения и страну выхода VPN.';
+      'Только если вы разрешите это ниже: статистика использования и отчёты о сбоях отправляются в Google Firebase. Они включают название вашего интернет-провайдера, способ подключения и страну выхода VPN. На Windows и Linux DefyxVPN передаёт отчёты о сбоях в Cloud Firestore.';
 
   @override
   String get privacyNoticeShareDiagnostics =>
@@ -756,4 +756,40 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsMethodsSubscription => 'Подписка';
+
+  @override
+  String get premiumLandingHeadline => 'ОТКРОЙТЕ';
+
+  @override
+  String get premiumLandingSubheadline => 'Больше возможностей';
+
+  @override
+  String get premiumLandingDescription =>
+      'Получите эксклюзивный доступ к выделенным серверам, выбору локации и работе без рекламы';
+
+  @override
+  String get premiumFeatureDedicatedServers => 'ВЫДЕЛЕННЫЕ СЕРВЕРЫ';
+
+  @override
+  String get premiumFeatureAdFree => 'БЕЗ РЕКЛАМЫ';
+
+  @override
+  String get premiumFeatureChooseLocation => 'ВЫБОР ЛОКАЦИИ';
+
+  @override
+  String get premiumFeatureHigherSpeeds => 'ВЫСОКАЯ СКОРОСТЬ';
+
+  @override
+  String get premiumUnlockAccess => 'ПОЛУЧИТЬ ДОСТУП';
+
+  @override
+  String get premiumLetsExplore => 'ПОСМОТРЕТЬ';
+
+  @override
+  String get nextConfigAction => 'СЛЕДУЮЩИЙ';
+
+  @override
+  String nextConfig(String action) {
+    return '$action КОНФИГ';
+  }
 }

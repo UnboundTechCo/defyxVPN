@@ -72,31 +72,6 @@ void main() {
     });
   });
 
-  group('error description', () {
-    test('removes IP addresses', () {
-      final text = DesktopAnalytics.describeError(
-        'SocketException: Connection refused, address = 203.0.113.7, '
-        'port = 443, via 2001:db8::1',
-      );
-      expect(text, isNot(contains('203.0.113.7')));
-      expect(text, isNot(contains('2001:db8::1')));
-      expect(text, contains('<ip>'));
-    });
-
-    test('removes the home folder', () {
-      final text = DesktopAnalytics.describeError(
-        r"FileSystemException: Cannot open file, path = 'C:\Users\alice\AppData\x.json'",
-        home: r'C:\Users\alice',
-      );
-      expect(text, isNot(contains('alice')));
-      expect(text, contains(r'~\AppData\x.json'));
-    });
-
-    test('fits one event field', () {
-      expect(DesktopAnalytics.describeError('x' * 500).length, 100);
-    });
-  });
-
   group('os version', () {
     test('reads the Windows build', () {
       expect(

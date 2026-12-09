@@ -568,11 +568,11 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get privacyNoticeTelemetry =>
-      'آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره. اگه نخوای، می‌تونی «ارسال داده‌های عیب‌یابی» رو توی ترجیحات، بخش «عیب‌یابی و آزمایش‌ها»، خاموش کنی.';
+      'آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره. اگه نخوای، می‌تونی «ارسال داده‌های عیب‌یابی» رو توی ترجیحات، بخش «عیب‌یابی و آزمایش‌ها»، خاموش کنی. در ویندوز و لینوکس، دیفیکس گزارش‌های خرابی را به سرویس Cloud Firestore می‌فرستد.';
 
   @override
   String get privacyNoticeTelemetryOptIn =>
-      'فقط اگر پایین اجازه بدی: آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره.';
+      'فقط اگر پایین اجازه بدی: آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره. در ویندوز و لینوکس، دیفیکس گزارش‌های خرابی را به سرویس Cloud Firestore می‌فرستد.';
 
   @override
   String get privacyNoticeShareDiagnostics =>
@@ -742,4 +742,40 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get settingsMethodsSubscription => 'اشتراک';
+
+  @override
+  String get premiumLandingHeadline => 'دسترسی به';
+
+  @override
+  String get premiumLandingSubheadline => 'امکانات بیشتر';
+
+  @override
+  String get premiumLandingDescription =>
+      'به سرورهای اختصاصی، لوکیشن‌های دلخواه و تجربه‌ای بدون تبلیغات دسترسی ویژه داشته باشید';
+
+  @override
+  String get premiumFeatureDedicatedServers => 'سرورهای اختصاصی';
+
+  @override
+  String get premiumFeatureAdFree => 'بدون تبلیغات';
+
+  @override
+  String get premiumFeatureChooseLocation => 'انتخاب لوکیشن';
+
+  @override
+  String get premiumFeatureHigherSpeeds => 'سرعت بالاتر';
+
+  @override
+  String get premiumUnlockAccess => 'دریافت دسترسی';
+
+  @override
+  String get premiumLetsExplore => 'بزن بریم';
+
+  @override
+  String get nextConfigAction => 'بعدی';
+
+  @override
+  String nextConfig(String action) {
+    return 'کانفیگ $action';
+  }
 }
