@@ -24,6 +24,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
 import androidx.core.app.ActivityCompat
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -241,6 +242,19 @@ class MainActivity : FlutterActivity() {
     override fun onResume() {
         super.onResume()
         if (!vpnServiceStarted) startVpnService()
+    }
+
+    override fun onPostResume() {
+        super.onPostResume()
+
+        // Android 15+ already enforces edge-to-edge for our target. On older
+        // versions, configure the bars after Flutter restores its window flags.
+        if (Build.VERSION.SDK_INT in Build.VERSION_CODES.O until Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            WindowCompat.enableEdgeToEdge(window)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.isNavigationBarContrastEnforced = true
+            }
+        }
     }
 
     // Android refuses to start a service while the app counts as in the

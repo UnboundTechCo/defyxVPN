@@ -98,7 +98,6 @@ class _SpeedTestScreenState extends ConsumerState<SpeedTestScreen> {
     return MainScreenBackground(
       connectionStatus: connectionState.status,
       child: SafeArea(
-        bottom: false,
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
