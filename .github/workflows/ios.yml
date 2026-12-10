@@ -9,6 +9,8 @@ on:
 jobs:
   build-ios:
     runs-on: macos-26
+    # Usually about 13 minutes; a stuck build would otherwise hold the runner for 6 hours.
+    timeout-minutes: 60
 
     steps:
       - name: Checkout
@@ -118,11 +120,15 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-release
+          # A re-run replaces what an earlier attempt uploaded.
+          overwrite: true
           path: ${{ steps.ipa.outputs.path }}
 
       - name: Upload dSYMs artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-dsyms
+          # A re-run replaces what an earlier attempt uploaded.
+          overwrite: true
           path: build/ios/archive/Runner.xcarchive/dSYMs
           if-no-files-found: warn
