@@ -120,9 +120,12 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   # Builds. Each keeps its files as artifacts of this run; none publishes.
+  # The if: is needed: off release dxcore-lock is skipped, and GitHub skips
+  # every job after a skipped one unless its condition says otherwise.
 
   android:
     needs: plan
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
     uses: ./.github/workflows/android.yml
     secrets: inherit
     permissions:
@@ -132,6 +135,7 @@ jobs:
 
   ios:
     needs: plan
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
     uses: ./.github/workflows/ios.yml
     secrets: inherit
     permissions:
@@ -141,6 +145,7 @@ jobs:
 
   macos:
     needs: plan
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
     uses: ./.github/workflows/macos.yml
     secrets: inherit
     permissions:
@@ -150,6 +155,7 @@ jobs:
 
   windows:
     needs: plan
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
     uses: ./.github/workflows/windows.yml
     secrets: inherit
     permissions:
@@ -157,6 +163,7 @@ jobs:
 
   windows-store:
     needs: plan
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
     uses: ./.github/workflows/windows-store.yml
     secrets: inherit
     permissions:
@@ -166,6 +173,7 @@ jobs:
 
   linux:
     needs: plan
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
     uses: ./.github/workflows/linux.yml
     secrets: inherit
     permissions:
