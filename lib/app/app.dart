@@ -17,6 +17,7 @@ import 'package:defyx_vpn/shared/providers/connection_state_provider.dart'
     as conn;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:defyx_vpn/shared/services/animation_service.dart';
@@ -243,9 +244,12 @@ class _AppState extends ConsumerState<App> {
 
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(1.0)),
-      child: FocusTraversalGroup(
-        policy: _dpadTraversalPolicy,
-        child: child ?? const SizedBox.shrink(),
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: AppTheme.darkSystemBarIcons,
+        child: FocusTraversalGroup(
+          policy: _dpadTraversalPolicy,
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
     );
   }

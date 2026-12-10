@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/layout/main_screen_background.dart';
+import 'package:defyx_vpn/shared/layout/navbar/defyx_navbar.dart';
 import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
 import 'package:defyx_vpn/shared/tv/tv_support.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
@@ -60,6 +61,7 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
     final connectionState = ref.watch(connectionStateProvider);
     final mode = ref.watch(splitTunnelProvider.select((c) => c.mode));
     final l10n = AppLocalizations.of(context);
+    final bottomSpacing = DefyxNavBar.coveredHeight(context) + 45.h;
 
     return MainScreenBackground(
       connectionStatus: connectionState.status,
@@ -120,7 +122,7 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
                     ),
                   ),
                   _buildTabContent(),
-                  SliverToBoxAdapter(child: SizedBox(height: 130.h)),
+                  SliverToBoxAdapter(child: SizedBox(height: bottomSpacing)),
                 ],
               ),
             ),

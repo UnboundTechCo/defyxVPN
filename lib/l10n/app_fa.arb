@@ -178,8 +178,8 @@
   "privacyNoticeTitle": "اطلاعیه حریم خصوصی",
   "privacyNoticeIntro": "دیفیکس چه چیزهایی رو، به کجا می‌فرسته:",
   "privacyNoticeConnection": "هنگام باز شدن برنامه و هنگام اتصال، تنظیمات اتصال دریافت میشه و ارائه‌دهنده اینترنتت از روی نشانی IP شناسایی میشه؛ این کار از طریق سرورهای دیفیکس و سرویس‌های شناسایی IP مثل freeipapi.com و ip.sb انجام میشه. هنگام ورود به حساب پریمیوم، اطلاعات حسابت ارسال میشه.",
-  "privacyNoticeTelemetry": "آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره. اگه نخوای، می‌تونی «ارسال داده‌های عیب‌یابی» رو توی ترجیحات، بخش «عیب‌یابی و آزمایش‌ها»، خاموش کنی.",
-  "privacyNoticeTelemetryOptIn": "فقط اگر پایین اجازه بدی: آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره.",
+  "privacyNoticeTelemetry": "آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره. اگه نخوای، می‌تونی «ارسال داده‌های عیب‌یابی» رو توی ترجیحات، بخش «عیب‌یابی و آزمایش‌ها»، خاموش کنی. در ویندوز و لینوکس، دیفیکس گزارش‌های خرابی را به سرویس Cloud Firestore می‌فرستد.",
+  "privacyNoticeTelemetryOptIn": "فقط اگر پایین اجازه بدی: آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره. در ویندوز و لینوکس، دیفیکس گزارش‌های خرابی را به سرویس Cloud Firestore می‌فرستد.",
   "privacyNoticeShareDiagnostics": "ارسال آمار استفاده و گزارش‌های خرابی",
   "privacyNoticeChangeLater": "هر وقت خواستی می‌تونی این انتخاب رو توی ترجیحات، بخش «عیب‌یابی و آزمایش‌ها»، عوض کنی.",
   "privacyNoticeAds": "تبلیغات از Google AdMob نمایش داده میشه که ممکنه برای شخصی‌سازیشون ازت رضایت بخواد.",
@@ -229,5 +229,16 @@
   "settingsMethodsBySeller": "از {seller}",
   "settingsMethodsDaysLeft": "{days} روز مانده",
   "settingsMethodsExpired": "منقضی شده",
-  "settingsMethodsSubscription": "اشتراک"
+  "settingsMethodsSubscription": "اشتراک",
+  "premiumLandingHeadline": "دسترسی به",
+  "premiumLandingSubheadline": "امکانات بیشتر",
+  "premiumLandingDescription": "به سرورهای اختصاصی، لوکیشن‌های دلخواه و تجربه‌ای بدون تبلیغات دسترسی ویژه داشته باشید",
+  "premiumFeatureDedicatedServers": "سرورهای اختصاصی",
+  "premiumFeatureAdFree": "بدون تبلیغات",
+  "premiumFeatureChooseLocation": "انتخاب لوکیشن",
+  "premiumFeatureHigherSpeeds": "سرعت بالاتر",
+  "premiumUnlockAccess": "دریافت دسترسی",
+  "premiumLetsExplore": "بزن بریم",
+  "nextConfigAction": "بعدی",
+  "nextConfig": "کانفیگ {action}"
 }

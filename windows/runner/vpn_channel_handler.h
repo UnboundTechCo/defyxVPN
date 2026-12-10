@@ -3,8 +3,11 @@
 #include <flutter/method_channel.h>
 #include <flutter/event_channel.h>
 #include <flutter/standard_method_codec.h>
+#include <cstddef>
+#include <deque>
 #include <memory>
 #include <string>
+#include <vector>
 #include <windows.h>
 #include <mutex>
 #include <atomic>
@@ -29,15 +32,28 @@ class VPNChannelHandler {
   std::string GetVPNStatus() const { return vpn_status_; }
 
   void HandlePingResult(int ping_value);
-  void HandleProgressResult(const std::string& message);
+  void DrainProgress();
   void HandleStatusResult(const std::string& status);
 
  private:
+  static constexpr size_t kMaxPendingProgress = 2000;
+  static constexpr size_t kProgressBatch = 100;
+
+  struct ProgressBatch {
+    size_t dropped = 0;
+    std::vector<std::string> lines;
+  };
+
   void SetupStatusChannel();
   void SetupProgressChannel();
   void SetupMethodChannel();
 
   void SendStatus();
+
+  static bool IsStateMessage(const std::string& message);
+  void EnqueueProgress(const std::string& message);
+  ProgressBatch TakeProgressLocked(size_t max_lines);
+  void SendProgress(const ProgressBatch& batch);
 
   flutter::BinaryMessenger* messenger_;
   HWND window_handle_;
@@ -47,6 +63,11 @@ class VPNChannelHandler {
   std::string vpn_status_;
   std::mutex status_mutex_;
   std::atomic<bool> is_active_{true};
+
+  std::mutex progress_mutex_;
+  std::deque<std::string> progress_queue_;
+  size_t progress_dropped_ = 0;
+  bool progress_wake_posted_ = false;
 
   std::unique_ptr<flutter::EventChannel<flutter::EncodableValue>> status_channel_;
   std::unique_ptr<flutter::EventChannel<flutter::EncodableValue>> progress_channel_;

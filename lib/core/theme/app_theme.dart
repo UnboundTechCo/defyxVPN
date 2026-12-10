@@ -1,9 +1,23 @@
 import 'package:defyx_vpn/shared/tv/tv_support.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'app_colors.dart';
 
 class AppTheme {
+  static const lightSystemBarIcons = SystemUiOverlayStyle(
+    statusBarBrightness: Brightness.dark,
+    statusBarIconBrightness: Brightness.light,
+    systemNavigationBarIconBrightness: Brightness.light,
+  );
+
+  static const darkSystemBarIcons = SystemUiOverlayStyle(
+    statusBarBrightness: Brightness.light,
+    statusBarIconBrightness: Brightness.dark,
+    systemNavigationBarIconBrightness: Brightness.dark,
+  );
+
   static const String _latinFontFamily = 'Lato';
   static const String _farsiFontFamily = 'Vazir';
 

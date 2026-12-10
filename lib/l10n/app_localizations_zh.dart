@@ -551,11 +551,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get privacyNoticeTelemetry =>
-      '使用统计和崩溃报告会发送至 Google Firebase，其中包括您的网络服务提供商名称、连接方式以及 VPN 出口所在国家。如不希望发送，可在“设置”>“诊断与实验”中关闭“发送诊断数据”。';
+      '使用统计和崩溃报告会发送至 Google Firebase，其中包括您的网络服务提供商名称、连接方式以及 VPN 出口所在国家。如不希望发送，可在“设置”>“诊断与实验”中关闭“发送诊断数据”。 在 Windows 和 Linux 上，DefyxVPN 会将崩溃诊断数据转发至 Cloud Firestore。';
 
   @override
   String get privacyNoticeTelemetryOptIn =>
-      '仅在您于下方允许时：使用统计和崩溃报告会发送至 Google Firebase，其中包括您的网络服务提供商名称、连接方式以及 VPN 出口所在国家。';
+      '仅在您于下方允许时：使用统计和崩溃报告会发送至 Google Firebase，其中包括您的网络服务提供商名称、连接方式以及 VPN 出口所在国家。 在 Windows 和 Linux 上，DefyxVPN 会将崩溃诊断数据转发至 Cloud Firestore。';
 
   @override
   String get privacyNoticeShareDiagnostics => '发送使用统计和崩溃报告';
@@ -716,4 +716,39 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsMethodsSubscription => '订阅';
+
+  @override
+  String get premiumLandingHeadline => '解锁';
+
+  @override
+  String get premiumLandingSubheadline => '更多可能';
+
+  @override
+  String get premiumLandingDescription => '专享独立服务器、自选位置以及无广告体验';
+
+  @override
+  String get premiumFeatureDedicatedServers => '独立服务器';
+
+  @override
+  String get premiumFeatureAdFree => '无广告';
+
+  @override
+  String get premiumFeatureChooseLocation => '自选位置';
+
+  @override
+  String get premiumFeatureHigherSpeeds => '更快速度';
+
+  @override
+  String get premiumUnlockAccess => '立即解锁';
+
+  @override
+  String get premiumLetsExplore => '开始探索';
+
+  @override
+  String get nextConfigAction => '下一个';
+
+  @override
+  String nextConfig(String action) {
+    return '$action配置';
+  }
 }

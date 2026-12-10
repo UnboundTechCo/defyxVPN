@@ -1,5 +1,6 @@
 import 'package:defyx_vpn/app/router/app_router.dart';
 import 'package:defyx_vpn/core/theme/app_icons.dart';
+import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/modules/premium/presentation/screens/account_screen.dart';
 import 'package:defyx_vpn/modules/premium/presentation/screens/plans_screen.dart';
@@ -10,6 +11,7 @@ import 'package:defyx_vpn/modules/premium/providers/premium_tab_provider.dart';
 import 'package:defyx_vpn/shared/tv/tv_support.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -21,7 +23,7 @@ class PremiumScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedTab = ref.watch(premiumTabProvider);
 
-    return Scaffold(
+    final screen = Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
         child: Column(
@@ -39,7 +41,7 @@ class PremiumScreen extends ConsumerWidget {
                       // The nav bar is hidden here, so on TV focus starts on
                       // the back button.
                       child: TvFocusable(
-                        onTap: () => context.go(DefyxVPNRoutes.settings.route),
+                        onTap: () => context.go(DefyxVPNRoutes.premium.route),
                         autofocus: TvSupport.isTv,
                         behavior: HitTestBehavior.deferToChild,
                         borderRadius: BorderRadius.circular(12.r),
@@ -105,6 +107,10 @@ class PremiumScreen extends ConsumerWidget {
           ],
         ),
       ),
+    );
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.lightSystemBarIcons,
+      child: screen,
     );
   }
 

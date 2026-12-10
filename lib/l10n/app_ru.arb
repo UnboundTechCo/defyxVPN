@@ -178,8 +178,8 @@
   "privacyNoticeTitle": "Уведомление о конфиденциальности",
   "privacyNoticeIntro": "Что отправляет DefyxVPN и куда:",
   "privacyNoticeConnection": "При запуске приложения и при подключении загружаются настройки подключения, а ваш интернет-провайдер определяется по IP-адресу — через серверы DefyxVPN и службы определения IP, например freeipapi.com и ip.sb. При входе в Premium отправляются данные вашей учётной записи.",
-  "privacyNoticeTelemetry": "Статистика использования и отчёты о сбоях отправляются в Google Firebase. Они включают название вашего интернет-провайдера, способ подключения и страну выхода VPN. Чтобы отключить это, выключите «Отправка диагностики» в настройках, в разделе «Диагностика и эксперименты».",
-  "privacyNoticeTelemetryOptIn": "Только если вы разрешите это ниже: статистика использования и отчёты о сбоях отправляются в Google Firebase. Они включают название вашего интернет-провайдера, способ подключения и страну выхода VPN.",
+  "privacyNoticeTelemetry": "Статистика использования и отчёты о сбоях отправляются в Google Firebase. Они включают название вашего интернет-провайдера, способ подключения и страну выхода VPN. Чтобы отключить это, выключите «Отправка диагностики» в настройках, в разделе «Диагностика и эксперименты». На Windows и Linux DefyxVPN передаёт отчёты о сбоях в Cloud Firestore.",
+  "privacyNoticeTelemetryOptIn": "Только если вы разрешите это ниже: статистика использования и отчёты о сбоях отправляются в Google Firebase. Они включают название вашего интернет-провайдера, способ подключения и страну выхода VPN. На Windows и Linux DefyxVPN передаёт отчёты о сбоях в Cloud Firestore.",
   "privacyNoticeShareDiagnostics": "Отправлять статистику использования и отчёты о сбоях",
   "privacyNoticeChangeLater": "Изменить выбор можно в любое время в настройках, в разделе «Диагностика и эксперименты».",
   "privacyNoticeAds": "Реклама предоставляется Google AdMob, который может запросить ваше согласие на её персонализацию.",
@@ -229,5 +229,16 @@
   "settingsMethodsBySeller": "от {seller}",
   "settingsMethodsDaysLeft": "{days, plural, one{Остался {days} день} few{Осталось {days} дня} many{Осталось {days} дней} other{Осталось {days} дня}}",
   "settingsMethodsExpired": "Истёк",
-  "settingsMethodsSubscription": "Подписка"
+  "settingsMethodsSubscription": "Подписка",
+  "premiumLandingHeadline": "ОТКРОЙТЕ",
+  "premiumLandingSubheadline": "Больше возможностей",
+  "premiumLandingDescription": "Получите эксклюзивный доступ к выделенным серверам, выбору локации и работе без рекламы",
+  "premiumFeatureDedicatedServers": "ВЫДЕЛЕННЫЕ СЕРВЕРЫ",
+  "premiumFeatureAdFree": "БЕЗ РЕКЛАМЫ",
+  "premiumFeatureChooseLocation": "ВЫБОР ЛОКАЦИИ",
+  "premiumFeatureHigherSpeeds": "ВЫСОКАЯ СКОРОСТЬ",
+  "premiumUnlockAccess": "ПОЛУЧИТЬ ДОСТУП",
+  "premiumLetsExplore": "ПОСМОТРЕТЬ",
+  "nextConfigAction": "СЛЕДУЮЩИЙ",
+  "nextConfig": "{action} КОНФИГ"
 }

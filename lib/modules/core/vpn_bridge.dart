@@ -31,6 +31,14 @@ class VpnBridge {
 
   Future<void> stopVPN() async => await _methodChannel.invokeMethod('stopVPN');
 
+  Future<bool> nextStep() async {
+    try {
+      return (await _methodChannel.invokeMethod<bool>('nextStep')) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<bool?> connectVpn({String? mode, String? rules, String? apps}) async =>
       await _methodChannel.invokeMethod<bool>('connect', {
         if (mode != null) "mode": mode,

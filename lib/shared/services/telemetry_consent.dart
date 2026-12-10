@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:defyx_vpn/shared/services/app_integrity.dart';
 import 'package:defyx_vpn/shared/services/consent_region.dart';
 import 'package:defyx_vpn/shared/services/desktop_analytics.dart';
+import 'package:defyx_vpn/shared/services/desktop_crash_reporter.dart';
+import 'package:defyx_vpn/shared/services/go_crash.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
@@ -21,8 +23,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Sessions follows Crashlytics. While the user has it off, nothing is sent
 /// and reports kept on the device are deleted.
 ///
-/// Windows and Linux send through DesktopAnalytics, which sends nothing
-/// while it's off and forgets the install's analytics ID when turned off.
+/// Windows and Linux apply the same preference to desktop crash reports and
+/// analytics, and clear the pending crash reports and analytics ID on opt-out.
 class TelemetryConsent {
   TelemetryConsent._();
 
@@ -47,12 +49,11 @@ class TelemetryConsent {
 
   static bool get _isDesktop => Platform.isWindows || Platform.isLinux;
 
-  /// Android, iOS and macOS have the Firebase SDKs. Windows and Linux only
-  /// report when the build has the Measurement Protocol stream set up. A
-  /// repackaged copy (AppIntegrity) never reports, and neither the notice
-  /// nor Settings offers the choice.
-  static bool get isSupported =>
-      _isDesktop ? DesktopAnalytics.isSupported : AppIntegrity.isOfficial;
+  /// Android, iOS and macOS use Firebase SDKs. Windows and Linux offer
+  /// sharing when the build has a crash endpoint or analytics configured.
+  static bool get isSupported => _isDesktop
+      ? DesktopAnalytics.isSupported || DesktopCrashReporter.isSupported
+      : AppIntegrity.isOfficial;
 
   /// Reads the stored choice and applies it. Call once Firebase is ready,
   /// after ConsentRegion.detect.
@@ -87,8 +88,14 @@ class TelemetryConsent {
 
   static Future<void> _apply({required bool discardStored}) async {
     if (_isDesktop) {
-      if (!isSupported) return;
-      if (discardStored) await DesktopAnalytics.instance.reset();
+      await DesktopCrashReporter.instance.applyConsent(
+        enabled: isGranted,
+        discard: discardStored,
+      );
+      if (discardStored && DesktopAnalytics.isSupported) {
+        await DesktopAnalytics.instance.reset();
+      }
+      await PreviousCrashReports.instance.poll();
       return;
     }
     // A repackaged copy: off, and nothing kept, whatever was chosen.
@@ -105,5 +112,6 @@ class TelemetryConsent {
     } catch (e) {
       debugPrint('Failed to apply telemetry consent: $e');
     }
+    await PreviousCrashReports.instance.poll();
   }
 }

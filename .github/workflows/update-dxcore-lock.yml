@@ -7,7 +7,9 @@ name: Update DXcore lock
 # - the lock pins the newest release: the build goes ahead;
 # - a newer release is out: this writes its hashes, opens a pull request
 #   into release (or updates the open one), and nothing is built. Merging
-#   the pull request pushes to release, which builds with the new core;
+#   the pull request pushes to release, which builds with the new core when
+#   the version on release is not released yet (a push builds only a new
+#   version); otherwise press Release a New Version after merging;
 # - anything here fails: nothing is built.
 
 on:
@@ -105,12 +107,12 @@ jobs:
               sed -n '/^tag=/,$p' "$lock"
               echo '```'
               echo
-              echo "Pushes to \`release\` are not built until this is merged. Merging it builds the app with DXcore $TAG."
+              echo "Pushes to \`release\` are not built until this is merged. Merging it builds the app with DXcore $TAG if the version on \`release\` is not released yet; otherwise run **Release a New Version** after merging."
             } > "$RUNNER_TEMP/pr-body.md"
             url=$(gh pr create --base release --head "$branch" \
               --title "ci: pin DXcore $TAG" --body-file "$RUNNER_TEMP/pr-body.md")
           fi
 
-          msg="DXcore $TAG is out, so the build waits for $url. Merging it builds the app with $TAG."
+          msg="DXcore $TAG is out, so the build waits for $url. Merging it builds a new version with $TAG."
           echo "::notice title=Build waits for DXcore $TAG::$msg"
           echo "$msg" >> "$GITHUB_STEP_SUMMARY"

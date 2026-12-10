@@ -1,11 +1,22 @@
+name: Build Android
+
+# Builds the Google Play bundles (phone and TV) and the GitHub APKs in one
+# job. They stay separate builds, since build_release.sh compiles the
+# channel into the app (update check, update button, usage channel), but
+# the job sets up the toolchain once and downloads the Gradle dependencies
+# once. As two jobs starting together they got "429 Too Many Requests" from
+# Maven Central (6.1.0, and run 48508488293). The downloads are also kept in
+# a cache between runs, and the build is retried when Maven Central still
+# turns one away (.github/scripts/build_release_retry.sh).
+
 on:
   workflow_call:
 
 jobs:
-  googleplay:
+  build:
     runs-on: ubuntu-24.04
-    outputs:
-      app_version: ${{ steps.get_version.outputs.version }}
+    # About 30 minutes; a retried build can add two more.
+    timeout-minutes: 90
 
     steps:
       - name: Checkout
@@ -55,12 +66,24 @@ jobs:
           rm -rf .dart_tool/
           echo "✅ All caches cleaned"
 
+      # After the clean above, which empties ~/.gradle. Only the downloaded
+      # dependencies and Gradle itself are kept, keyed on the Gradle files
+      # and pubspec.lock (the plugins' Android code); a run whose key is new
+      # starts from the newest cache and saves its own at the end. Caches
+      # are kept per branch: a release build reads only caches from release
+      # and main, which only reviewed changes reach.
+      - name: Restore the Gradle dependency cache
+        id: gradle-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: gradle-deps-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
+          restore-keys: gradle-deps-${{ runner.os }}-
+
       - name: Get dependencies
         run: flutter pub get
-
-      - name: Get app version
-        id: get_version
-        uses: ./.github/actions/get-version
 
       - name: Download DXcore-android.zip
         uses: ./.github/actions/fetch-dxcore
@@ -95,135 +118,43 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: echo "$KEYSTORE_BASE64" | base64 -d > android/app/keystore.jks
 
-      - name: Build AAB for Google Play
-        run: |
-          chmod +x scripts/build_release.sh
-          bash scripts/build_release.sh <<EOF
-          2
-          3
-          4
-          EOF
+      # Google Play: the phone bundle and, for Play's dedicated Android TV
+      # track, the TV bundle (build.yml uploads them). The script builds
+      # again when Maven Central turns a download away (429).
+      - name: Build AABs for Google Play
+        run: .github/scripts/build_release_retry.sh 3
 
-      - name: Attest build provenance
+      - name: Attest build provenance of the AABs
         uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
         with:
           subject-path: |
             build/app/outputs/bundle/release/app-release.aab
             build/app/outputs/bundle/tv/app-tv-release.aab
 
+      # Uploaded before the APK build: build_release.sh starts with flutter
+      # clean, which deletes build/.
       - name: Upload AAB artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-googleplay
+          # A re-run replaces what an earlier attempt uploaded.
+          overwrite: true
           path: build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
 
-      # For Play's dedicated Android TV track; release.yml does not upload it.
       - name: Upload Android TV AAB artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-googleplay-tv
+          # A re-run replaces what an earlier attempt uploaded.
+          overwrite: true
           path: build/app/outputs/bundle/tv/app-tv-release.aab
+          if-no-files-found: error
 
-  github:
-    runs-on: ubuntu-24.04
-    outputs:
-      app_version: ${{ steps.get_version.outputs.version }}
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: "temurin"
-          java-version: "17"
-
-      - name: Accept Android SDK licenses
-        run: yes | sudo "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses
-
-      - name: Install NDK 29
-        run: |
-          yes | sudo "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install "ndk;29.0.13846066"
-
-      - name: Force Gradle to use NDK 29 (absolute override)
-        run: |
-          rm -f android/local.properties
-          echo "ndk.dir=${ANDROID_HOME}/ndk/29.0.13846066" > android/local.properties
-          echo "ndkVersion=29.0.13846066" >> android/local.properties
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
-        with:
-          flutter-version: "3.47.6"
-          channel: "stable"
-          architecture: "x64"
-          cache: false
-
-      - name: Verify Flutter version
-        run: |
-          flutter --version
-          dart --version
-          flutter doctor --verbose
-
-      - name: Clean all caches and build artifacts
-        run: |
-          flutter clean
-          rm -rf build/
-          rm -rf ~/.gradle
-          rm -rf android/.gradle
-          rm -rf android/build/
-          rm -rf android/app/build/
-          rm -rf .dart_tool/
-          echo "✅ All caches cleaned"
-
-      - name: Get dependencies
-        run: flutter pub get
-
-      - name: Get app version
-        id: get_version
-        uses: ./.github/actions/get-version
-
-      - name: Download DXcore-android.zip
-        uses: ./.github/actions/fetch-dxcore
-        with:
-          asset: DXcore-android.zip
-          path: DXcore-android.zip
-          token: ${{ secrets.DXCORE_PRIVATE_ACCESS_TOKEN }}
-
-      - name: Unpack Android Framework
-        run: |
-          mkdir -p android/app/libs
-          unzip -o DXcore-android.zip -d android/app/libs
-          mv android/app/libs/build/android/* android/app/libs/
-          rm -rf android/app/libs/build DXcore-android.zip
-
-      - name: Generate .env
-        uses: ./.github/actions/create-env
-        with:
-          secret_blob: ${{ toJson(secrets) }}
-          var_blob: ${{ toJson(vars) }}
-          os_name: "android"
-      - name: Create key.properties for Android signing
-        run: |
-          echo "storePassword=${{ secrets.STORE_PASSWORD }}" > android/key.properties
-          echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> android/key.properties
-          echo "keyAlias=${{ secrets.KEY_ALIAS }}" >> android/key.properties
-          echo "storeFile=keystore.jks" >> android/key.properties
-
-      - name: Decode and save Android keystore
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: echo "$KEYSTORE_BASE64" | base64 -d > android/app/keystore.jks
-
+      # GitHub Releases: a universal APK and one per ABI. The Gradle
+      # dependencies are already on the runner from the build above.
       - name: Build APKs for GitHub
-        run: |
-          chmod +x scripts/build_release.sh
-          bash scripts/build_release.sh <<EOF
-          2
-          4
-          4
-          EOF
+        run: .github/scripts/build_release_retry.sh 4
 
       - name: Rename Android APKs
         run: |
@@ -237,7 +168,8 @@ jobs:
 
             mv "$file" "$dir/$newname"
           done
-      - name: Attest build provenance
+
+      - name: Attest build provenance of the APKs
         uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
         with:
           subject-path: build/app/outputs/flutter-apk/DefyxVPN-*.apk
@@ -246,4 +178,23 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-github
+          # A re-run replaces what an earlier attempt uploaded.
+          overwrite: true
           path: build/app/outputs/flutter-apk/DefyxVPN-*.apk
+          if-no-files-found: error
+
+      - name: Stop Gradle before saving its cache
+        if: steps.gradle-cache.outputs.cache-hit != 'true'
+        run: |
+          (cd android && ./gradlew --stop) || true
+          # Lock and bookkeeping files that a cache must not carry.
+          rm -f ~/.gradle/caches/modules-2/modules-2.lock ~/.gradle/caches/modules-2/gc.properties
+
+      - name: Save the Gradle dependency cache
+        if: steps.gradle-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}

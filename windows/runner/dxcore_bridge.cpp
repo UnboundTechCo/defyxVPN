@@ -68,6 +68,7 @@ bool DXCoreBridge::Load() {
   load(pStopTunnel_, "WinStopTunnel");
   load(pGetTunnelDNS_, "WinGetTunnelDNS");
   load(pSetTunnelDNS_, "WinSetTunnelDNS");
+  load(pNextStep_, "WinNextStep");
   ok &= load(pLogin_, "WinLogin");
   ok &= load(pLoginByCode_, "WinLoginByCode");
 
@@ -116,6 +117,8 @@ void DXCoreBridge::StartVPN(const std::string& cache_dir,
 
 int DXCoreBridge::StopVPN() { return 
   pStopVPN_ ? pStopVPN_() : 0; }
+
+int DXCoreBridge::NextStep() { return pNextStep_ ? pNextStep_() : 0; }
 
 int DXCoreBridge::StartTunnel() { return pStartTunnel_ ? pStartTunnel_() : 0; }
 

@@ -1,7 +1,33 @@
 name: Android & iOS & macOS & Linux & Windows Build with Store Uploads
 
+# Builds every platform, then publishes each build in a job of its own.
+#
+# The build jobs only build: each keeps its files as artifacts of the run.
+# Each destination (GitHub release, Google Play phone and TV, TestFlight for
+# iOS and macOS, Microsoft Store, Telegram) is a separate job that waits only
+# for the build it ships. When an upload fails, open the run and choose
+# "Re-run failed jobs", or re-run that one job: it sends the same files again
+# and repeats neither the builds nor the uploads that worked. Avoid "Re-run
+# all jobs": it rebuilds and uploads everything again, and Play and
+# TestFlight refuse a build number they already have.
+#
+# A re-run uses the workflow files of the run's own commit, so it can't pick
+# up a fix to an upload job. For that, Run workflow on release with publish
+# ticked, from-run set to the run's number and the destination under only:
+# that sends the files of that run with the workflows as they are now.
+#
+# .github/scripts/plan_release.sh decides what a run does. A push to release
+# builds and publishes only a new version: one without a tag yet. The run
+# tags v<version> at its commit before anything is built, so no other commit
+# can publish that version. Other pushes (merging dev, DXcore pins) build
+# nothing. Run workflow builds any branch; with publish ticked it also
+# publishes from release, under the same rule.
+#
+# A failed run on release posts the failed jobs to Telegram.
+
 permissions:
-  contents: write
+  contents: read
+  actions: read # the files of a run, through the API
 
 on:
   push:
@@ -10,13 +36,30 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: "Publish to Play internal (draft), TestFlight, Microsoft Store (certification), GitHub Releases and Telegram. Off: build only."
+        description: "Publish (release branch only): a version that has no tag yet, or with from-run the files of that run. Off: build only."
         type: boolean
         default: false
+      from-run:
+        description: "To send an earlier run's files again instead of building: that run's number (after /runs/ in its address). It must be the run that released its version."
+        type: string
+        default: ""
+      only:
+        description: "Publish to this destination only (google-play sends both the phone and the TV bundle)"
+        type: choice
+        options:
+          - all
+          - github-release
+          - google-play
+          - testflight-ios
+          - testflight-macos
+          - microsoft-store
+          - telegram
+        default: all
 
 jobs:
   dxcore-lock:
-    if: github.ref == 'refs/heads/release'
+    # Not needed to publish the files of an earlier run.
+    if: github.ref == 'refs/heads/release' && !inputs.from-run
     uses: ./.github/workflows/update-dxcore-lock.yml
     secrets:
       DXCORE_PRIVATE_ACCESS_TOKEN: ${{ secrets.DXCORE_PRIVATE_ACCESS_TOKEN }}
@@ -24,37 +67,50 @@ jobs:
       contents: write
       pull-requests: write
 
-  version:
-    if: github.ref == 'refs/heads/release'
+  plan:
+    needs: dxcore-lock
+    # On release only when the lock pins the newest DXcore; otherwise the lock
+    # job has opened a pull request and nothing is built. Other branches build
+    # with the lock they have.
+    if: ${{ !cancelled() && (needs.dxcore-lock.result == 'skipped' || needs.dxcore-lock.outputs.build == 'true') }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
-      contents: read
+      contents: write # create the version tag
+      actions: read # look up from-run
     outputs:
-      new: ${{ steps.check.outputs.new }}
+      build: ${{ steps.decide.outputs.build }}
+      publish: ${{ steps.decide.outputs.publish }}
+      version: ${{ steps.decide.outputs.version }}
+      from-run: ${{ steps.decide.outputs.from-run }}
+      destinations: ${{ steps.decide.outputs.destinations }}
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
 
       - name: Get app version
-        id: get_version
+        id: version
         uses: ./.github/actions/get-version
 
-      - name: Check for an existing tag
-        id: check
-        run: |
-          TAG="v${{ steps.get_version.outputs.version }}"
-          if git rev-parse "$TAG" >/dev/null 2>&1; then
-            echo "$TAG is already released."
-            echo "new=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "new=true" >> "$GITHUB_OUTPUT"
-          fi
+      - name: Decide what to build and publish
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PUBLISH_INPUT: ${{ inputs.publish }}
+          FROM_RUN: ${{ inputs.from-run }}
+          ONLY: ${{ inputs.only }}
+        run: .github/scripts/plan_release.sh
+
+  # Builds. Each keeps its files as artifacts of this run; none publishes.
+  # The if: needs !cancelled(): off release dxcore-lock is skipped, and
+  # GitHub skips every job after a skipped one unless its condition says
+  # otherwise.
 
   android:
-    needs: dxcore-lock
-    if: needs.dxcore-lock.outputs.build == 'true'
+    needs: plan
+    if: ${{ !cancelled() && needs.plan.outputs.build == 'true' }}
     uses: ./.github/workflows/android.yml
     secrets: inherit
     permissions:
@@ -63,11 +119,9 @@ jobs:
       attestations: write
 
   ios:
-    needs: [dxcore-lock, version]
-    if: needs.dxcore-lock.outputs.build == 'true'
+    needs: plan
+    if: ${{ !cancelled() && needs.plan.outputs.build == 'true' }}
     uses: ./.github/workflows/ios.yml
-    with:
-      publish: ${{ needs.version.outputs.new == 'true' && (github.event_name == 'push' || inputs.publish) }}
     secrets: inherit
     permissions:
       contents: read
@@ -75,11 +129,9 @@ jobs:
       attestations: write
 
   macos:
-    needs: [dxcore-lock, version]
-    if: needs.dxcore-lock.outputs.build == 'true'
+    needs: plan
+    if: ${{ !cancelled() && needs.plan.outputs.build == 'true' }}
     uses: ./.github/workflows/macos.yml
-    with:
-      publish: ${{ needs.version.outputs.new == 'true' && (github.event_name == 'push' || inputs.publish) }}
     secrets: inherit
     permissions:
       contents: read
@@ -87,17 +139,17 @@ jobs:
       attestations: write
 
   windows:
-    needs: dxcore-lock
-    if: needs.dxcore-lock.outputs.build == 'true'
+    needs: plan
+    if: ${{ !cancelled() && needs.plan.outputs.build == 'true' }}
     uses: ./.github/workflows/windows.yml
     secrets: inherit
+    permissions:
+      contents: read
 
   windows-store:
-    needs: [dxcore-lock, version]
-    if: needs.dxcore-lock.outputs.build == 'true'
+    needs: plan
+    if: ${{ !cancelled() && needs.plan.outputs.build == 'true' }}
     uses: ./.github/workflows/windows-store.yml
-    with:
-      publish: ${{ needs.version.outputs.new == 'true' && (github.event_name == 'push' || inputs.publish) }}
     secrets: inherit
     permissions:
       contents: read
@@ -105,19 +157,375 @@ jobs:
       attestations: write
 
   linux:
-    needs: dxcore-lock
-    if: needs.dxcore-lock.outputs.build == 'true'
+    needs: plan
+    if: ${{ !cancelled() && needs.plan.outputs.build == 'true' }}
     uses: ./.github/workflows/linux.yml
     secrets: inherit
+    permissions:
+      contents: read
 
-  release-to-telegram:
-    needs: [version, android, windows, linux]
-    if: needs.version.outputs.new == 'true' && (github.event_name == 'push' || inputs.publish)
+  # Publishing: one job per destination, each waiting only for the build it
+  # ships, so that a failed upload can be re-run on its own. With from-run
+  # nothing is built, and the files come from that run.
+
+  github-release:
+    name: GitHub release (draft)
+    needs: [plan, android, windows, linux]
+    if: >-
+      ${{ !cancelled() && needs.plan.outputs.publish == 'true'
+      && contains(needs.plan.outputs.destinations, '"github-release"')
+      && (needs.plan.outputs.from-run != '' || (needs.android.result == 'success' && needs.windows.result == 'success' && needs.linux.result == 'success')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: v${{ needs.plan.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download the Android APKs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          run-id: ${{ needs.plan.outputs.from-run || github.run_id }}
+          github-token: ${{ github.token }}
+          name: android-github
+          path: ${{ runner.temp }}/release-files/android
+
+      - name: Download the Windows files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          run-id: ${{ needs.plan.outputs.from-run || github.run_id }}
+          github-token: ${{ github.token }}
+          name: windows-release
+          path: ${{ runner.temp }}/release-files/windows
+
+      - name: Download the Linux files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          run-id: ${{ needs.plan.outputs.from-run || github.run_id }}
+          github-token: ${{ github.token }}
+          name: linux-release
+          path: ${{ runner.temp }}/release-files/linux
+
+      # The files are kept outside the checkout. They used to go to assets/,
+      # where the repository keeps the app's icons and fonts, and v6.1.1's
+      # draft got all of those until two facebook.svg files clashed.
+      - name: Create or update the draft release
+        env:
+          FILES: ${{ runner.temp }}/release-files
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(find "$FILES" -type f | sort)
+          printf 'Release file: %s\n' "${files[@]}"
+
+          # Only app packages, each with its own name: an asset is named
+          # after its file, and two files with one name clash.
+          unexpected=$(printf '%s\n' "${files[@]}" | grep -vE '\.(apk|exe|zip|deb|rpm|AppImage)$' || true)
+          if [ -n "$unexpected" ]; then
+            echo "::error::Not an app package: $(echo $unexpected)"
+            exit 1
+          fi
+          clashing=$(printf '%s\n' "${files[@]##*/}" | sort | uniq -d)
+          if [ -n "$clashing" ]; then
+            echo "::error::Two files would get the same asset name: $(echo $clashing)"
+            exit 1
+          fi
+
+          # plan made the tag. The release stays a draft until someone
+          # publishes it.
+          if ! draft=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>"$RUNNER_TEMP/view.log"); then
+            if ! grep -q 'release not found' "$RUNNER_TEMP/view.log"; then
+              cat "$RUNNER_TEMP/view.log" >&2
+              exit 1
+            fi
+            sed "s|RELEASE_TAG|$TAG|g" .github/release_message.md > "$RUNNER_TEMP/release.md"
+            gh release create "$TAG" --draft --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/release.md"
+            draft=true
+          fi
+          if [ "$draft" != true ]; then
+            echo "::warning::$TAG is already published, so its files are left as they are."
+            exit 0
+          fi
+
+          # Replaces files of the same name, so a re-run is safe.
+          gh release upload "$TAG" "${files[@]}" --clobber
+          echo "Draft release $TAG has ${#files[@]} files." >> "$GITHUB_STEP_SUMMARY"
+
+  google-play:
+    name: Google Play (${{ matrix.name }})
+    needs: [plan, android]
+    if: >-
+      ${{ !cancelled() && needs.plan.outputs.publish == 'true'
+      && contains(needs.plan.outputs.destinations, '"google-play"')
+      && (needs.plan.outputs.from-run != '' || needs.android.result == 'success') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      # One at a time: Play turns down an edit when another one changed the
+      # app in the meantime.
+      max-parallel: 1
+      matrix:
+        include:
+          - name: phone
+            artifact: android-googleplay
+            bundle: app-release.aab
+            track: internal
+          # Android TV ships through Play's dedicated TV tracks, which only
+          # take the TV bundle (leanback required). The Play API names TV
+          # internal testing tv:internal; there is no tv:qa track.
+          - name: TV
+            artifact: android-googleplay-tv
+            bundle: app-tv-release.aab
+            track: "tv:internal"
+    steps:
+      - name: Download the bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          run-id: ${{ needs.plan.outputs.from-run || github.run_id }}
+          github-token: ${{ github.token }}
+          name: ${{ matrix.artifact }}
+          path: bundle
+
+      - name: Upload to ${{ matrix.track }} as a draft
+        id: upload
+        continue-on-error: true
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: de.unboundtech.defyxvpn
+          releaseFiles: bundle/${{ matrix.bundle }}
+          tracks: ${{ matrix.track }}
+          status: draft
+
+      # Play can turn an edit down with "A change was made to the application
+      # outside of this Edit", as it did with the 6.1.0 TV bundle a minute
+      # after the phone one. A failed upload changes nothing, so wait and try
+      # once more.
+      - name: Wait before the second try
+        if: steps.upload.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload to ${{ matrix.track }} as a draft (second try)
+        if: steps.upload.outcome == 'failure'
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: de.unboundtech.defyxvpn
+          releaseFiles: bundle/${{ matrix.bundle }}
+          tracks: ${{ matrix.track }}
+          status: draft
+
+  testflight-ios:
+    name: TestFlight (iOS)
+    needs: [plan, ios]
+    if: >-
+      ${{ !cancelled() && needs.plan.outputs.publish == 'true'
+      && contains(needs.plan.outputs.destinations, '"testflight-ios"')
+      && (needs.plan.outputs.from-run != '' || needs.ios.result == 'success') }}
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - name: Check secrets
+        env:
+          APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          APPSTORE_API_KEY_ISSUER: ${{ secrets.APPSTORE_API_KEY_ISSUER }}
+          APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        run: |
+          for name in APPSTORE_API_KEY_ID APPSTORE_API_KEY_ISSUER APPSTORE_API_PRIVATE_KEY; do
+            [ -n "${!name}" ] || { echo "::error::Missing repository secret $name"; exit 1; }
+          done
+
+      - name: Download the IPA
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          run-id: ${{ needs.plan.outputs.from-run || github.run_id }}
+          github-token: ${{ github.token }}
+          name: ios-release
+          path: upload
+
+      - name: Find the IPA
+        id: file
+        run: |
+          shopt -s nullglob
+          files=(upload/*.ipa)
+          if [ ${#files[@]} -ne 1 ]; then
+            echo "::error::Expected one .ipa in the ios-release artifact, found ${#files[@]}"
+            exit 1
+          fi
+          echo "path=${files[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload to TestFlight
+        uses: apple-actions/upload-testflight-build@665328adbecbc3ad929d3da710696d928b8a7ba9 # v5.9.0
+        with:
+          app-path: ${{ steps.file.outputs.path }}
+          issuer-id: ${{ secrets.APPSTORE_API_KEY_ISSUER }}
+          api-key-id: ${{ secrets.APPSTORE_API_KEY_ID }}
+          api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+          wait-for-processing: "false"
+
+  testflight-macos:
+    name: TestFlight (macOS)
+    needs: [plan, macos]
+    if: >-
+      ${{ !cancelled() && needs.plan.outputs.publish == 'true'
+      && contains(needs.plan.outputs.destinations, '"testflight-macos"')
+      && (needs.plan.outputs.from-run != '' || needs.macos.result == 'success') }}
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - name: Check secrets
+        env:
+          APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          APPSTORE_API_KEY_ISSUER: ${{ secrets.APPSTORE_API_KEY_ISSUER }}
+          APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        run: |
+          for name in APPSTORE_API_KEY_ID APPSTORE_API_KEY_ISSUER APPSTORE_API_PRIVATE_KEY; do
+            [ -n "${!name}" ] || { echo "::error::Missing repository secret $name"; exit 1; }
+          done
+
+      - name: Download the package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          run-id: ${{ needs.plan.outputs.from-run || github.run_id }}
+          github-token: ${{ github.token }}
+          name: macos-release
+          path: upload
+
+      - name: Find the package
+        id: file
+        run: |
+          shopt -s nullglob
+          files=(upload/*.pkg)
+          if [ ${#files[@]} -ne 1 ]; then
+            echo "::error::Expected one .pkg in the macos-release artifact, found ${#files[@]}"
+            exit 1
+          fi
+          echo "path=${files[0]}" >> "$GITHUB_OUTPUT"
+
+      # The action's default backend (the App Store Connect API) takes only
+      # an .ipa; altool takes the .pkg.
+      - name: Upload to TestFlight
+        uses: apple-actions/upload-testflight-build@665328adbecbc3ad929d3da710696d928b8a7ba9 # v5.9.0
+        with:
+          app-type: macos
+          app-path: ${{ steps.file.outputs.path }}
+          backend: altool
+          issuer-id: ${{ secrets.APPSTORE_API_KEY_ISSUER }}
+          api-key-id: ${{ secrets.APPSTORE_API_KEY_ID }}
+          api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+          wait-for-processing: "false"
+
+  microsoft-store:
+    name: Microsoft Store
+    needs: [plan, windows-store]
+    if: >-
+      ${{ !cancelled() && needs.plan.outputs.publish == 'true'
+      && contains(needs.plan.outputs.destinations, '"microsoft-store"')
+      && (needs.plan.outputs.from-run != '' || needs.windows-store.result == 'success') }}
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - name: Check secrets
+        shell: bash
+        env:
+          PARTNER_CENTER_TENANT_ID: ${{ secrets.PARTNER_CENTER_TENANT_ID }}
+          PARTNER_CENTER_SELLER_ID: ${{ secrets.PARTNER_CENTER_SELLER_ID }}
+          PARTNER_CENTER_CLIENT_ID: ${{ secrets.PARTNER_CENTER_CLIENT_ID }}
+          PARTNER_CENTER_CLIENT_SECRET: ${{ secrets.PARTNER_CENTER_CLIENT_SECRET }}
+        run: |
+          for name in PARTNER_CENTER_TENANT_ID PARTNER_CENTER_SELLER_ID PARTNER_CENTER_CLIENT_ID PARTNER_CENTER_CLIENT_SECRET; do
+            [ -n "${!name}" ] || { echo "::error::Missing repository secret $name"; exit 1; }
+          done
+
+      - name: Download the MSIX
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          run-id: ${{ needs.plan.outputs.from-run || github.run_id }}
+          github-token: ${{ github.token }}
+          name: windows-store
+          path: msix
+
+      - name: Set up Microsoft Store CLI
+        uses: microsoft/microsoft-store-apppublisher@cc9910a8d59f2eb55cbb83df0a3800cf3b5300e0 # v1.4
+        with:
+          version: v0.4.4
+
+      # Commits the submission, which sends it to certification. Partner
+      # Center only takes in an uploaded package on commit: with --noCommit
+      # the draft kept the last published package (5.12.6.0) and the new MSIX
+      # never appeared. Whether a certified build goes live at once follows
+      # the publishing hold option, which each new submission copies from the
+      # last published one ("Don't publish until I select Publish now" keeps
+      # the go-live manual). The CLI deletes the pending submission it made
+      # before, so a re-run is safe. It waits only for the commit, not for
+      # certification; it can hang in CommitStarted, hence the timeout.
+      - name: Submit to Partner Center
+        timeout-minutes: 45
+        shell: pwsh
+        env:
+          PARTNER_CENTER_TENANT_ID: ${{ secrets.PARTNER_CENTER_TENANT_ID }}
+          PARTNER_CENTER_SELLER_ID: ${{ secrets.PARTNER_CENTER_SELLER_ID }}
+          PARTNER_CENTER_CLIENT_ID: ${{ secrets.PARTNER_CENTER_CLIENT_ID }}
+          PARTNER_CENTER_CLIENT_SECRET: ${{ secrets.PARTNER_CENTER_CLIENT_SECRET }}
+        run: |
+          msstore reconfigure `
+            --tenantId $env:PARTNER_CENTER_TENANT_ID `
+            --sellerId $env:PARTNER_CENTER_SELLER_ID `
+            --clientId $env:PARTNER_CENTER_CLIENT_ID `
+            --clientSecret $env:PARTNER_CENTER_CLIENT_SECRET
+          if ($LASTEXITCODE -ne 0) { throw "msstore reconfigure failed" }
+
+          msstore publish msix/DefyxVPN-Windows-Store-x64.msix `
+            --appId 9N0QTBZZ4KX4
+          if ($LASTEXITCODE -ne 0) {
+            # 6.1.0 failed here four times on a submission someone had started in Partner Center.
+            Write-Output "::error::msstore publish failed. If the log says the API can only change submissions created through the API, a submission was started in Partner Center: delete that pending submission there, then re-run this job."
+            exit 1
+          }
+
+  telegram:
+    needs: [plan, android, windows, linux]
+    if: >-
+      ${{ !cancelled() && needs.plan.outputs.publish == 'true'
+      && contains(needs.plan.outputs.destinations, '"telegram"')
+      && (needs.plan.outputs.from-run != '' || (needs.android.result == 'success' && needs.windows.result == 'success' && needs.linux.result == 'success')) }}
     uses: ./.github/workflows/telegram.yml
+    with:
+      version: ${{ needs.plan.outputs.version }}
+      run-id: ${{ needs.plan.outputs.from-run || github.run_id }}
     secrets: inherit
 
-  release:
-    needs: [android, windows, linux]
-    if: github.event_name == 'push' || inputs.publish
-    uses: ./.github/workflows/release.yml
-    secrets: inherit
+  # Tells the team when a run on release fails, so someone re-runs or fixes
+  # it. After "Re-run failed jobs" this runs again, and stays quiet once the
+  # jobs pass. It posts to the build chat, or to TELEGRAM_ALERT_CHAT_ID when
+  # that secret is set.
+  report-failure:
+    name: Report failure to Telegram
+    needs: [dxcore-lock, plan, android, ios, macos, windows, windows-store, linux, github-release, google-play, testflight-ios, testflight-macos, microsoft-store, telegram]
+    if: ${{ failure() && github.ref == 'refs/heads/release' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Send the failed jobs to Telegram
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BOT: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_ALERT_CHAT_ID || secrets.TELEGRAM_CHAT_ID }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          set -euo pipefail
+          failed=$(gh api --paginate "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" \
+            --jq '.jobs[] | select(.conclusion == "failure") | "• " + .name')
+          url="$GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID"
+          text=$(printf '❌ Defyx%s: the release run failed (attempt %s).\n\n%s\n\nFix the cause, or open the run and choose Re-run failed jobs:\n%s' \
+            "${VERSION:+ v$VERSION}" "$GITHUB_RUN_ATTEMPT" "${failed:-See the run.}" "$url")
+          curl -sS --fail-with-body -o "$RUNNER_TEMP/telegram.json" -X POST "https://api.telegram.org/bot$BOT/sendMessage" \
+            --data-urlencode "chat_id=$CHAT" --data-urlencode "text=$text" \
+            --data-urlencode "disable_web_page_preview=true" || { cat "$RUNNER_TEMP/telegram.json"; exit 1; }

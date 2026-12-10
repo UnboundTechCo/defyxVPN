@@ -24,6 +24,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
 import androidx.core.app.ActivityCompat
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -243,6 +244,19 @@ class MainActivity : FlutterActivity() {
         if (!vpnServiceStarted) startVpnService()
     }
 
+    override fun onPostResume() {
+        super.onPostResume()
+
+        // Android 15+ already enforces edge-to-edge for our target. On older
+        // versions, configure the bars after Flutter restores its window flags.
+        if (Build.VERSION.SDK_INT in Build.VERSION_CODES.O until Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            WindowCompat.enableEdgeToEdge(window)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.isNavigationBarContrastEnforced = true
+            }
+        }
+    }
+
     // Android refuses to start a service while the app counts as in the
     // background, which it can still be in onCreate (an activity created
     // behind the lock screen, for one). Tried again once it is in front.
@@ -287,6 +301,7 @@ class MainActivity : FlutterActivity() {
                 "getFlag" -> getFlag(result)
                 "startVPN" -> startVPN(call.arguments as? Map<String, Any>, result)
                 "stopVPN" -> stopVPN(result)
+                "nextStep" -> nextStep(result)
                 "getInstalledApps" -> getInstalledApps(result)
                 "getAppIcon" -> getAppIcon(call.argument<String>("packageName"), result)
                 "grantVpnPermission" -> grantVpnPermission(result)
@@ -502,6 +517,13 @@ class MainActivity : FlutterActivity() {
                     result.error("PING_ERROR", "Failed to Stop VPN", e.localizedMessage)
                 }
             }
+        }
+    }
+
+    private fun nextStep(result: MethodChannel.Result) {
+        CoroutineScope(Dispatchers.IO).launch {
+            val switched = DefyxVpnService.getInstance().nextStep()
+            withContext(Dispatchers.Main) { result.success(switched) }
         }
     }
 
