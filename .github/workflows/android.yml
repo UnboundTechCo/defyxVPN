@@ -5,7 +5,9 @@ name: Build Android
 # channel into the app (update check, update button, usage channel), but
 # the job sets up the toolchain once and downloads the Gradle dependencies
 # once. As two jobs starting together they got "429 Too Many Requests" from
-# Maven Central (6.1.0, and run 48508488293).
+# Maven Central (6.1.0, and run 48508488293). The downloads are also kept in
+# a cache between runs, and the build is retried when Maven Central still
+# turns one away (.github/scripts/build_release_retry.sh).
 
 on:
   workflow_call:
@@ -13,6 +15,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    # About 30 minutes; a retried build can add two more.
+    timeout-minutes: 90
 
     steps:
       - name: Checkout
@@ -62,6 +66,22 @@ jobs:
           rm -rf .dart_tool/
           echo "✅ All caches cleaned"
 
+      # After the clean above, which empties ~/.gradle. Only the downloaded
+      # dependencies and Gradle itself are kept, keyed on the Gradle files
+      # and pubspec.lock (the plugins' Android code); a run whose key is new
+      # starts from the newest cache and saves its own at the end. Caches
+      # are kept per branch: a release build reads only caches from release
+      # and main, which only reviewed changes reach.
+      - name: Restore the Gradle dependency cache
+        id: gradle-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: gradle-deps-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
+          restore-keys: gradle-deps-${{ runner.os }}-
+
       - name: Get dependencies
         run: flutter pub get
 
@@ -99,15 +119,10 @@ jobs:
         run: echo "$KEYSTORE_BASE64" | base64 -d > android/app/keystore.jks
 
       # Google Play: the phone bundle and, for Play's dedicated Android TV
-      # track, the TV bundle (build.yml uploads them).
+      # track, the TV bundle (build.yml uploads them). The script builds
+      # again when Maven Central turns a download away (429).
       - name: Build AABs for Google Play
-        run: |
-          chmod +x scripts/build_release.sh
-          bash scripts/build_release.sh <<EOF
-          2
-          3
-          4
-          EOF
+        run: .github/scripts/build_release_retry.sh 3
 
       - name: Attest build provenance of the AABs
         uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
@@ -122,6 +137,8 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-googleplay
+          # A re-run replaces what an earlier attempt uploaded.
+          overwrite: true
           path: build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
 
@@ -129,18 +146,15 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-googleplay-tv
+          # A re-run replaces what an earlier attempt uploaded.
+          overwrite: true
           path: build/app/outputs/bundle/tv/app-tv-release.aab
           if-no-files-found: error
 
       # GitHub Releases: a universal APK and one per ABI. The Gradle
       # dependencies are already on the runner from the build above.
       - name: Build APKs for GitHub
-        run: |
-          bash scripts/build_release.sh <<EOF
-          2
-          4
-          4
-          EOF
+        run: .github/scripts/build_release_retry.sh 4
 
       - name: Rename Android APKs
         run: |
@@ -164,5 +178,23 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-github
+          # A re-run replaces what an earlier attempt uploaded.
+          overwrite: true
           path: build/app/outputs/flutter-apk/DefyxVPN-*.apk
           if-no-files-found: error
+
+      - name: Stop Gradle before saving its cache
+        if: steps.gradle-cache.outputs.cache-hit != 'true'
+        run: |
+          (cd android && ./gradlew --stop) || true
+          # Lock and bookkeeping files that a cache must not carry.
+          rm -f ~/.gradle/caches/modules-2/modules-2.lock ~/.gradle/caches/modules-2/gc.properties
+
+      - name: Save the Gradle dependency cache
+        if: steps.gradle-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}

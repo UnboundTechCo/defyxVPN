@@ -9,10 +9,16 @@ on:
 jobs:
   build-windows-store:
     runs-on: windows-2022
+    # Usually about 8 minutes; a stuck build would otherwise hold the runner for 6 hours.
+    timeout-minutes: 45
 
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The newest windows-2022 image has no unzip, which the next step needs.
+      - name: Provide unzip
+        uses: ./.github/actions/windows-unzip
 
       - name: Set up Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
@@ -113,5 +119,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-store
+          # A re-run replaces what an earlier attempt uploaded.
+          overwrite: true
           path: build/windows/msix/DefyxVPN-Windows-Store-x64.msix
 
