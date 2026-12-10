@@ -1,12 +1,10 @@
 name: Build macOS
 
+# Builds and signs the .pkg and keeps it as the macos-release artifact.
+# build.yml uploads it to TestFlight in a job of its own.
+
 on:
   workflow_call:
-    inputs:
-      publish:
-        description: "Upload the build to TestFlight"
-        type: boolean
-        default: false
 
 jobs:
   build-macos:
@@ -29,18 +27,11 @@ jobs:
           FIREBASE_IOS_APP_ID: ${{ secrets.FIREBASE_IOS_APP_ID }}
           FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
           FIREBASE_PROJECT_NUMBER: ${{ secrets.FIREBASE_PROJECT_NUMBER }}
-          APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
-          APPSTORE_API_KEY_ISSUER: ${{ secrets.APPSTORE_API_KEY_ISSUER }}
-          APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
-          PUBLISH: ${{ inputs.publish }}
         run: |
           required=(IOS_BUILD_CERTIFICATE_BASE64 IOS_BUILD_CERTIFICATE_PASSWORD
                     MACOS_INSTALLER_CERTIFICATE_BASE64 MACOS_INSTALLER_CERTIFICATE_PASSWORD
                     MACOS_PROVISION_MAIN MACOS_PROVISION_TUNNEL MACOS_PROVISION_CONTROLS
                     FIREBASE_IOS_API_KEY FIREBASE_IOS_APP_ID FIREBASE_PROJECT_ID FIREBASE_PROJECT_NUMBER)
-          if [ "$PUBLISH" = true ]; then
-            required+=(APPSTORE_API_KEY_ID APPSTORE_API_KEY_ISSUER APPSTORE_API_PRIVATE_KEY)
-          fi
           missing=()
           for name in "${required[@]}"; do
             [ -n "${!name}" ] || missing+=("$name")
@@ -164,15 +155,3 @@ jobs:
           name: macos-dsyms
           path: build/macos/archive/Runner.xcarchive/dSYMs
           if-no-files-found: warn
-
-      - name: Upload to TestFlight
-        if: inputs.publish
-        uses: apple-actions/upload-testflight-build@665328adbecbc3ad929d3da710696d928b8a7ba9 # v5.9.0
-        with:
-          app-type: macos
-          app-path: ${{ steps.pkg.outputs.path }}
-          backend: altool
-          issuer-id: ${{ secrets.APPSTORE_API_KEY_ISSUER }}
-          api-key-id: ${{ secrets.APPSTORE_API_KEY_ID }}
-          api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
-          wait-for-processing: "false"

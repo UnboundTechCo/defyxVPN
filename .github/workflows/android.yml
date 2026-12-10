@@ -117,7 +117,7 @@ jobs:
           name: android-googleplay
           path: build/app/outputs/bundle/release/app-release.aab
 
-      # For Play's dedicated Android TV track; release.yml does not upload it.
+      # For Play's dedicated Android TV track (build.yml uploads it to tv:internal).
       - name: Upload Android TV AAB artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
