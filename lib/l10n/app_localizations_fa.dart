@@ -361,7 +361,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get settingsTrainingCenterDescription =>
-      'نحوه استفاده از دیفیکس رو از طریق راهنماهای یوتیوب آموزش ببینین.';
+      'نحوه استفاده از دیفیکس رو از طریق راهنماهای یوتیوب آموزش ببین.';
 
   @override
   String get authenticationRequired => 'احراز هویت لازمه';
@@ -754,7 +754,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get premiumLandingDescription =>
-      'به سرورهای اختصاصی، لوکیشن‌های دلخواه و تجربه‌ای بدون تبلیغات دسترسی ویژه داشته باشید';
+      'به سرورهای اختصاصی، لوکیشن‌های دلخواه و تجربه‌ای بدون تبلیغات، دسترسی ویژه داشته باش';
 
   @override
   String get premiumFeatureDedicatedServers => 'سرورهای اختصاصی';
