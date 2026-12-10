@@ -1,0 +1,24 @@
+name: "unzip on Windows runners"
+description: >
+  subosito/flutter-action unpacks Flutter with unzip, which the windows-2022
+  image from 2026-12-07 (20261207.389.1) no longer has: "unzip: command not
+  found", exit code 127. When unzip is missing, this puts a stand-in on PATH
+  that unpacks with Windows' own tar.exe (bsdtar, which reads zip files).
+  Run it before subosito/flutter-action.
+
+runs:
+  using: composite
+  steps:
+    - name: Provide unzip
+      shell: bash
+      run: |
+        if command -v unzip >/dev/null 2>&1; then
+          echo "unzip is installed: $(command -v unzip)"
+          exit 0
+        fi
+        bin="$RUNNER_TEMP/unzip-stand-in"
+        mkdir -p "$bin"
+        cp "$GITHUB_ACTION_PATH/unzip" "$bin/unzip"
+        chmod +x "$bin/unzip"
+        echo "$bin" >> "$GITHUB_PATH"
+        echo "::notice title=unzip::This runner has no unzip; using the tar.exe stand-in from .github/actions/windows-unzip."

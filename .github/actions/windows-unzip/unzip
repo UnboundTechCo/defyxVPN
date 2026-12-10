@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Stand-in for unzip on Windows runners without it (see action.yml). Takes
+# what subosito/flutter-action passes: unzip [-q] [-o] <archive> [-d <dir>].
+set -euo pipefail
+
+archive=""
+dest="."
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -q | -o | -qo | -oq) ;;
+    -d)
+      dest=${2:?unzip stand-in: -d needs a folder}
+      shift
+      ;;
+    -*)
+      echo "unzip stand-in: option $1 is not supported" >&2
+      exit 2
+      ;;
+    *) archive=$1 ;;
+  esac
+  shift
+done
+if [ -z "$archive" ]; then
+  echo "unzip stand-in: no archive given" >&2
+  exit 2
+fi
+
+mkdir -p "$dest"
+# Git Bash's own tar is GNU tar, which can't read zip; Windows' tar.exe can.
+# It overwrites existing files, as unzip -o does.
+"$(cygpath -u "${SYSTEMROOT:-C:\\Windows}")/System32/tar.exe" -xf "$archive" -C "$dest"
