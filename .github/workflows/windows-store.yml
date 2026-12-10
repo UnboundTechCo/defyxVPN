@@ -9,6 +9,8 @@ on:
 jobs:
   build-windows-store:
     runs-on: windows-2022
+    # Usually about 8 minutes; a stuck build would otherwise hold the runner for 6 hours.
+    timeout-minutes: 45
 
     steps:
       - name: Checkout
@@ -117,5 +119,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-store
+          # A re-run replaces what an earlier attempt uploaded.
+          overwrite: true
           path: build/windows/msix/DefyxVPN-Windows-Store-x64.msix
 
