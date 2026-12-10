@@ -202,25 +202,43 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: android-github
-          path: assets/android
+          path: ${{ runner.temp }}/release-files/android
 
       - name: Download the Windows files
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: windows-release
-          path: assets/windows
+          path: ${{ runner.temp }}/release-files/windows
 
       - name: Download the Linux files
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: linux-release
-          path: assets/linux
+          path: ${{ runner.temp }}/release-files/linux
 
+      # The files are kept outside the checkout. They used to go to assets/,
+      # where the repository keeps the app's icons and fonts, and v6.1.1's
+      # draft got all of those until two facebook.svg files clashed.
       - name: Create or update the draft release
+        env:
+          FILES: ${{ runner.temp }}/release-files
         run: |
           set -euo pipefail
-          mapfile -t files < <(find assets -type f | sort)
+          mapfile -t files < <(find "$FILES" -type f | sort)
           printf 'Release file: %s\n' "${files[@]}"
+
+          # Only app packages, each with its own name: an asset is named
+          # after its file, and two files with one name clash.
+          unexpected=$(printf '%s\n' "${files[@]}" | grep -vE '\.(apk|exe|zip|deb|rpm|AppImage)$' || true)
+          if [ -n "$unexpected" ]; then
+            echo "::error::Not an app package: $(echo $unexpected)"
+            exit 1
+          fi
+          clashing=$(printf '%s\n' "${files[@]##*/}" | sort | uniq -d)
+          if [ -n "$clashing" ]; then
+            echo "::error::Two files would get the same asset name: $(echo $clashing)"
+            exit 1
+          fi
 
           # plan made the tag. The release stays a draft until someone
           # publishes it.
