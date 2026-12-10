@@ -99,15 +99,10 @@ jobs:
         run: echo "$KEYSTORE_BASE64" | base64 -d > android/app/keystore.jks
 
       # Google Play: the phone bundle and, for Play's dedicated Android TV
-      # track, the TV bundle (build.yml uploads them).
+      # track, the TV bundle (build.yml uploads them). The script builds
+      # again when Maven Central turns a download away (429).
       - name: Build AABs for Google Play
-        run: |
-          chmod +x scripts/build_release.sh
-          bash scripts/build_release.sh <<EOF
-          2
-          3
-          4
-          EOF
+        run: .github/scripts/build_release_retry.sh 3
 
       - name: Attest build provenance of the AABs
         uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
@@ -135,12 +130,7 @@ jobs:
       # GitHub Releases: a universal APK and one per ABI. The Gradle
       # dependencies are already on the runner from the build above.
       - name: Build APKs for GitHub
-        run: |
-          bash scripts/build_release.sh <<EOF
-          2
-          4
-          4
-          EOF
+        run: .github/scripts/build_release_retry.sh 4
 
       - name: Rename Android APKs
         run: |
