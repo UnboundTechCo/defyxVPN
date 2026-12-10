@@ -832,6 +832,11 @@
     "description": "Gigabytes unit shown after the total data volume"
   },
 
+  "marketplaceInfoMegabytes": "MB",
+  "@marketplaceInfoMegabytes": {
+    "description": "Megabytes unit shown after the total data volume when it is below 1 GB"
+  },
+
   "marketplaceInfoDays": "Days",
   "@marketplaceInfoDays": {
     "description": "Days unit shown after the total subscription days"

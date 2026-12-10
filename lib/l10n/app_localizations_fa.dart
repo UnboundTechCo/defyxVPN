@@ -522,7 +522,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get marketplaceInfoRemainingTime => 'زمان باقی‌مانده';
 
   @override
-  String get marketplaceInfoGigabytes => 'گیگابایت';
+  String get marketplaceInfoGigabytes => 'گیگ';
+
+  @override
+  String get marketplaceInfoMegabytes => 'مگ';
 
   @override
   String get marketplaceInfoDays => 'روز';

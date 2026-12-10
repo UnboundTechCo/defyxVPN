@@ -526,6 +526,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marketplaceInfoGigabytes => 'GB';
 
   @override
+  String get marketplaceInfoMegabytes => 'MB';
+
+  @override
   String get marketplaceInfoDays => 'Days';
 
   @override

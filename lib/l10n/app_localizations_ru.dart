@@ -529,6 +529,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get marketplaceInfoGigabytes => 'ГБ';
 
   @override
+  String get marketplaceInfoMegabytes => 'МБ';
+
+  @override
   String get marketplaceInfoDays => 'дн.';
 
   @override
