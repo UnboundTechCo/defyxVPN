@@ -6,6 +6,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 class UpdateDialogHandler {
   static const _lastReminderKey = 'update_reminder_shown_at';
   static bool _busy = false;
+  static bool _remindedThisLaunch = false;
+
+  @visibleForTesting
+  static void startNewLaunch() => _remindedThisLaunch = false;
 
   static Future<void> checkAndShowUpdates(
     BuildContext context,
@@ -24,12 +28,13 @@ class UpdateDialogHandler {
             updateType: UpdateType.required,
           );
         case UpdatePrompt.recommended:
+          if (!_remindedThisLaunch) {
+            _remindedThisLaunch = true;
+            await _showOptional(context, check);
+          }
+        case UpdatePrompt.available:
           if (await _claimReminder() && context.mounted) {
-            await CustomUpdateDialog.showUpdateDialog(
-              context,
-              updateType: UpdateType.optional,
-              features: check.changeLog ?? const [],
-            );
+            await _showOptional(context, check);
           }
         case UpdatePrompt.none:
           break;
@@ -40,6 +45,13 @@ class UpdateDialogHandler {
       _busy = false;
     }
   }
+
+  static Future<void> _showOptional(BuildContext context, UpdateCheck check) =>
+      CustomUpdateDialog.showUpdateDialog(
+        context,
+        updateType: UpdateType.optional,
+        features: check.changeLog ?? const [],
+      );
 
   static Future<bool> _claimReminder() async {
     final prefs = await SharedPreferences.getInstance();

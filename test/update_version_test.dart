@@ -145,6 +145,42 @@ void main() {
       );
     });
 
+    test('at or above recommended but below the latest is a newer version', () {
+      expect(
+        updatePromptFor(
+          installed: parseAppVersion('5.13.0+310'),
+          minimum: minimum,
+          recommended: recommended,
+          latest: parseAppVersion('5.13.2+320'),
+        ),
+        UpdatePrompt.available,
+      );
+    });
+
+    test('below recommended stays recommended when a newer version exists', () {
+      expect(
+        updatePromptFor(
+          installed: parseAppVersion('5.12.5'),
+          minimum: minimum,
+          recommended: recommended,
+          latest: parseAppVersion('5.13.2'),
+        ),
+        UpdatePrompt.recommended,
+      );
+    });
+
+    test('at the latest version there is no prompt', () {
+      expect(
+        updatePromptFor(
+          installed: parseAppVersion('5.13.2+320'),
+          minimum: minimum,
+          recommended: recommended,
+          latest: parseAppVersion('5.13.2'),
+        ),
+        UpdatePrompt.none,
+      );
+    });
+
     test('without a minimum or recommendation there is no prompt', () {
       expect(
         updatePromptFor(installed: parseAppVersion('5.0.0')),

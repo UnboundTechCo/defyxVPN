@@ -1,10 +1,10 @@
 import 'package:version/version.dart';
 
-const updateReminderInterval = Duration(hours: 24);
+const updateReminderInterval = Duration(days: 3);
 
 typedef UpdateCheck = ({UpdatePrompt prompt, List<dynamic>? changeLog});
 
-enum UpdatePrompt { none, recommended, required }
+enum UpdatePrompt { none, available, recommended, required }
 
 /// Parses an app version string such as "5.13.3" or "5.13.3+316", ignoring
 /// the "+build" part the same way the update check does. Returns null when
@@ -62,12 +62,14 @@ UpdatePrompt updatePromptFor({
   Version? installed,
   Version? minimum,
   Version? recommended,
+  Version? latest,
 }) {
   if (installed == null) return UpdatePrompt.none;
   if (minimum != null && installed < minimum) return UpdatePrompt.required;
   if (recommended != null && installed < recommended) {
     return UpdatePrompt.recommended;
   }
+  if (latest != null && installed < latest) return UpdatePrompt.available;
   return UpdatePrompt.none;
 }
 

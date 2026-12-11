@@ -45,7 +45,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  Future<void> dismiss(WidgetTester tester) async {
+    await tester.tap(find.text(l10n.notNow));
+    await tester.pumpAndSettle();
+  }
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    UpdateDialogHandler.startNewLaunch();
+  });
 
   testWidgets('no prompt shows nothing', (tester) async {
     await pumpApp(tester);
@@ -64,36 +72,27 @@ void main() {
     await closeRequiredDialog(tester);
   });
 
-  testWidgets('a recommended update shows once, then waits out the interval', (
-    tester,
-  ) async {
+  testWidgets('a required update shows on every check', (tester) async {
+    await pumpApp(tester);
+    await checkUpdates(tester, UpdatePrompt.required);
+    await closeRequiredDialog(tester);
+
+    await checkUpdates(tester, UpdatePrompt.required);
+    expect(find.text(l10n.updateRequired), findsOneWidget);
+    await closeRequiredDialog(tester);
+  });
+
+  testWidgets('a recommended update shows once per launch', (tester) async {
     await pumpApp(tester);
     await checkUpdates(tester, UpdatePrompt.recommended);
     expect(find.text(l10n.updateAvailable), findsOneWidget);
-
-    await tester.tap(find.text(l10n.notNow));
-    await tester.pumpAndSettle();
-    expect(find.text(l10n.updateAvailable), findsNothing);
+    await dismiss(tester);
 
     await checkUpdates(tester, UpdatePrompt.recommended);
     expect(find.text(l10n.updateAvailable), findsNothing);
   });
 
-  testWidgets('a recommended update comes back after the interval', (
-    tester,
-  ) async {
-    final lastShown = DateTime.now().subtract(
-      updateReminderInterval + const Duration(minutes: 1),
-    );
-    SharedPreferences.setMockInitialValues({
-      'update_reminder_shown_at': lastShown.millisecondsSinceEpoch,
-    });
-    await pumpApp(tester);
-    await checkUpdates(tester, UpdatePrompt.recommended);
-    expect(find.text(l10n.updateAvailable), findsOneWidget);
-  });
-
-  testWidgets('a recent reminder is not repeated at the next launch', (
+  testWidgets('a recommended update shows again at the next launch', (
     tester,
   ) async {
     final lastShown = DateTime.now().subtract(const Duration(hours: 1));
@@ -102,6 +101,49 @@ void main() {
     });
     await pumpApp(tester);
     await checkUpdates(tester, UpdatePrompt.recommended);
+    await dismiss(tester);
+
+    UpdateDialogHandler.startNewLaunch();
+    await checkUpdates(tester, UpdatePrompt.recommended);
+    expect(find.text(l10n.updateAvailable), findsOneWidget);
+    await dismiss(tester);
+  });
+
+  testWidgets('a newer version shows once, then waits out the interval', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await checkUpdates(tester, UpdatePrompt.available);
+    expect(find.text(l10n.updateAvailable), findsOneWidget);
+    await dismiss(tester);
+
+    UpdateDialogHandler.startNewLaunch();
+    await checkUpdates(tester, UpdatePrompt.available);
+    expect(find.text(l10n.updateAvailable), findsNothing);
+  });
+
+  testWidgets('a newer version comes back after the interval', (tester) async {
+    final lastShown = DateTime.now().subtract(
+      updateReminderInterval + const Duration(minutes: 1),
+    );
+    SharedPreferences.setMockInitialValues({
+      'update_reminder_shown_at': lastShown.millisecondsSinceEpoch,
+    });
+    await pumpApp(tester);
+    await checkUpdates(tester, UpdatePrompt.available);
+    expect(find.text(l10n.updateAvailable), findsOneWidget);
+    await dismiss(tester);
+  });
+
+  testWidgets('a newer version is not repeated within the interval', (
+    tester,
+  ) async {
+    final lastShown = DateTime.now().subtract(const Duration(days: 3));
+    SharedPreferences.setMockInitialValues({
+      'update_reminder_shown_at': lastShown.millisecondsSinceEpoch,
+    });
+    await pumpApp(tester);
+    await checkUpdates(tester, UpdatePrompt.available);
     expect(find.text(l10n.updateAvailable), findsNothing);
   });
 }

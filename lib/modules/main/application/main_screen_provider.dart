@@ -105,6 +105,7 @@ class MainScreenLogic {
         recommended: parseAppVersion(
           apiVersionParameters['recommendedVersion'],
         ),
+        latest: parseAppVersion(apiVersionParameters['api_app_version']),
       ),
       changeLog: changeLog is List ? changeLog : null,
     );
