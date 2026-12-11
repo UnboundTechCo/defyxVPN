@@ -510,6 +510,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marketplaceInfoGigabytes => 'GB';
 
   @override
+  String get marketplaceInfoMegabytes => 'MB';
+
+  @override
   String get marketplaceInfoDays => '天';
 
   @override

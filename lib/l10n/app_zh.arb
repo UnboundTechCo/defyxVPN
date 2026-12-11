@@ -165,6 +165,7 @@
   "marketplaceInfoRemainingData": "剩余流量",
   "marketplaceInfoRemainingTime": "剩余时间",
   "marketplaceInfoGigabytes": "GB",
+  "marketplaceInfoMegabytes": "MB",
   "marketplaceInfoDays": "天",
   "marketplaceInfoUsageError": "无法加载用量信息。请检查网络连接后重试。",
   "marketplaceInfoRetry": "重试",
