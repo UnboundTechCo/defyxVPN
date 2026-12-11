@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage.dart';
+import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/core/utils/update_version.dart';
 import 'package:defyx_vpn/modules/core/vpn.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:defyx_vpn/modules/core/network.dart';
 import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
@@ -93,9 +95,7 @@ class MainScreenLogic {
     final storage = ref.read(secureStorageProvider);
 
     final packageInfo = await PackageInfo.fromPlatform();
-    final apiVersionParameters = await storage.readMap(
-      'api_version_parameters',
-    );
+    final apiVersionParameters = await storage.readMap(apiVersionParametersKey);
 
     final changeLog = apiVersionParameters['changeLog'];
     return (

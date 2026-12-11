@@ -157,7 +157,7 @@ class FlowlineService implements IFlowlineService {
 
         final advertiseStorageMap = {'api_advertise': decoded['advertise']};
         final appBuildType = GlobalVars.appBuildType;
-        final version = decoded['version']?[appBuildType];
+        final version = forStore(decoded['version'], appBuildType);
 
         // Cached blobs from older app versions may not have a 'settings' field.
         final settingsStorageMap =
@@ -179,7 +179,7 @@ class FlowlineService implements IFlowlineService {
           'api_app_version': version,
           'minForcedVersion': minimumForcedVersion(forceUpdateMap, version),
           'recommendedVersion': recommendedVersionFor(
-            decoded['recommendedVersion'],
+            forStore(decoded['recommendedVersion'], appBuildType),
             version,
           ),
           'changeLog': (decoded['changeLog'] as Map?)?[version],

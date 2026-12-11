@@ -43,6 +43,11 @@ String? minimumForcedVersion(Map? forceUpdate, Object? latestVersion) {
   return minimumKey;
 }
 
+Object? forStore(Object? perStore, String buildType) {
+  if (perStore is! Map) return null;
+  return perStore[buildType == 'appStore' ? 'appleStore' : buildType];
+}
+
 String? recommendedVersionFor(
   Object? recommendedVersion,
   Object? latestVersion,
