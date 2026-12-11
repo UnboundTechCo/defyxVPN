@@ -165,6 +165,7 @@
   "marketplaceInfoRemainingData": "Осталось трафика",
   "marketplaceInfoRemainingTime": "Осталось времени",
   "marketplaceInfoGigabytes": "ГБ",
+  "marketplaceInfoMegabytes": "МБ",
   "marketplaceInfoDays": "дн.",
   "marketplaceInfoUsageError": "Не удалось загрузить данные об использовании. Проверьте соединение и повторите попытку.",
   "marketplaceInfoRetry": "Повторить",

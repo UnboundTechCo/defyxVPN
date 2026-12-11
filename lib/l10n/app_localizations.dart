@@ -1086,6 +1086,12 @@ abstract class AppLocalizations {
   /// **'GB'**
   String get marketplaceInfoGigabytes;
 
+  /// Megabytes unit shown after the total data volume when it is below 1 GB
+  ///
+  /// In en, this message translates to:
+  /// **'MB'**
+  String get marketplaceInfoMegabytes;
+
   /// Days unit shown after the total subscription days
   ///
   /// In en, this message translates to:
