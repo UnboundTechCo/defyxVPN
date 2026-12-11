@@ -451,13 +451,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountConfirmation =>
-      'This permanently deletes your account and cannot be undone. Continue?';
+      'Your account will be permanently deleted, along with any active Premium plan and your wallet balance. This can\'t be undone, and we can\'t restore it.';
 
   @override
   String get deleteAccountSuccess => 'Account deleted successfully.';
 
   @override
   String get deleteAccountFailed => 'Account deletion failed';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String deleteAccountTypeToConfirm(String word) {
+    return 'To confirm, type $word below.';
+  }
+
+  @override
+  String get deleteAccountConfirmWord => 'DELETE';
+
+  @override
+  String get signOutTitle => 'Sign out?';
+
+  @override
+  String get signOutConfirmation =>
+      'You\'ll need to sign in again to use your Premium connection methods on this device.';
 
   @override
   String get settingsMarketplace => 'PREMIUM';

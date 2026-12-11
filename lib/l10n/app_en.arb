@@ -711,7 +711,7 @@
     "description": "Permanent account deletion action"
   },
 
-  "deleteAccountConfirmation": "This permanently deletes your account and cannot be undone. Continue?",
+  "deleteAccountConfirmation": "Your account will be permanently deleted, along with any active Premium plan and your wallet balance. This can't be undone, and we can't restore it.",
   "@deleteAccountConfirmation": {
     "description": "Permanent account deletion confirmation"
   },
@@ -724,6 +724,37 @@
   "deleteAccountFailed": "Account deletion failed",
   "@deleteAccountFailed": {
     "description": "Account deletion failure message"
+  },
+
+  "deleteAccountTitle": "Delete your account?",
+  "@deleteAccountTitle": {
+    "description": "Title of the dialog that confirms permanent account deletion"
+  },
+
+  "deleteAccountTypeToConfirm": "To confirm, type {word} below.",
+  "@deleteAccountTypeToConfirm": {
+    "description": "Asks the user to type the confirmation word before the account can be deleted",
+    "placeholders": {
+      "word": {
+        "type": "String",
+        "example": "DELETE"
+      }
+    }
+  },
+
+  "deleteAccountConfirmWord": "DELETE",
+  "@deleteAccountConfirmWord": {
+    "description": "The word the user must type to confirm account deletion; keep it short and easy to type on this language's keyboard"
+  },
+
+  "signOutTitle": "Sign out?",
+  "@signOutTitle": {
+    "description": "Title of the dialog that confirms signing out"
+  },
+
+  "signOutConfirmation": "You'll need to sign in again to use your Premium connection methods on this device.",
+  "@signOutConfirmation": {
+    "description": "Explains what signing out means before the user confirms"
   },
 
   "settingsMarketplace": "PREMIUM",
