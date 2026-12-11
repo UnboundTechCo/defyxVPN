@@ -951,7 +951,7 @@ abstract class AppLocalizations {
   /// Permanent account deletion confirmation
   ///
   /// In en, this message translates to:
-  /// **'This permanently deletes your account and cannot be undone. Continue?'**
+  /// **'Your account will be permanently deleted, along with any active Premium plan and your wallet balance. This can\'t be undone, and we can\'t restore it.'**
   String get deleteAccountConfirmation;
 
   /// Account deletion success message
@@ -965,6 +965,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Account deletion failed'**
   String get deleteAccountFailed;
+
+  /// Title of the dialog that confirms permanent account deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountTitle;
+
+  /// Asks the user to type the confirmation word before the account can be deleted
+  ///
+  /// In en, this message translates to:
+  /// **'To confirm, type {word} below.'**
+  String deleteAccountTypeToConfirm(String word);
+
+  /// The word the user must type to confirm account deletion; keep it short and easy to type on this language's keyboard
+  ///
+  /// In en, this message translates to:
+  /// **'DELETE'**
+  String get deleteAccountConfirmWord;
+
+  /// Title of the dialog that confirms signing out
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get signOutTitle;
+
+  /// Explains what signing out means before the user confirms
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll need to sign in again to use your Premium connection methods on this device.'**
+  String get signOutConfirmation;
 
   /// Premium widget - marketplace title
   ///

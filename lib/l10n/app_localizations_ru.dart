@@ -453,13 +453,31 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get deleteAccountConfirmation =>
-      'Ваш аккаунт будет удален навсегда. Это действие нельзя отменить. Продолжить?';
+      'Ваш аккаунт будет удален навсегда вместе с активным премиум-тарифом и балансом кошелька. Это действие нельзя отменить, и мы не сможем восстановить аккаунт.';
 
   @override
   String get deleteAccountSuccess => 'Аккаунт успешно удален.';
 
   @override
   String get deleteAccountFailed => 'Не удалось удалить аккаунт';
+
+  @override
+  String get deleteAccountTitle => 'Удалить аккаунт?';
+
+  @override
+  String deleteAccountTypeToConfirm(String word) {
+    return 'Для подтверждения введите $word ниже.';
+  }
+
+  @override
+  String get deleteAccountConfirmWord => 'УДАЛИТЬ';
+
+  @override
+  String get signOutTitle => 'Выйти из аккаунта?';
+
+  @override
+  String get signOutConfirmation =>
+      'Чтобы снова пользоваться премиум-способами подключения на этом устройстве, нужно будет снова войти в аккаунт.';
 
   @override
   String get settingsMarketplace => 'PREMIUM';
