@@ -1,15 +1,15 @@
 import 'dart:async';
 
 import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage.dart';
+import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/core/utils/update_version.dart';
 import 'package:defyx_vpn/modules/core/vpn.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:defyx_vpn/modules/core/network.dart';
 import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:version/version.dart';
 
 final pingLoadingProvider = StateProvider<bool>((ref) => false);
 final flagLoadingProvider = StateProvider<bool>((ref) => false);
@@ -91,45 +91,23 @@ class MainScreenLogic {
     }
   }
 
-  Future<Map<String, dynamic>> checkForUpdate() async {
+  Future<UpdateCheck> checkForUpdate() async {
     final storage = ref.read(secureStorageProvider);
 
     final packageInfo = await PackageInfo.fromPlatform();
-    final apiVersionParameters = await storage.readMap(
-      'api_version_parameters',
+    final apiVersionParameters = await storage.readMap(apiVersionParametersKey);
+
+    final changeLog = apiVersionParameters['changeLog'];
+    return (
+      prompt: updatePromptFor(
+        installed: parseAppVersion(packageInfo.version),
+        minimum: parseAppVersion(apiVersionParameters['minForcedVersion']),
+        recommended: parseAppVersion(
+          apiVersionParameters['recommendedVersion'],
+        ),
+        latest: parseAppVersion(apiVersionParameters['api_app_version']),
+      ),
+      changeLog: changeLog is List ? changeLog : null,
     );
-
-    final forceUpdate = apiVersionParameters['forceUpdate'] ?? false;
-
-    final removeBuildNumber =
-        apiVersionParameters['api_app_version']?.split('+').first ?? '0.0.0';
-
-    // Cached version strings may be stale/malformed after an app upgrade; fall back to "no update".
-    Version appVersion;
-    Version apiAppVersion;
-    try {
-      appVersion = Version.parse(packageInfo.version);
-      apiAppVersion = Version.parse(removeBuildNumber);
-    } catch (e) {
-      debugPrint('Failed to parse version for update check: $e');
-      appVersion = Version.parse('0.0.0');
-      apiAppVersion = Version.parse('0.0.0');
-    }
-
-    // A version forced in an earlier release stays required even when the
-    // latest release isn't forced.
-    final minForcedVersion = parseAppVersion(
-      apiVersionParameters['minForcedVersion'],
-    );
-    final belowForcedVersion =
-        minForcedVersion != null && minForcedVersion > appVersion;
-    final update = apiAppVersion > appVersion;
-
-    final response = {
-      'update': update,
-      'forceUpdate': update && (forceUpdate == true || belowForcedVersion),
-      'changeLog': apiVersionParameters['changeLog'],
-    };
-    return response;
   }
 }

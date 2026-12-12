@@ -86,6 +86,17 @@ class _MarketplaceInfoSheetState extends ConsumerState<MarketplaceInfoSheet> {
       ? volume.toInt().toString()
       : volume.toStringAsFixed(1);
 
+  bool _useMegabytes(SubscriptionUsageResponse usage) =>
+      usage.totalVolumeGb > 0 && usage.totalVolumeGb < 1;
+
+  String _volumeUnit(AppLocalizations l10n, SubscriptionUsageResponse usage) =>
+      _useMegabytes(usage)
+          ? l10n.marketplaceInfoMegabytes
+          : l10n.marketplaceInfoGigabytes;
+
+  double _volumeValue(double gb, SubscriptionUsageResponse usage) =>
+      _useMegabytes(usage) ? gb * 1024 : gb;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -180,16 +191,19 @@ class _MarketplaceInfoSheetState extends ConsumerState<MarketplaceInfoSheet> {
     return _buildRings(
       SubscriptionUsageRing(
         usedFraction: usage.usedVolumeFraction,
-        remaining: _formatVolume(usage.remainingVolumeGb),
-        total:
-            '${_formatVolume(usage.totalVolumeGb)} ${l10n.marketplaceInfoGigabytes}',
+        remaining: _formatVolume(
+          _volumeValue(usage.remainingVolumeGb, usage),
+        ),
+        total: _formatVolume(_volumeValue(usage.totalVolumeGb, usage)),
+        unit: _volumeUnit(l10n, usage),
         label: l10n.marketplaceInfoRemainingData,
         color: _dataColor,
       ),
       SubscriptionUsageRing(
         usedFraction: usage.usedDaysFraction,
         remaining: usage.remainingDays.toString(),
-        total: '${usage.totalDays} ${l10n.marketplaceInfoDays.toUpperCase()}',
+        total: usage.totalDays.toString(),
+        unit: l10n.marketplaceInfoDays,
         label: l10n.marketplaceInfoRemainingTime,
         color: _timeColor,
       ),
@@ -204,14 +218,16 @@ class _MarketplaceInfoSheetState extends ConsumerState<MarketplaceInfoSheet> {
           SubscriptionUsageRing(
             usedFraction: 0,
             remaining: _emptyValue,
-            total: l10n.marketplaceInfoGigabytes,
+            total: '',
+            unit: l10n.marketplaceInfoGigabytes,
             label: l10n.marketplaceInfoRemainingData,
             color: _dataColor,
           ),
           SubscriptionUsageRing(
             usedFraction: 0,
             remaining: _emptyValue,
-            total: l10n.marketplaceInfoDays.toUpperCase(),
+            total: '',
+            unit: l10n.marketplaceInfoDays,
             label: l10n.marketplaceInfoRemainingTime,
             color: _timeColor,
           ),

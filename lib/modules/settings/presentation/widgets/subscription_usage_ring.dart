@@ -10,6 +10,7 @@ class SubscriptionUsageRing extends StatelessWidget {
   final double usedFraction;
   final String remaining;
   final String total;
+  final String unit;
   final String label;
   final Color color;
 
@@ -18,12 +19,27 @@ class SubscriptionUsageRing extends StatelessWidget {
     required this.usedFraction,
     required this.remaining,
     required this.total,
+    required this.unit,
     required this.label,
     required this.color,
   });
 
   @override
   Widget build(BuildContext context) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final remainingStyle = TextStyle(
+      fontSize: 18.sp,
+      fontFamily: AppTheme.fontFamily,
+      fontWeight: FontWeight.w700,
+      color: Colors.black,
+    );
+    final totalStyle = TextStyle(
+      fontSize: 14.sp,
+      fontFamily: AppTheme.fontFamily,
+      fontWeight: FontWeight.w400,
+      color: const Color(0xFF3D3D3D),
+    );
+
     return CustomPaint(
       painter: _UsageRingPainter(
         usedFraction: usedFraction,
@@ -42,26 +58,21 @@ class SubscriptionUsageRing extends StatelessWidget {
                 child: RichText(
                   maxLines: 1,
                   text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: remaining,
-                        style: TextStyle(
-                          fontSize: 18.sp,
-                          fontFamily: AppTheme.fontFamily,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.black,
-                        ),
-                      ),
-                      TextSpan(
-                        text: '/$total',
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          fontFamily: AppTheme.fontFamily,
-                          fontWeight: FontWeight.w400,
-                          color: const Color(0xFF3D3D3D),
-                        ),
-                      ),
-                    ],
+                    children: isRtl
+                        ? [
+                            TextSpan(
+                              text: '$unit $total/',
+                              style: totalStyle,
+                            ),
+                            TextSpan(text: remaining, style: remainingStyle),
+                          ]
+                        : [
+                            TextSpan(text: remaining, style: remainingStyle),
+                            TextSpan(
+                              text: '/$total $unit',
+                              style: totalStyle,
+                            ),
+                          ],
                   ),
                 ),
               ),
