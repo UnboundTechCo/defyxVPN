@@ -361,7 +361,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get settingsTrainingCenterDescription =>
-      'نحوه استفاده از دیفیکس رو از طریق راهنماهای یوتیوب آموزش ببینین.';
+      'نحوه استفاده از دیفیکس رو از طریق راهنماهای یوتیوب آموزش ببین.';
 
   @override
   String get authenticationRequired => 'احراز هویت لازمه';
@@ -450,13 +450,31 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get deleteAccountConfirmation =>
-      'این کار حسابت رو برای همیشه حذف می‌کنه و قابل بازگشت نیست. ادامه میدی؟';
+      'حسابت برای همیشه حذف می‌شه و همراهش اشتراک پریمیوم فعال و موجودی کیف پولت هم از بین می‌ره. این کار قابل بازگشت نیست و ما هم نمی‌تونیم حسابت رو برگردونیم.';
 
   @override
   String get deleteAccountSuccess => 'حساب کاربری با موفقیت حذف شد.';
 
   @override
   String get deleteAccountFailed => 'حذف حساب کاربری ناموفق بود';
+
+  @override
+  String get deleteAccountTitle => 'حسابت حذف بشه؟';
+
+  @override
+  String deleteAccountTypeToConfirm(String word) {
+    return 'برای تأیید، کلمه‌ی $word رو پایین بنویس.';
+  }
+
+  @override
+  String get deleteAccountConfirmWord => 'حذف';
+
+  @override
+  String get signOutTitle => 'از حسابت خارج می‌شی؟';
+
+  @override
+  String get signOutConfirmation =>
+      'برای استفاده دوباره از روش‌های اتصال پریمیوم روی این دستگاه، باید دوباره وارد حسابت بشی.';
 
   @override
   String get settingsMarketplace => 'پریمیوم';
@@ -522,7 +540,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get marketplaceInfoRemainingTime => 'زمان باقی‌مانده';
 
   @override
-  String get marketplaceInfoGigabytes => 'گیگابایت';
+  String get marketplaceInfoGigabytes => 'گیگ';
+
+  @override
+  String get marketplaceInfoMegabytes => 'مگ';
 
   @override
   String get marketplaceInfoDays => 'روز';
@@ -751,7 +772,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get premiumLandingDescription =>
-      'به سرورهای اختصاصی، لوکیشن‌های دلخواه و تجربه‌ای بدون تبلیغات دسترسی ویژه داشته باشید';
+      'به سرورهای اختصاصی، لوکیشن‌های دلخواه و تجربه‌ای بدون تبلیغات، دسترسی ویژه داشته باش';
 
   @override
   String get premiumFeatureDedicatedServers => 'سرورهای اختصاصی';
