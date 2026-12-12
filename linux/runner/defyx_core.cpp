@@ -655,27 +655,34 @@ static std::vector<uint8_t> GatewayHmacSha256(
   return std::vector<uint8_t>(result, result + 32);
 }
 
-static bool GatewayGenRandom32(std::vector<uint8_t>& out) {
-  out.resize(32);
+static bool GatewayGenRandom32(std::string& out) {
+  static const char kAlpha[] =
+      "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  static const size_t kAlphaLen = sizeof(kAlpha) - 1;
+
+  uint8_t buf[32];
   std::ifstream urandom("/dev/urandom", std::ios::binary);
   if (!urandom) return false;
-  urandom.read(reinterpret_cast<char*>(out.data()), 32);
-  return urandom.good() && urandom.gcount() == 32;
+  urandom.read(reinterpret_cast<char*>(buf), sizeof(buf));
+  if (!urandom.good() || urandom.gcount() != sizeof(buf)) return false;
+
+  out.clear();
+  out.reserve(sizeof(buf));
+  for (uint8_t b : buf) out.push_back(kAlpha[b % kAlphaLen]);
+  return true;
 }
 
 bool PerformGatewayHandshake() {
   if (!g_dx_dll) LoadCoreDll("");
   if (!g_request_handshake || !g_complete_handshake) return false;
 
-  // Step 1: generate 32 random bytes for the app side
-  std::vector<uint8_t> app_random;
+  std::string app_random;
   if (!GatewayGenRandom32(app_random)) return false;
-  std::string app_random_hex = GatewayHexEncode(app_random);
 
   // Step 2: request handshake — DLL returns hex-encoded 32-byte core random
   char* kernel_cstr = g_request_handshake(
       const_cast<char*>("1"),
-      const_cast<char*>(app_random_hex.c_str()));
+      const_cast<char*>(app_random.c_str()));
   if (!kernel_cstr) return false;
   std::string kernel_hex(kernel_cstr);
   if (g_free_string) g_free_string(kernel_cstr);
@@ -703,7 +710,8 @@ bool PerformGatewayHandshake() {
   if (server_hex.size() != 64) return false;
 
   std::vector<uint8_t> server_hash;
-  if (!GatewayHexDecode(server_hex, server_hash)) return false;
+  if (!GatewayHexDecode(server_hex, server_hash) || server_hash.size() != 32)
+    return false;
 
   // Step 5: verify — HMAC-SHA256(key=coreRandom||appRandom, message=embeddedKey)
   std::vector<uint8_t> verify_key;
