@@ -438,13 +438,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleteAccount => '删除账户';
 
   @override
-  String get deleteAccountConfirmation => '这将永久删除您的账户且无法撤销。是否继续？';
+  String get deleteAccountConfirmation =>
+      '您的账户将被永久删除，有效的高级版套餐和钱包余额也将一并清除。此操作无法撤销，我们也无法恢复您的账户。';
 
   @override
   String get deleteAccountSuccess => '账户已成功删除。';
 
   @override
   String get deleteAccountFailed => '删除账户失败';
+
+  @override
+  String get deleteAccountTitle => '确定删除账户？';
+
+  @override
+  String deleteAccountTypeToConfirm(String word) {
+    return '请在下方输入 $word 以确认。';
+  }
+
+  @override
+  String get deleteAccountConfirmWord => '删除';
+
+  @override
+  String get signOutTitle => '确定退出？';
+
+  @override
+  String get signOutConfirmation => '退出后，需要重新登录才能在此设备上使用高级版连接方式。';
 
   @override
   String get settingsMarketplace => 'PREMIUM';
