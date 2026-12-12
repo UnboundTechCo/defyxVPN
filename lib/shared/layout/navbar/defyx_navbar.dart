@@ -33,7 +33,7 @@ class DefyxNavBar extends ConsumerStatefulWidget {
     final media = context.getInheritedWidgetOfExactType<MediaQuery>()?.data;
     final barHeight = math.max(
       _barHeight(defaultTargetPlatform),
-      _infoButtonSize.w,
+      _sideButtonSize.w,
     );
     return (media?.padding.bottom ?? 0) + _bottomPadding.h + barHeight;
   }
@@ -42,10 +42,9 @@ class DefyxNavBar extends ConsumerStatefulWidget {
   ConsumerState<DefyxNavBar> createState() => _DefyxNavBarState();
 }
 
-const double _infoButtonSize = 60;
-const double _infoButtonMargin = 24;
-const double _barWidth = 230;
-const double _barToInfoButtonGap = 22;
+const double _sideButtonSize = 60;
+const double _sideButtonMargin = 24;
+const double _barWidth = 180;
 
 class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
   late FocusNode _speedTestFocusNode;
@@ -87,83 +86,61 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.only(bottom: DefyxNavBar._bottomPadding.h),
-        child: LayoutBuilder(
-          builder: (context, constraints) => Stack(
-            alignment: Alignment.centerLeft,
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Stack(
+            alignment: Alignment.center,
             children: [
-              Padding(
-                padding: EdgeInsets.only(left: _barLeft(constraints.maxWidth)),
-                child: Container(
-                  width: _barWidth.w,
-                  height: DefyxNavBar._barHeight(Theme.of(context).platform),
-                  decoration: BoxDecoration(
-                    color: Colors.black,
-                    borderRadius: BorderRadius.circular(100.r),
-                  ),
-                  child: Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        DefyxNavItem(
-                          screen: AppScreen.speedTest,
-                          icon: "speed",
-                          current: currentScreen,
-                          onTap: () => _handleSpeedTest(context, ref),
-                          focusNode: _speedTestFocusNode,
-                        ),
-                        DefyxNavItem(
-                          screen: AppScreen.premium,
-                          icon: "crown_outline",
-                          current: currentScreen,
-                          onTap: () => _navigateToPremium(context),
-                          focusNode: _premiumFocusNode,
-                        ),
-                        DefyxNavItem(
-                          screen: AppScreen.home,
-                          icon: "chield",
-                          current: currentScreen,
-                          onTap: () => _navigateToHome(context),
-                          focusNode: _homeFocusNode,
-                        ),
-                        DefyxNavItem(
-                          screen: AppScreen.settings,
-                          icon: "settings",
-                          isLoading: settingsLoading,
-                          current: currentScreen,
-                          onTap: () => _navigateToSettings(context),
-                          focusNode: _settingsFocusNode,
-                        ),
-                      ],
+              Container(
+                width: _barWidth.w,
+                height: DefyxNavBar._barHeight(Theme.of(context).platform),
+                decoration: BoxDecoration(
+                  color: Colors.black,
+                  borderRadius: BorderRadius.circular(100.r),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    DefyxNavItem(
+                      screen: AppScreen.premium,
+                      icon: "crown_outline",
+                      current: currentScreen,
+                      onTap: () => _navigateToPremium(context),
+                      focusNode: _premiumFocusNode,
                     ),
-                  ),
+                    DefyxNavItem(
+                      screen: AppScreen.home,
+                      icon: "chield",
+                      current: currentScreen,
+                      onTap: () => _navigateToHome(context),
+                      focusNode: _homeFocusNode,
+                    ),
+                    DefyxNavItem(
+                      screen: AppScreen.settings,
+                      icon: "settings",
+                      isLoading: settingsLoading,
+                      current: currentScreen,
+                      onTap: () => _navigateToSettings(context),
+                      focusNode: _settingsFocusNode,
+                    ),
+                  ],
                 ),
               ),
               Positioned(
-                right: _infoButtonMargin.w,
-                child: TvFocusable(
+                left: _sideButtonMargin.w,
+                child: _SideButton(
+                  icon: 'speed',
+                  selected: currentScreen == AppScreen.speedTest,
+                  focusNode: _speedTestFocusNode,
+                  onTap: () => _handleSpeedTest(context, ref),
+                ),
+              ),
+              Positioned(
+                right: _sideButtonMargin.w,
+                child: _SideButton(
+                  icon: 'info',
                   focusNode: _infoBtnFocusNode,
                   onTap: () => _showShareDialog(context, ref),
-                  shape: BoxShape.circle,
-                  child: Container(
-                    width: _infoButtonSize.w,
-                    height: _infoButtonSize.w,
-                    decoration: const BoxDecoration(
-                      color: Colors.black,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: SvgPicture.asset(
-                        'assets/icons/info.svg',
-                        width: 25.w,
-                        height: 25.w,
-                        colorFilter: const ColorFilter.mode(
-                          Colors.white,
-                          BlendMode.srcIn,
-                        ),
-                      ),
-                    ),
-                  ),
                 ),
               ),
             ],
@@ -171,18 +148,6 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
         ),
       ),
     );
-  }
-
-  double _barLeft(double width) {
-    final barWidth = _barWidth.w;
-    final centered = (width - barWidth) / 2;
-    final besideInfoButton =
-        width -
-        _infoButtonMargin.w -
-        _infoButtonSize.w -
-        _barToInfoButtonGap.w -
-        barWidth;
-    return math.max(0.0, math.min(centered, besideInfoButton));
   }
 
   void _handleSpeedTest(BuildContext context, WidgetRef ref) {
@@ -249,5 +214,54 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
     ).then((_) {
       ref.read(currentScreenProvider.notifier).state = AppScreen.home;
     });
+  }
+}
+
+class _SideButton extends StatelessWidget {
+  const _SideButton({
+    required this.icon,
+    required this.focusNode,
+    required this.onTap,
+    this.selected = false,
+  });
+
+  final String icon;
+  final FocusNode focusNode;
+  final VoidCallback onTap;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return TvFocusable(
+      focusNode: focusNode,
+      onTap: onTap,
+      shape: BoxShape.circle,
+      child: Container(
+        width: _sideButtonSize.w,
+        height: _sideButtonSize.w,
+        padding: EdgeInsets.all(2.5.w),
+        decoration: const BoxDecoration(
+          color: Colors.black,
+          shape: BoxShape.circle,
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: selected ? const Color(0xFF555555) : Colors.transparent,
+          ),
+          child: Center(
+            child: SvgPicture.asset(
+              'assets/icons/$icon.svg',
+              width: 25.w,
+              height: 25.w,
+              colorFilter: const ColorFilter.mode(
+                Colors.white,
+                BlendMode.srcIn,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
