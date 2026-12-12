@@ -49,11 +49,6 @@ class Register {
     return result;
   }
 
-  /// Platforms that can open a guest account from the device ID, and so buy
-  /// credits and plans without signing up first.
-  static bool get supportsGuestLogin =>
-      Platform.isIOS || Platform.isMacOS || Platform.isAndroid;
-
   /// Signs in to the guest account tied to this device, creating it on first
   /// use.
   Future<bool> guestModeLogin() async {
@@ -63,9 +58,12 @@ class Register {
     }
 
     final premiumApiService = await ref.read(premiumApiServiceProvider.future);
-    final login = Platform.isAndroid
-        ? premiumApiService.guestModeLoginAndroid(uniqueIdentifier)
-        : premiumApiService.guestModeLoginApple(uniqueIdentifier);
+    final login = switch (Platform.operatingSystem) {
+      'android' => premiumApiService.guestModeLoginAndroid(uniqueIdentifier),
+      'windows' => premiumApiService.guestModeLoginWindows(uniqueIdentifier),
+      'linux' => premiumApiService.guestModeLoginLinux(uniqueIdentifier),
+      _ => premiumApiService.guestModeLoginApple(uniqueIdentifier),
+    };
     final result = await login
         .then((result) async {
           final authService = ref.read(authProvider.notifier);
@@ -96,6 +94,16 @@ class Register {
     return androidId;
   }
 
+  Future<String?> _getWindowsDeviceId() async {
+    final info = await DeviceInfoPlugin().windowsInfo;
+    return info.deviceId;
+  }
+
+  Future<String?> _getLinuxDeviceId() async {
+    final info = await DeviceInfoPlugin().linuxInfo;
+    return info.machineId;
+  }
+
   Future<String?> getDeviceId() async {
     if (Platform.isIOS) {
       return await _getIosDeviceId();
@@ -103,6 +111,10 @@ class Register {
       return await _getMacDeviceId();
     } else if (Platform.isAndroid) {
       return await _getAndroidDeviceId();
+    } else if (Platform.isWindows) {
+      return await _getWindowsDeviceId();
+    } else if (Platform.isLinux) {
+      return await _getLinuxDeviceId();
     }
     return null;
   }
