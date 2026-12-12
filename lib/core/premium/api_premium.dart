@@ -173,6 +173,12 @@ class PremiumApiService {
   Future<LoginResponse> guestModeLoginAndroid(String uniqueIdentifier) =>
       _guestModeLogin('/auth/customer/android/guest', uniqueIdentifier);
 
+  Future<LoginResponse> guestModeLoginWindows(String uniqueIdentifier) =>
+      _guestModeLogin('/auth/customer/windows/guest', uniqueIdentifier);
+
+  Future<LoginResponse> guestModeLoginLinux(String uniqueIdentifier) =>
+      _guestModeLogin('/auth/customer/linux/guest', uniqueIdentifier);
+
   Future<LoginResponse> _guestModeLogin(
     String path,
     String uniqueIdentifier,
