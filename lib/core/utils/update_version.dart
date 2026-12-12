@@ -1,5 +1,11 @@
 import 'package:version/version.dart';
 
+const updateReminderInterval = Duration(days: 3);
+
+typedef UpdateCheck = ({UpdatePrompt prompt, List<dynamic>? changeLog});
+
+enum UpdatePrompt { none, available, recommended, required }
+
 /// Parses an app version string such as "5.13.3" or "5.13.3+316", ignoring
 /// the "+build" part the same way the update check does. Returns null when
 /// the string is missing or can't be parsed.
@@ -36,3 +42,36 @@ String? minimumForcedVersion(Map? forceUpdate, Object? latestVersion) {
   }
   return minimumKey;
 }
+
+Object? forStore(Object? perStore, String buildType) {
+  if (perStore is! Map) return null;
+  return perStore[buildType == 'appStore' ? 'appleStore' : buildType];
+}
+
+String? recommendedVersionFor(
+  Object? recommendedVersion,
+  Object? latestVersion,
+) {
+  final recommended = parseAppVersion(recommendedVersion);
+  final latest = parseAppVersion(latestVersion);
+  if (recommended == null || latest == null) return null;
+  return (recommended > latest ? latest : recommended).toString();
+}
+
+UpdatePrompt updatePromptFor({
+  Version? installed,
+  Version? minimum,
+  Version? recommended,
+  Version? latest,
+}) {
+  if (installed == null) return UpdatePrompt.none;
+  if (minimum != null && installed < minimum) return UpdatePrompt.required;
+  if (recommended != null && installed < recommended) {
+    return UpdatePrompt.recommended;
+  }
+  if (latest != null && installed < latest) return UpdatePrompt.available;
+  return UpdatePrompt.none;
+}
+
+bool isUpdateReminderDue(DateTime? lastShown, DateTime now) =>
+    lastShown == null || now.difference(lastShown) >= updateReminderInterval;
