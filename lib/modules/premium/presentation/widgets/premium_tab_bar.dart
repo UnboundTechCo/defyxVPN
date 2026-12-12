@@ -1,6 +1,5 @@
 import 'package:defyx_vpn/core/theme/app_icons.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/modules/core/register.dart';
 import 'package:defyx_vpn/modules/premium/providers/premium_tab_provider.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
@@ -40,29 +39,27 @@ class _PremiumTabBarState extends State<PremiumTabBar> {
               PremiumTab.account,
               false,
             ),
-            if (Register.supportsGuestLogin) ...[
-              SizedBox(width: 24.w),
-              _buildTabButton(
-                AppIcons.plansPath,
-                l10n.premiumTabPlans,
-                PremiumTab.plans,
-                false,
-              ),
-              SizedBox(width: 24.w),
-              _buildTabButton(
-                AppIcons.walletPath,
-                l10n.premiumTabWallet,
-                PremiumTab.wallet,
-                false,
-              ),
-              // SizedBox(width: 24.w),
-              // _buildTabButton(
-              //   AppIcons.supportPath,
-              //   l10n.premiumTabSupport,
-              //   PremiumTab.support,
-              //   false,
-              // ),
-            ],
+            SizedBox(width: 24.w),
+            _buildTabButton(
+              AppIcons.plansPath,
+              l10n.premiumTabPlans,
+              PremiumTab.plans,
+              false,
+            ),
+            SizedBox(width: 24.w),
+            _buildTabButton(
+              AppIcons.walletPath,
+              l10n.premiumTabWallet,
+              PremiumTab.wallet,
+              false,
+            ),
+            // SizedBox(width: 24.w),
+            // _buildTabButton(
+            //   AppIcons.supportPath,
+            //   l10n.premiumTabSupport,
+            //   PremiumTab.support,
+            //   false,
+            // ),
           ],
         ),
       ),

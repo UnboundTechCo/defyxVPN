@@ -51,12 +51,17 @@ class BalancePurchaseService extends ChangeNotifier {
 
   List<ProductDetails> get products => List.unmodifiable(_products);
 
+  static bool get _platformHasStore =>
+      Platform.isAndroid || Platform.isIOS || Platform.isMacOS;
+
   Future<void> initialize() async {
     _correlationId = _newCorrelationId();
-    _subscription ??= _store.purchaseStream.listen(
-      _handlePurchaseUpdates,
-      onError: _handleStreamError,
-    );
+    if (_platformHasStore) {
+      _subscription ??= _store.purchaseStream.listen(
+        _handlePurchaseUpdates,
+        onError: _handleStreamError,
+      );
+    }
 
     isLoading = true;
     errorMessage = null;
@@ -64,7 +69,7 @@ class BalancePurchaseService extends ChangeNotifier {
 
     try {
       _logStage('store_availability', outcome: 'started');
-      isStoreAvailable = await _store.isAvailable();
+      isStoreAvailable = _platformHasStore && await _store.isAvailable();
       _logStage(
         'store_availability',
         outcome: isStoreAvailable ? 'available' : 'unavailable',
