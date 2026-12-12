@@ -58,6 +58,7 @@ if(EXISTS "${GATEWAY_KEY_FILE}")
   configure_file("${CMAKE_CURRENT_LIST_DIR}/linux_key_generated.h.in"
                  "${CMAKE_CURRENT_BINARY_DIR}/linux_key_generated.h" @ONLY)
 else()
+  message(WARNING "LINUX_KEY.txt not found; gateway key will be empty.")
   file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/linux_key_generated.h"
     "#pragma once\nstatic const char kLinuxGatewayKey[] = \"\";\n")
 endif()
