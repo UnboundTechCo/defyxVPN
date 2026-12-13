@@ -359,7 +359,8 @@ class VpnPlugin: VpnStatusDelegate {
             invalidArguments(result)
             return
         }
-        goQueue.async { result(MacosLogin(email, password)) }
+        let device = args["device"] as? String ?? ""
+        goQueue.async { result(MacosLogin(email, password, device)) }
     }
 
     private func loginByCode(_ arguments: [String: Any]?, _ result: @escaping FlutterResult) {
@@ -367,7 +368,8 @@ class VpnPlugin: VpnStatusDelegate {
             invalidArguments(result)
             return
         }
-        goQueue.async { result(MacosLoginByCode(code)) }
+        let device = arguments?["device"] as? String ?? ""
+        goQueue.async { result(MacosLoginByCode(code, device)) }
     }
 
     private func getSharedDirectory() -> String {

@@ -776,7 +776,8 @@ class MainActivity : FlutterActivity() {
                     }
                     return@launch
                 }
-                val loginResult = DefyxVpnService.getInstance().login(email, password)
+                val device = args?.get("device") as? String ?: ""
+                val loginResult = DefyxVpnService.getInstance().login(email, password, device)
                 result.success(loginResult)
             } catch (e: Exception) {
                 Log.e("Login", "Login failed: ${e.message}", e)
@@ -801,7 +802,8 @@ class MainActivity : FlutterActivity() {
                     }
                     return@launch
                 }
-                val loginResult = DefyxVpnService.getInstance().loginByCode(code)
+                val device = args?.get("device") as? String ?: ""
+                val loginResult = DefyxVpnService.getInstance().loginByCode(code, device)
                 result.success(loginResult)
             } catch (e: Exception) {
                 Log.e("Login by code", "Login failed: ${e.message}", e)
