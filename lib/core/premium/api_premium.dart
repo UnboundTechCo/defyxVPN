@@ -5,6 +5,7 @@ import 'package:defyx_vpn/common/dtos/plans_dto.dart';
 import 'package:defyx_vpn/common/dtos/login_response_dto.dart';
 import 'package:defyx_vpn/common/dtos/subscription_usage_dto.dart';
 import 'package:defyx_vpn/core/data/local/remote/api/flowline_service.dart';
+import 'package:defyx_vpn/core/premium/api_exception.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -150,15 +151,24 @@ class PremiumApiService {
     }
   }
 
-  Future<LoginResponse> loginByApple(String authorizationCode) async {
+  Future<LoginResponse> loginByApple(
+    String authorizationCode, {
+    String? deviceId,
+    String? deviceName,
+  }) async {
     try {
       final response = await _dio.post(
         '/auth/customer/apple/login',
-        data: {'authorization_code': authorizationCode},
+        data: {
+          'authorization_code': authorizationCode,
+          'device_id': ?deviceId,
+          'os': Platform.operatingSystem,
+          'device_name': ?deviceName,
+        },
       );
 
       if (response.statusCode != 201) {
-        throw Exception('Failed to login by Apple.');
+        throw const ApiException('Failed to login by Apple.');
       }
 
       return LoginResponse.fromJson(response.data as Map<String, dynamic>);
@@ -167,30 +177,59 @@ class PremiumApiService {
     }
   }
 
-  Future<LoginResponse> guestModeLoginApple(String uniqueIdentifier) =>
-      _guestModeLogin('/auth/customer/apple/guest', uniqueIdentifier);
+  Future<LoginResponse> guestModeLoginApple(
+    String uniqueIdentifier, {
+    String? deviceName,
+  }) => _guestModeLogin(
+    '/auth/customer/apple/guest',
+    uniqueIdentifier,
+    deviceName,
+  );
 
-  Future<LoginResponse> guestModeLoginAndroid(String uniqueIdentifier) =>
-      _guestModeLogin('/auth/customer/android/guest', uniqueIdentifier);
+  Future<LoginResponse> guestModeLoginAndroid(
+    String uniqueIdentifier, {
+    String? deviceName,
+  }) => _guestModeLogin(
+    '/auth/customer/android/guest',
+    uniqueIdentifier,
+    deviceName,
+  );
 
-  Future<LoginResponse> guestModeLoginWindows(String uniqueIdentifier) =>
-      _guestModeLogin('/auth/customer/windows/guest', uniqueIdentifier);
+  Future<LoginResponse> guestModeLoginWindows(
+    String uniqueIdentifier, {
+    String? deviceName,
+  }) => _guestModeLogin(
+    '/auth/customer/windows/guest',
+    uniqueIdentifier,
+    deviceName,
+  );
 
-  Future<LoginResponse> guestModeLoginLinux(String uniqueIdentifier) =>
-      _guestModeLogin('/auth/customer/linux/guest', uniqueIdentifier);
+  Future<LoginResponse> guestModeLoginLinux(
+    String uniqueIdentifier, {
+    String? deviceName,
+  }) => _guestModeLogin(
+    '/auth/customer/linux/guest',
+    uniqueIdentifier,
+    deviceName,
+  );
 
   Future<LoginResponse> _guestModeLogin(
     String path,
     String uniqueIdentifier,
+    String? deviceName,
   ) async {
     try {
       final response = await _dio.post(
         path,
-        data: {'unique_identifier': uniqueIdentifier},
+        data: {
+          'unique_identifier': uniqueIdentifier,
+          'os': Platform.operatingSystem,
+          'device_name': ?deviceName,
+        },
       );
 
       if (response.statusCode != 201) {
-        throw Exception('Failed to login in guest mode.');
+        throw const ApiException('Failed to login in guest mode.');
       }
 
       return LoginResponse.fromJson(response.data as Map<String, dynamic>);
@@ -221,28 +260,42 @@ class PremiumApiService {
   }
 
   String? _serverMessage(DioException error) {
-    final data = error.response?.data;
-    final message = data is Map ? data['message'] : null;
-    return message is String && message.isNotEmpty ? message : null;
+    final message = serverMessageFrom(error.response?.data);
+    final reason = error.response?.statusMessage?.trim().toLowerCase();
+    return message == null || message.toLowerCase() == reason ? null : message;
   }
 
-  Exception _handleError(DioException error) {
-    if (error.response?.statusCode == 401) {
-      return Exception('Token expired. Please log in again.');
-    } else if (error.response?.statusCode == 404) {
-      return Exception(_serverMessage(error) ?? 'Resource not found.');
-    } else if (error.response?.statusCode == 500) {
-    } else if (error.response?.statusCode == 403) {
-      return Exception(error.response?.data['message'] ?? 'Access denied.');
-    } else if (error.response?.statusCode == 500) {
-      return Exception('Server error. Please try again later.');
-    } else if (error.type == DioExceptionType.connectionTimeout ||
-        error.type == DioExceptionType.receiveTimeout ||
-        error.type == DioExceptionType.sendTimeout) {
-      return Exception('Connection timeout. Please check your connection.');
-    } else if (error.type == DioExceptionType.connectionError) {
-      return Exception('Connection error. Please check your network.');
+  ApiException _handleError(DioException error) {
+    final status = error.response?.statusCode;
+    return ApiException(
+      _serverMessage(error) ?? _fallbackMessage(error),
+      statusCode: status,
+    );
+  }
+
+  String _fallbackMessage(DioException error) {
+    final status = error.response?.statusCode;
+    switch (status) {
+      case 401:
+        return 'Token expired. Please log in again.';
+      case 403:
+        return 'Access denied.';
+      case 404:
+        return 'Resource not found.';
+      case 500:
+        return 'Server error. Please try again later.';
     }
-    return Exception('An error occurred: ${error.response}');
+    switch (error.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.receiveTimeout:
+      case DioExceptionType.sendTimeout:
+        return 'Connection timeout. Please check your connection.';
+      case DioExceptionType.connectionError:
+        return 'Connection error. Please check your network.';
+      default:
+        break;
+    }
+    if (status != null) return 'The server answered with status $status.';
+    return 'Something went wrong. Please try again.';
   }
 }

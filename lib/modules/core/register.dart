@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:defyx_vpn/core/premium/api_exception.dart';
 import 'package:defyx_vpn/core/premium/api_premium.dart';
 import 'package:defyx_vpn/core/utils/toast_util.dart';
 import 'package:defyx_vpn/modules/settings/providers/auth_provider.dart';
@@ -25,28 +27,57 @@ class Register {
     }
   }
 
+  static const _loginFailed = 'Login failed. Please try again.';
+
   Future<bool> registerByApple() async {
-    final credential = await _authorizeByApple();
-    if (credential == null) {
+    try {
+      final credential = await _authorizeByApple();
+      if (credential == null) {
+        return false;
+      }
+
+      final deviceId = await _deviceIdOrNull();
+      final deviceName = await getDeviceName();
+      final premiumApiService = await ref.read(
+        premiumApiServiceProvider.future,
+      );
+      final result = await premiumApiService.loginByApple(
+        credential.authorizationCode,
+        deviceId: deviceId,
+        deviceName: deviceName,
+      );
+      await ref
+          .read(authProvider.notifier)
+          .login(credential.email ?? "", result.access_token);
+      return true;
+    } on SignInWithAppleAuthorizationException catch (error) {
+      ToastUtil.showToast(
+        error.message.trim().isEmpty ? _loginFailed : error.message,
+      );
+      return false;
+    } catch (error) {
+      ToastUtil.showToast(errorMessage(error, _loginFailed));
       return false;
     }
+  }
 
-    final authorizationCode = credential.authorizationCode;
+  Future<String> describeDevice() async {
+    final deviceId = await _deviceIdOrNull();
+    final deviceName = await getDeviceName();
+    return jsonEncode({
+      'device_id': ?deviceId,
+      'os': Platform.operatingSystem,
+      'device_name': ?deviceName,
+    });
+  }
 
-    final premiumApiService = await ref.read(premiumApiServiceProvider.future);
-    final result = await premiumApiService
-        .loginByApple(authorizationCode)
-        .then((result) async {
-          final authService = ref.read(authProvider.notifier);
-
-          await authService.login(credential.email ?? "", result.access_token);
-          return true;
-        })
-        .catchError((error) {
-          ToastUtil.showToast(error.toString());
-          return false;
-        });
-    return result;
+  Future<String?> _deviceIdOrNull() async {
+    try {
+      final id = (await getDeviceId())?.trim() ?? '';
+      return id.isEmpty ? null : id;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Signs in to the guest account tied to this device, creating it on first
@@ -57,12 +88,25 @@ class Register {
       return false;
     }
 
+    final deviceName = await getDeviceName();
     final premiumApiService = await ref.read(premiumApiServiceProvider.future);
     final login = switch (Platform.operatingSystem) {
-      'android' => premiumApiService.guestModeLoginAndroid(uniqueIdentifier),
-      'windows' => premiumApiService.guestModeLoginWindows(uniqueIdentifier),
-      'linux' => premiumApiService.guestModeLoginLinux(uniqueIdentifier),
-      _ => premiumApiService.guestModeLoginApple(uniqueIdentifier),
+      'android' => premiumApiService.guestModeLoginAndroid(
+        uniqueIdentifier,
+        deviceName: deviceName,
+      ),
+      'windows' => premiumApiService.guestModeLoginWindows(
+        uniqueIdentifier,
+        deviceName: deviceName,
+      ),
+      'linux' => premiumApiService.guestModeLoginLinux(
+        uniqueIdentifier,
+        deviceName: deviceName,
+      ),
+      _ => premiumApiService.guestModeLoginApple(
+        uniqueIdentifier,
+        deviceName: deviceName,
+      ),
     };
     final result = await login
         .then((result) async {
@@ -71,8 +115,8 @@ class Register {
           await authService.login("", result.access_token);
           return true;
         })
-        .catchError((error) {
-          ToastUtil.showToast(error.toString());
+        .catchError((Object error) {
+          ToastUtil.showToast(errorMessage(error, _loginFailed));
           return false;
         });
     return result;
@@ -117,5 +161,42 @@ class Register {
       return await _getLinuxDeviceId();
     }
     return null;
+  }
+
+  Future<String?> getDeviceName() async {
+    try {
+      final name = (await _readDeviceName())?.trim() ?? '';
+      if (name.isEmpty) {
+        return null;
+      }
+      return name.length > 100 ? name.substring(0, 100) : name;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<String?> _readDeviceName() async {
+    final deviceInfo = DeviceInfoPlugin();
+    if (Platform.isIOS) {
+      return (await deviceInfo.iosInfo).modelName;
+    } else if (Platform.isMacOS) {
+      return (await deviceInfo.macOsInfo).modelName;
+    } else if (Platform.isAndroid) {
+      final info = await deviceInfo.androidInfo;
+      return _androidDeviceName(info.manufacturer, info.model);
+    } else if (Platform.isWindows) {
+      return (await deviceInfo.windowsInfo).productName;
+    } else if (Platform.isLinux) {
+      return (await deviceInfo.linuxInfo).prettyName;
+    }
+    return null;
+  }
+
+  String _androidDeviceName(String manufacturer, String model) {
+    if (manufacturer.isEmpty ||
+        model.toLowerCase().startsWith(manufacturer.toLowerCase())) {
+      return model;
+    }
+    return '${manufacturer[0].toUpperCase()}${manufacturer.substring(1)} $model';
   }
 }

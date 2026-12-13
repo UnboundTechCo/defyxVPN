@@ -41,8 +41,8 @@ class DXCoreBridge {
   void SetConnectionMethod(const std::string& method);
   int SetSystemProxy();
   int ResetSystemProxy();
-  std::string Login(const std::string& email, const std::string& password);
-  std::string LoginByCode(const std::string& code);
+  std::string Login(const std::string& email, const std::string& password, const std::string& device);
+  std::string LoginByCode(const std::string& code, const std::string& device);
 
   // Gateway handshake — verifies the loaded DXcore.dll is authentic.
   // Returns true only when the full HMAC challenge-response succeeds.
@@ -78,8 +78,8 @@ class DXCoreBridge {
   using WinResetSystemProxy_t = int (*)();
   using WinRequestHandshake_t = char* (*)(char*, char*);
   using WinCompleteHandshake_t = char* (*)(char*);
-  using WinLogin_t = const char* (*)(const char*, const char*);
-  using WinLoginByCode_t = const char* (*)(const char*);
+  using WinLogin_t = const char* (*)(const char*, const char*, const char*);
+  using WinLoginByCode_t = const char* (*)(const char*, const char*);
 
   WinSetProgressListener_t pSetProgress_ = nullptr;
   WinStop_t pStop_ = nullptr;

@@ -625,10 +625,11 @@ void VPNChannelHandler::SetupMethodChannel() {
             auto m = std::get<flutter::EncodableMap>(*call.arguments());
             auto email = get_string_arg(m, "email");
             auto password = get_string_arg(m, "password");
+            auto device = get_string_arg(m, "device");
             if (!email.empty() && !password.empty()) {
-              std::thread([this, email, password, result = std::move(result)]() mutable {
+              std::thread([this, email, password, device, result = std::move(result)]() mutable {
                 try {
-                  std::string token = dxcore_->Login(email, password);
+                  std::string token = dxcore_->Login(email, password, device);
                   result->Success(flutter::EncodableValue(token));
                 } catch (...) {
                   result->Error("LOGIN_ERROR", "Failed to login");
@@ -647,10 +648,11 @@ void VPNChannelHandler::SetupMethodChannel() {
           if (call.arguments() && std::holds_alternative<flutter::EncodableMap>(*call.arguments())) {
             auto m = std::get<flutter::EncodableMap>(*call.arguments());
             auto code = get_string_arg(m, "code");
+            auto device = get_string_arg(m, "device");
             if (!code.empty()) {
-              std::thread([this, code, result = std::move(result)]() mutable {
+              std::thread([this, code, device, result = std::move(result)]() mutable {
                 try {
-                  std::string token = dxcore_->LoginByCode(code);
+                  std::string token = dxcore_->LoginByCode(code, device);
                   result->Success(flutter::EncodableValue(token));
                 } catch (...) {
                   result->Error("LOGIN_ERROR", "Failed to login by code");

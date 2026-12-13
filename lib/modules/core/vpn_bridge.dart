@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/modules/core/core_login.dart';
 import 'package:defyx_vpn/modules/settings/models/installed_app.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -215,16 +216,20 @@ class VpnBridge {
     }
   }
 
-  Future<String> login(String email, String password) async =>
-      (await _methodChannel.invokeMethod<String>('login', {
-        "email": email,
-        "password": password,
-      }) ??
-      "");
+  Future<String> login(String email, String password, String device) async =>
+      coreLoginToken(
+        await _methodChannel.invokeMethod<String>('login', {
+          "email": email,
+          "password": password,
+          "device": device,
+        }),
+      );
 
-  Future<String> loginByCode(String code) async =>
-      (await _methodChannel.invokeMethod<String>('loginByCode', {
-        "code": code,
-      }) ??
-      "");
+  Future<String> loginByCode(String code, String device) async =>
+      coreLoginToken(
+        await _methodChannel.invokeMethod<String>('loginByCode', {
+          "code": code,
+          "device": device,
+        }),
+      );
 }

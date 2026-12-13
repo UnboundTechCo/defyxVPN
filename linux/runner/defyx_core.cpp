@@ -42,8 +42,8 @@ typedef void (*dx_set_cache_dir_fn)(const char*);
 typedef int (*dx_is_tunnel_running_fn)();
 typedef char* (*dx_request_handshake_fn)(char*, char*);
 typedef char* (*dx_complete_handshake_fn)(char*);
-typedef char* (*dx_login_fn)(const char*, const char*);
-typedef char* (*dx_login_by_code_fn)(const char*);
+typedef char* (*dx_login_fn)(const char*, const char*, const char*);
+typedef char* (*dx_login_by_code_fn)(const char*, const char*);
 }
 
 static void* g_dx_dll = nullptr;
@@ -584,15 +584,19 @@ bool IsTunnelRunning() {
 }
 
 // Credentials and codes are never logged.
-std::string Login(const std::string& email, const std::string& password) {
+static bool HasLoginToken(const std::string& result) {
+  return result.find("\"access_token\"") != std::string::npos;
+}
+
+std::string Login(const std::string& email, const std::string& password, const std::string& device) {
   try {
     defyx_core::LogMessage("Login called");
     if (!g_dx_dll) LoadCoreDll("");
     if (g_login) {
-      char* token = g_login(email.c_str(), password.c_str());
+      char* token = g_login(email.c_str(), password.c_str(), device.c_str());
       std::string result = token ? std::string(token) : std::string();
       if (g_free_string && token) g_free_string(token);
-      defyx_core::LogMessage(std::string("Login ") + (result.empty() ? "failed" : "succeeded"));
+      defyx_core::LogMessage(std::string("Login ") + (HasLoginToken(result) ? "succeeded" : "failed"));
       return result;
     }
     defyx_core::LogMessage("Login unavailable: symbol missing");
@@ -600,15 +604,15 @@ std::string Login(const std::string& email, const std::string& password) {
   return {};
 }
 
-std::string LoginByCode(const std::string& code) {
+std::string LoginByCode(const std::string& code, const std::string& device) {
   try {
     defyx_core::LogMessage("LoginByCode called");
     if (!g_dx_dll) LoadCoreDll("");
     if (g_login_by_code) {
-      char* token = g_login_by_code(code.c_str());
+      char* token = g_login_by_code(code.c_str(), device.c_str());
       std::string result = token ? std::string(token) : std::string();
       if (g_free_string && token) g_free_string(token);
-      defyx_core::LogMessage(std::string("LoginByCode ") + (result.empty() ? "failed" : "succeeded"));
+      defyx_core::LogMessage(std::string("LoginByCode ") + (HasLoginToken(result) ? "succeeded" : "failed"));
       return result;
     }
     defyx_core::LogMessage("LoginByCode unavailable: symbol missing");

@@ -201,8 +201,9 @@ class VpnPlugin: VpnStatusDelegate {
             return
         }
 
+        let device = args["device"] as? String ?? ""
         goQueue.async {
-            let token = IosLogin(email, password)
+            let token = IosLogin(email, password, device)
             DispatchQueue.main.async { result(token) }
         }
     }
@@ -218,9 +219,10 @@ class VpnPlugin: VpnStatusDelegate {
             return
         }
 
+        let device = args["device"] as? String ?? ""
         goQueue.async {
-            let token = IosLoginByCode(code)
-            result(token) 
+            let token = IosLoginByCode(code, device)
+            DispatchQueue.main.async { result(token) }
         }
         
     }

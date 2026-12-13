@@ -938,8 +938,9 @@ void VPNChannelHandler::HandleMethodCall(FlMethodChannel *channel,
                 FinishWithError(method_call, "INVALID_ARGUMENT", "email or password is missing or empty");
                 return;
             }
-            RunLoginInBackground(method_call, [email, password]()
-                                 { return defyx_core::Login(email, password); });
+            std::string device = LookupString(args, "device");
+            RunLoginInBackground(method_call, [email, password, device]()
+                                 { return defyx_core::Login(email, password, device); });
         }
         else if (strcmp(method, "loginByCode") == 0)
         {
@@ -950,8 +951,9 @@ void VPNChannelHandler::HandleMethodCall(FlMethodChannel *channel,
                 FinishWithError(method_call, "INVALID_ARGUMENT", "code is missing or empty");
                 return;
             }
-            RunLoginInBackground(method_call, [code]()
-                                 { return defyx_core::LoginByCode(code); });
+            std::string device = LookupString(args, "device");
+            RunLoginInBackground(method_call, [code, device]()
+                                 { return defyx_core::LoginByCode(code, device); });
         }
         else if (strcmp(method, "canPlayAudio") == 0)
         {
