@@ -1,31 +1,34 @@
 # Defyx VPN
 
-A modern, relatively smart, secure, and open-source VPN application built with Flutter, providing free internet access and privacy protection with a fresh user experience.
+Defyx VPN is an open-source Flutter client for unstable and restricted networks. Connect in one step and let Defyx try available connection methods automatically, with no manual VPN setup required.
 
 ![Cover](.github/images/cover.jpg)
 
 ## Features
 
-- Simple, with a beautiful and user-friendly interface
-- One-tap connect/disconnect functionality
-- Powered by [DXcore](https://github.com/UnboundTechCo/DXcore), which unifies Warp, Psiphon, Warp-in-Warp, Xray, Outline, and exclusive proprietary protocols
-- Relatively smart, requiring no manual configuration
-- Ability to test internet speed and quality
+- One-step connection and automatic selection from available connection methods
+- Connection methods powered by [DXcore](https://github.com/UnboundTechCo/DXcore), including WARP, Psiphon, Xray and Outline where available
+- Built-in speed test
+- Free access and optional Defyx Premium. On supported builds, Premium lets you choose a VPN location, see remaining data and time, and switch to another server in the same location.
 
-## Download it
+## Download
+
+See the [official download page](https://unboundtech.de/defyx/download) for iPhone, iPad, macOS, Android, Android TV, Windows and Linux pre-release builds.
 
 <a href="https://apps.apple.com/us/app/defyx/id6746811872?platform=iphone" target="_blank">
-    <img height="60" src=".github/images/download/apple-store.png" alt="download" />
+    <img height="60" src=".github/images/download/apple-store.png" alt="Download for iPhone and iPad on the App Store" />
 </a>
 <a href="https://play.google.com/store/apps/details?id=de.unboundtech.defyxvpn" target="_blank">
-    <img height="60" src=".github/images/download/google-play.png" alt="download" />
+    <img height="60" src=".github/images/download/google-play.png" alt="Download from Google Play" />
 </a>
 <a href="https://apps.microsoft.com/detail/9n0qtbzz4kx4?hl=en-us">
-    <img height="60" src=".github/images/download/microsoft.png" alt="download" />
+    <img height="60" src=".github/images/download/microsoft.png" alt="Download from the Microsoft Store" />
 </a>
 <a href="https://github.com/UnboundTechCo/defyxVPN/releases">
-    <img height="60" src=".github/images/download/github.png" alt="download" />
+    <img height="60" src=".github/images/download/github.png" alt="Browse GitHub releases" />
 </a>
+
+[Native Mac app on the App Store](https://apps.apple.com/us/app/defyx/id6746811872?platform=mac)
 
 ## Installation
 
@@ -64,9 +67,8 @@ This will:
 ## Usage
 
 1. Launch the app
-2. Tap the connect button to secure your connection
+2. Select the connect button
 3. Use the speed test feature to check your connection performance
-4. Share the app with friends to spread internet freedom
 
 ## Technical Architecture
 
@@ -79,11 +81,13 @@ The app is built using:
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+The Defyx VPN client is licensed under the [MIT License](LICENSE). See [DXcore](https://github.com/UnboundTechCo/DXcore) for information on the separate connection engine.
 
-## Support
+## Support and policies
 
-For support or inquiries, please [create an issue](https://github.com/UnboundTechCo/defyxVPN/issues) or contact us at info@UnboundTechCo.de.
+Use [Defyx Support](https://unboundtech.de/defyx/contact) for account, connection or billing help. Use [GitHub Issues](https://github.com/UnboundTechCo/defyxVPN/issues) for public technical bug reports and feature requests.
+
+[Defyx Privacy Policy](https://unboundtech.de/defyx/privacy-policy) · [Defyx Terms](https://unboundtech.de/defyx/terms-and-conditions)
 
 ---
 

@@ -1,0 +1,301 @@
+# Pipelines
+
+How DefyxVPN is built, signed and published: the GitHub Actions workflows in
+`.github/workflows`, the composite actions they share, and the local scripts
+they call. Everything here runs on GitHub-hosted runners; there is no other
+CI.
+
+## At a glance
+
+| Workflow | File | Trigger | What it does |
+| --- | --- | --- | --- |
+| Release a New Version | `release-new-version.yml` | Manual, on `release` | Bumps `pubspec.yaml`, commits, starts `build.yml` with publish on |
+| Build (orchestrator) | `build.yml` | Push to `release`, or manual | Checks the DXcore lock, builds every platform, publishes |
+| Update DXcore lock | `update-dxcore-lock.yml` | Called by `build.yml`, or manual | Pins the newest DXcore release through a pull request |
+| Android | `android.yml` | Called by `build.yml` | Play AABs (phone + TV) and GitHub APKs |
+| iOS | `ios.yml` | Called by `build.yml` | Signed IPA, optional TestFlight upload |
+| macOS | `macos.yml` | Called by `build.yml` | Signed `.pkg`, optional TestFlight upload |
+| Windows (GitHub) | `windows.yml` | Called by `build.yml` | Portable zip and Inno Setup installer |
+| Windows Store | `windows-store.yml` | Called by `build.yml` | MSIX, optional Partner Center submission |
+| Linux | `linux.yml` | Called by `build.yml` | AppImage, `.deb`, `.rpm` via fastforge |
+| GitHub Release + Play | `release.yml` | Called by `build.yml` | Tags, drafts the GitHub release, uploads AABs to Play |
+| Telegram | `telegram.yml` | Called by `build.yml` | Posts the build files to the Telegram channel |
+
+Repository housekeeping outside Actions: `.github/dependabot.yml` (monthly
+npm updates, no major bumps), `.github/stale.yml` (issues go stale after 60
+days, close 7 days later; `discussion` and `security` are exempt) and
+`.github/config.yml` (required headers in issue reports).
+
+## Release flow
+
+```mermaid
+flowchart TD
+    A[Release a New Version<br/>manual, bump patch/minor/major] -->|commit version to release| B
+    A -->|gh workflow run build.yml publish=true| B[build.yml]
+    P[Push to release] --> B
+    B --> L{dxcore-lock:<br/>lock pins newest DXcore?}
+    L -- no --> PR[Open/refresh PR<br/>'ci: pin DXcore rX.Y.Z'<br/>nothing is built]
+    PR -->|merge = push to release| B
+    L -- yes --> V[version: is tag vX.Y.Z new?]
+    L -- yes --> AND[android] & WIN[windows] & LIN[linux]
+    V --> IOS[ios] & MAC[macos] & WS[windows-store]
+    AND & WIN & LIN --> REL[release.yml]
+    AND & WIN & LIN & V --> TG[telegram.yml]
+```
+
+1. Run **Release a New Version** on the `release` branch and pick
+   `patch`, `minor` or `major`. It refuses any other branch. It raises the
+   semantic version, always adds 1 to the build number (Play needs a higher
+   `versionCode` every time), commits `🚀 Build & Release | Defyx v<version>`
+   to `release`, and dispatches `build.yml` with `publish=true`. The dispatch
+   is needed because a push made with `GITHUB_TOKEN` starts no workflow.
+2. `build.yml` runs. Its first job, `dxcore-lock`, decides whether anything
+   is built at all (see [DXcore lock](#dxcore-lock)).
+3. The `version` job reads the version from `pubspec.yaml` (without `+build`)
+   and checks whether tag `v<version>` already exists. A new tag means a new
+   release.
+4. All platform builds run in parallel.
+5. `release` and `release-to-telegram` collect the artifacts and publish.
+
+### When does it publish?
+
+`build.yml` takes one input, `publish` (default off). On a push to `release`
+it behaves as if `publish` were on.
+
+| Job | Runs when | Publishes when |
+| --- | --- | --- |
+| android, windows, linux | lock is current | never themselves; they only produce artifacts |
+| ios, macos | lock is current | `publish` (or push) **and** the version tag is new → TestFlight |
+| windows-store | lock is current | `publish` (or push) **and** the version tag is new → Partner Center |
+| release | `publish` (or push) | new tag → tag, draft GitHub release, Play internal draft. Existing tag → replaces the draft's assets only |
+| release-to-telegram | `publish` (or push) **and** tag is new | always, when it runs |
+
+Running `build.yml` manually with `publish` off is a build-only check: every
+platform builds and uploads artifacts to the run, nothing leaves GitHub.
+
+Both `dxcore-lock` and `version` run only on `refs/heads/release`. Every
+platform job depends on `dxcore-lock`, so a manual run from any other branch
+is skipped entirely.
+
+## DXcore lock
+
+The VPN core (DXcore) comes as prebuilt release assets from the private repo
+`UnboundTechCo/DXcore-private`. `.github/dxcore.lock` pins one release tag
+and the SHA-256 of each asset:
+
+```
+tag=r6.4.5
+DXcore-android.zip=<sha256>
+DXcore-ios.zip=<sha256>
+DXcore-linux.zip=<sha256>
+DXcore-windows.zip=<sha256>
+DXcore-macos.zip=<sha256>   # optional
+```
+
+Never edit it by hand. Two ways to change it:
+
+- **Update DXcore lock** (`update-dxcore-lock.yml`). `build.yml` calls it
+  first on every push to `release`. It compares the lock with the latest
+  DXcore release:
+  - same tag and all four required hashes present → `build=true`, the build
+    continues;
+  - a newer release → runs `scripts/update_dxcore_lock.sh`, pushes branch
+    `dxcore-lock/<tag>-into-release`, opens (or updates) a PR into `release`
+    with a compare link, and returns `build=false`. Nothing is built until
+    that PR is merged; merging it pushes to `release` and builds with the new
+    core;
+  - any error → nothing is built.
+
+  This keeps a core update a reviewed change (audit item APP-04). Runs are
+  serialised by the `update-dxcore-lock` concurrency group.
+- **Locally**: `GITHUB_TOKEN=<token that reads DXcore-private> scripts/update_dxcore_lock.sh r6.4.5`.
+  It downloads every asset, checks them against the release's `SHA256SUMS`
+  when published, and writes the lock. The four non-macOS assets must exist;
+  `DXcore-macos.zip` is pinned only if the release has it.
+
+Every platform build fetches its asset with the `fetch-dxcore` action, which
+downloads the pinned tag's asset and fails unless its SHA-256 matches the
+lock.
+
+## Shared composite actions
+
+Under `.github/actions`:
+
+- **`get-version`**: prints the version from `pubspec.yaml` without the
+  build number (`get_version.py`). Used for tags, file names and the MSIX
+  version.
+- **`fetch-dxcore`**: downloads and verifies one DXcore asset (above).
+- **`create-env`**: writes `.env` from repository secrets and variables
+  (`writer.js`). Windows gets the public values plus only the desktop
+  Firebase keys; every other platform also gets the AdMob and mobile Firebase
+  keys.
+- **`apple-signing`**: imports the Apple Distribution certificate (and, for
+  macOS, the Mac Installer certificate) into a temporary keychain, installs
+  the App Store provisioning profiles for the app, the PacketTunnel extension
+  and the DefyxControls extension, and switches iOS to manual signing with an
+  `ExportOptions.plist`. The Xcode projects in git stay on automatic signing
+  for local builds.
+
+## Platform builds
+
+All builds use Flutter **3.47.6** (stable). Actions are pinned to commit
+SHAs.
+
+### Android (`android.yml`, ubuntu-24.04)
+
+Two parallel jobs with the same setup: JDK 17, NDK 29.0.13846066 forced
+through `android/local.properties`, a full cache wipe, DXcore unpacked into
+`android/app/libs`, `.env`, and the release keystore decoded from secrets.
+Both build through `scripts/build_release.sh` (see
+[Local build script](#local-build-script)).
+
+| Job | Output | Artifact |
+| --- | --- | --- |
+| `googleplay` | `app-release.aab`, `app-tv-release.aab` | `android-googleplay`, `android-googleplay-tv` |
+| `github` | APKs renamed `DefyxVPN-Android-<abi>.apk` | `android-github` |
+
+Both attest build provenance.
+
+### iOS (`ios.yml`, macos-26)
+
+Checks the required secrets first (App Store Connect keys only when
+publishing), unpacks `IosDXcore.xcframework` into `ios/`, sets up signing,
+builds the IPA through `build_release.sh` (App Store), attests it and uploads
+`ios-release` and `ios-dsyms`. With `publish`, uploads to TestFlight without
+waiting for processing.
+
+### macOS (`macos.yml`, macos-26)
+
+Same pattern, producing a signed `.pkg` (artifacts `macos-release`,
+`macos-dsyms`). After unpacking `MacDXcore.xcframework` it checks that the
+core's minimum macOS (`minos`) is not newer than the app's single
+`MACOSX_DEPLOYMENT_TARGET` (the Controls extension, which needs macOS 26 and
+does not link the core, is ignored). If it is, the build fails and tells you
+to rebuild DXcore with `MACOS_MIN_VERSION`. TestFlight upload uses `altool`.
+
+### Windows, GitHub build (`windows.yml`, windows-2022)
+
+Sets `appBuildType = 'github'` in `lib/shared/global_vars.dart` (otherwise the
+update button points to the store and analytics report the channel as
+`other`), runs `flutter build windows --release`, then produces:
+
+- `DefyxVPN-Windows-Portable-x64.zip`
+- `DefyxVPN-Windows-Installer-x64.exe`, built with Inno Setup from
+  `windows/installer/defyx_vpn.iss`, bundling the VC++ redistributable
+  downloaded at build time.
+
+Artifact: `windows-release`. No provenance attestation.
+
+### Windows Store (`windows-store.yml`, windows-2022)
+
+Sets `appBuildType = 'microsoftStore'`, builds, and packages
+`DefyxVPN-Windows-Store-x64.msix` with `msix:build` / `msix:pack` at version
+`<version>.0`. Between the two it patches `AppxManifest.xml` to turn off
+MSIX registry and file-system write virtualisation, so the system-proxy
+writes to `HKCU\...\Internet Settings` reach the real hive. It fails if the
+packaged version does not match `pubspec.yaml`. Artifact: `windows-store`.
+
+With `publish`, it submits to Partner Center (`msstore publish`, app ID
+`9N0QTBZZ4KX4`, 45-minute timeout). The submission is committed, which sends
+it to certification; whether it goes live straight after follows the
+publishing-hold option copied from the last published submission.
+
+### Linux (`linux.yml`, ubuntu-24.04)
+
+Sets `appBuildType = 'github'`, installs GTK/GStreamer/appindicator build
+dependencies, `appimagetool` and `rpm`, then runs **fastforge 0.6.12**
+(`release --name=production`). Before running it patches three bugs in
+fastforge's dependencies in the pub cache: lost shell output in
+`unified_distributor`, stack traces in the AppImage maker, and the RPM
+`%install` working directory. Outputs are renamed `DefyxVPN-Linux.AppImage`,
+`.deb` and `.rpm`. Artifact: `linux-release`. No provenance attestation.
+
+## Publishing
+
+### `release.yml`
+
+- **New tag**: creates and pushes `v<version>`, writes the body from
+  `.github/release_message.md`, creates a **draft** GitHub release with the
+  Android APKs, Windows and Linux files, and uploads the phone AAB to Play
+  track `internal` and the TV AAB to `tv:internal`, both as drafts (package
+  `de.unboundtech.defyxvpn`).
+- **Existing tag**: deletes every asset of that release and uploads the
+  Android APKs and Windows files again. It fails if the release has no
+  assets. Play is not touched.
+
+iOS and macOS are not part of it; their TestFlight uploads happen inside
+`ios.yml` and `macos.yml`, which have the macOS runner they need.
+
+### `telegram.yml`
+
+Posts a version message to the Telegram chat, then sends every Android,
+Windows and Linux file. Files over 50 MB are zipped; if the zip is still too
+large the file is skipped.
+
+## Secrets and variables
+
+Configured under the repository's Settings › Secrets and variables › Actions.
+
+| Group | Names | Used by |
+| --- | --- | --- |
+| DXcore | `DXCORE_PRIVATE_ACCESS_TOKEN` | lock check, every platform build |
+| Android signing | `KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS` | android |
+| Google Play | `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | release |
+| Apple signing | `IOS_BUILD_CERTIFICATE_BASE64`, `IOS_BUILD_CERTIFICATE_PASSWORD`, `IOS_PROVISION_MAIN`, `IOS_PROVISION_TUNNEL`, `IOS_PROVISION_CONTROLS` | ios (certificate also macos) |
+| macOS signing | `MACOS_INSTALLER_CERTIFICATE_BASE64`, `MACOS_INSTALLER_CERTIFICATE_PASSWORD`, `MACOS_PROVISION_MAIN`, `MACOS_PROVISION_TUNNEL`, `MACOS_PROVISION_CONTROLS` | macos |
+| App Store Connect | `APPSTORE_API_KEY_ID`, `APPSTORE_API_KEY_ISSUER`, `APPSTORE_API_PRIVATE_KEY` | ios, macos (publish only) |
+| Partner Center | `PARTNER_CENTER_TENANT_ID`, `PARTNER_CENTER_SELLER_ID`, `PARTNER_CENTER_CLIENT_ID`, `PARTNER_CENTER_CLIENT_SECRET` | windows-store (publish only) |
+| Telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | telegram |
+| Ads | `ANDROID_AD_APP_ID`, `ANDROID_AD_UNIT_ID`, `IOS_AD_APP_ID`, `IOS_AD_UNIT_ID` | `.env` |
+| Firebase | `FIREBASE_PROJECT_ID`, `FIREBASE_PROJECT_NUMBER`, `FIREBASE_ANDROID_API_KEY`, `FIREBASE_ANDROID_APP_ID`, `FIREBASE_IOS_API_KEY`, `FIREBASE_IOS_APP_ID`, `FIREBASE_DESKTOP_API_KEY`, `FIREBASE_DESKTOP_APP_ID`, `FIREBASE_DESKTOP_MEASUREMENT_ID`, `FIREBASE_DESKTOP_MP_API_SECRET` | `.env` |
+| App config (secrets) | `API_BASE_URL`, `UPDATE_FLOWLINE_PERIOD`, `WEBSITE_SIGN_UP`, `WEBSITE_DONATION`, `YOUTUBE_CHANNEL` | `.env` |
+| App config (variables) | `LINK_APP_STORE`, `LINK_TEST_FLIGHT`, `LINK_GOOGLE_PLAY`, `LINK_MICROSOFT_STORE` | `.env` |
+
+iOS and macOS check their required secrets up front and list any that are
+missing; the other workflows fail where the secret is first used.
+
+## Local build script
+
+`scripts/build_release.sh` is the same entry point CI uses for Android, iOS
+and macOS. It is interactive; CI feeds the answers on stdin:
+
+1. Environment: `1` Test, `2` Production (sets `IS_TEST_MODE` in `.env`).
+2. Platform: `1` iOS TestFlight, `2` iOS App Store, `3` Android Google Play,
+   `4` Android GitHub, `5` Windows Store, `6` Windows GitHub, `7` macOS
+   TestFlight, `8` macOS App Store, `9` exit.
+3. Version: `1` major, `2` minor, `3` patch, `4` keep.
+
+CI always answers Production and keep version, e.g. `2 / 3 / 4` for the Play
+AAB. The script validates `.env`, writes the real AdMob app IDs and Firebase
+config into the native projects for the build, sets `appBuildType`, and
+restores the placeholders afterwards, also when the build fails. Platform
+steps live in `scripts/platform/*.sh`, shared helpers in `scripts/setup/`.
+
+Other scripts:
+
+- `scripts/run.sh`: run the app locally with the same `.env` and Firebase
+  injection.
+- `scripts/build-and-run.sh`: builds DXcore from a sibling `../DXcore-private`
+  checkout, copies the framework in, then runs the app.
+- `scripts/update_dxcore_lock.sh`: see [DXcore lock](#dxcore-lock).
+- `scripts/prepare_firebase_builtin_kotlin.sh`: patches the Android Gradle
+  scripts of the Firebase, Google Mobile Ads and WebView plugins in the pub
+  cache so they use the built-in Kotlin plugin. `build_release.sh` runs it
+  first.
+- `scripts/find_hardcoded_strings.sh`: finds UI strings not yet in l10n.
+- `Makefile` (`make build-ios`): clean and `flutter build ipa`, for local use.
+
+## Known gaps
+
+Things the pipeline does today that are worth knowing before relying on it:
+
+- No tests or `flutter analyze` run in CI, and nothing runs on pull requests.
+- `release.yml` re-uploads Android and Windows files when the tag exists,
+  but not the Linux files, so a rebuild of an existing version leaves the
+  draft release without Linux assets.
+- The Telegram message lists Android, Windows and Linux only; iOS and macOS
+  builds are not sent there.
+- Windows (GitHub) and Linux artifacts get no build-provenance attestation;
+  the other platforms do.
+- The lock check counts four required hashes; a missing macOS hash does not
+  stop the build, only the macOS job fails when it fetches its core.
