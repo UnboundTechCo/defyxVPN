@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:defyx_vpn/app/router/app_router.dart';
 import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage.dart';
+import 'package:defyx_vpn/modules/core/connect_attempt.dart';
 import 'package:defyx_vpn/modules/core/desktop_tunnel/desktop_tunnel.dart';
 import 'package:defyx_vpn/modules/core/log.dart';
 import 'package:defyx_vpn/modules/core/network.dart';
@@ -33,7 +34,8 @@ import 'package:defyx_vpn/core/data/local/vpn_data/vpn_data.dart';
 class VPN {
   static final VPN _instance = VPN._internal();
   final log = Log();
-  final analyticsService = FirebaseAnalyticsService();
+  @visibleForTesting
+  FirebaseAnalyticsService analyticsService = FirebaseAnalyticsService();
   final crashReportingService = CrashReportingService();
   final alertService = AlertService();
   bool _isReconnectMode = false;
@@ -62,7 +64,7 @@ class VPN {
   ProviderContainer? _container;
   StreamSubscription<String>? _vpnSub;
   StreamSubscription<Map<dynamic, dynamic>>? _crashSub;
-  DateTime? _connectionStartTime;
+  final _attempt = ConnectAttempt();
   final _pendingUpdates = ListQueue<String>();
   bool _handlingUpdates = false;
   static const _updateTimeout = Duration(seconds: 60);
@@ -207,6 +209,7 @@ class VPN {
       await _onFailerConnect();
     }
     if (msg.startsWith("Data: VPN cancelled")) {
+      _logAttemptFailed('cancelled');
       await _closeTunnel(keepConnectionStatus: connectionStateIsError);
     }
     if (msg.startsWith("Data: VPN group failed")) {
@@ -309,8 +312,11 @@ class VPN {
     final healthCheckEnabled =
         _container?.read(settingsProvider.notifier).isHealthCheckEnabled() ??
         false;
-    _connectionStartTime = DateTime.now();
-    analyticsService.logVpnConnectAttempt(pattern.isEmpty ? 'auto' : pattern);
+    // An attempt still open here was never ended; end it before starting
+    // the next, so each attempt keeps exactly one outcome.
+    _logAttemptFailed('superseded');
+    _attempt.start(ConnectAttempt.attempt);
+    analyticsService.logVpnConnectAttempt(_connectionMethod());
 
     try {
       await _vpnBridge.startVPN(
@@ -336,7 +342,40 @@ class VPN {
       connectionNotifier?.setError();
       alertService.error();
       log.addLog('[ERROR] Failed to start VPN: $e');
+      _logAttemptFailed('start_error');
     }
+  }
+
+  String _connectionMethod() {
+    final pattern = _container?.read(settingsProvider.notifier).getPattern();
+    return pattern == null || pattern.isEmpty ? 'auto' : pattern;
+  }
+
+  /// Logs `vpn_connected` as soon as the connection is up, for the pending
+  /// attempt or, with none, for a reconnect.
+  void _logConnected() {
+    final attempt = _attempt.end();
+    analyticsService.logVpnConnected(
+      _connectionMethod(),
+      _container?.read(groupStateProvider).groupName,
+      attempt?.seconds ?? 0,
+      trigger: attempt?.trigger ?? ConnectAttempt.reconnect,
+    );
+  }
+
+  /// Logs `vpn_connection_failed` with [reason] for the pending attempt, once.
+  /// With none pending only a failure the core reports is logged, as before
+  /// (trigger `reconnect`): the other endings then belong to no attempt.
+  void _logAttemptFailed(String reason, {bool withoutAttempt = false}) {
+    final attempt = _attempt.end();
+    if (attempt == null && !withoutAttempt) return;
+    analyticsService.logVpnConnectionFailed(
+      _connectionMethod(),
+      _container?.read(groupStateProvider).groupName ?? 'unknown',
+      attempt?.seconds ?? 0,
+      reason: reason,
+      trigger: attempt?.trigger ?? ConnectAttempt.reconnect,
+    );
   }
 
   Future<void> _onFailerConnect() async {
@@ -345,6 +384,7 @@ class VPN {
     );
     final settings = _container?.read(settingsProvider.notifier);
     final currentGroup = _container?.read(groupStateProvider).groupName;
+    _logAttemptFailed('core_failed', withoutAttempt: true);
 
     connectionNotifier?.setError();
     await _vpnBridge.disconnectVpn();
@@ -358,16 +398,6 @@ class VPN {
       server: currentGroup,
       protocol: 'dnstt',
       connectionMethod: settings?.getPattern() ?? 'auto',
-    );
-
-    // Log failure analytics
-    final duration = _connectionStartTime != null
-        ? DateTime.now().difference(_connectionStartTime!).inSeconds
-        : 0;
-    analyticsService.logVpnConnectionFailed(
-      settings?.getPattern() ?? 'auto',
-      currentGroup ?? 'unknown',
-      duration,
     );
   }
 
@@ -392,6 +422,9 @@ class VPN {
     }
     connectionNotifier?.setConnected();
     vpnData?.enableVPN();
+    // Logged before the ping, which can be slow or fail, so a connection
+    // that came up always counts.
+    _logConnected();
     unawaited(_afterConnected());
   }
 
@@ -399,24 +432,6 @@ class VPN {
     await refreshPing();
     alertService.success();
     unawaited(_noticePrivateDns());
-
-    final settings = _container?.read(settingsProvider.notifier);
-    final groupState = _container?.read(groupStateProvider);
-    final pattern = settings?.getPattern() ?? "auto";
-
-    int connectionDuration = 0;
-    if (_connectionStartTime != null) {
-      connectionDuration = DateTime.now()
-          .difference(_connectionStartTime!)
-          .inSeconds;
-      _connectionStartTime = null;
-    }
-
-    analyticsService.logVpnConnected(
-      pattern,
-      groupState?.groupName,
-      connectionDuration,
-    );
 
     await _container
         ?.read(flowlineServiceProvider)
@@ -473,7 +488,8 @@ class VPN {
     _container?.read(pingLoadingProvider.notifier).state = false;
   }
 
-  Future<void> _stopVPN(WidgetRef ref) async {
+  Future<void> _stopVPN(WidgetRef ref, {required String reason}) async {
+    _logAttemptFailed(reason);
     final connectionNotifier = ref.read(connectionStateProvider.notifier);
     connectionNotifier.setDisconnecting();
     await _stopDesktopTunnel();
@@ -482,7 +498,9 @@ class VPN {
     connectionNotifier.setDisconnected();
   }
 
-  Future<void> _disconnect(WidgetRef ref) async {
+  Future<void> _disconnect(WidgetRef ref, {required String reason}) async {
+    // Only a config switch still in progress can be pending here.
+    _logAttemptFailed(reason);
     final connectionNotifier = ref.read(connectionStateProvider.notifier);
     final vpnData = await _container?.read(vpnDataProvider.future);
     connectionNotifier.setDisconnecting();
@@ -495,6 +513,7 @@ class VPN {
   }
 
   Future<void> _onProxyStopped({required bool keepConnectionStatus}) async {
+    _logAttemptFailed('stopped');
     final connectionNotifier = _container?.read(
       connectionStateProvider.notifier,
     );
@@ -545,6 +564,7 @@ class VPN {
   }
 
   Future<void> _onTunnelClosed() async {
+    _logAttemptFailed('service_destroyed');
     final connectionNotifier = _container?.read(
       connectionStateProvider.notifier,
     );
@@ -625,6 +645,7 @@ class VPN {
     );
 
     log.addLog('[ERROR] Tunnel not created: ${reason ?? "unknown reason"}');
+    _logAttemptFailed('tunnel_failed');
     await _vpnBridge.stopVPN();
     _setConnectionTotalSteps(0);
     _setConnectionStep(0);
@@ -683,10 +704,10 @@ class VPN {
     final connectionState = ref.read(connectionStateProvider);
     switch (connectionState.status) {
       case ConnectionStatus.connected:
-        await _disconnect(ref);
+        await _disconnect(ref, reason: 'user_stopped');
         return;
       case ConnectionStatus.analyzing:
-        await _stopVPN(ref);
+        await _stopVPN(ref, reason: 'user_stopped');
         return;
       case ConnectionStatus.disconnected:
       case ConnectionStatus.error:
@@ -705,11 +726,15 @@ class VPN {
 
     final hadTunnel = _isReconnectMode;
     _isReconnectMode = false;
+    // Started before the call: the core can report the new config's outcome
+    // before nextStep returns.
+    _logAttemptFailed('superseded');
+    _attempt.start(ConnectAttempt.nextConfig);
     final switching = await _vpnBridge.nextStep();
     if (switching) {
-      _connectionStartTime = DateTime.now();
       log.addLog('[INFO] Switching to the next config');
     } else {
+      _attempt.end();
       _isReconnectMode = hadTunnel;
       log.addLog('[INFO] Next config refused: no config is connected');
     }
@@ -719,11 +744,11 @@ class VPN {
   Future<void> disconnectIfRunning(WidgetRef ref) async {
     switch (ref.read(connectionStateProvider).status) {
       case ConnectionStatus.connected:
-        await _disconnect(ref);
+        await _disconnect(ref, reason: 'app_stopped');
         return;
       case ConnectionStatus.analyzing:
       case ConnectionStatus.loading:
-        await _stopVPN(ref);
+        await _stopVPN(ref, reason: 'app_stopped');
         return;
       default:
         return;

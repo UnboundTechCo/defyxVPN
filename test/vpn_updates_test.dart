@@ -10,6 +10,7 @@ import 'package:defyx_vpn/modules/core/log.dart';
 import 'package:defyx_vpn/modules/core/vpn.dart';
 import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
 import 'package:defyx_vpn/shared/providers/flow_line_provider.dart';
+import 'package:defyx_vpn/shared/services/firebase_analytics_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -55,14 +56,55 @@ class _FakeFlowlineService implements IFlowlineService {
   }) async {}
 
   @override
-  Future<FlowlineSettings> getFlowlineSettings() =>
-      throw UnimplementedError();
+  Future<FlowlineSettings> getFlowlineSettings() => throw UnimplementedError();
 
   @override
   Future<void> dropAccountMethods() async {}
 
   @override
   Future<FlowlineSettings?> getSavedFlowlineSettings() async => null;
+}
+
+/// Records the connection events VPN sends, one line each.
+class _RecordedAnalytics implements FirebaseAnalyticsService {
+  final events = <String>[];
+
+  @override
+  Future<void> logVpnConnectAttempt(String connectionMethod) async =>
+      events.add('vpn_connect_attempt');
+
+  @override
+  Future<void> logVpnConnected(
+    String connectionMethod,
+    String? server,
+    int durationSeconds, {
+    required String trigger,
+  }) async => events.add('vpn_connected trigger=$trigger');
+
+  @override
+  Future<void> logVpnConnectionFailed(
+    String connectionMethod,
+    String? server,
+    int durationSeconds, {
+    required String reason,
+    required String trigger,
+  }) async => events.add('vpn_connection_failed $reason trigger=$trigger');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
+}
+
+/// The connect button's WidgetRef, reading from the test's container.
+class _ContainerRef implements WidgetRef {
+  _ContainerRef(this._container);
+
+  final ProviderContainer _container;
+
+  @override
+  T read<T>(ProviderListenable<T> provider) => _container.read(provider);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 const _vpnChannel = MethodChannel('com.defyx.vpn');
@@ -75,6 +117,10 @@ void main() {
   late MockStreamHandlerEventSink core;
   Completer<void>? startVpn;
   Completer<void>? tunnelGate;
+  Completer<void>? pingGate;
+  var startVpnThrows = false;
+  var tunnelFails = false;
+  final analytics = _RecordedAnalytics();
 
   ConnectionStatus status() => container.read(connectionStateProvider).status;
 
@@ -120,16 +166,19 @@ void main() {
       switch (call.method) {
         case 'startVPN':
           startVpn = Completer<void>();
+          if (startVpnThrows) throw PlatformException(code: 'START');
           await startVpn!.future;
           return null;
         case 'startTunnel':
         case 'isVpnModeEnabled':
           await tunnelGate?.future;
-          return call.method == 'startTunnel';
+          return call.method == 'startTunnel' && !tunnelFails;
         case 'connect':
         case 'grantVpnPermission':
+        case 'nextStep':
           return true;
         case 'calculatePing':
+          await pingGate?.future;
           return '42';
       }
       return null;
@@ -141,19 +190,24 @@ void main() {
         flowlineServiceProvider.overrideWithValue(_FakeFlowlineService()),
       ],
     );
-    vpn = VPN(container);
+    vpn = VPN(container)..analyticsService = analytics;
     await settle();
   });
 
   setUp(() {
     startVpn = null;
     tunnelGate = null;
+    pingGate = null;
+    startVpnThrows = false;
+    tunnelFails = false;
     container.read(connectionStateProvider.notifier).setDisconnected();
   });
 
   tearDown(() async {
+    pingGate?.complete();
     core.success('Data: VPN stopped');
     await settle();
+    analytics.events.clear();
   });
 
   test('connects when the core connects before startVPN returns', () async {
@@ -241,5 +295,160 @@ void main() {
       ),
     );
     expect(container.read(flowLineProvider).totalSteps, 4);
+  });
+  group('every attempt ends in one outcome event', () {
+    Future<void> connect() async {
+      await startConnecting();
+      startVpn!.complete();
+      core.success('Data: VPN connected');
+      await settle();
+      expect(status(), ConnectionStatus.connected);
+    }
+
+    test('connected, logged before the ping answers', () async {
+      pingGate = Completer<void>();
+      await connect();
+
+      expect(analytics.events, [
+        'vpn_connect_attempt',
+        'vpn_connected trigger=attempt',
+      ]);
+    });
+
+    test('the core failing', () async {
+      await startConnecting();
+      core.success('Data: VPN failed');
+      await settle();
+
+      expect(analytics.events, [
+        'vpn_connect_attempt',
+        'vpn_connection_failed core_failed trigger=attempt',
+      ]);
+    });
+
+    test('the user stopping it, logged once', () async {
+      await startConnecting();
+      startVpn!.complete();
+      await settle();
+      expect(status(), ConnectionStatus.analyzing);
+
+      await vpn.handleConnectionButton(_ContainerRef(container));
+      core
+        ..success('Data: VPN cancelled')
+        ..success('Data: VPN stopped');
+      await settle();
+
+      expect(status(), ConnectionStatus.disconnected);
+      expect(analytics.events, [
+        'vpn_connect_attempt',
+        'vpn_connection_failed user_stopped trigger=attempt',
+      ]);
+    });
+
+    test('the app stopping it', () async {
+      await startConnecting();
+      startVpn!.complete();
+      await settle();
+
+      await vpn.disconnectIfRunning(_ContainerRef(container));
+      await settle();
+
+      expect(analytics.events, [
+        'vpn_connect_attempt',
+        'vpn_connection_failed app_stopped trigger=attempt',
+      ]);
+    });
+
+    test('the core stopping', () async {
+      await startConnecting();
+      startVpn!.complete();
+      core.success('Data: VPN stopped');
+      await settle();
+
+      expect(analytics.events, [
+        'vpn_connect_attempt',
+        'vpn_connection_failed stopped trigger=attempt',
+      ]);
+    });
+
+    test('the core cancelling', () async {
+      await startConnecting();
+      startVpn!.complete();
+      core.success('Data: VPN cancelled');
+      await settle();
+
+      expect(analytics.events, [
+        'vpn_connect_attempt',
+        'vpn_connection_failed cancelled trigger=attempt',
+      ]);
+    });
+
+    test('the service being destroyed', () async {
+      await startConnecting();
+      startVpn!.complete();
+      core.success('VPN Service Destroyed');
+      await settle();
+
+      expect(analytics.events, [
+        'vpn_connect_attempt',
+        'vpn_connection_failed service_destroyed trigger=attempt',
+      ]);
+    });
+
+    test('the core failing to start', () async {
+      startVpnThrows = true;
+      await startConnecting();
+
+      expect(status(), ConnectionStatus.error);
+      expect(analytics.events, [
+        'vpn_connect_attempt',
+        'vpn_connection_failed start_error trigger=attempt',
+      ]);
+    });
+
+    test('the tunnel not being created', () async {
+      tunnelFails = true;
+      await startConnecting();
+      startVpn!.complete();
+      core.success('Data: VPN connected');
+      await settle();
+
+      expect(status(), ConnectionStatus.error);
+      expect(analytics.events, [
+        'vpn_connect_attempt',
+        'vpn_connection_failed tunnel_failed trigger=attempt',
+      ]);
+    });
+
+    test('a reconnect and a later failure belong to no attempt', () async {
+      await connect();
+      core
+        ..success('Data: VPN connecting')
+        ..success('Data: VPN connected')
+        ..success('Data: VPN failed');
+      await settle();
+
+      expect(analytics.events, [
+        'vpn_connect_attempt',
+        'vpn_connected trigger=attempt',
+        'vpn_connected trigger=reconnect',
+        'vpn_connection_failed core_failed trigger=reconnect',
+      ]);
+    });
+
+    test('a switch to the next config', () async {
+      await connect();
+      expect(await vpn.nextConfig(), isTrue);
+      core
+        ..success('Data: VPN connecting')
+        ..success('Data: VPN connected');
+      await settle();
+
+      expect(analytics.events, [
+        'vpn_connect_attempt',
+        'vpn_connected trigger=attempt',
+        'vpn_connected trigger=next_config',
+      ]);
+    });
   });
 }
