@@ -539,18 +539,18 @@ class DefyxVpnService : VpnService() {
         connectionMethod = method
     }
 
-    fun login(email: String, password: String): String {
+    fun login(email: String, password: String, device: String): String {
         return try {
-            Android.login(email, password)
+            Android.login(email, password, device)
         } catch (e: Exception) {
             log("Login failed: ${e.message}")
             ""
         }
     }
 
-    fun loginByCode(code: String): String {
+    fun loginByCode(code: String, device: String): String {
         return try {
-            Android.loginByCode(code)
+            Android.loginByCode(code, device)
         } catch (e: Exception) {
             log("Login by code failed: ${e.message}")
             ""

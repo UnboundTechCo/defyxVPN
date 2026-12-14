@@ -53,21 +53,36 @@ class FirebaseAnalyticsService {
         {'connection_method': connectionMethod},
       );
 
+  /// [trigger]: `attempt` (ends a `vpn_connect_attempt`), `next_config` or
+  /// `reconnect` (no attempt pending). See ConnectAttempt.
   Future<void> logVpnConnected(
-          String connectionMethod, String? server, int durationSeconds) =>
-      _log('vpn_connected', {
-        'connection_method': connectionMethod,
-        'connection_duration_seconds': durationSeconds,
-        if (server != null) 'server': server,
-      });
+    String connectionMethod,
+    String? server,
+    int durationSeconds, {
+    required String trigger,
+  }) => _log('vpn_connected', {
+    'connection_method': connectionMethod,
+    'connection_duration_seconds': durationSeconds,
+    'trigger': trigger,
+    if (server != null) 'server': server,
+  });
 
+  /// [reason] says how the attempt ended: `core_failed` (the only reason earlier
+  /// versions logged), `user_stopped`, `app_stopped`, `cancelled`, `stopped`,
+  /// `service_destroyed`, `tunnel_failed`, `start_error` or `superseded`.
   Future<void> logVpnConnectionFailed(
-          String connectionMethod, String? server, int durationSeconds) =>
-      _log('vpn_connection_failed', {
-        'connection_method': connectionMethod,
-        'attempt_duration_seconds': durationSeconds,
-        if (server != null) 'server': server,
-      });
+    String connectionMethod,
+    String? server,
+    int durationSeconds, {
+    required String reason,
+    required String trigger,
+  }) => _log('vpn_connection_failed', {
+    'connection_method': connectionMethod,
+    'attempt_duration_seconds': durationSeconds,
+    'reason': reason,
+    'trigger': trigger,
+    if (server != null) 'server': server,
+  });
 
   Future<void> logVpnDisconnected() => _log('vpn_disconnected');
 

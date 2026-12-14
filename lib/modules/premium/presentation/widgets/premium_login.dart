@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:defyx_vpn/common/components/button.dart';
 import 'package:defyx_vpn/common/components/text_field.dart';
 import 'package:defyx_vpn/core/data/local/remote/api/flowline_service.dart';
+import 'package:defyx_vpn/core/premium/api_exception.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/core/utils/toast_util.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
@@ -55,7 +56,8 @@ class _PremiumLoginState extends State<PremiumLogin> {
       final email = _emailController.text.trim();
       final password = _passwordController.text;
 
-      final token = await VpnBridge().login(email, password);
+      final device = await Register(ref: widget.ref).describeDevice();
+      final token = await VpnBridge().login(email, password, device);
 
       if (token.isEmpty) {
         ToastUtil.showToast(l10n.loginFailed);
@@ -73,6 +75,7 @@ class _PremiumLoginState extends State<PremiumLogin> {
       if (mounted) Navigator.of(context).pop();
     } catch (e, stack) {
       debugPrint('$e\n$stack');
+      ToastUtil.showToast(errorMessage(e, l10n.loginFailed));
     } finally {
       if (mounted) setState(() => isSubmitting = false);
     }

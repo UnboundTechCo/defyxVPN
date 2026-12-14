@@ -34,8 +34,8 @@ void SetConnectionMethod(const std::string& method);
 void SetCacheDir(const std::string& cacheDir);
 bool IsTunnelRunning();
 
-std::string Login(const std::string& email, const std::string& password);
-std::string LoginByCode(const std::string& code);
+std::string Login(const std::string& email, const std::string& password, const std::string& device);
+std::string LoginByCode(const std::string& code, const std::string& device);
 
 // Shared library callback and logging setup
 void EnableVerboseLogs(bool enable);
