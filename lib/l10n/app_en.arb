@@ -993,12 +993,12 @@
 
   "adTapToLearnMore": "Tap to learn more",
   "@adTapToLearnMore": {
-    "description": "Call to action on our own (in-house) ad banner, shown above a bouncing down arrow on phones"
+    "description": "Call to action on our own (in-house) ad banner, shown above a bouncing down arrow on phones; also under a tip in the tip box that opens a link"
   },
 
   "adClickToLearnMore": "Click to learn more",
   "@adClickToLearnMore": {
-    "description": "Call to action on our own (in-house) ad banner, shown above a bouncing down arrow on desktop"
+    "description": "Call to action on our own (in-house) ad banner, shown above a bouncing down arrow on desktop; also under a tip in the tip box that opens a link"
   },
 
   "premiumTitle": "Premium",

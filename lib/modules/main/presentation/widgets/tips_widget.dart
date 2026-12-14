@@ -1,7 +1,12 @@
 import 'dart:async';
+import 'package:defyx_vpn/common/dtos/hint.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/providers/hints_provider.dart';
+import 'package:defyx_vpn/shared/services/firebase_analytics_service.dart';
+import 'package:defyx_vpn/shared/tv/tv_support.dart';
+import 'package:defyx_vpn/shared/utils/open_link.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
@@ -50,8 +55,14 @@ class _MeasureSizeRenderObject extends RenderProxyBox {
   }
 }
 
+/// The tip box on the main screen. A tip with a link (`url` in api.json,
+/// https only) opens it when tapped, and says so under its text.
 class TipsSlider extends ConsumerStatefulWidget {
-  const TipsSlider({super.key});
+  const TipsSlider({super.key, this.onOpenLink});
+
+  /// Opens a tip's link; [openLink] when null. Replaced in tests.
+  @visibleForTesting
+  final Future<void> Function(String url)? onOpenLink;
 
   @override
   ConsumerState<TipsSlider> createState() => _TipsSliderState();
@@ -100,6 +111,26 @@ class _TipsSliderState extends ConsumerState<TipsSlider> {
     super.dispose();
   }
 
+  /// The link [hint] opens when tapped, or null. None on TV: the card is
+  /// not a D-pad focus stop, so a remote could never open it.
+  String? _linkOf(Hint hint) => TvSupport.isTv ? null : safeTipLink(hint.url);
+
+  Future<void> _openTipLink(Hint hint, String link) async {
+    // Firebase keeps at most 100 characters of a value.
+    String limit(String value) =>
+        value.length > 100 ? value.substring(0, 100) : value;
+    unawaited(
+      FirebaseAnalyticsService().logEvent(
+        name: 'tips_link_opened',
+        parameters: {
+          'link': limit(link),
+          if (hint.campaign != null) 'campaign': limit(hint.campaign!),
+        },
+      ),
+    );
+    await (widget.onOpenLink ?? openLink)(link);
+  }
+
   void _onContentMeasured(int index, Size size) {
     if (!mounted) return;
     if (_measuredContentHeights[index] != size.height) {
@@ -121,9 +152,7 @@ class _TipsSliderState extends ConsumerState<TipsSlider> {
           return const SizedBox.shrink();
         }
 
-        final tips = hints
-            .map((hint) => {'title': hint.title, 'message': hint.message})
-            .toList();
+        final tips = hints;
 
         _tipCount = tips.length;
         final pageIndex = currentPage % tips.length;
@@ -199,10 +228,12 @@ class _TipsSliderState extends ConsumerState<TipsSlider> {
                             setState(() => _page = page);
                           },
                           itemBuilder: (context, index) {
-                            final title = tips[index]['title'];
-                            final message = tips[index]['message']!;
+                            final hint = tips[index];
+                            final title = hint.title;
+                            final message = hint.message;
+                            final link = _linkOf(hint);
 
-                            return OverflowBox(
+                            final content = OverflowBox(
                               alignment: AlignmentDirectional.topStart,
                               minHeight: 0,
                               maxHeight: double.infinity,
@@ -238,7 +269,23 @@ class _TipsSliderState extends ConsumerState<TipsSlider> {
                                         height: 1.3,
                                       ),
                                     ),
+                                    if (link != null) ...[
+                                      SizedBox(height: 8.h),
+                                      const _TipLinkCue(),
+                                    ],
                                   ],
+                                ),
+                              ),
+                            );
+                            if (link == null) return content;
+                            return Semantics(
+                              link: true,
+                              child: MouseRegion(
+                                cursor: SystemMouseCursors.click,
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () => _openTipLink(hint, link),
+                                  child: content,
                                 ),
                               ),
                             );
@@ -276,6 +323,42 @@ class _TipsSliderState extends ConsumerState<TipsSlider> {
       },
       loading: () => const SizedBox.shrink(),
       error: (_, __) => const SizedBox.shrink(),
+    );
+  }
+}
+
+/// "Tap to learn more →" under a tip that opens a link.
+class _TipLinkCue extends StatelessWidget {
+  const _TipLinkCue();
+
+  static const Color _brandYellow = Color(0xFFFFC927);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isTouch =
+        defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: Text(
+            isTouch ? l10n.adTapToLearnMore : l10n.adClickToLearnMore,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: AppTheme.fontFamily,
+              color: _brandYellow,
+              fontSize: 14.sp,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        SizedBox(width: 4.w),
+        // Points the other way in right-to-left languages.
+        Icon(Icons.arrow_forward_rounded, color: _brandYellow, size: 16.sp),
+      ],
     );
   }
 }
