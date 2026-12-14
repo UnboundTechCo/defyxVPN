@@ -213,6 +213,10 @@ mixin _$Hint {
   String get message => throw _privateConstructorUsedError;
   @JsonKey(name: "translate")
   Map<String, dynamic>? get translate => throw _privateConstructorUsedError;
+  @JsonKey(name: "url")
+  String? get url => throw _privateConstructorUsedError;
+  @JsonKey(name: "growth")
+  String? get campaign => throw _privateConstructorUsedError;
 
   /// Serializes this Hint to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -232,6 +236,8 @@ abstract class $HintCopyWith<$Res> {
     @JsonKey(name: "title") String? title,
     @JsonKey(name: "desc") String message,
     @JsonKey(name: "translate") Map<String, dynamic>? translate,
+    @JsonKey(name: "url") String? url,
+    @JsonKey(name: "growth") String? campaign,
   });
 }
 
@@ -253,6 +259,8 @@ class _$HintCopyWithImpl<$Res, $Val extends Hint>
     Object? title = freezed,
     Object? message = null,
     Object? translate = freezed,
+    Object? url = freezed,
+    Object? campaign = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -268,6 +276,14 @@ class _$HintCopyWithImpl<$Res, $Val extends Hint>
                 ? _value.translate
                 : translate // ignore: cast_nullable_to_non_nullable
                       as Map<String, dynamic>?,
+            url: freezed == url
+                ? _value.url
+                : url // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            campaign: freezed == campaign
+                ? _value.campaign
+                : campaign // ignore: cast_nullable_to_non_nullable
+                      as String?,
           )
           as $Val,
     );
@@ -286,6 +302,8 @@ abstract class _$$HintImplCopyWith<$Res> implements $HintCopyWith<$Res> {
     @JsonKey(name: "title") String? title,
     @JsonKey(name: "desc") String message,
     @JsonKey(name: "translate") Map<String, dynamic>? translate,
+    @JsonKey(name: "url") String? url,
+    @JsonKey(name: "growth") String? campaign,
   });
 }
 
@@ -304,6 +322,8 @@ class __$$HintImplCopyWithImpl<$Res>
     Object? title = freezed,
     Object? message = null,
     Object? translate = freezed,
+    Object? url = freezed,
+    Object? campaign = freezed,
   }) {
     return _then(
       _$HintImpl(
@@ -319,6 +339,14 @@ class __$$HintImplCopyWithImpl<$Res>
             ? _value._translate
             : translate // ignore: cast_nullable_to_non_nullable
                   as Map<String, dynamic>?,
+        url: freezed == url
+            ? _value.url
+            : url // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        campaign: freezed == campaign
+            ? _value.campaign
+            : campaign // ignore: cast_nullable_to_non_nullable
+                  as String?,
       ),
     );
   }
@@ -331,6 +359,8 @@ class _$HintImpl implements _Hint {
     @JsonKey(name: "title") this.title,
     @JsonKey(name: "desc") required this.message,
     @JsonKey(name: "translate") final Map<String, dynamic>? translate,
+    @JsonKey(name: "url") this.url,
+    @JsonKey(name: "growth") this.campaign,
   }) : _translate = translate;
 
   factory _$HintImpl.fromJson(Map<String, dynamic> json) =>
@@ -354,8 +384,15 @@ class _$HintImpl implements _Hint {
   }
 
   @override
+  @JsonKey(name: "url")
+  final String? url;
+  @override
+  @JsonKey(name: "growth")
+  final String? campaign;
+
+  @override
   String toString() {
-    return 'Hint(title: $title, message: $message, translate: $translate)';
+    return 'Hint(title: $title, message: $message, translate: $translate, url: $url, campaign: $campaign)';
   }
 
   @override
@@ -368,7 +405,10 @@ class _$HintImpl implements _Hint {
             const DeepCollectionEquality().equals(
               other._translate,
               _translate,
-            ));
+            ) &&
+            (identical(other.url, url) || other.url == url) &&
+            (identical(other.campaign, campaign) ||
+                other.campaign == campaign));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -378,6 +418,8 @@ class _$HintImpl implements _Hint {
     title,
     message,
     const DeepCollectionEquality().hash(_translate),
+    url,
+    campaign,
   );
 
   /// Create a copy of Hint
@@ -399,6 +441,8 @@ abstract class _Hint implements Hint {
     @JsonKey(name: "title") final String? title,
     @JsonKey(name: "desc") required final String message,
     @JsonKey(name: "translate") final Map<String, dynamic>? translate,
+    @JsonKey(name: "url") final String? url,
+    @JsonKey(name: "growth") final String? campaign,
   }) = _$HintImpl;
 
   factory _Hint.fromJson(Map<String, dynamic> json) = _$HintImpl.fromJson;
@@ -412,6 +456,12 @@ abstract class _Hint implements Hint {
   @override
   @JsonKey(name: "translate")
   Map<String, dynamic>? get translate;
+  @override
+  @JsonKey(name: "url")
+  String? get url;
+  @override
+  @JsonKey(name: "growth")
+  String? get campaign;
 
   /// Create a copy of Hint
   /// with the given fields replaced by the non-null parameter values.
