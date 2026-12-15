@@ -105,3 +105,67 @@ Departures from the plan:
 - `DinoGame` dropped its public `spawnObstacle`/`spawnClouds` methods and the sprite fields, which nothing outside the game used. Its constructor and Flame lifecycle are unchanged.
 
 Gates at the end of Phase 4: 63 analyzer issues (baseline 63), 489 tests passing, file-length check passing (19 entries), no layer violations.
+
+## Phase 5: service and god-class splits
+
+Every hand-written file in `lib/` is now under 200 lines, and the allowlist is down from 19 entries to 6, all of them test files left for Phase 6. The splits ran in the plan's order with `vpn.dart` last, one commit each. No characterization test was edited.
+
+| File | Now |
+|---|---|
+| `settings_provider` | `SettingsNotifier` in its own file. `SettingsStore` keeps the same keys. Flowline merge, connection-method group helpers, group edits, static groups and the localizer are separate files. |
+| `ad_readiness_coordinator` | `ad_consent_rules` (pure), `AdReadinessStore` (same keys, legacy keys included), `AdConsentPlatform`, `AdConsentFlow` with an `AdFlowSteps` interface, `AdTrackingPrompt` |
+| `ad_personalization_provider` | State (re-exported) and `AdPersonalizationStore` |
+| `ad_director_provider` | `AdEnvironment` and its notifier, `selectAdSlot` and return-ad rules (pure), `AdConnectionListener`, `AdStrategyManager` |
+| `ads_notifier` | `AdsState` (re-exported), countdown rules (pure), `AdCountdownStore` (same key), `AdCountdownController` |
+| `internal_ad_strategy` | URL check, click opener, `InternalAdLoader`, connection policy |
+| `google_ad_strategy` | `AdHelper` (re-exported), `AdMobSlots`, retry policy, request, preflight, listener, loader, display, preloader |
+| `balance_purchase_service` | Diagnostics, messages and stream update, verification, `PurchaseStreamHandler` |
+| `premium_api_service` | `premiumApiError` |
+| `speed_test_provider` | State (re-exported), `SpeedTestRun`, `SpeedTestMeasurements` |
+| `desktop_tunnel` | `TunnelChannel` (loopback link and hello), `TunnelRequests`, `TunnelOutputLog` and `goPanicStart`, process watching, session file |
+| `vpn_bridge` | One mixin per group of calls (engine, tunnel, flowline and login, device) over the same channel. `VpnBridge` stays the singleton. |
+| `vpn` | `VPN` facade with the same public API. Shared state and services in `VpnContext`. Split into `VpnConnectionFlow`, `VpnTunnelManager`, `DesktopTunnelCoordinator`, `VpnStopFlow`, `VpnEventHandler` (with `TokenExpiryDebounce`) and `VpnTelemetry` (with `coreFirebaseEvent`). |
+
+New unit tests cover:
+- the settings store and group helpers
+- consent rules and the consent flow
+- the personalization store
+- the ad slot selector and the countdown controller
+- the internal-ad and AdMob parts
+- the purchase parts and premium API errors
+- the speed-test run
+- the tunnel channel, requests and output log
+- the bridge's method names and fallbacks
+- the VPN's pure parts
+
+Departures from the plan:
+
+- **Re-exports.** Provider files re-export the types that moved out of them: settings, ads state, personalization state, ad environment, `AdHelper` and speed-test state. Importers didn't have to change. Phase 6 reconsiders these re-exports along with the barrels.
+- **Coordinator interface.** `AdReadinessCoordinator` implements `AdFlowSteps` itself instead of passing an adapter. An adapter would have had to read the notifier's protected `state`.
+- **File names that differ from the plan:**
+
+  | Plan | Now | Why |
+  |---|---|---|
+  | `vpn_bridge_diagnostics`, `vpn_bridge_desktop` | engine, tunnel, flowline and device mixins | Grouped by what the calls do |
+  | `tunnel_spawner` | Spawning stays in `DesktopTunnel` | The process watching moved out instead |
+  | `mobile_tunnel_manager` | `VpnTunnelManager` | It serves every platform |
+
+  `VpnStopFlow` was added so the facade fits under 200 lines.
+- **Quirks kept on purpose:**
+  - `premiumApiError` turns a 500 into the generic message.
+  - A 403 with no body throws `NoSuchMethodError`.
+  - `VPN.dispose` cancels subscriptions that are never assigned.
+  - The unused `resetAll` and `resetInitializationState` on the coordinator are still there.
+  - `adPersonalizationProvider` is still unused in `lib/`.
+
+  Tests pin the first two. All five are follow-ups.
+- **Analyzer baseline 63 → 60.** Three issues went away with the code that moved out of `settings_provider` and `ads_notifier`.
+
+Gates at the end of Phase 5:
+
+| Gate | Result |
+|---|---|
+| Analyzer issues | 60 (baseline 60) |
+| Tests | 573 passing |
+| File-length check | Passing (6 entries) |
+| Layer check | No violations |
