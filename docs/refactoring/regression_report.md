@@ -145,12 +145,21 @@ The first CI runs after the merge found three problems:
 
 Gates at `cb4921d`: analyzer 0 issues, 658 tests passing, file-length and layer checks passing, format clean, and every platform building in CI.
 
+## Follow-ups after the merge
+
+These land on `refactor/follow-ups`, on top of this branch:
+
+| Fix | Behaviour change | Test |
+|---|---|---|
+| **Code generators.** freezed and json_serializable are upgraded and `build_runner` runs again. CI regenerates and fails if anything changes. The unused retrofit, retrofit_generator and riverpod_generator are dropped | No | `generated_models_test` pins the models' JSON keys, equality and `copyWith` |
+| **`StateNotifier` → `Notifier`.** Every one is migrated; none is left. What each constructor did now happens in `build`, on the first read, and `dispose` becomes `ref.onDispose` | Only when that setup work runs: on the first read instead of on construction | `simple_notifiers_test` and the existing notifier tests |
+| **`debugPrint` → `AppLog`.** `core/logging/app_log.dart` adds debug, info, warning and error levels. Every line still goes through `debugPrint`, which release builds silence, and none goes into `Log`, the log screen. All 294 calls use it now | Debug console only: warnings and errors are tagged | `app_log_test` |
+| **Pre-release track.** Pushes to the `pre-release` branch publish `vX.Y.Z-pre.N` to testers (see `docs/PIPELINES.md`, "Pre-release track") | CI only | Plan script checked by hand against the repository's tags |
+
 ## Still open
 
-- **Code generators.** `build_runner` can't run on the pinned toolchain: the analyzer in the locked freezed, json_serializable, riverpod_generator and retrofit_generator versions fails on Dart 3.13 syntax. The `*.freezed.dart` and `*.g.dart` files are committed, and the DTO rename edited them by hand together with their sources. Upgrading the generators is a follow-up of its own (see `docs/ARCHITECTURE.md`, "Generated code").
-- The plan's own follow-ups:
-  - `StateNotifier` → `Notifier`
-  - `debugPrint` → `core/logging`
+- The plan's remaining follow-ups:
   - one barrel per feature, if it's still wanted now that there are no re-exports
   - a custom lint for the layer and length rules
+  - `StateProvider` (10 left): legacy in Riverpod 3 like `StateNotifier`, though the plan didn't list it
 - **Old secrets.** A `.env` file was committed and later removed in October 2025 (#29, #31), so it is still in the git history. Rotate any secret it held.
