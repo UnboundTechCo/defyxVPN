@@ -3,12 +3,13 @@ import 'package:defyx_vpn/core/platform/alert_service.dart';
 
 /// Opens the app logs after seven quick taps on the hidden spot.
 class SecretTapHandler {
-  SecretTapHandler(this._showLogs);
+  SecretTapHandler(this._showLogs, {AlertService? alertService})
+    : alertService = alertService ?? AlertService();
 
   final void Function(BuildContext context) _showLogs;
   int _secretTapCounter = 0;
   DateTime? _lastTapTime;
-  final alertService = AlertService();
+  final AlertService alertService;
 
   void handleSecretTap(BuildContext context) {
     final now = DateTime.now();

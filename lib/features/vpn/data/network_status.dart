@@ -3,15 +3,23 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
 import 'package:defyx_vpn/features/vpn/domain/vpn_ports.dart';
+import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 
 class NetworkStatus implements NetworkProbePort {
-  NetworkStatus._internal();
+  NetworkStatus._internal([VpnBridge? vpnBridge])
+    : _vpnBridge = vpnBridge ?? VpnBridge();
   static final NetworkStatus _instance = NetworkStatus._internal();
-  final _vpnBridge = VpnBridge();
+  final VpnBridge _vpnBridge;
   factory NetworkStatus() {
     return _instance;
   }
+
+  /// A separate instance over [vpnBridge] instead of the app's singleton.
+  @visibleForTesting
+  factory NetworkStatus.withBridge(VpnBridge vpnBridge) =>
+      NetworkStatus._internal(vpnBridge);
+
   Future<String> getPing() async {
     final formatter = NumberFormat.decimalPattern();
 

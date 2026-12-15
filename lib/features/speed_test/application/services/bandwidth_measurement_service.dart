@@ -19,7 +19,9 @@ class BandwidthMeasurementService {
     required this.isCancelled,
     required this.onLiveSpeed,
     required this.onSample,
-  }) : assert(type != MeasurementType.latency);
+    LiveSpeedMeter? meter,
+  }) : _meter = meter ?? LiveSpeedMeter(),
+       assert(type != MeasurementType.latency);
 
   final MeasurementType type;
   final SpeedTestClient client;
@@ -33,7 +35,7 @@ class BandwidthMeasurementService {
   /// Called after every completed transfer.
   final VoidCallback onSample;
 
-  final LiveSpeedMeter _meter = LiveSpeedMeter();
+  final LiveSpeedMeter _meter;
   final Stopwatch _clock = Stopwatch()..start();
   bool _finished = false;
 
@@ -47,8 +49,9 @@ class BandwidthMeasurementService {
     if (_finished) return;
 
     final sizeLabel = SpeedMeasurementConfig.formatBytes(step.bytes);
-    final payload =
-        _isDownload ? null : SpeedTestClient.createPayload(step.bytes);
+    final payload = _isDownload
+        ? null
+        : SpeedTestClient.createPayload(step.bytes);
     final durations = <Duration>[];
     var consecutiveFailures = 0;
 
@@ -97,9 +100,11 @@ class BandwidthMeasurementService {
         );
 
         if (_isSaturated(durations)) {
-          debugPrint('$_label: transfers take over '
-              '${SpeedMeasurementConfig.finishRequestDuration.inMilliseconds} ms, '
-              'skipping larger sizes');
+          debugPrint(
+            '$_label: transfers take over '
+            '${SpeedMeasurementConfig.finishRequestDuration.inMilliseconds} ms, '
+            'skipping larger sizes',
+          );
           _finished = true;
           return;
         }
@@ -109,7 +114,8 @@ class BandwidthMeasurementService {
         consecutiveFailures++;
         debugPrint('$_label ${i + 1}/${step.count} ($sizeLabel) failed: $e');
 
-        if (consecutiveFailures >= SpeedMeasurementConfig.maxConsecutiveFailures) {
+        if (consecutiveFailures >=
+            SpeedMeasurementConfig.maxConsecutiveFailures) {
           throw SpeedTestException(
             'Network connection lost during the ${_label.toLowerCase()} test.',
           );
