@@ -85,12 +85,32 @@ This will:
 
 ## Technical Architecture
 
-The app is built using:
+The app is built with Flutter and Dart, uses Riverpod for state management, and talks to the native connection engine ([DXcore](https://github.com/UnboundTechCo/DXcore)) over platform channels.
 
-- Flutter framework with Dart
-- Riverpod for state management
-- Native platform channels for VPN functionality
-- Custom UI with Material Design components
+The code is organized by feature:
+
+```
+lib/
+  app/        the app shell: router, nav bar, start-up listeners, UI ports
+  core/       cross-cutting services: network, storage, telemetry, theme, TV
+  shared/     reusable widgets and layout
+  features/   vpn, connection_methods, settings, split_tunnel, ads, premium,
+              home, speed_test, logs, app_update, splash
+    <feature>/domain        models and pure rules, no Flutter UI
+    <feature>/data          platform channels, HTTP, storage, SDKs
+    <feature>/application   Riverpod providers, notifiers, controllers
+    <feature>/presentation  screens, widgets, dialogs
+```
+
+Dependencies point one way: `app → features → core`, and `shared → core`. Features use each other only through `domain/` and `application/`. They reach navigation and other features' widgets through small port interfaces that `app/` implements.
+
+CI enforces these rules on every pull request:
+- a 200-line limit per hand-written file
+- the layer rules
+- `dart format`
+- no new analyzer issues
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the details and the local checks.
 
 ## License
 

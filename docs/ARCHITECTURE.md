@@ -1,0 +1,138 @@
+# Architecture
+
+How the Defyx VPN Flutter client is organized, the rules that keep it that way, and how to check a change against them locally. The connection engine itself (DXcore) is native and lives in its own repository. This app talks to it over platform channels.
+
+## Folder layout
+
+```
+lib/
+  main.dart            startup: the desktop tunnel process entry, error
+                       reporting, storage, the native cache dir, consent
+  app/                 the app shell: the only place that knows the router
+    app.dart, app_frame.dart
+    bootstrap/         app-wide listeners (ad flow, crash context, usage count)
+    ports/             app/'s implementations of the features' UI ports
+    router/            routes, the D-pad-aware shell page, back handling
+    shell/             nav bar, desktop platform handling, the VPN tile
+  core/                cross-cutting services with no feature knowledge
+    config/ l10n/ logging/ navigation/ network/ platform/ security/
+    storage/ telemetry/ theme/ tv/ utils/
+  shared/              reusable widgets and layout (no feature knowledge)
+  features/<feature>/  one folder per feature, split by layer:
+    domain/            models and pure rules, no Flutter UI
+    data/              platform channels, HTTP, storage, SDKs
+    application/       Riverpod providers, notifiers, controllers, flows
+    presentation/      screens, widgets, dialogs
+  l10n/                generated localizations
+```
+
+A feature has only the layers it needs. The features are:
+
+| Feature | What it covers |
+|---|---|
+| `vpn` | Connecting and disconnecting, the native bridge, the mobile and desktop tunnels, connection state |
+| `connection_methods` | The flowline: connection methods, groups and steps |
+| `settings` | The settings screen and its stored groups (connection methods, traffic control) |
+| `split_tunnel` | Per-app and per-domain rules |
+| `ads` | Consent, the AdMob and in-house ad strategies, the ad box |
+| `premium` | Account, plans, purchases, the marketplace |
+| `home` | The main screen and the connect button |
+| `speed_test` | The speed test |
+| `logs` | The log viewer |
+| `app_update` | Update checks and dialogs |
+| `splash` | The splash screen |
+
+## Dependency rules
+
+```
+app ──► features ──► core        shared ──► core
+```
+
+- `core/` imports nothing from `features/`, `shared/` or `app/`.
+- `shared/` imports nothing from `features/` or `app/`.
+- Only `app/` and `main.dart` import `app/`. Features that need navigation or another feature's widgets ask through a **port**: an interface in the feature's `application/` that `app/ports/` implements. Examples are `VpnUiPort`, `HomeUiPort` and `SettingsUiPort`.
+- Inside a feature:
+  - `domain/` imports only `domain/` and no Flutter UI (`material`, `widgets`, `cupertino`).
+  - `data/` imports only `domain/` and `data/`.
+  - `application/` never imports `presentation/`.
+- Across features, only `domain/` and `application/` may be imported. The VPN feature offers narrow ports for the other features in `vpn/domain/vpn_ports.dart`, reached through `VpnPorts`.
+
+`tool/check_layers.dart` checks these rules and fails on any violation.
+
+## Code standards
+
+- **File length: at most 200 lines** for every hand-written Dart file in `lib/`, `test/` and `tool/`. Generated files are exempt. `tool/check_file_length.dart` enforces this, and its allowlist (`tool/file_length_allowlist.txt`) is empty and must stay empty. When a file grows past the limit, split it by responsibility. Don't trim it to fit.
+- **One reason to change per file.** Pull timers, persistence and maths out of widget `State` and notifiers into controllers or pure functions that can be tested without pumping widgets.
+- **Inject what you depend on.** Classes take their store, platform wrapper or service as an optional constructor parameter whose default is the production one. Examples: `SettingsNotifier(ref, store: ...)`, `AdReadinessCoordinator(..., store, platform)` and `AdsNotifier(store: ...)`. Tests pass fakes.
+- **Formatting:** `dart format`. CI fails on unformatted code.
+- **Analyzer:** no new issues. `tool/analyzer_baseline.txt` holds today's count. Lower it when you fix one, and never raise it.
+- **Stable strings:** channel names, method names, storage keys, analytics event names and routes are a contract with native code, stored data and dashboards. Moving them is fine. Changing them is a behaviour change.
+
+## Main flows
+
+### VPN
+
+`VPN` (`features/vpn/application/vpn.dart`) is a singleton facade. Its public methods are:
+- `handleConnectionButton`
+- `autoConnect`
+- `disconnectIfRunning`
+- `getVPNStatus`
+- `initVPN`
+- `refreshPing`
+
+The work is done by parts that share a `VpnContext`, which holds the provider container, services and current-attempt state:
+
+| Part | Job |
+|---|---|
+| `VpnConnectionFlow` | Network check, permission, starting the core; the core's "connecting", "connected" and "failed" reports |
+| `VpnTunnelManager` | The system tunnel per platform: permission, create, close, kill switch |
+| `DesktopTunnelCoordinator` | The elevated tunnel process on Windows and Linux |
+| `VpnStopFlow` | Cancelling or disconnecting from the UI |
+| `VpnEventHandler` | Parsing the core's progress events (`Data: ...` lines), including the token-expiry debounce |
+| `VpnTelemetry` | Core analytics messages and Go crash events |
+
+The native side is reached through:
+- the `com.defyx.vpn` method channel, via `VpnBridge`, whose calls are grouped into engine, tunnel, flowline and device mixins
+- the `com.defyx.progress_events` and `com.defyx.crash_events` event channels
+
+On Windows and Linux the tunnel runs as a separate elevated copy of the app (`--tun --session <file>`). `DesktopTunnel` talks to it over a loopback socket, one JSON object per line, after a token handshake (`TunnelChannel`, `TunnelRequests`).
+
+### Ads
+
+`AdStrategyManager` picks a strategy per slot, using `selectAdSlot`. The strategy is AdMob (`GoogleAdStrategy`) or in-house ads (`InternalAdStrategy`), both behind `AdLoadingStrategy`. Each strategy is split into loader, display and policy parts under `ads/strategies/`. Before AdMob may load, consent runs through `AdReadinessCoordinator` and `AdConsentFlow`, which handle UMP and the iOS tracking prompt. `AdsNotifier` holds what the ad box shows, and `AdCountdownController` runs its countdown.
+
+### Settings and connection methods
+
+`SettingsNotifier` keeps the settings groups, merges the flowline's connection methods into them (`mergeWithFlowline`) and saves them through `SettingsStore`. The group-editing rules are pure functions, so they're tested without a container. Examples are `withItemToggled` and `withBlockMoved`.
+
+## Tests
+
+| Folder | Holds |
+|---|---|
+| `test/characterization/` | Tests that pin the behaviour of the large services through their public API. They were written before the refactoring and must not be edited to make a change pass. An edit there is a behaviour change and needs a review note. |
+| `test/goldens/` | Golden images of the main screen, the connect button, the privacy notice and the settings groups. |
+| `test/helpers/` | Shared fakes and harnesses: `VpnHarness` drives the `VPN` through mocked channels, and there are fake storage, flowline, purchase and speed servers. |
+| `test/*_test.dart` | Unit and widget tests, one subject per file. |
+
+Fakes beat mocks here. Put a new fake in `test/helpers/` when a second test file needs it.
+
+## Checking a change locally
+
+```sh
+flutter pub get
+dart format --output=none --set-exit-if-changed lib test tool
+dart run tool/check_file_length.dart
+dart run tool/check_layers.dart
+flutter analyze            # compare the count with tool/analyzer_baseline.txt
+flutter test
+```
+
+CI (`.github/workflows/test.yml`) runs the same steps on every pull request and push.
+
+## History
+
+`docs/refactoring/` records how the code got here:
+- `REFACTORING_PLAN.md` holds the plan.
+- `baseline.md` holds the starting numbers.
+- `progress.md` records each phase and its departures from the plan.
+- `move_map.tsv` lists every file's old and new path.
