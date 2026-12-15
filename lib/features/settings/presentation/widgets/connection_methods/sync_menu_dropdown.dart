@@ -1,16 +1,14 @@
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
 import 'package:defyx_vpn/core/theme/app_icons.dart';
-import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/shared/widgets/quick_menu_item.dart';
 import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:defyx_vpn/core/telemetry/crash/crash_reporting_service.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/flowline_file_import.dart';
 
 class SyncMenuDropdown extends ConsumerStatefulWidget {
   const SyncMenuDropdown({super.key});
@@ -155,31 +153,7 @@ class _SyncMenuDropdownState extends ConsumerState<SyncMenuDropdown>
                   // Read before the picker opens; this widget can be gone by
                   // the time it returns.
                   final flowline = ref.read(flowlineServiceProvider);
-                  FilePicker.pickFile(
-                    type: FileType.custom,
-                    allowedExtensions: ['dfx'],
-                  ).then((result) async {
-                    if (result == null) return;
-                    final String content;
-                    try {
-                      content = await result.xFile.readAsString();
-                    } catch (e, stack) {
-                      // Android pickers don't always enforce the extension:
-                      // a binary file fails to decode as UTF-8. Like a file
-                      // that fails verification, it is ignored.
-                      debugPrint('Failed to read imported config: $e');
-                      CrashReportingService().recordError(
-                        e,
-                        stack,
-                        reason: 'Imported config is not text',
-                      );
-                      return;
-                    }
-                    await flowline.saveFlowline(
-                      offlineMode: true,
-                      flowLine: content,
-                    );
-                  });
+                  importFlowlineFile(flowline);
                   _closeMenu();
                 },
               ),
@@ -196,35 +170,7 @@ class _SyncMenuDropdownState extends ConsumerState<SyncMenuDropdown>
           child: child!,
         );
       },
-      child: Row(
-        children: [
-          AnimatedBuilder(
-            animation: _rotationAnimation,
-            builder: (context, child) {
-              return Transform.rotate(
-                angle: _rotationAnimation.value * 2 * 3.14159,
-                child: child,
-              );
-            },
-            child: Icon(
-              Icons.cached,
-              size: 20.sp,
-              color: const Color(0xFFD5FFBA),
-            ),
-          ),
-          SizedBox(width: 8.w),
-          Text(
-            AppLocalizations.of(context).synchronization.toUpperCase(),
-            style: TextStyle(
-              fontSize: 12.sp,
-              fontFamily: AppTheme.fontFamily,
-              fontWeight: FontWeight.w600,
-              color: const Color(0xFFD5FFBA),
-              letterSpacing: 0.5,
-            ),
-          ),
-        ],
-      ),
+      child: SyncMenuLabel(rotation: _rotationAnimation),
     );
 
     if (Router.maybeOf(context) == null) return menu;
