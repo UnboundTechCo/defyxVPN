@@ -1,54 +1,12 @@
 import 'dart:async';
-import 'package:defyx_vpn/core/theme/app_theme.dart';
-import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/home/application/hints_provider.dart';
+import 'package:defyx_vpn/features/home/presentation/widgets/tips/measure_size.dart';
+import 'package:defyx_vpn/features/home/presentation/widgets/tips/tip_content.dart';
+import 'package:defyx_vpn/features/home/presentation/widgets/tips/tips_parts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-// Reports the real, unconstrained size of [child] after every layout pass.
-// Manually estimating text height (via TextPainter) proved unreliable across
-// languages/fonts (line-height metrics differ per font, mixed-script bidi
-// text can wrap differently than a plain LTR measurement predicts); actually
-// measuring the on-screen content is the only way to size the card exactly
-// right regardless of language.
-class _MeasureSize extends SingleChildRenderObjectWidget {
-  final ValueChanged<Size> onChange;
-
-  const _MeasureSize({required this.onChange, required Widget super.child});
-
-  @override
-  _MeasureSizeRenderObject createRenderObject(BuildContext context) =>
-      _MeasureSizeRenderObject(onChange);
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _MeasureSizeRenderObject renderObject,
-  ) {
-    renderObject.onChange = onChange;
-  }
-}
-
-class _MeasureSizeRenderObject extends RenderProxyBox {
-  ValueChanged<Size> onChange;
-  Size? _oldSize;
-
-  _MeasureSizeRenderObject(this.onChange);
-
-  @override
-  void performLayout() {
-    super.performLayout();
-    if (size != _oldSize) {
-      _oldSize = size;
-      final callback = onChange;
-      final newSize = size;
-      WidgetsBinding.instance.addPostFrameCallback((_) => callback(newSize));
-    }
-  }
-}
 
 class TipsSlider extends ConsumerStatefulWidget {
   const TipsSlider({super.key});
@@ -58,7 +16,6 @@ class TipsSlider extends ConsumerStatefulWidget {
 }
 
 class _TipsSliderState extends ConsumerState<TipsSlider> {
-  static const int _maxMessageLines = 6;
   static const double _minHeight = 120.0;
   // AnimatedContainer padding (top 15 + bottom 20) plus the content
   // column's top padding (40) that sits above the measured title/message
@@ -113,7 +70,6 @@ class _TipsSliderState extends ConsumerState<TipsSlider> {
   Widget build(BuildContext context) {
     final tipsAsync = ref.watch(selectedHintsProvider);
     final currentPage = _page;
-    final l10n = AppLocalizations.of(context);
 
     return tipsAsync.when(
       data: (hints) {
@@ -128,10 +84,12 @@ class _TipsSliderState extends ConsumerState<TipsSlider> {
         _tipCount = tips.length;
         final pageIndex = currentPage % tips.length;
         final measuredContentHeight = _measuredContentHeights[pageIndex];
-        final dynamicHeight = measuredContentHeight == null
-            ? _minHeight.h
-            : (measuredContentHeight + _structuralOverhead.h + 2 * _borderWidth)
-                  .clamp(_minHeight.h, double.infinity);
+        final dynamicHeight = tipsCardHeight(
+          measured: measuredContentHeight,
+          minHeight: _minHeight.h,
+          overhead: _structuralOverhead.h,
+          borderWidth: _borderWidth,
+        );
 
         return AnimatedContainer(
           duration: const Duration(milliseconds: 300),
@@ -154,29 +112,7 @@ class _TipsSliderState extends ConsumerState<TipsSlider> {
           child: Stack(
             children: [
               // Main content
-              Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // TIPS icon and text
-                  Image.asset(
-                    'assets/icons/messages.png',
-                    width: 33.w,
-                    height: 33.h,
-                  ),
-                  SizedBox(width: 12.w),
-                  Text(
-                    l10n.tips,
-                    textAlign: TextAlign.start,
-                    style: TextStyle(
-                      fontFamily: AppTheme.fontFamily,
-                      color: Colors.white,
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                ],
-              ),
+              const TipsHeader(),
               Padding(
                 padding: EdgeInsets.only(top: 40.h),
                 child: Column(
@@ -206,39 +142,12 @@ class _TipsSliderState extends ConsumerState<TipsSlider> {
                               alignment: AlignmentDirectional.topStart,
                               minHeight: 0,
                               maxHeight: double.infinity,
-                              child: _MeasureSize(
+                              child: MeasureSize(
                                 onChange: (size) =>
                                     _onContentMeasured(index, size),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    if (title != null && title.isNotEmpty)
-                                      Text(
-                                        title,
-                                        textAlign: TextAlign.start,
-                                        style: TextStyle(
-                                          fontFamily: AppTheme.fontFamily,
-                                          color: Colors.white,
-                                          fontSize: 16.sp,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    if (title != null && title.isNotEmpty)
-                                      SizedBox(height: 8.h),
-                                    Text(
-                                      message,
-                                      textAlign: TextAlign.start,
-                                      maxLines: _maxMessageLines,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontFamily: AppTheme.fontFamily,
-                                        color: Colors.white70,
-                                        fontSize: 15.sp,
-                                        height: 1.3,
-                                      ),
-                                    ),
-                                  ],
+                                child: TipContent(
+                                  title: title,
+                                  message: message,
                                 ),
                               ),
                             );
@@ -253,22 +162,7 @@ class _TipsSliderState extends ConsumerState<TipsSlider> {
               PositionedDirectional(
                 top: 15.h,
                 end: 0,
-                child: Row(
-                  children: List.generate(
-                    tips.length,
-                    (index) => Container(
-                      margin: EdgeInsetsDirectional.only(start: 4.w),
-                      width: index == currentPage ? 16.w : 6.w,
-                      height: 6.h,
-                      decoration: BoxDecoration(
-                        color: index == currentPage
-                            ? Colors.white
-                            : Colors.white.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(3.r),
-                      ),
-                    ),
-                  ),
-                ),
+                child: TipsDots(count: tips.length, current: currentPage),
               ),
             ],
           ),

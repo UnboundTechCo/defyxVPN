@@ -9,7 +9,6 @@
 775 lib/features/ads/strategies/google/google_ad_strategy.dart
 309 lib/features/ads/strategies/internal/internal_ad_strategy.dart
 502 lib/features/home/presentation/widgets/dino/dino_game.dart
-281 lib/features/home/presentation/widgets/tips/tips_slider.dart
 223 lib/features/premium/data/api/premium_api_service.dart
 398 lib/features/premium/data/purchase/balance_purchase_service.dart
 228 lib/features/premium/presentation/widgets/premium_logged_in.dart
