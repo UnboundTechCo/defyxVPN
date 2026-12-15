@@ -1,8 +1,8 @@
 name: Test
 
 # Checks every change before it lands: analyzer (no new issues compared with
-# tool/analyzer_baseline.txt), tests with coverage, the 200-line file limit
-# and formatting (advisory for now). Builds and releases live in build.yml.
+# tool/analyzer_baseline.txt), tests with coverage, the 200-line file limit,
+# the layer rules and formatting. Builds and releases live in build.yml.
 
 on:
   pull_request:
@@ -74,7 +74,5 @@ jobs:
           path: coverage/lcov.info
           if-no-files-found: ignore
 
-      # Advisory until the refactoring plan's Phase 6 makes it blocking.
       - name: Format
-        continue-on-error: true
         run: dart format --output=none --set-exit-if-changed lib test tool
