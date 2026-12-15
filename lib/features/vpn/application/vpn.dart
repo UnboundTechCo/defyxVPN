@@ -81,7 +81,7 @@ class VPN {
     _vpn.bridge
         .setTimezone(offsetInHours.toString())
         .catchError((Object e) => debugPrint('setTimezone failed: $e'));
-    vpnUpdates.listen((msg) {
+    _vpnSub = vpnUpdates.listen((msg) {
       _events.handle(msg);
     });
 
@@ -89,15 +89,18 @@ class VPN {
     // Android, iOS and macOS implement the crash_events channel natively;
     // Windows and Linux don't (MissingPluginException).
     if (Platform.isAndroid || Platform.isIOS || Platform.isMacOS) {
-      crashUpdates.listen((crashData) {
+      _crashSub = crashUpdates.listen((crashData) {
         _telemetry.handleCrashEvent(crashData);
       });
     }
   }
 
+  /// Stops handling the native engine's progress and crash events.
   void dispose() {
     _vpnSub?.cancel();
     _crashSub?.cancel();
+    _vpnSub = null;
+    _crashSub = null;
   }
 
   Future<void> autoConnect() async {
