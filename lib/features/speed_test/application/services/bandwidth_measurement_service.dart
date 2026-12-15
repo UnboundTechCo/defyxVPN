@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:defyx_vpn/features/speed_test/data/speed_test_client.dart';
 import 'package:defyx_vpn/features/speed_test/application/services/live_speed_meter.dart';
-import 'package:defyx_vpn/features/speed_test/application/services/speed_measurement_config.dart';
+import 'package:defyx_vpn/features/speed_test/domain/speed_measurement_config.dart';
 import 'package:defyx_vpn/features/speed_test/application/services/speed_test_samples.dart';
 
 /// Runs the download or upload steps of one run and keeps the live speed.

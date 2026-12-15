@@ -6,7 +6,7 @@ import 'package:defyx_vpn/features/connection_methods/data/flowline_service.dart
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/core/utils/toast_util.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/features/premium/data/auth/register.dart';
+import 'package:defyx_vpn/features/premium/application/register.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/shared/web_view/custom_webview_screen.dart';

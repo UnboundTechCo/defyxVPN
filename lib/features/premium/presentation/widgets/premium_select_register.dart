@@ -4,7 +4,7 @@ import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
 import 'package:defyx_vpn/shared/widgets/app_dialog.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/features/premium/data/auth/register.dart';
+import 'package:defyx_vpn/features/premium/application/register.dart';
 import 'package:defyx_vpn/features/premium/application/premium_tab_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,6 +1,6 @@
 import 'package:defyx_vpn/features/speed_test/data/speed_test_client.dart';
 import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
-import 'package:defyx_vpn/features/speed_test/application/services/speed_measurement_config.dart';
+import 'package:defyx_vpn/features/speed_test/domain/speed_measurement_config.dart';
 import 'package:defyx_vpn/features/speed_test/application/services/speed_test_samples.dart';
 
 class ResultsCalculatorService {

@@ -13,7 +13,7 @@ import 'package:defyx_vpn/features/speed_test/data/speed_test_client.dart';
 import 'package:defyx_vpn/features/speed_test/application/services/bandwidth_measurement_service.dart';
 import 'package:defyx_vpn/features/speed_test/application/services/latency_measurement_service.dart';
 import 'package:defyx_vpn/features/speed_test/application/services/results_calculator_service.dart';
-import 'package:defyx_vpn/features/speed_test/application/services/speed_measurement_config.dart';
+import 'package:defyx_vpn/features/speed_test/domain/speed_measurement_config.dart';
 import 'package:defyx_vpn/features/speed_test/application/services/speed_test_samples.dart';
 
 enum SpeedTestErrorType { testFailed, connectionUnstable }

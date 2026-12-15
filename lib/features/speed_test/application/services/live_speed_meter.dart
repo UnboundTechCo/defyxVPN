@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/features/speed_test/application/services/speed_measurement_config.dart';
+import 'package:defyx_vpn/features/speed_test/domain/speed_measurement_config.dart';
 
 /// Turns raw byte counts into the smooth live speed shown during a phase.
 ///
