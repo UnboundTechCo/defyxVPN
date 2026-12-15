@@ -31,13 +31,16 @@ class DefyxSwitch extends StatelessWidget {
       height: height ?? 24.h,
       child: ExcludeFocus(
         excluding: !focusable,
-        child: CupertinoSwitch(
-          value: value,
-          onChanged: enabled ? onChanged : null,
-          activeTrackColor: const Color(0xFF00D4AA),
-          inactiveTrackColor: const Color(0x60767680),
-          thumbColor: Colors.white,
-          focusColor: TvFocusable.focusRingColor,
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: CupertinoSwitch(
+            value: value,
+            onChanged: enabled ? onChanged : null,
+            activeTrackColor: const Color(0xFF00D4AA),
+            inactiveTrackColor: const Color(0x60767680),
+            thumbColor: Colors.white,
+            focusColor: TvFocusable.focusRingColor,
+          ),
         ),
       ),
     );
