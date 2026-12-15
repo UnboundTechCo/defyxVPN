@@ -9,8 +9,9 @@ import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/premium/application/register.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ports.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/login_validators.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/premium_sign_up_row.dart';
 import 'package:defyx_vpn/shared/web_view/custom_webview_screen.dart';
-import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -139,9 +140,7 @@ class _PremiumLoginState extends State<PremiumLogin> {
                   hintText: l10n.emailHint,
                   prefixIcon: Icons.email,
                   keyboardType: TextInputType.emailAddress,
-                  validator: (value) => value == null || value.isEmpty
-                      ? l10n.emailValidation
-                      : null,
+                  validator: (value) => validateLoginEmail(value, l10n),
                 ),
                 SizedBox(height: 16.h),
                 AppTextField(
@@ -150,13 +149,7 @@ class _PremiumLoginState extends State<PremiumLogin> {
                   hintText: l10n.passwordHint,
                   prefixIcon: Icons.lock,
                   obscureText: true,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return l10n.passwordValidation;
-                    }
-                    if (value.length < 6) return l10n.passwordMinLength;
-                    return null;
-                  },
+                  validator: (value) => validateLoginPassword(value, l10n),
                 ),
                 SizedBox(height: 16.h),
                 AppButton(
@@ -185,32 +178,7 @@ class _PremiumLoginState extends State<PremiumLogin> {
                   isLoading: isSubmitting,
                 ),
                 SizedBox(height: 24.h),
-                Row(
-                  children: [
-                    Text(
-                      '${l10n.noAccount} '.toUpperCase(),
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        fontFamily: AppTheme.fontFamily,
-                        color: Colors.black.withValues(alpha: 0.5),
-                      ),
-                    ),
-                    TvFocusable(
-                      onTap: _openSignUpPage,
-                      behavior: HitTestBehavior.deferToChild,
-                      borderRadius: BorderRadius.circular(4.r),
-                      ringOutset: 3,
-                      child: Text(
-                        l10n.signUp.toUpperCase(),
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          fontFamily: AppTheme.fontFamily,
-                          color: Colors.blue,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                PremiumSignUpRow(onSignUp: _openSignUpPage),
               ],
             ),
           ),
