@@ -24,9 +24,7 @@
 465 lib/features/home/presentation/dialogs/privacy_notice_dialog.dart
 454 lib/features/home/presentation/screens/main_screen.dart
 590 lib/features/home/presentation/widgets/connection/connection_button.dart
-400 lib/features/home/presentation/widgets/connection/connection_state_widgets.dart
 502 lib/features/home/presentation/widgets/dino/dino_game.dart
-270 lib/features/home/presentation/widgets/header/header_section.dart
 281 lib/features/home/presentation/widgets/tips/tips_slider.dart
 470 lib/features/logs/presentation/logs_widget.dart
 223 lib/features/premium/data/api/premium_api_service.dart
