@@ -32,6 +32,9 @@ library;
 
 import 'package:defyx_vpn/features/ads/application/ad_director_provider.dart';
 import 'package:defyx_vpn/features/ads/application/ads_notifier.dart';
+import 'package:defyx_vpn/features/ads/presentation/ad_frames.dart';
+import 'package:defyx_vpn/features/ads/presentation/app_return_tracker.dart';
+import 'package:defyx_vpn/features/ads/presentation/countdown_label.dart';
 import 'package:defyx_vpn/features/ads/strategies/google/google_ad_strategy.dart';
 import 'package:defyx_vpn/features/ads/strategies/internal/internal_ad_strategy.dart';
 import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
@@ -39,19 +42,9 @@ import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dar
     as conn;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// The countdown text, decided when the ad appears so it does not flip
-/// halfway: an AdMob ad in the rotation after a disconnect that another one
-/// will replace says "Next ad"; the last one of the rotation, and every other
-/// ad, says "Closing". (Only if fetching the next ad fails does a "Next ad"
-/// turn into "Closing", as the box will then close.)
-String countdownLabel(AdsState state, {required bool nextAdExpected}) {
-  final nextAdFollows = nextAdExpected && state.rotationCount < maxAdRotations;
-  return nextAdFollows
-      ? "Next ad in ${state.countdown}s"
-      : "Closing in ${state.countdown}s";
-}
+export 'package:defyx_vpn/features/ads/presentation/app_return_tracker.dart';
+export 'package:defyx_vpn/features/ads/presentation/countdown_label.dart';
 
 /// Main ads widget - uses Strategy Pattern for ad loading
 class AdsWidget extends ConsumerStatefulWidget {
@@ -191,118 +184,15 @@ class _AdsWidgetState extends ConsumerState<AdsWidget> {
     );
 
     // Size is constrained by parent (main_screen.dart: 280.h x 336.w)
-    if (activeStrategy is! InternalAdStrategy) {
-      // AdMob: nothing may cover the ad (AdChoices icon, button), so the
-      // labels sit in a strip above it.
-      return Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: box,
-        child: Column(
-          children: [
-            SizedBox(
-              height: 24.h,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10.w),
-                child: Row(
-                  children: [
-                    _stripText("ADVERTISEMENT"),
-                    const Spacer(),
-                    if (adsState.showCountdown) _stripText(countdownText),
-                  ],
-                ),
-              ),
-            ),
-            Expanded(child: content(BorderRadius.vertical(bottom: radius))),
-          ],
-        ),
-      );
-    }
-
-    // In-house ads: labels over the picture; the top edge holds the "tap to
-    // learn more" cue, so ADVERTISEMENT sits bottom-right.
-    return Stack(
-      children: [
-        Container(
-          width: double.infinity,
-          height: double.infinity,
-          decoration: box,
-          child: content(BorderRadius.all(radius)),
-        ),
-        Positioned(
-          bottom: 0,
-          right: 0,
-          child: _cornerTab(
-            "ADVERTISEMENT",
-            BorderRadius.only(
-              bottomRight: radius,
-              topLeft: Radius.circular(3.r),
-            ),
-          ),
-        ),
-        if (adsState.showCountdown)
-          Positioned(
-            bottom: 0,
-            left: 0,
-            child: _cornerTab(
-              countdownText,
-              BorderRadius.only(
-                bottomLeft: radius,
-                topRight: Radius.circular(3.r),
-              ),
-            ),
-          ),
-      ],
+    final frame = activeStrategy is InternalAdStrategy
+        ? InHouseAdFrame.new
+        : AdMobAdFrame.new;
+    return frame(
+      decoration: box,
+      radius: radius,
+      countdownText: countdownText,
+      showCountdown: adsState.showCountdown,
+      content: content,
     );
-  }
-
-  Widget _stripText(String text) => Text(
-    text,
-    style: TextStyle(
-      color: Colors.white.withValues(alpha: 0.7),
-      fontSize: 11.sp,
-      fontWeight: FontWeight.w500,
-      letterSpacing: 1.2,
-    ),
-  );
-
-  Widget _cornerTab(String text, BorderRadius borderRadius) => Container(
-    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-    decoration: BoxDecoration(
-      color: Colors.black.withValues(alpha: 0.3),
-      borderRadius: borderRadius,
-    ),
-    child: Text(
-      text,
-      style: TextStyle(
-        color: Colors.white,
-        fontSize: 12.sp,
-        fontWeight: FontWeight.w500,
-        letterSpacing: 1.2,
-      ),
-    ),
-  );
-}
-
-/// Tells the user coming back to the app (after it was in the background:
-/// hidden or paused) from brief interruptions that only make it inactive
-/// (the notification shade, Control Center, a system dialog such as the VPN
-/// permission). A return made on another page counts once the main screen
-/// is in view again.
-class AppReturnTracker {
-  bool _pending = false;
-
-  void onLifecycleChange(AppLifecycleState state) {
-    if (state == AppLifecycleState.hidden ||
-        state == AppLifecycleState.paused) {
-      _pending = true;
-    }
-  }
-
-  /// Whether the user is back, now; each return counts once.
-  bool takeReturn({required bool foreground, required bool onScreen}) {
-    if (!_pending || !foreground || !onScreen) return false;
-    _pending = false;
-    return true;
   }
 }

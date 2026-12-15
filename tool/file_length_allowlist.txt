@@ -5,7 +5,6 @@
 249 lib/features/ads/application/ad_personalization_provider.dart
 438 lib/features/ads/application/ad_readiness_coordinator.dart
 495 lib/features/ads/application/ads_notifier.dart
-308 lib/features/ads/presentation/ads_widget.dart
 775 lib/features/ads/strategies/google/google_ad_strategy.dart
 309 lib/features/ads/strategies/internal/internal_ad_strategy.dart
 502 lib/features/home/presentation/widgets/dino/dino_game.dart
