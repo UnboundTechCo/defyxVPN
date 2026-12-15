@@ -1,8 +1,8 @@
 import 'package:defyx_vpn/core/utils/format_number.dart';
-import 'package:defyx_vpn/core/theme/app_colors.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/core/platform/animation_service.dart';
+import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_metrics/metric_status_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shimmer/shimmer.dart';
@@ -22,42 +22,6 @@ class MetricItemCompact extends StatelessWidget {
     required this.connectionStatus,
     this.format = numFormatNumber,
   });
-
-  Color _getColorByStatus(ConnectionStatus status) {
-    switch (status) {
-      case ConnectionStatus.connected:
-        return AppColors.bottomGradientConnected;
-      case ConnectionStatus.disconnected:
-        return AppColors.bottomGradient;
-      case ConnectionStatus.noInternet:
-        return AppColors.bottomGradientNoInternet;
-      case ConnectionStatus.error:
-        return AppColors.bottomGradientFailedToConnect;
-      case ConnectionStatus.loading:
-      case ConnectionStatus.analyzing:
-        return AppColors.bottomGradientConnecting;
-      default:
-        return AppColors.bottomGradient;
-    }
-  }
-
-  Color _getHighlightColorByStatus(ConnectionStatus status) {
-    switch (status) {
-      case ConnectionStatus.connected:
-        return AppColors.middleGradientConnected;
-      case ConnectionStatus.disconnected:
-        return AppColors.middleGradient;
-      case ConnectionStatus.noInternet:
-        return AppColors.middleGradientNoInternet;
-      case ConnectionStatus.error:
-        return AppColors.middleGradientFailedToConnect;
-      case ConnectionStatus.loading:
-      case ConnectionStatus.analyzing:
-        return AppColors.middleGradientConnecting;
-      default:
-        return AppColors.middleGradient;
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -104,14 +68,14 @@ class MetricItemCompact extends StatelessWidget {
                 ),
               )
             : Shimmer.fromColors(
-                baseColor: _getColorByStatus(connectionStatus),
-                highlightColor: _getHighlightColorByStatus(connectionStatus),
+                baseColor: MetricStatusColors.base(connectionStatus),
+                highlightColor: MetricStatusColors.highlight(connectionStatus),
                 enabled: animationService.shouldAnimate(),
                 child: Container(
                   width: 75.w,
                   height: 20.h,
                   decoration: BoxDecoration(
-                    color: _getColorByStatus(connectionStatus),
+                    color: MetricStatusColors.base(connectionStatus),
                     borderRadius: BorderRadius.circular(15.r),
                   ),
                 ),
