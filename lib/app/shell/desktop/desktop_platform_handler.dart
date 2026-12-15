@@ -8,8 +8,7 @@ import 'package:defyx_vpn/app/shell/navbar/widgets/introduction_dialog.dart';
 import 'package:defyx_vpn/features/logs/presentation/logs_widget.dart';
 import 'package:defyx_vpn/core/platform/alert_service.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
-
-final trayConnectionToggleTriggerProvider = StateProvider<int>((ref) => 0);
+import 'package:defyx_vpn/features/vpn/application/tray_connection_toggle.dart';
 
 class DesktopPlatformHandler {
   static const MethodChannel _channel = MethodChannel('com.defyx.vpn');

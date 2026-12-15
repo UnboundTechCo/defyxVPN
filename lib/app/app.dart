@@ -21,9 +21,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:defyx_vpn/core/platform/alert_service.dart';
-import 'package:defyx_vpn/core/telemetry/crash/crash_context.dart';
-import 'package:defyx_vpn/core/telemetry/analytics/usage_count.dart';
-import 'package:defyx_vpn/features/vpn/data/vpn_tile.dart';
+import 'package:defyx_vpn/app/bootstrap/crash_context.dart';
+import 'package:defyx_vpn/app/bootstrap/usage_count_trigger.dart';
+import 'package:defyx_vpn/app/shell/vpn_tile.dart';
 import 'package:toastification/toastification.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
@@ -56,7 +56,7 @@ class _AppState extends ConsumerState<App> {
     // Keeps crash reports' custom keys and log lines current.
     CrashContext.attach(ref);
     // The anonymous once-a-day user count, on connect.
-    UsageCount.attach(ref);
+    UsageCountTrigger.attach(ref);
     // Android's Quick Settings tile and the iOS and macOS Control Center
     // control: who is premium, and what they asked for.
     VpnTile.attach(ref);

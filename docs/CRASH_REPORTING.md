@@ -96,7 +96,7 @@ each Go crash site becomes its own Crashlytics issue.
 
 ## What a report contains
 
-Custom keys, kept current by `CrashContext` (`lib/core/telemetry/crash/crash_context.dart`):
+Custom keys, kept current by `CrashContext` (`lib/app/bootstrap/crash_context.dart`):
 
 | Key | Value |
 |---|---|

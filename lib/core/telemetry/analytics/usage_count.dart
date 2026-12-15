@@ -2,14 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:defyx_vpn/core/config/global_vars.dart';
-import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart'
-    as conn;
 import 'package:defyx_vpn/core/security/app_integrity.dart';
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -78,21 +75,11 @@ class UsageCount {
     }
   }
 
-  /// Once, from the app's initState.
-  static void attach(WidgetRef ref) {
-    ref.listenManual(conn.connectionStateProvider.select((s) => s.status), (
-      _,
-      status,
-    ) {
-      if (status == conn.ConnectionStatus.connected) countToday();
-    }, fireImmediately: true);
-  }
-
   /// Sends today's count unless it went out already. At most once a day: the
   /// day is marked before the count goes out, so a count the server took but
   /// whose answer never arrived (a timeout through the tunnel) isn't sent
-  /// twice. A failed count is lost, not retried.
-  @visibleForTesting
+  /// twice. A failed count is lost, not retried. The app calls it on each
+  /// connect (UsageCountTrigger).
   static Future<void> countToday({DateTime? now}) async {
     if (_sending || !isEnabled()) return;
     _sending = true;

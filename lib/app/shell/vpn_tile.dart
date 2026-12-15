@@ -3,17 +3,11 @@ import 'dart:io';
 import 'package:defyx_vpn/app/router/app_router.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/vpn_tile_action.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-/// What a tap on the tile asked the app to do.
-enum VpnTileAction { connect, disconnect }
-
-/// The tile's request, waiting for the main screen. It carries it out as a
-/// tap on the connect button would, and clears it.
-final vpnTileActionProvider = StateProvider<VpnTileAction?>((ref) => null);
 
 /// The VPN switch outside the app: Android's Quick Settings tile
 /// (VpnTileService) and the Control Center control on iOS and macOS

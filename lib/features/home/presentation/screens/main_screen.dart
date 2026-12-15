@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:defyx_vpn/features/ads/application/ad_director_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
-import 'package:defyx_vpn/features/vpn/data/desktop/desktop_platform_handler.dart';
+import 'package:defyx_vpn/features/vpn/application/tray_connection_toggle.dart';
 import 'package:defyx_vpn/features/app_update/presentation/update_dialog_handler.dart';
 import 'package:defyx_vpn/features/logs/presentation/secret_tap_handler.dart';
 import 'package:defyx_vpn/features/home/presentation/dialogs/privacy_notice_dialog.dart';
@@ -21,7 +21,7 @@ import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dar
 import 'package:defyx_vpn/features/ads/application/ad_readiness_coordinator.dart';
 import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
-import 'package:defyx_vpn/features/vpn/data/vpn_tile.dart';
+import 'package:defyx_vpn/features/vpn/application/vpn_tile_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flame/game.dart';
