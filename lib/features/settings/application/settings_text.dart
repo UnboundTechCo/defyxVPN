@@ -2,14 +2,14 @@ import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 
-// Localized text helper - fetches translations with fallback to defaults
+/// The settings' localized text, falling back to the English defaults.
+/// It reads the translations when it is created, so it can be made before
+/// an await and used after it.
 class SettingsText {
-  final BuildContext? context;
+  SettingsText([BuildContext? context])
+    : _l10n = context != null ? AppLocalizations.of(context) : null;
 
-  SettingsText([this.context]);
-
-  AppLocalizations? get _l10n =>
-      context != null ? AppLocalizations.of(context!) : null;
+  final AppLocalizations? _l10n;
 
   String get escapeModeTitle =>
       _l10n?.settingsEscapeMode ?? SettingsGroupTitle.trafficControl;

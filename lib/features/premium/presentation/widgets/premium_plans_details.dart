@@ -140,6 +140,7 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
   }
 
   Future<void> _handlePayNow() async {
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _isLoading = true;
     });
@@ -159,7 +160,7 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
     await premiumService
         .subscribeToPlan(widget.plan.id)
         .then((_) {
-          ToastUtil.showToast(AppLocalizations.of(context).subscriptionSuccess);
+          ToastUtil.showToast(l10n.subscriptionSuccess);
           widget.onPaymentSuccess();
         })
         .whenComplete(() {

@@ -78,6 +78,7 @@ class _AppState extends ConsumerState<App> {
   }
 
   Future<void> _initializeApp() async {
+    final container = ProviderScope.containerOf(context, listen: false);
     // Initialize cache directory for VPN core
     try {
       final String vpnCacheDir = await VpnBridge().getSharedDirectory();
@@ -87,7 +88,7 @@ class _AppState extends ConsumerState<App> {
       debugPrint('Failed to set cache directory: $e');
     }
 
-    await VPN(ProviderScope.containerOf(context, listen: false)).getVPNStatus();
+    await VPN(container).getVPNStatus();
     await AlertService().init();
     if (_isMobilePlatform) {
       AlertService().setActionEnabled(ref.read(hapticsProvider));

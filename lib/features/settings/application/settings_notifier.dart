@@ -29,7 +29,7 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
   Future<void> _initializeSettings() async {
     final groups = await _store.loadGroups();
     if (groups != null) state = state.copyWith(groups: groups);
-    await _updateConnectionMethodFromFlowLine();
+    await _updateConnectionMethodFromFlowLine(SettingsText());
     _ensureStaticGroups();
     _isInitialized = true;
     debugPrint('Settings initialized');
@@ -46,8 +46,11 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
     state = state.copyWith(groups: updatedGroups);
   }
 
-  void _ensureStaticGroups({BuildContext? context}) {
-    final updatedGroups = withStaticGroups(state.groups, SettingsText(context));
+  void _ensureStaticGroups([SettingsText? text]) {
+    final updatedGroups = withStaticGroups(
+      state.groups,
+      text ?? SettingsText(),
+    );
     state = state.copyWith(groups: updatedGroups);
     // Only save if we have connection_method loaded (not empty state)
     if (updatedGroups.containsKey(SettingsGroupId.connectionMethod)) {
@@ -67,11 +70,8 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
   SettingsGroup _defaultConnectionGroup(List<dynamic> flow, SettingsText t) =>
       defaultConnectionMethodGroup(flow, t, state.groups[_connection]);
 
-  Future<void> _updateConnectionMethodFromFlowLine({
-    BuildContext? context,
-  }) async {
+  Future<void> _updateConnectionMethodFromFlowLine(SettingsText text) async {
     try {
-      final text = SettingsText(context);
       final flowline = await _store.loadFlowline();
       if (flowline.isEmpty) {
         _updateGroup(_defaultConnectionGroup([], text));
@@ -87,7 +87,6 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
     } catch (e) {
       debugPrint('Error updating connection method: $e');
       final flowline = await _store.loadFlowline();
-      final text = SettingsText(context);
       _updateGroup(_defaultConnectionGroup(flowline, text));
     }
   }
@@ -163,8 +162,8 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
   String getPattern() => getConnectionMethodPattern();
 
   Future<void> resetToDefault({BuildContext? context}) async {
-    final flowline = await _store.loadFlowline();
     final text = SettingsText(context);
+    final flowline = await _store.loadFlowline();
     _updateGroup(_defaultConnectionGroup(flowline, text));
     _saveSettings();
   }
@@ -187,8 +186,9 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
   }
 
   Future<void> updateSettingsBasedOnFlowLine({BuildContext? context}) async {
-    await _updateConnectionMethodFromFlowLine(context: context);
-    _ensureStaticGroups(context: context);
+    final text = SettingsText(context);
+    await _updateConnectionMethodFromFlowLine(text);
+    _ensureStaticGroups(text);
   }
 
   Future<void> refreshFromFlowLine({BuildContext? context}) =>
