@@ -1,15 +1,16 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:defyx_vpn/features/premium/data/api/premium_api_service.dart';
-import 'package:dio/dio.dart';
+import 'package:defyx_vpn/features/premium/data/purchase/purchase_diagnostics.dart';
+import 'package:defyx_vpn/features/premium/data/purchase/purchase_messages.dart';
+import 'package:defyx_vpn/features/premium/data/purchase/purchase_stream_handler.dart';
+import 'package:defyx_vpn/features/premium/data/purchase/purchase_verification.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
-import 'package:package_info_plus/package_info_plus.dart';
-import 'package:defyx_vpn/core/telemetry/crash/crash_reporting_service.dart';
 
+/// Tops the wallet balance up through App Store or Google Play: loads the
+/// products, buys one, and has the backend verify and credit it.
 class BalancePurchaseService extends ChangeNotifier {
   BalancePurchaseService({
     required this.ref,
@@ -21,8 +22,7 @@ class BalancePurchaseService extends ChangeNotifier {
   final Set<String> productIds;
   final Future<void> Function() _refreshBalance;
   final InAppPurchase _store = InAppPurchase.instance;
-  final Set<String> _processing = <String>{};
-  late String _correlationId;
+  late PurchaseDiagnostics _log;
 
   StreamSubscription<List<PurchaseDetails>>? _subscription;
   List<ProductDetails> _products = <ProductDetails>[];
@@ -37,14 +37,15 @@ class BalancePurchaseService extends ChangeNotifier {
 
   List<ProductDetails> get products => List.unmodifiable(_products);
 
+  PurchaseVerification get _verification => PurchaseVerification(_store, _log);
+
   Future<void> initialize() async {
-    _correlationId = DateTime.now()
-        .toUtc()
-        .microsecondsSinceEpoch
-        .toRadixString(16);
+    _log = PurchaseDiagnostics(
+      DateTime.now().toUtc().microsecondsSinceEpoch.toRadixString(16),
+    );
     _subscription ??= _store.purchaseStream.listen(
-      _handlePurchaseUpdates,
-      onError: _handleStreamError,
+      _updates.handle,
+      onError: _updates.handleError,
     );
 
     isLoading = true;
@@ -52,9 +53,9 @@ class BalancePurchaseService extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _logStage('store_availability', outcome: 'started');
+      _log.log('store_availability', outcome: 'started');
       isStoreAvailable = await _store.isAvailable();
-      _logStage(
+      _log.log(
         'store_availability',
         outcome: isStoreAvailable ? 'available' : 'unavailable',
       );
@@ -68,8 +69,8 @@ class BalancePurchaseService extends ChangeNotifier {
         Future<void>.sync(_refreshBalance),
       ]);
     } catch (error) {
-      _logStage('initialization', error: error);
-      errorMessage = _messageFrom(error);
+      _log.log('initialization', error: error);
+      errorMessage = purchaseErrorMessage(error);
     } finally {
       isLoading = false;
       notifyListeners();
@@ -77,33 +78,16 @@ class BalancePurchaseService extends ChangeNotifier {
   }
 
   Future<void> _loadProducts() async {
-    _logStage('product_query', outcome: 'started ids=${productIds.join(',')}');
-    final response = await _store.queryProductDetails(productIds);
-
-    if (response.error != null) {
-      _logStage('product_query', error: response.error);
-      throw StateError(response.error!.message);
-    }
-
-    _products = response.productDetails.toList()
-      ..sort((a, b) => a.rawPrice.compareTo(b.rawPrice));
-
-    missingProductIds = response.notFoundIDs.toSet();
-    _logStage(
-      'product_query',
-      outcome:
-          'success returned=${_products.length} not_found=${missingProductIds.join(',')}',
-    );
+    final (products, missing) = await _verification.queryProducts(productIds);
+    _products = products;
+    missingProductIds = missing;
     notifyListeners();
   }
 
   ProductDetails? productById(String productId) {
     for (final product in _products) {
-      if (product.id == productId) {
-        return product;
-      }
+      if (product.id == productId) return product;
     }
-
     return null;
   }
 
@@ -111,13 +95,10 @@ class BalancePurchaseService extends ChangeNotifier {
     if (!isStoreAvailable) {
       throw StateError('App Store or Google Play is unavailable');
     }
-
     if (isPurchasing) {
       throw StateError('Another purchase is already in progress');
     }
-
     final product = productById(productId);
-
     if (product == null) {
       throw StateError('Product $productId was not found');
     }
@@ -126,7 +107,7 @@ class BalancePurchaseService extends ChangeNotifier {
     errorMessage = null;
     final completion = Completer<void>();
     _purchaseCompletion = completion;
-    _logStage('purchase_request', productId: productId, outcome: 'started');
+    _log.log('purchase_request', productId: productId, outcome: 'started');
     notifyListeners();
 
     try {
@@ -134,11 +115,10 @@ class BalancePurchaseService extends ChangeNotifier {
         purchaseParam: PurchaseParam(productDetails: product),
         autoConsume: Platform.isIOS || Platform.isMacOS,
       );
-
       if (!started) {
         throw StateError('The purchase could not be started');
       }
-      _logStage('purchase_request', productId: productId, outcome: 'accepted');
+      _log.log('purchase_request', productId: productId, outcome: 'accepted');
 
       await completion.future.timeout(
         const Duration(minutes: 2),
@@ -146,9 +126,9 @@ class BalancePurchaseService extends ChangeNotifier {
             throw TimeoutException('The purchase verification timed out'),
       );
     } catch (error) {
-      _logStage('purchase_request', productId: productId, error: error);
+      _log.log('purchase_request', productId: productId, error: error);
       isPurchasing = false;
-      errorMessage = _messageFrom(error);
+      errorMessage = purchaseErrorMessage(error);
       notifyListeners();
       rethrow;
     } finally {
@@ -166,137 +146,37 @@ class BalancePurchaseService extends ChangeNotifier {
       await _store.restorePurchases();
       await Future<void>.sync(_refreshBalance);
     } catch (error) {
-      errorMessage = _messageFrom(error);
+      errorMessage = purchaseErrorMessage(error);
       notifyListeners();
       rethrow;
     }
   }
 
-  Future<void> _handlePurchaseUpdates(List<PurchaseDetails> purchases) async {
-    for (final purchase in purchases) {
-      if (purchase.status == PurchaseStatus.pending) {
-        _logStage(
-          'purchase_stream',
-          productId: purchase.productID,
-          outcome: 'pending',
-        );
-        isPurchasing = true;
-        errorMessage = null;
-        notifyListeners();
-        continue;
-      }
-
-      if (purchase.status == PurchaseStatus.error) {
-        _logStage(
-          'purchase_stream',
-          productId: purchase.productID,
-          outcome: 'error',
-          error: purchase.error,
-        );
-        isPurchasing = false;
-        errorMessage = purchase.error?.message ?? 'Purchase failed';
-        _completePurchaseWithError(StateError(errorMessage!));
-        notifyListeners();
-        continue;
-      }
-
-      if (purchase.status == PurchaseStatus.canceled) {
-        _logStage(
-          'purchase_stream',
-          productId: purchase.productID,
-          outcome: 'canceled',
-        );
-        isPurchasing = false;
-        errorMessage = 'Purchase canceled';
-        _completePurchaseWithError(StateError(errorMessage!));
-        notifyListeners();
-        continue;
-      }
-
-      if (purchase.status == PurchaseStatus.purchased ||
-          purchase.status == PurchaseStatus.restored) {
-        _logStage(
-          'purchase_stream',
-          productId: purchase.productID,
-          outcome: purchase.status.name,
-        );
-        await _verifyAndCredit(purchase);
-      }
-    }
-  }
-
-  Future<void> _verifyAndCredit(PurchaseDetails purchase) async {
-    final proof = purchase.verificationData.serverVerificationData;
-    final key = purchase.purchaseID ?? proof;
-
-    if (!_processing.add(key)) {
-      return;
-    }
-
-    var failureStage = 'backend_verification';
-    try {
-      _logStage(
-        'backend_verification',
-        productId: purchase.productID,
-        outcome: 'started',
-      );
-      final premiumService = await ref.read(premiumApiServiceProvider.future);
-      final response = await premiumService.verifyAndCredit(purchase);
-
-      final data = response.data;
-      final value = data?['balance'];
-      final verified = data?['success'] == true && value is num;
-      _logStage(
-        'backend_verification_response',
-        productId: purchase.productID,
-        outcome: 'http=${response.statusCode} verified=$verified',
-      );
-
-      if (!verified) {
-        throw StateError('The store purchase could not be verified');
-      }
-
-      _logStage(
-        'backend_verification',
-        productId: purchase.productID,
-        outcome: 'verified http=${response.statusCode}',
-      );
-      balance = value.toDouble();
-
-      if (purchase.pendingCompletePurchase) {
-        failureStage = 'transaction_completion';
-        _logStage(
-          failureStage,
-          productId: purchase.productID,
-          outcome: 'started',
-        );
-        await _store.completePurchase(purchase);
-        _logStage(
-          'transaction_completion',
-          productId: purchase.productID,
-          outcome: 'completed',
-        );
-      }
-
+  late final PurchaseStreamHandler _updates = PurchaseStreamHandler(
+    ref: ref,
+    verification: () => _verification,
+    log: () => _log,
+    onUpdate: (update) {
+      isPurchasing = update.purchasing;
+      errorMessage = update.errorMessage;
+      final message = update.errorMessage;
+      if (message != null) _completePurchaseWithError(StateError(message));
+      notifyListeners();
+    },
+    onBalance: (value) => balance = value,
+    onCredited: () {
       isPurchasing = false;
       errorMessage = null;
       _purchaseCompletion?.complete();
       notifyListeners();
-    } catch (error) {
-      _logStage(failureStage, productId: purchase.productID, error: error);
-      isPurchasing = false;
-      errorMessage = _messageFrom(error);
-      _completePurchaseWithError(error);
-      notifyListeners();
-    } finally {
-      _processing.remove(key);
-    }
-  }
+    },
+    onFailed: _fail,
+  );
 
-  void _handleStreamError(Object error) {
-    _logStage('purchase_stream', outcome: 'stream_error', error: error);
+  /// The purchase under way failed with [error].
+  void _fail(Object error) {
     isPurchasing = false;
-    errorMessage = _messageFrom(error);
+    errorMessage = purchaseErrorMessage(error);
     _completePurchaseWithError(error);
     notifyListeners();
   }
@@ -305,88 +185,6 @@ class BalancePurchaseService extends ChangeNotifier {
     final completion = _purchaseCompletion;
     if (completion != null && !completion.isCompleted) {
       completion.completeError(error);
-    }
-  }
-
-  String _messageFrom(Object error) {
-    if (error is DioException) {
-      final data = error.response?.data;
-
-      if (data is Map && data['message'] is String) {
-        return data['message'] as String;
-      }
-
-      return error.message ?? 'Network request failed';
-    }
-
-    return error.toString().replaceFirst('Bad state: ', '');
-  }
-
-  void _logStage(
-    String stage, {
-    String? productId,
-    Object? error,
-    String? outcome,
-  }) {
-    unawaited(_writeDiagnostic(stage, productId, error, outcome));
-  }
-
-  Future<void> _writeDiagnostic(
-    String stage,
-    String? productId,
-    Object? error,
-    String? outcome,
-  ) async {
-    var appVersion = 'unknown';
-    var buildNumber = 'unknown';
-    try {
-      final packageInfo = await PackageInfo.fromPlatform();
-      appVersion = packageInfo.version;
-      buildNumber = packageInfo.buildNumber;
-    } catch (_) {}
-
-    final fields = <String>[
-      'correlation_id=$_correlationId',
-      'stage=$stage',
-      'app_version=$appVersion',
-      'build=$buildNumber',
-      'os=${Platform.operatingSystem}',
-      'os_version="${Platform.operatingSystemVersion}"',
-      if (productId != null) 'product_id=$productId',
-      if (outcome != null) 'outcome="$outcome"',
-    ];
-
-    if (error is IAPError) {
-      fields.addAll(<String>[
-        'error_source=${error.source}',
-        'error_code=${error.code}',
-        'error_message="${error.message}"',
-        if (error.details != null) 'error_details="${error.details}"',
-      ]);
-    } else if (error is PlatformException) {
-      fields.addAll(<String>[
-        'error_code=${error.code}',
-        if (error.message != null) 'error_message="${error.message}"',
-        if (error.details != null) 'error_details="${error.details}"',
-      ]);
-    } else if (error is DioException) {
-      fields.addAll(<String>[
-        'backend_http_status=${error.response?.statusCode ?? 'none'}',
-        'error_type=${error.type.name}',
-      ]);
-    } else if (error != null) {
-      fields.add('error_type=${error.runtimeType}');
-    }
-
-    final message = '[IAP] ${fields.join(' ')}';
-    final crashReporting = CrashReportingService();
-    await crashReporting.log(message);
-    if (error != null) {
-      await crashReporting.recordError(
-        StateError('IAP stage failed: $stage'),
-        StackTrace.current,
-        reason: message,
-      );
     }
   }
 
