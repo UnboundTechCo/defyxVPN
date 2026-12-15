@@ -175,7 +175,7 @@ to rebuild DXcore with `MACOS_MIN_VERSION`. TestFlight upload uses `altool`.
 
 ### Windows, GitHub build (`windows.yml`, windows-2022)
 
-Sets `appBuildType = 'github'` in `lib/shared/global_vars.dart` (otherwise the
+Sets `appBuildType = 'github'` in `lib/core/config/global_vars.dart` (otherwise the
 update button points to the store and analytics report the channel as
 `other`), runs `flutter build windows --release`, then produces:
 

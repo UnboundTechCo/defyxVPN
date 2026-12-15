@@ -73,8 +73,8 @@ jobs:
       - name: Set build type
         shell: bash
         run: |
-          sed -i "s/appBuildType = '[^']*'/appBuildType = 'microsoftStore'/" lib/shared/global_vars.dart
-          grep -q "appBuildType = 'microsoftStore'" lib/shared/global_vars.dart
+          sed -i "s/appBuildType = '[^']*'/appBuildType = 'microsoftStore'/" lib/core/config/global_vars.dart
+          grep -q "appBuildType = 'microsoftStore'" lib/core/config/global_vars.dart
 
       - name: Build Windows Release
         shell: bash

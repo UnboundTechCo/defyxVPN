@@ -82,7 +82,7 @@ object CrashReports {
 /**
  * A recovered Go panic, with the Go frames as its stack trace, so
  * Crashlytics groups each panic site as its own issue. Mirrors GoTrace in
- * lib/shared/services/go_crash.dart.
+ * lib/core/telemetry/crash/go_crash.dart.
  */
 class GoPanic private constructor(message: String) : RuntimeException(message) {
     override fun fillInStackTrace(): Throwable = this
