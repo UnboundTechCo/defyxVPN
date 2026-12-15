@@ -3,7 +3,6 @@
 252 lib/app/app.dart
 241 lib/app/shell/navbar/widgets/quick_menu_dialog.dart
 337 lib/core/network/http_client.dart
-250 lib/core/platform/alert_service.dart
 238 lib/core/theme/app_icons.dart
 405 lib/core/theme/app_theme.dart
 500 lib/features/ads/application/ad_director_provider.dart
@@ -11,7 +10,6 @@
 438 lib/features/ads/application/ad_readiness_coordinator.dart
 495 lib/features/ads/application/ads_notifier.dart
 308 lib/features/ads/presentation/ads_widget.dart
-203 lib/features/ads/presentation/internal_ad_view.dart
 775 lib/features/ads/strategies/google/google_ad_strategy.dart
 309 lib/features/ads/strategies/internal/internal_ad_strategy.dart
 242 lib/features/app_update/presentation/update_dialog.dart
@@ -40,7 +38,6 @@
 349 lib/features/speed_test/application/speed_test_provider.dart
 323 lib/features/speed_test/data/speed_test_client.dart
 241 lib/features/speed_test/presentation/screens/speed_test_screen.dart
-246 lib/features/speed_test/presentation/widgets/speed_test_metrics/speed_test_metric_item.dart
 205 lib/features/speed_test/presentation/widgets/speed_test_progress/speed_test_progress_indicator.dart
 211 lib/features/splash/presentation/splash_screen.dart
 618 lib/features/split_tunnel/domain/popular_app.dart
