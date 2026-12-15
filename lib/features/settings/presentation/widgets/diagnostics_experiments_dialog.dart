@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/features/logs/presentation/logs_widget.dart';
+import 'package:defyx_vpn/features/settings/application/settings_ui_port.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/core/platform/haptics_provider.dart';
@@ -342,7 +342,7 @@ class _DiagnosticsExperimentsDialogState
       borderRadius: BorderRadius.circular(6.r),
       ringOutset: 4,
       child: InkWell(
-        onTap: () => showAppLogsOverlay(context),
+        onTap: () => ref.read(settingsUiPortProvider).showAppLogs(context),
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 6.h),
           child: Row(

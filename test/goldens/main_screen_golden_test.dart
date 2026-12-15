@@ -3,6 +3,7 @@
 // and a TV. Pins its look before main_screen.dart is split.
 import 'dart:convert';
 
+import 'package:defyx_vpn/app/ports/app_feature_ui.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/features/home/presentation/screens/main_screen.dart';
@@ -62,6 +63,7 @@ void main() {
             secureStorageProvider.overrideWithValue(storage),
             flowlineServiceProvider.overrideWithValue(FakeFlowlineService()),
             connectionStateProvider.overrideWith((ref) => _FixedStatus(status)),
+            ...appFeatureUiOverrides,
           ],
         );
         // Past the start-up checks (1s) and the header shadow fade.

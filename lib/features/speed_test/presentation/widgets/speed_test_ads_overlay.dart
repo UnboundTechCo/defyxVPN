@@ -1,9 +1,9 @@
-import 'package:defyx_vpn/features/ads/presentation/ads_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SpeedTestAdsOverlay extends StatelessWidget {
-  final AdsWidget adsWidget;
+  /// The ad box (AdsWidget), built by the screen that shows the overlay.
+  final Widget adsWidget;
 
   const SpeedTestAdsOverlay({
     super.key,

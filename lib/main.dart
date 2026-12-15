@@ -23,6 +23,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:defyx_vpn/app/app.dart';
+import 'package:defyx_vpn/app/ports/app_feature_ui.dart';
 import 'package:defyx_vpn/app/ports/app_vpn_ui.dart';
 import 'package:defyx_vpn/app/router/app_router.dart';
 
@@ -139,6 +140,7 @@ void main(List<String> arguments) async {
         hapticsProvider.overrideWith((ref) => hapticsNotifier),
         currentRouteOverride,
         appVpnUiOverride,
+        ...appFeatureUiOverrides,
       ],
       child: const App(),
     ),

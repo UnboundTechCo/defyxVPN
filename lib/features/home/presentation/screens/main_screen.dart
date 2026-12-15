@@ -4,12 +4,11 @@ import 'package:defyx_vpn/features/ads/application/ad_director_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ports.dart';
 import 'package:defyx_vpn/features/vpn/application/tray_connection_toggle.dart';
-import 'package:defyx_vpn/features/app_update/presentation/update_dialog_handler.dart';
-import 'package:defyx_vpn/features/logs/presentation/secret_tap_handler.dart';
+import 'package:defyx_vpn/features/home/application/home_ui_port.dart';
+import 'package:defyx_vpn/features/home/presentation/secret_tap_handler.dart';
 import 'package:defyx_vpn/features/home/presentation/dialogs/privacy_notice_dialog.dart';
 import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/connection/connection_button.dart';
-import 'package:defyx_vpn/features/ads/presentation/ads_widget.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/dino/dino_game.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
@@ -43,7 +42,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   // Set once the start-up checks ran: tile taps wait for them.
   bool _tileActionsReady = false;
   late MainScreenLogic _logic;
-  late final AdsWidget _adsWidget;
+  late final Widget _adsWidget;
   late SecretTapHandler _secretTapHandler;
 
   DinoGame? _dinoGame;
@@ -52,9 +51,9 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   void initState() {
     super.initState();
     _logic = MainScreenLogic(ref);
-    _secretTapHandler = SecretTapHandler();
+    _secretTapHandler = SecretTapHandler(ref.read(homeUiPortProvider).showAppLogs);
 
-    _adsWidget = AdsWidget(
+    _adsWidget = ref.read(homeUiPortProvider).adBox(
       backgroundColor: const Color(0xFF19312F),
       cornerRadius: 10.0.r,
     );
@@ -109,7 +108,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
         await _logic.triggerAutoConnectIfEnabled();
       }
       if (mounted) {
-        UpdateDialogHandler.checkAndShowUpdates(context, _logic.checkForUpdate);
+        ref.read(homeUiPortProvider).checkForUpdates(context, _logic.checkForUpdate);
       }
     });
   }

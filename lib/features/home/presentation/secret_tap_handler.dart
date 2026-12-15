@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:defyx_vpn/core/platform/alert_service.dart';
-import 'package:defyx_vpn/features/logs/presentation/logs_widget.dart';
 
+/// Opens the app logs after seven quick taps on the hidden spot.
 class SecretTapHandler {
+  SecretTapHandler(this._showLogs);
+
+  final void Function(BuildContext context) _showLogs;
   int _secretTapCounter = 0;
   DateTime? _lastTapTime;
   final alertService = AlertService();
@@ -18,7 +21,7 @@ class SecretTapHandler {
     if (_secretTapCounter >= 7) {
       alertService.heartbeat();
       _secretTapCounter = 0;
-      showAppLogsOverlay(context);
+      _showLogs(context);
     }
   }
 
