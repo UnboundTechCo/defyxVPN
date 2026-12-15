@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
+import 'package:defyx_vpn/features/splash/presentation/always_spinning_indicator.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -166,46 +167,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       width: 28.w,
       height: 28.w,
       child: const AlwaysSpinningIndicator(),
-    );
-  }
-}
-
-class AlwaysSpinningIndicator extends StatefulWidget {
-  const AlwaysSpinningIndicator({super.key});
-
-  @override
-  State<AlwaysSpinningIndicator> createState() =>
-      _AlwaysSpinningIndicatorState();
-}
-
-class _AlwaysSpinningIndicatorState extends State<AlwaysSpinningIndicator>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1400),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return RotationTransition(
-      turns: _controller,
-      child: const CircularProgressIndicator(
-        strokeCap: StrokeCap.round,
-        color: Colors.white,
-        strokeWidth: 4.5,
-      ),
     );
   }
 }
