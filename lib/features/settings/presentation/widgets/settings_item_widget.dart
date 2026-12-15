@@ -1,57 +1,15 @@
-import 'package:defyx_vpn/core/utils/truncate_text.dart';
-import 'package:defyx_vpn/core/theme/app_icons.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
-import 'package:defyx_vpn/features/settings/presentation/widgets/marketplace/marketplace_info_sheet.dart';
-import 'package:defyx_vpn/features/settings/presentation/widgets/settings_toast_message.dart';
-import 'package:defyx_vpn/core/tv/tv_keyboard_helper.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/settings_item/dpad_move_keys.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/settings_item/settings_item_handle.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/settings_item/settings_item_title.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/settings_item/settings_item_trailing.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:defyx_vpn/features/connection_methods/domain/method_sections.dart';
-import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
-import 'package:defyx_vpn/shared/widgets/defyx_switch.dart';
 
-/// The most characters of a connection method's name a row shows; longer
-/// names end in "...".
-const methodTitleMaxLength = 20;
-
-/// [text] as a method row shows it: upper case, cut to
-/// [methodTitleMaxLength] characters with "...". A cut title is wrapped in a
-/// Unicode isolate so its "..." stays at the end of a Latin name in
-/// right-to-left text.
-String methodTitle(String text) {
-  final upper = text.toUpperCase();
-  final cut = truncateText(upper, methodTitleMaxLength);
-  return cut == upper ? upper : '\u2068$cut\u2069';
-}
-
-/// Key handling for a row being moved with the D-pad: Up/Down move it by one
-/// and OK ends the move. Ignores keys while [isMoving] is false.
-KeyEventResult handleDpadMoveKeys(
-  KeyEvent event, {
-  required bool isMoving,
-  ValueChanged<int>? onMove,
-  VoidCallback? onMoveEnd,
-}) {
-  if (!isMoving) return KeyEventResult.ignored;
-
-  final direction = TvKeyboardHelper.directionOf(event);
-  if (direction != null) {
-    if (event is! KeyUpEvent) {
-      if (direction == TraversalDirection.up) onMove?.call(-1);
-      if (direction == TraversalDirection.down) onMove?.call(1);
-    }
-    // Focus stays on the row while it is being moved.
-    return KeyEventResult.handled;
-  }
-  if (TvKeyboardHelper.isActivationKey(event)) {
-    if (event is KeyDownEvent) onMoveEnd?.call();
-    return KeyEventResult.handled;
-  }
-  return KeyEventResult.ignored;
-}
+export 'package:defyx_vpn/features/settings/presentation/widgets/settings_item/dpad_move_keys.dart';
+export 'package:defyx_vpn/features/settings/presentation/widgets/settings_item/method_title.dart';
 
 /// A settings row. With a remote it is a single focus stop: OK runs the same
 /// action as a tap (toggle or open). Draggable rows can also be moved with the
@@ -144,119 +102,23 @@ class SettingsItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Badges follow the method's section, not its flags: the backend still
-    // marks free rewards isMarket for older apps.
-    final section = item.section;
-    final isPremium = section == MethodSection.premium;
-    final isMarket = section == MethodSection.market;
-    // A premium method's info icon opens its usage and server jump. Inside a
-    // plan, every location keeps it; the SOS backup has no subscription link
-    // to show them for.
-    final showsUsage = isPremium && !(compact && item.isSos);
-    final handleColor = isMoving
-        ? TvFocusable.focusRingColor
-        : item.isAccessible
-        ? Colors.grey[400]!
-        : Colors.grey[600]!;
-
     Widget rowContent = Row(
       children: [
-        if (showDragHandle && dragIndex != null) ...[
-          ReorderableDragStartListener(
+        if (showDragHandle && dragIndex != null)
+          SettingsItemDragHandle(
             index: dragIndex!,
-            child: Container(
-              width: 24.w,
-              height: 24.h,
-              margin: EdgeInsetsDirectional.only(end: 12.w),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(4.r),
-                color: Colors.transparent,
-              ),
-              child: isMoving
-                  ? Icon(Icons.swap_vert, size: 24.w, color: handleColor)
-                  : SvgPicture.asset(
-                      'assets/icons/draggable_setting_indicator.svg',
-                      width: 24.w,
-                      height: 24.h,
-                      colorFilter: ColorFilter.mode(
-                        handleColor,
-                        BlendMode.srcIn,
-                      ),
-                    ),
-            ),
-          ),
-        ] else if (item.showLeftIcon) ...[
-          Container(
-            width: 24.w,
-            height: 24.h,
-            margin: EdgeInsetsDirectional.only(end: 12.w),
-            child: SvgPicture.asset(
-              'assets/icons/draggable_setting_indicator.svg',
-              width: 24.w,
-              height: 24.h,
-              colorFilter: ColorFilter.mode(Colors.grey[400]!, BlendMode.srcIn),
-            ),
-          ),
-        ],
+            isMoving: isMoving,
+            isAccessible: item.isAccessible,
+          )
+        else if (item.showLeftIcon)
+          const SettingsItemLeftIcon(),
         Expanded(
-          child: _withCaption(
-            Row(
-              // align center
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              spacing: 7.w,
-              children: [
-                if (leading != null)
-                  // Faded with the title when the row is off.
-                  Opacity(opacity: item.isAccessible ? 1 : 0.4, child: leading),
-                // The info icons are touch-only; D-pad users see the
-                // description under the list instead.
-                if (isPremium && !compact)
-                  InkWell(
-                    canRequestFocus: false,
-                    child: AppIcons.premium(height: 18, width: 18),
-                    onTap: () =>
-                        SettingsToastMessage.show(item.description ?? ""),
-                  ),
-                if (isMarket && !compact)
-                  InkWell(
-                    canRequestFocus: false,
-                    child: AppIcons.market(height: 18, width: 18),
-                    onTap: () =>
-                        SettingsToastMessage.show(item.description ?? ""),
-                  ),
-                Flexible(
-                  fit: showsUsage ? FlexFit.tight : FlexFit.loose,
-                  child: Text(
-                    methodTitle(titleOverride ?? item.title),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 17.sp,
-                      fontFamily: AppTheme.fontFamily,
-                      fontWeight: FontWeight.w400,
-                      color: item.isAccessible
-                          ? Colors.white
-                          : Colors.grey[600],
-                    ),
-                  ),
-                ),
-                if (showsUsage)
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(end: 12.w),
-                    child: _buildInfoIcon(
-                      onTap: () => MarketplaceInfoSheet.show(context, item),
-                    ),
-                  )
-                else if (!compact &&
-                    item.description != null &&
-                    item.description!.isNotEmpty)
-                  _buildInfoIcon(
-                    onTap: () =>
-                        SettingsToastMessage.show(item.description ?? ""),
-                  ),
-              ],
-            ),
+          child: SettingsItemTitle(
+            item: item,
+            titleOverride: titleOverride,
+            caption: caption,
+            compact: compact,
+            leading: leading,
           ),
         ),
         if (dpadHint != null)
@@ -280,7 +142,7 @@ class SettingsItemWidget extends StatelessWidget {
           ),
         // Long titles (full country names) stop short of the switch.
         if (compact) SizedBox(width: 8.w),
-        _buildTrailingWidget(),
+        SettingsItemTrailing(item: item, onToggle: onToggle),
       ],
     );
 
@@ -326,69 +188,6 @@ class SettingsItemWidget extends StatelessWidget {
       onFocusChange: onFocusChange,
       borderRadius: BorderRadius.circular(8.r),
       child: content,
-    );
-  }
-
-  Widget _withCaption(Widget titleRow) {
-    if (caption == null) return titleRow;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        titleRow,
-        Text(
-          caption!,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 12.sp,
-            fontFamily: AppTheme.fontFamily,
-            color: Colors.grey[500],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildInfoIcon({required VoidCallback onTap}) {
-    return InkWell(
-      canRequestFocus: false,
-      onTap: onTap,
-      child: AppIcons.info(
-        height: 22,
-        width: 20,
-        colorFilter: const ColorFilter.mode(Color(0xFF8C8C8C), BlendMode.srcIn),
-      ),
-    );
-  }
-
-  Widget _buildTrailingWidget() {
-    if (item.itemType == SettingsItemType.navigation) {
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (item.subtitle != null)
-            Text(
-              item.subtitle!,
-              style: TextStyle(
-                fontSize: 14.sp,
-                fontFamily: AppTheme.fontFamily,
-                fontWeight: FontWeight.w400,
-                color: Colors.grey[500],
-              ),
-            ),
-          if (item.subtitle != null) SizedBox(width: 8.w),
-          Icon(Icons.chevron_right, color: Colors.grey[400], size: 24.sp),
-        ],
-      );
-    }
-
-    // The row is the focus stop and toggles this switch with OK.
-    return DefyxSwitch(
-      value: item.isEnabled,
-      onChanged: item.isAccessible ? (_) => onToggle?.call() : null,
-      enabled: item.isAccessible,
-      focusable: false,
     );
   }
 }

@@ -24,7 +24,6 @@
 236 lib/features/settings/presentation/widgets/connection_methods/sync_menu_dropdown.dart
 359 lib/features/settings/presentation/widgets/diagnostics_experiments_dialog.dart
 343 lib/features/settings/presentation/widgets/marketplace/marketplace_info_sheet.dart
-394 lib/features/settings/presentation/widgets/settings_item_widget.dart
 349 lib/features/speed_test/application/speed_test_provider.dart
 241 lib/features/speed_test/presentation/screens/speed_test_screen.dart
 205 lib/features/speed_test/presentation/widgets/speed_test_progress/speed_test_progress_indicator.dart
