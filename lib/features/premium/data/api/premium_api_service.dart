@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:defyx_vpn/features/premium/data/api/premium_api_errors.dart';
 import 'package:defyx_vpn/features/premium/data/dtos/balance_dto.dart';
 import 'package:defyx_vpn/features/premium/data/dtos/plans_dto.dart';
 import 'package:defyx_vpn/features/premium/data/dtos/login_response_dto.dart';
@@ -195,29 +196,5 @@ class PremiumApiService {
     }
   }
 
-  String? _serverMessage(DioException error) {
-    final data = error.response?.data;
-    final message = data is Map ? data['message'] : null;
-    return message is String && message.isNotEmpty ? message : null;
-  }
-
-  Exception _handleError(DioException error) {
-    if (error.response?.statusCode == 401) {
-      return Exception('Token expired. Please log in again.');
-    } else if (error.response?.statusCode == 404) {
-      return Exception(_serverMessage(error) ?? 'Resource not found.');
-    } else if (error.response?.statusCode == 500) {
-    } else if (error.response?.statusCode == 403) {
-      return Exception(error.response?.data['message'] ?? 'Access denied.');
-    } else if (error.response?.statusCode == 500) {
-      return Exception('Server error. Please try again later.');
-    } else if (error.type == DioExceptionType.connectionTimeout ||
-        error.type == DioExceptionType.receiveTimeout ||
-        error.type == DioExceptionType.sendTimeout) {
-      return Exception('Connection timeout. Please check your connection.');
-    } else if (error.type == DioExceptionType.connectionError) {
-      return Exception('Connection error. Please check your network.');
-    }
-    return Exception('An error occurred: ${error.response}');
-  }
+  Exception _handleError(DioException error) => premiumApiError(error);
 }
