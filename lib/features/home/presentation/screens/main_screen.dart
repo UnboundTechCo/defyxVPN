@@ -1,29 +1,19 @@
 import 'dart:io';
 
 import 'package:defyx_vpn/features/ads/application/ad_director_provider.dart';
-import 'package:defyx_vpn/features/vpn/application/vpn.dart';
-import 'package:defyx_vpn/features/vpn/application/vpn_ports.dart';
-import 'package:defyx_vpn/features/vpn/application/tray_connection_toggle.dart';
 import 'package:defyx_vpn/features/home/application/home_ui_port.dart';
-import 'package:defyx_vpn/features/home/presentation/secret_tap_handler.dart';
-import 'package:defyx_vpn/features/home/presentation/dialogs/privacy_notice_dialog.dart';
 import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
-import 'package:defyx_vpn/features/home/presentation/widgets/connection/connection_button.dart';
+import 'package:defyx_vpn/features/home/presentation/secret_tap_handler.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/dino/dino_game.dart';
-import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
+import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/main_screen_layout.dart';
+import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/main_screen_startup.dart';
 import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
-import 'package:defyx_vpn/shared/layout/main_screen_background.dart';
-import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
-import 'package:defyx_vpn/features/home/presentation/widgets/header/header_section.dart';
-import 'package:defyx_vpn/features/home/presentation/widgets/tips/tips_slider.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
-import 'package:defyx_vpn/features/ads/application/ad_readiness_coordinator.dart';
-import 'package:defyx_vpn/core/platform/animation_service.dart';
-import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
+import 'package:defyx_vpn/features/vpn/application/tray_connection_toggle.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_tile_action.dart';
+import 'package:defyx_vpn/shared/layout/main_screen_background.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flame/game.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class MainScreen extends ConsumerStatefulWidget {
@@ -34,14 +24,10 @@ class MainScreen extends ConsumerStatefulWidget {
 }
 
 class _MainScreenState extends ConsumerState<MainScreen> {
-  static bool _gatewayVerified = false;
-
-  final AnimationService _animationService = AnimationService();
   bool _showHeaderShadow = false;
   ConnectionStatus? _previousConnectionStatus;
-  // Set once the start-up checks ran: tile taps wait for them.
-  bool _tileActionsReady = false;
   late MainScreenLogic _logic;
+  late MainScreenStartup _startup;
   late final Widget _adsWidget;
   late SecretTapHandler _secretTapHandler;
 
@@ -51,65 +37,17 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   void initState() {
     super.initState();
     _logic = MainScreenLogic(ref);
-    _secretTapHandler = SecretTapHandler(ref.read(homeUiPortProvider).showAppLogs);
-
-    _adsWidget = ref.read(homeUiPortProvider).adBox(
-      backgroundColor: const Color(0xFF19312F),
-      cornerRadius: 10.0.r,
+    _startup = MainScreenStartup(ref, _logic);
+    _secretTapHandler = SecretTapHandler(
+      ref.read(homeUiPortProvider).showAppLogs,
     );
 
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      // On Windows, verify the DXcore gateway before doing anything else.
-      if ((Platform.isWindows || Platform.isLinux) && !_gatewayVerified) {
-        _gatewayVerified = true;
-        final gatewayOk = await VpnPorts.permission.verifyGateway();
-        if (!mounted) return;
-        if (!gatewayOk) {
-          ref.read(connectionStateProvider.notifier).setCoreDown();
-          return;
-        }
-      }
+    _adsWidget = ref
+        .read(homeUiPortProvider)
+        .adBox(backgroundColor: const Color(0xFF19312F), cornerRadius: 10.0.r);
 
-      _logic.checkAndReconnect();
-
-      // Check if privacy notice should be shown using coordinator
-      final adReadiness = ref.read(adReadinessCoordinatorProvider);
-      var askedPrivacy = false;
-      if (adReadiness.canShowPrivacyDialog) {
-        askedPrivacy = true;
-        _showPrivacyNoticeDialog();
-      } else if ((TelemetryConsent.asksConsent &&
-              !TelemetryConsent.isDecided) ||
-          !await PrivacyNoticeDialog.hasAcceptedCurrent()) {
-        // Users who accepted an earlier notice: in the EU, EEA, UK and
-        // Switzerland they must answer before anything is shared, or the
-        // notice has said something new since (PrivacyNoticeDialog.version).
-        if (!mounted) return;
-        askedPrivacy = true;
-        PrivacyNoticeDialog.show(
-          context,
-          () async => true,
-          mentionVpnProfile: false,
-        );
-      }
-
-      // A tile tap while the privacy notice waits for an answer is dropped:
-      // nothing connects before it is answered.
-      _tileActionsReady = true;
-      if (askedPrivacy) {
-        ref.read(vpnTileActionProvider.notifier).state = null;
-      } else {
-        _runTileAction();
-      }
-
-      _checkInitialConnectionState();
-
-      if (!(Platform.isAndroid || Platform.isIOS)) {
-        await _logic.triggerAutoConnectIfEnabled();
-      }
-      if (mounted) {
-        ref.read(homeUiPortProvider).checkForUpdates(context, _logic.checkForUpdate);
-      }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _startup.run(onChecksDone: _checkInitialConnectionState);
     });
   }
 
@@ -150,27 +88,6 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     });
   }
 
-  // Carries out a tap on the tile (VpnTile) as a tap on the connect button
-  // would, if the VPN is still as the tile saw it. iOS's control shows the
-  // VPN on from the moment the tunnel starts, while a method is still found.
-  void _runTileAction() {
-    final action = ref.read(vpnTileActionProvider);
-    if (action == null) return;
-    ref.read(vpnTileActionProvider.notifier).state = null;
-
-    final status = ref.read(connectionStateProvider).status;
-    final stillAsSeen = switch (action) {
-      VpnTileAction.connect =>
-        status == ConnectionStatus.disconnected ||
-            status == ConnectionStatus.error ||
-            status == ConnectionStatus.noInternet,
-      VpnTileAction.disconnect =>
-        status == ConnectionStatus.connected ||
-            status == ConnectionStatus.analyzing,
-    };
-    if (stillAsSeen) _logic.connectOrDisconnect();
-  }
-
   void _checkInitialConnectionState() {
     Future.delayed(const Duration(milliseconds: 1000), () {
       if (!mounted) return;
@@ -192,36 +109,6 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     _secretTapHandler.handleSecretTap(context);
   }
 
-  void _showPrivacyNoticeDialog() {
-    PrivacyNoticeDialog.show(context, () async {
-      if (ref.context.mounted) {
-        // 1. Prepare VPN profile
-        final vpnBridge = VpnPorts.permission;
-        final result = await vpnBridge.prepareVpn();
-
-        if (result && ref.context.mounted) {
-          // 2. Initialize VPN
-          final vpn = VPN(ProviderScope.containerOf(ref.context));
-          await vpn.initVPN();
-
-          // 3. Save settings
-          await ref.read(settingsProvider.notifier).saveState();
-
-          // 4. Mark privacy accepted in coordinator (replaces old scattered state)
-          await ref
-              .read(adReadinessCoordinatorProvider.notifier)
-              .markPrivacyAccepted();
-
-          if (!(Platform.isAndroid || Platform.isIOS)) {
-            await _logic.triggerAutoConnectIfEnabled();
-          }
-          return true;
-        }
-      }
-      return false;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final connectionState = ref.watch(connectionStateProvider);
@@ -229,14 +116,12 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     final showTips =
         connectionState.status == ConnectionStatus.disconnected && !hasActiveAd;
 
-    final connectionButtonTop = 130.h;
-    final adBox = _adBoxGeometry(
-      context,
-      shieldTip: connectionButtonTop + ConnectionButton.shieldBottom,
-    );
+    final shouldShowAd = _shouldShowAd;
 
     ref.listen<VpnTileAction?>(vpnTileActionProvider, (_, action) {
-      if (action != null && _tileActionsReady) _runTileAction();
+      if (action != null && _startup.tileActionsReady) {
+        _startup.runTileAction();
+      }
     });
 
     if (!(Platform.isAndroid || Platform.isIOS)) {
@@ -258,196 +143,29 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       tone: connectionState.status.backgroundTone,
       child: SafeArea(
         bottom: false,
-        child: Align(
-          alignment: Alignment.topCenter,
-          // Full height, so the tips card below is placed from the bottom of
-          // the screen rather than from the end of the page content.
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: 393.w,
-              minHeight: double.infinity,
-            ),
-            child: Stack(
-              children: [
-                // Never scrolls; it only keeps tall content on short screens
-                // from overflowing.
-                SingleChildScrollView(
-                  physics: const NeverScrollableScrollPhysics(),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 24.w),
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Positioned(
-                          top: connectionButtonTop,
-                          child: ConnectionButton(
-                            onTap:
-                                connectionState.status ==
-                                        ConnectionStatus.loading ||
-                                    connectionState.status ==
-                                        ConnectionStatus.disconnecting ||
-                                    connectionState.status ==
-                                        ConnectionStatus.coreDown
-                                ? () {}
-                                : _logic.connectOrDisconnect,
-                          ),
-                        ),
-                        // Tall enough to hold the ad box, so the Stack does not
-                        // clip it or swallow its taps.
-                        ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight: adBox.top + adBox.height,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              SizedBox(height: 45.h),
-                              HeaderSection(
-                                onSecretTap: _handleSecretTap,
-                                onPingRefresh: _logic.refreshPing,
-                              ),
-                              SizedBox(height: 50.h),
-                              SizedBox(height: 0.16.sh),
-                              _buildContentSection(connectionState.status),
-                              SizedBox(height: 0.15.sh),
-                            ],
-                          ),
-                        ),
-                        Positioned(
-                          top: adBox.top,
-                          child: _buildAdBox(adBox.height),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: IgnorePointer(
-                    child: AnimatedOpacity(
-                      duration: _animationService.adjustDuration(
-                        const Duration(milliseconds: 300),
-                      ),
-                      opacity: _showHeaderShadow ? 1.0 : 0.0,
-                      child: Container(
-                        height: 150.h,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.black.withValues(alpha: 0.7),
-                              Colors.black.withValues(alpha: 0.0),
-                            ],
-                            stops: const [0.0, 1.0],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                // Sits a fixed gap above the nav bar on every device.
-                if (showTips)
-                  Positioned(
-                    left: 24.w,
-                    right: 24.w,
-                    bottom: NavBarMetrics.coveredHeight(context) + 15.h,
-                    child: const TipsSlider(),
-                  ),
-              ],
-            ),
-          ),
+        child: MainScreenLayout(
+          onConnect:
+              connectionState.status == ConnectionStatus.loading ||
+                  connectionState.status == ConnectionStatus.disconnecting ||
+                  connectionState.status == ConnectionStatus.coreDown
+              ? () {}
+              : _logic.connectOrDisconnect,
+          onSecretTap: _handleSecretTap,
+          onPingRefresh: _logic.refreshPing,
+          dinoGame:
+              connectionState.status == ConnectionStatus.noInternet &&
+                  !shouldShowAd
+              ? (_dinoGame ??= DinoGame())
+              : null,
+          showAd: shouldShowAd,
+          adsWidget: _adsWidget,
+          showHeaderShadow: _showHeaderShadow,
+          showTips: showTips,
         ),
       ),
     );
-  }
-
-  /// Where the ad box goes, in the coordinates of the page under the status
-  /// bar.
-  ///
-  /// It hangs just below the shield, at the same spot in every state, so the
-  /// page never has to move. (It used to follow the header, which grows by
-  /// the flag/ping row once connected, and the page scrolled to keep it
-  /// above the nav bar.) On short screens it shrinks, and only past that
-  /// rises, to stay clear of the nav bar.
-  ({double top, double height}) _adBoxGeometry(
-    BuildContext context, {
-    required double shieldTip,
-  }) {
-    final preferredTop = shieldTip + 8.h;
-    final bottomLimit =
-        MediaQuery.sizeOf(context).height -
-        MediaQuery.paddingOf(context).top -
-        NavBarMetrics.coveredHeight(context) -
-        8.h;
-    final fullHeight = 280.h;
-    // Shrink first: the AdMob card appears just as the user taps the shield
-    // (to connect), so it shouldn't sit over the shield. The AdMob card
-    // (DefyxNativeAdFactory, Android and iOS) and the in-house pictures fit
-    // any height.
-    final height = (bottomLimit - preferredTop).clamp(200.h, fullHeight);
-    // Rise to clear the nav bar, but never over more than the bottom quarter
-    // of the shield.
-    final top = (bottomLimit - height).clamp(
-      shieldTip - ConnectionButton.shieldSize / 4,
-      preferredTop,
-    );
-    return (top: top, height: height);
   }
 
   bool get _shouldShowAd =>
       ref.watch(hasActiveAdProvider) && ref.watch(adsAllowedProvider);
-
-  /// What sits under the header when no ad is showing (the dino game while
-  /// offline).
-  Widget _buildContentSection(ConnectionStatus status) {
-    if (status != ConnectionStatus.noInternet || _shouldShowAd) {
-      return const SizedBox.shrink();
-    }
-    _dinoGame ??= DinoGame();
-    return SizedBox(
-      height: 200.h,
-      // The game is touch-only. Flame's GameWidget would otherwise grab
-      // focus and swallow every key (D-pad and Back included).
-      child: ExcludeFocus(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16.r),
-          child: GameWidget(game: _dinoGame!, autofocus: false),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAdBox(double height) {
-    final shouldShowAd = _shouldShowAd;
-
-    // CRITICAL: Keep AdsWidget in ONE position in the tree to prevent
-    // dispose/recreate cycles; visibility fades with AnimatedOpacity.
-    // Ads are kept out of D-pad focus: the ad is a platform view that would
-    // be an invisible focus stop for remote users.
-    return ExcludeFocus(
-      child: AnimatedOpacity(
-        duration: _animationService.adjustDuration(
-          const Duration(milliseconds: 300),
-        ),
-        opacity: shouldShowAd ? 1.0 : 0.0,
-        child: IgnorePointer(
-          ignoring: !shouldShowAd, // Prevent touch events when hidden
-          child: SizedBox(
-            height: height,
-            width: 336.w,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: const Color(0xFF19312F),
-                borderRadius: BorderRadius.circular(10.r),
-              ),
-              child: _adsWidget, // Always same widget instance, same position
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

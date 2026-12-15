@@ -9,7 +9,6 @@
 775 lib/features/ads/strategies/google/google_ad_strategy.dart
 309 lib/features/ads/strategies/internal/internal_ad_strategy.dart
 465 lib/features/home/presentation/dialogs/privacy_notice_dialog.dart
-454 lib/features/home/presentation/screens/main_screen.dart
 502 lib/features/home/presentation/widgets/dino/dino_game.dart
 281 lib/features/home/presentation/widgets/tips/tips_slider.dart
 470 lib/features/logs/presentation/logs_widget.dart
