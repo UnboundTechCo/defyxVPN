@@ -156,8 +156,8 @@ class SettingsItemWidget extends StatelessWidget {
     final handleColor = isMoving
         ? TvFocusable.focusRingColor
         : item.isAccessible
-        ? Colors.grey[400]!
-        : Colors.grey[600]!;
+            ? Colors.grey[400]!
+            : Colors.grey[600]!;
 
     Widget rowContent = Row(
       children: [
@@ -235,13 +235,12 @@ class SettingsItemWidget extends StatelessWidget {
                       fontSize: 17.sp,
                       fontFamily: AppTheme.fontFamily,
                       fontWeight: FontWeight.w400,
-                      color: item.isAccessible
-                          ? Colors.white
-                          : Colors.grey[600],
+                      color:
+                          item.isAccessible ? Colors.white : Colors.grey[600],
                     ),
                   ),
                 ),
-                if (showsUsage)
+                if (showsUsage && compact)
                   Padding(
                     padding: EdgeInsetsDirectional.only(end: 12.w),
                     child: _buildInfoIcon(
@@ -302,11 +301,11 @@ class SettingsItemWidget extends StatelessWidget {
                   color: TvFocusable.focusRingColor.withValues(alpha: 0.18),
                 )
               : isDraggable
-              ? BoxDecoration(
-                  borderRadius: BorderRadius.circular(8.r),
-                  color: Colors.transparent,
-                )
-              : null,
+                  ? BoxDecoration(
+                      borderRadius: BorderRadius.circular(8.r),
+                      color: Colors.transparent,
+                    )
+                  : null,
           child: Opacity(opacity: 1.0, child: rowContent),
         ),
         if (!isLastItem && showSeparator)
