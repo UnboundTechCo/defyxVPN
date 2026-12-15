@@ -109,8 +109,20 @@ Re-runs work as on `release`: a commit that already has a pre-release tag
 publishes again under that tag, and Run workflow on `pre-release` with
 `publish` ticked and `from-run` sends an earlier run's files.
 
-`release` checks the other way: a new release whose build number is not
-above the newest pre-release's fails in `plan`, before anything is built.
+`release` checks the other way. A new release whose build number is not
+above the newest pre-release's isn't built: a push says so and builds
+nothing, and Run workflow with `publish` fails. **Release a New Version**
+counts on from the newest pre-release's build number, so it never collides.
+
+Once testers are happy, a pre-release becomes a release:
+
+1. Merge `pre-release` into `release`. The one conflict is the `version:`
+   line of `pubspec.yaml`: keep release's. The push builds nothing, because
+   release's version is already tagged.
+2. Run **Release a New Version** on `release` with the bump the version
+   needs, for example `minor` for 6.2.1+354 → 6.3.0+356 after
+   v6.3.0-pre.1 (build 355). Merging its pull request publishes the release.
+3. Merge `release` into `dev`.
 
 ## DXcore lock
 

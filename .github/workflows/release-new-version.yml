@@ -72,7 +72,18 @@ jobs:
             patch) PATCH=$((PATCH + 1)) ;;
           esac
           VERSION="$MAJOR.$MINOR.$PATCH"
-          # Play needs a higher build number (versionCode) every release.
+          # Play and TestFlight need a build number (versionCode) above any
+          # they have seen, and pre-releases (vX.Y.Z-pre.N, from the
+          # pre-release branch) use them too: start from the newest one.
+          PRE=$(git ls-remote --tags --refs origin 'refs/tags/v*-pre.*' | sed 's|.*refs/tags/||' | sort -V | tail -n 1)
+          if [ -n "$PRE" ]; then
+            PRE_BUILD=$(gh api "repos/$GITHUB_REPOSITORY/contents/pubspec.yaml?ref=$PRE" --jq .content | base64 -d |
+              sed -n 's/^version: *[0-9.]*+\([0-9][0-9]*\).*/\1/p')
+            if [ -n "$PRE_BUILD" ] && [ "$PRE_BUILD" -gt "$BUILD" ]; then
+              echo "Pre-release $PRE used build $PRE_BUILD; counting on from there."
+              BUILD=$PRE_BUILD
+            fi
+          fi
           NEW="$VERSION+$((BUILD + 1))"
 
           # build.yml publishes a version only while it has no tag.

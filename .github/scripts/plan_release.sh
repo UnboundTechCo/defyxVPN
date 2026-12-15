@@ -169,13 +169,24 @@ elif [ "$track" = pre-release ]; then
 else
   tag="v$VERSION"
   commit=$(tagged_commit "$tag")
+  held=""
   if [ -z "$commit" ]; then
     pre=$(latest_prerelease)
     if [ -n "$pre" ]; then
       pre_build=$(build_at "$pre")
-      [ -z "$pre_build" ] || [ "$BUILD_NUMBER" -gt "$pre_build" ] ||
-        fail "Build $BUILD_NUMBER is not above $pre_build, the build of pre-release $pre: Google Play and TestFlight would refuse it. Raise the +build in pubspec.yaml."
+      if [ -n "$pre_build" ] && [ "$BUILD_NUMBER" -le "$pre_build" ]; then
+        held="build $BUILD_NUMBER is not above $pre_build, the build of pre-release $pre, so Google Play and TestFlight would refuse it"
+      fi
     fi
+  fi
+  if [ -n "$held" ]; then
+    # Merging pre-release into release lands here when it keeps the
+    # pre-release's version: nothing is built, and Release a New Version
+    # raises the build number past the pre-releases.
+    [ "$GITHUB_EVENT_NAME" = push ] || fail "Not published: $held. Raise the +build in pubspec.yaml."
+    build=false
+    why="Nothing built: $held. Run Release a New Version, which raises it."
+  elif [ -z "$commit" ]; then
     # Creating a ref fails when it exists, so of two runs racing for one
     # version only one gets the tag.
     if gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" --silent; then
@@ -185,7 +196,9 @@ else
       [ -n "$commit" ] || fail "Could not create the tag $tag."
     fi
   fi
-  if [ "$commit" = "$GITHUB_SHA" ]; then
+  if [ -n "$held" ]; then
+    : # Said above.
+  elif [ "$commit" = "$GITHUB_SHA" ]; then
     publish=true
     why="Publishing $tag, which is tagged at this commit, to $only."
   elif [ "$GITHUB_EVENT_NAME" = push ]; then
