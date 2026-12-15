@@ -2,7 +2,6 @@
 # Files over 200 lines: <lines> <path>.
 252 lib/app/app.dart
 241 lib/app/shell/navbar/widgets/quick_menu_dialog.dart
-337 lib/core/network/http_client.dart
 238 lib/core/theme/app_icons.dart
 405 lib/core/theme/app_theme.dart
 500 lib/features/ads/application/ad_director_provider.dart
