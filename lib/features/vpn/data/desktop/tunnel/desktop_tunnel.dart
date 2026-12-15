@@ -1,13 +1,12 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:defyx_vpn/features/vpn/data/desktop/tunnel/elevated_launcher.dart';
+import 'package:defyx_vpn/features/vpn/data/desktop/tunnel/tunnel_channel.dart';
 import 'package:defyx_vpn/features/vpn/data/desktop/tunnel/tunnel_link.dart';
-import 'package:defyx_vpn/core/telemetry/crash/crash_reporting_service.dart';
-import 'package:defyx_vpn/core/telemetry/crash/desktop_error_logger.dart';
-import 'package:defyx_vpn/core/telemetry/crash/go_crash.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:defyx_vpn/features/vpn/data/desktop/tunnel/tunnel_output_log.dart';
+import 'package:defyx_vpn/features/vpn/data/desktop/tunnel/tunnel_process_watch.dart';
+import 'package:defyx_vpn/features/vpn/data/desktop/tunnel/tunnel_session_file.dart';
 
 class DesktopTunnel {
   DesktopTunnel._();
@@ -15,41 +14,34 @@ class DesktopTunnel {
   static final DesktopTunnel instance = DesktopTunnel._();
 
   static const Duration _handshakeTimeout = Duration(seconds: 120);
-  static const Duration _commandTimeout = Duration(seconds: 45);
 
-  ServerSocket? _server;
-  TunnelLink? _link;
+  late final TunnelChannel _channel = TunnelChannel(
+    onMessage: _onMessage,
+    onDropped: _onDropped,
+  );
   Process? _process;
   File? _sessionFile;
-  String? _token;
-  Completer<bool>? _handshake;
   Future<bool>? _preparing;
-  final Map<int, Completer<Map<String, dynamic>>> _requests =
-      <int, Completer<Map<String, dynamic>>>{};
-  int _nextRequestId = 1;
   bool _tunnelUp = false;
   String? _lastError;
 
   // Set while the app itself ends the tunnel process.
   bool _exiting = false;
 
-  // The tunnel process's last output lines (its stderr carries a Go panic),
-  // for the report when it ends without being asked to.
-  static const int _recentOutputLines = 60;
-  final List<String> _recentOutput = <String>[];
+  final TunnelOutputLog _recentOutput = TunnelOutputLog();
 
   void Function(String message)? onLog;
 
   bool get isSupported => Platform.isLinux || Platform.isWindows;
 
-  bool get isConnected => _link != null;
+  bool get isConnected => _channel.isConnected;
 
   bool get isTunnelUp => _tunnelUp;
 
   String? get lastError => _lastError;
 
   Future<bool> prepare() {
-    if (_link != null) return Future<bool>.value(true);
+    if (_channel.isConnected) return Future<bool>.value(true);
     return _preparing ??= _spawn().whenComplete(() => _preparing = null);
   }
 
@@ -83,7 +75,7 @@ class DesktopTunnel {
   }
 
   Future<void> stop() async {
-    if (_link == null) {
+    if (!_channel.isConnected) {
       _tunnelUp = false;
       return;
     }
@@ -98,7 +90,7 @@ class DesktopTunnel {
   Future<void> dispose() async {
     _exiting = true;
     try {
-      if (_link != null) {
+      if (_channel.isConnected) {
         try {
           await _request('exit').timeout(const Duration(seconds: 5));
         } catch (_) {}
@@ -118,19 +110,10 @@ class DesktopTunnel {
     await _teardown();
 
     try {
-      final ServerSocket server = await ServerSocket.bind(
-        InternetAddress.loopbackIPv4,
-        0,
-      );
-      _server = server;
-      _token = TunnelSession.createToken();
-      _sessionFile = await _writeSession(
-        TunnelSession(port: server.port, token: _token!),
-      );
+      _sessionFile = await writeTunnelSession(await _channel.open());
 
       final Completer<bool> handshake = Completer<bool>();
-      _handshake = handshake;
-      server.listen(_onConnection, onError: (_) {});
+      _channel.accept(handshake);
 
       final ElevationResult result = await ElevatedLauncher.launch(<String>[
         tunnelFlag,
@@ -144,26 +127,12 @@ class DesktopTunnel {
       }
 
       _process = result.process;
-      final StringBuffer output = StringBuffer();
-      void collect(String chunk) {
-        output.write(chunk);
-        final String text = chunk.trim();
-        if (text.isEmpty) return;
-        _remember(text);
-        onLog?.call(text);
-      }
-
-      _process?.stdout.transform(utf8.decoder).listen(collect);
-      _process?.stderr.transform(utf8.decoder).listen(collect);
-      _process?.exitCode.then((int code) {
-        if (!handshake.isCompleted) {
-          final String details = output.toString().trim();
-          _lastError = details.isEmpty
-              ? 'the tunnel process exited with code $code'
-              : 'the tunnel process exited with code $code: $details';
-          handshake.complete(false);
-        }
-      });
+      watchTunnelProcess(
+        _process,
+        handshake,
+        onOutput: _log,
+        onExitedEarly: (String error) => _lastError = error,
+      );
 
       final bool connected = await handshake.future.timeout(
         _handshakeTimeout,
@@ -187,165 +156,37 @@ class DesktopTunnel {
     }
   }
 
-  void _onConnection(Socket socket) {
-    if (!socket.remoteAddress.isLoopback || _link != null) {
-      socket.destroy();
-      return;
-    }
-
-    final TunnelLink link = TunnelLink(socket);
-    bool authenticated = false;
-
-    link.messages.listen(
-      (Map<String, dynamic> message) {
-        if (!authenticated) {
-          if (message['type'] == 'hello' && message['token'] == _token) {
-            authenticated = true;
-            _link = link;
-            final Completer<bool>? handshake = _handshake;
-            if (handshake != null && !handshake.isCompleted) {
-              handshake.complete(true);
-            }
-          } else {
-            link.dispose();
-          }
-          return;
-        }
-        _onMessage(message);
-      },
-      onDone: () => _onDisconnected(link),
-      onError: (_) => _onDisconnected(link),
-    );
-  }
-
   void _onMessage(Map<String, dynamic> message) {
-    switch (message['type']) {
-      case 'reply':
-        final dynamic id = message['id'];
-        final Completer<Map<String, dynamic>>? completer = _requests.remove(id);
-        if (completer != null && !completer.isCompleted) {
-          completer.complete(message);
-        }
-        break;
-      case 'event':
-        if (message['name'] == 'tunnelStopped') _tunnelUp = false;
-        if (message['name'] == 'log') {
-          final String text = '${message['message']}'.trim();
-          if (text.isNotEmpty) {
-            _remember(text);
-            onLog?.call(text);
-          }
-        }
-        break;
-    }
+    if (message['type'] != 'event') return;
+    if (message['name'] == 'tunnelStopped') _tunnelUp = false;
+    final String? text = tunnelLogText(message);
+    if (text != null) _log(text);
   }
 
-  void _onDisconnected(TunnelLink link) {
-    if (_link != link) return;
-    _link = null;
+  void _log(String text) {
+    _recentOutput.remember(text);
+    onLog?.call(text);
+  }
+
+  void _onDropped() {
     _tunnelUp = false;
-    for (final Completer<Map<String, dynamic>> completer in _requests.values) {
-      if (!completer.isCompleted) {
-        completer.completeError(StateError('the tunnel process disconnected'));
-      }
-    }
-    _requests.clear();
-    if (!_exiting) _reportUnexpectedEnd();
-  }
-
-  void _remember(String text) {
-    _recentOutput.addAll(text.split('\n'));
-    final int extra = _recentOutput.length - _recentOutputLines;
-    if (extra > 0) _recentOutput.removeRange(0, extra);
-  }
-
-  // The tunnel process runs the core outside the app, so its crashes reach
-  // neither the app's error handlers nor the core's crash log: what is left
-  // is the link dropping, and the process's last words.
-  void _reportUnexpectedEnd() {
-    final String output = _recentOutput.join('\n');
-    const String reason = 'The tunnel process ended unexpectedly';
-    DesktopErrorLogger().logError(
-      reason,
-      output.isEmpty ? 'no output' : output,
-    );
-
-    final int panic = output.indexOf(
-      RegExp(r'^(panic|fatal error): ', multiLine: true),
-    );
-    final GoTrace? trace = panic >= 0
-        ? GoTrace.parse(output.substring(panic))
-        : null;
-    CrashReportingService().recordError(
-      trace != null ? GoCrash(trace.summary) : StateError(reason),
-      trace?.stackTrace ?? StackTrace.current,
-      reason: reason,
-      fatal: true,
-    );
+    if (!_exiting) _recentOutput.reportUnexpectedEnd();
   }
 
   Future<Map<String, dynamic>> _request(
     String name, [
     Map<String, dynamic> arguments = const <String, dynamic>{},
-  ]) {
-    final TunnelLink? link = _link;
-    if (link == null) {
-      return Future<Map<String, dynamic>>.error(
-        StateError('the tunnel process is not connected'),
-      );
-    }
-
-    final int id = _nextRequestId++;
-    final Completer<Map<String, dynamic>> completer =
-        Completer<Map<String, dynamic>>();
-    _requests[id] = completer;
-    link.send(<String, dynamic>{
-      'type': 'command',
-      'id': id,
-      'name': name,
-      ...arguments,
-    });
-
-    return completer.future.timeout(
-      _commandTimeout,
-      onTimeout: () {
-        _requests.remove(id);
-        throw TimeoutException('the tunnel did not answer "$name" in time');
-      },
-    );
-  }
-
-  Future<File> _writeSession(TunnelSession session) async {
-    final Directory directory = await getApplicationSupportDirectory();
-    await directory.create(recursive: true);
-    final File file = File(
-      '${directory.path}${Platform.pathSeparator}tunnel-session.json',
-    );
-    await file.writeAsString(jsonEncode(session.toJson()), flush: true);
-    if (!Platform.isWindows) {
-      await Process.run('chmod', <String>['600', file.path]);
-    }
-    return file;
-  }
+  ]) => _channel.request(name, arguments);
 
   Future<void> _deleteSessionFile() async {
-    try {
-      await _sessionFile?.delete();
-    } catch (_) {}
+    await deleteTunnelSession(_sessionFile);
     _sessionFile = null;
   }
 
   Future<void> _teardown() async {
-    final TunnelLink? link = _link;
-    _link = null;
     _tunnelUp = false;
-    _handshake = null;
-    _token = null;
     _process = null;
-    _requests.clear();
-    await link?.dispose();
-    await _server?.close();
-    _server = null;
+    await _channel.close();
     await _deleteSessionFile();
   }
 }
