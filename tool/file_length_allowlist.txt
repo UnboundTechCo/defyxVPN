@@ -5,4 +5,3 @@
 584 test/dpad_navigation_test.dart
 434 test/marketplace_info_api_test.dart
 271 test/marketplace_info_sheet_test.dart
-1106 test/method_sections_test.dart
