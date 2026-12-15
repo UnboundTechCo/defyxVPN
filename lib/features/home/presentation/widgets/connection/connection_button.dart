@@ -34,7 +34,6 @@ class _ConnectionButtonState extends State<ConnectionButton>
   late AnimationController _animationController;
   late AnimationController _shieldLoadingController;
   late Animation<double> _pulseAnimation;
-  late Animation<double> _scaleAnimation;
   late Animation<double> _shieldRotationAnimation;
 
   final ConnectionTimer _timer = ConnectionTimer();
@@ -73,10 +72,6 @@ class _ConnectionButtonState extends State<ConnectionButton>
     _animationService.conditionalRepeat(_animationController, reverse: true);
 
     _pulseAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
-    );
-
-    _scaleAnimation = Tween<double>(begin: 0.9, end: 1.1).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
     );
 

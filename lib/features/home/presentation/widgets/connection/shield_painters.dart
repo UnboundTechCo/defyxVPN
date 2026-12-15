@@ -32,11 +32,14 @@ class SvgShieldClipper extends CustomClipper<Path> {
 
     // Transform the path
     final matrix4 = Matrix4.identity()
-      ..translate(
+      ..translateByDouble(
         offsetX - (bounds.left * scale),
         offsetY - (bounds.top * scale),
+        0,
+        1,
       )
-      ..scale(scale, scale);
+      // The old scale(scale, scale) also scaled z by the first factor.
+      ..scaleByDouble(scale, scale, scale, 1);
 
     return path.transform(matrix4.storage);
   }
@@ -72,11 +75,14 @@ class ShieldLoadingPainter extends CustomPainter {
     final offsetY = (canvasSize.height - scaledHeight) / 2;
 
     final matrix4 = Matrix4.identity()
-      ..translate(
+      ..translateByDouble(
         offsetX - (bounds.left * scale),
         offsetY - (bounds.top * scale),
+        0,
+        1,
       )
-      ..scale(scale, scale);
+      // The old scale(scale, scale) also scaled z by the first factor.
+      ..scaleByDouble(scale, scale, scale, 1);
 
     final transformedPath = path.transform(matrix4.storage);
 
