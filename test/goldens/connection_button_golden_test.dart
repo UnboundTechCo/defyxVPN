@@ -1,0 +1,49 @@
+// Golden: ConnectionButton in each connection state, on a phone and a TV.
+// Pins its look before it is split into rings, shield, icon and timer.
+import 'package:defyx_vpn/modules/main/presentation/widgets/connection_button.dart';
+import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
+import 'package:flutter/material.dart' hide ConnectionState;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'golden_harness.dart';
+
+class _FixedStatus extends ConnectionStateNotifier {
+  _FixedStatus(ConnectionStatus status) {
+    state = ConnectionState(status: status);
+  }
+}
+
+void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  for (final device in GoldenDevice.values) {
+    for (final status in [
+      ConnectionStatus.disconnected,
+      ConnectionStatus.loading,
+      ConnectionStatus.analyzing,
+      ConnectionStatus.connected,
+      ConnectionStatus.error,
+      ConnectionStatus.noInternet,
+    ]) {
+      testWidgets('${status.name} on ${device.name}', (tester) async {
+        await pumpGolden(
+          tester,
+          Center(child: ConnectionButton(onTap: () {})),
+          device: device,
+          overrides: [
+            connectionStateProvider.overrideWith((ref) => _FixedStatus(status)),
+          ],
+        );
+        await expectLater(
+          find.byType(ConnectionButton),
+          matchesGoldenFile(
+            goldenFile('connection_button_${status.name}', device),
+          ),
+        );
+        // Stops the connected timer before the test ends.
+        await tester.pumpWidget(const SizedBox());
+      }, skip: goldenSkip != false);
+    }
+  }
+}
