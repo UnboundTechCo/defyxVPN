@@ -9,6 +9,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:defyx_vpn/core/telemetry/analytics/usage_count_state.dart';
+import 'package:defyx_vpn/core/telemetry/analytics/due_count.dart';
 
 /// An anonymous count of the installs that use DefyxVPN, which Firebase
 /// can't give: it only sees users who agree to share data, and the stores
@@ -174,51 +176,5 @@ class UsageCount {
     } finally {
       client.close(force: true);
     }
-  }
-}
-
-/// What the last counts were, from SharedPreferences.
-@immutable
-class UsageCountState {
-  const UsageCountState({this.day, this.week, this.month, this.install});
-
-  factory UsageCountState.from(SharedPreferences prefs) => UsageCountState(
-    day: prefs.getString(UsageCount.dayKey),
-    week: prefs.getString(UsageCount.weekKey),
-    month: prefs.getString(UsageCount.monthKey),
-    install: prefs.getString(UsageCount.installKey),
-  );
-
-  final String? day;
-  final String? week;
-  final String? month;
-  final String? install;
-}
-
-/// Today's count, before it goes out.
-@immutable
-class DueCount {
-  const DueCount({
-    required this.day,
-    required this.week,
-    required this.month,
-    required this.firstWeek,
-    required this.firstMonth,
-    required this.newInstall,
-  });
-
-  final String day;
-  final String week;
-  final String month;
-  final bool firstWeek;
-  final bool firstMonth;
-  final bool newInstall;
-
-  /// Before it goes out, so it goes out at most once.
-  Future<void> save(SharedPreferences prefs) async {
-    await prefs.setString(UsageCount.dayKey, day);
-    await prefs.setString(UsageCount.weekKey, week);
-    await prefs.setString(UsageCount.monthKey, month);
-    if (newInstall) await prefs.setString(UsageCount.installKey, 'counted');
   }
 }
