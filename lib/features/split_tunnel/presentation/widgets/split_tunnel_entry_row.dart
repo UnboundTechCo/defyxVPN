@@ -1,7 +1,7 @@
 import 'package:defyx_vpn/core/theme/app_theme.dart';
-import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:defyx_vpn/shared/widgets/tv_focus_ring.dart';
 
 class SplitTunnelEntryRow extends StatelessWidget {
   final String label;

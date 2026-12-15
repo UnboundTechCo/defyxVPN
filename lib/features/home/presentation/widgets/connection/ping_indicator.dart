@@ -1,5 +1,4 @@
 import 'package:defyx_vpn/core/platform/animation_service.dart';
-import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -7,6 +6,7 @@ import 'package:shimmer/shimmer.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
 import 'package:defyx_vpn/shared/widgets/shimmer.dart';
+import 'package:defyx_vpn/shared/widgets/tv_focus_ring.dart';
 
 class PingIndicator extends ConsumerWidget {
   final VoidCallback? onRefresh;

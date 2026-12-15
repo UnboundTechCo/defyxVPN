@@ -5,7 +5,6 @@ import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/layout/main_screen_background.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
-import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -19,6 +18,7 @@ import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunne
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_mode_selector.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_search_field.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_tab_bar.dart';
+import 'package:defyx_vpn/shared/widgets/tv_focus_ring.dart';
 
 const Color _accentColor = Color(0xFFFFC927);
 const double _backIconSize = 38;

@@ -1,8 +1,8 @@
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/shared/widgets/dpad_text_field_scope.dart';
-import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:defyx_vpn/shared/widgets/tv_focus_ring.dart';
 
 const Color _addIconColor = Color(0xFF7CF0A9);
 const Color _errorColor = Color(0xFFFF6B6B);
