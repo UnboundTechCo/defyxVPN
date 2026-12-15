@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/features/split_tunnel/domain/popular_app.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/popular_apps.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 

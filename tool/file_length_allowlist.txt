@@ -35,7 +35,6 @@
 241 lib/features/speed_test/presentation/screens/speed_test_screen.dart
 205 lib/features/speed_test/presentation/widgets/speed_test_progress/speed_test_progress_indicator.dart
 211 lib/features/splash/presentation/splash_screen.dart
-618 lib/features/split_tunnel/domain/popular_app.dart
 732 lib/features/vpn/application/vpn.dart
 351 lib/features/vpn/data/desktop/tunnel/desktop_tunnel.dart
 222 lib/features/vpn/data/vpn_bridge.dart

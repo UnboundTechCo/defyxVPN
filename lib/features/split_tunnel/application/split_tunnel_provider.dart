@@ -10,7 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/installed_app.dart';
-import 'package:defyx_vpn/features/split_tunnel/domain/popular_app.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/popular_apps.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_config.dart';
 
 class SplitTunnelNotifier extends StateNotifier<SplitTunnelConfig> {
