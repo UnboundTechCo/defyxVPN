@@ -1,10 +1,12 @@
 import 'dart:io';
 
-import 'package:defyx_vpn/core/telemetry/crash/go_crash.dart';
 import 'package:flutter_test/flutter_test.dart';
 // The parser the Crashlytics plugin uses for stack traces.
 // ignore: depend_on_referenced_packages
 import 'package:stack_trace/stack_trace.dart';
+import 'package:defyx_vpn/core/telemetry/crash/go_crash.dart';
+import 'package:defyx_vpn/core/telemetry/crash/core_crash_log.dart';
+import 'package:defyx_vpn/core/telemetry/crash/tunnel_crash_log.dart';
 
 void main() {
   List<Frame> framesOf(GoTrace trace) =>

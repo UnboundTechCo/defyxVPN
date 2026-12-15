@@ -10,7 +10,6 @@ import 'package:defyx_vpn/core/security/app_integrity.dart';
 import 'package:defyx_vpn/core/telemetry/consent/consent_region.dart';
 import 'package:defyx_vpn/core/telemetry/crash/crash_reporting_service.dart';
 import 'package:defyx_vpn/core/telemetry/crash/desktop_error_logger.dart';
-import 'package:defyx_vpn/core/telemetry/crash/go_crash.dart';
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:defyx_vpn/core/telemetry/analytics/usage_count.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
@@ -26,6 +25,8 @@ import 'package:defyx_vpn/app/app.dart';
 import 'package:defyx_vpn/app/ports/app_feature_ui.dart';
 import 'package:defyx_vpn/app/ports/app_vpn_ui.dart';
 import 'package:defyx_vpn/app/router/app_router.dart';
+import 'package:defyx_vpn/core/telemetry/crash/core_crash_log.dart';
+import 'package:defyx_vpn/core/telemetry/crash/tunnel_crash_log.dart';
 
 void main(List<String> arguments) async {
   const lastAppVersionKey = 'last_app_version';

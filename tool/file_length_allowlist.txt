@@ -6,7 +6,6 @@
 250 lib/core/platform/alert_service.dart
 263 lib/core/telemetry/analytics/desktop_analytics.dart
 237 lib/core/telemetry/analytics/usage_count.dart
-207 lib/core/telemetry/crash/go_crash.dart
 238 lib/core/theme/app_icons.dart
 405 lib/core/theme/app_theme.dart
 500 lib/features/ads/application/ad_director_provider.dart
