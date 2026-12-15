@@ -1,12 +1,12 @@
 import 'package:defyx_vpn/core/theme/app_theme.dart';
+import 'package:defyx_vpn/shared/widgets/buttons/app_button_palette.dart';
+import 'package:defyx_vpn/shared/widgets/buttons/app_button_size.dart';
+import 'package:defyx_vpn/shared/widgets/buttons/app_button_enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-enum AppButtonVariant { primary, secondary, tertiary, blue, outline, error }
-
-enum AppButtonSize { small, medium }
-
-enum AppButtonRound { none, small, medium, circle }
+// The enums were declared here; AppButton's users keep this import.
+export 'package:defyx_vpn/shared/widgets/buttons/app_button_enums.dart';
 
 class AppButton extends StatelessWidget {
   final String label;
@@ -34,7 +34,8 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final config = _getSizeConfig();
+    final config = AppButtonMetrics.of(size);
+    final palette = AppButtonPalette(variant, isDisabled: isDisabled);
 
     return SizedBox(
       height: config.height,
@@ -47,13 +48,15 @@ class AppButton extends StatelessWidget {
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           padding: EdgeInsets.symmetric(vertical: config.verticalPadding),
           elevation: 0,
-          backgroundColor: _backgroundColor,
-          disabledBackgroundColor: _backgroundColor,
-          foregroundColor: _textColor,
-          disabledForegroundColor: _textColor,
+          backgroundColor: palette.background,
+          disabledBackgroundColor: palette.background,
+          foregroundColor: palette.text,
+          disabledForegroundColor: palette.text,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(_borderRadius.r),
-            side: BorderSide(color: _borderColor, width: 1),
+            borderRadius: BorderRadius.circular(
+              AppButtonMetrics.radiusOf(round).r,
+            ),
+            side: BorderSide(color: palette.border, width: 1),
           ),
         ),
         child: AnimatedSwitcher(
@@ -65,7 +68,7 @@ class AppButton extends StatelessWidget {
                   width: config.loaderSize,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(_loaderColor),
+                    valueColor: AlwaysStoppedAnimation<Color>(palette.loader),
                   ),
                 )
               : Text(
@@ -75,7 +78,7 @@ class AppButton extends StatelessWidget {
                     fontFamily: AppTheme.fontFamily,
                     fontSize: config.fontSize,
                     fontWeight: config.fontWeight,
-                    color: _textColor,
+                    color: palette.text,
                     height: 1,
                   ),
                 ),
@@ -83,163 +86,4 @@ class AppButton extends StatelessWidget {
       ),
     );
   }
-
-  Color get _backgroundColor {
-    if (isDisabled) {
-      switch (variant) {
-        case AppButtonVariant.outline:
-        case AppButtonVariant.tertiary:
-          return Colors.transparent;
-
-        case AppButtonVariant.primary:
-        case AppButtonVariant.secondary:
-        case AppButtonVariant.blue:
-        case AppButtonVariant.error:
-          return const Color(0xFFEAEAEA);
-      }
-    }
-
-    switch (variant) {
-      case AppButtonVariant.primary:
-        return const Color(0xFF21AD86);
-
-      case AppButtonVariant.secondary:
-        return const Color(0xFFEAEAEA);
-
-      case AppButtonVariant.outline:
-      case AppButtonVariant.tertiary:
-        return Colors.transparent;
-
-      case AppButtonVariant.blue:
-        return const Color(0xFF2563EB);
-      case AppButtonVariant.error:
-        return const Color(0xFFEF4444);
-    }
-  }
-
-  Color get _textColor {
-    if (isDisabled) {
-      return const Color(0xFF9E9E9E);
-    }
-
-    switch (variant) {
-      case AppButtonVariant.primary:
-        return Colors.white;
-
-      case AppButtonVariant.secondary:
-      case AppButtonVariant.tertiary:
-        return const Color(0xFF4B4B4B);
-      case AppButtonVariant.blue:
-        return Colors.white;
-      case AppButtonVariant.outline:
-        return const Color(0xFF2563EB);
-      case AppButtonVariant.error:
-        return Colors.white;
-    }
-  }
-
-  Color get _loaderColor {
-    if (isDisabled) {
-      return const Color(0xFF9E9E9E);
-    }
-
-    switch (variant) {
-      case AppButtonVariant.primary:
-        return Colors.white;
-      case AppButtonVariant.secondary:
-        return const Color(0xFF4B4B4B);
-      case AppButtonVariant.tertiary:
-        return const Color(0xFF9E9E9E);
-      case AppButtonVariant.blue:
-        return Colors.white;
-      case AppButtonVariant.outline:
-        return const Color(0xFF2563EB);
-      case AppButtonVariant.error:
-        return Colors.white;
-    }
-  }
-
-  Color get _borderColor {
-    if (isDisabled) {
-      switch (variant) {
-        case AppButtonVariant.outline:
-        case AppButtonVariant.tertiary:
-          return const Color(0xFFD1D1D1);
-
-        case AppButtonVariant.primary:
-        case AppButtonVariant.secondary:
-        case AppButtonVariant.blue:
-        case AppButtonVariant.error:
-          return Colors.transparent;
-      }
-    }
-
-    switch (variant) {
-      case AppButtonVariant.primary:
-      case AppButtonVariant.secondary:
-        return Colors.transparent;
-
-      case AppButtonVariant.tertiary:
-        return const Color(0xFFEAEAEA);
-      case AppButtonVariant.blue:
-        return Colors.transparent;
-      case AppButtonVariant.outline:
-        return const Color(0xFF2563EB);
-      case AppButtonVariant.error:
-        return Colors.transparent;
-    }
-  }
-
-  _ButtonSizeConfig _getSizeConfig() {
-    switch (size) {
-      case AppButtonSize.small:
-        return _ButtonSizeConfig(
-          verticalPadding: 11,
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-          loaderSize: 16,
-          height: 36,
-        );
-
-      case AppButtonSize.medium:
-        return _ButtonSizeConfig(
-          verticalPadding: 15,
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-          loaderSize: 18,
-          height: 46,
-        );
-    }
-  }
-
-  double get _borderRadius {
-    switch (round) {
-      case AppButtonRound.none:
-        return 0;
-      case AppButtonRound.small:
-        return 4;
-      case AppButtonRound.medium:
-        return 8;
-      case AppButtonRound.circle:
-        return 50;
-      default:
-        return 8;
-    }
-  }
-}
-
-class _ButtonSizeConfig {
-  final double verticalPadding;
-  final double fontSize;
-  final FontWeight fontWeight;
-  final double loaderSize;
-  final double height;
-
-  const _ButtonSizeConfig({
-    required this.verticalPadding,
-    required this.fontSize,
-    required this.fontWeight,
-    required this.loaderSize,
-    required this.height,
-  });
 }

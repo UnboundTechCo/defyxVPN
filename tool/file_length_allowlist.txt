@@ -43,7 +43,6 @@
 351 lib/features/vpn/data/desktop/tunnel/desktop_tunnel.dart
 222 lib/features/vpn/data/vpn_bridge.dart
 321 lib/shared/web_view/custom_webview_screen.dart
-245 lib/shared/widgets/buttons/app_button.dart
 548 test/ad_connect_flow_test.dart
 285 test/ad_flow_test.dart
 584 test/dpad_navigation_test.dart
