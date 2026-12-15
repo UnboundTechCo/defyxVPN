@@ -20,7 +20,6 @@
 228 lib/features/premium/presentation/widgets/premium_logged_in.dart
 221 lib/features/premium/presentation/widgets/premium_login.dart
 248 lib/features/premium/presentation/widgets/premium_wallet_topup_form.dart
-318 lib/features/settings/application/settings_factory.dart
 553 lib/features/settings/application/settings_provider.dart
 529 lib/features/settings/presentation/screens/settings_screen.dart
 319 lib/features/settings/presentation/widgets/connection_methods/method_section_widgets.dart
