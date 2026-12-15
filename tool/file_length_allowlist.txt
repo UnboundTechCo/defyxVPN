@@ -1,6 +1,5 @@
 # Entries may only shrink or be removed. See docs/refactoring/REFACTORING_PLAN.md §4.3.
 # Files over 200 lines: <lines> <path>.
-349 lib/features/speed_test/application/speed_test_provider.dart
 732 lib/features/vpn/application/vpn.dart
 351 lib/features/vpn/data/desktop/tunnel/desktop_tunnel.dart
 222 lib/features/vpn/data/vpn_bridge.dart

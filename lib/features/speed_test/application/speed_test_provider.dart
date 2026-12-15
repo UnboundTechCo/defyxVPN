@@ -1,86 +1,23 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:math';
 
+import 'package:defyx_vpn/core/platform/alert_service.dart';
+import 'package:defyx_vpn/features/speed_test/application/services/results_calculator_service.dart';
+import 'package:defyx_vpn/features/speed_test/application/speed_test_measurements.dart';
+import 'package:defyx_vpn/features/speed_test/application/speed_test_run.dart';
+import 'package:defyx_vpn/features/speed_test/application/speed_test_state.dart';
+import 'package:defyx_vpn/features/speed_test/data/speed_test_client.dart';
 import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
-import 'package:defyx_vpn/core/platform/alert_service.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:defyx_vpn/features/speed_test/data/speed_test_client.dart';
-import 'package:defyx_vpn/features/speed_test/application/services/bandwidth_measurement_service.dart';
-import 'package:defyx_vpn/features/speed_test/application/services/latency_measurement_service.dart';
-import 'package:defyx_vpn/features/speed_test/application/services/results_calculator_service.dart';
-import 'package:defyx_vpn/features/speed_test/domain/speed_measurement_config.dart';
-import 'package:defyx_vpn/features/speed_test/application/services/speed_test_samples.dart';
-
-enum SpeedTestErrorType { testFailed, connectionUnstable }
-
-class SpeedTestState {
-  final SpeedTestStep step;
-  final SpeedTestResult result;
-  final bool isConnectionStable;
-  final SpeedTestErrorType? errorType;
-
-  /// Smoothed live speed of the running direction, in Mbps.
-  final double currentSpeed;
-  final bool hadError;
-  final bool testCompleted;
-
-  const SpeedTestState({
-    this.step = SpeedTestStep.ready,
-    this.result = const SpeedTestResult(),
-    this.isConnectionStable = true,
-    this.errorType,
-    this.currentSpeed = 0.0,
-    this.hadError = false,
-    this.testCompleted = false,
-  });
-
-  SpeedTestState copyWith({
-    SpeedTestStep? step,
-    SpeedTestResult? result,
-    bool? isConnectionStable,
-    SpeedTestErrorType? errorType,
-    bool clearErrorMessage = false,
-    double? currentSpeed,
-    bool? hadError,
-    bool? testCompleted,
-  }) {
-    return SpeedTestState(
-      step: step ?? this.step,
-      result: result ?? this.result,
-      isConnectionStable: isConnectionStable ?? this.isConnectionStable,
-      errorType: clearErrorMessage ? null : (errorType ?? this.errorType),
-      currentSpeed: currentSpeed ?? this.currentSpeed,
-      hadError: hadError ?? this.hadError,
-      testCompleted: testCompleted ?? this.testCompleted,
-    );
-  }
-}
+export 'package:defyx_vpn/features/speed_test/application/speed_test_state.dart';
 
 final speedTestProvider =
     StateNotifierProvider<SpeedTestNotifier, SpeedTestState>(
       (ref) => SpeedTestNotifier(ref),
     );
-
-/// One speed test run. Cancelling it aborts its requests, and a cancelled run
-/// never writes to the state again, so a stopped run can't leak values into
-/// the next one.
-class _TestRun {
-  final CancelToken cancelToken = CancelToken();
-  final SpeedTestSamples samples = SpeedTestSamples();
-  final String measurementId =
-      (Random().nextDouble() * 1e16).round().toString();
-
-  bool get isCancelled => cancelToken.isCancelled;
-
-  void cancel() {
-    if (!isCancelled) cancelToken.cancel();
-  }
-}
 
 class SpeedTestNotifier extends StateNotifier<SpeedTestState> {
   SpeedTestNotifier(this._ref) : super(const SpeedTestState()) {
@@ -90,7 +27,7 @@ class SpeedTestNotifier extends StateNotifier<SpeedTestState> {
   final Ref _ref;
   final AlertService _alertService = AlertService();
   final Stopwatch _liveUpdateClock = Stopwatch();
-  _TestRun? _run;
+  SpeedTestRun? _run;
   ProviderSubscription<ConnectionState>? _connectionSubscription;
 
   @override
@@ -109,7 +46,7 @@ class SpeedTestNotifier extends StateNotifier<SpeedTestState> {
 
   Future<void> startTest() async {
     _cancelRun();
-    final run = _TestRun();
+    final run = SpeedTestRun();
     _run = run;
     debugPrint('Cloudflare speed test started');
 
@@ -122,7 +59,13 @@ class SpeedTestNotifier extends StateNotifier<SpeedTestState> {
         cancelToken: run.cancelToken,
         routeThroughVpnProxy: _shouldUseVpnProxy(),
       );
-      await _runMeasurements(run, client);
+      await SpeedTestMeasurements(
+        run: run,
+        client: client,
+        liveUpdateClock: _liveUpdateClock,
+        read: () => state,
+        write: (next) => _setState(run, next),
+      ).runAll();
       if (run.isCancelled) return;
 
       _stopConnectionMonitoring();
@@ -132,7 +75,9 @@ class SpeedTestNotifier extends StateNotifier<SpeedTestState> {
       client = null;
       unawaited(
         loggingClient
-            .logResults(_logData(run, result))
+            .logResults(
+              speedTestLogData(run.measurementId, result, DateTime.now()),
+            )
             .whenComplete(loggingClient.close),
       );
     } catch (e) {
@@ -184,8 +129,11 @@ class SpeedTestNotifier extends StateNotifier<SpeedTestState> {
         final status = next.status;
         debugPrint('Connection status during test: $status');
 
-        if (!_isConnectionValid(status) && _isTestRunning()) {
-          debugPrint('Connection became invalid during speed test, stopping...');
+        if (!connectionValidForSpeedTest(status) &&
+            speedTestRunning(state.step)) {
+          debugPrint(
+            'Connection became invalid during speed test, stopping...',
+          );
           stopAndResetTest();
         }
       },
@@ -197,119 +145,12 @@ class SpeedTestNotifier extends StateNotifier<SpeedTestState> {
     _connectionSubscription = null;
   }
 
-  bool _isConnectionValid(ConnectionStatus status) {
-    return status == ConnectionStatus.disconnected ||
-        status == ConnectionStatus.connected;
-  }
-
-  bool _isTestRunning() {
-    return state.step == SpeedTestStep.loading ||
-        state.step == SpeedTestStep.download ||
-        state.step == SpeedTestStep.upload;
-  }
-
-  Future<void> _runMeasurements(_TestRun run, SpeedTestClient client) async {
-    final latency = LatencyMeasurementService(
-      client: client,
-      measurementId: run.measurementId,
-      samples: run.samples,
-      isCancelled: () => run.isCancelled,
-      onSample: () => _publishResult(run),
-    );
-
-    MeasurementType? phase;
-    BandwidthMeasurementService? bandwidth;
-
-    for (final step in SpeedMeasurementConfig.measurements) {
-      if (run.isCancelled) return;
-
-      if (step.type != phase) {
-        if (phase != null) await _endPhase(run, phase);
-        if (run.isCancelled) return;
-
-        phase = step.type;
-        bandwidth = phase == MeasurementType.latency
-            ? null
-            : BandwidthMeasurementService(
-                type: phase,
-                client: client,
-                measurementId: run.measurementId,
-                samples: run.samples,
-                isCancelled: () => run.isCancelled,
-                onLiveSpeed: (mbps) => _publishLiveSpeed(run, mbps),
-                onSample: () => _publishResult(run),
-              );
-        _liveUpdateClock
-          ..stop()
-          ..reset();
-        _setState(
-          run,
-          state.copyWith(step: _stepFor(phase), currentSpeed: 0.0),
-        );
-      }
-
-      if (bandwidth == null) {
-        await latency.run(step);
-      } else {
-        await bandwidth.run(step);
-      }
-    }
-
-    if (phase != null && !run.isCancelled) await _endPhase(run, phase);
-  }
-
-  /// Shows the final value of a direction for a moment, so the big number
-  /// ends on the same value as the result below it.
-  Future<void> _endPhase(_TestRun run, MeasurementType phase) async {
-    if (phase == MeasurementType.latency) return;
-    final result = state.result;
-    _setState(
-      run,
-      state.copyWith(
-        currentSpeed: phase == MeasurementType.download
-            ? result.downloadSpeed
-            : result.uploadSpeed,
-      ),
-    );
-    await Future<void>.delayed(SpeedMeasurementConfig.phaseResultHold);
-  }
-
-  static SpeedTestStep _stepFor(MeasurementType type) {
-    switch (type) {
-      case MeasurementType.latency:
-        return SpeedTestStep.loading;
-      case MeasurementType.download:
-        return SpeedTestStep.download;
-      case MeasurementType.upload:
-        return SpeedTestStep.upload;
-    }
-  }
-
-  void _publishResult(_TestRun run) {
-    _setState(
-      run,
-      state.copyWith(result: ResultsCalculatorService.calculate(run.samples)),
-    );
-  }
-
-  /// Limits live updates to a few per second; the gauge animates in between.
-  void _publishLiveSpeed(_TestRun run, double mbps) {
-    if (_liveUpdateClock.isRunning &&
-        _liveUpdateClock.elapsed < SpeedMeasurementConfig.liveSpeedUiInterval) {
-      return;
-    }
-    _liveUpdateClock
-      ..reset()
-      ..start();
-    _setState(run, state.copyWith(currentSpeed: mbps));
-  }
-
-  void _setState(_TestRun run, SpeedTestState next) {
+  void _setState(SpeedTestRun run, SpeedTestState next) {
     if (run.isCancelled || !mounted) return;
     state = next;
   }
 
-  SpeedTestResult _finish(_TestRun run) {
+  SpeedTestResult _finish(SpeedTestRun run) {
     final result = ResultsCalculatorService.calculate(run.samples);
     final stable = ResultsCalculatorService.isStable(result, run.samples);
     debugPrint(
@@ -335,15 +176,4 @@ class SpeedTestNotifier extends StateNotifier<SpeedTestState> {
     );
     return result;
   }
-
-  static Map<String, dynamic> _logData(_TestRun run, SpeedTestResult result) => {
-    'measId': run.measurementId,
-    'downloadMbps': result.downloadSpeed,
-    'uploadMbps': result.uploadSpeed,
-    'latencyMs': result.latency,
-    'jitterMs': result.jitter,
-    'packetLossPercent': result.packetLoss,
-    'timestamp': DateTime.now().toIso8601String(),
-    'client': 'DefyxVPN-Flutter',
-  };
 }
