@@ -97,7 +97,9 @@ void main(List<String> arguments) async {
   }
 
   // Repackaged copies of the app don't report (AppIntegrity).
-  await AppIntegrity.check();
+  await AppIntegrity.check(
+    signers: Platform.isAndroid ? VpnBridge().getSigningCertificates : null,
+  );
 
   // Analytics and crash reports are on unless the user turned them off in
   // Settings, or, in the EU, EEA, UK and Switzerland, until the user agrees.

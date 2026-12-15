@@ -9,7 +9,7 @@ import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/premium/data/auth/register.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
-import 'package:defyx_vpn/app/shell/navbar/widgets/custom_webview_screen.dart';
+import 'package:defyx_vpn/shared/web_view/custom_webview_screen.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';

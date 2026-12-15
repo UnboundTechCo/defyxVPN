@@ -1,9 +1,8 @@
-# Files over 200 lines: <lines> <path>.
 # Entries may only shrink or be removed. See docs/refactoring/REFACTORING_PLAN.md §4.3.
+# Files over 200 lines: <lines> <path>.
 252 lib/app/app.dart
 313 lib/app/router/app_router.dart
 215 lib/app/shell/navbar/defyx_navbar.dart
-321 lib/app/shell/navbar/widgets/custom_webview_screen.dart
 241 lib/app/shell/navbar/widgets/quick_menu_dialog.dart
 236 lib/app/shell/navbar/widgets/sync_menu_dropdown.dart
 337 lib/core/network/http_client.dart
@@ -55,6 +54,7 @@
 732 lib/features/vpn/application/vpn.dart
 351 lib/features/vpn/data/desktop/tunnel/desktop_tunnel.dart
 222 lib/features/vpn/data/vpn_bridge.dart
+321 lib/shared/web_view/custom_webview_screen.dart
 245 lib/shared/widgets/buttons/app_button.dart
 347 lib/shared/widgets/tv_focusable.dart
 548 test/ad_connect_flow_test.dart

@@ -1,6 +1,3 @@
-import 'dart:io';
-
-import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
 import 'package:flutter/foundation.dart';
 
 /// Whether this Android install is one of our builds, by its signing
@@ -27,13 +24,15 @@ class AppIntegrity {
   /// False only when the install is known to be signed by someone else.
   static bool get isOfficial => _official;
 
-  /// Once at start-up, before TelemetryConsent.load.
+  /// Once at start-up, before TelemetryConsent.load. [signers] looks up the
+  /// install's certificates (Android only; main.dart passes VpnBridge's).
+  /// Without it there is nothing to check.
   static Future<void> check({
     Set<String> official = officialSigners,
     Future<List<String>> Function()? signers,
   }) async {
-    if (official.isEmpty || (signers == null && !Platform.isAndroid)) return;
-    final found = await (signers ?? VpnBridge().getSigningCertificates)();
+    if (official.isEmpty || signers == null) return;
+    final found = await signers();
     // Unknown (the lookup failed): counted as ours.
     _official =
         found.isEmpty || found.any((s) => official.contains(s.toUpperCase()));

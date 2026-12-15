@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/core/utils/open_link.dart';
+import 'package:defyx_vpn/shared/web_view/open_link.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';

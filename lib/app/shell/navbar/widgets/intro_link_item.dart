@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/app/shell/navbar/widgets/custom_webview_screen.dart';
+import 'package:defyx_vpn/shared/web_view/custom_webview_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
