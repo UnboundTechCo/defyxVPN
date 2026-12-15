@@ -28,10 +28,9 @@ class PremiumScreen extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            SizedBox(height: 24.h),
             // Header with back button
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
               child: SizedBox(
                 child: Stack(
                   alignment: Alignment.center,
