@@ -5,6 +5,7 @@ import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/core/utils/toast_util.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/premium_account_parts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -72,23 +73,7 @@ class _PremiumLoggedInState extends State<PremiumLoggedIn> {
     final l10n = AppLocalizations.of(context);
     if (isSigningOut || isDeletingAccount) return;
 
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.deleteAccount),
-        content: Text(l10n.deleteAccountConfirmation),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.deleteAccount),
-          ),
-        ],
-      ),
-    );
+    final confirmed = await confirmDeleteAccount(context);
 
     if (confirmed != true || !mounted) return;
 
@@ -119,40 +104,14 @@ class _PremiumLoggedInState extends State<PremiumLoggedIn> {
     }
   }
 
-  /// Who is signed in: the email, or a note that it's a guest account.
-  Widget? _buildAccountLine(AppLocalizations l10n) {
-    final style = TextStyle(
-      fontSize: 17.sp,
-      fontFamily: AppTheme.fontFamily,
-      color: Colors.black.withValues(alpha: 0.5),
-      height: 1.4,
-    );
-
-    if (widget.email.isNotEmpty) {
-      return RichText(
-        text: TextSpan(
-          style: style,
-          children: [
-            TextSpan(text: '${l10n.signedInAs} '),
-            TextSpan(
-              text: widget.email,
-              style: const TextStyle(color: Color(0xFF5374BD)),
-            ),
-            const TextSpan(text: '.'),
-          ],
-        ),
-      );
-    }
-
-    if (widget.isGuest) return Text(l10n.signedInAsGuest, style: style);
-
-    return null;
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final accountLine = _buildAccountLine(l10n);
+    final accountLine = premiumAccountLine(
+      l10n,
+      email: widget.email,
+      isGuest: widget.isGuest,
+    );
 
     return Scaffold(
       backgroundColor: Colors.white,
