@@ -7,11 +7,10 @@ import 'package:defyx_vpn/features/home/presentation/widgets/dino/dino_track.dar
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame/game.dart';
-import 'package:flame/input.dart';
 import 'package:flutter/material.dart';
 
 /// The offline runner game: tap to start, tap (and hold) to jump.
-class DinoGame extends FlameGame with TapDetector, HasCollisionDetection {
+class DinoGame extends FlameGame with TapCallbacks, HasCollisionDetection {
   final AnimationService _animationService = AnimationService();
   final DinoJump _jump = DinoJump();
   late DinoSprites _sprites;
@@ -103,8 +102,9 @@ class DinoGame extends FlameGame with TapDetector, HasCollisionDetection {
     add(_overlays.gameOver);
   }
 
-  @override
-  void onTap() {
+  /// What a completed tap does, after its down and up: the old
+  /// TapDetector.onTap, which ran last.
+  void _onTap() {
     if (isGameOver) {
       resetGame();
     } else if (!isGameStarted) {
@@ -116,7 +116,7 @@ class DinoGame extends FlameGame with TapDetector, HasCollisionDetection {
   }
 
   @override
-  void onTapDown(TapDownInfo info) {
+  void onTapDown(TapDownEvent event) {
     if (isGameOver) {
       resetGame();
       return;
@@ -130,9 +130,10 @@ class DinoGame extends FlameGame with TapDetector, HasCollisionDetection {
   }
 
   @override
-  void onTapUp(TapUpInfo info) {
+  void onTapUp(TapUpEvent event) {
     _jump.release();
     _removeIfMounted(_overlays.startGame);
+    _onTap();
   }
 
   void resetGame() {
