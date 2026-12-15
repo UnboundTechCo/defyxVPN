@@ -110,8 +110,10 @@ void _printBaseline(Map<String, int> lengths) {
   final tooLong = lengths.entries.where((e) => e.value > maxLines).toList()
     ..sort((a, b) => a.key.compareTo(b.key));
   stdout.writeln('# Files over $maxLines lines: <lines> <path>.');
-  stdout.writeln('# Entries may only shrink or be removed. See '
-      'docs/refactoring/REFACTORING_PLAN.md §4.3.');
+  stdout.writeln(
+    '# Entries may only shrink or be removed. See '
+    'docs/refactoring/REFACTORING_PLAN.md §4.3.',
+  );
   for (final entry in tooLong) {
     stdout.writeln('${entry.value} ${entry.key}');
   }

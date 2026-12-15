@@ -74,3 +74,25 @@ What this means for the plan:
 
 - Phase 1 moves `*.g.dart` and `*.freezed.dart` together with their source and keeps their file names, so the `part`/`part of` lines stay valid without regenerating. Step 4 ("regenerate and compare") is replaced by a check that each generated file is byte-identical apart from its path.
 - CI doesn't try to regenerate. Upgrading the generators is a dependency upgrade, which is out of scope (follow-up in §10).
+
+## Safety net added in Phase 0
+
+Characterization tests in `test/characterization/` exercise only public APIs and platform channels, so they must pass unchanged through every split. Editing one means the behaviour changed and needs a review note.
+
+| File | Tests | Pins |
+|---|---|---|
+| `vpn_connect_test` | 12 | connect flow: permission, `startVPN` arguments, no network, refusals, connected, `getVPNStatus`, `initVPN` |
+| `vpn_events_test` | 14 | every progress-event branch, token-expiry debounce, kill switch, crash events |
+| `vpn_disconnect_test` | 18 | connection button and `disconnectIfRunning` in every status, cleanup |
+| `settings_notifier_test` | 8 | storage keys, first start, saved switches across restarts, reset, failing keystore |
+| `balance_purchase_test` | 11 | store loading, purchase, verification, failures, duplicates, restore (fake store platform) |
+| `http_client_errors_test` | 15 | Dio failures → exception types and messages |
+| `desktop_tunnel_ipc_test` | 9 | IPC line framing over loopback, session JSON, unsupported-platform API |
+| `speed_test_notifier_test` | 7 | state machine, stop/reset, connection monitor, failure path |
+| `ad_personalization_test` | 5 | non-iOS flow and its SharedPreferences keys |
+
+Ads were already covered by `ad_flow_test`, `ad_connect_flow_test` and `ads_countdown_test` (43 tests), and settings sections and merges by `method_sections_test`.
+
+Goldens in `test/goldens/` (26 images) cover `ConnectionButton` (6 states), `SettingsGroupWidget` (methods, escape mode), `PrivacyNoticeDialog` (3 variants) and `MainScreen` (disconnected, connected), each on a phone (393×852) and a TV (1280×720). They use the test font, allow 0.2% differing pixels, and run on macOS only, the host they were made on. CI on Linux skips them, so they guard the refactor locally rather than in CI.
+
+After Phase 0: **378 tests, all passing; analyzer 63 issues.**
