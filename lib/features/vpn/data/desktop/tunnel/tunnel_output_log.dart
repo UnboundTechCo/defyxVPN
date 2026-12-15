@@ -1,6 +1,8 @@
 import 'package:defyx_vpn/core/telemetry/crash/crash_reporting_service.dart';
+import 'package:defyx_vpn/core/telemetry/crash/desktop/crash_kinds.dart';
 import 'package:defyx_vpn/core/telemetry/crash/desktop_error_logger.dart';
 import 'package:defyx_vpn/core/telemetry/crash/go_crash.dart';
+import 'package:defyx_vpn/features/vpn/data/desktop/tunnel/tunnel_process_watch.dart';
 
 /// Where a Go panic starts in [output], or -1 when there is none.
 int goPanicStart(String output) =>
@@ -24,24 +26,36 @@ class TunnelOutputLog {
 
   // The tunnel process runs the core outside the app, so its crashes reach
   // neither the app's error handlers nor the core's crash log: what is left
-  // is the link dropping, and the process's last words.
-  void reportUnexpectedEnd() {
-    final String output = text;
+  // is the link dropping, and the process's last words. A Go crash it
+  // printed to stderr ([output]'s goCrash) is reported in full.
+  Future<void> reportUnexpectedEnd(TunnelProcessOutput? output) async {
+    final String recentOutput = text;
+    // The link can close before the kernel delivers the rest of stderr.
+    await output?.done.timeout(
+      const Duration(milliseconds: 350),
+      onTimeout: () {},
+    );
+    final goCrash = output?.goCrash;
+    final String printed = goCrash != null && goCrash.isNotEmpty
+        ? goCrash.toString()
+        : recentOutput;
     const String reason = 'The tunnel process ended unexpectedly';
     DesktopErrorLogger().logError(
       reason,
-      output.isEmpty ? 'no output' : output,
+      printed.isEmpty ? 'no output' : printed,
     );
 
-    final int panic = goPanicStart(output);
+    final int panic = goPanicStart(printed);
     final GoTrace? trace = panic >= 0
-        ? GoTrace.parse(output.substring(panic))
+        ? GoTrace.parse(printed.substring(panic))
         : null;
-    CrashReportingService().recordError(
+    await CrashReportingService().recordError(
       trace != null ? GoCrash(trace.summary) : StateError(reason),
-      trace?.stackTrace ?? StackTrace.current,
+      trace?.stackTrace,
       reason: reason,
       fatal: true,
+      source: CrashSource.tunnel,
+      type: trace == null ? CrashType.tunnelExit : CrashType.goFatal,
     );
   }
 }

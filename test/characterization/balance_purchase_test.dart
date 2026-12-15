@@ -4,7 +4,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:defyx_vpn/features/premium/data/api/premium_api_service.dart';
+import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
 import 'package:defyx_vpn/features/premium/data/purchase/balance_purchase_service.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,7 +13,6 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../helpers/fake_purchase_store.dart';
-import '../helpers/container_widget_ref.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -43,9 +42,10 @@ void main() {
     );
     addTearDown(container.dispose);
     service = BalancePurchaseService(
-      ref: ContainerWidgetRef(container),
+      premiumApi: () => container.read(premiumApiServiceProvider.future),
       productIds: {'small', 'big', 'gone'},
       refreshBalance: () async => refreshes++,
+      hasStore: true, // Faked: the host (Linux in CI) needs none.
     );
     addTearDown(service.dispose);
   });
@@ -62,7 +62,7 @@ void main() {
     expect(service.missingProductIds, {'gone'});
     expect(service.productById('big')!.rawPrice, 9.99);
     expect(service.productById('nope'), isNull);
-    expect(refreshes, 1);
+    expect(refreshes, 0); // Only a Play recovery that credits refreshes it.
   });
 
   test('an unavailable store is an error, nothing is queried', () async {

@@ -1,6 +1,7 @@
 package de.unboundtech.defyxvpn
 
 import android.util.Log
+import com.google.firebase.crashlytics.CustomKeysAndValues
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 
 /**
@@ -54,13 +55,7 @@ object CrashReports {
                                 errorMessage: String,
                                 stackTrace: String
                         ) {
-                            recordNonFatal(
-                                    "DXcore $functionName",
-                                    GoPanic.from(
-                                            "Go panic in $functionName: $errorMessage",
-                                            stackTrace
-                                    )
-                            )
+                            recordGoPanic(stackTrace)
                             panicForwarder?.invoke(
                                     mapOf(
                                             "functionName" to functionName,
@@ -77,6 +72,20 @@ object CrashReports {
             Log.w(TAG, "Failed to register the DXcore crash callback", e)
         }
     }
+
+    private fun recordGoPanic(stackTrace: String) {
+        try {
+            val crashlytics = FirebaseCrashlytics.getInstance()
+            if (!crashlytics.isCrashlyticsCollectionEnabled) return
+            val keys = CustomKeysAndValues.Builder()
+                .putString("crash_component", "dxcore")
+                .putString("dxcore_version", BuildConfig.DXCORE_VERSION)
+                .build()
+            crashlytics.recordException(GoPanic.from(stackTrace), keys)
+        } catch (_: Exception) {
+            Log.w(TAG, "Failed to record a DXcore panic")
+        }
+    }
 }
 
 /**
@@ -88,10 +97,14 @@ class GoPanic private constructor(message: String) : RuntimeException(message) {
     override fun fillInStackTrace(): Throwable = this
 
     companion object {
-        private val fileLine = Regex("""^\t(.+):(\d+)(?: \+0x[0-9a-f]+)?$""")
+        private val fileLine = Regex(
+            """^\t(.+?):(\d+)(?: \+0x[0-9a-f]+)?(?: fp=0x[0-9a-f]+ sp=0x[0-9a-f]+ pc=0x[0-9a-f]+)?$"""
+        )
         private val args = Regex("""\([^()]*\)$""")
+        private val memberName = Regex("""[A-Za-z_$<][A-Za-z0-9_.$<>*()\[\]-]{0,119}""")
+        private val fileName = Regex("""[A-Za-z0-9_-][A-Za-z0-9_.-]{0,100}\.go""")
 
-        fun from(message: String, goStack: String): GoPanic {
+        fun from(goStack: String): GoPanic {
             val lines = goStack.lines().map { it.trimEnd() }
             val frames = mutableListOf<Triple<String, String, Int>>()
             val start = lines.indexOfFirst { it.startsWith("goroutine ") }
@@ -110,7 +123,7 @@ class GoPanic private constructor(message: String) : RuntimeException(message) {
                                 Triple(
                                         function,
                                         location.groupValues[1],
-                                        location.groupValues[2].toInt()
+                                        location.groupValues[2].toIntOrNull() ?: 0
                                 )
                         )
                         i += 2
@@ -127,21 +140,25 @@ class GoPanic private constructor(message: String) : RuntimeException(message) {
                     if (culprit in 1 until frames.size) frames.subList(culprit, frames.size)
                     else frames
 
-            return GoPanic(message).apply {
+            return GoPanic("Go panic recovered").apply {
                 stackTrace =
                         shown
-                                .map { (function, file, line) ->
+                                .mapNotNull { (function, file, line) ->
                                     // `common.(*AppState).Stop` -> class
                                     // `common.(*AppState)`, method `Stop`.
                                     val member = function.substringAfterLast('/')
+                                    val base = file.substringAfterLast('/').substringAfterLast('\\')
+                                    if (!memberName.matches(member) || !fileName.matches(base) ||
+                                        line !in 1..1_000_000) return@mapNotNull null
                                     val dot = member.lastIndexOf('.')
                                     StackTraceElement(
                                             if (dot > 0) member.substring(0, dot) else "go",
                                             if (dot > 0) member.substring(dot + 1) else member,
-                                            file,
+                                            base,
                                             line
                                     )
                                 }
+                                .take(32)
                                 .toTypedArray()
             }
         }

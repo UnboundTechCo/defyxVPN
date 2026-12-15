@@ -59,4 +59,44 @@ void main() {
       expect(parseAppVersion(5), isNull);
     });
   });
+
+  group('forStore', () {
+    final recommended = {
+      'appleStore': '5.16.12',
+      'github': '5.17.4',
+      'googlePlay': '5.16.12',
+      'microsoftStore': '5.16.12',
+      'testFlight': '5.16.12+342',
+    };
+
+    test('picks the entry of this build type', () {
+      expect(forStore(recommended, 'github'), '5.17.4');
+      expect(forStore(recommended, 'testFlight'), '5.16.12+342');
+    });
+
+    test('reads the appleStore entry for appStore builds', () {
+      expect(forStore(recommended, 'appStore'), '5.16.12');
+    });
+
+    test('gives nothing when the field is not a map', () {
+      expect(forStore(null, 'github'), isNull);
+      expect(forStore('5.16.12', 'github'), isNull);
+    });
+  });
+
+  group('recommendedVersionFor', () {
+    test('uses the flowline recommendation when the store offers it', () {
+      expect(recommendedVersionFor('5.13.0', '5.13.2+320'), '5.13.0');
+    });
+
+    test('caps the recommendation at the latest version of this store', () {
+      expect(recommendedVersionFor('5.13.3', '5.13.2+320'), '5.13.2');
+    });
+
+    test('gives no recommendation when the flowline does not set one', () {
+      expect(recommendedVersionFor(null, '5.13.2'), isNull);
+      expect(recommendedVersionFor('not-a-version', '5.13.2'), isNull);
+      expect(recommendedVersionFor('5.13.0', null), isNull);
+    });
+  });
 }

@@ -1,16 +1,16 @@
 name: Build iOS
 
+# Builds and signs the IPA and keeps it as the ios-release artifact.
+# build.yml uploads it to TestFlight in a job of its own.
+
 on:
   workflow_call:
-    inputs:
-      publish:
-        description: "Upload the build to TestFlight"
-        type: boolean
-        default: false
 
 jobs:
   build-ios:
     runs-on: macos-26
+    # Usually about 13 minutes; a stuck build would otherwise hold the runner for 6 hours.
+    timeout-minutes: 60
 
     steps:
       - name: Checkout
@@ -29,18 +29,11 @@ jobs:
           FIREBASE_PROJECT_NUMBER: ${{ secrets.FIREBASE_PROJECT_NUMBER }}
           IOS_AD_APP_ID: ${{ secrets.IOS_AD_APP_ID }}
           IOS_AD_UNIT_ID: ${{ secrets.IOS_AD_UNIT_ID }}
-          APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
-          APPSTORE_API_KEY_ISSUER: ${{ secrets.APPSTORE_API_KEY_ISSUER }}
-          APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
-          PUBLISH: ${{ inputs.publish }}
         run: |
           required=(IOS_BUILD_CERTIFICATE_BASE64 IOS_BUILD_CERTIFICATE_PASSWORD IOS_PROVISION_MAIN IOS_PROVISION_TUNNEL
                     IOS_PROVISION_CONTROLS
                     FIREBASE_IOS_API_KEY FIREBASE_IOS_APP_ID FIREBASE_PROJECT_ID FIREBASE_PROJECT_NUMBER
                     IOS_AD_APP_ID IOS_AD_UNIT_ID)
-          if [ "$PUBLISH" = true ]; then
-            required+=(APPSTORE_API_KEY_ID APPSTORE_API_KEY_ISSUER APPSTORE_API_PRIVATE_KEY)
-          fi
           missing=()
           for name in "${required[@]}"; do
             [ -n "${!name}" ] || missing+=("$name")
@@ -127,21 +120,15 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-release
+          # A re-run replaces what an earlier attempt uploaded.
+          overwrite: true
           path: ${{ steps.ipa.outputs.path }}
 
       - name: Upload dSYMs artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-dsyms
+          # A re-run replaces what an earlier attempt uploaded.
+          overwrite: true
           path: build/ios/archive/Runner.xcarchive/dSYMs
           if-no-files-found: warn
-
-      - name: Upload to TestFlight
-        if: inputs.publish
-        uses: apple-actions/upload-testflight-build@665328adbecbc3ad929d3da710696d928b8a7ba9 # v5.9.0
-        with:
-          app-path: ${{ steps.ipa.outputs.path }}
-          issuer-id: ${{ secrets.APPSTORE_API_KEY_ISSUER }}
-          api-key-id: ${{ secrets.APPSTORE_API_KEY_ID }}
-          api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
-          wait-for-processing: "false"

@@ -8,6 +8,7 @@ import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
 import 'package:defyx_vpn/features/logs/application/logs_provider.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/features/settings/application/settings_notifier.dart';
+import 'package:defyx_vpn/features/vpn/application/connect_attempt.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/data/network_status.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
@@ -34,7 +35,9 @@ class VpnContext {
        networkStatus = networkStatus ?? NetworkStatus();
 
   final Log log;
-  final FirebaseAnalyticsService analyticsService;
+
+  /// Replaced in tests, through `VPN.analyticsService`.
+  FirebaseAnalyticsService analyticsService;
   final CrashReportingService crashReportingService;
   final AlertService alertService;
   final VpnBridge bridge;
@@ -46,8 +49,8 @@ class VpnContext {
   /// Set once a tunnel is up, so the next "connected" reuses it.
   bool isReconnectMode = false;
 
-  /// When the current connection attempt started, for its duration.
-  DateTime? connectionStartTime;
+  /// The connect attempt in progress, ended with exactly one outcome.
+  final attempt = ConnectAttempt();
 
   T read<T>(ProviderListenable<T> provider) => container.read(provider);
 
@@ -87,8 +90,36 @@ class VpnContext {
     read(pingProvider.notifier).state = await networkStatus.getPing();
   }
 
-  /// Seconds since [connectionStartTime], or 0 when it is unset.
-  int secondsSinceStart([DateTime? now]) => connectionStartTime == null
-      ? 0
-      : (now ?? DateTime.now()).difference(connectionStartTime!).inSeconds;
+  /// The connection method set in settings, or `auto`.
+  String connectionMethod() {
+    final pattern = settings.getPattern();
+    return pattern.isEmpty ? 'auto' : pattern;
+  }
+
+  /// Logs `vpn_connected` as soon as the connection is up, for the pending
+  /// attempt or, with none, for a reconnect.
+  void logConnected() {
+    final ended = attempt.end();
+    analyticsService.logVpnConnected(
+      connectionMethod(),
+      groupName,
+      ended?.seconds ?? 0,
+      trigger: ended?.trigger ?? ConnectAttempt.reconnect,
+    );
+  }
+
+  /// Logs `vpn_connection_failed` with [reason] for the pending attempt, once.
+  /// With none pending only a failure the core reports is logged (trigger
+  /// `reconnect`): the other endings then belong to no attempt.
+  void logAttemptFailed(String reason, {bool withoutAttempt = false}) {
+    final ended = attempt.end();
+    if (ended == null && !withoutAttempt) return;
+    analyticsService.logVpnConnectionFailed(
+      connectionMethod(),
+      groupName ?? 'unknown',
+      ended?.seconds ?? 0,
+      reason: reason,
+      trigger: ended?.trigger ?? ConnectAttempt.reconnect,
+    );
+  }
 }

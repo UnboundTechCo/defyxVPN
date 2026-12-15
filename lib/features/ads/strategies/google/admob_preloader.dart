@@ -31,7 +31,7 @@ class AdMobPreloader {
     if (_closed || _loadInFlight || !_display.canRotate(ref)) return;
     _loadInFlight = true;
     _loader
-        .load(ref, forRotation: true)
+        .load(ref, forRotation: true, replaced: () => _closed)
         .whenComplete(() => _loadInFlight = false)
         .then((result) {
           if (_closed) return;
@@ -60,31 +60,34 @@ class AdMobPreloader {
 
     _loadInFlight = true;
     retry.cancel();
-    _loader.load(ref).whenComplete(() => _loadInFlight = false).then((result) {
-      if (_closed) return;
-      if (result.errorCode == AdMobSlots.consentChanged) {
-        // Thrown away; load again if the consent allows it now (otherwise
-        // the readiness check refuses without a request).
-        preload(ref);
-        return;
-      }
-      if (result.success) {
-        retry.succeeded();
-        final status = ref.read(connectionStateProvider).status;
-        // Tapped connect while it loaded: show it now, the tunnel is not up
-        // yet (that comes with analyzing/connected). Or it is the ad for
-        // after a disconnect.
-        if (status == ConnectionStatus.loading) {
-          _display.showHeld(ref, forConnection: true);
-        } else if (_slots.showAfterDisconnect &&
-            status == ConnectionStatus.disconnected) {
-          _display.showHeld(ref, forConnection: false);
-        }
-        return;
-      }
-      retry.schedule(result, () {
-        if (!_closed) preload(ref);
-      });
-    });
+    _loader
+        .load(ref, replaced: () => _closed)
+        .whenComplete(() => _loadInFlight = false)
+        .then((result) {
+          if (_closed) return;
+          if (result.errorCode == AdMobSlots.consentChanged) {
+            // Thrown away; load again if the consent allows it now (otherwise
+            // the readiness check refuses without a request).
+            preload(ref);
+            return;
+          }
+          if (result.success) {
+            retry.succeeded();
+            final status = ref.read(connectionStateProvider).status;
+            // Tapped connect while it loaded: show it now, the tunnel is not up
+            // yet (that comes with analyzing/connected). Or it is the ad for
+            // after a disconnect.
+            if (status == ConnectionStatus.loading) {
+              _display.showHeld(ref, forConnection: true);
+            } else if (_slots.showAfterDisconnect &&
+                status == ConnectionStatus.disconnected) {
+              _display.showHeld(ref, forConnection: false);
+            }
+            return;
+          }
+          retry.schedule(result, () {
+            if (!_closed) preload(ref);
+          });
+        });
   }
 }

@@ -1,12 +1,13 @@
 import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
 import 'package:defyx_vpn/shared/widgets/buttons/app_button_enums.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
-import 'package:defyx_vpn/features/premium/data/api/premium_api_service.dart';
+import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/core/utils/toast_util.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_account_parts.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/account_confirm_dialogs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -48,8 +49,10 @@ class _PremiumLoggedInState extends State<PremiumLoggedIn> {
 
   Future<void> _handleSignOut() async {
     final l10n = AppLocalizations.of(context);
+    if (isSigningOut || isDeletingAccount) return;
 
-    if (isSigningOut) return;
+    final confirmed = await SignOutDialog.show(context);
+    if (!confirmed || !mounted) return;
 
     try {
       setState(() => isSigningOut = true);
@@ -59,8 +62,6 @@ class _PremiumLoggedInState extends State<PremiumLoggedIn> {
       await widget.ref
           .read(flowlineServiceProvider)
           .saveFlowline(offlineMode: false, forceUpdate: true);
-
-      if (!mounted) return;
 
       ToastUtil.showToast(l10n.signOutSuccess);
     } finally {
@@ -74,9 +75,8 @@ class _PremiumLoggedInState extends State<PremiumLoggedIn> {
     final l10n = AppLocalizations.of(context);
     if (isSigningOut || isDeletingAccount) return;
 
-    final confirmed = await confirmDeleteAccount(context);
-
-    if (confirmed != true || !mounted) return;
+    final confirmed = await DeleteAccountDialog.show(context);
+    if (!confirmed || !mounted) return;
 
     try {
       setState(() => isDeletingAccount = true);
@@ -89,9 +89,8 @@ class _PremiumLoggedInState extends State<PremiumLoggedIn> {
           .read(flowlineServiceProvider)
           .saveFlowline(offlineMode: false, forceUpdate: true);
 
-      if (!mounted) return;
       ToastUtil.showToast(l10n.deleteAccountSuccess);
-      Navigator.of(context).pop();
+      if (mounted) Navigator.of(context).pop();
     } catch (error) {
       if (mounted) {
         ToastUtil.showToast(
@@ -175,6 +174,7 @@ class _PremiumLoggedInState extends State<PremiumLoggedIn> {
                     ? null
                     : _handleDeleteAccount,
                 label: l10n.deleteAccount.toUpperCase(),
+                isLoading: isDeletingAccount,
                 variant: AppButtonVariant.error,
                 size: AppButtonSize.small,
                 width: 100.w,

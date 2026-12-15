@@ -36,7 +36,7 @@ void main() {
     await bridge.startVPN('f', 'p', true, false);
     await bridge.startTunnel(mode: 'm', rules: 'r', apps: 'a');
     await bridge.getFlowLine('t');
-    await bridge.loginByCode('c');
+    await bridge.loginByCode('c', '{}');
     await bridge.getAppIcon('pkg');
     expect(calls.map((c) => [c.method, c.arguments]), [
       [
@@ -62,7 +62,7 @@ void main() {
       ],
       [
         'loginByCode',
-        {'code': 'c'},
+        {'code': 'c', 'device': '{}'},
       ],
       [
         'getAppIcon',

@@ -20,6 +20,25 @@ final _defaultHints = [
   ),
 ];
 
+/// The link a tip may open, or null when it has none the app will open.
+///
+/// Only absolute https links with a host and no user name: tips come from
+/// api.json, and a link must never start another app through its own
+/// scheme (intent:, tg:, file:, …) or hide its real host
+/// (`https://t.me@example.com`).
+String? safeTipLink(String? url) {
+  final trimmed = url?.trim() ?? '';
+  if (trimmed.isEmpty) return null;
+  final uri = Uri.tryParse(trimmed);
+  if (uri == null ||
+      uri.scheme != 'https' ||
+      uri.host.isEmpty ||
+      uri.userInfo.isNotEmpty) {
+    return null;
+  }
+  return trimmed;
+}
+
 // Helper function to apply translation to a hint based on locale
 Hint _applyTranslation(Hint hint, String localeCode) {
   // If no translations or no translation for this locale, return original hint

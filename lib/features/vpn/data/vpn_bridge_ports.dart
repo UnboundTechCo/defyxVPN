@@ -26,11 +26,12 @@ class VpnBridgePorts
   Future<bool> verifyGateway() => _bridge.verifyGateway();
 
   @override
-  Future<String> login(String email, String password) =>
-      _bridge.login(email, password);
+  Future<String> login(String email, String password, String device) =>
+      _bridge.login(email, password, device);
 
   @override
-  Future<String> loginByCode(String code) => _bridge.loginByCode(code);
+  Future<String> loginByCode(String code, String device) =>
+      _bridge.loginByCode(code, device);
 
   @override
   Future<String> getFlowLine(String token) => _bridge.getFlowLine(token);

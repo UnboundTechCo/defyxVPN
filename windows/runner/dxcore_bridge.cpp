@@ -68,6 +68,7 @@ bool DXCoreBridge::Load() {
   load(pStopTunnel_, "WinStopTunnel");
   load(pGetTunnelDNS_, "WinGetTunnelDNS");
   load(pSetTunnelDNS_, "WinSetTunnelDNS");
+  load(pNextStep_, "WinNextStep");
   ok &= load(pLogin_, "WinLogin");
   ok &= load(pLoginByCode_, "WinLoginByCode");
 
@@ -116,6 +117,8 @@ void DXCoreBridge::StartVPN(const std::string& cache_dir,
 
 int DXCoreBridge::StopVPN() { return 
   pStopVPN_ ? pStopVPN_() : 0; }
+
+int DXCoreBridge::NextStep() { return pNextStep_ ? pNextStep_() : 0; }
 
 int DXCoreBridge::StartTunnel() { return pStartTunnel_ ? pStartTunnel_() : 0; }
 
@@ -348,17 +351,17 @@ bool DXCoreBridge::PerformGatewayHandshake() {
   return !expected_hash.empty() && server_hash == expected_hash;
 }
 
-std::string DXCoreBridge::Login(const std::string& email, const std::string& password) {
+std::string DXCoreBridge::Login(const std::string& email, const std::string& password, const std::string& device) {
   if (!pLogin_) return {};
-  const char* s = pLogin_(email.c_str(), password.c_str());
+  const char* s = pLogin_(email.c_str(), password.c_str(), device.c_str());
   std::string out = s ? std::string(s) : std::string();
   if (s && pFreeString_) pFreeString_(const_cast<char*>(s));
   return out;
 }
 
-std::string DXCoreBridge::LoginByCode(const std::string& code) {
+std::string DXCoreBridge::LoginByCode(const std::string& code, const std::string& device) {
   if (!pLoginByCode_) return {};
-  const char* s = pLoginByCode_(code.c_str());
+  const char* s = pLoginByCode_(code.c_str(), device.c_str());
   std::string out = s ? std::string(s) : std::string();
   if (s && pFreeString_) pFreeString_(const_cast<char*>(s));
   return out;

@@ -1,28 +1,43 @@
+import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
 import 'package:dio/dio.dart';
 
-/// The message the backend sent with [error], if any.
+/// The message the backend sent with [error], unless it only repeats the
+/// HTTP reason phrase.
 String? _serverMessage(DioException error) {
-  final data = error.response?.data;
-  final message = data is Map ? data['message'] : null;
-  return message is String && message.isNotEmpty ? message : null;
+  final message = serverMessageFrom(error.response?.data);
+  final reason = error.response?.statusMessage?.trim().toLowerCase();
+  return message == null || message.toLowerCase() == reason ? null : message;
 }
 
-/// The exception a premium API call throws for [error].
-Exception premiumApiError(DioException error) {
-  if (error.response?.statusCode == 401) {
-    return Exception('Token expired. Please log in again.');
-  } else if (error.response?.statusCode == 404) {
-    return Exception(_serverMessage(error) ?? 'Resource not found.');
-  } else if (error.response?.statusCode == 403) {
-    return Exception(_serverMessage(error) ?? 'Access denied.');
-  } else if (error.response?.statusCode == 500) {
-    return Exception('Server error. Please try again later.');
-  } else if (error.type == DioExceptionType.connectionTimeout ||
-      error.type == DioExceptionType.receiveTimeout ||
-      error.type == DioExceptionType.sendTimeout) {
-    return Exception('Connection timeout. Please check your connection.');
-  } else if (error.type == DioExceptionType.connectionError) {
-    return Exception('Connection error. Please check your network.');
+/// The exception a premium API call throws for [error]: the server's
+/// message when it sent one, else a fixed one for the status or failure.
+ApiException premiumApiError(DioException error) => ApiException(
+  _serverMessage(error) ?? _fallbackMessage(error),
+  statusCode: error.response?.statusCode,
+);
+
+String _fallbackMessage(DioException error) {
+  final status = error.response?.statusCode;
+  switch (status) {
+    case 401:
+      return 'Token expired. Please log in again.';
+    case 403:
+      return 'Access denied.';
+    case 404:
+      return 'Resource not found.';
+    case 500:
+      return 'Server error. Please try again later.';
   }
-  return Exception('An error occurred: ${error.response}');
+  switch (error.type) {
+    case DioExceptionType.connectionTimeout:
+    case DioExceptionType.receiveTimeout:
+    case DioExceptionType.sendTimeout:
+      return 'Connection timeout. Please check your connection.';
+    case DioExceptionType.connectionError:
+      return 'Connection error. Please check your network.';
+    default:
+      break;
+  }
+  if (status != null) return 'The server answered with status $status.';
+  return 'Something went wrong. Please try again.';
 }

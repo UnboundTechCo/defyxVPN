@@ -44,14 +44,6 @@ void main() {
     expect(paramsOf(body).length, 25);
   });
 
-  test('errors lose IP addresses and the home folder', () {
-    final text = DesktopAnalyticsPayload.describeError(
-      Exception('failed 10.0.0.1 at /home/me/app  now'),
-      home: '/home/me',
-    );
-    expect(text, 'Exception: failed <ip> at ~/app now');
-  });
-
   test('a short OS version for Windows and Linux', () {
     expect(
       DesktopAnalyticsPayload.osVersion('"Windows 10 Pro" 10.0 (Build 19045)'),

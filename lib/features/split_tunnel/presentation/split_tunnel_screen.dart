@@ -5,6 +5,7 @@ import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/layout/main_screen_background.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
+import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -47,19 +48,16 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
     });
   }
 
-  void _goBack() {
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      context.go(DefyxVPNRoutes.settings.route);
-    }
-  }
+  void _goBack() => context.canPop()
+      ? context.pop()
+      : context.go(DefyxVPNRoutes.settings.route);
 
   @override
   Widget build(BuildContext context) {
     final connectionState = ref.watch(connectionStateProvider);
     final mode = ref.watch(splitTunnelProvider.select((c) => c.mode));
     final l10n = AppLocalizations.of(context);
+    final bottomSpacing = NavBarMetrics.coveredHeight(context) + 45.h;
 
     return MainScreenBackground(
       tone: connectionState.status.backgroundTone,
@@ -120,7 +118,7 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
                     ),
                   ),
                   _buildTabContent(),
-                  SliverToBoxAdapter(child: SizedBox(height: 130.h)),
+                  SliverToBoxAdapter(child: SizedBox(height: bottomSpacing)),
                 ],
               ),
             ),

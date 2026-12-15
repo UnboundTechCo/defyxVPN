@@ -14,9 +14,21 @@ const _logPrefix = '[LOAD]';
 bool adMobTunnelDown(ConnectionStatus status) =>
     status == ConnectionStatus.disconnected || status == ConnectionStatus.error;
 
+/// The ad environment changed while a load waited: Riverpod disposed the
+/// strategy right away, but builds the next one later, and until then it
+/// refuses reads through the old Ref (an assertion, so in debug builds).
+AdLoadResult adMobReplacedWhileLoading() => AdLoadResult.failure(
+  errorCode: 'REPLACED',
+  errorMessage: 'The ad strategy was replaced while loading',
+);
+
 /// Why no AdMob request may go out now, or null when one may: premium,
 /// the SDK not set up, consent pending, or the tunnel (possibly) up.
-Future<AdLoadResult?> adMobPreflight(Ref ref) async {
+/// [replaced] says whether the strategy that asked is gone.
+Future<AdLoadResult?> adMobPreflight(
+  Ref ref, {
+  required bool Function() replaced,
+}) async {
   // Premium users never see ads (nor users whose status is not known yet);
   // a request would only be thrown away.
   if (!ref.read(adsAllowedProvider)) {
@@ -44,6 +56,8 @@ Future<AdLoadResult?> adMobPreflight(Ref ref) async {
       errorMessage: 'AdMob SDK not ready: $e',
     );
   }
+
+  if (replaced()) return adMobReplacedWhileLoading();
 
   // CRITICAL: Check ad readiness (privacy accepted + consent complete + AdMob initialized)
   final adReadiness = ref.read(adReadinessCoordinatorProvider);

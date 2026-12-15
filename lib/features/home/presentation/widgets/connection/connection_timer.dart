@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:defyx_vpn/features/home/presentation/widgets/connection/connection_time_store.dart';
-import 'package:flutter/foundation.dart';
+import 'package:defyx_vpn/core/theme/app_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// [seconds] as `hh:mm:ss`.
 String formatElapsed(int seconds) {
@@ -13,93 +14,48 @@ String formatElapsed(int seconds) {
       "${secs.toString().padLeft(2, '0')}";
 }
 
-/// Counts the seconds the VPN has been connected, saving them every ten
-/// seconds. Notifies listeners on each tick and on reset.
-class ConnectionTimer extends ChangeNotifier {
-  ConnectionTimer({ConnectionTimeStore store = const ConnectionTimeStore()})
-    : _store = store;
+/// How long the VPN has been connected, counted from [connectedAt] (kept
+/// by the connection state, so it survives the screen and the app being
+/// rebuilt) and redrawn every second.
+class ConnectionTimer extends StatefulWidget {
+  const ConnectionTimer({super.key, required this.connectedAt});
 
-  final ConnectionTimeStore _store;
-  Timer? _timer;
-  int _seconds = 0;
-  String _formattedTime = "00:00:00";
-  bool _disposed = false;
+  final DateTime connectedAt;
 
-  int get seconds => _seconds;
-  String get formattedTime => _formattedTime;
-  bool get isRunning => _timer != null && _timer!.isActive;
+  @override
+  State<ConnectionTimer> createState() => _ConnectionTimerState();
+}
 
-  /// Picks up the time saved by an earlier run.
-  Future<void> load() async {
-    try {
-      final saved = await _store.load();
-      if (saved != null) {
-        _seconds = saved;
-        _updateFormattedTime();
-      }
-    } catch (e) {
-      debugPrint('Error loading connection time: $e');
-    }
-  }
+class _ConnectionTimerState extends State<ConnectionTimer> {
+  Timer? _ticker;
 
-  Future<void> _save({bool isConnected = true}) async {
-    try {
-      await _store.save(_seconds, isConnected: isConnected);
-    } catch (e) {
-      debugPrint('Error saving connection time: $e');
-    }
-  }
-
-  void start() {
-    _timer?.cancel();
-    _updateFormattedTime();
-
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_disposed) return;
-
-      _seconds++;
-      _updateFormattedTime();
-      notifyListeners();
-
-      // Save less frequently to reduce I/O operations
-      if (_seconds % 10 == 0) {
-        _save();
-      }
-    });
-
-    _save();
-  }
-
-  void stop() {
-    _timer?.cancel();
-    _timer = null;
-    _save(isConnected: false);
-  }
-
-  Future<void> reset() async {
-    _timer?.cancel();
-    _timer = null;
-
-    try {
-      await _store.clear();
-      if (_disposed) return;
-      _seconds = 0;
-      _updateFormattedTime();
-      notifyListeners();
-    } catch (e) {
-      debugPrint('Error resetting timer: $e');
-    }
-  }
-
-  void _updateFormattedTime() {
-    _formattedTime = formatElapsed(_seconds);
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => setState(() {}),
+    );
   }
 
   @override
   void dispose() {
-    _disposed = true;
-    _timer?.cancel();
-    _timer = null;
+    _ticker?.cancel();
     super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final elapsed = DateTime.now().difference(widget.connectedAt);
+    return Text(
+      formatElapsed(elapsed.isNegative ? 0 : elapsed.inSeconds),
+      style: TextStyle(
+        color: Colors.white,
+        fontSize: 16.sp,
+        fontFamily: AppTheme.fontFamily,
+        fontWeight: FontWeight.w500,
+        letterSpacing: 2.0,
+      ),
+    );
   }
 }

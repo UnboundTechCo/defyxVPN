@@ -1,7 +1,6 @@
 import 'package:defyx_vpn/features/home/presentation/widgets/connection/connection_timer.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/connection/pulse_rings.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/connection/shield_button.dart';
-import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,8 +35,6 @@ class _ConnectionButtonState extends State<ConnectionButton>
   late Animation<double> _pulseAnimation;
   late Animation<double> _shieldRotationAnimation;
 
-  final ConnectionTimer _timer = ConnectionTimer();
-
   // Responsive dimensions
   late double _buttonSize;
   late double _iconSize;
@@ -49,9 +46,6 @@ class _ConnectionButtonState extends State<ConnectionButton>
     super.initState();
     _initializeDimensions();
     _setupAnimations();
-    _timer
-      ..load()
-      ..addListener(_handleTimerTick);
   }
 
   void _initializeDimensions() {
@@ -89,14 +83,9 @@ class _ConnectionButtonState extends State<ConnectionButton>
 
   @override
   void dispose() {
-    _timer.dispose();
     _animationController.dispose();
     _shieldLoadingController.dispose();
     super.dispose();
-  }
-
-  void _handleTimerTick() {
-    if (mounted) setState(() {});
   }
 
   @override
@@ -105,8 +94,7 @@ class _ConnectionButtonState extends State<ConnectionButton>
       builder: (context, ref, child) {
         final connectionState = ref.watch(vpn.connectionStateProvider);
 
-        // Handle timer based on connection status
-        _handleTimerState(connectionState.status);
+        _handleShieldAnimation(connectionState.status);
 
         return Stack(
           alignment: Alignment.center,
@@ -128,68 +116,34 @@ class _ConnectionButtonState extends State<ConnectionButton>
               animationSize: _animationSize,
             ),
 
-            // Timer display
-            _buildTimerDisplay(connectionState.status),
+            _buildTimerDisplay(connectionState),
           ],
         );
       },
     );
   }
 
-  void _handleTimerState(vpn.ConnectionStatus status) {
+  void _handleShieldAnimation(vpn.ConnectionStatus status) {
     switch (status) {
-      case vpn.ConnectionStatus.connected:
-        if (!_timer.isRunning) {
-          _timer.start();
-        }
-        _shieldLoadingController.stop();
-        break;
-      case vpn.ConnectionStatus.disconnected:
-        if (_timer.isRunning) {
-          _timer.stop();
-        }
-        if (_timer.seconds > 0) {
-          _timer.reset();
-        }
-        _shieldLoadingController.stop();
-        break;
-      case vpn.ConnectionStatus.loading:
-        _shieldLoadingController.stop();
-        break;
       case vpn.ConnectionStatus.analyzing:
-        _animationService.conditionalRepeat(_shieldLoadingController);
-        break;
       case vpn.ConnectionStatus.disconnecting:
-        if (_timer.isRunning) {
-          _timer.stop();
-        }
         _animationService.conditionalRepeat(_shieldLoadingController);
         break;
       default:
-        if (_timer.isRunning) {
-          _timer.stop();
-        }
         _shieldLoadingController.stop();
     }
   }
 
-  Widget _buildTimerDisplay(vpn.ConnectionStatus status) {
-    if (status != vpn.ConnectionStatus.connected) {
+  Widget _buildTimerDisplay(vpn.ConnectionState connectionState) {
+    final connectedAt = connectionState.connectedAt;
+    if (connectionState.status != vpn.ConnectionStatus.connected ||
+        connectedAt == null) {
       return const SizedBox.shrink();
     }
 
     return Positioned(
       bottom: 70.h,
-      child: Text(
-        _timer.formattedTime,
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: 16.sp,
-          fontFamily: AppTheme.fontFamily,
-          fontWeight: FontWeight.w500,
-          letterSpacing: 2.0,
-        ),
-      ),
+      child: ConnectionTimer(connectedAt: connectedAt),
     );
   }
 }

@@ -1,13 +1,19 @@
 name: Release a New Version
 
-# Actions tab > "Release a New Version" > Run workflow, branch release.
-# (GitHub shows the button once this file is on the default branch.)
+# Actions tab > "Release a New Version" > Run workflow. Pick release under
+# "Use workflow from": the default branch may hold an older copy of this
+# file.
 #
 # Raises the version in pubspec.yaml on release - patch, minor or major, plus
-# the build number Play needs - and commits it as
-# "🚀 Build & Release | Defyx v<version>", as those commits were made by hand.
-# Then starts build.yml to build and publish it: a push made with
-# GITHUB_TOKEN starts no workflow run, but a dispatch does.
+# the build number Play needs - and opens a pull request into release with
+# it, titled "🚀 Build & Release | Defyx v<version>" as those commits were
+# made by hand. Merging the pull request pushes to release, which builds the
+# app and publishes it (build.yml).
+#
+# A pull request, because the contribution-control ruleset takes changes to
+# release only through pull requests, and only organization admins may skip
+# that: a direct push from this workflow was rejected (GH013). Running this
+# again while the pull request is open replaces its version.
 
 on:
   workflow_dispatch:
@@ -21,26 +27,36 @@ on:
           - major
         default: patch
 
+concurrency:
+  group: release-new-version
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
-      contents: write # push the version commit
-      actions: write # start the build
+      contents: write # push the version branch
+      pull-requests: write # open the pull request
+    env:
+      BRANCH: release-version-bump
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Only on release
+      - name: Only from release
         if: github.ref != 'refs/heads/release'
         run: |
-          echo "::error::Run this on the release branch (picked: ${{ github.ref_name }})."
+          echo "::error::Pick release under \"Use workflow from\" (picked: ${{ github.ref_name }})."
           exit 1
 
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Raise the version and commit it to release
+      - name: Raise the version
+        id: bump
         env:
           BUMP: ${{ inputs.bump }}
         run: |
+          set -euo pipefail
           CURRENT=$(grep '^version: ' pubspec.yaml | cut -d' ' -f2)
           if [[ ! $CURRENT =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)\+([0-9]+)$ ]]; then
             echo "::error::Unexpected version in pubspec.yaml: $CURRENT"
@@ -55,17 +71,55 @@ jobs:
             minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
             patch) PATCH=$((PATCH + 1)) ;;
           esac
+          VERSION="$MAJOR.$MINOR.$PATCH"
           # Play needs a higher build number (versionCode) every release.
-          NEW="$MAJOR.$MINOR.$PATCH+$((BUILD + 1))"
+          NEW="$VERSION+$((BUILD + 1))"
+
+          # build.yml publishes a version only while it has no tag.
+          if [ -n "$(git ls-remote --tags origin "refs/tags/v$VERSION")" ]; then
+            echo "::error::v$VERSION is already tagged. Pick a bigger bump."
+            exit 1
+          fi
 
           sed -i "s/^version: .*/version: $NEW/" pubspec.yaml
+          {
+            echo "current=$CURRENT"
+            echo "new=$NEW"
+            echo "version=$VERSION"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Open the pull request
+        env:
+          BUMP: ${{ inputs.bump }}
+          CURRENT: ${{ steps.bump.outputs.current }}
+          NEW: ${{ steps.bump.outputs.new }}
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          set -euo pipefail
+          title="🚀 Build & Release | Defyx v$NEW"
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "🚀 Build & Release | Defyx v$NEW"
-          git push origin HEAD:release
-          echo "Released version: $CURRENT -> $NEW" >> "$GITHUB_STEP_SUMMARY"
+          git switch -c "$BRANCH"
+          git commit -am "$title"
+          # The branch is made afresh from release each time.
+          git push --force origin "HEAD:refs/heads/$BRANCH"
 
-      - name: Build and publish it
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run build.yml --ref release -f publish=true
+          {
+            echo "Raises the version from **$CURRENT** to **$NEW** ($BUMP)."
+            echo
+            echo "Merging this pushes to \`release\`, which builds every platform and publishes v$VERSION: GitHub release (draft), Google Play internal (draft), TestFlight, Microsoft Store (certification) and Telegram."
+            echo
+            echo "If an upload fails, open that build run and choose **Re-run failed jobs**."
+          } > "$RUNNER_TEMP/pr-body.md"
+
+          url=$(gh pr list --head "$BRANCH" --base release --state open --json url --jq '.[0].url')
+          if [ -z "$url" ]; then
+            url=$(gh pr create --base release --head "$BRANCH" --title "$title" --body-file "$RUNNER_TEMP/pr-body.md")
+          else
+            gh pr edit "$url" --title "$title" --body-file "$RUNNER_TEMP/pr-body.md"
+          fi
+
+          msg="Merge $url to build and publish v$VERSION ($CURRENT -> $NEW)."
+          echo "::notice title=Release v$VERSION::$msg"
+          echo "$msg" >> "$GITHUB_STEP_SUMMARY"

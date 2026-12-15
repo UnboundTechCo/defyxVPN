@@ -12,6 +12,7 @@ import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flow_line_provider.dart';
 import 'package:defyx_vpn/core/telemetry/crash/desktop_error_logger.dart';
+import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -36,8 +37,11 @@ class FlowlineService implements IFlowlineService {
 
   late final _saver = FlowlineSaver(
     _secureStorage,
-    onSettingsSaved: () =>
-        _container.read(flowlineSettingsRevisionProvider.notifier).state++,
+    onSettingsSaved: () {
+      // The premium API's base URL can come from the flowline settings.
+      _container.invalidate(premiumApiServiceProvider);
+      _container.read(flowlineSettingsRevisionProvider.notifier).state++;
+    },
   );
 
   FlowlineService(this._secureStorage, this._container);

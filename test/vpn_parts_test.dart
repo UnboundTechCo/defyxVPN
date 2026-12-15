@@ -1,4 +1,3 @@
-import 'package:defyx_vpn/features/vpn/application/vpn_context.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_telemetry.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -39,13 +38,5 @@ void main() {
       debounce.shouldHandle(start.add(const Duration(seconds: 6))),
       isFalse,
     );
-  });
-
-  test('VpnContext counts seconds since the attempt started', () {
-    final context = VpnContext();
-    final now = DateTime(2026, 1, 1, 12);
-    expect(context.secondsSinceStart(now), 0);
-    context.connectionStartTime = now.subtract(const Duration(seconds: 42));
-    expect(context.secondsSinceStart(now), 42);
   });
 }

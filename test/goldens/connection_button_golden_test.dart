@@ -10,7 +10,10 @@ import 'golden_harness.dart';
 
 class _FixedStatus extends ConnectionStateNotifier {
   _FixedStatus(ConnectionStatus status) {
-    state = ConnectionState(status: status);
+    state = ConnectionState(
+      status: status,
+      connectedAt: status == ConnectionStatus.connected ? DateTime.now() : null,
+    );
   }
 }
 

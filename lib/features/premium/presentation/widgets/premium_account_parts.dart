@@ -37,25 +37,3 @@ Widget? premiumAccountLine(
 
   return null;
 }
-
-/// Asks whether to delete the account; true when the user confirms.
-Future<bool?> confirmDeleteAccount(BuildContext context) {
-  final l10n = AppLocalizations.of(context);
-  return showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(l10n.deleteAccount),
-      content: Text(l10n.deleteAccountConfirmation),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: Text(l10n.deleteAccount),
-        ),
-      ],
-    ),
-  );
-}

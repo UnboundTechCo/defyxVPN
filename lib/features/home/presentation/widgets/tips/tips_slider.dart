@@ -1,15 +1,25 @@
 import 'dart:async';
+import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/features/home/application/hints_provider.dart';
+import 'package:defyx_vpn/features/home/data/models/hint.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/tips/measure_size.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/tips/tip_content.dart';
+import 'package:defyx_vpn/features/home/presentation/widgets/tips/tip_link.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/tips/tips_parts.dart';
+import 'package:defyx_vpn/shared/web_view/open_link.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+/// The tip box on the main screen. A tip with a link (`url` in api.json,
+/// https only) opens it when tapped, and says so under its text.
 class TipsSlider extends ConsumerStatefulWidget {
-  const TipsSlider({super.key});
+  const TipsSlider({super.key, this.onOpenLink});
+
+  /// Opens a tip's link; [openLink] when null. Replaced in tests.
+  @visibleForTesting
+  final Future<void> Function(String url)? onOpenLink;
 
   @override
   ConsumerState<TipsSlider> createState() => _TipsSliderState();
@@ -57,6 +67,15 @@ class _TipsSliderState extends ConsumerState<TipsSlider> {
     super.dispose();
   }
 
+  /// The link [hint] opens when tapped, or null. None on TV: the card is
+  /// not a D-pad focus stop, so a remote could never open it.
+  String? _linkOf(Hint hint) => TvSupport.isTv ? null : safeTipLink(hint.url);
+
+  Future<void> _openTipLink(Hint hint, String link) async {
+    logTipLinkOpened(hint, link);
+    await (widget.onOpenLink ?? openLink)(link);
+  }
+
   void _onContentMeasured(int index, Size size) {
     if (!mounted) return;
     if (_measuredContentHeights[index] != size.height) {
@@ -77,9 +96,7 @@ class _TipsSliderState extends ConsumerState<TipsSlider> {
           return const SizedBox.shrink();
         }
 
-        final tips = hints
-            .map((hint) => {'title': hint.title, 'message': hint.message})
-            .toList();
+        final tips = hints;
 
         _tipCount = tips.length;
         final pageIndex = currentPage % tips.length;
@@ -135,10 +152,9 @@ class _TipsSliderState extends ConsumerState<TipsSlider> {
                             setState(() => _page = page);
                           },
                           itemBuilder: (context, index) {
-                            final title = tips[index]['title'];
-                            final message = tips[index]['message']!;
-
-                            return OverflowBox(
+                            final hint = tips[index];
+                            final link = _linkOf(hint);
+                            final content = OverflowBox(
                               alignment: AlignmentDirectional.topStart,
                               minHeight: 0,
                               maxHeight: double.infinity,
@@ -146,10 +162,16 @@ class _TipsSliderState extends ConsumerState<TipsSlider> {
                                 onChange: (size) =>
                                     _onContentMeasured(index, size),
                                 child: TipContent(
-                                  title: title,
-                                  message: message,
+                                  title: hint.title,
+                                  message: hint.message,
+                                  showLinkCue: link != null,
                                 ),
                               ),
+                            );
+                            if (link == null) return content;
+                            return TipLinkTarget(
+                              onTap: () => _openTipLink(hint, link),
+                              child: content,
                             );
                           },
                         ),

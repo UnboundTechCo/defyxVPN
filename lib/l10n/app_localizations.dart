@@ -951,7 +951,7 @@ abstract class AppLocalizations {
   /// Permanent account deletion confirmation
   ///
   /// In en, this message translates to:
-  /// **'This permanently deletes your account and cannot be undone. Continue?'**
+  /// **'Your account will be permanently deleted, along with any active Premium plan and your wallet balance. This can\'t be undone, and we can\'t restore it.'**
   String get deleteAccountConfirmation;
 
   /// Account deletion success message
@@ -965,6 +965,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Account deletion failed'**
   String get deleteAccountFailed;
+
+  /// Title of the dialog that confirms permanent account deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountTitle;
+
+  /// Asks the user to type the confirmation word before the account can be deleted
+  ///
+  /// In en, this message translates to:
+  /// **'To confirm, type {word} below.'**
+  String deleteAccountTypeToConfirm(String word);
+
+  /// The word the user must type to confirm account deletion; keep it short and easy to type on this language's keyboard
+  ///
+  /// In en, this message translates to:
+  /// **'DELETE'**
+  String get deleteAccountConfirmWord;
+
+  /// Title of the dialog that confirms signing out
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get signOutTitle;
+
+  /// Explains what signing out means before the user confirms
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll need to sign in again to use your Premium connection methods on this device.'**
+  String get signOutConfirmation;
 
   /// Premium widget - marketplace title
   ///
@@ -1086,6 +1116,12 @@ abstract class AppLocalizations {
   /// **'GB'**
   String get marketplaceInfoGigabytes;
 
+  /// Megabytes unit shown after the total data volume when it is below 1 GB
+  ///
+  /// In en, this message translates to:
+  /// **'MB'**
+  String get marketplaceInfoMegabytes;
+
   /// Days unit shown after the total subscription days
   ///
   /// In en, this message translates to:
@@ -1167,13 +1203,13 @@ abstract class AppLocalizations {
   /// Privacy notice item about Firebase: on by default, turned off in Settings. Shown outside the EU, EEA, UK and Switzerland. Shown as a list item; the app draws the bullet, so do not add one.
   ///
   /// In en, this message translates to:
-  /// **'Usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments.'**
+  /// **'Usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.'**
   String get privacyNoticeTelemetry;
 
   /// Privacy notice item about Firebase, shown in the EU, EEA, UK and Switzerland, where the notice asks with a checkbox below it. Shown as a list item; the app draws the bullet, so do not add one.
   ///
   /// In en, this message translates to:
-  /// **'Only if you allow it below: usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit.'**
+  /// **'Only if you allow it below: usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.'**
   String get privacyNoticeTelemetryOptIn;
 
   /// Label of the consent checkbox in the privacy notice (EU, EEA, UK and Switzerland only)
@@ -1236,13 +1272,13 @@ abstract class AppLocalizations {
   /// **'Share Diagnostics'**
   String get settingsShareDiagnostics;
 
-  /// Call to action on our own (in-house) ad banner, shown above a bouncing down arrow on phones
+  /// Call to action on our own (in-house) ad banner, shown above a bouncing down arrow on phones; also under a tip in the tip box that opens a link
   ///
   /// In en, this message translates to:
   /// **'Tap to learn more'**
   String get adTapToLearnMore;
 
-  /// Call to action on our own (in-house) ad banner, shown above a bouncing down arrow on desktop
+  /// Call to action on our own (in-house) ad banner, shown above a bouncing down arrow on desktop; also under a tip in the tip box that opens a link
   ///
   /// In en, this message translates to:
   /// **'Click to learn more'**
@@ -1475,6 +1511,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Subscription'**
   String get settingsMethodsSubscription;
+
+  /// Premium tab - first line of the headline, in large green letters, above premiumLandingSubheadline
+  ///
+  /// In en, this message translates to:
+  /// **'UNLOCK'**
+  String get premiumLandingHeadline;
+
+  /// Premium tab - second line of the headline, under premiumLandingHeadline
+  ///
+  /// In en, this message translates to:
+  /// **'More Possibilities'**
+  String get premiumLandingSubheadline;
+
+  /// Premium tab - text under the headline
+  ///
+  /// In en, this message translates to:
+  /// **'Get exclusive access to dedicated servers, preferred locations, and an ad-free experience'**
+  String get premiumLandingDescription;
+
+  /// Premium tab - feature badge
+  ///
+  /// In en, this message translates to:
+  /// **'DEDICATED SERVERS'**
+  String get premiumFeatureDedicatedServers;
+
+  /// Premium tab - feature badge
+  ///
+  /// In en, this message translates to:
+  /// **'AD-FREE'**
+  String get premiumFeatureAdFree;
+
+  /// Premium tab - feature badge
+  ///
+  /// In en, this message translates to:
+  /// **'CHOOSE YOUR LOCATION'**
+  String get premiumFeatureChooseLocation;
+
+  /// Premium tab - feature badge
+  ///
+  /// In en, this message translates to:
+  /// **'HIGHER SPEEDS'**
+  String get premiumFeatureHigherSpeeds;
+
+  /// Premium tab - button shown when signed out; opens the Premium sign-in
+  ///
+  /// In en, this message translates to:
+  /// **'UNLOCK ACCESS'**
+  String get premiumUnlockAccess;
+
+  /// Premium tab - button shown when signed in; opens the Premium plans
+  ///
+  /// In en, this message translates to:
+  /// **'LET\'S EXPLORE'**
+  String get premiumLetsExplore;
+
+  /// The word of nextConfig drawn in green: the action of the control
+  ///
+  /// In en, this message translates to:
+  /// **'NEXT'**
+  String get nextConfigAction;
+
+  /// Control under the ad on the main screen while connected: slide or tap it to switch to the next config. Keep it short, it sits in a small pill.
+  ///
+  /// In en, this message translates to:
+  /// **'{action} CONFIG'**
+  String nextConfig(String action);
 }
 
 class _AppLocalizationsDelegate

@@ -17,6 +17,7 @@
 extern "C" {
 typedef int (*dx_start_vpn_fn)(const char* cacheDir, const char* flowLine, const char* pattern, int deepScan, int healthCheck);
 typedef int (*dx_stop_vpn_fn)();
+typedef int (*dx_next_step_fn)();
 typedef void (*dx_start_t2s_fn)(long long fd, const char* addr);
 typedef void (*dx_stop_t2s_fn)();
 typedef int (*dx_start_tunnel_fn)();
@@ -41,14 +42,15 @@ typedef void (*dx_set_cache_dir_fn)(const char*);
 typedef int (*dx_is_tunnel_running_fn)();
 typedef char* (*dx_request_handshake_fn)(char*, char*);
 typedef char* (*dx_complete_handshake_fn)(char*);
-typedef char* (*dx_login_fn)(const char*, const char*);
-typedef char* (*dx_login_by_code_fn)(const char*);
+typedef char* (*dx_login_fn)(const char*, const char*, const char*);
+typedef char* (*dx_login_by_code_fn)(const char*, const char*);
 }
 
 static void* g_dx_dll = nullptr;
 static std::mutex g_dx_mutex;
 static dx_start_vpn_fn g_start_vpn = nullptr;
 static dx_stop_vpn_fn g_stop_vpn = nullptr;
+static dx_next_step_fn g_next_step = nullptr;
 static dx_start_t2s_fn g_start_t2s = nullptr;
 static dx_stop_t2s_fn g_stop_t2s = nullptr;
 static dx_start_tunnel_fn g_start_tunnel = nullptr;
@@ -165,6 +167,7 @@ bool LoadCoreDll(const std::string& dllPath) {
 
   g_start_vpn = (dx_start_vpn_fn)dlsym(g_dx_dll, "StartVPN");
   g_stop_vpn = (dx_stop_vpn_fn)dlsym(g_dx_dll, "StopVPN");
+  g_next_step = (dx_next_step_fn)dlsym(g_dx_dll, "NextStep");
   g_start_t2s = (dx_start_t2s_fn)dlsym(g_dx_dll, "StartTun2Socks");
   g_stop_t2s = (dx_stop_t2s_fn)dlsym(g_dx_dll, "StopTun2Socks");
   g_start_tunnel = (dx_start_tunnel_fn)dlsym(g_dx_dll, "StartTunnel");
@@ -204,6 +207,7 @@ bool LoadCoreDll(const std::string& dllPath) {
   check("FreeString", g_free_string);
   check("StartVPN", g_start_vpn);
   check("StopVPN", g_stop_vpn);
+  check("NextStep", g_next_step);
   check("StartTun2Socks", g_start_t2s);
   check("StopTun2Socks", g_stop_t2s);
   check("StartTunnel", g_start_tunnel);
@@ -236,6 +240,7 @@ void UnloadCoreDll() {
     defyx_core::LogMessage("Unloading libdxcore_amd64.so");
     g_start_vpn = nullptr;
     g_stop_vpn = nullptr;
+    g_next_step = nullptr;
     g_start_t2s = nullptr;
     g_stop_t2s = nullptr;
     g_start_tunnel = nullptr;
@@ -343,6 +348,19 @@ bool StopVPN() {
     }
   } catch (...) {}
   return true;
+}
+
+bool NextStep() {
+  try {
+    defyx_core::LogMessage("NextStep called");
+    if (!g_dx_dll) LoadCoreDll("");
+    if (g_next_step) {
+      auto r = g_next_step() != 0;
+      defyx_core::LogMessage(std::string("NextStep returned ") + (r ? "true" : "false"));
+      return r;
+    }
+  } catch (...) {}
+  return false;
 }
 
 void StopTun2Socks() {
@@ -566,15 +584,19 @@ bool IsTunnelRunning() {
 }
 
 // Credentials and codes are never logged.
-std::string Login(const std::string& email, const std::string& password) {
+static bool HasLoginToken(const std::string& result) {
+  return result.find("\"access_token\"") != std::string::npos;
+}
+
+std::string Login(const std::string& email, const std::string& password, const std::string& device) {
   try {
     defyx_core::LogMessage("Login called");
     if (!g_dx_dll) LoadCoreDll("");
     if (g_login) {
-      char* token = g_login(email.c_str(), password.c_str());
+      char* token = g_login(email.c_str(), password.c_str(), device.c_str());
       std::string result = token ? std::string(token) : std::string();
       if (g_free_string && token) g_free_string(token);
-      defyx_core::LogMessage(std::string("Login ") + (result.empty() ? "failed" : "succeeded"));
+      defyx_core::LogMessage(std::string("Login ") + (HasLoginToken(result) ? "succeeded" : "failed"));
       return result;
     }
     defyx_core::LogMessage("Login unavailable: symbol missing");
@@ -582,15 +604,15 @@ std::string Login(const std::string& email, const std::string& password) {
   return {};
 }
 
-std::string LoginByCode(const std::string& code) {
+std::string LoginByCode(const std::string& code, const std::string& device) {
   try {
     defyx_core::LogMessage("LoginByCode called");
     if (!g_dx_dll) LoadCoreDll("");
     if (g_login_by_code) {
-      char* token = g_login_by_code(code.c_str());
+      char* token = g_login_by_code(code.c_str(), device.c_str());
       std::string result = token ? std::string(token) : std::string();
       if (g_free_string && token) g_free_string(token);
-      defyx_core::LogMessage(std::string("LoginByCode ") + (result.empty() ? "failed" : "succeeded"));
+      defyx_core::LogMessage(std::string("LoginByCode ") + (HasLoginToken(result) ? "succeeded" : "failed"));
       return result;
     }
     defyx_core::LogMessage("LoginByCode unavailable: symbol missing");
@@ -637,27 +659,34 @@ static std::vector<uint8_t> GatewayHmacSha256(
   return std::vector<uint8_t>(result, result + 32);
 }
 
-static bool GatewayGenRandom32(std::vector<uint8_t>& out) {
-  out.resize(32);
+static bool GatewayGenRandom32(std::string& out) {
+  static const char kAlpha[] =
+      "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  static const size_t kAlphaLen = sizeof(kAlpha) - 1;
+
+  uint8_t buf[32];
   std::ifstream urandom("/dev/urandom", std::ios::binary);
   if (!urandom) return false;
-  urandom.read(reinterpret_cast<char*>(out.data()), 32);
-  return urandom.good() && urandom.gcount() == 32;
+  urandom.read(reinterpret_cast<char*>(buf), sizeof(buf));
+  if (!urandom.good() || urandom.gcount() != sizeof(buf)) return false;
+
+  out.clear();
+  out.reserve(sizeof(buf));
+  for (uint8_t b : buf) out.push_back(kAlpha[b % kAlphaLen]);
+  return true;
 }
 
 bool PerformGatewayHandshake() {
   if (!g_dx_dll) LoadCoreDll("");
   if (!g_request_handshake || !g_complete_handshake) return false;
 
-  // Step 1: generate 32 random bytes for the app side
-  std::vector<uint8_t> app_random;
+  std::string app_random;
   if (!GatewayGenRandom32(app_random)) return false;
-  std::string app_random_hex = GatewayHexEncode(app_random);
 
   // Step 2: request handshake — DLL returns hex-encoded 32-byte core random
   char* kernel_cstr = g_request_handshake(
       const_cast<char*>("1"),
-      const_cast<char*>(app_random_hex.c_str()));
+      const_cast<char*>(app_random.c_str()));
   if (!kernel_cstr) return false;
   std::string kernel_hex(kernel_cstr);
   if (g_free_string) g_free_string(kernel_cstr);
@@ -685,7 +714,8 @@ bool PerformGatewayHandshake() {
   if (server_hex.size() != 64) return false;
 
   std::vector<uint8_t> server_hash;
-  if (!GatewayHexDecode(server_hex, server_hash)) return false;
+  if (!GatewayHexDecode(server_hex, server_hash) || server_hash.size() != 32)
+    return false;
 
   // Step 5: verify — HMAC-SHA256(key=coreRandom||appRandom, message=embeddedKey)
   std::vector<uint8_t> verify_key;

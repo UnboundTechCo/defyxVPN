@@ -73,12 +73,11 @@ it behaves as if `publish` were on.
 Running `build.yml` manually with `publish` off is a build-only check: every
 platform builds and uploads artifacts to the run, nothing leaves GitHub.
 
-Both `dxcore-lock` and `version` run only on `refs/heads/release`. On
-`release` a platform builds only when `dxcore-lock` says the lock pins the
-newest DXcore. A manual run from any other branch skips both jobs and builds
-every platform from the pinned lock, without publishing: `version` is skipped,
-so no store upload runs, and `release` and `release-to-telegram` run only on
-`release`. Use it to check a branch before merging.
+`dxcore-lock` runs only on `refs/heads/release`.
+`.github/scripts/plan_release.sh` (the `plan` job) decides the rest. Run
+workflow builds any branch, from the pinned lock. With `publish` ticked it
+also publishes, but only from `release`, and only a version without a tag
+yet. Use a manual run with `publish` off to check a branch before merging.
 
 ## DXcore lock
 

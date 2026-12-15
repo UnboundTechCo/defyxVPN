@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:defyx_vpn/core/theme/app_icon_paths.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/premium/application/premium_tab_provider.dart';
@@ -29,7 +27,6 @@ class _PremiumTabBarState extends State<PremiumTabBar> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final isApple = Platform.isIOS || Platform.isMacOS;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Center(
@@ -42,29 +39,27 @@ class _PremiumTabBarState extends State<PremiumTabBar> {
               PremiumTab.account,
               false,
             ),
-            if (isApple) ...[
-              SizedBox(width: 24.w),
-              _buildTabButton(
-                AppIconPaths.plansPath,
-                l10n.premiumTabPlans,
-                PremiumTab.plans,
-                false,
-              ),
-              SizedBox(width: 24.w),
-              _buildTabButton(
-                AppIconPaths.walletPath,
-                l10n.premiumTabWallet,
-                PremiumTab.wallet,
-                false,
-              ),
-              // SizedBox(width: 24.w),
-              // _buildTabButton(
-              //   AppIconPaths.supportPath,
-              //   l10n.premiumTabSupport,
-              //   PremiumTab.support,
-              //   false,
-              // ),
-            ],
+            SizedBox(width: 24.w),
+            _buildTabButton(
+              AppIconPaths.plansPath,
+              l10n.premiumTabPlans,
+              PremiumTab.plans,
+              false,
+            ),
+            SizedBox(width: 24.w),
+            _buildTabButton(
+              AppIconPaths.walletPath,
+              l10n.premiumTabWallet,
+              PremiumTab.wallet,
+              false,
+            ),
+            // SizedBox(width: 24.w),
+            // _buildTabButton(
+            //   AppIconPaths.supportPath,
+            //   l10n.premiumTabSupport,
+            //   PremiumTab.support,
+            //   false,
+            // ),
           ],
         ),
       ),

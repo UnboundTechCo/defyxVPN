@@ -1,4 +1,5 @@
 import 'package:defyx_vpn/features/ads/presentation/ads_widget.dart';
+import 'package:defyx_vpn/features/app_update/domain/update_version.dart';
 import 'package:defyx_vpn/features/app_update/presentation/update_dialog_handler.dart';
 import 'package:defyx_vpn/features/home/application/home_ui_port.dart';
 import 'package:defyx_vpn/features/logs/presentation/log_screen.dart';
@@ -18,7 +19,7 @@ class AppFeatureUi implements HomeUiPort, SettingsUiPort {
   @override
   Future<void> checkForUpdates(
     BuildContext context,
-    Future<Map<String, dynamic>> Function() checkForUpdate,
+    Future<UpdateCheck> Function() checkForUpdate,
   ) => UpdateDialogHandler.checkAndShowUpdates(context, checkForUpdate);
 
   @override

@@ -38,6 +38,7 @@ class GoogleAdStrategy implements AdLoadingStrategy {
   static final AdMobDisplay _display = AdMobDisplay(_slots);
 
   bool _hasInitialized = false;
+  bool _disposed = false;
   AdsNotifier? _adsNotifier;
   final AdMobPreloader _preloader = AdMobPreloader(_slots, _loader, _display);
 
@@ -110,7 +111,8 @@ class GoogleAdStrategy implements AdLoadingStrategy {
 
   /// Loads an ad and holds it (does not show it).
   @override
-  Future<AdLoadResult> loadAd({required Ref ref}) => _loader.load(ref);
+  Future<AdLoadResult> loadAd({required Ref ref}) =>
+      _loader.load(ref, replaced: () => _disposed);
 
   @override
   Widget buildAdWidget({
@@ -187,12 +189,12 @@ class GoogleAdStrategy implements AdLoadingStrategy {
   @override
   void dispose() {
     debugPrint('GoogleAdStrategy disposed');
+    _disposed = true;
     _preloader.close();
     // The callback holds this instance's Ref, which is dead from here on. A
     // replacement strategy registers its own.
     _adsNotifier?.clearAdDisposalCallback();
     _adsNotifier?.clearAdPreloadCallback();
     _adsNotifier?.clearAdRotationCallback();
-    // Keep the static slots alive for reuse
   }
 }

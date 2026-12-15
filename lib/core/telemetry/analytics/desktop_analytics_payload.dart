@@ -50,24 +50,6 @@ abstract final class DesktopAnalyticsPayload {
   static String _truncate(String value, int max) =>
       value.length <= max ? value : value.substring(0, max);
 
-  static final _ipv4 = RegExp(r'\b\d{1,3}(?:\.\d{1,3}){3}\b');
-  static final _ipv6 = RegExp(r'(?:[0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}');
-
-  /// The error's message, cut to fit one event field, with IP addresses (VPN
-  /// servers among them) and the user's home folder taken out.
-  static String describeError(Object error, {String? home}) {
-    var text = error.toString();
-    if (home != null && home.isNotEmpty) {
-      text = text.replaceAll(home, '~');
-    }
-    text = text
-        .replaceAll(_ipv4, '<ip>')
-        .replaceAll(_ipv6, '<ip>')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
-    return _truncate(text, _maxParamValueLength);
-  }
-
   /// A short version from [Platform.operatingSystemVersion]: Windows reports
   /// `"Windows 10 Pro" 10.0 (Build 19045)`, Linux the full kernel string.
   static String osVersion(String raw) {

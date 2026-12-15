@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
-import 'package:defyx_vpn/features/premium/data/api/premium_api_service.dart';
+import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/features/premium/application/premium_wallet_provider.dart';

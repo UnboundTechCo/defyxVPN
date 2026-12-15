@@ -1,11 +1,12 @@
 import 'dart:io';
 
-import 'package:defyx_vpn/features/premium/data/api/premium_api_service.dart';
+import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
+import 'package:defyx_vpn/features/premium/data/device_identity.dart' as device;
+import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
 import 'package:defyx_vpn/core/utils/toast_util.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
-import 'package:device_info_plus/device_info_plus.dart';
 
 class Register {
   final WidgetRef ref;
@@ -24,71 +25,82 @@ class Register {
     }
   }
 
+  static const _loginFailed = 'Login failed. Please try again.';
+
   Future<bool> registerByApple() async {
-    final credential = await _authorizeByApple();
-    if (credential == null) {
+    try {
+      final credential = await _authorizeByApple();
+      if (credential == null) {
+        return false;
+      }
+
+      final deviceId = await device.deviceIdOrNull();
+      final deviceName = await device.deviceName();
+      final premiumApiService = await ref.read(
+        premiumApiServiceProvider.future,
+      );
+      final result = await premiumApiService.loginByApple(
+        credential.authorizationCode,
+        deviceId: deviceId,
+        deviceName: deviceName,
+      );
+      await ref
+          .read(authProvider.notifier)
+          .login(credential.email ?? "", result.accessToken);
+      return true;
+    } on SignInWithAppleAuthorizationException catch (error) {
+      ToastUtil.showToast(
+        error.message.trim().isEmpty ? _loginFailed : error.message,
+      );
+      return false;
+    } catch (error) {
+      ToastUtil.showToast(errorMessage(error, _loginFailed));
       return false;
     }
-
-    final authorizationCode = credential.authorizationCode;
-
-    final premiumApiService = await ref.read(premiumApiServiceProvider.future);
-    final result = await premiumApiService
-        .loginByApple(authorizationCode)
-        .then((result) async {
-          final authService = ref.read(authProvider.notifier);
-
-          await authService.login(credential.email ?? "", result.accessToken);
-          return true;
-        })
-        .catchError((error) {
-          ToastUtil.showToast(error.toString());
-          return false;
-        });
-    return result;
   }
 
-  Future<bool> guestModeLoginApple() async {
-    final uniqueIdentifier = await getAppleDeviceId();
-    if (uniqueIdentifier == null) {
+  /// This device as the premium API's login JSON: id, OS and name.
+  Future<String> describeDevice() => device.describeThisDevice();
+
+  /// Signs in to the guest account tied to this device, creating it on first
+  /// use.
+  Future<bool> guestModeLogin() async {
+    final uniqueIdentifier = await device.deviceId();
+    if (uniqueIdentifier == null || uniqueIdentifier.isEmpty) {
       return false;
     }
 
+    final deviceName = await device.deviceName();
     final premiumApiService = await ref.read(premiumApiServiceProvider.future);
-    final result = await premiumApiService
-        .guestModeLoginApple(uniqueIdentifier)
+    final login = switch (Platform.operatingSystem) {
+      'android' => premiumApiService.guestModeLoginAndroid(
+        uniqueIdentifier,
+        deviceName: deviceName,
+      ),
+      'windows' => premiumApiService.guestModeLoginWindows(
+        uniqueIdentifier,
+        deviceName: deviceName,
+      ),
+      'linux' => premiumApiService.guestModeLoginLinux(
+        uniqueIdentifier,
+        deviceName: deviceName,
+      ),
+      _ => premiumApiService.guestModeLoginApple(
+        uniqueIdentifier,
+        deviceName: deviceName,
+      ),
+    };
+    final result = await login
         .then((result) async {
           final authService = ref.read(authProvider.notifier);
 
           await authService.login("", result.accessToken);
           return true;
         })
-        .catchError((error) {
-          ToastUtil.showToast(error.toString());
+        .catchError((Object error) {
+          ToastUtil.showToast(errorMessage(error, _loginFailed));
           return false;
         });
     return result;
-  }
-
-  Future<String?> _getIosDeviceId() async {
-    final info = await DeviceInfoPlugin().iosInfo;
-    return info.identifierForVendor;
-  }
-
-  Future<String?> _getMacDeviceId() async {
-    final info = await DeviceInfoPlugin().macOsInfo;
-    return info.systemGUID;
-  }
-
-  Future<String?> getAppleDeviceId() async {
-    final isApple = Platform.isIOS || Platform.isMacOS;
-    if (isApple) {
-      if (Platform.isIOS) {
-        return await _getIosDeviceId();
-      } else if (Platform.isMacOS) {
-        return await _getMacDeviceId();
-      }
-    }
-    return null;
   }
 }

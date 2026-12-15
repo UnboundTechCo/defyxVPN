@@ -13,21 +13,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///
 /// Events go over HTTPS to the Firebase project's Desktop web app's data
 /// stream with the GA4 Measurement Protocol. Windows and Linux share it;
-/// reports tell them apart by operating system. Errors are sent as `exception`
-/// events. macOS has the Firebase SDKs and doesn't use this.
+/// reports tell them apart by operating system. macOS has the Firebase SDKs
+/// and doesn't use this.
 ///
-/// This class doesn't check consent: FirebaseAnalyticsService and
-/// CrashReportingService only call it once the user has agreed, see
-/// TelemetryConsent.
+/// FirebaseAnalyticsService checks TelemetryConsent before sending events.
 class DesktopAnalytics {
   DesktopAnalytics._();
   static final instance = DesktopAnalytics._();
 
   static const _clientIdKey = 'desktop_analytics_client_id';
   static const _sessionTimeout = Duration(minutes: 30);
-
-  /// Stops an error loop from sending thousands of events.
-  static const _maxExceptionsPerRun = 25;
 
   static String _env(String key) =>
       dotenv.isInitialized ? (dotenv.env[key] ?? '').trim() : '';
@@ -48,7 +43,6 @@ class DesktopAnalytics {
   final Map<String, String> _userProperties = {};
   int? _sessionId;
   DateTime? _lastEventAt;
-  int _exceptionsSent = 0;
 
   Future<void> logEvent(String name, [Map<String, Object>? parameters]) async {
     if (!isSupported) return;
@@ -74,23 +68,6 @@ class DesktopAnalytics {
     } catch (e) {
       debugPrint('Desktop analytics error: $e');
     }
-  }
-
-  /// Sends an error as an `exception` event. Only the error's type and a
-  /// shortened message go out, with IP addresses and the home folder removed.
-  Future<void> logException(
-    Object error, {
-    String? reason,
-    bool fatal = false,
-  }) async {
-    if (!isSupported || _exceptionsSent >= _maxExceptionsPerRun) return;
-    _exceptionsSent++;
-    await logEvent('exception', {
-      'description': describeError(error, home: _homeDirectory),
-      'error_type': error.runtimeType.toString(),
-      if (reason != null) 'reason': reason,
-      'fatal': fatal ? 1 : 0,
-    });
   }
 
   void setUserId(String? userId) => _userId = userId;
@@ -159,10 +136,6 @@ class DesktopAnalytics {
     'language': Platform.localeName.split('.').first.replaceAll('_', '-'),
   };
 
-  static String? get _homeDirectory => Platform.isWindows
-      ? Platform.environment['USERPROFILE']
-      : Platform.environment['HOME'];
-
   // Goes through AppTraffic, so while the VPN is up this leaves through it.
   Future<void> _send(Map<String, Object?> body) => MeasurementTransport.post(
     measurementId: _measurementId,
@@ -189,10 +162,6 @@ class DesktopAnalytics {
     userProperties: userProperties,
     device: device,
   );
-
-  @visibleForTesting
-  static String describeError(Object error, {String? home}) =>
-      DesktopAnalyticsPayload.describeError(error, home: home);
 
   @visibleForTesting
   static String osVersion(String raw) => DesktopAnalyticsPayload.osVersion(raw);

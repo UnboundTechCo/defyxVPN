@@ -10,6 +10,8 @@ import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dar
 import 'package:defyx_vpn/features/connection_methods/application/flow_line_provider.dart';
 import 'package:defyx_vpn/features/connection_methods/application/group_provider.dart';
 import 'package:defyx_vpn/features/logs/application/logs_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/vpn_context.dart';
+import 'package:defyx_vpn/features/vpn/application/vpn_telemetry.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/vpn_harness.dart';
@@ -144,20 +146,15 @@ void main() {
     },
   );
 
-  test('a Go crash is logged; context goes with it unless recorded', () async {
-    if (!h.listensForCrashes) {
-      // Windows and Linux have no crash channel.
-      expect(Platform.isAndroid || Platform.isIOS || Platform.isMacOS, isFalse);
-      return;
-    }
-    h.crash({
+  test('only Android forwards Go crashes; each one is logged', () async {
+    // The Apple app and extension leave reports in a shared spool instead.
+    expect(h.listensForCrashes, Platform.isAndroid);
+    VpnTelemetry(VpnContext()).handleCrashEvent({
       'functionName': 'Connect',
       'errorMessage': 'nil map',
-      'stackTrace': 'goroutine 1',
-      'platform': 'macos',
+      'recorded': true,
     });
-    h.crash({'recorded': true});
-    await h.settle();
+    VpnTelemetry(VpnContext()).handleCrashEvent({});
     final logs = Log().getLogs();
     expect(logs, contains('[CRASH] Go panic in Connect: nil map'));
     expect(logs, contains('[CRASH] Go panic in unknown: unknown'));

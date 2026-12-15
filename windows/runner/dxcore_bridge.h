@@ -23,6 +23,7 @@ class DXCoreBridge {
   void StartVPN(const std::string& cache_dir, const std::string& flow_line,
                 const std::string& pattern, const bool deepScan, const bool health_check);
   int StopVPN();
+  int NextStep();
   int StartTunnel();
   void SetSplitTunnel(const std::string& mode, const std::string& rules,
                       const std::string& apps);
@@ -40,8 +41,8 @@ class DXCoreBridge {
   void SetConnectionMethod(const std::string& method);
   int SetSystemProxy();
   int ResetSystemProxy();
-  std::string Login(const std::string& email, const std::string& password);
-  std::string LoginByCode(const std::string& code);
+  std::string Login(const std::string& email, const std::string& password, const std::string& device);
+  std::string LoginByCode(const std::string& code, const std::string& device);
 
   // Gateway handshake — verifies the loaded DXcore.dll is authentic.
   // Returns true only when the full HMAC challenge-response succeeds.
@@ -59,6 +60,7 @@ class DXCoreBridge {
   using WinGetFlag_t = const char* (*)();
   using WinStartVPN_t = void (*)(const char*, const char*, const char*, int, int);
   using WinStopVPN_t = int (*)();
+  using WinNextStep_t = int (*)();
   using WinStartTunnel_t = int (*)();
   using WinSetSplitTunnel_t = void (*)(const char*, const char*, const char*);
   using WinStopTunnel_t = void (*)();
@@ -76,8 +78,8 @@ class DXCoreBridge {
   using WinResetSystemProxy_t = int (*)();
   using WinRequestHandshake_t = char* (*)(char*, char*);
   using WinCompleteHandshake_t = char* (*)(char*);
-  using WinLogin_t = const char* (*)(const char*, const char*);
-  using WinLoginByCode_t = const char* (*)(const char*);
+  using WinLogin_t = const char* (*)(const char*, const char*, const char*);
+  using WinLoginByCode_t = const char* (*)(const char*, const char*);
 
   WinSetProgressListener_t pSetProgress_ = nullptr;
   WinStop_t pStop_ = nullptr;
@@ -85,6 +87,7 @@ class DXCoreBridge {
   WinGetFlag_t pGetFlag_ = nullptr;
   WinStartVPN_t pStartVPN_ = nullptr;
   WinStopVPN_t pStopVPN_ = nullptr;
+  WinNextStep_t pNextStep_ = nullptr;
   WinStartTunnel_t pStartTunnel_ = nullptr;
   WinSetSplitTunnel_t pSetSplitTunnel_ = nullptr;
   WinStopTunnel_t pStopTunnel_ = nullptr;

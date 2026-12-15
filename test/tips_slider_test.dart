@@ -1,17 +1,13 @@
 // Tips card: its height fits the tip on screen, including after the card is
 // hidden and shown again (connect, then disconnect) and after swipes.
 
-import 'dart:io';
-
-import 'package:defyx_vpn/features/home/data/models/hint.dart';
-import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/features/home/presentation/widgets/tips/tips_slider.dart';
 import 'package:defyx_vpn/features/home/application/hints_provider.dart';
+import 'package:defyx_vpn/features/home/data/models/hint.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'helpers/tips_host.dart';
 
 const _tips = [
   Hint(title: 'Short', message: 'One line.'),
@@ -25,41 +21,8 @@ const _tips = [
   Hint(title: null, message: 'Two lines of text here, no title on this tip.'),
 ];
 
-Widget _host({required bool showTips}) => ScreenUtilInit(
-  designSize: const Size(393, 852),
-  builder: (_, _) => MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: Scaffold(
-      body: Stack(
-        children: [
-          const SizedBox.expand(),
-          if (showTips)
-            const Positioned(
-              left: 24,
-              right: 24,
-              bottom: 150,
-              child: TipsSlider(),
-            ),
-        ],
-      ),
-    ),
-  ),
-);
-
 void main() {
-  setUpAll(() async {
-    // Real glyph metrics, so the measured text heights are realistic.
-    final lato = FontLoader('Lato');
-    for (final file in [
-      'assets/fonts/Lato-Regular.ttf',
-      'assets/fonts/Lato-Bold.ttf',
-    ]) {
-      final bytes = File(file).readAsBytesSync();
-      lato.addFont(Future.value(ByteData.view(bytes.buffer)));
-    }
-    await lato.load();
-  });
+  setUpAll(loadLato);
 
   testWidgets('the card fits the tip on screen through swipes and '
       'hide/show', (tester) async {
@@ -76,7 +39,7 @@ void main() {
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
-          child: _host(showTips: showTips),
+          child: tipsHost(showTips: showTips),
         ),
       );
       await settle(tester);
@@ -120,10 +83,4 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
   });
-}
-
-Future<void> settle(WidgetTester tester) async {
-  for (var i = 0; i < 12; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
 }

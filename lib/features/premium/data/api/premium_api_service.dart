@@ -5,31 +5,9 @@ import 'package:defyx_vpn/features/premium/data/dtos/balance_dto.dart';
 import 'package:defyx_vpn/features/premium/data/dtos/plans_dto.dart';
 import 'package:defyx_vpn/features/premium/data/dtos/login_response_dto.dart';
 import 'package:defyx_vpn/features/premium/domain/subscription_usage_dto.dart';
+import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
-import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
-
-/// Provider for the Telegram API service
-final premiumApiServiceProvider =
-    AsyncNotifierProvider<PremiumApiServiceNotifier, PremiumApiService>(
-      PremiumApiServiceNotifier.new,
-    );
-
-/// Notifier that manages the PremiumApiService instance
-class PremiumApiServiceNotifier extends AsyncNotifier<PremiumApiService> {
-  @override
-  Future<PremiumApiService> build() async {
-    final storage = ref.read(secureStorageProvider);
-    final baseUrl = dotenv.env['API_BASE_URL'] ?? '';
-
-    final token = await storage.read(premiumTokenKey);
-
-    return PremiumApiService(baseUrl: baseUrl, token: token);
-  }
-}
 
 /// Premium backend API service using Dio
 class PremiumApiService {
@@ -52,149 +30,127 @@ class PremiumApiService {
         sendTimeout: const Duration(seconds: 30),
       ),
     );
-
-    _setupInterceptors();
   }
 
-  /// Setup interceptors for error handling
-  void _setupInterceptors() {
-    _dio.interceptors.add(
-      InterceptorsWrapper(
-        onError: (error, handler) {
-          // Handle 401 - token expired
-          // This can be handled at the calling layer
-          return handler.next(error);
-        },
-      ),
-    );
+  /// Runs [request], turning a Dio failure into the [ApiException] the
+  /// callers show.
+  Future<T> _guard<T>(Future<T> Function() request) async {
+    try {
+      return await request();
+    } on DioException catch (e) {
+      throw premiumApiError(e);
+    }
   }
 
   /// Get user balance
-  Future<BalanceResponse> getBalance() async {
-    try {
-      final response = await _dio.get('/customer/telegram-balance/');
-      return BalanceResponse.fromJson(response.data as Map<String, dynamic>);
-    } on DioException catch (e) {
-      throw _handleError(e);
-    }
-  }
+  Future<BalanceResponse> getBalance() => _guard(() async {
+    final response = await _dio.get('/customer/telegram-balance/');
+    return BalanceResponse.fromJson(response.data as Map<String, dynamic>);
+  });
 
   /// Get available VPN configs
-  Future<List<PlansResponse>> getConfigs() async {
-    try {
-      final response = await _dio.get('/subscription-plan/featured');
-      final data = response.data["data"];
+  Future<List<PlansResponse>> getConfigs() => _guard(() async {
+    final response = await _dio.get('/subscription-plan/featured');
+    final data = response.data["data"];
+    if (data is! List) return [];
+    return data
+        .map((item) => PlansResponse.fromJson(item as Map<String, dynamic>))
+        .toList();
+  });
 
-      if (data is List) {
-        return data
-            .map((item) => PlansResponse.fromJson(item as Map<String, dynamic>))
-            .toList();
-      }
-
-      return [];
-    } on DioException catch (e) {
-      throw _handleError(e);
+  Future<void> subscribeToPlan(int planId, String timezone) => _guard(() async {
+    final response = await _dio.post(
+      '/subscription/subscribe-app-with-balance/',
+      data: {'subscription_plan_id': planId, 'timezone': timezone},
+    );
+    if (response.statusCode != 201) {
+      throw Exception('Failed to subscribe to the plan.');
     }
-  }
+  });
 
-  Future<void> subscribeToPlan(int planId) async {
-    try {
-      final response = await _dio.post(
-        '/subscription/subscribe-app-with-balance/',
-        data: {'subscription_plan_id': planId},
-      );
-
-      if (response.statusCode != 201) {
-        throw Exception('Failed to subscribe to the plan.');
-      }
-    } on DioException catch (e) {
-      throw _handleError(e);
-    }
-  }
-
-  Future<void> deleteAccount() async {
-    try {
-      await _dio.post("/customer/delete-account");
-    } on DioException catch (e) {
-      throw _handleError(e);
-    }
-  }
+  Future<void> deleteAccount() =>
+      _guard(() => _dio.post("/customer/delete-account"));
 
   Future<Response<Map<String, dynamic>>> verifyAndCredit(
     PurchaseDetails purchase,
-  ) async {
-    final proof = purchase.verificationData.serverVerificationData;
+  ) => _dio.post<Map<String, dynamic>>(
+    '/iap/verify',
+    data: <String, dynamic>{
+      // macOS buys through the App Store too, so its receipts go as 'ios'.
+      'platform': Platform.isAndroid ? 'android' : 'ios',
+      'product_id': purchase.productID,
+      'verification_data': purchase.verificationData.serverVerificationData,
+    },
+  );
 
-    try {
-      final response = await _dio.post<Map<String, dynamic>>(
-        '/iap/verify',
-        data: <String, dynamic>{
-          'platform': Platform.isIOS ? 'ios' : 'android',
-          'product_id': purchase.productID,
-          'verification_data': proof,
-        },
-      );
-
-      return response;
-    } catch (error) {
-      rethrow;
+  Future<LoginResponse> loginByApple(
+    String authorizationCode, {
+    String? deviceId,
+    String? deviceName,
+  }) => _guard(() async {
+    final response = await _dio.post(
+      '/auth/customer/apple/login',
+      data: {
+        'authorization_code': authorizationCode,
+        'device_id': ?deviceId,
+        'os': Platform.operatingSystem,
+        'device_name': ?deviceName,
+      },
+    );
+    if (response.statusCode != 201) {
+      throw const ApiException('Failed to login by Apple.');
     }
-  }
+    return LoginResponse.fromJson(response.data as Map<String, dynamic>);
+  });
 
-  Future<LoginResponse> loginByApple(String authorizationCode) async {
-    try {
-      final response = await _dio.post(
-        '/auth/customer/apple/login',
-        data: {'authorization_code': authorizationCode},
-      );
+  Future<LoginResponse> guestModeLoginApple(String id, {String? deviceName}) =>
+      _guestModeLogin('apple', id, deviceName);
 
-      if (response.statusCode != 201) {
-        throw Exception('Failed to login by Apple.');
-      }
+  Future<LoginResponse> guestModeLoginAndroid(
+    String id, {
+    String? deviceName,
+  }) => _guestModeLogin('android', id, deviceName);
 
-      return LoginResponse.fromJson(response.data as Map<String, dynamic>);
-    } on DioException catch (e) {
-      throw _handleError(e);
+  Future<LoginResponse> guestModeLoginWindows(
+    String id, {
+    String? deviceName,
+  }) => _guestModeLogin('windows', id, deviceName);
+
+  Future<LoginResponse> guestModeLoginLinux(String id, {String? deviceName}) =>
+      _guestModeLogin('linux', id, deviceName);
+
+  /// Signs in to the guest account of device [uniqueIdentifier] through
+  /// [platform]'s endpoint.
+  Future<LoginResponse> _guestModeLogin(
+    String platform,
+    String uniqueIdentifier,
+    String? deviceName,
+  ) => _guard(() async {
+    final response = await _dio.post(
+      '/auth/customer/$platform/guest',
+      data: {
+        'unique_identifier': uniqueIdentifier,
+        'os': Platform.operatingSystem,
+        'device_name': ?deviceName,
+      },
+    );
+    if (response.statusCode != 201) {
+      throw const ApiException('Failed to login in guest mode.');
     }
-  }
+    return LoginResponse.fromJson(response.data as Map<String, dynamic>);
+  });
 
-  Future<LoginResponse> guestModeLoginApple(String uniqueIdentifier) async {
-    try {
-      final response = await _dio.post(
-        '/auth/customer/apple/guest',
-        data: {'unique_identifier': uniqueIdentifier},
-      );
+  Future<SubscriptionUsageResponse> getSubscriptionUsage(String link) =>
+      _guard(() async {
+        final response = await _dio.get(
+          '/subscription/usage-link/${Uri.encodeComponent(link)}',
+        );
+        return SubscriptionUsageResponse.fromJson(
+          response.data as Map<String, dynamic>,
+        );
+      });
 
-      if (response.statusCode != 201) {
-        throw Exception('Failed to login in guest mode.');
-      }
-
-      return LoginResponse.fromJson(response.data as Map<String, dynamic>);
-    } on DioException catch (e) {
-      throw _handleError(e);
-    }
-  }
-
-  Future<SubscriptionUsageResponse> getSubscriptionUsage(String link) async {
-    try {
-      final response = await _dio.get(
-        '/subscription/usage-link/${Uri.encodeComponent(link)}',
-      );
-      return SubscriptionUsageResponse.fromJson(
-        response.data as Map<String, dynamic>,
-      );
-    } on DioException catch (e) {
-      throw _handleError(e);
-    }
-  }
-
-  Future<void> transferServer(String link) async {
-    try {
-      await _dio.patch('/subscription/transfer-server', data: {'link': link});
-    } on DioException catch (e) {
-      throw _handleError(e);
-    }
-  }
-
-  Exception _handleError(DioException error) => premiumApiError(error);
+  Future<void> transferServer(String link) => _guard(
+    () => _dio.patch('/subscription/transfer-server', data: {'link': link}),
+  );
 }

@@ -4,38 +4,61 @@ import 'package:flutter_test/flutter_test.dart';
 
 final _request = RequestOptions(path: '/');
 
-String _message(int? status, {Object? data, DioExceptionType? type}) =>
-    premiumApiError(
-      DioException(
-        requestOptions: _request,
-        type: type ?? DioExceptionType.badResponse,
-        response: status == null
-            ? null
-            : Response(
-                requestOptions: _request,
-                statusCode: status,
-                data: data,
-              ),
-      ),
-    ).toString();
+String _message(
+  int? status, {
+  Object? data,
+  DioExceptionType? type,
+  String? reason,
+}) => premiumApiError(
+  DioException(
+    requestOptions: _request,
+    type: type ?? DioExceptionType.badResponse,
+    response: status == null
+        ? null
+        : Response(
+            requestOptions: _request,
+            statusCode: status,
+            statusMessage: reason,
+            data: data,
+          ),
+  ),
+).toString();
 
 void main() {
   test('status codes map to their messages', () {
-    expect(_message(401), 'Exception: Token expired. Please log in again.');
-    expect(_message(404), 'Exception: Resource not found.');
-    expect(_message(404, data: {'message': 'No plan'}), 'Exception: No plan');
-    expect(_message(403, data: {}), 'Exception: Access denied.');
-    expect(_message(403), 'Exception: Access denied.');
-    expect(_message(403, data: 'Forbidden'), 'Exception: Access denied.');
-    expect(_message(403, data: {'message': 'Banned'}), 'Exception: Banned');
+    expect(_message(401), 'Token expired. Please log in again.');
+    expect(_message(404), 'Resource not found.');
+    expect(_message(404, data: {'message': 'No plan'}), 'No plan');
+    expect(_message(403, data: {}), 'Access denied.');
+    expect(_message(403), 'Access denied.');
+    expect(_message(403, data: 'Forbidden'), 'Access denied.');
+    expect(_message(403, data: {'message': 'Banned'}), 'Banned');
   });
 
   test('a 500 is reported as a server error', () {
-    expect(_message(500), 'Exception: Server error. Please try again later.');
+    expect(_message(500), 'Server error. Please try again later.');
   });
 
-  test('other responses get the generic message', () {
-    expect(_message(418), startsWith('Exception: An error occurred: '));
+  test('other responses name their status', () {
+    expect(_message(418), 'The server answered with status 418.');
+    expect(_message(null), 'Something went wrong. Please try again.');
+  });
+
+  test('a server message that only repeats the reason phrase is dropped', () {
+    expect(
+      _message(404, data: {'message': 'Not Found'}, reason: 'Not Found'),
+      'Resource not found.',
+    );
+  });
+
+  test('the status code travels with the exception', () {
+    final error = premiumApiError(
+      DioException(
+        requestOptions: _request,
+        response: Response(requestOptions: _request, statusCode: 409),
+      ),
+    );
+    expect(error.statusCode, 409);
   });
 
   test('timeouts and connection errors', () {
@@ -46,12 +69,12 @@ void main() {
     ]) {
       expect(
         _message(null, type: type),
-        'Exception: Connection timeout. Please check your connection.',
+        'Connection timeout. Please check your connection.',
       );
     }
     expect(
       _message(null, type: DioExceptionType.connectionError),
-      'Exception: Connection error. Please check your network.',
+      'Connection error. Please check your network.',
     );
   });
 }

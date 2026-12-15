@@ -10,6 +10,7 @@ void LogMessage(const std::string& msg);
 
 bool StartVPN(const std::string& cacheDir, const std::string& flowLine, const std::string& pattern, bool deepScan = false, bool healthCheck = false);
 bool StopVPN();
+bool NextStep();
 void StartTun2Socks(long long fd, const std::string& addr);
 void StopTun2Socks();
 
@@ -33,8 +34,8 @@ void SetConnectionMethod(const std::string& method);
 void SetCacheDir(const std::string& cacheDir);
 bool IsTunnelRunning();
 
-std::string Login(const std::string& email, const std::string& password);
-std::string LoginByCode(const std::string& code);
+std::string Login(const std::string& email, const std::string& password, const std::string& device);
+std::string LoginByCode(const std::string& code, const std::string& device);
 
 // Shared library callback and logging setup
 void EnableVerboseLogs(bool enable);

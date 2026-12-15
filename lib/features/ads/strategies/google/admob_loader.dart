@@ -21,11 +21,17 @@ class AdMobLoader {
 
   final AdMobSlots _slots;
 
-  Future<AdLoadResult> load(Ref ref, {bool forRotation = false}) async {
+  /// Loads an ad; [replaced] says whether the strategy that asked is gone,
+  /// so its Ref may no longer be read.
+  Future<AdLoadResult> load(
+    Ref ref, {
+    bool forRotation = false,
+    required bool Function() replaced,
+  }) async {
     const logPrefix = '[LOAD]';
     final epoch = _slots.consentEpoch;
 
-    final blocked = await adMobPreflight(ref);
+    final blocked = await adMobPreflight(ref, replaced: replaced);
     if (blocked != null) return blocked;
 
     try {
@@ -41,6 +47,7 @@ class AdMobLoader {
       // Check network connectivity
       final network = VpnPorts.network;
       final hasNetwork = await network.checkConnectivity();
+      if (replaced()) return adMobReplacedWhileLoading();
       if (!hasNetwork) {
         debugPrint('$logPrefix No network connectivity');
         return AdLoadResult.failure(

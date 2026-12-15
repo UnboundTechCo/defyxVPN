@@ -29,8 +29,10 @@ void main() {
         'advertise': {'on': true},
         'settings': {'disabledAdmob': <String>[]},
         'tips': ['t1'],
-        'version': {'appStore': '2.0.0'},
+        // This build is an App Store one: its entries are under appleStore.
+        'version': {'appleStore': '2.0.0', 'github': '3.0.0'},
         'forceUpdate': {'2.0.0': true},
+        'recommendedVersion': {'appleStore': '1.9.0'},
         'changeLog': {
           '2.0.0': ['fix'],
         },
@@ -45,7 +47,8 @@ void main() {
       expect(jsonDecode(storage.values[apiTipsKey]!), ['t1']);
       final version = jsonDecode(storage.values[apiVersionParametersKey]!);
       expect(version['api_app_version'], '2.0.0');
-      expect(version['forceUpdate'], isTrue);
+      expect(version['minForcedVersion'], '2.0.0');
+      expect(version['recommendedVersion'], '1.9.0');
       expect(version['changeLog'], ['fix']);
       expect(settingsSaved, 1);
     });

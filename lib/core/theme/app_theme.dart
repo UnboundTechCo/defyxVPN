@@ -1,8 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:defyx_vpn/core/theme/dark_theme.dart';
 import 'package:defyx_vpn/core/theme/light_theme.dart';
+import 'package:flutter/services.dart';
 
 class AppTheme {
+  static const lightSystemBarIcons = SystemUiOverlayStyle(
+    statusBarBrightness: Brightness.dark,
+    statusBarIconBrightness: Brightness.light,
+    systemNavigationBarIconBrightness: Brightness.light,
+  );
+
+  static const darkSystemBarIcons = SystemUiOverlayStyle(
+    statusBarBrightness: Brightness.light,
+    statusBarIconBrightness: Brightness.dark,
+    systemNavigationBarIconBrightness: Brightness.dark,
+  );
+
   static const String _latinFontFamily = 'Lato';
   static const String _farsiFontFamily = 'Vazir';
 

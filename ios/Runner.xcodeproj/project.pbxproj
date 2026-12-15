@@ -8,12 +8,14 @@
 
 /* Begin PBXBuildFile section */
 		12029794F6D5368143D1F105 /* VpnControlShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61D6F4BC7B5CBA6C492F8A27 /* VpnControlShared.swift */; };
+		A10C4B329E5D40E59B513809 /* AppleGoCrashQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10C4B319E5D40E59B513809 /* AppleGoCrashQueue.swift */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		19E682FA031165DCA52F085F /* DefyxControls.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CF5BBF040FE65BCE457FAE34 /* DefyxControls.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		28C13E7C101FB6A432AFB5D3 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D683E9F46E64BAD1683F7092 /* Pods_RunnerTests.framework */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		73958B804FBC3685B95CDDDC /* VpnControlShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61D6F4BC7B5CBA6C492F8A27 /* VpnControlShared.swift */; };
+		A10C4B339E5D40E59B513809 /* AppleGoCrashQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10C4B319E5D40E59B513809 /* AppleGoCrashQueue.swift */; };
 		7ED4B7F59E182EDE8681AC43 /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A69E3C3662E3F0DABBB40127 /* Pods_Runner.framework */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
@@ -92,6 +94,7 @@
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
 		5DA90C110E2AA4E13352E4B3 /* DefyxControls.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = DefyxControls.entitlements; sourceTree = "<group>"; };
 		61D6F4BC7B5CBA6C492F8A27 /* VpnControlShared.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VpnControlShared.swift; sourceTree = "<group>"; };
+		A10C4B319E5D40E59B513809 /* AppleGoCrashQueue.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppleGoCrashQueue.swift; sourceTree = "<group>"; };
 		62D73948FFF6F8E9F9BBCC5A /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		773D3F30D9172918672548FB /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
@@ -277,6 +280,7 @@
 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 				61D6F4BC7B5CBA6C492F8A27 /* VpnControlShared.swift */,
+				A10C4B319E5D40E59B513809 /* AppleGoCrashQueue.swift */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -607,6 +611,7 @@
 				A0CABC1D2DEF334C00154A44 /* vpn_service.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				12029794F6D5368143D1F105 /* VpnControlShared.swift in Sources */,
+				A10C4B329E5D40E59B513809 /* AppleGoCrashQueue.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -614,6 +619,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A10C4B339E5D40E59B513809 /* AppleGoCrashQueue.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

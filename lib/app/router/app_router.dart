@@ -8,6 +8,7 @@ import 'package:defyx_vpn/features/splash/presentation/splash_screen.dart';
 import 'package:defyx_vpn/features/settings/presentation/screens/settings_screen.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/split_tunnel_screen.dart';
 import 'package:defyx_vpn/features/speed_test/presentation/screens/speed_test_screen.dart';
+import 'package:defyx_vpn/features/premium/presentation/screens/premium_landing_screen.dart';
 import 'package:defyx_vpn/features/premium/presentation/screens/premium_screen.dart';
 import 'package:defyx_vpn/app/shell/navbar/defyx_navbar.dart';
 import 'package:defyx_vpn/app/router/page_transitions.dart';
@@ -94,6 +95,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: DefyxVPNRoutes.premium.route,
+            pageBuilder: (context, state) => createPageAnimation(
+              const PremiumLandingScreen(),
+              state.pageKey,
+              SlideDirection.rightToLeft,
+            ),
+          ),
+          GoRoute(
+            path: DefyxVPNRoutes.premiumMarketplace.route,
             pageBuilder: (context, state) => createPageAnimation(
               const PremiumScreen(),
               state.pageKey,

@@ -453,13 +453,31 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get deleteAccountConfirmation =>
-      'Ваш аккаунт будет удален навсегда. Это действие нельзя отменить. Продолжить?';
+      'Ваш аккаунт будет удален навсегда вместе с активным премиум-тарифом и балансом кошелька. Это действие нельзя отменить, и мы не сможем восстановить аккаунт.';
 
   @override
   String get deleteAccountSuccess => 'Аккаунт успешно удален.';
 
   @override
   String get deleteAccountFailed => 'Не удалось удалить аккаунт';
+
+  @override
+  String get deleteAccountTitle => 'Удалить аккаунт?';
+
+  @override
+  String deleteAccountTypeToConfirm(String word) {
+    return 'Для подтверждения введите $word ниже.';
+  }
+
+  @override
+  String get deleteAccountConfirmWord => 'УДАЛИТЬ';
+
+  @override
+  String get signOutTitle => 'Выйти из аккаунта?';
+
+  @override
+  String get signOutConfirmation =>
+      'Чтобы снова пользоваться премиум-способами подключения на этом устройстве, нужно будет снова войти в аккаунт.';
 
   @override
   String get settingsMarketplace => 'PREMIUM';
@@ -529,6 +547,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get marketplaceInfoGigabytes => 'ГБ';
 
   @override
+  String get marketplaceInfoMegabytes => 'МБ';
+
+  @override
   String get marketplaceInfoDays => 'дн.';
 
   @override
@@ -573,11 +594,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get privacyNoticeTelemetry =>
-      'Статистика использования и отчёты о сбоях отправляются в Google Firebase. Они включают название вашего интернет-провайдера, способ подключения и страну выхода VPN. Чтобы отключить это, выключите «Отправка диагностики» в настройках, в разделе «Диагностика и эксперименты».';
+      'Статистика использования и отчёты о сбоях отправляются в Google Firebase. Они включают название вашего интернет-провайдера, способ подключения и страну выхода VPN. Чтобы отключить это, выключите «Отправка диагностики» в настройках, в разделе «Диагностика и эксперименты». На Windows и Linux DefyxVPN передаёт отчёты о сбоях в Cloud Firestore.';
 
   @override
   String get privacyNoticeTelemetryOptIn =>
-      'Только если вы разрешите это ниже: статистика использования и отчёты о сбоях отправляются в Google Firebase. Они включают название вашего интернет-провайдера, способ подключения и страну выхода VPN.';
+      'Только если вы разрешите это ниже: статистика использования и отчёты о сбоях отправляются в Google Firebase. Они включают название вашего интернет-провайдера, способ подключения и страну выхода VPN. На Windows и Linux DefyxVPN передаёт отчёты о сбоях в Cloud Firestore.';
 
   @override
   String get privacyNoticeShareDiagnostics =>
@@ -756,4 +777,40 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsMethodsSubscription => 'Подписка';
+
+  @override
+  String get premiumLandingHeadline => 'ОТКРОЙТЕ';
+
+  @override
+  String get premiumLandingSubheadline => 'Больше возможностей';
+
+  @override
+  String get premiumLandingDescription =>
+      'Получите эксклюзивный доступ к выделенным серверам, выбору локации и работе без рекламы';
+
+  @override
+  String get premiumFeatureDedicatedServers => 'ВЫДЕЛЕННЫЕ СЕРВЕРЫ';
+
+  @override
+  String get premiumFeatureAdFree => 'БЕЗ РЕКЛАМЫ';
+
+  @override
+  String get premiumFeatureChooseLocation => 'ВЫБОР ЛОКАЦИИ';
+
+  @override
+  String get premiumFeatureHigherSpeeds => 'ВЫСОКАЯ СКОРОСТЬ';
+
+  @override
+  String get premiumUnlockAccess => 'ПОЛУЧИТЬ ДОСТУП';
+
+  @override
+  String get premiumLetsExplore => 'ПОСМОТРЕТЬ';
+
+  @override
+  String get nextConfigAction => 'СЛЕДУЮЩИЙ';
+
+  @override
+  String nextConfig(String action) {
+    return '$action КОНФИГ';
+  }
 }

@@ -711,7 +711,7 @@
     "description": "Permanent account deletion action"
   },
 
-  "deleteAccountConfirmation": "This permanently deletes your account and cannot be undone. Continue?",
+  "deleteAccountConfirmation": "Your account will be permanently deleted, along with any active Premium plan and your wallet balance. This can't be undone, and we can't restore it.",
   "@deleteAccountConfirmation": {
     "description": "Permanent account deletion confirmation"
   },
@@ -724,6 +724,37 @@
   "deleteAccountFailed": "Account deletion failed",
   "@deleteAccountFailed": {
     "description": "Account deletion failure message"
+  },
+
+  "deleteAccountTitle": "Delete your account?",
+  "@deleteAccountTitle": {
+    "description": "Title of the dialog that confirms permanent account deletion"
+  },
+
+  "deleteAccountTypeToConfirm": "To confirm, type {word} below.",
+  "@deleteAccountTypeToConfirm": {
+    "description": "Asks the user to type the confirmation word before the account can be deleted",
+    "placeholders": {
+      "word": {
+        "type": "String",
+        "example": "DELETE"
+      }
+    }
+  },
+
+  "deleteAccountConfirmWord": "DELETE",
+  "@deleteAccountConfirmWord": {
+    "description": "The word the user must type to confirm account deletion; keep it short and easy to type on this language's keyboard"
+  },
+
+  "signOutTitle": "Sign out?",
+  "@signOutTitle": {
+    "description": "Title of the dialog that confirms signing out"
+  },
+
+  "signOutConfirmation": "You'll need to sign in again to use your Premium connection methods on this device.",
+  "@signOutConfirmation": {
+    "description": "Explains what signing out means before the user confirms"
   },
 
   "settingsMarketplace": "PREMIUM",
@@ -832,6 +863,11 @@
     "description": "Gigabytes unit shown after the total data volume"
   },
 
+  "marketplaceInfoMegabytes": "MB",
+  "@marketplaceInfoMegabytes": {
+    "description": "Megabytes unit shown after the total data volume when it is below 1 GB"
+  },
+
   "marketplaceInfoDays": "Days",
   "@marketplaceInfoDays": {
     "description": "Days unit shown after the total subscription days"
@@ -896,11 +932,11 @@
     "description": "Privacy notice item about the app's own requests. Shown as a list item; the app draws the bullet, so do not add one."
   },
 
-  "privacyNoticeTelemetry": "Usage statistics and crash reports go to Google Firebase. They include your internet provider's name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments.",
+  "privacyNoticeTelemetry": "Usage statistics and crash reports go to Google Firebase. They include your internet provider's name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.",
   "@privacyNoticeTelemetry": {
     "description": "Privacy notice item about Firebase: on by default, turned off in Settings. Shown outside the EU, EEA, UK and Switzerland. Shown as a list item; the app draws the bullet, so do not add one."
   },
-  "privacyNoticeTelemetryOptIn": "Only if you allow it below: usage statistics and crash reports go to Google Firebase. They include your internet provider's name, the connection method and the country of the VPN exit.",
+  "privacyNoticeTelemetryOptIn": "Only if you allow it below: usage statistics and crash reports go to Google Firebase. They include your internet provider's name, the connection method and the country of the VPN exit. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.",
   "@privacyNoticeTelemetryOptIn": {
     "description": "Privacy notice item about Firebase, shown in the EU, EEA, UK and Switzerland, where the notice asks with a checkbox below it. Shown as a list item; the app draws the bullet, so do not add one."
   },
@@ -957,12 +993,12 @@
 
   "adTapToLearnMore": "Tap to learn more",
   "@adTapToLearnMore": {
-    "description": "Call to action on our own (in-house) ad banner, shown above a bouncing down arrow on phones"
+    "description": "Call to action on our own (in-house) ad banner, shown above a bouncing down arrow on phones; also under a tip in the tip box that opens a link"
   },
 
   "adClickToLearnMore": "Click to learn more",
   "@adClickToLearnMore": {
-    "description": "Call to action on our own (in-house) ad banner, shown above a bouncing down arrow on desktop"
+    "description": "Call to action on our own (in-house) ad banner, shown above a bouncing down arrow on desktop; also under a tip in the tip box that opens a link"
   },
 
   "premiumTitle": "Premium",
@@ -1177,5 +1213,66 @@
   "settingsMethodsSubscription": "Subscription",
   "@settingsMethodsSubscription": {
     "description": "Under a plan: the row for the plan's own config (its subscription), next to its locations and SOS backup"
+  },
+
+  "premiumLandingHeadline": "UNLOCK",
+  "@premiumLandingHeadline": {
+    "description": "Premium tab - first line of the headline, in large green letters, above premiumLandingSubheadline"
+  },
+
+  "premiumLandingSubheadline": "More Possibilities",
+  "@premiumLandingSubheadline": {
+    "description": "Premium tab - second line of the headline, under premiumLandingHeadline"
+  },
+
+  "premiumLandingDescription": "Get exclusive access to dedicated servers, preferred locations, and an ad-free experience",
+  "@premiumLandingDescription": {
+    "description": "Premium tab - text under the headline"
+  },
+
+  "premiumFeatureDedicatedServers": "DEDICATED SERVERS",
+  "@premiumFeatureDedicatedServers": {
+    "description": "Premium tab - feature badge"
+  },
+
+  "premiumFeatureAdFree": "AD-FREE",
+  "@premiumFeatureAdFree": {
+    "description": "Premium tab - feature badge"
+  },
+
+  "premiumFeatureChooseLocation": "CHOOSE YOUR LOCATION",
+  "@premiumFeatureChooseLocation": {
+    "description": "Premium tab - feature badge"
+  },
+
+  "premiumFeatureHigherSpeeds": "HIGHER SPEEDS",
+  "@premiumFeatureHigherSpeeds": {
+    "description": "Premium tab - feature badge"
+  },
+
+  "premiumUnlockAccess": "UNLOCK ACCESS",
+  "@premiumUnlockAccess": {
+    "description": "Premium tab - button shown when signed out; opens the Premium sign-in"
+  },
+
+  "premiumLetsExplore": "LET'S EXPLORE",
+  "@premiumLetsExplore": {
+    "description": "Premium tab - button shown when signed in; opens the Premium plans"
+  },
+
+  "nextConfigAction": "NEXT",
+  "@nextConfigAction": {
+    "description": "The word of nextConfig drawn in green: the action of the control"
+  },
+
+  "nextConfig": "{action} CONFIG",
+  "@nextConfig": {
+    "description": "Control under the ad on the main screen while connected: slide or tap it to switch to the next config. Keep it short, it sits in a small pill.",
+    "placeholders": {
+      "action": {
+        "type": "String",
+        "example": "NEXT"
+      }
+    }
   }
 }

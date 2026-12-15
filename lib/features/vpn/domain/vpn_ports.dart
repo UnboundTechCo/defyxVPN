@@ -17,10 +17,11 @@ abstract interface class VpnPermissionPort {
   Future<bool> verifyGateway();
 }
 
-/// Signing in through the VPN core. Each returns the account's token.
+/// Signing in through the VPN core. Each returns the account's token;
+/// [device] is this device as JSON (id, OS, name). A refusal throws.
 abstract interface class AccountLoginPort {
-  Future<String> login(String email, String password);
-  Future<String> loginByCode(String code);
+  Future<String> login(String email, String password, String device);
+  Future<String> loginByCode(String code, String device);
 }
 
 /// The flowline as the VPN core fetches, caches and verifies it.

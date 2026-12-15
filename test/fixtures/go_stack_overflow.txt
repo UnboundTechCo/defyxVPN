@@ -1,0 +1,291 @@
+
+runtime stack:
+runtime.throw({0x5678802?, 0x200000008?})
+	runtime/panic.go:1245 +0x48 fp=0x20e122c50 sp=0x20e122c20 pc=0x565ac28
+runtime.newstack()
+	runtime/stack.go:1207 +0x5dd fp=0x20e122d80 sp=0x20e122c50 pc=0x564071d
+runtime.morestack()
+	runtime/asm_amd64.s:650 +0x7b fp=0x20e122d88 sp=0x20e122d80 pc=0x565e9bb
+
+goroutine 19 gp=0x2516ecf84780 m=0 mp=0x573ce00 [running]:
+strings.TrimSpace({0x0?, 0x0?})
+	strings/strings.go:1089 +0xfa fp=0x2516ed7e03a8 sp=0x2516ed7e03a0 pc=0x567599a
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:24 +0x45 fp=0x2516ed7e0430 sp=0x2516ed7e03a8 pc=0x5676b65
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516ed7e04b0 sp=0x2516ed7e0430 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516ed7e0538 sp=0x2516ed7e04b0 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516ed7e05b8 sp=0x2516ed7e0538 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516ed7e0640 sp=0x2516ed7e05b8 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516ed7e06c0 sp=0x2516ed7e0640 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516ed7e0748 sp=0x2516ed7e06c0 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516ed7e07c8 sp=0x2516ed7e0748 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516ed7e0850 sp=0x2516ed7e07c8 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516ed7e08d0 sp=0x2516ed7e0850 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516ed7e0958 sp=0x2516ed7e08d0 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516ed7e09d8 sp=0x2516ed7e0958 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516ed7e0a60 sp=0x2516ed7e09d8 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516ed7e0ae0 sp=0x2516ed7e0a60 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516ed7e0b68 sp=0x2516ed7e0ae0 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516ed7e0be8 sp=0x2516ed7e0b68 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516ed7e0c70 sp=0x2516ed7e0be8 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516ed7e0cf0 sp=0x2516ed7e0c70 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516ed7e0d78 sp=0x2516ed7e0cf0 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516ed7e0df8 sp=0x2516ed7e0d78 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516ed7e0e80 sp=0x2516ed7e0df8 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516ed7e0f00 sp=0x2516ed7e0e80 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516ed7e0f88 sp=0x2516ed7e0f00 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516ed7e1008 sp=0x2516ed7e0f88 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516ed7e1090 sp=0x2516ed7e1008 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516ed7e1110 sp=0x2516ed7e1090 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516ed7e1198 sp=0x2516ed7e1110 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516ed7e1218 sp=0x2516ed7e1198 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516ed7e12a0 sp=0x2516ed7e1218 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516ed7e1320 sp=0x2516ed7e12a0 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516ed7e13a8 sp=0x2516ed7e1320 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516ed7e1428 sp=0x2516ed7e13a8 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516ed7e14b0 sp=0x2516ed7e1428 pc=0x5676c6a
+...95218 frames elided...
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516edfdf008 sp=0x2516edfdef88 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516edfdf090 sp=0x2516edfdf008 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516edfdf110 sp=0x2516edfdf090 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516edfdf198 sp=0x2516edfdf110 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516edfdf218 sp=0x2516edfdf198 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516edfdf2a0 sp=0x2516edfdf218 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516edfdf320 sp=0x2516edfdf2a0 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516edfdf3a8 sp=0x2516edfdf320 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516edfdf428 sp=0x2516edfdf3a8 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516edfdf4b0 sp=0x2516edfdf428 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516edfdf530 sp=0x2516edfdf4b0 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516edfdf5b8 sp=0x2516edfdf530 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516edfdf638 sp=0x2516edfdf5b8 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516edfdf6c0 sp=0x2516edfdf638 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516edfdf740 sp=0x2516edfdf6c0 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516edfdf7c8 sp=0x2516edfdf740 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516edfdf848 sp=0x2516edfdf7c8 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516edfdf8d0 sp=0x2516edfdf848 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516edfdf950 sp=0x2516edfdf8d0 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516edfdf9d8 sp=0x2516edfdf950 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516edfdfa58 sp=0x2516edfdf9d8 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516edfdfae0 sp=0x2516edfdfa58 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516edfdfb60 sp=0x2516edfdfae0 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516edfdfbe8 sp=0x2516edfdfb60 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516edfdfc68 sp=0x2516edfdfbe8 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516edfdfcf0 sp=0x2516edfdfc68 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516edfdfd70 sp=0x2516edfdfcf0 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516edfdfdf8 sp=0x2516edfdfd70 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:59
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x0?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0x109 fp=0x2516edfdfe78 sp=0x2516edfdfdf8 pc=0x5676aa9
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs-range1({0x567b074?, 0xe?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:30 +0x14a fp=0x2516edfdff00 sp=0x2516edfdfe78 pc=0x5676c6a
+strings.splitSeq.func1(...)
+	strings/iter.go:54
+github.com/unboundtech/dxcore/DXcore/common/xray.ParseConfigs({0x567b066?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/xray/shared.go:23 +0xd6 fp=0x2516edfdff80 sp=0x2516edfdff00 pc=0x5676a76
+github.com/unboundtech/dxcore/DXcore/common.tryStep(...)
+	github.com/unboundtech/dxcore/DXcore/common/vpn.go:13
+github.com/unboundtech/dxcore/DXcore/common.startVPN({0x567b066?, 0x0?})
+	github.com/unboundtech/dxcore/DXcore/common/vpn.go:9 +0x4c fp=0x2516edfdffc0 sp=0x2516edfdff80 pc=0x5676e4c
+github.com/unboundtech/dxcore/DXcore/common.StartVPN.gowrap1()
+	github.com/unboundtech/dxcore/DXcore/common/vpn.go:17 +0x1b fp=0x2516edfdffe0 sp=0x2516edfdffc0 pc=0x5676f9b
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x2516edfdffe8 sp=0x2516edfdffe0 pc=0x5660241
+created by github.com/unboundtech/dxcore/DXcore/common.StartVPN in goroutine 1
+	github.com/unboundtech/dxcore/DXcore/common/vpn.go:17 +0x67
+
+goroutine 1 gp=0x2516ece041e0 m=nil [chan receive]:
+runtime.gopark(0x591ccf8?, 0x6?, 0x18?, 0x6e?, 0x5670373?)
+	runtime/proc.go:474 +0xca fp=0x2516ece86de8 sp=0x2516ece86dc8 pc=0x565ad0a
+runtime.chanrecv(0x2516ecf94070, 0x0, 0x1)
+	runtime/chan.go:667 +0x4ae fp=0x2516ece86e60 sp=0x2516ece86de8 pc=0x55f7ace
+runtime.chanrecv1(0x567b066?, 0x1c?)
+	runtime/chan.go:509 +0x12 fp=0x2516ece86e88 sp=0x2516ece86e60 pc=0x55f7612
+main.main()
+	github.com/unboundtech/dxcore/cmd/crash/main.go:15 +0x68 fp=0x2516ece86eb8 sp=0x2516ece86e88 pc=0x5677028
+runtime.main()
+	runtime/proc.go:302 +0x427 fp=0x2516ece86fe0 sp=0x2516ece86eb8 pc=0x5629d87
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x2516ece86fe8 sp=0x2516ece86fe0 pc=0x5660241
+
+goroutine 2 gp=0x2516ece04780 m=nil [force gc (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:474 +0xca fp=0x2516ece68fa8 sp=0x2516ece68f88 pc=0x565ad0a
+runtime.goparkunlock(...)
+	runtime/proc.go:480
+runtime.forcegchelper()
+	runtime/proc.go:387 +0xb3 fp=0x2516ece68fe0 sp=0x2516ece68fa8 pc=0x562a053
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x2516ece68fe8 sp=0x2516ece68fe0 pc=0x5660241
+created by runtime.init.7 in goroutine 1
+	runtime/proc.go:375 +0x1a
+
+goroutine 3 gp=0x2516ece04d20 m=nil [GC sweep wait]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:474 +0xca fp=0x2516ece69788 sp=0x2516ece69768 pc=0x565ad0a
+runtime.goparkunlock(...)
+	runtime/proc.go:480
+runtime.bgsweep(0x2516ece26100)
+	runtime/mgcsweep.go:279 +0x94 fp=0x2516ece697c8 sp=0x2516ece69788 pc=0x56167f4
+runtime.gcenable.gowrap1()
+	runtime/mgc.go:214 +0x17 fp=0x2516ece697e0 sp=0x2516ece697c8 pc=0x5654777
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x2516ece697e8 sp=0x2516ece697e0 pc=0x5660241
+created by runtime.gcenable in goroutine 1
+	runtime/mgc.go:214 +0x66
+
+goroutine 4 gp=0x2516ece04f00 m=nil [GC scavenge wait]:
+runtime.gopark(0x2516ece26100?, 0x567fa80?, 0x1?, 0x0?, 0x2516ece04f00?)
+	runtime/proc.go:474 +0xca fp=0x2516ece69f78 sp=0x2516ece69f58 pc=0x565ad0a
+runtime.goparkunlock(...)
+	runtime/proc.go:480
+runtime.(*scavengerState).park(0x573be00)
+	runtime/mgcscavenge.go:425 +0x49 fp=0x2516ece69fa8 sp=0x2516ece69f78 pc=0x56143a9
+runtime.bgscavenge(0x2516ece26100)
+	runtime/mgcscavenge.go:653 +0x3c fp=0x2516ece69fc8 sp=0x2516ece69fa8 pc=0x56148fc
+runtime.gcenable.gowrap2()
+	runtime/mgc.go:215 +0x17 fp=0x2516ece69fe0 sp=0x2516ece69fc8 pc=0x5654737
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x2516ece69fe8 sp=0x2516ece69fe0 pc=0x5660241
+created by runtime.gcenable in goroutine 1
+	runtime/mgc.go:215 +0xa5
+
+goroutine 17 gp=0x2516ecf843c0 m=nil [GOMAXPROCS updater (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:474 +0xca fp=0x2516ece64788 sp=0x2516ece64768 pc=0x565ad0a
+runtime.goparkunlock(...)
+	runtime/proc.go:480
+runtime.updateMaxProcsGoroutine()
+	runtime/proc.go:7146 +0xe7 fp=0x2516ece647e0 sp=0x2516ece64788 pc=0x56371e7
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x2516ece647e8 sp=0x2516ece647e0 pc=0x5660241
+created by runtime.defaultGOMAXPROCSUpdateEnable in goroutine 1
+	runtime/proc.go:7134 +0x37
+
+goroutine 18 gp=0x2516ecf845a0 m=nil [finalizer wait]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:474 +0xca fp=0x2516ece64e20 sp=0x2516ece64e00 pc=0x565ad0a
+runtime.runFinalizers()
+	runtime/mfinal.go:210 +0x107 fp=0x2516ece64fe0 sp=0x2516ece64e20 pc=0x5607ba7
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x2516ece64fe8 sp=0x2516ece64fe0 pc=0x5660241
+created by runtime.createfing in goroutine 1
+	runtime/mfinal.go:172 +0x3d

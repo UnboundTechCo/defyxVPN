@@ -23,6 +23,15 @@ mixin VpnEngineCalls {
 
   Future<void> stopVPN() async => await vpnChannel.invokeMethod('stopVPN');
 
+  /// Asks the core to move on to its next config; false when it can't.
+  Future<bool> nextStep() async {
+    try {
+      return (await vpnChannel.invokeMethod<bool>('nextStep')) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<bool?> connectVpn({String? mode, String? rules, String? apps}) async =>
       await vpnChannel.invokeMethod<bool>('connect', {
         if (mode != null) "mode": mode,

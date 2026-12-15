@@ -62,7 +62,7 @@ void main() {
       expect(find.byType(SubscriptionUsageRingShimmer), findsNothing);
       expect(find.byType(SubscriptionUsageRing), findsNWidgets(2));
       expect(find.text('99/300 GB', findRichText: true), findsOneWidget);
-      expect(find.text('3/60 DAYS', findRichText: true), findsOneWidget);
+      expect(find.text('3/60 Days', findRichText: true), findsOneWidget);
       expect(find.text('REMAINING DATA'), findsOneWidget);
       expect(find.text('REMAINING TIME'), findsOneWidget);
       expect(
@@ -91,7 +91,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('--/GB', findRichText: true), findsOneWidget);
+      expect(find.text('--/ GB', findRichText: true), findsOneWidget);
 
       service.usage = Completer();
       await tester.tap(find.text('RETRY'));

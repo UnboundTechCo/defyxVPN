@@ -2,12 +2,11 @@ import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/app/router/app_screen_provider.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/defyx_nav_item.dart';
+import 'package:defyx_vpn/app/shell/navbar/widgets/nav_info_button.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_dialog.dart';
 import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
-import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
@@ -23,6 +22,7 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
   late FocusNode _speedTestFocusNode;
   late FocusNode _homeFocusNode;
   late FocusNode _settingsFocusNode;
+  late FocusNode _premiumFocusNode;
   late FocusNode _infoBtnFocusNode;
 
   @override
@@ -31,6 +31,7 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
     _speedTestFocusNode = FocusNode();
     _homeFocusNode = FocusNode();
     _settingsFocusNode = FocusNode();
+    _premiumFocusNode = FocusNode();
     _infoBtnFocusNode = FocusNode();
   }
 
@@ -39,6 +40,7 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
     _speedTestFocusNode.dispose();
     _homeFocusNode.dispose();
     _settingsFocusNode.dispose();
+    _premiumFocusNode.dispose();
     _infoBtnFocusNode.dispose();
     super.dispose();
   }
@@ -46,110 +48,99 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
   @override
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).uri.path;
+    if (location == DefyxVPNRoutes.premiumMarketplace.route) {
+      return const SizedBox.shrink();
+    }
+
     final currentScreen = _getCurrentScreenFromLocation(location);
     final settingsLoading = ref.watch(settingsLoadingProvider);
-
-    final isPremiumScreen = currentScreen == AppScreen.premium;
-
-    if (isPremiumScreen) return const SizedBox.shrink();
 
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.only(bottom: NavBarMetrics.bottomPadding.h),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Container(
-              width: 200.w,
-              height: NavBarMetrics.barHeight(Theme.of(context).platform),
-              decoration: BoxDecoration(
-                color: Colors.black,
-                borderRadius: BorderRadius.circular(100.r),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  DefyxNavItem(
-                    screen: AppScreen.speedTest,
-                    icon: "speed",
-                    current: currentScreen,
-                    onTap: () => _handleSpeedTest(context, ref),
-                    focusNode: _speedTestFocusNode,
-                  ),
-                  DefyxNavItem(
-                    screen: AppScreen.home,
-                    icon: "chield",
-                    current: currentScreen,
-                    onTap: () => _navigateToHome(context),
-                    focusNode: _homeFocusNode,
-                  ),
-                  DefyxNavItem(
-                    screen: AppScreen.settings,
-                    icon: "settings",
-                    isLoading: settingsLoading,
-                    current: currentScreen,
-                    onTap: () => _navigateToSettings(context),
-                    focusNode: _settingsFocusNode,
-                  ),
-                ],
-              ),
-            ),
-            Positioned(
-              right: 24.w,
-              child: TvFocusable(
-                focusNode: _infoBtnFocusNode,
-                onTap: () => _showShareDialog(context, ref),
-                shape: BoxShape.circle,
+        child: LayoutBuilder(
+          builder: (context, constraints) => Stack(
+            alignment: Alignment.centerLeft,
+            children: [
+              Padding(
+                padding: EdgeInsets.only(
+                  left: NavBarMetrics.barLeft(constraints.maxWidth),
+                ),
                 child: Container(
-                  width: NavBarMetrics.infoButtonSize.w,
-                  height: NavBarMetrics.infoButtonSize.w,
-                  decoration: const BoxDecoration(
+                  width: NavBarMetrics.barWidth.w,
+                  height: NavBarMetrics.barHeight(Theme.of(context).platform),
+                  decoration: BoxDecoration(
                     color: Colors.black,
-                    shape: BoxShape.circle,
+                    borderRadius: BorderRadius.circular(100.r),
                   ),
-                  child: Center(
-                    child: SvgPicture.asset(
-                      'assets/icons/info.svg',
-                      width: 25.w,
-                      height: 25.w,
-                      colorFilter: const ColorFilter.mode(
-                        Colors.white,
-                        BlendMode.srcIn,
-                      ),
+                  // The same order in RTL and LTR locales.
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        DefyxNavItem(
+                          screen: AppScreen.speedTest,
+                          icon: "speed",
+                          current: currentScreen,
+                          onTap: () => _go(DefyxVPNRoutes.speedTest),
+                          focusNode: _speedTestFocusNode,
+                        ),
+                        DefyxNavItem(
+                          screen: AppScreen.premium,
+                          icon: "crown_outline",
+                          current: currentScreen,
+                          onTap: () => _go(DefyxVPNRoutes.premium),
+                          focusNode: _premiumFocusNode,
+                        ),
+                        DefyxNavItem(
+                          screen: AppScreen.home,
+                          icon: "chield",
+                          current: currentScreen,
+                          onTap: () => _go(DefyxVPNRoutes.main),
+                          focusNode: _homeFocusNode,
+                        ),
+                        DefyxNavItem(
+                          screen: AppScreen.settings,
+                          icon: "settings",
+                          isLoading: settingsLoading,
+                          current: currentScreen,
+                          onTap: () => _go(DefyxVPNRoutes.settings),
+                          focusNode: _settingsFocusNode,
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+              Positioned(
+                right: NavBarMetrics.infoButtonMargin.w,
+                child: NavInfoButton(
+                  focusNode: _infoBtnFocusNode,
+                  onTap: () => _showShareDialog(context, ref),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  void _handleSpeedTest(BuildContext context, WidgetRef ref) {
-    context.go(DefyxVPNRoutes.speedTest.route);
-  }
-
-  void _navigateToHome(BuildContext context) {
-    context.go(DefyxVPNRoutes.main.route);
-  }
-
-  void _navigateToSettings(BuildContext context) {
-    context.go(DefyxVPNRoutes.settings.route);
-  }
+  void _go(DefyxVPNRoutes route) => context.go(route.route);
 
   AppScreen _getCurrentScreenFromLocation(String location) {
     if (location.startsWith(DefyxVPNRoutes.settings.route)) {
       return AppScreen.settings;
+    }
+    if (location.startsWith(DefyxVPNRoutes.premium.route)) {
+      return AppScreen.premium;
     }
     switch (location) {
       case '/main':
         return AppScreen.home;
       case '/speedTest':
         return AppScreen.speedTest;
-      case "/premium":
-        return AppScreen.premium;
       default:
         return AppScreen.home;
     }

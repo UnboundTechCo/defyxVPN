@@ -24,6 +24,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
 import androidx.core.app.ActivityCompat
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -243,6 +244,19 @@ class MainActivity : FlutterActivity() {
         if (!vpnServiceStarted) startVpnService()
     }
 
+    override fun onPostResume() {
+        super.onPostResume()
+
+        // Android 15+ already enforces edge-to-edge for our target. On older
+        // versions, configure the bars after Flutter restores its window flags.
+        if (Build.VERSION.SDK_INT in Build.VERSION_CODES.O until Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            WindowCompat.enableEdgeToEdge(window)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.isNavigationBarContrastEnforced = true
+            }
+        }
+    }
+
     // Android refuses to start a service while the app counts as in the
     // background, which it can still be in onCreate (an activity created
     // behind the lock screen, for one). Tried again once it is in front.
@@ -287,6 +301,7 @@ class MainActivity : FlutterActivity() {
                 "getFlag" -> getFlag(result)
                 "startVPN" -> startVPN(call.arguments as? Map<String, Any>, result)
                 "stopVPN" -> stopVPN(result)
+                "nextStep" -> nextStep(result)
                 "getInstalledApps" -> getInstalledApps(result)
                 "getAppIcon" -> getAppIcon(call.argument<String>("packageName"), result)
                 "grantVpnPermission" -> grantVpnPermission(result)
@@ -383,9 +398,13 @@ class MainActivity : FlutterActivity() {
             }
         } catch (e: SecurityException) {
             Log.e(TAG, "SecurityException requesting VPN permission", e)
+            // Answered here; a dialog result that still comes must not
+            // answer it again.
+            if (pendingVpnResult === result) pendingVpnResult = null
             result.error("VPN_PERMISSION_DENIED", "VPN permission denied", e.message)
         } catch (e: Exception) {
             Log.e(TAG, "Exception requesting VPN permission", e)
+            if (pendingVpnResult === result) pendingVpnResult = null
             result.error("VPN_PERMISSION_ERROR", "Failed to request VPN permission", e.message)
         }
     }
@@ -498,6 +517,13 @@ class MainActivity : FlutterActivity() {
                     result.error("PING_ERROR", "Failed to Stop VPN", e.localizedMessage)
                 }
             }
+        }
+    }
+
+    private fun nextStep(result: MethodChannel.Result) {
+        CoroutineScope(Dispatchers.IO).launch {
+            val switched = DefyxVpnService.getInstance().nextStep()
+            withContext(Dispatchers.Main) { result.success(switched) }
         }
     }
 
@@ -750,7 +776,8 @@ class MainActivity : FlutterActivity() {
                     }
                     return@launch
                 }
-                val loginResult = DefyxVpnService.getInstance().login(email, password)
+                val device = args?.get("device") as? String ?: ""
+                val loginResult = DefyxVpnService.getInstance().login(email, password, device)
                 result.success(loginResult)
             } catch (e: Exception) {
                 Log.e("Login", "Login failed: ${e.message}", e)
@@ -775,7 +802,8 @@ class MainActivity : FlutterActivity() {
                     }
                     return@launch
                 }
-                val loginResult = DefyxVpnService.getInstance().loginByCode(code)
+                val device = args?.get("device") as? String ?: ""
+                val loginResult = DefyxVpnService.getInstance().loginByCode(code, device)
                 result.success(loginResult)
             } catch (e: Exception) {
                 Log.e("Login by code", "Login failed: ${e.message}", e)
@@ -791,13 +819,28 @@ class MainActivity : FlutterActivity() {
  * Replies to Flutter on the main thread, where the embedding expects them,
  * whichever thread the handler finished on. Several handlers finish on
  * Dispatchers.IO.
+ *
+ * Only the first reply goes through. Flutter throws on a second one, and a
+ * VPN permission answered twice crashed the app that way (Crashlytics:
+ * "Reply already submitted" from onActivityResult, on a Xiaomi TV).
  */
 private class MainThreadResult(private val result: MethodChannel.Result) : MethodChannel.Result {
+    // Read and written on the main thread only.
+    private var replied = false
+
     private fun reply(block: () -> Unit) {
+        val once: () -> Unit = {
+            if (replied) {
+                Log.w(TAG, "A method call was answered twice; the second answer is dropped")
+            } else {
+                replied = true
+                block()
+            }
+        }
         if (Looper.myLooper() == Looper.getMainLooper()) {
-            block()
+            once()
         } else {
-            mainHandler.post(block)
+            mainHandler.post(once)
         }
     }
 

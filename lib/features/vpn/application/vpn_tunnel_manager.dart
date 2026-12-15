@@ -65,6 +65,7 @@ class VpnTunnelManager {
     _vpn.log.addLog(
       '[ERROR] Tunnel not created: ${reason ?? "unknown reason"}',
     );
+    _vpn.logAttemptFailed('tunnel_failed');
     await _vpn.bridge.stopVPN();
     _vpn.setConnectionTotalSteps(0);
     _vpn.setConnectionStep(0);
@@ -79,6 +80,7 @@ class VpnTunnelManager {
   }
 
   Future<void> onProxyStopped({required bool keepConnectionStatus}) async {
+    _vpn.logAttemptFailed('stopped');
     final connectionNotifier = _vpn.connection;
     final proxyLost = _vpn.status == ConnectionStatus.connected;
 
@@ -122,6 +124,7 @@ class VpnTunnelManager {
   }
 
   Future<void> onTunnelClosed() async {
+    _vpn.logAttemptFailed('service_destroyed');
     final connectionNotifier = _vpn.connection;
     connectionNotifier.setDisconnecting();
     final vpnData = await _vpn.vpnData();

@@ -6,7 +6,7 @@ import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart'
 import 'package:defyx_vpn/features/vpn/application/vpn.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/widgets.dart' hide ConnectionState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -157,7 +157,7 @@ class VpnHarness {
 
   void setStatus(ConnectionStatus status) {
     final notifier = container.read(connectionStateProvider.notifier);
-    notifier.state = notifier.state.copyWith(status: status);
+    notifier.state = ConnectionState(status: status);
   }
 
   void reset() {

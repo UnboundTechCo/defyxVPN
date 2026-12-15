@@ -3,26 +3,36 @@ import 'dart:io';
 
 import 'package:defyx_vpn/features/premium/data/purchase/purchase_diagnostics.dart';
 import 'package:defyx_vpn/features/premium/data/purchase/purchase_messages.dart';
+import 'package:defyx_vpn/features/premium/data/purchase/purchase_recovery.dart';
 import 'package:defyx_vpn/features/premium/data/purchase/purchase_stream_handler.dart';
 import 'package:defyx_vpn/features/premium/data/purchase/purchase_verification.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:defyx_vpn/features/premium/data/api/premium_api_service.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
 /// Tops the wallet balance up through App Store or Google Play: loads the
 /// products, buys one, and has the backend verify and credit it.
 class BalancePurchaseService extends ChangeNotifier {
   BalancePurchaseService({
-    required this.ref,
+    required this.premiumApi,
     required this.productIds,
     required Future<void> Function() refreshBalance,
-  }) : _refreshBalance = refreshBalance;
+    @visibleForTesting bool? hasStore,
+  }) : _refreshBalance = refreshBalance,
+       _hasStore =
+           hasStore ??
+           (Platform.isAndroid || Platform.isIOS || Platform.isMacOS);
 
-  final WidgetRef ref;
+  /// The premium backend, which verifies and credits purchases.
+  final Future<PremiumApiService> Function() premiumApi;
   final Set<String> productIds;
   final Future<void> Function() _refreshBalance;
   final InAppPurchase _store = InAppPurchase.instance;
-  late PurchaseDiagnostics _log;
+
+  /// Whether this platform sells through App Store or Google Play.
+  final bool _hasStore;
+  PurchaseDiagnostics _log = PurchaseDiagnostics(_newCorrelationId());
+  final Set<String> _processing = <String>{};
 
   StreamSubscription<List<PurchaseDetails>>? _subscription;
   List<ProductDetails> _products = <ProductDetails>[];
@@ -35,18 +45,22 @@ class BalancePurchaseService extends ChangeNotifier {
   Set<String> missingProductIds = <String>{};
   Completer<void>? _purchaseCompletion;
 
+  static String _newCorrelationId() =>
+      DateTime.now().toUtc().microsecondsSinceEpoch.toRadixString(16);
+
   List<ProductDetails> get products => List.unmodifiable(_products);
 
-  PurchaseVerification get _verification => PurchaseVerification(_store, _log);
+  PurchaseVerification get _verification =>
+      PurchaseVerification(_store, _log, premiumApi);
 
   Future<void> initialize() async {
-    _log = PurchaseDiagnostics(
-      DateTime.now().toUtc().microsecondsSinceEpoch.toRadixString(16),
-    );
-    _subscription ??= _store.purchaseStream.listen(
-      _updates.handle,
-      onError: _updates.handleError,
-    );
+    _log = PurchaseDiagnostics(_newCorrelationId());
+    if (_hasStore) {
+      _subscription ??= _store.purchaseStream.listen(
+        _updates.handle,
+        onError: _updates.handleError,
+      );
+    }
 
     isLoading = true;
     errorMessage = null;
@@ -54,7 +68,7 @@ class BalancePurchaseService extends ChangeNotifier {
 
     try {
       _log.log('store_availability', outcome: 'started');
-      isStoreAvailable = await _store.isAvailable();
+      isStoreAvailable = _hasStore && await _store.isAvailable();
       _log.log(
         'store_availability',
         outcome: isStoreAvailable ? 'available' : 'unavailable',
@@ -64,10 +78,7 @@ class BalancePurchaseService extends ChangeNotifier {
         throw StateError('App Store or Google Play is unavailable');
       }
 
-      await Future.wait(<Future<void>>[
-        _loadProducts(),
-        Future<void>.sync(_refreshBalance),
-      ]);
+      await Future.wait(<Future<void>>[_loadProducts(), _recovery.run()]);
     } catch (error) {
       _log.log('initialization', error: error);
       errorMessage = purchaseErrorMessage(error);
@@ -84,12 +95,8 @@ class BalancePurchaseService extends ChangeNotifier {
     notifyListeners();
   }
 
-  ProductDetails? productById(String productId) {
-    for (final product in _products) {
-      if (product.id == productId) return product;
-    }
-    return null;
-  }
+  ProductDetails? productById(String productId) =>
+      _products.where((product) => product.id == productId).firstOrNull;
 
   Future<void> purchase(String productId) async {
     if (!isStoreAvailable) {
@@ -111,20 +118,7 @@ class BalancePurchaseService extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final started = await _store.buyConsumable(
-        purchaseParam: PurchaseParam(productDetails: product),
-        autoConsume: Platform.isIOS || Platform.isMacOS,
-      );
-      if (!started) {
-        throw StateError('The purchase could not be started');
-      }
-      _log.log('purchase_request', productId: productId, outcome: 'accepted');
-
-      await completion.future.timeout(
-        const Duration(minutes: 2),
-        onTimeout: () =>
-            throw TimeoutException('The purchase verification timed out'),
-      );
+      await _verification.buy(product, completion.future);
     } catch (error) {
       _log.log('purchase_request', productId: productId, error: error);
       isPurchasing = false;
@@ -137,6 +131,18 @@ class BalancePurchaseService extends ChangeNotifier {
       }
     }
   }
+
+  /// See [GooglePlayRecovery.runIfStoreAvailable].
+  Future<void> recoverPendingPurchases() => _recovery.runIfStoreAvailable();
+
+  late final GooglePlayRecovery _recovery = GooglePlayRecovery(
+    store: _store,
+    productIds: productIds,
+    processing: _processing,
+    credit: (purchase) async => balance = await _verification.credit(purchase),
+    log: () => _log,
+    refreshBalance: _refreshBalance,
+  );
 
   Future<void> recoverPurchases() async {
     errorMessage = null;
@@ -153,13 +159,12 @@ class BalancePurchaseService extends ChangeNotifier {
   }
 
   late final PurchaseStreamHandler _updates = PurchaseStreamHandler(
-    ref: ref,
+    processing: _processing,
     verification: () => _verification,
     log: () => _log,
     onUpdate: (update) {
       isPurchasing = update.purchasing;
-      errorMessage = update.errorMessage;
-      final message = update.errorMessage;
+      final message = errorMessage = update.errorMessage;
       if (message != null) _completePurchaseWithError(StateError(message));
       notifyListeners();
     },
@@ -183,9 +188,7 @@ class BalancePurchaseService extends ChangeNotifier {
 
   void _completePurchaseWithError(Object error) {
     final completion = _purchaseCompletion;
-    if (completion != null && !completion.isCompleted) {
-      completion.completeError(error);
-    }
+    if (completion?.isCompleted == false) completion!.completeError(error);
   }
 
   @override

@@ -1,7 +1,9 @@
 import 'package:defyx_vpn/app/router/dpad_shell_page.dart';
+import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/core/tv/dpad_traversal_policy.dart';
 import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// D-pad/keyboard traversal for the whole app. Content focused inside a
 /// shell page is kept clear of the floating nav bar.
@@ -24,7 +26,8 @@ Size appDesignSize(Size size) {
   return const Size(393, 852);
 }
 
-/// Wraps every route: fixed text scale and D-pad traversal.
+/// Wraps every route: fixed text scale, dark system bar icons and D-pad
+/// traversal.
 Widget appFrameBuilder(BuildContext context, Widget? child) {
   // DISABLED: DesktopPlatformHandler overrides VPN channel handler in native code
   // Desktop features (tray menu, etc.) are handled directly in native Linux/Windows code
@@ -34,9 +37,12 @@ Widget appFrameBuilder(BuildContext context, Widget? child) {
 
   return MediaQuery(
     data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(1.0)),
-    child: FocusTraversalGroup(
-      policy: _dpadTraversalPolicy,
-      child: child ?? const SizedBox.shrink(),
+    child: AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.darkSystemBarIcons,
+      child: FocusTraversalGroup(
+        policy: _dpadTraversalPolicy,
+        child: child ?? const SizedBox.shrink(),
+      ),
     ),
   );
 }

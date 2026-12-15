@@ -823,6 +823,25 @@ void VPNChannelHandler::HandleMethodCall(FlMethodChannel *channel,
 
             FinishWithBool(method_call, true);
         }
+        else if (strcmp(method, "nextStep") == 0)
+        {
+            const bool switching = defyx_core::NextStep();
+            if (switching)
+            {
+                {
+                    std::lock_guard<std::mutex> lock(self->status_mutex_);
+                    self->vpn_status_ = "connecting";
+                }
+
+                if (self->system_tray_)
+                {
+                    self->system_tray_->UpdateIcon(SystemTray::TrayIconStatus::Connecting);
+                    self->system_tray_->UpdateTooltip("DefyxVPN - Connecting ...");
+                    self->system_tray_->UpdateConnectionStatus(SystemTray::ConnectionStatus::Connecting);
+                }
+            }
+            FinishWithBool(method_call, switching);
+        }
         else if (strcmp(method, "stopVPN") == 0)
         {
             {
@@ -919,8 +938,9 @@ void VPNChannelHandler::HandleMethodCall(FlMethodChannel *channel,
                 FinishWithError(method_call, "INVALID_ARGUMENT", "email or password is missing or empty");
                 return;
             }
-            RunLoginInBackground(method_call, [email, password]()
-                                 { return defyx_core::Login(email, password); });
+            std::string device = LookupString(args, "device");
+            RunLoginInBackground(method_call, [email, password, device]()
+                                 { return defyx_core::Login(email, password, device); });
         }
         else if (strcmp(method, "loginByCode") == 0)
         {
@@ -931,8 +951,9 @@ void VPNChannelHandler::HandleMethodCall(FlMethodChannel *channel,
                 FinishWithError(method_call, "INVALID_ARGUMENT", "code is missing or empty");
                 return;
             }
-            RunLoginInBackground(method_call, [code]()
-                                 { return defyx_core::LoginByCode(code); });
+            std::string device = LookupString(args, "device");
+            RunLoginInBackground(method_call, [code, device]()
+                                 { return defyx_core::LoginByCode(code, device); });
         }
         else if (strcmp(method, "canPlayAudio") == 0)
         {

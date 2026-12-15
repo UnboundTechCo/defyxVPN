@@ -22,29 +22,58 @@ String? tunnelLogText(Map<String, dynamic> message) {
   return text.isEmpty ? null : text;
 }
 
-/// Hands each non-blank chunk [process] prints to [onOutput], and when it
-/// exits before [handshake] completes, reports why to [onExitedEarly] and
-/// completes [handshake] with false.
-void watchTunnelProcess(
+/// What the tunnel process prints, as it comes: [goCrash] collects a Go
+/// panic or fatal error from its stderr, and [done] completes once both of
+/// its output streams have ended.
+class TunnelProcessOutput {
+  TunnelProcessOutput(this.done, this.goCrash);
+
+  final Future<void> done;
+  final StringBuffer goCrash;
+}
+
+/// The most of a Go crash kept from stderr.
+const int _maxGoCrashChars = 48 * 1024;
+
+/// Hands each non-blank line [process] prints to [onOutput], and when it
+/// exits before [handshake] completes, reports its exit code to
+/// [onExitedEarly] and completes [handshake] with false. Null without a
+/// process.
+TunnelProcessOutput? watchTunnelProcess(
   Process? process,
   Completer<bool> handshake, {
   required void Function(String text) onOutput,
-  required void Function(String error) onExitedEarly,
+  required void Function(int code) onExitedEarly,
 }) {
-  final StringBuffer output = StringBuffer();
-  void collect(String chunk) {
-    output.write(chunk);
-    final String text = chunk.trim();
-    if (text.isEmpty) return;
-    onOutput(text);
+  if (process == null) return null;
+  final goCrash = StringBuffer();
+  final header = RegExp(r'^(panic|fatal error): ');
+  void collect(String line, {required bool stderr}) {
+    if (stderr && (goCrash.isNotEmpty || header.hasMatch(line))) {
+      final space = _maxGoCrashChars - goCrash.length - 1;
+      if (space > 0) {
+        goCrash.writeln(line.length > space ? line.substring(0, space) : line);
+      }
+    }
+    if (line.trim().isEmpty) return;
+    onOutput(line);
   }
 
-  process?.stdout.transform(utf8.decoder).listen(collect);
-  process?.stderr.transform(utf8.decoder).listen(collect);
-  process?.exitCode.then((int code) {
+  const decoder = Utf8Decoder(allowMalformed: true);
+  Future<void> lines(Stream<List<int>> stream, {required bool stderr}) => stream
+      .transform(decoder)
+      .transform(const LineSplitter())
+      .forEach((line) => collect(line, stderr: stderr));
+
+  final done = Future.wait<void>([
+    lines(process.stdout, stderr: false),
+    lines(process.stderr, stderr: true),
+  ]).then<void>((_) {}, onError: (Object _) {});
+  process.exitCode.then((int code) {
     if (!handshake.isCompleted) {
-      onExitedEarly(tunnelExitError(code, output.toString()));
+      onExitedEarly(code);
       handshake.complete(false);
     }
   });
+  return TunnelProcessOutput(done, goCrash);
 }

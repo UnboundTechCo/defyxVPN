@@ -155,22 +155,25 @@ class _CustomWebViewScreenState extends State<CustomWebViewScreen> {
           widget.title,
           autofocusClose: TvSupport.isTv,
         ),
-        body: Stack(
-          children: [
-            if (_controller != null)
-              // On TV the web view is not a D-pad focus stop (it would trap
-              // focus); Up/Down scroll it instead, see _handleScrollKeys.
-              ExcludeFocus(
-                excluding: TvSupport.isTv,
-                child: WebViewWidget(controller: _controller!),
-              )
-            else
-              const SizedBox.shrink(),
-            if (_isLoading)
-              Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
-              ),
-          ],
+        body: SafeArea(
+          top: false,
+          child: Stack(
+            children: [
+              if (_controller != null)
+                // On TV the web view is not a D-pad focus stop (it would trap
+                // focus); Up/Down scroll it instead, see _handleScrollKeys.
+                ExcludeFocus(
+                  excluding: TvSupport.isTv,
+                  child: WebViewWidget(controller: _controller!),
+                )
+              else
+                const SizedBox.shrink(),
+              if (_isLoading)
+                Center(
+                  child: CircularProgressIndicator(color: AppColors.primary),
+                ),
+            ],
+          ),
         ),
       ),
     );

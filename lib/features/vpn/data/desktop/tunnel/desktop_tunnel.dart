@@ -20,6 +20,7 @@ class DesktopTunnel {
     onDropped: _onDropped,
   );
   Process? _process;
+  TunnelProcessOutput? _output;
   File? _sessionFile;
   Future<bool>? _preparing;
   bool _tunnelUp = false;
@@ -127,11 +128,12 @@ class DesktopTunnel {
       }
 
       _process = result.process;
-      watchTunnelProcess(
+      _output = watchTunnelProcess(
         _process,
         handshake,
         onOutput: _log,
-        onExitedEarly: (String error) => _lastError = error,
+        onExitedEarly: (int code) =>
+            _lastError = tunnelExitError(code, _recentOutput.text),
       );
 
       final bool connected = await handshake.future.timeout(
@@ -170,7 +172,7 @@ class DesktopTunnel {
 
   void _onDropped() {
     _tunnelUp = false;
-    if (!_exiting) _recentOutput.reportUnexpectedEnd();
+    if (!_exiting) unawaited(_recentOutput.reportUnexpectedEnd(_output));
   }
 
   Future<Map<String, dynamic>> _request(
@@ -186,6 +188,7 @@ class DesktopTunnel {
   Future<void> _teardown() async {
     _tunnelUp = false;
     _process = null;
+    _output = null;
     await _channel.close();
     await _deleteSessionFile();
   }

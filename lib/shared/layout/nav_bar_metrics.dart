@@ -9,6 +9,23 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 abstract final class NavBarMetrics {
   static const double bottomPadding = 20;
   static const double infoButtonSize = 60;
+  static const double infoButtonMargin = 24;
+  static const double barWidth = 230;
+  static const double barToInfoButtonGap = 22;
+
+  /// Where the bar starts in a row [width] wide: centred, unless that would
+  /// bring it closer than [barToInfoButtonGap] to the info button.
+  static double barLeft(double width) {
+    final bar = barWidth.w;
+    final centered = (width - bar) / 2;
+    final besideInfoButton =
+        width -
+        infoButtonMargin.w -
+        infoButtonSize.w -
+        barToInfoButtonGap.w -
+        bar;
+    return math.max(0.0, math.min(centered, besideInfoButton));
+  }
 
   static double barHeight(TargetPlatform platform) =>
       (platform == TargetPlatform.iOS || platform == TargetPlatform.android)

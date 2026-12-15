@@ -1,0 +1,71 @@
+import 'package:defyx_vpn/core/theme/app_icons.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+/// The "Premium" title with the crown over its first letter.
+class PremiumHeading extends StatelessWidget {
+  const PremiumHeading({super.key, required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 40.sp,
+            fontWeight: FontWeight.w500,
+            height: 1.2,
+          ),
+        ),
+        PositionedDirectional(
+          top: -13.h,
+          start: 0,
+          child: AppIcons.crown(width: 22.w, height: 22.w),
+        ),
+      ],
+    );
+  }
+}
+
+/// A ticked pill naming one premium feature.
+class PremiumFeatureBadge extends StatelessWidget {
+  const PremiumFeatureBadge({super.key, required this.label});
+
+  final String label;
+
+  static const _background = Color(0xFF354B49);
+  static const _checkColor = Color(0xFF9EDDA0);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsetsDirectional.fromSTEB(7.w, 6.h, 12.w, 6.h),
+      decoration: BoxDecoration(
+        color: _background,
+        borderRadius: BorderRadius.circular(100.r),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.check_rounded, size: 14.sp, color: _checkColor),
+          SizedBox(width: 3.w),
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 13.sp,
+                height: 1.2,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

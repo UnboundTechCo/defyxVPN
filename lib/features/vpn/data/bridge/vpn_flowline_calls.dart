@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart' show protected;
+import 'package:defyx_vpn/features/vpn/data/core_login.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -29,14 +30,20 @@ mixin VpnFlowlineCalls {
     return decoded ?? "";
   }
 
-  Future<String> login(String email, String password) async =>
-      (await vpnChannel.invokeMethod<String>('login', {
-        "email": email,
-        "password": password,
-      }) ??
-      "");
+  Future<String> login(String email, String password, String device) async =>
+      coreLoginToken(
+        await vpnChannel.invokeMethod<String>('login', {
+          "email": email,
+          "password": password,
+          "device": device,
+        }),
+      );
 
-  Future<String> loginByCode(String code) async =>
-      (await vpnChannel.invokeMethod<String>('loginByCode', {"code": code}) ??
-      "");
+  Future<String> loginByCode(String code, String device) async =>
+      coreLoginToken(
+        await vpnChannel.invokeMethod<String>('loginByCode', {
+          "code": code,
+          "device": device,
+        }),
+      );
 }

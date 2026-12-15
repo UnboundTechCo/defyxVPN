@@ -9,6 +9,7 @@ enum DefyxVPNRoutes {
   settings("/settings"),
   speedTest("/speedTest"),
   premium("/premium"),
+  premiumMarketplace("/premium/marketplace"),
   splitTunnel("/settings/split_tunnel");
 
   final String route;

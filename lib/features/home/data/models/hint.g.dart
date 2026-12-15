@@ -21,6 +21,8 @@ _$HintImpl _$$HintImplFromJson(Map<String, dynamic> json) => _$HintImpl(
   title: json['title'] as String?,
   message: json['desc'] as String,
   translate: json['translate'] as Map<String, dynamic>?,
+  url: json['url'] as String?,
+  campaign: json['growth'] as String?,
 );
 
 Map<String, dynamic> _$$HintImplToJson(_$HintImpl instance) =>
@@ -28,4 +30,6 @@ Map<String, dynamic> _$$HintImplToJson(_$HintImpl instance) =>
       'title': instance.title,
       'desc': instance.message,
       'translate': instance.translate,
+      'url': instance.url,
+      'growth': instance.campaign,
     };

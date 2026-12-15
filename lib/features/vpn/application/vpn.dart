@@ -16,6 +16,7 @@ import 'package:defyx_vpn/features/vpn/application/vpn_stop_flow.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_telemetry.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_tunnel_manager.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ui_port.dart';
+import 'package:defyx_vpn/features/vpn/application/vpn_update_queue.dart';
 import 'package:defyx_vpn/features/vpn/data/desktop/tunnel/desktop_tunnel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -40,9 +41,17 @@ class VPN {
   late final _telemetry = VpnTelemetry(_vpn);
   late final _events = VpnEventHandler(_vpn, _flow, _tunnels, _telemetry);
   late final _stop = VpnStopFlow(_vpn, _tunnels);
+  late final _updates = VpnUpdateQueue(
+    _vpn.log,
+    _vpn.crashReportingService,
+    _events.handle,
+  );
 
   Log get log => _vpn.log;
   FirebaseAnalyticsService get analyticsService => _vpn.analyticsService;
+  @visibleForTesting
+  set analyticsService(FirebaseAnalyticsService service) =>
+      _vpn.analyticsService = service;
   CrashReportingService get crashReportingService => _vpn.crashReportingService;
   AlertService get alertService => _vpn.alertService;
 
@@ -74,21 +83,16 @@ class VPN {
     };
     _loadChangeRootListener();
     log.logAppVersion();
-    final now = DateTime.now();
-    final offset = now.timeZoneOffset;
-    final offsetInHours = offset.inMinutes / 60.0;
+    final offsetInHours = DateTime.now().timeZoneOffset.inMinutes / 60.0;
     // Not awaited: a failure must not become an uncaught error.
     _vpn.bridge
         .setTimezone(offsetInHours.toString())
         .catchError((Object e) => debugPrint('setTimezone failed: $e'));
-    _vpnSub = vpnUpdates.listen((msg) {
-      _events.handle(msg);
-    });
+    _vpnSub = vpnUpdates.listen(_updates.add);
 
-    // Listen for Go crash events and report to Crashlytics.
-    // Android, iOS and macOS implement the crash_events channel natively;
-    // Windows and Linux don't (MissingPluginException).
-    if (Platform.isAndroid || Platform.isIOS || Platform.isMacOS) {
+    // Android records these natively and forwards them for the in-app log.
+    // The Apple app and extension leave reports in a shared spool instead.
+    if (Platform.isAndroid) {
       _crashSub = crashUpdates.listen((crashData) {
         _telemetry.handleCrashEvent(crashData);
       });
@@ -118,9 +122,7 @@ class VPN {
     final ui = _vpn.read(vpnUiPortProvider);
     ui.routeChanges.addListener(() {
       final currentRoute = ui.currentRoute;
-      if (currentRoute == _lastRoute) {
-        return;
-      }
+      if (currentRoute == _lastRoute) return;
       _lastRoute = currentRoute;
       if (currentRoute == DefyxVPNRoutes.main.route) {
         _vpn.updatePingIfConnected();
@@ -134,10 +136,10 @@ class VPN {
     final connectionState = ref.read(connectionStateProvider);
     switch (connectionState.status) {
       case ConnectionStatus.connected:
-        await _stop.disconnect(ref);
+        await _stop.disconnect(ref, reason: 'user_stopped');
         return;
       case ConnectionStatus.analyzing:
-        await _stop.stopVPN(ref);
+        await _stop.stopVPN(ref, reason: 'user_stopped');
         return;
       case ConnectionStatus.disconnected:
       case ConnectionStatus.error:
@@ -150,14 +152,17 @@ class VPN {
     }
   }
 
+  /// See [VpnConnectionFlow.nextConfig].
+  Future<bool> nextConfig() => _flow.nextConfig();
+
   Future<void> disconnectIfRunning(WidgetRef ref) async {
     switch (ref.read(connectionStateProvider).status) {
       case ConnectionStatus.connected:
-        await _stop.disconnect(ref);
+        await _stop.disconnect(ref, reason: 'app_stopped');
         return;
       case ConnectionStatus.analyzing:
       case ConnectionStatus.loading:
-        await _stop.stopVPN(ref);
+        await _stop.stopVPN(ref, reason: 'app_stopped');
         return;
       default:
         return;
@@ -168,7 +173,7 @@ class VPN {
     final status = await _vpn.bridge.getVpnStatus();
     log.addLog("VPN status: $status");
     if (status == "connected") {
-      _vpn.connection.setConnected();
+      await _vpn.connection.restoreConnected();
       await refreshPing();
     } else {
       _vpn.connection.setDisconnected();

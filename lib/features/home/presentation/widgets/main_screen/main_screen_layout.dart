@@ -4,13 +4,15 @@ import 'package:defyx_vpn/features/home/presentation/widgets/header/header_secti
 import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/ad_box_geometry.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/dino_game_box.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/main_screen_ad_box.dart';
+import 'package:defyx_vpn/features/home/presentation/widgets/next_config/next_config_slider.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/tips/tips_slider.dart';
+import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// The main screen's page: header, shield, ad box or dino game, the
-/// header shadow and the tips card.
+/// header shadow, the tips card and the next-config slider.
 class MainScreenLayout extends StatelessWidget {
   const MainScreenLayout({
     super.key,
@@ -22,6 +24,8 @@ class MainScreenLayout extends StatelessWidget {
     required this.adsWidget,
     required this.showHeaderShadow,
     required this.showTips,
+    required this.showNextConfig,
+    required this.onNextConfig,
   });
 
   final VoidCallback onConnect;
@@ -35,9 +39,14 @@ class MainScreenLayout extends StatelessWidget {
   final bool showHeaderShadow;
   final bool showTips;
 
+  /// Whether to offer the next config (connected, with more than one).
+  final bool showNextConfig;
+  final Future<bool> Function() onNextConfig;
+
   @override
   Widget build(BuildContext context) {
     final connectionButtonTop = 130.h;
+    final nextConfigGap = 12.h;
     final adBox = adBoxGeometry(
       shieldTip: connectionButtonTop + ConnectionButton.shieldBottom,
       shieldSize: ConnectionButton.shieldSize,
@@ -47,6 +56,8 @@ class MainScreenLayout extends StatelessWidget {
       gap: 8.h,
       fullHeight: 280.h,
       minHeight: 200.h,
+      // Room for the next-config slider over the nav bar.
+      bottomGap: NextConfigSlider.height + 2 * nextConfigGap,
     );
     return Align(
       alignment: Alignment.topCenter,
@@ -124,6 +135,24 @@ class MainScreenLayout extends StatelessWidget {
                 bottom: NavBarMetrics.coveredHeight(context) + 15.h,
                 child: const TipsSlider(),
               ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: NavBarMetrics.coveredHeight(context) + nextConfigGap,
+              child: Center(
+                child: AnimatedSwitcher(
+                  duration: AnimationService().adjustDuration(
+                    const Duration(milliseconds: 300),
+                  ),
+                  child: showNextConfig
+                      ? NextConfigSlider(
+                          key: const ValueKey('nextConfig'),
+                          onNext: onNextConfig,
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ),
+            ),
           ],
         ),
       ),

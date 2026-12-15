@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:defyx_vpn/features/ads/application/ad_director_provider.dart';
+import 'package:defyx_vpn/features/connection_methods/application/flow_line_provider.dart';
 import 'package:defyx_vpn/features/home/application/home_ui_port.dart';
 import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
 import 'package:defyx_vpn/features/home/presentation/secret_tap_handler.dart';
@@ -30,6 +31,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   late MainScreenStartup _startup;
   late final Widget _adsWidget;
   late SecretTapHandler _secretTapHandler;
+  late final AppLifecycleListener _updateLifecycle;
 
   DinoGame? _dinoGame;
 
@@ -38,6 +40,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     super.initState();
     _logic = MainScreenLogic(ref);
     _startup = MainScreenStartup(ref, _logic);
+    _updateLifecycle = AppLifecycleListener(onResume: _checkForUpdates);
     _secretTapHandler = SecretTapHandler(
       ref.read(homeUiPortProvider).showAppLogs,
     );
@@ -49,6 +52,15 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _startup.run(onChecksDone: _checkInitialConnectionState);
     });
+  }
+
+  /// Offers an update when there is one; also each time the app resumes.
+  void _checkForUpdates() {
+    if (mounted) {
+      ref
+          .read(homeUiPortProvider)
+          .checkForUpdates(context, _logic.checkForUpdate);
+    }
   }
 
   @override
@@ -63,6 +75,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
 
   @override
   void dispose() {
+    _updateLifecycle.dispose();
     if (_dinoGame != null) {
       _dinoGame!.pauseEngine();
       _dinoGame!.onRemove();
@@ -115,6 +128,9 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     final hasActiveAd = ref.watch(hasActiveAdProvider);
     final showTips =
         connectionState.status == ConnectionStatus.disconnected && !hasActiveAd;
+    final totalSteps = ref.watch(
+      flowLineProvider.select((state) => state.totalSteps),
+    );
 
     final shouldShowAd = _shouldShowAd;
 
@@ -161,6 +177,10 @@ class _MainScreenState extends ConsumerState<MainScreen> {
           adsWidget: _adsWidget,
           showHeaderShadow: _showHeaderShadow,
           showTips: showTips,
+          showNextConfig:
+              connectionState.status == ConnectionStatus.connected &&
+              totalSteps != 1,
+          onNextConfig: _logic.nextConfig,
         ),
       ),
     );

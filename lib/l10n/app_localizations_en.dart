@@ -451,13 +451,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountConfirmation =>
-      'This permanently deletes your account and cannot be undone. Continue?';
+      'Your account will be permanently deleted, along with any active Premium plan and your wallet balance. This can\'t be undone, and we can\'t restore it.';
 
   @override
   String get deleteAccountSuccess => 'Account deleted successfully.';
 
   @override
   String get deleteAccountFailed => 'Account deletion failed';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String deleteAccountTypeToConfirm(String word) {
+    return 'To confirm, type $word below.';
+  }
+
+  @override
+  String get deleteAccountConfirmWord => 'DELETE';
+
+  @override
+  String get signOutTitle => 'Sign out?';
+
+  @override
+  String get signOutConfirmation =>
+      'You\'ll need to sign in again to use your Premium connection methods on this device.';
 
   @override
   String get settingsMarketplace => 'PREMIUM';
@@ -526,6 +544,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marketplaceInfoGigabytes => 'GB';
 
   @override
+  String get marketplaceInfoMegabytes => 'MB';
+
+  @override
   String get marketplaceInfoDays => 'Days';
 
   @override
@@ -570,11 +591,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyNoticeTelemetry =>
-      'Usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments.';
+      'Usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.';
 
   @override
   String get privacyNoticeTelemetryOptIn =>
-      'Only if you allow it below: usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit.';
+      'Only if you allow it below: usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.';
 
   @override
   String get privacyNoticeShareDiagnostics =>
@@ -750,4 +771,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMethodsSubscription => 'Subscription';
+
+  @override
+  String get premiumLandingHeadline => 'UNLOCK';
+
+  @override
+  String get premiumLandingSubheadline => 'More Possibilities';
+
+  @override
+  String get premiumLandingDescription =>
+      'Get exclusive access to dedicated servers, preferred locations, and an ad-free experience';
+
+  @override
+  String get premiumFeatureDedicatedServers => 'DEDICATED SERVERS';
+
+  @override
+  String get premiumFeatureAdFree => 'AD-FREE';
+
+  @override
+  String get premiumFeatureChooseLocation => 'CHOOSE YOUR LOCATION';
+
+  @override
+  String get premiumFeatureHigherSpeeds => 'HIGHER SPEEDS';
+
+  @override
+  String get premiumUnlockAccess => 'UNLOCK ACCESS';
+
+  @override
+  String get premiumLetsExplore => 'LET\'S EXPLORE';
+
+  @override
+  String get nextConfigAction => 'NEXT';
+
+  @override
+  String nextConfig(String action) {
+    return '$action CONFIG';
+  }
 }

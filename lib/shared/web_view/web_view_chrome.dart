@@ -1,4 +1,5 @@
 import 'package:defyx_vpn/core/theme/app_colors.dart';
+import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -25,6 +26,8 @@ PreferredSizeWidget webViewAppBar(
       fontWeight: FontWeight.w600,
     ),
   ),
+  // White icons on the bar's dark green.
+  systemOverlayStyle: AppTheme.lightSystemBarIcons,
 );
 
 /// Shown on desktop while the page opens in the browser.

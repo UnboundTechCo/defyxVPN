@@ -154,6 +154,9 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             _ = MacosStopVPN()
             reply("VPN_STOPPED")
 
+        case "NEXT_STEP":
+            reply(MacosNextStep() ? "NEXT_STEP_STARTED" : "NEXT_STEP_REFUSED")
+
         case "SET_ASN_NAME":
             MacosSetAsnName()
             reply("ASN_NAME_SET")
@@ -200,17 +203,35 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
 }
 
 class ProgressStreamHandler: NSObject, MacosProgressListenerProtocol {
+    private let lock = NSLock()
+
     func onProgress(_ msg: String?) {
-        if let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn") {
-            var logs = defaults.stringArray(forKey: "vpn_logs") ?? []
-            logs.append(msg ?? "")
-            // Only the app empties this list, so while it is closed the list
-            // only grew, and every line rewrote all of it. The newest lines
-            // are kept.
-            if logs.count > 500 { logs.removeFirst(logs.count - 500) }
-            defaults.set(logs, forKey: "vpn_logs")
-            defaults.synchronize()
+        guard let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn") else {
+            return
         }
+        lock.lock()
+        defer { lock.unlock() }
+        let progress = defaults.dictionary(forKey: "vpn_progress")
+        var seqs = progress?["seq"] as? [Int] ?? []
+        var lines = progress?["lines"] as? [String] ?? []
+        if seqs.count != lines.count {
+            seqs = []
+            lines = []
+        }
+        let read = defaults.integer(forKey: "vpn_progress_read")
+        let next = max(seqs.last ?? 0, read) + 1
+        let unread = seqs.firstIndex { $0 > read } ?? seqs.count
+        seqs.removeFirst(unread)
+        lines.removeFirst(unread)
+        seqs.append(next)
+        lines.append(msg ?? "")
+        if lines.count > 500 {
+            let oldest = lines.firstIndex { !$0.hasPrefix("Data: ") } ?? 0
+            seqs.remove(at: oldest)
+            lines.remove(at: oldest)
+        }
+        defaults.set(["seq": seqs, "lines": lines], forKey: "vpn_progress")
+        defaults.synchronize()
     }
 }
 
@@ -296,23 +317,8 @@ enum TunnelCrashRecorder {
     }
 }
 
-/// Panics the core recovers from, into the app-group list the app forwards to
-/// Crashlytics (DefyxChannels.getCrashes), as on iOS.
 class TunnelPanicListener: NSObject, MacosCrashListenerProtocol {
     func onCrash(_ functionName: String?, errorMessage: String?, stackTrace: String?) {
-        guard let defaults = UserDefaults(suiteName: "group.de.unboundtech.defyxvpn") else {
-            return
-        }
-        var crashes = defaults.array(forKey: "go_crashes") as? [[String: String]] ?? []
-        crashes.append([
-            "functionName": functionName ?? "unknown",
-            "errorMessage": errorMessage ?? "unknown",
-            "stackTrace": stackTrace ?? "",
-            "platform": "macos-tunnel",
-            "timestamp": ISO8601DateFormatter().string(from: Date()),
-        ])
-        if crashes.count > 100 { crashes = Array(crashes.suffix(100)) }
-        defaults.set(crashes, forKey: "go_crashes")
-        defaults.synchronize()
+        AppleGoCrashQueue.record(functionName: functionName, stackTrace: stackTrace, source: "tunnel")
     }
 }

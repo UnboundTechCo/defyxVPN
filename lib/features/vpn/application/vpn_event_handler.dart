@@ -17,7 +17,8 @@ class VpnEventHandler {
   final VpnTelemetry _telemetry;
   final _tokenExpiry = TokenExpiryDebounce();
 
-  void handle(String msg) {
+  /// Acts on [msg]; done once every step it started has finished.
+  Future<void> handle(String msg) async {
     final loggerNotifier = _vpn.logger;
     final groupNotifier = _vpn.read(groupStateProvider.notifier);
     final connectionStateIsError = _vpn.status == ConnectionStatus.error;
@@ -39,22 +40,25 @@ class VpnEventHandler {
     }
 
     if (msg.startsWith("Data: VPN connected")) {
-      _flow.onConnected();
+      await _flow.onConnected();
     }
     if (msg.startsWith("Data: VPN failed")) {
-      _flow.onConnectFailed();
+      await _flow.onConnectFailed();
     }
     if (msg.startsWith("Data: VPN cancelled")) {
-      _tunnels.closeTunnel(keepConnectionStatus: connectionStateIsError);
+      _vpn.logAttemptFailed('cancelled');
+      await _tunnels.closeTunnel(keepConnectionStatus: connectionStateIsError);
     }
     if (msg.startsWith("Data: VPN group failed")) {
       loggerNotifier.setSwitchingMethod();
     }
     if (msg.startsWith("Data: VPN stopped")) {
-      _tunnels.onProxyStopped(keepConnectionStatus: connectionStateIsError);
+      await _tunnels.onProxyStopped(
+        keepConnectionStatus: connectionStateIsError,
+      );
     }
     if (msg.startsWith("Data: VPN connecting")) {
-      _flow.onLoading();
+      await _flow.onLoading();
     }
     if (msg.startsWith("Data: Config label: ")) {
       final configLabel = msg.replaceAll("Data: Config label: ", "");
@@ -72,10 +76,8 @@ class VpnEventHandler {
     }
 
     if (msg.contains("VPN Service Destroyed")) {
-      _tunnels.onTunnelClosed();
+      await _tunnels.onTunnelClosed();
     }
-
-    _vpn.log.addLog(msg);
   }
 
   void _onTokenExpired() {

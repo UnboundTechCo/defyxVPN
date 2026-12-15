@@ -361,7 +361,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get settingsTrainingCenterDescription =>
-      'نحوه استفاده از دیفیکس رو از طریق راهنماهای یوتیوب آموزش ببینین.';
+      'نحوه استفاده از دیفیکس رو از طریق راهنماهای یوتیوب آموزش ببین.';
 
   @override
   String get authenticationRequired => 'احراز هویت لازمه';
@@ -450,13 +450,31 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get deleteAccountConfirmation =>
-      'این کار حسابت رو برای همیشه حذف می‌کنه و قابل بازگشت نیست. ادامه میدی؟';
+      'حسابت برای همیشه حذف می‌شه و همراهش اشتراک پریمیوم فعال و موجودی کیف پولت هم از بین می‌ره. این کار قابل بازگشت نیست و ما هم نمی‌تونیم حسابت رو برگردونیم.';
 
   @override
   String get deleteAccountSuccess => 'حساب کاربری با موفقیت حذف شد.';
 
   @override
   String get deleteAccountFailed => 'حذف حساب کاربری ناموفق بود';
+
+  @override
+  String get deleteAccountTitle => 'حسابت حذف بشه؟';
+
+  @override
+  String deleteAccountTypeToConfirm(String word) {
+    return 'برای تأیید، کلمه‌ی $word رو پایین بنویس.';
+  }
+
+  @override
+  String get deleteAccountConfirmWord => 'حذف';
+
+  @override
+  String get signOutTitle => 'از حسابت خارج می‌شی؟';
+
+  @override
+  String get signOutConfirmation =>
+      'برای استفاده دوباره از روش‌های اتصال پریمیوم روی این دستگاه، باید دوباره وارد حسابت بشی.';
 
   @override
   String get settingsMarketplace => 'پریمیوم';
@@ -522,7 +540,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get marketplaceInfoRemainingTime => 'زمان باقی‌مانده';
 
   @override
-  String get marketplaceInfoGigabytes => 'گیگابایت';
+  String get marketplaceInfoGigabytes => 'گیگ';
+
+  @override
+  String get marketplaceInfoMegabytes => 'مگ';
 
   @override
   String get marketplaceInfoDays => 'روز';
@@ -568,11 +589,11 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get privacyNoticeTelemetry =>
-      'آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره. اگه نخوای، می‌تونی «ارسال داده‌های عیب‌یابی» رو توی ترجیحات، بخش «عیب‌یابی و آزمایش‌ها»، خاموش کنی.';
+      'آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره. اگه نخوای، می‌تونی «ارسال داده‌های عیب‌یابی» رو توی ترجیحات، بخش «عیب‌یابی و آزمایش‌ها»، خاموش کنی. در ویندوز و لینوکس، دیفیکس گزارش‌های خرابی را به سرویس Cloud Firestore می‌فرستد.';
 
   @override
   String get privacyNoticeTelemetryOptIn =>
-      'فقط اگر پایین اجازه بدی: آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره.';
+      'فقط اگر پایین اجازه بدی: آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره. در ویندوز و لینوکس، دیفیکس گزارش‌های خرابی را به سرویس Cloud Firestore می‌فرستد.';
 
   @override
   String get privacyNoticeShareDiagnostics =>
@@ -742,4 +763,40 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get settingsMethodsSubscription => 'اشتراک';
+
+  @override
+  String get premiumLandingHeadline => 'دسترسی به';
+
+  @override
+  String get premiumLandingSubheadline => 'امکانات بیشتر';
+
+  @override
+  String get premiumLandingDescription =>
+      'به سرورهای اختصاصی، لوکیشن‌های دلخواه و تجربه‌ای بدون تبلیغات، دسترسی ویژه داشته باش';
+
+  @override
+  String get premiumFeatureDedicatedServers => 'سرورهای اختصاصی';
+
+  @override
+  String get premiumFeatureAdFree => 'بدون تبلیغات';
+
+  @override
+  String get premiumFeatureChooseLocation => 'انتخاب لوکیشن';
+
+  @override
+  String get premiumFeatureHigherSpeeds => 'سرعت بالاتر';
+
+  @override
+  String get premiumUnlockAccess => 'دریافت دسترسی';
+
+  @override
+  String get premiumLetsExplore => 'بزن بریم';
+
+  @override
+  String get nextConfigAction => 'بعدی';
+
+  @override
+  String nextConfig(String action) {
+    return 'کانفیگ $action';
+  }
 }
