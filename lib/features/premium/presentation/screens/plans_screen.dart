@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/app/router/app_router.dart';
+import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/connection_methods/data/flowline_service.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_plans_details.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_plans_options.dart';

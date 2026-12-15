@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:defyx_vpn/app/router/app_router.dart';
+import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/app/router/app_screen_provider.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/defyx_nav_item.dart';

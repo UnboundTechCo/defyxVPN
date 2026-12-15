@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/app/router/app_router.dart';
+import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/custom_webview_screen.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:flutter/material.dart';

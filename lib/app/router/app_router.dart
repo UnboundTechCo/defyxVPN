@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/core/utils/toast_util.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
@@ -19,21 +20,6 @@ import 'package:defyx_vpn/app/shell/navbar/defyx_navbar.dart';
 import 'package:defyx_vpn/app/router/dpad_shell_page.dart';
 
 enum SlideDirection { leftToRight, rightToLeft }
-
-enum DefyxVPNRoutes {
-  splash("/splash"),
-  main("/main"),
-  settings("/settings"),
-  speedTest("/speedTest"),
-  premium("/premium"),
-  splitTunnel("/settings/split_tunnel");
-
-  final String route;
-  const DefyxVPNRoutes(this.route);
-
-  @override
-  String toString() => name;
-}
 
 Widget _buildSlideTransition(
   BuildContext context,
@@ -187,8 +173,6 @@ class _ShellBackHandlerState extends State<_ShellBackHandler> {
   }
 }
 
-final rootNavigatorKey = GlobalKey<NavigatorState>();
-
 /// [routerProvider]'s router for MaterialApp.router, behind a
 /// [SafeBackButtonDispatcher].
 final routerConfigProvider = Provider((ref) {
@@ -308,6 +292,7 @@ final routeInformationProvider =
       (ref) => ref.watch(routerProvider).routeInformationProvider,
     );
 
-final currentRouteProvider = Provider(
+/// What [currentRouteProvider] is in the app: the router's location.
+final currentRouteOverride = currentRouteProvider.overrideWith(
   (ref) => ref.watch(routeInformationProvider).value.uri.toString(),
 );

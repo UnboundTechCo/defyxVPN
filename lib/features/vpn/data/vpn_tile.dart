@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:defyx_vpn/app/router/app_router.dart';
+import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
