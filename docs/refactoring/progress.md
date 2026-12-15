@@ -199,3 +199,27 @@ Gates at the end of Phase 6:
 | File-length check | Passing, allowlist empty |
 | Layer check | No violations |
 | `dart format` | Clean |
+
+## After Phase 6: follow-ups and builds
+
+- **Follow-ups fixed**, one commit each:
+  - premium API errors for 500 and 403
+  - injectable `VpnContext` services
+  - `VPN.dispose`
+  - unused ad-personalization and reset code removed
+  - every re-export barrel removed, which resolves the Phase 6 departure above
+
+  The regression report lists them, with the three that change behaviour on purpose.
+- **Analyzer at zero.** The 60 remaining issues are fixed and `tool/analyzer_baseline.txt` is 0.
+- **Characterization exceptions.** `ad_personalization_test.dart` was deleted with the unused provider it pinned. `vpn_events_test.dart` follows the `LoggerStatus.switchingMethod` rename. No assertion changed.
+- **Builds.** Android, iOS and macOS build in debug. Some needed local setup: the pinned DXcore cores, CocoaPods 1.17.0, and signing turned off for macOS. The unsigned macOS app launches to the main screen. Details are in `regression_report.md`.
+
+Gates at `c39fd94`:
+
+| Gate | Result |
+|---|---|
+| Analyzer issues | 0 (baseline 0) |
+| Tests | 571 passing |
+| File-length check | Passing: 542 files, allowlist empty |
+| Layer check | No violations |
+| `dart format` | Clean |
