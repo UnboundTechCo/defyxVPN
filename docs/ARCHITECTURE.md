@@ -65,7 +65,8 @@ app ──► features ──► core        shared ──► core
 - **One reason to change per file.** Pull timers, persistence and maths out of widget `State` and notifiers into controllers or pure functions that can be tested without pumping widgets.
 - **Inject what you depend on.** Classes take their store, platform wrapper or service as an optional constructor parameter whose default is the production one. Examples: `SettingsNotifier(ref, store: ...)`, `AdReadinessCoordinator(..., store, platform)` and `AdsNotifier(store: ...)`. Tests pass fakes.
 - **Formatting:** `dart format`. CI fails on unformatted code.
-- **Analyzer:** no new issues. `tool/analyzer_baseline.txt` holds today's count. Lower it when you fix one, and never raise it.
+- **Analyzer:** zero issues. `tool/analyzer_baseline.txt` is 0 and CI fails on any new issue.
+- **Imports:** import the file that declares what you use. There are no re-export barrels.
 - **Stable strings:** channel names, method names, storage keys, analytics event names and routes are a contract with native code, stored data and dashboards. Moving them is fine. Changing them is a behaviour change.
 
 ## Main flows
@@ -115,6 +116,10 @@ On Windows and Linux the tunnel runs as a separate elevated copy of the app (`--
 | `test/*_test.dart` | Unit and widget tests, one subject per file. |
 
 Fakes beat mocks here. Put a new fake in `test/helpers/` when a second test file needs it.
+
+## Generated code
+
+`*.freezed.dart` and `*.g.dart` are committed. The code generators locked in `pubspec.lock` (freezed, json_serializable, riverpod_generator, retrofit_generator) can't run on the pinned Flutter 3.47.6: their analyzer fails on Dart 3.13 syntax. Until they're upgraded, change a generated file only together with its source, by the same rule the generator follows, and cover it with a test (see `test/premium_dtos_test.dart`).
 
 ## Checking a change locally
 
