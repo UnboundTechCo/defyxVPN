@@ -9,6 +9,7 @@ import 'package:defyx_vpn/core/logging/log.dart';
 import 'package:defyx_vpn/features/vpn/data/network_status.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
 import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/private_dns_notice.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ui_port.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/popular_app.dart';
@@ -25,7 +26,6 @@ import 'package:defyx_vpn/core/telemetry/crash/crash_reporting_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:defyx_vpn/features/connection_methods/data/flowline_service.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_data.dart';
 
@@ -117,8 +117,7 @@ class VPN {
   }
 
   void _loadChangeRootListener() {
-    final ui = _container?.read(vpnUiPortProvider);
-    if (ui == null) return;
+    final ui = _container?.read(vpnUiPortProvider) ?? const NoVpnUi();
     ui.routeChanges.addListener(() {
       final currentRoute = ui.currentRoute;
       if (currentRoute == _lastRoute) {
@@ -385,7 +384,12 @@ class VPN {
     vpnData?.enableVPN();
     await refreshPing();
     alertService.success();
-    unawaited(_noticePrivateDns());
+    unawaited(
+      PrivateDnsNotice(
+        _vpnBridge,
+        _container?.read(vpnUiPortProvider) ?? const NoVpnUi(),
+      ).show(),
+    );
 
     final settings = _container?.read(settingsProvider.notifier);
     final groupState = _container?.read(groupStateProvider);
@@ -408,37 +412,6 @@ class VPN {
     await _container
         ?.read(flowlineServiceProvider)
         .saveFlowline(offlineMode: false);
-  }
-
-  static const _privateDnsNoticeKey = 'private_dns_notice_host';
-
-  /// With Private DNS set to a hostname, Android sends all DNS to that server
-  /// through the VPN, and servers that only answer their own country or
-  /// customers then fail, so no site opens. The user is told once per
-  /// hostname, since many such servers work fine.
-  Future<void> _noticePrivateDns() async {
-    if (!Platform.isAndroid) return;
-    try {
-      final host = await _vpnBridge.getPrivateDnsHost();
-      if (host.isEmpty) return;
-
-      final prefs = await SharedPreferences.getInstance();
-      if (prefs.getString(_privateDnsNoticeKey) == host) return;
-
-      final context = rootNavigatorKey.currentContext;
-      if (context == null || !context.mounted) return;
-      await prefs.setString(_privateDnsNoticeKey, host);
-      if (!context.mounted) return;
-
-      final openSettings = await _container
-          ?.read(vpnUiPortProvider)
-          .showPrivateDnsDialog(context, host);
-      if (openSettings == true) {
-        await _vpnBridge.openNetworkSettings();
-      }
-    } catch (e) {
-      debugPrint('Private DNS notice failed: $e');
-    }
   }
 
   Future<void> _onLoading() async {
