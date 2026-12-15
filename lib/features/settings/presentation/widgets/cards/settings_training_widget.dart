@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/core/theme/app_icons.dart';
+import 'package:defyx_vpn/core/theme/brand_icons.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/web_view/custom_webview_screen.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
@@ -90,7 +90,7 @@ class SettingsTrainingWidget extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(50.r),
                 color: const Color(0xFF6F7987),
               ),
-              child: AppIcons.youtube(width: 24, height: 24),
+              child: BrandIcons.youtube(width: 24, height: 24),
             ),
           ],
         ),

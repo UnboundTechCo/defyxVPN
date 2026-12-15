@@ -1,8 +1,11 @@
 import 'package:defyx_vpn/core/theme/app_icons.dart';
+import 'package:defyx_vpn/core/theme/brand_icons.dart';
 import 'package:defyx_vpn/shared/web_view/custom_webview_screen.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/introduction_dialog.dart';
 import 'package:defyx_vpn/shared/widgets/quick_menu_item.dart';
-import 'package:defyx_vpn/app/shell/navbar/widgets/social_icon_button.dart';
+import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_divider.dart';
+import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_footer.dart';
+import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_social_row.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/shared/web_view/open_link.dart';
 import 'package:flutter/cupertino.dart';
@@ -74,11 +77,7 @@ class _QuickMenuDialogState extends State<QuickMenuDialog> {
                           );
                         },
                       ),
-                      Divider(
-                        height: 1.h,
-                        thickness: 1,
-                        color: const Color(0x8080808C),
-                      ),
+                      const QuickMenuDivider(),
                       QuickMenuItem(
                         title: l10n.privacyPolicy,
                         onTap: () {
@@ -93,11 +92,7 @@ class _QuickMenuDialogState extends State<QuickMenuDialog> {
                           );
                         },
                       ),
-                      Divider(
-                        height: 1.h,
-                        thickness: 1,
-                        color: const Color(0x8080808C),
-                      ),
+                      const QuickMenuDivider(),
                       QuickMenuItem(
                         title: l10n.termsAndConditions,
                         onTap: () {
@@ -113,54 +108,9 @@ class _QuickMenuDialogState extends State<QuickMenuDialog> {
                           );
                         },
                       ),
-                      Divider(
-                        height: 1.h,
-                        thickness: 1,
-                        color: const Color(0x8080808C),
-                      ),
-                      SizedBox(
-                        height: 44,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            SocialIconButton(
-                              iconPath: AppIcons.telegramPath,
-                              url: 'https://t.me/defyxvpn',
-                              iconWidth: 17.w,
-                              iconHeight: 17.w,
-                            ),
-                            SocialIconButton(
-                              iconPath: AppIcons.instagramPath,
-                              url: 'https://instagram.com/defyxvpn',
-                              iconWidth: 24.w,
-                              iconHeight: 24.w,
-                            ),
-                            SocialIconButton(
-                              iconPath: AppIcons.xPath,
-                              url: 'https://x.com/defyxvpn',
-                              iconWidth: 20.w,
-                              iconHeight: 20.w,
-                            ),
-                            SocialIconButton(
-                              iconPath: AppIcons.facebookPath,
-                              url:
-                                  'https://www.facebook.com/profile.php?id=61584237212686',
-                              enable: true,
-                            ),
-                            SocialIconButton(
-                              iconPath: AppIcons.websitePath,
-                              url: 'https://defyxvpn.com',
-                              iconWidth: 20.w,
-                              iconHeight: 20.w,
-                            ),
-                          ],
-                        ),
-                      ),
-                      Divider(
-                        height: 1.h,
-                        thickness: 1,
-                        color: const Color(0x8080808C),
-                      ),
+                      const QuickMenuDivider(),
+                      const QuickMenuSocialRow(),
+                      const QuickMenuDivider(),
                       QuickMenuItem(
                         title: l10n.marketplace,
                         leadingIcon: AppIcons.shop(
@@ -179,14 +129,10 @@ class _QuickMenuDialogState extends State<QuickMenuDialog> {
                           );
                         },
                       ),
-                      Divider(
-                        height: 1.h,
-                        thickness: 1,
-                        color: const Color(0x8080808C),
-                      ),
+                      const QuickMenuDivider(),
                       QuickMenuItem(
                         title: l10n.telegramBot,
-                        leadingIcon: AppIcons.telegramBot(
+                        leadingIcon: BrandIcons.telegramBot(
                           width: 18.w,
                           height: 18.w,
                         ),
@@ -198,36 +144,8 @@ class _QuickMenuDialogState extends State<QuickMenuDialog> {
                           );
                         },
                       ),
-                      Divider(
-                        height: 1.h,
-                        thickness: 1,
-                        color: const Color(0x8080808C),
-                      ),
-                      Container(
-                        height: 44,
-                        padding: EdgeInsets.symmetric(horizontal: 16.w),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              '© DEFYX',
-                              style: TextStyle(
-                                fontSize: 17.sp,
-                                color: const Color(0xff747474),
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            Text(
-                              _version,
-                              style: TextStyle(
-                                fontSize: 14.sp,
-                                color: const Color(0xff141414),
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      const QuickMenuDivider(),
+                      QuickMenuFooter(version: _version),
                     ],
                   ),
                 ),

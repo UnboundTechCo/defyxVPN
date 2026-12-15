@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:defyx_vpn/core/theme/app_icons.dart';
+import 'package:defyx_vpn/core/theme/app_icon_paths.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/premium/application/premium_tab_provider.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
@@ -37,7 +37,7 @@ class _PremiumTabBarState extends State<PremiumTabBar> {
           mainAxisSize: MainAxisSize.min,
           children: [
             _buildTabButton(
-              AppIcons.userPath,
+              AppIconPaths.userPath,
               l10n.premiumTabAccount,
               PremiumTab.account,
               false,
@@ -45,21 +45,21 @@ class _PremiumTabBarState extends State<PremiumTabBar> {
             if (isApple) ...[
               SizedBox(width: 24.w),
               _buildTabButton(
-                AppIcons.plansPath,
+                AppIconPaths.plansPath,
                 l10n.premiumTabPlans,
                 PremiumTab.plans,
                 false,
               ),
               SizedBox(width: 24.w),
               _buildTabButton(
-                AppIcons.walletPath,
+                AppIconPaths.walletPath,
                 l10n.premiumTabWallet,
                 PremiumTab.wallet,
                 false,
               ),
               // SizedBox(width: 24.w),
               // _buildTabButton(
-              //   AppIcons.supportPath,
+              //   AppIconPaths.supportPath,
               //   l10n.premiumTabSupport,
               //   PremiumTab.support,
               //   false,
