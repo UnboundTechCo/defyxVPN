@@ -35,3 +35,38 @@ Departures from the plan:
 - Two allowlist entries (`vpn.dart`, `settings_provider.dart`) were lowered after small extractions made to keep them from growing; `defyx_navbar.dart` left the allowlist.
 
 Gates at the end of Phase 2: 63 analyzer issues (baseline 63), 384 tests passing, file-length check passing (65 entries), no layer violations, `flutter build bundle` compiles.
+
+## Phase 3: pure leaf splits
+
+Every Phase 3 file is now under 200 lines and off the allowlist (65 → 41 entries). Each split kept the public API its callers use, so the characterization tests were not edited; tests only gained imports where a type moved.
+
+| File | Now |
+|---|---|
+| `connection_state_widgets`, `header_section` | One file per widget |
+| `app_router` | `page_transitions`, `shell_back_handler`, `safe_back_button_dispatcher` |
+| `go_crash` | `core_crash_log`, `tunnel_crash_log`, `crash_file`; `GoCrash` and `GoTrace` stay |
+| `usage_count` | `usage_count_state`, `due_count` |
+| `desktop_analytics` | `DesktopAnalyticsPayload`, `MeasurementTransport` |
+| `alert_service` | `alert_sub`, `vibration_service`, `audio_service` |
+| `speed_test_metric_item` | compact and horizontal items, `MetricStatusColors` (shared colour logic) |
+| `internal_ad_view` | `ad_click_cue` |
+| `tv_focusable` | `tv_focus_ring`, `FocusRingOverlay`, `SelectPressTracker` |
+| `http_client` | `DioErrorMapper`, `http_interceptors`, `network_exceptions`, `connectivity_check` |
+| `speed_test_client` | `transfer_sample`, `speed_test_exceptions`, `ServerTimeParser`, `UploadPayload`, `rateLimitRetryDelay`, `openSpeedTestDio` |
+| `button` (`AppButton`) | `app_button_enums`, `AppButtonPalette`, `AppButtonMetrics` |
+| `app_icons` | `AppIconPaths`, `app_icons`, `BrandIcons`; `quick_menu_dialog` into social row, footer and divider |
+| `app_theme` | Facade over light, dark, text and TV-focus themes |
+| `popular_app` | Model and rules; the catalogue in one file per category |
+| `update_dialog` | `UpdateType`, `updateStoreUrl` (domain), feature item and alternative widgets |
+| `method_sections` | `method_section_models`, `MethodLayout`, `reorderMethodBlocks`, `groupPlansByName`, `rewardsBySoonestEnd`; `method_sections.dart` re-exports models and layout |
+| `settings_factory` | `SettingsConfig`, `FlowlineItemFactory`, `SettingsItemFactory`, `SettingsGroupFactory`; `SettingsFactory` stays as a thin facade |
+| `flowline_service` | `FlowlineSaver`, `readSavedFlowlineSettings`, `withoutAccountMethods` (account_methods_filter) |
+
+New unit tests cover the extracted helpers: `dio_error_mapper`, `server_time_parser`, upload payload and retry delay, `desktop_analytics_payload`, `metric_status_colors`, `select_press_tracker`, `app_button_palette`, `update_store_url`, the popular-apps order, `method_layout_helpers` (block reorder, plan grouping, rewards ordering), `settings_factories` and `flowline_saver`.
+
+Departures from the plan:
+
+- Some moved types are re-exported from their old file (`tv_focusable` → `tv_focus_ring`, `http_client` → `network_exceptions`, `app_button` → `app_button_enums`, `method_sections` → models and layout, `settings_factory` → `settings_config`). Callers on the allowlist could not take an extra import line. Phase 6 can replace them with direct imports once those callers are split.
+- `MethodLayout`, `SettingsFactory`, `DesktopAnalytics` and the speed-test client keep delegate methods for what moved out, so the 1106-line `method_sections_test` and the other characterization tests run unchanged.
+
+Gates at the end of Phase 3: 63 analyzer issues (baseline 63), 425 tests passing, file-length check passing (41 entries), no layer violations.
