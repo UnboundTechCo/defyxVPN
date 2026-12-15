@@ -3,7 +3,7 @@ import 'package:defyx_vpn/core/theme/app_icons.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
-import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_item.dart';
+import 'package:defyx_vpn/shared/widgets/quick_menu_item.dart';
 import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:file_picker/file_picker.dart';

@@ -1,13 +1,13 @@
 import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
-import 'package:defyx_vpn/features/premium/data/dtos/subscription_usage_dto.dart';
+import 'package:defyx_vpn/features/premium/domain/subscription_usage_dto.dart';
 import 'package:defyx_vpn/core/theme/app_icons.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/core/utils/toast_util.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
-import 'package:defyx_vpn/features/connection_methods/presentation/jump_server_dialog.dart';
-import 'package:defyx_vpn/features/premium/presentation/marketplace/subscription_usage_ring.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/jump_server_dialog.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/marketplace/subscription_usage_ring.dart';
 import 'package:defyx_vpn/features/premium/application/marketplace_info_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:flutter/material.dart';

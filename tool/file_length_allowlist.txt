@@ -4,7 +4,6 @@
 313 lib/app/router/app_router.dart
 215 lib/app/shell/navbar/defyx_navbar.dart
 241 lib/app/shell/navbar/widgets/quick_menu_dialog.dart
-236 lib/app/shell/navbar/widgets/sync_menu_dropdown.dart
 337 lib/core/network/http_client.dart
 250 lib/core/platform/alert_service.dart
 263 lib/core/telemetry/analytics/desktop_analytics.dart
@@ -23,7 +22,6 @@
 242 lib/features/app_update/presentation/update_dialog.dart
 249 lib/features/connection_methods/application/flowline_service.dart
 346 lib/features/connection_methods/domain/method_sections.dart
-319 lib/features/connection_methods/presentation/method_section_widgets.dart
 465 lib/features/home/presentation/dialogs/privacy_notice_dialog.dart
 454 lib/features/home/presentation/screens/main_screen.dart
 590 lib/features/home/presentation/widgets/connection/connection_button.dart
@@ -34,14 +32,16 @@
 470 lib/features/logs/presentation/logs_widget.dart
 223 lib/features/premium/data/api/premium_api_service.dart
 398 lib/features/premium/data/purchase/balance_purchase_service.dart
-343 lib/features/premium/presentation/marketplace/marketplace_info_sheet.dart
 228 lib/features/premium/presentation/widgets/premium_logged_in.dart
 221 lib/features/premium/presentation/widgets/premium_login.dart
 248 lib/features/premium/presentation/widgets/premium_wallet_topup_form.dart
 318 lib/features/settings/application/settings_factory.dart
 553 lib/features/settings/application/settings_provider.dart
 529 lib/features/settings/presentation/screens/settings_screen.dart
+319 lib/features/settings/presentation/widgets/connection_methods/method_section_widgets.dart
+236 lib/features/settings/presentation/widgets/connection_methods/sync_menu_dropdown.dart
 359 lib/features/settings/presentation/widgets/diagnostics_experiments_dialog.dart
+343 lib/features/settings/presentation/widgets/marketplace/marketplace_info_sheet.dart
 781 lib/features/settings/presentation/widgets/settings_group_widget.dart
 394 lib/features/settings/presentation/widgets/settings_item_widget.dart
 349 lib/features/speed_test/application/speed_test_provider.dart

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:defyx_vpn/features/premium/data/dtos/balance_dto.dart';
 import 'package:defyx_vpn/features/premium/data/dtos/plans_dto.dart';
 import 'package:defyx_vpn/features/premium/data/dtos/login_response_dto.dart';
-import 'package:defyx_vpn/features/premium/data/dtos/subscription_usage_dto.dart';
+import 'package:defyx_vpn/features/premium/domain/subscription_usage_dto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

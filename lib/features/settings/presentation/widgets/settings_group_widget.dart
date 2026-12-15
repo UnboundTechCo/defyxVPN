@@ -1,6 +1,6 @@
 import 'package:defyx_vpn/core/theme/app_theme.dart';
-import 'package:defyx_vpn/app/shell/navbar/widgets/offline_flowline_widget.dart';
-import 'package:defyx_vpn/app/shell/navbar/widgets/sync_menu_dropdown.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/offline_flowline_widget.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/sync_menu_dropdown.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flow_line_provider.dart';
 import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
@@ -14,7 +14,7 @@ import 'package:defyx_vpn/features/settings/domain/country_names.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/method_sections.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_group.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
-import 'package:defyx_vpn/features/connection_methods/presentation/method_section_widgets.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/method_section_widgets.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_item_widget.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_toast_message.dart';
 import 'package:defyx_vpn/core/platform/haptics_provider.dart';

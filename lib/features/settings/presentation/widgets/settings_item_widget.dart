@@ -1,7 +1,7 @@
 import 'package:defyx_vpn/core/utils/truncate_text.dart';
 import 'package:defyx_vpn/core/theme/app_icons.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
-import 'package:defyx_vpn/features/premium/presentation/marketplace/marketplace_info_sheet.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/marketplace/marketplace_info_sheet.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_toast_message.dart';
 import 'package:defyx_vpn/core/tv/tv_keyboard_helper.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
