@@ -25,13 +25,17 @@ void main() {
     expect(_message(404), 'Exception: Resource not found.');
     expect(_message(404, data: {'message': 'No plan'}), 'Exception: No plan');
     expect(_message(403, data: {}), 'Exception: Access denied.');
-    // As before: a 403 without a JSON body fails on the missing map.
-    expect(() => _message(403), throwsNoSuchMethodError);
+    expect(_message(403), 'Exception: Access denied.');
+    expect(_message(403, data: 'Forbidden'), 'Exception: Access denied.');
     expect(_message(403, data: {'message': 'Banned'}), 'Exception: Banned');
   });
 
-  test('a 500 keeps its old generic message', () {
-    expect(_message(500), startsWith('Exception: An error occurred: '));
+  test('a 500 is reported as a server error', () {
+    expect(_message(500), 'Exception: Server error. Please try again later.');
+  });
+
+  test('other responses get the generic message', () {
+    expect(_message(418), startsWith('Exception: An error occurred: '));
   });
 
   test('timeouts and connection errors', () {
