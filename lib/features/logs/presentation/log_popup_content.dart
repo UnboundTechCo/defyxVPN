@@ -5,6 +5,7 @@ import 'package:defyx_vpn/features/logs/presentation/log_list_view.dart';
 import 'package:defyx_vpn/features/logs/presentation/log_popup_header.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
+import 'package:defyx_vpn/shared/widgets/buttons/app_button_enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

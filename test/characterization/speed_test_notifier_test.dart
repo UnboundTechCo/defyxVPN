@@ -3,6 +3,7 @@
 // covered by speed_test_calculations_test and speed_test_client_test; here
 // every request fails (the test binding answers all HTTP with 400).
 import 'package:defyx_vpn/features/speed_test/application/speed_test_provider.dart';
+import 'package:defyx_vpn/features/speed_test/application/speed_test_state.dart';
 import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:flutter/services.dart';

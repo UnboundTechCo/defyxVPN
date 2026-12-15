@@ -1,4 +1,5 @@
-import 'package:defyx_vpn/features/connection_methods/domain/method_sections.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/method_layout.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/method_section_models.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
 import 'package:flutter_test/flutter_test.dart';
 

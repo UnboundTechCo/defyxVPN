@@ -6,7 +6,6 @@ import 'package:defyx_vpn/core/network/http_interceptors.dart';
 import 'package:defyx_vpn/core/network/connectivity_check.dart';
 
 // The exceptions HttpClient throws were declared here.
-export 'package:defyx_vpn/core/network/network_exceptions.dart';
 
 /// Provider for the HTTP client instance
 final httpClientProvider = Provider<IHttpClient>((ref) {

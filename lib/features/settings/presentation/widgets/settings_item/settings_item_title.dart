@@ -1,6 +1,6 @@
 import 'package:defyx_vpn/core/theme/app_icons.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
-import 'package:defyx_vpn/features/connection_methods/domain/method_sections.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/method_section_models.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/marketplace/marketplace_info_sheet.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_item/method_title.dart';

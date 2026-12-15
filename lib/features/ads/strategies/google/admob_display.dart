@@ -1,4 +1,5 @@
 import 'package:defyx_vpn/features/ads/application/ads_notifier.dart';
+import 'package:defyx_vpn/features/ads/domain/ads_state.dart';
 import 'package:defyx_vpn/features/ads/strategies/google/admob_slots.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:flutter/foundation.dart';

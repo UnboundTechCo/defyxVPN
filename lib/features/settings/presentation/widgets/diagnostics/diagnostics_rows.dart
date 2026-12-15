@@ -2,7 +2,7 @@ import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/settings/application/settings_ui_port.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/widgets/defyx_switch.dart';
-import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
+import 'package:defyx_vpn/shared/widgets/tv_focus_ring.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

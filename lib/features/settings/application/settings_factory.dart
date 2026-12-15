@@ -5,8 +5,6 @@ import 'package:defyx_vpn/features/settings/application/settings_item_factory.da
 import 'package:defyx_vpn/features/settings/domain/settings_group.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
 
-export 'package:defyx_vpn/features/settings/application/settings_config.dart';
-
 /// Entry point for building settings rows and groups with the app's
 /// [SettingsConfig]. The work is done by [FlowlineItemFactory],
 /// [SettingsItemFactory] and [SettingsGroupFactory].

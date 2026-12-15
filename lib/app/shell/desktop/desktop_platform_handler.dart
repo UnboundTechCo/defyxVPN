@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/introduction_dialog.dart';
-import 'package:defyx_vpn/features/logs/presentation/logs_widget.dart';
+import 'package:defyx_vpn/features/logs/presentation/log_popup_content.dart';
 import 'package:defyx_vpn/core/platform/alert_service.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/tray_connection_toggle.dart';

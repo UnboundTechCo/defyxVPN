@@ -2,7 +2,7 @@
 // plan with locations, a market method, built-ins, one off) and the escape
 // mode switches, on a phone and a TV. Pins its look before it is split.
 import 'package:defyx_vpn/features/settings/application/settings_factory.dart';
-import 'package:defyx_vpn/features/connection_methods/domain/method_sections.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/method_layout.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_group.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group_widget.dart';

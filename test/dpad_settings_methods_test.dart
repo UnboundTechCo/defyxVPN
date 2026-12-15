@@ -2,7 +2,7 @@
 // functionality" fixes.
 
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/features/connection_methods/domain/method_sections.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/method_layout.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_group.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group_widget.dart';

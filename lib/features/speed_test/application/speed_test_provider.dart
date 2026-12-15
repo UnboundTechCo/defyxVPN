@@ -12,8 +12,6 @@ import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dar
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-export 'package:defyx_vpn/features/speed_test/application/speed_test_state.dart';
-
 final speedTestProvider =
     StateNotifierProvider<SpeedTestNotifier, SpeedTestState>(
       (ref) => SpeedTestNotifier(ref),

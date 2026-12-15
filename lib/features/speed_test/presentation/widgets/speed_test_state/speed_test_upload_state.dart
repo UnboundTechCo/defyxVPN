@@ -1,5 +1,5 @@
 import 'package:defyx_vpn/core/theme/app_colors.dart';
-import 'package:defyx_vpn/features/speed_test/application/speed_test_provider.dart';
+import 'package:defyx_vpn/features/speed_test/application/speed_test_state.dart';
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_progress/speed_gauge_scale.dart';
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_progress/speed_test_progress_indicator.dart';
 import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';

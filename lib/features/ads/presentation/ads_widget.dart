@@ -43,9 +43,6 @@ import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dar
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-export 'package:defyx_vpn/features/ads/presentation/app_return_tracker.dart';
-export 'package:defyx_vpn/features/ads/presentation/countdown_label.dart';
-
 /// Main ads widget - uses Strategy Pattern for ad loading
 class AdsWidget extends ConsumerStatefulWidget {
   final Color backgroundColor;

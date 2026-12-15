@@ -1,6 +1,6 @@
 import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
-import 'package:defyx_vpn/features/connection_methods/domain/method_sections.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/method_layout.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

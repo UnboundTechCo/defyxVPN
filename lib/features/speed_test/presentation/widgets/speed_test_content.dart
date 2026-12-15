@@ -1,4 +1,5 @@
 import 'package:defyx_vpn/features/speed_test/application/speed_test_provider.dart';
+import 'package:defyx_vpn/features/speed_test/application/speed_test_state.dart';
 import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_state/speed_test_download_state.dart';
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_state/speed_test_loading_state.dart';

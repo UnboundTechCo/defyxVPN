@@ -1,6 +1,7 @@
-import 'package:defyx_vpn/features/connection_methods/domain/method_sections.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/method_layout.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/method_section_models.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
-import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/method_section_widgets.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/method_section_header.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group/method_rows.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group/method_rows_scope.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group/reorderable_block_list.dart';

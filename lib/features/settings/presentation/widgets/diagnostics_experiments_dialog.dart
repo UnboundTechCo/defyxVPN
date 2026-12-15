@@ -9,6 +9,7 @@ import 'package:defyx_vpn/features/settings/presentation/widgets/diagnostics/dia
 import 'package:defyx_vpn/features/settings/presentation/widgets/diagnostics/diagnostics_rows.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
+import 'package:defyx_vpn/shared/widgets/buttons/app_button_enums.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

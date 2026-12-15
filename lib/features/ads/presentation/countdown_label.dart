@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/features/ads/application/ads_notifier.dart';
+import 'package:defyx_vpn/features/ads/domain/ads_state.dart';
 
 /// The countdown text, decided when the ad appears so it does not flip
 /// halfway: an AdMob ad in the rotation after a disconnect that another one

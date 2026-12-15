@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
+import 'package:defyx_vpn/shared/widgets/buttons/app_button_enums.dart';
 import 'package:defyx_vpn/shared/widgets/app_dialog.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';

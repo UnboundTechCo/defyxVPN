@@ -7,6 +7,7 @@ import 'package:defyx_vpn/features/connection_methods/application/group_provider
 import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
 import 'package:defyx_vpn/features/logs/application/logs_provider.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
+import 'package:defyx_vpn/features/settings/application/settings_notifier.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/data/network_status.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';

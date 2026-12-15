@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/shared/web_view/custom_webview_screen.dart';
+import 'package:defyx_vpn/shared/web_view/web_view_policy.dart';
 import 'package:defyx_vpn/features/vpn/data/app_traffic.dart';
 import 'package:defyx_vpn/core/telemetry/analytics/firebase_analytics_service.dart';
 import 'package:flutter_test/flutter_test.dart';

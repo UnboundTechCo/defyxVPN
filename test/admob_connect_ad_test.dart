@@ -2,6 +2,7 @@
 // tap, kept through connecting and connected, removed on disconnect.
 
 import 'package:defyx_vpn/features/ads/application/ads_notifier.dart';
+import 'package:defyx_vpn/features/ads/domain/ads_state.dart';
 import 'package:defyx_vpn/features/ads/domain/ad_load_result.dart';
 import 'package:defyx_vpn/features/ads/strategies/google/google_ad_strategy.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';

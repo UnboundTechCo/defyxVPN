@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:defyx_vpn/features/ads/application/ads_notifier.dart';
+import 'package:defyx_vpn/features/ads/domain/ads_state.dart';
 import 'package:defyx_vpn/features/ads/domain/ad_load_result.dart';
 import 'package:defyx_vpn/features/ads/strategies/ad_loading_strategy.dart';
 import 'package:defyx_vpn/features/ads/strategies/google/ad_retry_policy.dart';
@@ -13,8 +14,6 @@ import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dar
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
-
-export 'package:defyx_vpn/features/ads/strategies/google/ad_unit_ids.dart';
 
 /// AdMob ads, shown from the moment the user taps connect:
 /// - While the tunnel is down one ad is loaded and held, unseen, so the

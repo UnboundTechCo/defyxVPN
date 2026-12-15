@@ -8,8 +8,6 @@ import 'package:defyx_vpn/features/ads/domain/ads_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-export 'package:defyx_vpn/features/ads/domain/ads_state.dart';
-
 /// State notifier for managing ad state and countdown timer
 class AdsNotifier extends StateNotifier<AdsState> {
   AdsNotifier({AdCountdownStore store = const AdCountdownStore()})

@@ -1,7 +1,8 @@
 // AdMob ads show from the connect tap: held while disconnected, shown at the
 // tap, kept through connecting and connected, removed on disconnect.
 
-import 'package:defyx_vpn/features/ads/application/ad_director_provider.dart';
+import 'package:defyx_vpn/features/ads/application/ad_strategy_manager.dart';
+import 'package:defyx_vpn/features/ads/domain/ad_environment.dart';
 import 'package:defyx_vpn/features/ads/application/ads_notifier.dart';
 import 'package:defyx_vpn/features/ads/strategies/google/google_ad_strategy.dart';
 import 'package:defyx_vpn/features/ads/strategies/internal/internal_ad_strategy.dart';

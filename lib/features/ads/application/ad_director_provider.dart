@@ -8,10 +8,6 @@ import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dar
     as conn;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-export 'package:defyx_vpn/features/ads/application/ad_environment_notifier.dart';
-export 'package:defyx_vpn/features/ads/application/ad_strategy_manager.dart';
-export 'package:defyx_vpn/features/ads/domain/ad_environment.dart';
-
 /// Provider for AdStrategyManager
 ///
 /// Creates and manages the ad strategy manager instance.

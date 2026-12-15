@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/features/connection_methods/domain/method_sections.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/method_layout.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_item_widget.dart';
 import 'package:defyx_vpn/shared/widgets/defyx_switch.dart';

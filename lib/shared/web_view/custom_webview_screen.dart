@@ -8,9 +8,6 @@ import 'package:defyx_vpn/shared/web_view/private_web_view_controller.dart';
 import 'package:defyx_vpn/shared/web_view/web_view_chrome.dart';
 import 'package:defyx_vpn/shared/web_view/web_view_policy.dart';
 
-export 'package:defyx_vpn/shared/web_view/web_view_policy.dart'
-    show webViewAllows, webViewDefaultHosts;
-
 /// Shows one of the app's own web pages inside the app.
 ///
 /// The view only stays on https pages of [allowedHosts] (and their

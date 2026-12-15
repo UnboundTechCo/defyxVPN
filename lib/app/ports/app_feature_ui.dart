@@ -1,7 +1,7 @@
 import 'package:defyx_vpn/features/ads/presentation/ads_widget.dart';
 import 'package:defyx_vpn/features/app_update/presentation/update_dialog_handler.dart';
 import 'package:defyx_vpn/features/home/application/home_ui_port.dart';
-import 'package:defyx_vpn/features/logs/presentation/logs_widget.dart';
+import 'package:defyx_vpn/features/logs/presentation/log_screen.dart';
 import 'package:defyx_vpn/features/settings/application/settings_ui_port.dart';
 import 'package:flutter/widgets.dart';
 

@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/features/connection_methods/domain/method_sections.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/method_section_models.dart';
 import 'package:defyx_vpn/features/settings/application/flowline_item_factory.dart';
 
 /// [methods] without those that belong to an account: premium, market and

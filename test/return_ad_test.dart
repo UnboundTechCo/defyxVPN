@@ -3,10 +3,11 @@
 
 import 'dart:ui' show AppLifecycleState;
 
-import 'package:defyx_vpn/features/ads/application/ad_director_provider.dart';
+import 'package:defyx_vpn/features/ads/application/ad_strategy_manager.dart';
 import 'package:defyx_vpn/features/ads/application/ads_notifier.dart';
+import 'package:defyx_vpn/features/ads/domain/ads_state.dart';
 import 'package:defyx_vpn/features/ads/strategies/google/google_ad_strategy.dart';
-import 'package:defyx_vpn/features/ads/presentation/ads_widget.dart';
+import 'package:defyx_vpn/features/ads/presentation/app_return_tracker.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

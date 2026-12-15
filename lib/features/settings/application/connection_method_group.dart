@@ -1,5 +1,5 @@
 import 'package:defyx_vpn/features/connection_methods/application/flowline_settings_merger.dart';
-import 'package:defyx_vpn/features/connection_methods/domain/method_sections.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/method_layout.dart';
 import 'package:defyx_vpn/features/settings/application/settings_factory.dart';
 import 'package:defyx_vpn/features/settings/application/settings_text.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';

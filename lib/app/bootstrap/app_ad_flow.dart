@@ -1,4 +1,5 @@
 import 'package:defyx_vpn/features/ads/application/ad_director_provider.dart';
+import 'package:defyx_vpn/features/ads/application/ad_environment_notifier.dart';
 import 'package:defyx_vpn/features/ads/application/ad_readiness_coordinator.dart';
 import 'package:defyx_vpn/features/ads/data/ump_service.dart';
 import 'package:defyx_vpn/features/premium/application/premium_provider.dart';

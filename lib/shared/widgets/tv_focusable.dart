@@ -7,7 +7,6 @@ import 'package:defyx_vpn/shared/widgets/select_press_tracker.dart';
 
 // TvFocusRing was declared here; files that still get it from here keep
 // working.
-export 'package:defyx_vpn/shared/widgets/tv_focus_ring.dart';
 
 /// A control that works with a TV remote (D-pad), a keyboard and touch.
 ///

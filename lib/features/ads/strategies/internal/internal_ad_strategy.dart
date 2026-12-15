@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:defyx_vpn/core/telemetry/analytics/firebase_analytics_service.dart';
 import 'package:defyx_vpn/features/ads/application/ads_notifier.dart';
+import 'package:defyx_vpn/features/ads/domain/ads_state.dart';
 import 'package:defyx_vpn/features/ads/domain/ad_load_result.dart';
 import 'package:defyx_vpn/features/ads/presentation/internal_ad_view.dart';
 import 'package:defyx_vpn/features/ads/strategies/ad_loading_strategy.dart';

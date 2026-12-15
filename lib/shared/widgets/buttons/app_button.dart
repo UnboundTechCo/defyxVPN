@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 // The enums were declared here; AppButton's users keep this import.
-export 'package:defyx_vpn/shared/widgets/buttons/app_button_enums.dart';
 
 class AppButton extends StatelessWidget {
   final String label;

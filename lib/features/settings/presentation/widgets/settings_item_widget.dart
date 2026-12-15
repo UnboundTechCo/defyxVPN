@@ -8,9 +8,6 @@ import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-export 'package:defyx_vpn/features/settings/presentation/widgets/settings_item/dpad_move_keys.dart';
-export 'package:defyx_vpn/features/settings/presentation/widgets/settings_item/method_title.dart';
-
 /// A settings row. With a remote it is a single focus stop: OK runs the same
 /// action as a tap (toggle or open). Draggable rows can also be moved with the
 /// D-pad: holding OK starts the move mode, Up/Down move the row, OK ends it.
