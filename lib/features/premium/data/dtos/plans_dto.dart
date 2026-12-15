@@ -4,7 +4,7 @@ part 'plans_dto.freezed.dart';
 part 'plans_dto.g.dart';
 
 @freezed
-class PlansResponse with _$PlansResponse {
+abstract class PlansResponse with _$PlansResponse {
   const factory PlansResponse({
     @JsonKey(name: "id") required int id,
     @JsonKey(name: "name") required String name,
@@ -21,7 +21,7 @@ class PlansResponse with _$PlansResponse {
 }
 
 @freezed
-class PlansListResponse with _$PlansListResponse {
+abstract class PlansListResponse with _$PlansListResponse {
   const factory PlansListResponse({
     @JsonKey(name: "configs") required List<PlansResponse> configs,
   }) = _PlansListResponse;

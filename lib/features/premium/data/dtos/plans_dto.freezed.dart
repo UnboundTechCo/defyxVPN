@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'plans_dto.dart';
@@ -9,493 +9,571 @@ part of 'plans_dto.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-  'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models',
-);
-
-PlansResponse _$PlansResponseFromJson(Map<String, dynamic> json) {
-  return _PlansResponse.fromJson(json);
-}
 
 /// @nodoc
 mixin _$PlansResponse {
-  @JsonKey(name: "id")
-  int get id => throw _privateConstructorUsedError;
-  @JsonKey(name: "name")
-  String get name => throw _privateConstructorUsedError;
-  @JsonKey(name: "description")
-  String get description => throw _privateConstructorUsedError;
-  @JsonKey(name: "duration_days")
-  int get durationDays => throw _privateConstructorUsedError;
-  @JsonKey(name: "bandwidth_limit")
-  int get bandwidthLimit => throw _privateConstructorUsedError;
-  @JsonKey(name: "price")
-  double get price => throw _privateConstructorUsedError;
-  @JsonKey(name: "international_price_multiplier")
-  double get internationalPriceMultiplier => throw _privateConstructorUsedError;
+
+@JsonKey(name: "id") int get id;@JsonKey(name: "name") String get name;@JsonKey(name: "description") String get description;@JsonKey(name: "duration_days") int get durationDays;@JsonKey(name: "bandwidth_limit") int get bandwidthLimit;@JsonKey(name: "price") double get price;@JsonKey(name: "international_price_multiplier") double get internationalPriceMultiplier;
+/// Create a copy of PlansResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PlansResponseCopyWith<PlansResponse> get copyWith => _$PlansResponseCopyWithImpl<PlansResponse>(this as PlansResponse, _$identity);
 
   /// Serializes this PlansResponse to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of PlansResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $PlansResponseCopyWith<PlansResponse> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  final _this = this as PlansResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlansResponse&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.durationDays, _this.durationDays) || other.durationDays == _this.durationDays)&&(identical(other.bandwidthLimit, _this.bandwidthLimit) || other.bandwidthLimit == _this.bandwidthLimit)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.internationalPriceMultiplier, _this.internationalPriceMultiplier) || other.internationalPriceMultiplier == _this.internationalPriceMultiplier));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as PlansResponse;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.description,_this.durationDays,_this.bandwidthLimit,_this.price,_this.internationalPriceMultiplier);
+}
+
+@override
+String toString() {
+  final _this = this as PlansResponse;
+  return 'PlansResponse(id: ${_this.id}, name: ${_this.name}, description: ${_this.description}, durationDays: ${_this.durationDays}, bandwidthLimit: ${_this.bandwidthLimit}, price: ${_this.price}, internationalPriceMultiplier: ${_this.internationalPriceMultiplier})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $PlansResponseCopyWith<$Res> {
-  factory $PlansResponseCopyWith(
-    PlansResponse value,
-    $Res Function(PlansResponse) then,
-  ) = _$PlansResponseCopyWithImpl<$Res, PlansResponse>;
-  @useResult
-  $Res call({
-    @JsonKey(name: "id") int id,
-    @JsonKey(name: "name") String name,
-    @JsonKey(name: "description") String description,
-    @JsonKey(name: "duration_days") int durationDays,
-    @JsonKey(name: "bandwidth_limit") int bandwidthLimit,
-    @JsonKey(name: "price") double price,
-    @JsonKey(name: "international_price_multiplier")
-    double internationalPriceMultiplier,
-  });
-}
+abstract mixin class $PlansResponseCopyWith<$Res>  {
+  factory $PlansResponseCopyWith(PlansResponse value, $Res Function(PlansResponse) _then) = _$PlansResponseCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: "id") int id,@JsonKey(name: "name") String name,@JsonKey(name: "description") String description,@JsonKey(name: "duration_days") int durationDays,@JsonKey(name: "bandwidth_limit") int bandwidthLimit,@JsonKey(name: "price") double price,@JsonKey(name: "international_price_multiplier") double internationalPriceMultiplier
+});
 
+
+
+
+}
 /// @nodoc
-class _$PlansResponseCopyWithImpl<$Res, $Val extends PlansResponse>
+class _$PlansResponseCopyWithImpl<$Res>
     implements $PlansResponseCopyWith<$Res> {
-  _$PlansResponseCopyWithImpl(this._value, this._then);
+  _$PlansResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final PlansResponse _self;
+  final $Res Function(PlansResponse) _then;
 
-  /// Create a copy of PlansResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = null,
-    Object? name = null,
-    Object? description = null,
-    Object? durationDays = null,
-    Object? bandwidthLimit = null,
-    Object? price = null,
-    Object? internationalPriceMultiplier = null,
-  }) {
-    return _then(
-      _value.copyWith(
-            id: null == id
-                ? _value.id
-                : id // ignore: cast_nullable_to_non_nullable
-                      as int,
-            name: null == name
-                ? _value.name
-                : name // ignore: cast_nullable_to_non_nullable
-                      as String,
-            description: null == description
-                ? _value.description
-                : description // ignore: cast_nullable_to_non_nullable
-                      as String,
-            durationDays: null == durationDays
-                ? _value.durationDays
-                : durationDays // ignore: cast_nullable_to_non_nullable
-                      as int,
-            bandwidthLimit: null == bandwidthLimit
-                ? _value.bandwidthLimit
-                : bandwidthLimit // ignore: cast_nullable_to_non_nullable
-                      as int,
-            price: null == price
-                ? _value.price
-                : price // ignore: cast_nullable_to_non_nullable
-                      as double,
-            internationalPriceMultiplier: null == internationalPriceMultiplier
-                ? _value.internationalPriceMultiplier
-                : internationalPriceMultiplier // ignore: cast_nullable_to_non_nullable
-                      as double,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of PlansResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? description = null,Object? durationDays = null,Object? bandwidthLimit = null,Object? price = null,Object? internationalPriceMultiplier = null,}) {
+  return _then(PlansResponse(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String,durationDays: null == durationDays ? _self.durationDays : durationDays // ignore: cast_nullable_to_non_nullable
+as int,bandwidthLimit: null == bandwidthLimit ? _self.bandwidthLimit : bandwidthLimit // ignore: cast_nullable_to_non_nullable
+as int,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
+as double,internationalPriceMultiplier: null == internationalPriceMultiplier ? _self.internationalPriceMultiplier : internationalPriceMultiplier // ignore: cast_nullable_to_non_nullable
+as double,
+  ));
 }
 
-/// @nodoc
-abstract class _$$PlansResponseImplCopyWith<$Res>
-    implements $PlansResponseCopyWith<$Res> {
-  factory _$$PlansResponseImplCopyWith(
-    _$PlansResponseImpl value,
-    $Res Function(_$PlansResponseImpl) then,
-  ) = __$$PlansResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({
-    @JsonKey(name: "id") int id,
-    @JsonKey(name: "name") String name,
-    @JsonKey(name: "description") String description,
-    @JsonKey(name: "duration_days") int durationDays,
-    @JsonKey(name: "bandwidth_limit") int bandwidthLimit,
-    @JsonKey(name: "price") double price,
-    @JsonKey(name: "international_price_multiplier")
-    double internationalPriceMultiplier,
-  });
 }
 
-/// @nodoc
-class __$$PlansResponseImplCopyWithImpl<$Res>
-    extends _$PlansResponseCopyWithImpl<$Res, _$PlansResponseImpl>
-    implements _$$PlansResponseImplCopyWith<$Res> {
-  __$$PlansResponseImplCopyWithImpl(
-    _$PlansResponseImpl _value,
-    $Res Function(_$PlansResponseImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of PlansResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = null,
-    Object? name = null,
-    Object? description = null,
-    Object? durationDays = null,
-    Object? bandwidthLimit = null,
-    Object? price = null,
-    Object? internationalPriceMultiplier = null,
-  }) {
-    return _then(
-      _$PlansResponseImpl(
-        id: null == id
-            ? _value.id
-            : id // ignore: cast_nullable_to_non_nullable
-                  as int,
-        name: null == name
-            ? _value.name
-            : name // ignore: cast_nullable_to_non_nullable
-                  as String,
-        description: null == description
-            ? _value.description
-            : description // ignore: cast_nullable_to_non_nullable
-                  as String,
-        durationDays: null == durationDays
-            ? _value.durationDays
-            : durationDays // ignore: cast_nullable_to_non_nullable
-                  as int,
-        bandwidthLimit: null == bandwidthLimit
-            ? _value.bandwidthLimit
-            : bandwidthLimit // ignore: cast_nullable_to_non_nullable
-                  as int,
-        price: null == price
-            ? _value.price
-            : price // ignore: cast_nullable_to_non_nullable
-                  as double,
-        internationalPriceMultiplier: null == internationalPriceMultiplier
-            ? _value.internationalPriceMultiplier
-            : internationalPriceMultiplier // ignore: cast_nullable_to_non_nullable
-                  as double,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [PlansResponse].
+extension PlansResponsePatterns on PlansResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PlansResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _PlansResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PlansResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _PlansResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PlansResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _PlansResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: "id")  int id, @JsonKey(name: "name")  String name, @JsonKey(name: "description")  String description, @JsonKey(name: "duration_days")  int durationDays, @JsonKey(name: "bandwidth_limit")  int bandwidthLimit, @JsonKey(name: "price")  double price, @JsonKey(name: "international_price_multiplier")  double internationalPriceMultiplier)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _PlansResponse() when $default != null:
+return $default(_that.id,_that.name,_that.description,_that.durationDays,_that.bandwidthLimit,_that.price,_that.internationalPriceMultiplier);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: "id")  int id, @JsonKey(name: "name")  String name, @JsonKey(name: "description")  String description, @JsonKey(name: "duration_days")  int durationDays, @JsonKey(name: "bandwidth_limit")  int bandwidthLimit, @JsonKey(name: "price")  double price, @JsonKey(name: "international_price_multiplier")  double internationalPriceMultiplier)  $default,) {final _that = this;
+switch (_that) {
+case _PlansResponse():
+return $default(_that.id,_that.name,_that.description,_that.durationDays,_that.bandwidthLimit,_that.price,_that.internationalPriceMultiplier);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: "id")  int id, @JsonKey(name: "name")  String name, @JsonKey(name: "description")  String description, @JsonKey(name: "duration_days")  int durationDays, @JsonKey(name: "bandwidth_limit")  int bandwidthLimit, @JsonKey(name: "price")  double price, @JsonKey(name: "international_price_multiplier")  double internationalPriceMultiplier)?  $default,) {final _that = this;
+switch (_that) {
+case _PlansResponse() when $default != null:
+return $default(_that.id,_that.name,_that.description,_that.durationDays,_that.bandwidthLimit,_that.price,_that.internationalPriceMultiplier);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$PlansResponseImpl implements _PlansResponse {
-  const _$PlansResponseImpl({
-    @JsonKey(name: "id") required this.id,
-    @JsonKey(name: "name") required this.name,
-    @JsonKey(name: "description") required this.description,
-    @JsonKey(name: "duration_days") required this.durationDays,
-    @JsonKey(name: "bandwidth_limit") required this.bandwidthLimit,
-    @JsonKey(name: "price") required this.price,
-    @JsonKey(name: "international_price_multiplier")
-    required this.internationalPriceMultiplier,
-  });
 
-  factory _$PlansResponseImpl.fromJson(Map<String, dynamic> json) =>
-      _$$PlansResponseImplFromJson(json);
+class _PlansResponse implements PlansResponse {
+  const _PlansResponse({@JsonKey(name: "id") required this.id, @JsonKey(name: "name") required this.name, @JsonKey(name: "description") required this.description, @JsonKey(name: "duration_days") required this.durationDays, @JsonKey(name: "bandwidth_limit") required this.bandwidthLimit, @JsonKey(name: "price") required this.price, @JsonKey(name: "international_price_multiplier") required this.internationalPriceMultiplier});
+  factory _PlansResponse.fromJson(Map<String, dynamic> json) => _$PlansResponseFromJson(json);
 
-  @override
-  @JsonKey(name: "id")
-  final int id;
-  @override
-  @JsonKey(name: "name")
-  final String name;
-  @override
-  @JsonKey(name: "description")
-  final String description;
-  @override
-  @JsonKey(name: "duration_days")
-  final int durationDays;
-  @override
-  @JsonKey(name: "bandwidth_limit")
-  final int bandwidthLimit;
-  @override
-  @JsonKey(name: "price")
-  final double price;
-  @override
-  @JsonKey(name: "international_price_multiplier")
-  final double internationalPriceMultiplier;
+@override@JsonKey(name: "id") final  int id;
+@override@JsonKey(name: "name") final  String name;
+@override@JsonKey(name: "description") final  String description;
+@override@JsonKey(name: "duration_days") final  int durationDays;
+@override@JsonKey(name: "bandwidth_limit") final  int bandwidthLimit;
+@override@JsonKey(name: "price") final  double price;
+@override@JsonKey(name: "international_price_multiplier") final  double internationalPriceMultiplier;
 
-  @override
-  String toString() {
-    return 'PlansResponse(id: $id, name: $name, description: $description, durationDays: $durationDays, bandwidthLimit: $bandwidthLimit, price: $price)';
-  }
+/// Create a copy of PlansResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$PlansResponseCopyWith<_PlansResponse> get copyWith => __$PlansResponseCopyWithImpl<_PlansResponse>(this, _$identity);
 
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$PlansResponseImpl &&
-            (identical(other.id, id) || other.id == id) &&
-            (identical(other.name, name) || other.name == name) &&
-            (identical(other.description, description) ||
-                other.description == description) &&
-            (identical(other.durationDays, durationDays) ||
-                other.durationDays == durationDays) &&
-            (identical(other.bandwidthLimit, bandwidthLimit) ||
-                other.bandwidthLimit == bandwidthLimit) &&
-            (identical(other.price, price) || other.price == price));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    id,
-    name,
-    description,
-    durationDays,
-    bandwidthLimit,
-    price,
-  );
-
-  /// Create a copy of PlansResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$PlansResponseImplCopyWith<_$PlansResponseImpl> get copyWith =>
-      __$$PlansResponseImplCopyWithImpl<_$PlansResponseImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$PlansResponseImplToJson(this);
-  }
+@override
+Map<String, dynamic> toJson() {
+  return _$PlansResponseToJson(this, );
 }
 
-abstract class _PlansResponse implements PlansResponse {
-  const factory _PlansResponse({
-    @JsonKey(name: "id") required final int id,
-    @JsonKey(name: "name") required final String name,
-    @JsonKey(name: "description") required final String description,
-    @JsonKey(name: "duration_days") required final int durationDays,
-    @JsonKey(name: "bandwidth_limit") required final int bandwidthLimit,
-    @JsonKey(name: "price") required final double price,
-    @JsonKey(name: "international_price_multiplier")
-    required final double internationalPriceMultiplier,
-  }) = _$PlansResponseImpl;
-
-  factory _PlansResponse.fromJson(Map<String, dynamic> json) =
-      _$PlansResponseImpl.fromJson;
-
-  @override
-  @JsonKey(name: "id")
-  int get id;
-  @override
-  @JsonKey(name: "name")
-  String get name;
-  @override
-  @JsonKey(name: "description")
-  String get description;
-  @override
-  @JsonKey(name: "duration_days")
-  int get durationDays;
-  @override
-  @JsonKey(name: "bandwidth_limit")
-  int get bandwidthLimit;
-  @override
-  @JsonKey(name: "price")
-  double get price;
-  @override
-  @JsonKey(name: "international_price_multiplier")
-  double get internationalPriceMultiplier;
-
-  /// Create a copy of PlansResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$PlansResponseImplCopyWith<_$PlansResponseImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlansResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.durationDays, durationDays) || other.durationDays == durationDays)&&(identical(other.bandwidthLimit, bandwidthLimit) || other.bandwidthLimit == bandwidthLimit)&&(identical(other.price, price) || other.price == price)&&(identical(other.internationalPriceMultiplier, internationalPriceMultiplier) || other.internationalPriceMultiplier == internationalPriceMultiplier));
 }
 
-PlansListResponse _$PlansListResponseFromJson(Map<String, dynamic> json) {
-  return _PlansListResponse.fromJson(json);
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,name,description,durationDays,bandwidthLimit,price,internationalPriceMultiplier);
 }
+
+@override
+String toString() {
+    return 'PlansResponse(id: $id, name: $name, description: $description, durationDays: $durationDays, bandwidthLimit: $bandwidthLimit, price: $price, internationalPriceMultiplier: $internationalPriceMultiplier)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$PlansResponseCopyWith<$Res> implements $PlansResponseCopyWith<$Res> {
+  factory _$PlansResponseCopyWith(_PlansResponse value, $Res Function(_PlansResponse) _then) = __$PlansResponseCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: "id") int id,@JsonKey(name: "name") String name,@JsonKey(name: "description") String description,@JsonKey(name: "duration_days") int durationDays,@JsonKey(name: "bandwidth_limit") int bandwidthLimit,@JsonKey(name: "price") double price,@JsonKey(name: "international_price_multiplier") double internationalPriceMultiplier
+});
+
+
+
+
+}
+/// @nodoc
+class __$PlansResponseCopyWithImpl<$Res>
+    implements _$PlansResponseCopyWith<$Res> {
+  __$PlansResponseCopyWithImpl(this._self, this._then);
+
+  final _PlansResponse _self;
+  final $Res Function(_PlansResponse) _then;
+
+/// Create a copy of PlansResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? description = null,Object? durationDays = null,Object? bandwidthLimit = null,Object? price = null,Object? internationalPriceMultiplier = null,}) {
+  return _then(_PlansResponse(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String,durationDays: null == durationDays ? _self.durationDays : durationDays // ignore: cast_nullable_to_non_nullable
+as int,bandwidthLimit: null == bandwidthLimit ? _self.bandwidthLimit : bandwidthLimit // ignore: cast_nullable_to_non_nullable
+as int,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
+as double,internationalPriceMultiplier: null == internationalPriceMultiplier ? _self.internationalPriceMultiplier : internationalPriceMultiplier // ignore: cast_nullable_to_non_nullable
+as double,
+  ));
+}
+
+
+}
+
 
 /// @nodoc
 mixin _$PlansListResponse {
-  @JsonKey(name: "configs")
-  List<PlansResponse> get configs => throw _privateConstructorUsedError;
+
+@JsonKey(name: "configs") List<PlansResponse> get configs;
+/// Create a copy of PlansListResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PlansListResponseCopyWith<PlansListResponse> get copyWith => _$PlansListResponseCopyWithImpl<PlansListResponse>(this as PlansListResponse, _$identity);
 
   /// Serializes this PlansListResponse to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of PlansListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $PlansListResponseCopyWith<PlansListResponse> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  final _this = this as PlansListResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlansListResponse&&const DeepCollectionEquality().equals(other.configs, _this.configs));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as PlansListResponse;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.configs));
+}
+
+@override
+String toString() {
+  final _this = this as PlansListResponse;
+  return 'PlansListResponse(configs: ${_this.configs})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $PlansListResponseCopyWith<$Res> {
-  factory $PlansListResponseCopyWith(
-    PlansListResponse value,
-    $Res Function(PlansListResponse) then,
-  ) = _$PlansListResponseCopyWithImpl<$Res, PlansListResponse>;
-  @useResult
-  $Res call({@JsonKey(name: "configs") List<PlansResponse> configs});
-}
+abstract mixin class $PlansListResponseCopyWith<$Res>  {
+  factory $PlansListResponseCopyWith(PlansListResponse value, $Res Function(PlansListResponse) _then) = _$PlansListResponseCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: "configs") List<PlansResponse> configs
+});
 
+
+
+
+}
 /// @nodoc
-class _$PlansListResponseCopyWithImpl<$Res, $Val extends PlansListResponse>
+class _$PlansListResponseCopyWithImpl<$Res>
     implements $PlansListResponseCopyWith<$Res> {
-  _$PlansListResponseCopyWithImpl(this._value, this._then);
+  _$PlansListResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final PlansListResponse _self;
+  final $Res Function(PlansListResponse) _then;
 
-  /// Create a copy of PlansListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? configs = null}) {
-    return _then(
-      _value.copyWith(
-            configs: null == configs
-                ? _value.configs
-                : configs // ignore: cast_nullable_to_non_nullable
-                      as List<PlansResponse>,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of PlansListResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? configs = null,}) {
+  return _then(PlansListResponse(
+configs: null == configs ? _self.configs : configs // ignore: cast_nullable_to_non_nullable
+as List<PlansResponse>,
+  ));
 }
 
-/// @nodoc
-abstract class _$$PlansListResponseImplCopyWith<$Res>
-    implements $PlansListResponseCopyWith<$Res> {
-  factory _$$PlansListResponseImplCopyWith(
-    _$PlansListResponseImpl value,
-    $Res Function(_$PlansListResponseImpl) then,
-  ) = __$$PlansListResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({@JsonKey(name: "configs") List<PlansResponse> configs});
 }
 
-/// @nodoc
-class __$$PlansListResponseImplCopyWithImpl<$Res>
-    extends _$PlansListResponseCopyWithImpl<$Res, _$PlansListResponseImpl>
-    implements _$$PlansListResponseImplCopyWith<$Res> {
-  __$$PlansListResponseImplCopyWithImpl(
-    _$PlansListResponseImpl _value,
-    $Res Function(_$PlansListResponseImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of PlansListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? configs = null}) {
-    return _then(
-      _$PlansListResponseImpl(
-        configs: null == configs
-            ? _value._configs
-            : configs // ignore: cast_nullable_to_non_nullable
-                  as List<PlansResponse>,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [PlansListResponse].
+extension PlansListResponsePatterns on PlansListResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PlansListResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _PlansListResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PlansListResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _PlansListResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PlansListResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _PlansListResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: "configs")  List<PlansResponse> configs)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _PlansListResponse() when $default != null:
+return $default(_that.configs);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: "configs")  List<PlansResponse> configs)  $default,) {final _that = this;
+switch (_that) {
+case _PlansListResponse():
+return $default(_that.configs);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: "configs")  List<PlansResponse> configs)?  $default,) {final _that = this;
+switch (_that) {
+case _PlansListResponse() when $default != null:
+return $default(_that.configs);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$PlansListResponseImpl implements _PlansListResponse {
-  const _$PlansListResponseImpl({
-    @JsonKey(name: "configs") required final List<PlansResponse> configs,
-  }) : _configs = configs;
 
-  factory _$PlansListResponseImpl.fromJson(Map<String, dynamic> json) =>
-      _$$PlansListResponseImplFromJson(json);
+class _PlansListResponse implements PlansListResponse {
+  const _PlansListResponse({@JsonKey(name: "configs") required  List<PlansResponse> configs}): _configs = configs;
+  factory _PlansListResponse.fromJson(Map<String, dynamic> json) => _$PlansListResponseFromJson(json);
 
-  final List<PlansResponse> _configs;
-  @override
-  @JsonKey(name: "configs")
-  List<PlansResponse> get configs {
-    if (_configs is EqualUnmodifiableListView) return _configs;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_configs);
-  }
+ final  List<PlansResponse> _configs;
+@override@JsonKey(name: "configs") List<PlansResponse> get configs {
+  if (_configs is EqualUnmodifiableListView) return _configs;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_configs);
+}
 
-  @override
-  String toString() {
+
+/// Create a copy of PlansListResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$PlansListResponseCopyWith<_PlansListResponse> get copyWith => __$PlansListResponseCopyWithImpl<_PlansListResponse>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$PlansListResponseToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlansListResponse&&const DeepCollectionEquality().equals(other.configs, _configs));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_configs));
+}
+
+@override
+String toString() {
     return 'PlansListResponse(configs: $configs)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$PlansListResponseImpl &&
-            const DeepCollectionEquality().equals(other._configs, _configs));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode =>
-      Object.hash(runtimeType, const DeepCollectionEquality().hash(_configs));
-
-  /// Create a copy of PlansListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$PlansListResponseImplCopyWith<_$PlansListResponseImpl> get copyWith =>
-      __$$PlansListResponseImplCopyWithImpl<_$PlansListResponseImpl>(
-        this,
-        _$identity,
-      );
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$PlansListResponseImplToJson(this);
-  }
 }
 
-abstract class _PlansListResponse implements PlansListResponse {
-  const factory _PlansListResponse({
-    @JsonKey(name: "configs") required final List<PlansResponse> configs,
-  }) = _$PlansListResponseImpl;
 
-  factory _PlansListResponse.fromJson(Map<String, dynamic> json) =
-      _$PlansListResponseImpl.fromJson;
-
-  @override
-  @JsonKey(name: "configs")
-  List<PlansResponse> get configs;
-
-  /// Create a copy of PlansListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$PlansListResponseImplCopyWith<_$PlansListResponseImpl> get copyWith =>
-      throw _privateConstructorUsedError;
 }
+
+/// @nodoc
+abstract mixin class _$PlansListResponseCopyWith<$Res> implements $PlansListResponseCopyWith<$Res> {
+  factory _$PlansListResponseCopyWith(_PlansListResponse value, $Res Function(_PlansListResponse) _then) = __$PlansListResponseCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: "configs") List<PlansResponse> configs
+});
+
+
+
+
+}
+/// @nodoc
+class __$PlansListResponseCopyWithImpl<$Res>
+    implements _$PlansListResponseCopyWith<$Res> {
+  __$PlansListResponseCopyWithImpl(this._self, this._then);
+
+  final _PlansListResponse _self;
+  final $Res Function(_PlansListResponse) _then;
+
+/// Create a copy of PlansListResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? configs = null,}) {
+  return _then(_PlansListResponse(
+configs: null == configs ? _self._configs : configs // ignore: cast_nullable_to_non_nullable
+as List<PlansResponse>,
+  ));
+}
+
+
+}
+
+// dart format on

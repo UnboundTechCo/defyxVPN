@@ -6,10 +6,8 @@ part of 'balance_dto.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$BalanceResponseImpl _$$BalanceResponseImplFromJson(
-  Map<String, dynamic> json,
-) => _$BalanceResponseImpl(balance: (json['balance'] as num).toDouble());
+_BalanceResponse _$BalanceResponseFromJson(Map<String, dynamic> json) =>
+    _BalanceResponse(balance: (json['balance'] as num).toDouble());
 
-Map<String, dynamic> _$$BalanceResponseImplToJson(
-  _$BalanceResponseImpl instance,
-) => <String, dynamic>{'balance': instance.balance};
+Map<String, dynamic> _$BalanceResponseToJson(_BalanceResponse instance) =>
+    <String, dynamic>{'balance': instance.balance};

@@ -4,7 +4,7 @@ part 'balance_dto.freezed.dart';
 part 'balance_dto.g.dart';
 
 @freezed
-class BalanceResponse with _$BalanceResponse {
+abstract class BalanceResponse with _$BalanceResponse {
   const factory BalanceResponse({
     @JsonKey(name: 'balance') required double balance,
   }) = _BalanceResponse;

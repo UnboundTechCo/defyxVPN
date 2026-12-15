@@ -6,8 +6,8 @@ part of 'plans_dto.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$PlansResponseImpl _$$PlansResponseImplFromJson(Map<String, dynamic> json) =>
-    _$PlansResponseImpl(
+_PlansResponse _$PlansResponseFromJson(Map<String, dynamic> json) =>
+    _PlansResponse(
       id: (json['id'] as num).toInt(),
       name: json['name'] as String,
       description: json['description'] as String,
@@ -18,7 +18,7 @@ _$PlansResponseImpl _$$PlansResponseImplFromJson(Map<String, dynamic> json) =>
           (json['international_price_multiplier'] as num).toDouble(),
     );
 
-Map<String, dynamic> _$$PlansResponseImplToJson(_$PlansResponseImpl instance) =>
+Map<String, dynamic> _$PlansResponseToJson(_PlansResponse instance) =>
     <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
@@ -29,14 +29,12 @@ Map<String, dynamic> _$$PlansResponseImplToJson(_$PlansResponseImpl instance) =>
       'international_price_multiplier': instance.internationalPriceMultiplier,
     };
 
-_$PlansListResponseImpl _$$PlansListResponseImplFromJson(
-  Map<String, dynamic> json,
-) => _$PlansListResponseImpl(
-  configs: (json['configs'] as List<dynamic>)
-      .map((e) => PlansResponse.fromJson(e as Map<String, dynamic>))
-      .toList(),
-);
+_PlansListResponse _$PlansListResponseFromJson(Map<String, dynamic> json) =>
+    _PlansListResponse(
+      configs: (json['configs'] as List<dynamic>)
+          .map((e) => PlansResponse.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
 
-Map<String, dynamic> _$$PlansListResponseImplToJson(
-  _$PlansListResponseImpl instance,
-) => <String, dynamic>{'configs': instance.configs};
+Map<String, dynamic> _$PlansListResponseToJson(_PlansListResponse instance) =>
+    <String, dynamic>{'configs': instance.configs};

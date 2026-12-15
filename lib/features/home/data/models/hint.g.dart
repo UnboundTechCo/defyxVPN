@@ -6,18 +6,16 @@ part of 'hint.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$HintTranslationImpl _$$HintTranslationImplFromJson(
-  Map<String, dynamic> json,
-) => _$HintTranslationImpl(
-  title: json['title'] as String?,
-  desc: json['desc'] as String,
-);
+_HintTranslation _$HintTranslationFromJson(Map<String, dynamic> json) =>
+    _HintTranslation(
+      title: json['title'] as String?,
+      desc: json['desc'] as String,
+    );
 
-Map<String, dynamic> _$$HintTranslationImplToJson(
-  _$HintTranslationImpl instance,
-) => <String, dynamic>{'title': instance.title, 'desc': instance.desc};
+Map<String, dynamic> _$HintTranslationToJson(_HintTranslation instance) =>
+    <String, dynamic>{'title': instance.title, 'desc': instance.desc};
 
-_$HintImpl _$$HintImplFromJson(Map<String, dynamic> json) => _$HintImpl(
+_Hint _$HintFromJson(Map<String, dynamic> json) => _Hint(
   title: json['title'] as String?,
   message: json['desc'] as String,
   translate: json['translate'] as Map<String, dynamic>?,
@@ -25,11 +23,10 @@ _$HintImpl _$$HintImplFromJson(Map<String, dynamic> json) => _$HintImpl(
   campaign: json['growth'] as String?,
 );
 
-Map<String, dynamic> _$$HintImplToJson(_$HintImpl instance) =>
-    <String, dynamic>{
-      'title': instance.title,
-      'desc': instance.message,
-      'translate': instance.translate,
-      'url': instance.url,
-      'growth': instance.campaign,
-    };
+Map<String, dynamic> _$HintToJson(_Hint instance) => <String, dynamic>{
+  'title': instance.title,
+  'desc': instance.message,
+  'translate': instance.translate,
+  'url': instance.url,
+  'growth': instance.campaign,
+};

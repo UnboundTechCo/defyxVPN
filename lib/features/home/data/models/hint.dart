@@ -4,7 +4,7 @@ part 'hint.freezed.dart';
 part 'hint.g.dart';
 
 @freezed
-class HintTranslation with _$HintTranslation {
+abstract class HintTranslation with _$HintTranslation {
   const factory HintTranslation({
     @JsonKey(name: "title") String? title,
     @JsonKey(name: "desc") required String desc,
@@ -20,7 +20,7 @@ class HintTranslation with _$HintTranslation {
 /// `safeTipLink`). [campaign] is set on tips the Growth Center publishes
 /// (their `growth` key), so taps can be counted per campaign.
 @freezed
-class Hint with _$Hint {
+abstract class Hint with _$Hint {
   const factory Hint({
     @JsonKey(name: "title") String? title,
     @JsonKey(name: "desc") required String message,
