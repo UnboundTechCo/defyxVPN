@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage.dart';
-import 'package:defyx_vpn/core/utils/update_version.dart';
-import 'package:defyx_vpn/modules/core/vpn.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
+import 'package:defyx_vpn/features/app_update/domain/update_version.dart';
+import 'package:defyx_vpn/features/vpn/application/vpn.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:defyx_vpn/modules/core/network.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
+import 'package:defyx_vpn/features/vpn/data/network_status.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:version/version.dart';

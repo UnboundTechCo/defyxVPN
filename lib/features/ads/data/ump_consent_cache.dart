@@ -1,5 +1,5 @@
-import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage.dart';
-import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage_interface.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_interface.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';

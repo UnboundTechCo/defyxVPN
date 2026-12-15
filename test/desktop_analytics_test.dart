@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/shared/services/desktop_analytics.dart';
+import 'package:defyx_vpn/core/telemetry/analytics/desktop_analytics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

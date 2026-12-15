@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 
-import '../../data/speed_test_client.dart';
-import 'speed_measurement_config.dart';
-import 'speed_test_samples.dart';
+import 'package:defyx_vpn/features/speed_test/data/speed_test_client.dart';
+import 'package:defyx_vpn/features/speed_test/application/services/speed_measurement_config.dart';
+import 'package:defyx_vpn/features/speed_test/application/services/speed_test_samples.dart';
 
 class LatencyMeasurementService {
   LatencyMeasurementService({

@@ -1,13 +1,13 @@
 import 'package:defyx_vpn/core/theme/app_icons.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
-import 'package:defyx_vpn/shared/services/animation_service.dart';
+import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:defyx_vpn/shared/widgets/defyx_switch.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import 'settings_item_widget.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/settings_item_widget.dart';
 
 /// The header of a connection-method section (Premium, Market, Built-in,
 /// Rewards). Tapping it, or OK on the remote, opens or closes the section.

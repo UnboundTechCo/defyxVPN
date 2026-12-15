@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/modules/core/log.dart';
+import 'package:defyx_vpn/core/logging/log.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

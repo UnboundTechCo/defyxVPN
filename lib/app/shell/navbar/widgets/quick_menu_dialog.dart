@@ -1,10 +1,10 @@
 import 'package:defyx_vpn/core/theme/app_icons.dart';
-import 'package:defyx_vpn/shared/layout/navbar/widgets/custom_webview_screen.dart';
-import 'package:defyx_vpn/shared/layout/navbar/widgets/introduction_dialog.dart';
-import 'package:defyx_vpn/shared/layout/navbar/widgets/quick_menu_item.dart';
-import 'package:defyx_vpn/shared/layout/navbar/widgets/social_icon_button.dart';
-import 'package:defyx_vpn/shared/tv/tv_support.dart';
-import 'package:defyx_vpn/shared/utils/open_link.dart';
+import 'package:defyx_vpn/app/shell/navbar/widgets/custom_webview_screen.dart';
+import 'package:defyx_vpn/app/shell/navbar/widgets/introduction_dialog.dart';
+import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_item.dart';
+import 'package:defyx_vpn/app/shell/navbar/widgets/social_icon_button.dart';
+import 'package:defyx_vpn/core/tv/tv_support.dart';
+import 'package:defyx_vpn/core/utils/open_link.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

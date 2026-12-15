@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:defyx_vpn/modules/speed_test/application/services/speed_measurement_config.dart';
+import 'package:defyx_vpn/features/speed_test/application/services/speed_measurement_config.dart';
 import 'package:flutter/foundation.dart';
 
 /// Sends the app's own HTTP through the VPN while it is connected.

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/shared/providers/hints_provider.dart';
+import 'package:defyx_vpn/features/home/application/hints_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';

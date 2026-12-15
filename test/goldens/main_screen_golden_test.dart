@@ -3,11 +3,11 @@
 // and a TV. Pins its look before main_screen.dart is split.
 import 'dart:convert';
 
-import 'package:defyx_vpn/core/data/local/remote/api/flowline_service.dart';
-import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage.dart';
-import 'package:defyx_vpn/modules/main/presentation/screens/main_screen.dart';
-import 'package:defyx_vpn/modules/main/presentation/widgets/privacy_notice_dialog.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
+import 'package:defyx_vpn/features/connection_methods/data/flowline_service.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
+import 'package:defyx_vpn/features/home/presentation/screens/main_screen.dart';
+import 'package:defyx_vpn/features/home/presentation/dialogs/privacy_notice_dialog.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:flutter/material.dart' hide ConnectionState;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

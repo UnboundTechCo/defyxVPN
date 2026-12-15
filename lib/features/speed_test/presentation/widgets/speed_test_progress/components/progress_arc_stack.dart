@@ -1,9 +1,9 @@
 import 'package:defyx_vpn/core/theme/app_colors.dart';
-import 'package:defyx_vpn/modules/speed_test/models/speed_test_result.dart';
+import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../painters/animated_grid_painter.dart';
-import '../painters/semicircular_progress_painter.dart';
+import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_progress/painters/animated_grid_painter.dart';
+import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_progress/painters/semicircular_progress_painter.dart';
 
 class ProgressArcStack extends StatelessWidget {
   final double uploadProgress;

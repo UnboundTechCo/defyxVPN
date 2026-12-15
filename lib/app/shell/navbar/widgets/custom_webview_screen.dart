@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:defyx_vpn/core/theme/app_colors.dart';
-import 'package:defyx_vpn/shared/tv/tv_support.dart';
-import 'package:defyx_vpn/shared/utils/tv_keyboard_helper.dart';
+import 'package:defyx_vpn/core/tv/tv_support.dart';
+import 'package:defyx_vpn/core/tv/tv_keyboard_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

@@ -7,9 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../models/installed_app.dart';
-import '../../providers/split_tunnel_provider.dart';
-import 'split_tunnel_list_card.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/installed_app.dart';
+import 'package:defyx_vpn/features/split_tunnel/application/split_tunnel_provider.dart';
+import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_list_card.dart';
 
 const double _listMaxHeightFactor = 0.5;
 

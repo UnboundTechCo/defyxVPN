@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:defyx_vpn/shared/global_vars.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart'
+import 'package:defyx_vpn/core/config/global_vars.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart'
     as conn;
-import 'package:defyx_vpn/shared/services/app_integrity.dart';
-import 'package:defyx_vpn/shared/services/telemetry_consent.dart';
-import 'package:defyx_vpn/shared/tv/tv_support.dart';
+import 'package:defyx_vpn/core/security/app_integrity.dart';
+import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
+import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

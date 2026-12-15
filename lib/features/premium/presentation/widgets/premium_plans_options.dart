@@ -1,11 +1,11 @@
-import 'package:defyx_vpn/common/components/button.dart';
-import 'package:defyx_vpn/core/utils/plans_price.dart';
+import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
+import 'package:defyx_vpn/features/premium/domain/plans_price.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:defyx_vpn/modules/premium/providers/selected_plan_provider.dart';
+import 'package:defyx_vpn/features/premium/application/selected_plan_provider.dart';
 
 class PremiumPlanSelect extends ConsumerWidget {
   final VoidCallback navigateToDetails;

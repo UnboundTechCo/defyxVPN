@@ -1,5 +1,5 @@
-import 'package:defyx_vpn/shared/tv/tv_support.dart';
-import 'package:defyx_vpn/shared/utils/tv_keyboard_helper.dart';
+import 'package:defyx_vpn/core/tv/tv_support.dart';
+import 'package:defyx_vpn/core/tv/tv_keyboard_helper.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';

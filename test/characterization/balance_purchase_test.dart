@@ -1,11 +1,11 @@
 // Characterization: BalancePurchaseService against a fake store and backend,
 // through its public API. Pins loading, buying, verification and errors
-// before purchase_service.dart is split.
+// before balance_purchase_service.dart is split.
 import 'dart:async';
 import 'dart:io';
 
-import 'package:defyx_vpn/core/premium/api_premium.dart';
-import 'package:defyx_vpn/core/purchase/purchase_service.dart';
+import 'package:defyx_vpn/features/premium/data/api/premium_api_service.dart';
+import 'package:defyx_vpn/features/premium/data/purchase/balance_purchase_service.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

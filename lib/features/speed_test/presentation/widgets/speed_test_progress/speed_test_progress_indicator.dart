@@ -1,14 +1,14 @@
 import 'package:defyx_vpn/core/theme/app_colors.dart';
-import 'package:defyx_vpn/shared/services/animation_service.dart';
-import 'package:defyx_vpn/shared/tv/tv_support.dart';
+import 'package:defyx_vpn/core/platform/animation_service.dart';
+import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
-import '../../../models/speed_test_result.dart';
-import '../speed_test_metrics/speed_test_metrics.dart';
-import 'components/progress_arc_stack.dart';
-import 'components/speed_value_display.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
+import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_metrics/speed_test_metrics.dart';
+import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_progress/components/progress_arc_stack.dart';
+import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_progress/components/speed_value_display.dart';
 
 class SpeedTestProgressIndicator extends StatefulWidget {
   final double progress;

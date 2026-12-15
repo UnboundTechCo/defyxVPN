@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/core/utils/update_version.dart';
+import 'package:defyx_vpn/features/app_update/domain/update_version.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

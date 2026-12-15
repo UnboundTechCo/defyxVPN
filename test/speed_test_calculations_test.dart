@@ -1,10 +1,10 @@
 import 'package:defyx_vpn/core/utils/format_number.dart';
-import 'package:defyx_vpn/modules/speed_test/application/services/live_speed_meter.dart';
-import 'package:defyx_vpn/modules/speed_test/application/services/results_calculator_service.dart';
-import 'package:defyx_vpn/modules/speed_test/application/services/speed_test_samples.dart';
-import 'package:defyx_vpn/modules/speed_test/data/speed_test_client.dart';
-import 'package:defyx_vpn/modules/speed_test/models/speed_test_result.dart';
-import 'package:defyx_vpn/modules/speed_test/presentation/widgets/speed_test_progress/speed_gauge_scale.dart';
+import 'package:defyx_vpn/features/speed_test/application/services/live_speed_meter.dart';
+import 'package:defyx_vpn/features/speed_test/application/services/results_calculator_service.dart';
+import 'package:defyx_vpn/features/speed_test/application/services/speed_test_samples.dart';
+import 'package:defyx_vpn/features/speed_test/data/speed_test_client.dart';
+import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
+import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_progress/speed_gauge_scale.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 TransferSample _sample(double mbps, {int ms = 500}) {

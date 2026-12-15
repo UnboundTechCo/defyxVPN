@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/modules/settings/models/installed_app.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/installed_app.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 

@@ -1,17 +1,17 @@
-import 'package:defyx_vpn/common/helpers/truncate_text.dart';
+import 'package:defyx_vpn/core/utils/truncate_text.dart';
 import 'package:defyx_vpn/core/theme/app_icons.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
-import 'package:defyx_vpn/modules/settings/presentation/widgets/marketplace_info_sheet.dart';
-import 'package:defyx_vpn/modules/settings/presentation/widgets/settings_toast_message.dart';
-import 'package:defyx_vpn/shared/utils/tv_keyboard_helper.dart';
+import 'package:defyx_vpn/features/premium/presentation/marketplace/marketplace_info_sheet.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/settings_toast_message.dart';
+import 'package:defyx_vpn/core/tv/tv_keyboard_helper.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../../models/method_sections.dart';
-import '../../models/settings_item.dart';
-import '../../../../shared/widgets/defyx_switch.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/method_sections.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
+import 'package:defyx_vpn/shared/widgets/defyx_switch.dart';
 
 /// The most characters of a connection method's name a row shows; longer
 /// names end in "...".

@@ -2,19 +2,19 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:defyx_vpn/modules/speed_test/models/speed_test_result.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
-import 'package:defyx_vpn/shared/services/alert_service.dart';
+import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/core/platform/alert_service.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/speed_test_client.dart';
-import 'services/bandwidth_measurement_service.dart';
-import 'services/latency_measurement_service.dart';
-import 'services/results_calculator_service.dart';
-import 'services/speed_measurement_config.dart';
-import 'services/speed_test_samples.dart';
+import 'package:defyx_vpn/features/speed_test/data/speed_test_client.dart';
+import 'package:defyx_vpn/features/speed_test/application/services/bandwidth_measurement_service.dart';
+import 'package:defyx_vpn/features/speed_test/application/services/latency_measurement_service.dart';
+import 'package:defyx_vpn/features/speed_test/application/services/results_calculator_service.dart';
+import 'package:defyx_vpn/features/speed_test/application/services/speed_measurement_config.dart';
+import 'package:defyx_vpn/features/speed_test/application/services/speed_test_samples.dart';
 
 enum SpeedTestErrorType { testFailed, connectionUnstable }
 

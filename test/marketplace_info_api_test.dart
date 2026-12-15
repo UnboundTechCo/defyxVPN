@@ -1,15 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:defyx_vpn/common/dtos/subscription_usage_dto.dart';
-import 'package:defyx_vpn/core/data/local/remote/api/flowline_service.dart';
-import 'package:defyx_vpn/core/data/local/remote/api/flowline_service_interface.dart';
-import 'package:defyx_vpn/core/data/local/remote/api/flowline_settings.dart';
-import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage.dart';
-import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage_const.dart';
-import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage_interface.dart';
-import 'package:defyx_vpn/core/premium/api_premium.dart';
-import 'package:defyx_vpn/modules/settings/providers/marketplace_info_provider.dart';
+import 'package:defyx_vpn/features/premium/data/dtos/subscription_usage_dto.dart';
+import 'package:defyx_vpn/features/connection_methods/data/flowline_service.dart';
+import 'package:defyx_vpn/features/connection_methods/data/flowline_service_interface.dart';
+import 'package:defyx_vpn/features/connection_methods/data/flowline_settings.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_interface.dart';
+import 'package:defyx_vpn/features/premium/data/api/premium_api_service.dart';
+import 'package:defyx_vpn/features/premium/application/marketplace_info_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

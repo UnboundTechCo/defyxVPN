@@ -1,9 +1,9 @@
 // Characterization: what the connection button and disconnectIfRunning do in
 // each state, and the cleanup after a disconnect. Pins vpn.dart before the
 // connection flow moves into its own class.
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
-import 'package:defyx_vpn/shared/providers/flow_line_provider.dart';
-import 'package:defyx_vpn/shared/providers/group_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/connection_methods/application/flow_line_provider.dart';
+import 'package:defyx_vpn/features/connection_methods/application/group_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:defyx_vpn/modules/core/desktop_tunnel/elevated_launcher.dart';
-import 'package:defyx_vpn/modules/core/desktop_tunnel/tunnel_link.dart';
-import 'package:defyx_vpn/shared/services/crash_reporting_service.dart';
-import 'package:defyx_vpn/shared/services/desktop_error_logger.dart';
-import 'package:defyx_vpn/shared/services/go_crash.dart';
+import 'package:defyx_vpn/features/vpn/data/desktop/tunnel/elevated_launcher.dart';
+import 'package:defyx_vpn/features/vpn/data/desktop/tunnel/tunnel_link.dart';
+import 'package:defyx_vpn/core/telemetry/crash/crash_reporting_service.dart';
+import 'package:defyx_vpn/core/telemetry/crash/desktop_error_logger.dart';
+import 'package:defyx_vpn/core/telemetry/crash/go_crash.dart';
 import 'package:path_provider/path_provider.dart';
 
 class DesktopTunnel {

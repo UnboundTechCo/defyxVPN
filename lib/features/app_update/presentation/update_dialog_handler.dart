@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:defyx_vpn/modules/main/presentation/widgets/update_dialog.dart';
+import 'package:defyx_vpn/features/app_update/presentation/update_dialog.dart';
 
 class UpdateDialogHandler {
   static bool dialogShowedOnce = false;

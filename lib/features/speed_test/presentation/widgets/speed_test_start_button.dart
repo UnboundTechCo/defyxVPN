@@ -1,9 +1,9 @@
-import 'package:defyx_vpn/shared/services/animation_service.dart';
+import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:math' as math;
-import '../../models/speed_test_result.dart';
+import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
 
 class SpeedTestStartButton extends StatefulWidget {
   final SpeedTestStep currentStep;

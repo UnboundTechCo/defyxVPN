@@ -1,17 +1,17 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage.dart';
-import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage_interface.dart';
-import 'package:defyx_vpn/modules/core/vpn_bridge.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_interface.dart';
+import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../constants/settings_constants.dart';
-import '../models/installed_app.dart';
-import '../models/popular_app.dart';
-import '../models/split_tunnel_config.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/installed_app.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/popular_app.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_config.dart';
 
 class SplitTunnelNotifier extends StateNotifier<SplitTunnelConfig> {
   final ISecureStorage _storage;

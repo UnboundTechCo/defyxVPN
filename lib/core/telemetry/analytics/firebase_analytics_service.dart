@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:defyx_vpn/shared/services/desktop_analytics.dart';
-import 'package:defyx_vpn/shared/services/telemetry_consent.dart';
+import 'package:defyx_vpn/core/telemetry/analytics/desktop_analytics.dart';
+import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
 

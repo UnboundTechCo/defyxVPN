@@ -1,10 +1,10 @@
 import 'dart:convert';
 
-import 'package:defyx_vpn/core/data/local/remote/api/flowline_service.dart';
-import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage.dart';
-import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage_const.dart';
-import 'package:defyx_vpn/modules/core/vpn.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
+import 'package:defyx_vpn/features/connection_methods/data/flowline_service.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
+import 'package:defyx_vpn/features/vpn/application/vpn.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

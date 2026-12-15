@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:defyx_vpn/core/data/local/secure_storage/flutter_secure_storage_provider.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/flutter_secure_storage_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'secure_storage_interface.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_interface.dart';
 
 final secureStorageProvider = Provider<ISecureStorage>((ref) {
   if (Platform.isWindows || Platform.isLinux) {

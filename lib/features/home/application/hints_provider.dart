@@ -1,8 +1,8 @@
 import 'dart:convert';
-import 'package:defyx_vpn/common/dtos/hint.dart';
-import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage.dart';
-import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage_const.dart';
-import 'package:defyx_vpn/shared/providers/language_provider.dart';
+import 'package:defyx_vpn/features/home/data/models/hint.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
+import 'package:defyx_vpn/core/l10n/language_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

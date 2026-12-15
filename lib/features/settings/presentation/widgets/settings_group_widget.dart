@@ -1,23 +1,23 @@
 import 'package:defyx_vpn/core/theme/app_theme.dart';
-import 'package:defyx_vpn/shared/layout/navbar/widgets/offline_flowline_widget.dart';
-import 'package:defyx_vpn/shared/layout/navbar/widgets/sync_menu_dropdown.dart';
-import 'package:defyx_vpn/shared/providers/flow_line_provider.dart';
-import 'package:defyx_vpn/shared/services/animation_service.dart';
-import 'package:defyx_vpn/shared/tv/tv_support.dart';
+import 'package:defyx_vpn/app/shell/navbar/widgets/offline_flowline_widget.dart';
+import 'package:defyx_vpn/app/shell/navbar/widgets/sync_menu_dropdown.dart';
+import 'package:defyx_vpn/features/connection_methods/application/flow_line_provider.dart';
+import 'package:defyx_vpn/core/platform/animation_service.dart';
+import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../../models/country_names.dart';
-import '../../models/method_sections.dart';
-import '../../models/settings_group.dart';
-import '../../models/settings_item.dart';
-import 'method_section_widgets.dart';
-import 'settings_item_widget.dart';
-import 'settings_toast_message.dart';
-import '../../../../shared/providers/haptics_provider.dart';
+import 'package:defyx_vpn/features/settings/domain/country_names.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/method_sections.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_group.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
+import 'package:defyx_vpn/features/connection_methods/presentation/method_section_widgets.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/settings_item_widget.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/settings_toast_message.dart';
+import 'package:defyx_vpn/core/platform/haptics_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Moves `blocks[oldIndex]` so it ends up at [newIndex]. [blocks] holds the

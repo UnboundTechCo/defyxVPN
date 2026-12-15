@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
-import 'package:defyx_vpn/modules/main/presentation/widgets/connection_state_widgets.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/home/presentation/widgets/connection/connection_state_widgets.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 
 class HeaderSection extends ConsumerWidget {

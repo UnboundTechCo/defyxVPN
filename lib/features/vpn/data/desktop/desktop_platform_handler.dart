@@ -4,10 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:defyx_vpn/app/router/app_router.dart';
-import 'package:defyx_vpn/shared/layout/navbar/widgets/introduction_dialog.dart';
-import 'package:defyx_vpn/modules/main/presentation/widgets/logs_widget.dart';
-import 'package:defyx_vpn/shared/services/alert_service.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
+import 'package:defyx_vpn/app/shell/navbar/widgets/introduction_dialog.dart';
+import 'package:defyx_vpn/features/logs/presentation/logs_widget.dart';
+import 'package:defyx_vpn/core/platform/alert_service.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 
 final trayConnectionToggleTriggerProvider = StateProvider<int>((ref) => 0);
 

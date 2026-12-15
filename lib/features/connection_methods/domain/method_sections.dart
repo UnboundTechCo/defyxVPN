@@ -1,4 +1,4 @@
-import 'settings_item.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
 
 /// Where a connection method comes from. Sections show in this order, and
 /// DXcore tries the methods in the same order.

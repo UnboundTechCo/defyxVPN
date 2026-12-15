@@ -1,7 +1,7 @@
 // Ad countdown: AdMob display time, pausing while unseen, preload timing.
 
-import 'package:defyx_vpn/modules/main/presentation/widgets/ads/ads_state.dart';
-import 'package:defyx_vpn/modules/main/presentation/widgets/ads_widget.dart';
+import 'package:defyx_vpn/features/ads/application/ads_notifier.dart';
+import 'package:defyx_vpn/features/ads/presentation/ads_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:defyx_vpn/core/premium/api_premium.dart';
+import 'package:defyx_vpn/features/premium/data/api/premium_api_service.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';

@@ -3,17 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/layout/main_screen_background.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart'
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart'
     as conn;
 
-import '../widgets/speed_test_header.dart';
-import '../../application/speed_test_provider.dart';
-import '../../models/speed_test_result.dart';
-import '../widgets/speed_test_state/speed_test_download/speed_test_download_state.dart';
-import '../widgets/speed_test_state/speed_test_loading/speed_test_loading_state.dart';
-import '../widgets/speed_test_state/speed_test_ready/speed_test_ready_state.dart';
-import '../widgets/speed_test_state/speed_test_upload/speed_test_upload_state.dart';
-import '../widgets/speed_test_toast_message.dart';
+import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_header.dart';
+import 'package:defyx_vpn/features/speed_test/application/speed_test_provider.dart';
+import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
+import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_state/speed_test_download_state.dart';
+import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_state/speed_test_loading_state.dart';
+import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_state/speed_test_ready_state.dart';
+import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_state/speed_test_upload_state.dart';
+import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_toast_message.dart';
 
 class SpeedTestScreen extends ConsumerStatefulWidget {
   const SpeedTestScreen({super.key});

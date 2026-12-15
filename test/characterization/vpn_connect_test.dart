@@ -3,12 +3,12 @@
 // Platform-specific steps are checked for the platform the tests run on.
 import 'dart:io';
 
-import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage_const.dart';
-import 'package:defyx_vpn/modules/core/log.dart';
-import 'package:defyx_vpn/modules/main/application/main_screen_provider.dart';
-import 'package:defyx_vpn/modules/settings/providers/settings_provider.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
-import 'package:defyx_vpn/shared/providers/flow_line_provider.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
+import 'package:defyx_vpn/core/logging/log.dart';
+import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
+import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/connection_methods/application/flow_line_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

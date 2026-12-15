@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
-import '../ads_state.dart';
-import '../models/ad_load_result.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/ads/application/ads_notifier.dart';
+import 'package:defyx_vpn/features/ads/domain/ad_load_result.dart';
 
 /// Callback for fallback to internal ads when primary ad strategy fails
 typedef OnFallbackNeeded = void Function();

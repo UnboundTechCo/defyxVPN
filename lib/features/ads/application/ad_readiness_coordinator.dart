@@ -1,6 +1,6 @@
 import 'dart:io';
-import 'package:defyx_vpn/shared/models/ad_readiness_state.dart';
-import 'package:defyx_vpn/shared/services/ump_consent_cache.dart';
+import 'package:defyx_vpn/features/ads/domain/ad_readiness_state.dart';
+import 'package:defyx_vpn/features/ads/data/ump_consent_cache.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';

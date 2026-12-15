@@ -1,5 +1,5 @@
-import 'package:defyx_vpn/shared/services/consent_region.dart';
-import 'package:defyx_vpn/shared/services/telemetry_consent.dart';
+import 'package:defyx_vpn/core/telemetry/consent/consent_region.dart';
+import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

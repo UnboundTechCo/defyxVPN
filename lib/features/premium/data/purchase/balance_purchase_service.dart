@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:defyx_vpn/core/premium/api_premium.dart';
+import 'package:defyx_vpn/features/premium/data/api/premium_api_service.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:defyx_vpn/shared/services/crash_reporting_service.dart';
+import 'package:defyx_vpn/core/telemetry/crash/crash_reporting_service.dart';
 
 class BalancePurchaseService extends ChangeNotifier {
   BalancePurchaseService({

@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:defyx_vpn/shared/services/telemetry_consent.dart';
-import 'package:defyx_vpn/shared/services/usage_count.dart';
+import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
+import 'package:defyx_vpn/core/telemetry/analytics/usage_count.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';

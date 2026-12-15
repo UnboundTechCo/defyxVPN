@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:defyx_vpn/core/theme/app_colors.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 
 class MainScreenBackground extends StatelessWidget {
   final Widget child;

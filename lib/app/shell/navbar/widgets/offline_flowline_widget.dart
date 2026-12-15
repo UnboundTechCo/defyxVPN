@@ -1,5 +1,5 @@
 import 'package:defyx_vpn/core/theme/app_icons.dart';
-import 'package:defyx_vpn/shared/providers/flow_line_provider.dart';
+import 'package:defyx_vpn/features/connection_methods/application/flow_line_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

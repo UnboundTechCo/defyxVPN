@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:defyx_vpn/core/premium/api_premium.dart';
+import 'package:defyx_vpn/features/premium/data/api/premium_api_service.dart';
 import 'package:defyx_vpn/core/utils/toast_util.dart';
-import 'package:defyx_vpn/modules/settings/providers/auth_provider.dart';
+import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:device_info_plus/device_info_plus.dart';

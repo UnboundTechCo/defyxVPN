@@ -5,7 +5,7 @@ import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../models/split_tunnel_config.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_config.dart';
 
 class SplitTunnelModeSelector extends StatelessWidget {
   final SplitTunnelMode selected;

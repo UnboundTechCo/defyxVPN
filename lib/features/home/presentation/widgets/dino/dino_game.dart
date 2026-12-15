@@ -1,5 +1,5 @@
 import 'dart:math';
-import 'package:defyx_vpn/shared/services/animation_service.dart';
+import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame/game.dart';

@@ -2,14 +2,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:defyx_vpn/app/advertise_director.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
-import 'package:defyx_vpn/shared/providers/premium_provider.dart';
-import 'package:defyx_vpn/shared/services/firebase_analytics_service.dart';
-import '../ads_state.dart';
-import '../internal_ad_view.dart';
-import '../models/ad_load_result.dart';
-import 'ad_loading_strategy.dart';
+import 'package:defyx_vpn/features/ads/application/advertise_director.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
+import 'package:defyx_vpn/core/telemetry/analytics/firebase_analytics_service.dart';
+import 'package:defyx_vpn/features/ads/application/ads_notifier.dart';
+import 'package:defyx_vpn/features/ads/presentation/internal_ad_view.dart';
+import 'package:defyx_vpn/features/ads/domain/ad_load_result.dart';
+import 'package:defyx_vpn/features/ads/strategies/ad_loading_strategy.dart';
 
 /// Strategy for loading and displaying internal/custom ads
 ///

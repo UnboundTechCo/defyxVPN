@@ -1,5 +1,5 @@
-import 'package:defyx_vpn/modules/settings/constants/settings_constants.dart';
-import 'package:defyx_vpn/modules/settings/providers/settings_provider.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
+import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Premium status, read from the settings: the server lists premium

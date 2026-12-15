@@ -1,6 +1,6 @@
-import '../models/settings_item.dart';
-import '../models/settings_group.dart';
-import '../constants/settings_constants.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_group.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
 
 class SettingsConfig {
   final bool showDestination;

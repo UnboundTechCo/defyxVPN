@@ -2,21 +2,21 @@ import 'dart:io';
 
 import 'package:defyx_vpn/core/utils/toast_util.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/modules/core/vpn_bridge.dart';
+import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:defyx_vpn/shared/services/crash_reporting_service.dart';
+import 'package:defyx_vpn/core/telemetry/crash/crash_reporting_service.dart';
 
-import '../../modules/main/presentation/screens/main_screen.dart';
-import '../../modules/splash/presentation/splash_screen.dart';
-import '../../modules/settings/presentation/screens/settings_screen.dart';
-import '../../modules/settings/presentation/screens/split_tunnel_screen.dart';
-import '../../modules/speed_test/presentation/screens/speed_test_screen.dart';
-import '../../modules/premium/presentation/screens/premium_screen.dart';
-import '../../shared/layout/navbar/defyx_navbar.dart';
-import 'dpad_shell_page.dart';
+import 'package:defyx_vpn/features/home/presentation/screens/main_screen.dart';
+import 'package:defyx_vpn/features/splash/presentation/splash_screen.dart';
+import 'package:defyx_vpn/features/settings/presentation/screens/settings_screen.dart';
+import 'package:defyx_vpn/features/split_tunnel/presentation/split_tunnel_screen.dart';
+import 'package:defyx_vpn/features/speed_test/presentation/screens/speed_test_screen.dart';
+import 'package:defyx_vpn/features/premium/presentation/screens/premium_screen.dart';
+import 'package:defyx_vpn/app/shell/navbar/defyx_navbar.dart';
+import 'package:defyx_vpn/app/router/dpad_shell_page.dart';
 
 enum SlideDirection { leftToRight, rightToLeft }
 

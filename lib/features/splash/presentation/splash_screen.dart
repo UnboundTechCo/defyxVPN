@@ -1,8 +1,8 @@
 import 'package:defyx_vpn/app/router/app_router.dart';
 import 'package:defyx_vpn/core/theme/app_icons.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
-import 'package:defyx_vpn/modules/core/vpn.dart';
-import 'package:defyx_vpn/modules/core/vpn_bridge.dart';
+import 'package:defyx_vpn/features/vpn/application/vpn.dart';
+import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:defyx_vpn/shared/services/alert_service.dart';
-import 'package:defyx_vpn/modules/main/presentation/widgets/logs_widget.dart';
+import 'package:defyx_vpn/core/platform/alert_service.dart';
+import 'package:defyx_vpn/features/logs/presentation/logs_widget.dart';
 
 class SecretTapHandler {
   int _secretTapCounter = 0;

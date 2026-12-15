@@ -1,6 +1,6 @@
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/core/utils/format_number.dart';
-import 'package:defyx_vpn/shared/services/animation_service.dart';
+import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 

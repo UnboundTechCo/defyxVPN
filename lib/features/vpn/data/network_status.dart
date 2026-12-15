@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:defyx_vpn/modules/core/vpn_bridge.dart';
+import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
 import 'package:intl/intl.dart';
 
 class NetworkStatus {

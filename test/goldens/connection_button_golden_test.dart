@@ -1,7 +1,7 @@
 // Golden: ConnectionButton in each connection state, on a phone and a TV.
 // Pins its look before it is split into rings, shield, icon and timer.
-import 'package:defyx_vpn/modules/main/presentation/widgets/connection_button.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
+import 'package:defyx_vpn/features/home/presentation/widgets/connection/connection_button.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:flutter/material.dart' hide ConnectionState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

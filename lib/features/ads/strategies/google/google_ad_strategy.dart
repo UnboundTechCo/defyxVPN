@@ -6,15 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
-import 'package:defyx_vpn/modules/core/network.dart';
-import 'package:defyx_vpn/modules/core/vpn_bridge.dart';
-import 'package:defyx_vpn/shared/services/firebase_analytics_service.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
-import 'package:defyx_vpn/shared/providers/ad_readiness_coordinator.dart';
-import 'package:defyx_vpn/shared/providers/premium_provider.dart';
-import '../ads_state.dart';
-import '../models/ad_load_result.dart';
-import 'ad_loading_strategy.dart';
+import 'package:defyx_vpn/features/vpn/data/network_status.dart';
+import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
+import 'package:defyx_vpn/core/telemetry/analytics/firebase_analytics_service.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/ads/application/ad_readiness_coordinator.dart';
+import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
+import 'package:defyx_vpn/features/ads/application/ads_notifier.dart';
+import 'package:defyx_vpn/features/ads/domain/ad_load_result.dart';
+import 'package:defyx_vpn/features/ads/strategies/ad_loading_strategy.dart';
 
 /// Helper class to get platform-specific ad unit IDs
 class AdHelper {

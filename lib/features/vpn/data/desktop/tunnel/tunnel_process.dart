@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:defyx_vpn/modules/core/desktop_tunnel/tunnel_link.dart';
-import 'package:defyx_vpn/modules/core/vpn_bridge.dart';
-import 'package:defyx_vpn/modules/settings/models/split_tunnel_config.dart';
+import 'package:defyx_vpn/features/vpn/data/desktop/tunnel/tunnel_link.dart';
+import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_config.dart';
 import 'package:flutter/services.dart';
 
 class TunnelProcess {

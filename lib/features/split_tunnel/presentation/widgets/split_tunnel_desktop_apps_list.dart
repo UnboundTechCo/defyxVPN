@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../providers/split_tunnel_provider.dart';
-import 'split_tunnel_add_row.dart';
-import 'split_tunnel_entry_row.dart';
-import 'split_tunnel_list_card.dart';
-import 'split_tunnel_type_chip.dart';
+import 'package:defyx_vpn/features/split_tunnel/application/split_tunnel_provider.dart';
+import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_add_row.dart';
+import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_entry_row.dart';
+import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_list_card.dart';
+import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_type_chip.dart';
 
 const String _appPrefix = 'app';
 const Color _browseIconColor = Color(0xFFFFC927);

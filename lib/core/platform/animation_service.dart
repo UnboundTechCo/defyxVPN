@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:battery_plus/battery_plus.dart';
-import 'package:defyx_vpn/shared/tv/tv_support.dart';
+import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 

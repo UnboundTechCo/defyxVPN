@@ -2,10 +2,10 @@
 
 import 'dart:async';
 
-import 'package:defyx_vpn/app/ad_director_provider.dart';
-import 'package:defyx_vpn/core/data/local/remote/api/flowline_settings.dart';
-import 'package:defyx_vpn/shared/models/ad_readiness_state.dart';
-import 'package:defyx_vpn/shared/providers/ad_readiness_coordinator.dart';
+import 'package:defyx_vpn/features/ads/application/ad_director_provider.dart';
+import 'package:defyx_vpn/features/connection_methods/data/flowline_settings.dart';
+import 'package:defyx_vpn/features/ads/domain/ad_readiness_state.dart';
+import 'package:defyx_vpn/features/ads/application/ad_readiness_coordinator.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

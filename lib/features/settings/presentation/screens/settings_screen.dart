@@ -1,28 +1,28 @@
 import 'dart:io';
 
 import 'package:defyx_vpn/core/theme/app_theme.dart';
-import 'package:defyx_vpn/modules/settings/presentation/widgets/settings_donate_widget.dart';
-import 'package:defyx_vpn/modules/settings/presentation/widgets/settings_premium_widget.dart';
-import 'package:defyx_vpn/modules/settings/presentation/widgets/settings_training_widget.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/cards/settings_donate_widget.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/cards/settings_premium_widget.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/cards/settings_training_widget.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/shared/layout/main_screen_background.dart';
-import 'package:defyx_vpn/shared/tv/tv_support.dart';
+import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:defyx_vpn/shared/layout/navbar/defyx_navbar.dart';
+import 'package:defyx_vpn/app/shell/navbar/defyx_navbar.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import '../../constants/settings_constants.dart';
-import '../../models/settings_group.dart';
-import '../../models/split_tunnel_config.dart';
-import '../../providers/settings_provider.dart';
-import '../../providers/split_tunnel_provider.dart';
-import '../widgets/settings_group_widget.dart';
-import '../widgets/diagnostics_experiments_dialog.dart';
-import '../../../../shared/providers/language_provider.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_group.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_config.dart';
+import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
+import 'package:defyx_vpn/features/split_tunnel/application/split_tunnel_provider.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group_widget.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/diagnostics_experiments_dialog.dart';
+import 'package:defyx_vpn/core/l10n/language_provider.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});

@@ -2,12 +2,12 @@ import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../models/split_tunnel_config.dart';
-import '../../providers/split_tunnel_provider.dart';
-import 'split_tunnel_add_row.dart';
-import 'split_tunnel_entry_row.dart';
-import 'split_tunnel_list_card.dart';
-import 'split_tunnel_type_chip.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_config.dart';
+import 'package:defyx_vpn/features/split_tunnel/application/split_tunnel_provider.dart';
+import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_add_row.dart';
+import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_entry_row.dart';
+import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_list_card.dart';
+import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_type_chip.dart';
 
 class SplitTunnelAddressesTab extends ConsumerStatefulWidget {
   final String query;

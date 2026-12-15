@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:defyx_vpn/app/router/app_router.dart';
-import 'package:defyx_vpn/modules/settings/providers/settings_provider.dart';
-import 'package:defyx_vpn/shared/providers/app_screen_provider.dart';
-import 'package:defyx_vpn/shared/layout/navbar/widgets/defyx_nav_item.dart';
-import 'package:defyx_vpn/shared/layout/navbar/widgets/quick_menu_dialog.dart';
+import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
+import 'package:defyx_vpn/app/router/app_screen_provider.dart';
+import 'package:defyx_vpn/app/shell/navbar/widgets/defyx_nav_item.dart';
+import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_dialog.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';

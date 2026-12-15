@@ -5,8 +5,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:defyx_vpn/modules/core/desktop_tunnel/desktop_tunnel.dart';
-import 'package:defyx_vpn/modules/core/desktop_tunnel/tunnel_link.dart';
+import 'package:defyx_vpn/features/vpn/data/desktop/tunnel/desktop_tunnel.dart';
+import 'package:defyx_vpn/features/vpn/data/desktop/tunnel/tunnel_link.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A connected pair of loopback sockets: [app] is wrapped in a TunnelLink,

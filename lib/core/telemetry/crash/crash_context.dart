@@ -1,12 +1,12 @@
 import 'dart:io';
 
 import 'package:defyx_vpn/app/router/app_router.dart';
-import 'package:defyx_vpn/shared/global_vars.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart'
+import 'package:defyx_vpn/core/config/global_vars.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart'
     as conn;
-import 'package:defyx_vpn/shared/providers/group_provider.dart';
-import 'package:defyx_vpn/shared/providers/premium_provider.dart';
-import 'package:defyx_vpn/shared/tv/tv_support.dart';
+import 'package:defyx_vpn/features/connection_methods/application/group_provider.dart';
+import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
+import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';

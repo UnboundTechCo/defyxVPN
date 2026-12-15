@@ -1,4 +1,4 @@
-import 'settings_item.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
 
 class SettingsGroup {
   final String id;

@@ -6,7 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:flutter/foundation.dart';
 
-import '../application/services/speed_measurement_config.dart';
+import 'package:defyx_vpn/features/speed_test/application/services/speed_measurement_config.dart';
 
 /// One completed download or upload.
 class TransferSample {

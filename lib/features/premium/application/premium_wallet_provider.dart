@@ -1,5 +1,5 @@
-import 'package:defyx_vpn/core/premium/api_premium.dart';
-import 'package:defyx_vpn/modules/settings/providers/auth_provider.dart';
+import 'package:defyx_vpn/features/premium/data/api/premium_api_service.dart';
+import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final balanceProvider = FutureProvider<double>((ref) async {

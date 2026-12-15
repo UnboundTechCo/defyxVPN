@@ -1,6 +1,6 @@
-import 'package:defyx_vpn/modules/settings/providers/settings_provider.dart';
-import 'package:defyx_vpn/shared/providers/group_provider.dart';
-import 'package:defyx_vpn/shared/services/animation_service.dart';
+import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
+import 'package:defyx_vpn/features/connection_methods/application/group_provider.dart';
+import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,11 +10,11 @@ import 'package:shimmer/shimmer.dart';
 import 'package:defyx_vpn/core/theme/app_icons.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/modules/main/application/main_screen_provider.dart';
-import 'package:defyx_vpn/modules/main/presentation/widgets/shimmer.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
-import 'package:defyx_vpn/shared/providers/flow_line_provider.dart';
-import 'package:defyx_vpn/shared/providers/logs_provider.dart';
+import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
+import 'package:defyx_vpn/shared/widgets/shimmer.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/connection_methods/application/flow_line_provider.dart';
+import 'package:defyx_vpn/features/logs/application/logs_provider.dart';
 
 class NoInternetWidget extends StatelessWidget {
   final String text;

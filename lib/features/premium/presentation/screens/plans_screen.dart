@@ -1,9 +1,9 @@
 import 'package:defyx_vpn/app/router/app_router.dart';
-import 'package:defyx_vpn/core/data/local/remote/api/flowline_service.dart';
-import 'package:defyx_vpn/modules/premium/presentation/widgets/premium_plans_details.dart';
-import 'package:defyx_vpn/modules/premium/presentation/widgets/premium_plans_options.dart';
-import 'package:defyx_vpn/modules/premium/providers/premium_wallet_provider.dart';
-import 'package:defyx_vpn/modules/premium/providers/selected_plan_provider.dart';
+import 'package:defyx_vpn/features/connection_methods/data/flowline_service.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/premium_plans_details.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/premium_plans_options.dart';
+import 'package:defyx_vpn/features/premium/application/premium_wallet_provider.dart';
+import 'package:defyx_vpn/features/premium/application/selected_plan_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';

@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/common/dtos/plans_dto.dart';
+import 'package:defyx_vpn/features/premium/data/dtos/plans_dto.dart';
 
 import 'package:flutter_timezone/flutter_timezone.dart';
 

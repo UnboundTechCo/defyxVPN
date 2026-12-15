@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:defyx_vpn/shared/providers/language_provider.dart';
+import 'package:defyx_vpn/core/l10n/language_provider.dart';
 
 class LanguageSelector extends ConsumerWidget {
   const LanguageSelector({super.key});

@@ -1,7 +1,7 @@
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/modules/premium/presentation/widgets/premium_wallet_topup_form.dart';
-import 'package:defyx_vpn/modules/premium/presentation/widgets/premium_wallet_view.dart';
-import 'package:defyx_vpn/modules/premium/providers/premium_wallet_provider.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/premium_wallet_topup_form.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/premium_wallet_view.dart';
+import 'package:defyx_vpn/features/premium/application/premium_wallet_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

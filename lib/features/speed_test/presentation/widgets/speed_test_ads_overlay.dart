@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/modules/main/presentation/widgets/ads_widget.dart';
+import 'package:defyx_vpn/features/ads/presentation/ads_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 

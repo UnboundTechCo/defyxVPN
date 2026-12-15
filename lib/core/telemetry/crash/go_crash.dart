@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:defyx_vpn/shared/services/crash_reporting_service.dart';
-import 'package:defyx_vpn/shared/services/desktop_error_logger.dart';
+import 'package:defyx_vpn/core/telemetry/crash/crash_reporting_service.dart';
+import 'package:defyx_vpn/core/telemetry/crash/desktop_error_logger.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 

@@ -1,14 +1,14 @@
 import 'dart:io';
 
-import 'package:defyx_vpn/common/dtos/balance_dto.dart';
-import 'package:defyx_vpn/common/dtos/plans_dto.dart';
-import 'package:defyx_vpn/common/dtos/login_response_dto.dart';
-import 'package:defyx_vpn/common/dtos/subscription_usage_dto.dart';
+import 'package:defyx_vpn/features/premium/data/dtos/balance_dto.dart';
+import 'package:defyx_vpn/features/premium/data/dtos/plans_dto.dart';
+import 'package:defyx_vpn/features/premium/data/dtos/login_response_dto.dart';
+import 'package:defyx_vpn/features/premium/data/dtos/subscription_usage_dto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage.dart';
-import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage_const.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
 /// Provider for the Telegram API service

@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'hint.dart';
+import 'package:defyx_vpn/features/home/data/models/hint.dart';
 
 part 'app_api_response.freezed.dart';
 part 'app_api_response.g.dart';

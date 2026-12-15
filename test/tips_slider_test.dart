@@ -3,10 +3,10 @@
 
 import 'dart:io';
 
-import 'package:defyx_vpn/common/dtos/hint.dart';
+import 'package:defyx_vpn/features/home/data/models/hint.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/modules/main/presentation/widgets/tips_widget.dart';
-import 'package:defyx_vpn/shared/providers/hints_provider.dart';
+import 'package:defyx_vpn/features/home/presentation/widgets/tips/tips_slider.dart';
+import 'package:defyx_vpn/features/home/application/hints_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

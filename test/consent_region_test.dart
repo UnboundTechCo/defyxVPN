@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/shared/services/consent_region.dart';
+import 'package:defyx_vpn/core/telemetry/consent/consent_region.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

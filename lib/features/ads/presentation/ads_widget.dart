@@ -30,12 +30,12 @@
 ///
 library;
 
-import 'package:defyx_vpn/app/ad_director_provider.dart';
-import 'package:defyx_vpn/modules/main/presentation/widgets/ads/ads_state.dart';
-import 'package:defyx_vpn/modules/main/presentation/widgets/ads/strategy/google_ad_strategy.dart';
-import 'package:defyx_vpn/modules/main/presentation/widgets/ads/strategy/internal_ad_strategy.dart';
-import 'package:defyx_vpn/shared/providers/premium_provider.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart'
+import 'package:defyx_vpn/features/ads/application/ad_director_provider.dart';
+import 'package:defyx_vpn/features/ads/application/ads_notifier.dart';
+import 'package:defyx_vpn/features/ads/strategies/google/google_ad_strategy.dart';
+import 'package:defyx_vpn/features/ads/strategies/internal/internal_ad_strategy.dart';
+import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart'
     as conn;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

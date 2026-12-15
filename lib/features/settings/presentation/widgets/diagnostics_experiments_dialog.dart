@@ -1,15 +1,15 @@
 import 'dart:io';
 
-import 'package:defyx_vpn/common/components/button.dart';
+import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/modules/main/presentation/widgets/logs_widget.dart';
-import 'package:defyx_vpn/modules/settings/constants/settings_constants.dart';
-import 'package:defyx_vpn/modules/settings/providers/settings_provider.dart';
-import 'package:defyx_vpn/shared/providers/haptics_provider.dart';
-import 'package:defyx_vpn/shared/providers/language_provider.dart';
-import 'package:defyx_vpn/shared/services/telemetry_consent.dart';
-import 'package:defyx_vpn/shared/tv/tv_support.dart';
+import 'package:defyx_vpn/features/logs/presentation/logs_widget.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
+import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
+import 'package:defyx_vpn/core/platform/haptics_provider.dart';
+import 'package:defyx_vpn/core/l10n/language_provider.dart';
+import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
+import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/shared/widgets/defyx_switch.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/foundation.dart';

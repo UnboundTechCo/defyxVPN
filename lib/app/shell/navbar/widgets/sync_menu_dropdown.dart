@@ -1,16 +1,16 @@
-import 'package:defyx_vpn/core/data/local/remote/api/flowline_service.dart';
+import 'package:defyx_vpn/features/connection_methods/data/flowline_service.dart';
 import 'package:defyx_vpn/core/theme/app_icons.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/modules/settings/providers/settings_provider.dart';
-import 'package:defyx_vpn/shared/layout/navbar/widgets/quick_menu_item.dart';
-import 'package:defyx_vpn/shared/services/animation_service.dart';
+import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
+import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_item.dart';
+import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:defyx_vpn/shared/services/crash_reporting_service.dart';
+import 'package:defyx_vpn/core/telemetry/crash/crash_reporting_service.dart';
 
 class SyncMenuDropdown extends ConsumerStatefulWidget {
   const SyncMenuDropdown({super.key});

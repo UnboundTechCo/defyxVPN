@@ -1,7 +1,7 @@
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/modules/main/presentation/widgets/privacy_notice_dialog.dart';
-import 'package:defyx_vpn/shared/services/consent_region.dart';
-import 'package:defyx_vpn/shared/services/telemetry_consent.dart';
+import 'package:defyx_vpn/features/home/presentation/dialogs/privacy_notice_dialog.dart';
+import 'package:defyx_vpn/core/telemetry/consent/consent_region.dart';
+import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -1,14 +1,14 @@
 // Premium users see no ads: premium status from the settings, and the ad
 // gates that use it.
 
-import 'package:defyx_vpn/app/ad_director_provider.dart';
-import 'package:defyx_vpn/modules/main/presentation/widgets/ads/models/ad_load_result.dart';
-import 'package:defyx_vpn/modules/main/presentation/widgets/ads/strategy/internal_ad_strategy.dart';
-import 'package:defyx_vpn/modules/settings/constants/settings_constants.dart';
-import 'package:defyx_vpn/modules/settings/models/settings_group.dart';
-import 'package:defyx_vpn/modules/settings/models/settings_item.dart';
-import 'package:defyx_vpn/modules/settings/providers/settings_provider.dart';
-import 'package:defyx_vpn/shared/providers/premium_provider.dart';
+import 'package:defyx_vpn/features/ads/application/ad_director_provider.dart';
+import 'package:defyx_vpn/features/ads/domain/ad_load_result.dart';
+import 'package:defyx_vpn/features/ads/strategies/internal/internal_ad_strategy.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_group.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
+import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
+import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

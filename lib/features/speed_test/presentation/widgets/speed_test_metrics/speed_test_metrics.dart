@@ -1,8 +1,8 @@
 import 'package:defyx_vpn/core/utils/format_number.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
-import 'speed_test_metric_item.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_metrics/speed_test_metric_item.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 
 class SpeedTestMetricsDisplay extends StatelessWidget {

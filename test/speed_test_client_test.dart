@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:defyx_vpn/modules/speed_test/data/speed_test_client.dart';
+import 'package:defyx_vpn/features/speed_test/data/speed_test_client.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 

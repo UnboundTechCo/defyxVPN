@@ -1,6 +1,6 @@
-import 'package:defyx_vpn/shared/layout/navbar/widgets/custom_webview_screen.dart';
-import 'package:defyx_vpn/shared/services/app_traffic.dart';
-import 'package:defyx_vpn/shared/services/firebase_analytics_service.dart';
+import 'package:defyx_vpn/app/shell/navbar/widgets/custom_webview_screen.dart';
+import 'package:defyx_vpn/features/vpn/data/app_traffic.dart';
+import 'package:defyx_vpn/core/telemetry/analytics/firebase_analytics_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

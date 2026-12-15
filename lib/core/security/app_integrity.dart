@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:defyx_vpn/modules/core/vpn_bridge.dart';
+import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
 import 'package:flutter/foundation.dart';
 
 /// Whether this Android install is one of our builds, by its signing

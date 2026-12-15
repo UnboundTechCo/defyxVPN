@@ -3,12 +3,12 @@
 
 import 'package:defyx_vpn/app/router/dpad_shell_page.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/modules/settings/models/method_sections.dart';
-import 'package:defyx_vpn/modules/settings/models/settings_group.dart';
-import 'package:defyx_vpn/modules/settings/models/settings_item.dart';
-import 'package:defyx_vpn/modules/settings/presentation/widgets/settings_group_widget.dart';
-import 'package:defyx_vpn/shared/providers/haptics_provider.dart';
-import 'package:defyx_vpn/shared/tv/tv_support.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/method_sections.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_group.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group_widget.dart';
+import 'package:defyx_vpn/core/platform/haptics_provider.dart';
+import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/shared/widgets/dpad_text_field_scope.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';

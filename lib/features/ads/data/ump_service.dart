@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:defyx_vpn/shared/services/ump_consent_cache.dart';
+import 'package:defyx_vpn/features/ads/data/ump_consent_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';

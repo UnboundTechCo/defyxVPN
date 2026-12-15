@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/shared/services/app_traffic.dart';
+import 'package:defyx_vpn/features/vpn/data/app_traffic.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';

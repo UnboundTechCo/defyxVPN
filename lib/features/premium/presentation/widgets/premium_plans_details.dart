@@ -1,14 +1,14 @@
-import 'package:defyx_vpn/common/components/button.dart';
-import 'package:defyx_vpn/common/components/dashed_divider.dart';
-import 'package:defyx_vpn/common/dtos/plans_dto.dart';
-import 'package:defyx_vpn/core/premium/api_premium.dart';
+import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
+import 'package:defyx_vpn/shared/widgets/dashed_divider.dart';
+import 'package:defyx_vpn/features/premium/data/dtos/plans_dto.dart';
+import 'package:defyx_vpn/features/premium/data/api/premium_api_service.dart';
 import 'package:defyx_vpn/core/utils/toast_util.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/modules/core/register.dart';
-import 'package:defyx_vpn/modules/settings/providers/auth_provider.dart';
+import 'package:defyx_vpn/features/premium/data/auth/register.dart';
+import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:defyx_vpn/core/utils/plans_price.dart';
+import 'package:defyx_vpn/features/premium/domain/plans_price.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class PremiumPlanDetails extends StatefulWidget {

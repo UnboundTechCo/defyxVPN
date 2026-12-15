@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage_interface.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_interface.dart';
 
 /// In-memory [ISecureStorage]. [values] is the stored state, open for tests
 /// to seed and inspect. Set [failWrites] to make every write throw, as the

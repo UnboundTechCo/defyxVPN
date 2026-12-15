@@ -1,8 +1,8 @@
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/modules/premium/presentation/widgets/premium_login.dart';
-import 'package:defyx_vpn/modules/premium/presentation/widgets/premium_logged_in.dart';
-import 'package:defyx_vpn/modules/premium/presentation/widgets/premium_login_by_code.dart';
-import 'package:defyx_vpn/modules/settings/providers/auth_provider.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/premium_login.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/premium_logged_in.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/premium_login_by_code.dart';
+import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

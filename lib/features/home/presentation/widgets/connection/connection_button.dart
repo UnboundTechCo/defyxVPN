@@ -1,13 +1,13 @@
 import 'package:defyx_vpn/core/theme/app_icons.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
-import 'package:defyx_vpn/shared/services/animation_service.dart';
-import 'package:defyx_vpn/shared/tv/tv_support.dart';
+import 'package:defyx_vpn/core/platform/animation_service.dart';
+import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lottie/lottie.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart'
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart'
     as vpn;
 import 'package:path_drawing/path_drawing.dart';
 import 'dart:async';

@@ -1,12 +1,12 @@
 // Golden: SettingsGroupWidget with every kind of connection method (a premium
 // plan with locations, a market method, built-ins, one off) and the escape
 // mode switches, on a phone and a TV. Pins its look before it is split.
-import 'package:defyx_vpn/modules/settings/factories/settings_factory.dart';
-import 'package:defyx_vpn/modules/settings/models/method_sections.dart';
-import 'package:defyx_vpn/modules/settings/models/settings_group.dart';
-import 'package:defyx_vpn/modules/settings/models/settings_item.dart';
-import 'package:defyx_vpn/modules/settings/presentation/widgets/settings_group_widget.dart';
-import 'package:defyx_vpn/shared/providers/haptics_provider.dart';
+import 'package:defyx_vpn/features/settings/application/settings_factory.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/method_sections.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_group.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group_widget.dart';
+import 'package:defyx_vpn/core/platform/haptics_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

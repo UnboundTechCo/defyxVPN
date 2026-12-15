@@ -3,13 +3,13 @@
 // before it moves into its own class.
 import 'dart:io';
 
-import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage_const.dart';
-import 'package:defyx_vpn/modules/core/log.dart';
-import 'package:defyx_vpn/modules/settings/providers/settings_provider.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
-import 'package:defyx_vpn/shared/providers/flow_line_provider.dart';
-import 'package:defyx_vpn/shared/providers/group_provider.dart';
-import 'package:defyx_vpn/shared/providers/logs_provider.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
+import 'package:defyx_vpn/core/logging/log.dart';
+import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/connection_methods/application/flow_line_provider.dart';
+import 'package:defyx_vpn/features/connection_methods/application/group_provider.dart';
+import 'package:defyx_vpn/features/logs/application/logs_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/vpn_harness.dart';

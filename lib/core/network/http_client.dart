@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'http_client_interface.dart';
+import 'package:defyx_vpn/core/network/http_client_interface.dart';
 
 /// Provider for the HTTP client instance
 final httpClientProvider = Provider<IHttpClient>((ref) {

@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:defyx_vpn/shared/services/app_integrity.dart';
-import 'package:defyx_vpn/shared/services/consent_region.dart';
-import 'package:defyx_vpn/shared/services/desktop_analytics.dart';
+import 'package:defyx_vpn/core/security/app_integrity.dart';
+import 'package:defyx_vpn/core/telemetry/consent/consent_region.dart';
+import 'package:defyx_vpn/core/telemetry/analytics/desktop_analytics.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';

@@ -1,4 +1,4 @@
-import 'split_tunnel_config.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_config.dart';
 
 class PopularApp {
   final String id;

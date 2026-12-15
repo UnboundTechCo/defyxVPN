@@ -1,5 +1,5 @@
-import 'package:defyx_vpn/modules/settings/models/popular_app.dart';
-import 'package:defyx_vpn/modules/settings/models/split_tunnel_config.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/popular_app.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

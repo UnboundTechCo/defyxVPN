@@ -2,7 +2,7 @@
 // test host), including the SharedPreferences keys it writes. Pins it before
 // ad_personalization_provider.dart is split into state, notifier and store.
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
-import 'package:defyx_vpn/shared/providers/ad_personalization_provider.dart';
+import 'package:defyx_vpn/features/ads/application/ad_personalization_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

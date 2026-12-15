@@ -1,16 +1,16 @@
 import 'dart:convert';
-import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage.dart';
-import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage_const.dart';
-import 'package:defyx_vpn/core/data/local/secure_storage/secure_storage_interface.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:defyx_vpn/shared/services/crash_reporting_service.dart';
-import '../models/method_sections.dart';
-import '../models/settings_item.dart';
-import '../models/settings_group.dart';
-import '../constants/settings_constants.dart';
-import '../factories/settings_factory.dart';
-import '../presentation/widgets/settings_toast_message.dart';
+import 'package:defyx_vpn/core/telemetry/crash/crash_reporting_service.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/method_sections.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_group.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
+import 'package:defyx_vpn/features/settings/application/settings_factory.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/settings_toast_message.dart';
 
 class SettingsState {
   final Map<String, SettingsGroup> groups;
