@@ -1,7 +1,8 @@
-import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:defyx_vpn/core/telemetry/analytics/desktop_analytics_payload.dart';
+import 'package:defyx_vpn/core/telemetry/analytics/measurement_transport.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -24,18 +25,9 @@ class DesktopAnalytics {
 
   static const _clientIdKey = 'desktop_analytics_client_id';
   static const _sessionTimeout = Duration(minutes: 30);
-  static const _requestTimeout = Duration(seconds: 15);
 
   /// Stops an error loop from sending thousands of events.
   static const _maxExceptionsPerRun = 25;
-
-  // Measurement Protocol limits.
-  static const _maxParams = 25;
-  static const _maxNameLength = 40;
-  static const _maxParamValueLength = 100;
-  static const _maxUserPropertyLength = 36;
-
-  static final _endpoint = Uri.https('www.google-analytics.com', '/mp/collect');
 
   static String _env(String key) =>
       dotenv.isInitialized ? (dotenv.env[key] ?? '').trim() : '';
@@ -161,35 +153,24 @@ class DesktopAnalytics {
   }
 
   Map<String, String> get _device => {
-        'category': 'desktop',
-        'operating_system': Platform.isWindows ? 'Windows' : 'Linux',
-        'operating_system_version': osVersion(Platform.operatingSystemVersion),
-        'language': Platform.localeName.split('.').first.replaceAll('_', '-'),
-      };
+    'category': 'desktop',
+    'operating_system': Platform.isWindows ? 'Windows' : 'Linux',
+    'operating_system_version': osVersion(Platform.operatingSystemVersion),
+    'language': Platform.localeName.split('.').first.replaceAll('_', '-'),
+  };
 
   static String? get _homeDirectory => Platform.isWindows
       ? Platform.environment['USERPROFILE']
       : Platform.environment['HOME'];
 
   // Goes through AppTraffic, so while the VPN is up this leaves through it.
-  Future<void> _send(Map<String, Object?> body) async {
-    final client = HttpClient()..connectionTimeout = _requestTimeout;
-    try {
-      final uri = _endpoint.replace(queryParameters: {
-        'measurement_id': _measurementId,
-        'api_secret': _apiSecret,
-      });
-      final request = await client.postUrl(uri).timeout(_requestTimeout);
-      request.headers.contentType = ContentType.json;
-      request.write(jsonEncode(body));
-      final response = await request.close().timeout(_requestTimeout);
-      await response.drain<void>();
-    } finally {
-      client.close(force: true);
-    }
-  }
+  Future<void> _send(Map<String, Object?> body) => MeasurementTransport.post(
+    measurementId: _measurementId,
+    apiSecret: _apiSecret,
+    body: body,
+  );
 
-  /// The request body for one event.
+  /// The request body for one event; see [DesktopAnalyticsPayload.build].
   @visibleForTesting
   static Map<String, Object?> payload({
     required String clientId,
@@ -199,65 +180,20 @@ class DesktopAnalytics {
     String? userId,
     Map<String, String> userProperties = const {},
     Map<String, String> device = const {},
-  }) {
-    final params = <String, Object>{};
-    for (final entry in (parameters ?? const <String, Object>{}).entries) {
-      // Leave room for the two session fields below.
-      if (params.length >= _maxParams - 2) break;
-      params[_truncate(entry.key, _maxNameLength)] = _paramValue(entry.value);
-    }
-    // Without these GA4 leaves the event out of sessions and active users.
-    params['session_id'] = sessionId;
-    params['engagement_time_msec'] = 100;
+  }) => DesktopAnalyticsPayload.build(
+    clientId: clientId,
+    sessionId: sessionId,
+    name: name,
+    parameters: parameters,
+    userId: userId,
+    userProperties: userProperties,
+    device: device,
+  );
 
-    return {
-      'client_id': clientId,
-      if (userId != null) 'user_id': userId,
-      if (userProperties.isNotEmpty)
-        'user_properties': {
-          for (final entry in userProperties.entries)
-            _truncate(entry.key, _maxNameLength): {
-              'value': _truncate(entry.value, _maxUserPropertyLength),
-            },
-        },
-      if (device.isNotEmpty) 'device': device,
-      'events': [
-        {'name': _truncate(name, _maxNameLength), 'params': params},
-      ],
-    };
-  }
-
-  static Object _paramValue(Object value) =>
-      value is num ? value : _truncate(value.toString(), _maxParamValueLength);
-
-  static String _truncate(String value, int max) =>
-      value.length <= max ? value : value.substring(0, max);
-
-  static final _ipv4 = RegExp(r'\b\d{1,3}(?:\.\d{1,3}){3}\b');
-  static final _ipv6 = RegExp(r'(?:[0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}');
-
-  /// The error's message, cut to fit one event field, with IP addresses (VPN
-  /// servers among them) and the user's home folder taken out.
   @visibleForTesting
-  static String describeError(Object error, {String? home}) {
-    var text = error.toString();
-    if (home != null && home.isNotEmpty) {
-      text = text.replaceAll(home, '~');
-    }
-    text = text
-        .replaceAll(_ipv4, '<ip>')
-        .replaceAll(_ipv6, '<ip>')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
-    return _truncate(text, _maxParamValueLength);
-  }
+  static String describeError(Object error, {String? home}) =>
+      DesktopAnalyticsPayload.describeError(error, home: home);
 
-  /// A short version from [Platform.operatingSystemVersion]: Windows reports
-  /// `"Windows 10 Pro" 10.0 (Build 19045)`, Linux the full kernel string.
   @visibleForTesting
-  static String osVersion(String raw) {
-    final windows = RegExp(r'(\d+\.\d+) \(Build (\d+)\)').firstMatch(raw);
-    if (windows != null) return '${windows[1]}.${windows[2]}';
-    return RegExp(r'\d+(?:\.\d+)+(?:-[\w.-]+)?').firstMatch(raw)?[0] ?? '';
-  }
+  static String osVersion(String raw) => DesktopAnalyticsPayload.osVersion(raw);
 }
