@@ -14,7 +14,7 @@ import 'package:defyx_vpn/features/home/presentation/widgets/dino/dino_game.dart
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
 import 'package:defyx_vpn/shared/layout/main_screen_background.dart';
-import 'package:defyx_vpn/app/shell/navbar/defyx_navbar.dart';
+import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/header/header_section.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/tips/tips_slider.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
@@ -354,7 +354,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                   Positioned(
                     left: 24.w,
                     right: 24.w,
-                    bottom: DefyxNavBar.coveredHeight(context) + 15.h,
+                    bottom: NavBarMetrics.coveredHeight(context) + 15.h,
                     child: const TipsSlider(),
                   ),
               ],
@@ -381,7 +381,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     final bottomLimit =
         MediaQuery.sizeOf(context).height -
         MediaQuery.paddingOf(context).top -
-        DefyxNavBar.coveredHeight(context) -
+        NavBarMetrics.coveredHeight(context) -
         8.h;
     final fullHeight = 280.h;
     // Shrink first: the AdMob card appears just as the user taps the shield

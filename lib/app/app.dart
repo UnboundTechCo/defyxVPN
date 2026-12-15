@@ -4,7 +4,7 @@ import 'package:defyx_vpn/features/ads/application/ad_director_provider.dart';
 import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
 import 'package:defyx_vpn/app/router/app_router.dart';
 import 'package:defyx_vpn/app/router/dpad_shell_page.dart';
-import 'package:defyx_vpn/app/shell/navbar/defyx_navbar.dart';
+import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:defyx_vpn/core/tv/dpad_traversal_policy.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn.dart';
@@ -34,7 +34,7 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 /// shell page is kept clear of the floating nav bar.
 final FocusTraversalPolicy _dpadTraversalPolicy = DpadTraversalPolicy(
   bottomObstruction: (context) =>
-      DpadShellPage.contains(context) ? DefyxNavBar.coveredHeight(context) : 0,
+      DpadShellPage.contains(context) ? NavBarMetrics.coveredHeight(context) : 0,
 );
 
 class App extends ConsumerStatefulWidget {

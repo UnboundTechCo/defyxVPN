@@ -12,7 +12,7 @@ import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:defyx_vpn/app/shell/navbar/defyx_navbar.dart';
+import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
@@ -201,7 +201,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               _buildDiagnosticsExperimentsRow(context),
                               SizedBox(
                                 height:
-                                    DefyxNavBar.coveredHeight(context) + 48.h,
+                                    NavBarMetrics.coveredHeight(context) + 48.h,
                               ),
                             ],
                           ),

@@ -1,12 +1,10 @@
-import 'dart:math' as math;
-
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/app/router/app_screen_provider.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/defyx_nav_item.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_dialog.dart';
+import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -17,32 +15,9 @@ import 'package:defyx_vpn/l10n/app_localizations.dart';
 class DefyxNavBar extends ConsumerStatefulWidget {
   const DefyxNavBar({super.key});
 
-  static const double _bottomPadding = 20;
-
-  static double _barHeight(TargetPlatform platform) =>
-      (platform == TargetPlatform.iOS || platform == TargetPlatform.android)
-      ? 65.h
-      : 75.h;
-
-  /// The height at the bottom of the screen covered by the floating nav bar.
-  ///
-  /// Used to keep D-pad-focused content from scrolling behind the bar. Reads
-  /// the [MediaQuery] without registering a dependency, so it is safe to call
-  /// outside of build.
-  static double coveredHeight(BuildContext context) {
-    final media = context.getInheritedWidgetOfExactType<MediaQuery>()?.data;
-    final barHeight = math.max(
-      _barHeight(defaultTargetPlatform),
-      _infoButtonSize.w,
-    );
-    return (media?.padding.bottom ?? 0) + _bottomPadding.h + barHeight;
-  }
-
   @override
   ConsumerState<DefyxNavBar> createState() => _DefyxNavBarState();
 }
-
-const double _infoButtonSize = 60;
 
 class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
   late FocusNode _speedTestFocusNode;
@@ -80,13 +55,13 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
 
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.only(bottom: DefyxNavBar._bottomPadding.h),
+        padding: EdgeInsets.only(bottom: NavBarMetrics.bottomPadding.h),
         child: Stack(
           alignment: Alignment.center,
           children: [
             Container(
               width: 200.w,
-              height: DefyxNavBar._barHeight(Theme.of(context).platform),
+              height: NavBarMetrics.barHeight(Theme.of(context).platform),
               decoration: BoxDecoration(
                 color: Colors.black,
                 borderRadius: BorderRadius.circular(100.r),
@@ -126,8 +101,8 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
                 onTap: () => _showShareDialog(context, ref),
                 shape: BoxShape.circle,
                 child: Container(
-                  width: _infoButtonSize.w,
-                  height: _infoButtonSize.w,
+                  width: NavBarMetrics.infoButtonSize.w,
+                  height: NavBarMetrics.infoButtonSize.w,
                   decoration: const BoxDecoration(
                     color: Colors.black,
                     shape: BoxShape.circle,
