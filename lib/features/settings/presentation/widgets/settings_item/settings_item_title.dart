@@ -75,7 +75,7 @@ class SettingsItemTitle extends StatelessWidget {
               ),
             ),
           ),
-          if (showsUsage)
+          if (showsUsage && compact)
             Padding(
               padding: EdgeInsetsDirectional.only(end: 12.w),
               child: _infoIcon(
