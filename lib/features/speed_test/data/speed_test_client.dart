@@ -1,31 +1,15 @@
 import 'dart:async';
-import 'dart:io';
-import 'dart:math';
 
 import 'package:dio/dio.dart';
-import 'package:dio/io.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:defyx_vpn/features/speed_test/domain/speed_measurement_config.dart';
-
-/// One completed download or upload.
-class TransferSample {
-  final int bytes;
-
-  /// Time the transfer took, as Cloudflare's engine counts it: for downloads
-  /// the whole request minus the server's own processing time, for uploads
-  /// the time until the response headers arrive.
-  final Duration duration;
-
-  const TransferSample({required this.bytes, required this.duration});
-
-  double get mbps {
-    final micros = duration.inMicroseconds;
-    if (micros <= 0) return 0;
-    // bits per microsecond == megabits per second
-    return bytes * SpeedMeasurementConfig.transferOverhead * 8 / micros;
-  }
-}
+import 'package:defyx_vpn/features/speed_test/data/server_time_parser.dart';
+import 'package:defyx_vpn/features/speed_test/data/speed_test_connection.dart';
+import 'package:defyx_vpn/features/speed_test/data/upload_payload.dart';
+import 'package:defyx_vpn/features/speed_test/data/rate_limit_retry_delay.dart';
+import 'package:defyx_vpn/features/speed_test/data/transfer_sample.dart';
+import 'package:defyx_vpn/features/speed_test/data/speed_test_exceptions.dart';
 
 /// HTTP client for one speed test run against speed.cloudflare.com.
 ///
@@ -55,58 +39,13 @@ class SpeedTestClient {
     String proxyHost = SpeedMeasurementConfig.vpnProxyHost,
     int proxyPort = SpeedMeasurementConfig.vpnProxyPort,
   }) async {
-    final useProxy =
-        routeThroughVpnProxy && await _isReachable(proxyHost, proxyPort);
-    if (routeThroughVpnProxy && !useProxy) {
-      debugPrint(
-        'Speed test: VPN proxy $proxyHost:$proxyPort is not reachable, '
-        'measuring the direct connection instead',
-      );
-    }
-
-    final dio = Dio(
-      BaseOptions(
-        baseUrl: baseUrl,
-        connectTimeout: SpeedMeasurementConfig.connectTimeout,
-        receiveTimeout: SpeedMeasurementConfig.receiveTimeout,
-        sendTimeout: SpeedMeasurementConfig.sendTimeout,
-        headers: {'User-Agent': SpeedMeasurementConfig.userAgent},
-        // Error responses (e.g. 429 rate limiting) must never count as data.
-        validateStatus: (status) =>
-            status != null && status >= 200 && status < 300,
-      ),
-    );
-    dio.httpClientAdapter = IOHttpClientAdapter(
-      createHttpClient: () {
-        final client = HttpClient()
-          ..idleTimeout = const Duration(seconds: 15);
-        // Explicit both ways: the app-wide AppTraffic proxy must not
-        // decide which connection the test measures.
-        client.findProxy = useProxy
-            ? (_) => 'PROXY $proxyHost:$proxyPort'
-            : (_) => 'DIRECT';
-        return client;
-      },
-    );
-
-    debugPrint(
-      'Speed test: ${useProxy ? 'through the VPN proxy' : 'direct connection'}',
+    final (:dio, :useProxy) = await openSpeedTestDio(
+      routeThroughVpnProxy: routeThroughVpnProxy,
+      baseUrl: baseUrl,
+      proxyHost: proxyHost,
+      proxyPort: proxyPort,
     );
     return SpeedTestClient._(dio, cancelToken, useProxy);
-  }
-
-  static Future<bool> _isReachable(String host, int port) async {
-    try {
-      final socket = await Socket.connect(
-        host,
-        port,
-        timeout: SpeedMeasurementConfig.vpnProxyProbeTimeout,
-      );
-      socket.destroy();
-      return true;
-    } catch (_) {
-      return false;
-    }
   }
 
   /// Round-trip time of an empty download, minus the server's processing time.
@@ -176,7 +115,7 @@ class SpeedTestClient {
       final response = await _dio.post<ResponseBody>(
         '/__up',
         queryParameters: {'measId': measurementId},
-        data: _chunked(payload),
+        data: UploadPayload.chunked(payload),
         options: Options(
           responseType: ResponseType.stream,
           contentType: 'application/octet-stream',
@@ -218,32 +157,8 @@ class SpeedTestClient {
     _dio.close(force: true);
   }
 
-  /// Upload body of [bytes] bytes: one random chunk repeated, which is cheap
-  /// to build even for large sizes.
-  static Uint8List createPayload(int bytes) {
-    if (bytes <= 0) return Uint8List(0);
-    final random = Random();
-    final block = Uint8List(min(bytes, SpeedMeasurementConfig.uploadChunkSize));
-    for (var i = 0; i < block.length; i++) {
-      block[i] = random.nextInt(256);
-    }
-    final payload = Uint8List(bytes);
-    for (var offset = 0; offset < bytes; offset += block.length) {
-      payload.setRange(offset, min(offset + block.length, bytes), block);
-    }
-    return payload;
-  }
-
-  static Stream<List<int>> _chunked(Uint8List payload) async* {
-    const chunkSize = SpeedMeasurementConfig.uploadChunkSize;
-    for (var offset = 0; offset < payload.length; offset += chunkSize) {
-      yield Uint8List.sublistView(
-        payload,
-        offset,
-        min(offset + chunkSize, payload.length),
-      );
-    }
-  }
+  /// Upload body of [bytes] bytes; see [UploadPayload.create].
+  static Uint8List createPayload(int bytes) => UploadPayload.create(bytes);
 
   /// Retries a request once if Cloudflare answers with 429 Too Many Requests.
   Future<T> _retryIfRateLimited<T>(Future<T> Function() request) async {
@@ -252,21 +167,10 @@ class SpeedTestClient {
     } on DioException catch (e) {
       final response = e.response;
       if (response?.statusCode != 429 || cancelToken.isCancelled) rethrow;
-      await Future<void>.delayed(_retryDelay(response!));
+      await Future<void>.delayed(rateLimitRetryDelay(response!));
       _throwIfCancelled();
       return request();
     }
-  }
-
-  static Duration _retryDelay(Response<dynamic> response) {
-    final seconds = int.tryParse(
-      response.headers.value(HttpHeaders.retryAfterHeader) ?? '',
-    );
-    if (seconds == null) return SpeedMeasurementConfig.rateLimitRetryDelay;
-    final delay = Duration(seconds: seconds);
-    return delay > SpeedMeasurementConfig.maxRateLimitRetryDelay
-        ? SpeedMeasurementConfig.maxRateLimitRetryDelay
-        : delay;
   }
 
   void _throwIfCancelled() {
@@ -276,48 +180,8 @@ class SpeedTestClient {
   static Duration _serverTime(Headers headers) =>
       parseServerTime(headers['server-timing']?.join(', '));
 
-  static final _requestDuration = RegExp(
-    r'(?:^|,\s*)cfReq(?:uest)?Dur(?:ation)?;\s*dur=([0-9.]+)',
-    caseSensitive: false,
-  );
-  static final _speedDuration = RegExp(
-    r'cfSpeed[a-zA-Z]*;\s*dur=([0-9.]+)',
-    caseSensitive: false,
-  );
-
   /// Server processing time from Cloudflare's `server-timing` header.
   @visibleForTesting
-  static Duration parseServerTime(String? header) {
-    if (header == null || header.isEmpty) return Duration.zero;
-    const minMs = 0.01;
-
-    var ms = double.tryParse(
-          _requestDuration.firstMatch(header)?.group(1) ?? '',
-        ) ??
-        0;
-    if (ms <= minMs) {
-      ms = _speedDuration
-          .allMatches(header)
-          .map((m) => double.tryParse(m.group(1)!) ?? 0)
-          .fold(0.0, (sum, value) => sum + value);
-    }
-    if (ms <= minMs) return Duration.zero;
-    return Duration(microseconds: (ms * 1000).round());
-  }
-}
-
-class SpeedTestException implements Exception {
-  final String message;
-  const SpeedTestException(this.message);
-
-  @override
-  String toString() => message;
-}
-
-/// Thrown when the run was cancelled while a request was in flight.
-class SpeedTestCancelled implements Exception {
-  const SpeedTestCancelled();
-
-  @override
-  String toString() => 'Speed test cancelled';
+  static Duration parseServerTime(String? header) =>
+      ServerTimeParser.parse(header);
 }

@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/features/speed_test/data/speed_test_client.dart';
+import 'package:defyx_vpn/features/speed_test/data/transfer_sample.dart';
 
 /// Everything measured during one run.
 class SpeedTestSamples {

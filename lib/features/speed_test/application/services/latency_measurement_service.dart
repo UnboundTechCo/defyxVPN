@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:defyx_vpn/features/speed_test/data/speed_test_client.dart';
 import 'package:defyx_vpn/features/speed_test/domain/speed_measurement_config.dart';
 import 'package:defyx_vpn/features/speed_test/application/services/speed_test_samples.dart';
+import 'package:defyx_vpn/features/speed_test/data/speed_test_exceptions.dart';
 
 class LatencyMeasurementService {
   LatencyMeasurementService({

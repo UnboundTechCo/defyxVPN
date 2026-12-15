@@ -4,6 +4,8 @@ import 'package:defyx_vpn/features/speed_test/data/speed_test_client.dart';
 import 'package:defyx_vpn/features/speed_test/application/services/live_speed_meter.dart';
 import 'package:defyx_vpn/features/speed_test/domain/speed_measurement_config.dart';
 import 'package:defyx_vpn/features/speed_test/application/services/speed_test_samples.dart';
+import 'package:defyx_vpn/features/speed_test/data/transfer_sample.dart';
+import 'package:defyx_vpn/features/speed_test/data/speed_test_exceptions.dart';
 
 /// Runs the download or upload steps of one run and keeps the live speed.
 ///
