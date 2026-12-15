@@ -1,4 +1,5 @@
 import 'package:defyx_vpn/features/vpn/data/app_traffic.dart';
+import 'package:defyx_vpn/shared/layout/main_screen_background.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -167,4 +168,18 @@ class ConnectionStateNotifier extends StateNotifier<ConnectionState> {
     _eventSubscription?.cancel();
     super.dispose();
   }
+}
+
+/// The background the screens show for a connection status.
+extension ConnectionBackgroundTone on ConnectionStatus {
+  BackgroundTone get backgroundTone => switch (this) {
+    ConnectionStatus.connected => BackgroundTone.connected,
+    ConnectionStatus.noInternet => BackgroundTone.noInternet,
+    ConnectionStatus.error => BackgroundTone.error,
+    ConnectionStatus.loading ||
+    ConnectionStatus.analyzing => BackgroundTone.connecting,
+    ConnectionStatus.coreDown => BackgroundTone.coreDown,
+    ConnectionStatus.disconnected ||
+    ConnectionStatus.disconnecting => BackgroundTone.readyToConnect,
+  };
 }

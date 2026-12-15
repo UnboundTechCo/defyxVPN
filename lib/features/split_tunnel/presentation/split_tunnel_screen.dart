@@ -62,7 +62,7 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
     final l10n = AppLocalizations.of(context);
 
     return MainScreenBackground(
-      connectionStatus: connectionState.status,
+      tone: connectionState.status.backgroundTone,
       child: SafeArea(
         bottom: false,
         child: CustomScrollView(

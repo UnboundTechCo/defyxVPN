@@ -154,7 +154,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     });
 
     return MainScreenBackground(
-      connectionStatus: connectionState.status,
+      tone: connectionState.status.backgroundTone,
       child: SafeArea(
         bottom: false,
         child: LayoutBuilder(

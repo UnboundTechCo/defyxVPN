@@ -256,7 +256,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     });
 
     return MainScreenBackground(
-      connectionStatus: connectionState.status,
+      tone: connectionState.status.backgroundTone,
       child: SafeArea(
         bottom: false,
         child: Align(
