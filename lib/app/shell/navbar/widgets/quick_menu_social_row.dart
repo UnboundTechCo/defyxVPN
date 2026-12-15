@@ -35,7 +35,7 @@ class QuickMenuSocialRow extends StatelessWidget {
           SocialIconButton(
             iconPath: AppIconPaths.facebookPath,
             url: 'https://www.facebook.com/profile.php?id=61584237212686',
-            enable: true,
+            enable: false,
           ),
           SocialIconButton(
             iconPath: AppIconPaths.websitePath,
