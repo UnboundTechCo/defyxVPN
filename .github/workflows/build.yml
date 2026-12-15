@@ -14,6 +14,10 @@ on:
         type: boolean
         default: false
 
+# On release, dxcore-lock decides whether the platforms build. On any other
+# branch it is skipped, and a manual run builds every platform without
+# publishing: version is skipped too, so publish stays false, and release only
+# runs on release.
 jobs:
   dxcore-lock:
     if: github.ref == 'refs/heads/release'
@@ -54,7 +58,7 @@ jobs:
 
   android:
     needs: dxcore-lock
-    if: needs.dxcore-lock.outputs.build == 'true'
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && (needs.dxcore-lock.outputs.build == 'true' || (needs.dxcore-lock.result == 'skipped' && github.ref != 'refs/heads/release')) }}
     uses: ./.github/workflows/android.yml
     secrets: inherit
     permissions:
@@ -64,7 +68,7 @@ jobs:
 
   ios:
     needs: [dxcore-lock, version]
-    if: needs.dxcore-lock.outputs.build == 'true'
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && (needs.dxcore-lock.outputs.build == 'true' || (needs.dxcore-lock.result == 'skipped' && github.ref != 'refs/heads/release')) }}
     uses: ./.github/workflows/ios.yml
     with:
       publish: ${{ needs.version.outputs.new == 'true' && (github.event_name == 'push' || inputs.publish) }}
@@ -76,7 +80,7 @@ jobs:
 
   macos:
     needs: [dxcore-lock, version]
-    if: needs.dxcore-lock.outputs.build == 'true'
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && (needs.dxcore-lock.outputs.build == 'true' || (needs.dxcore-lock.result == 'skipped' && github.ref != 'refs/heads/release')) }}
     uses: ./.github/workflows/macos.yml
     with:
       publish: ${{ needs.version.outputs.new == 'true' && (github.event_name == 'push' || inputs.publish) }}
@@ -88,13 +92,13 @@ jobs:
 
   windows:
     needs: dxcore-lock
-    if: needs.dxcore-lock.outputs.build == 'true'
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && (needs.dxcore-lock.outputs.build == 'true' || (needs.dxcore-lock.result == 'skipped' && github.ref != 'refs/heads/release')) }}
     uses: ./.github/workflows/windows.yml
     secrets: inherit
 
   windows-store:
     needs: [dxcore-lock, version]
-    if: needs.dxcore-lock.outputs.build == 'true'
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && (needs.dxcore-lock.outputs.build == 'true' || (needs.dxcore-lock.result == 'skipped' && github.ref != 'refs/heads/release')) }}
     uses: ./.github/workflows/windows-store.yml
     with:
       publish: ${{ needs.version.outputs.new == 'true' && (github.event_name == 'push' || inputs.publish) }}
@@ -106,7 +110,7 @@ jobs:
 
   linux:
     needs: dxcore-lock
-    if: needs.dxcore-lock.outputs.build == 'true'
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && (needs.dxcore-lock.outputs.build == 'true' || (needs.dxcore-lock.result == 'skipped' && github.ref != 'refs/heads/release')) }}
     uses: ./.github/workflows/linux.yml
     secrets: inherit
 
@@ -118,6 +122,6 @@ jobs:
 
   release:
     needs: [android, windows, linux]
-    if: github.event_name == 'push' || inputs.publish
+    if: github.ref == 'refs/heads/release' && (github.event_name == 'push' || inputs.publish)
     uses: ./.github/workflows/release.yml
     secrets: inherit
