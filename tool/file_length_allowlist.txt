@@ -17,7 +17,6 @@
 221 lib/features/premium/presentation/widgets/premium_login.dart
 248 lib/features/premium/presentation/widgets/premium_wallet_topup_form.dart
 553 lib/features/settings/application/settings_provider.dart
-319 lib/features/settings/presentation/widgets/connection_methods/method_section_widgets.dart
 236 lib/features/settings/presentation/widgets/connection_methods/sync_menu_dropdown.dart
 359 lib/features/settings/presentation/widgets/diagnostics_experiments_dialog.dart
 343 lib/features/settings/presentation/widgets/marketplace/marketplace_info_sheet.dart
