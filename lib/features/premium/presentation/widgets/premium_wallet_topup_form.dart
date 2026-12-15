@@ -4,7 +4,7 @@ import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/premium/application/register.dart';
 import 'package:defyx_vpn/features/premium/application/premium_wallet_provider.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
-import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/topup_parts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -89,53 +89,12 @@ class _PremiumTopUpState extends State<PremiumTopUp> {
 
       await refreshBalance();
       if (!mounted) return;
-      await showDialog<void>(
-        context: context,
-        builder: (context) => Dialog(
-          backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16.r),
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(24.w),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.check_circle,
-                  color: const Color(0xFF4CAF7F),
-                  size: 64.w,
-                ),
-                SizedBox(height: 16.h),
-                Text(
-                  AppLocalizations.of(context).paymentSuccessful,
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontSize: 24.sp,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                SizedBox(height: 8.h),
-                Text(
-                  AppLocalizations.of(context).walletToppedUp,
-                  style: TextStyle(color: Colors.grey, fontSize: 18.sp),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: 24.h),
-                AppButton(
-                  label: AppLocalizations.of(context).continueAction,
-                  onPressed: () {
-                    Navigator.pop(context);
-                    widget.closeTopUpForm();
-                    setState(() => _selectedAmount = null);
-                  },
-                  variant: AppButtonVariant.primary,
-                  size: AppButtonSize.medium,
-                ),
-              ],
-            ),
-          ),
-        ),
+      await showTopUpSuccessDialog(
+        context,
+        onContinue: () {
+          widget.closeTopUpForm();
+          setState(() => _selectedAmount = null);
+        },
       );
     } catch (error) {
       if (mounted) {
@@ -150,53 +109,6 @@ class _PremiumTopUpState extends State<PremiumTopUp> {
         setState(() => _isProcessing = false);
       }
     }
-  }
-
-  Widget _buildAmountPicker() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Wrap(
-          spacing: 12.w,
-          runSpacing: 12.h,
-          children: _amountOptions.map((amount) {
-            final isSelected = _selectedAmount == amount;
-            return TvFocusable(
-              onTap: () => setState(() => _selectedAmount = amount),
-              behavior: HitTestBehavior.deferToChild,
-              borderRadius: BorderRadius.circular(12.r),
-              child: Container(
-                width: 100.w,
-                height: 80.h,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(
-                    color: isSelected
-                        ? const Color(0xFF2563EB)
-                        : Colors.grey.withValues(alpha: 0.3),
-                    width: isSelected ? 2 : 1,
-                  ),
-                  color: isSelected
-                      ? const Color(0xFF2563EB).withValues(alpha: 0.1)
-                      : Colors.white,
-                ),
-                child: Center(
-                  child: Text(
-                    '${amount.toInt()}',
-                    style: TextStyle(
-                      color:
-                          isSelected ? const Color(0xFF2563EB) : Colors.black,
-                      fontSize: 28.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            );
-          }).toList(),
-        ),
-      ],
-    );
   }
 
   @override
@@ -219,7 +131,12 @@ class _PremiumTopUpState extends State<PremiumTopUp> {
                 ),
               ),
               SizedBox(height: 24.h),
-              _buildAmountPicker(),
+              TopUpAmountPicker(
+                options: _amountOptions,
+                selected: _selectedAmount,
+                onSelected: (amount) =>
+                    setState(() => _selectedAmount = amount),
+              ),
               SizedBox(height: 24.h),
               AppButton(
                 label: AppLocalizations.of(context).purchaseCredits,
