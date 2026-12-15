@@ -123,6 +123,12 @@ Iterable<File> _dartFiles() sync* {
     yield* dir
         .listSync(recursive: true)
         .whereType<File>()
-        .where((file) => file.path.endsWith('.dart'));
+        .where((file) => file.path.endsWith('.dart') && !_generated(file));
   }
 }
+
+/// Written by `flutter gen-l10n`, which keeps its relative imports: a
+/// rewrite would only be undone on the next build.
+bool _generated(File file) =>
+    file.uri.pathSegments.last.startsWith('app_localizations') &&
+    file.parent.path.endsWith('l10n');

@@ -5,10 +5,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
-import 'package:defyx_vpn/l10n/app_localizations_en.dart';
-import 'package:defyx_vpn/l10n/app_localizations_fa.dart';
-import 'package:defyx_vpn/l10n/app_localizations_ru.dart';
-import 'package:defyx_vpn/l10n/app_localizations_zh.dart';
+import 'app_localizations_en.dart';
+import 'app_localizations_fa.dart';
+import 'app_localizations_ru.dart';
+import 'app_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
