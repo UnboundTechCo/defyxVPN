@@ -14,18 +14,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// they arrive moments later, when the splash screen saves the flowline. It
 /// only emits when the decision changes, so dependants such as
 /// `adStrategyManagerProvider` are not rebuilt on every save.
-class AdEnvironmentNotifier extends StateNotifier<AsyncValue<AdEnvironment>> {
-  AdEnvironmentNotifier(this._isAdMobDisabled, {required bool isMobile})
-    : _isMobile = isMobile,
-      super(const AsyncValue.loading()) {
-    refresh();
-  }
+class AdEnvironmentNotifier extends Notifier<AsyncValue<AdEnvironment>> {
+  /// Tests pass [isAdMobDisabled] and [isMobile]; the app reads them from
+  /// the flowline settings and the platform.
+  AdEnvironmentNotifier({
+    Future<bool?> Function()? isAdMobDisabled,
+    bool? isMobile,
+  }) : _isAdMobDisabledOverride = isAdMobDisabled,
+       _isMobile = isMobile ?? (Platform.isAndroid || Platform.isIOS);
 
-  /// [AdvertiseDirector.isAdMobDisabled] in the app: null while unknown.
-  final Future<bool?> Function() _isAdMobDisabled;
+  final Future<bool?> Function()? _isAdMobDisabledOverride;
   final bool _isMobile;
   bool _refreshing = false;
   bool _refreshAgain = false;
+  bool _disposed = false;
+
+  /// [AdvertiseDirector.isAdMobDisabled] in the app: null while unknown.
+  Future<bool?> _isAdMobDisabled() =>
+      _isAdMobDisabledOverride?.call() ??
+      AdvertiseDirector.isAdMobDisabled(ref);
+
+  @override
+  AsyncValue<AdEnvironment> build() {
+    ref.listen(flowlineSettingsRevisionProvider, (_, _) => refresh());
+    ref.onDispose(() => _disposed = true);
+    refresh();
+    return const AsyncValue.loading();
+  }
 
   Future<void> refresh() async {
     if (_refreshing) {
@@ -37,7 +52,7 @@ class AdEnvironmentNotifier extends StateNotifier<AsyncValue<AdEnvironment>> {
       do {
         _refreshAgain = false;
         final adMobDisabled = await _isAdMobDisabled();
-        if (!mounted) return;
+        if (_disposed) return;
         if (adMobDisabled == null) {
           debugPrint('Ad environment: waiting for flowline settings');
           continue;
@@ -52,7 +67,7 @@ class AdEnvironmentNotifier extends StateNotifier<AsyncValue<AdEnvironment>> {
           debugPrint('Ad environment: $environment');
           state = AsyncValue.data(environment);
         }
-      } while (_refreshAgain && mounted);
+      } while (_refreshAgain && !_disposed);
     } catch (e) {
       // Keep the last decision; the next settings save tries again.
       debugPrint('Ad environment: could not be worked out: $e');
@@ -70,16 +85,6 @@ class AdEnvironmentNotifier extends StateNotifier<AsyncValue<AdEnvironment>> {
 /// - Desktop platforms: don't initialize AdMob, only use internal ads
 /// - Everyone else on mobile: initialize AdMob, use both strategies
 final adEnvironmentProvider =
-    StateNotifierProvider<AdEnvironmentNotifier, AsyncValue<AdEnvironment>>((
-      ref,
-    ) {
-      final notifier = AdEnvironmentNotifier(
-        () => AdvertiseDirector.isAdMobDisabled(ref),
-        isMobile: Platform.isAndroid || Platform.isIOS,
-      );
-      ref.listen(
-        flowlineSettingsRevisionProvider,
-        (_, _) => notifier.refresh(),
-      );
-      return notifier;
-    });
+    NotifierProvider<AdEnvironmentNotifier, AsyncValue<AdEnvironment>>(
+      AdEnvironmentNotifier.new,
+    );

@@ -12,27 +12,26 @@ import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dar
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final speedTestProvider =
-    StateNotifierProvider<SpeedTestNotifier, SpeedTestState>(
-      (ref) => SpeedTestNotifier(ref),
-    );
+final speedTestProvider = NotifierProvider<SpeedTestNotifier, SpeedTestState>(
+  SpeedTestNotifier.new,
+);
 
-class SpeedTestNotifier extends StateNotifier<SpeedTestState> {
-  SpeedTestNotifier(this._ref) : super(const SpeedTestState()) {
-    _alertService.init();
-  }
-
-  final Ref _ref;
+class SpeedTestNotifier extends Notifier<SpeedTestState> {
   final AlertService _alertService = AlertService();
   final Stopwatch _liveUpdateClock = Stopwatch();
   SpeedTestRun? _run;
   ProviderSubscription<ConnectionState>? _connectionSubscription;
+  bool _disposed = false;
 
   @override
-  void dispose() {
-    _cancelRun();
-    _stopConnectionMonitoring();
-    super.dispose();
+  SpeedTestState build() {
+    _alertService.init();
+    ref.onDispose(() {
+      _disposed = true;
+      _cancelRun();
+      _stopConnectionMonitoring();
+    });
+    return const SpeedTestState();
   }
 
   void stopAndResetTest() {
@@ -114,14 +113,14 @@ class SpeedTestNotifier extends StateNotifier<SpeedTestState> {
   /// On iOS and macOS the packet tunnel already carries the app's traffic.
   bool _shouldUseVpnProxy() {
     final connected =
-        _ref.read(connectionStateProvider).status == ConnectionStatus.connected;
+        ref.read(connectionStateProvider).status == ConnectionStatus.connected;
     return connected &&
         (Platform.isAndroid || Platform.isWindows || Platform.isLinux);
   }
 
   void _startConnectionMonitoring() {
     _connectionSubscription?.close();
-    _connectionSubscription = _ref.listen<ConnectionState>(
+    _connectionSubscription = ref.listen<ConnectionState>(
       connectionStateProvider,
       (previous, next) {
         final status = next.status;
@@ -144,7 +143,7 @@ class SpeedTestNotifier extends StateNotifier<SpeedTestState> {
   }
 
   void _setState(SpeedTestRun run, SpeedTestState next) {
-    if (run.isCancelled || !mounted) return;
+    if (run.isCancelled || _disposed) return;
     state = next;
   }
 

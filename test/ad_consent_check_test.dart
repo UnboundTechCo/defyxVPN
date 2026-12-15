@@ -3,7 +3,9 @@
 import 'dart:async';
 
 import 'package:defyx_vpn/features/ads/application/ad_readiness_coordinator.dart';
+import 'package:defyx_vpn/features/ads/domain/ad_readiness_state.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -31,12 +33,25 @@ void main() {
           .setMockMethodCallHandler(ump, null);
     });
 
+    late ProviderContainer container;
+    AdReadinessState current() =>
+        container.read(adReadinessCoordinatorProvider);
+
     Future<AdReadinessCoordinator> privacyAccepted({
       Future<void> Function()? initializeSdk,
     }) async {
-      final coordinator = AdReadinessCoordinator(
-        null,
-        initializeSdk ?? () async {},
+      container = ProviderContainer(
+        overrides: [
+          adReadinessCoordinatorProvider.overrideWith(
+            () => AdReadinessCoordinator(
+              initializeSdk: initializeSdk ?? () async {},
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final coordinator = container.read(
+        adReadinessCoordinatorProvider.notifier,
       );
       await pumpEventQueue();
       await coordinator.markPrivacyAccepted();
@@ -45,7 +60,6 @@ void main() {
 
     test('runs the consent check once when started twice', () async {
       final coordinator = await privacyAccepted();
-      addTearDown(coordinator.dispose);
 
       var umpRuns = 0;
       final umpDone = Completer<void>();
@@ -65,22 +79,21 @@ void main() {
 
     test('keeps AdMob off when UMP says ads may not be requested', () async {
       final coordinator = await privacyAccepted();
-      addTearDown(coordinator.dispose);
 
       await coordinator.initializeAdFlow(onRunUMP: (_) async => false);
 
-      expect(coordinator.state.consentComplete, isFalse);
-      expect(coordinator.state.adMobInitialized, isFalse);
-      expect(coordinator.state.canLoadAds, isFalse);
-      expect(coordinator.state.lastError, 'UMP consent not obtained');
+      expect(current().consentComplete, isFalse);
+      expect(current().adMobInitialized, isFalse);
+      expect(current().canLoadAds, isFalse);
+      expect(current().lastError, 'UMP consent not obtained');
     });
 
     // Every value canLoadAds takes while the flow runs.
-    List<bool> watchCanLoadAds(AdReadinessCoordinator coordinator) {
+    List<bool> watchCanLoadAds() {
       final seen = <bool>[];
-      coordinator.addListener(
-        (state) => seen.add(state.canLoadAds),
-        fireImmediately: false,
+      container.listen(
+        adReadinessCoordinatorProvider,
+        (_, state) => seen.add(state.canLoadAds),
       );
       return seen;
     }
@@ -93,7 +106,6 @@ void main() {
         final coordinator = await privacyAccepted(
           initializeSdk: () async => events.add('sdk'),
         );
-        addTearDown(coordinator.dispose);
 
         await coordinator.initializeAdFlow(
           onRunUMP: (_) async {
@@ -104,7 +116,7 @@ void main() {
         );
 
         expect(events, ['consent check', 'sdk']);
-        expect(coordinator.state.canLoadAds, isTrue);
+        expect(current().canLoadAds, isTrue);
       },
     );
 
@@ -116,18 +128,17 @@ void main() {
         final coordinator = await privacyAccepted(
           initializeSdk: () async => sdkSetups++,
         );
-        addTearDown(coordinator.dispose);
 
         final checkDone = Completer<bool>();
         final flow = coordinator.initializeAdFlow(
           onRunUMP: (_) => checkDone.future,
         );
         await pumpEventQueue();
-        expect(coordinator.state.canLoadAds, isTrue); // While the check runs.
+        expect(current().canLoadAds, isTrue); // While the check runs.
 
         checkDone.complete(false); // No form: the answer stands.
         await flow;
-        expect(coordinator.state.canLoadAds, isTrue);
+        expect(current().canLoadAds, isTrue);
         expect(sdkSetups, 1);
       },
     );
@@ -135,8 +146,7 @@ void main() {
     test('ads stop when the check withdraws the earlier consent', () async {
       canRequestAds = true;
       final coordinator = await privacyAccepted();
-      addTearDown(coordinator.dispose);
-      final seen = watchCanLoadAds(coordinator);
+      final seen = watchCanLoadAds();
 
       await coordinator.initializeAdFlow(
         onRunUMP: (_) async {
@@ -148,15 +158,14 @@ void main() {
 
       // On, then off: the App drops the ads loaded meanwhile.
       expect(seen, containsAllInOrder([true, false]));
-      expect(coordinator.state.canLoadAds, isFalse);
-      expect(coordinator.state.lastError, 'UMP consent not obtained');
+      expect(current().canLoadAds, isFalse);
+      expect(current().lastError, 'UMP consent not obtained');
     });
 
     test('a consent form during the check reloads the ads', () async {
       canRequestAds = true;
       final coordinator = await privacyAccepted();
-      addTearDown(coordinator.dispose);
-      final seen = watchCanLoadAds(coordinator);
+      final seen = watchCanLoadAds();
 
       await coordinator.initializeAdFlow(
         onRunUMP: (_) async {
@@ -168,7 +177,7 @@ void main() {
       // On, off (ads loaded with the earlier answer are dropped), on again
       // (loaded with the new one).
       expect(seen, containsAllInOrder([true, false, true]));
-      expect(coordinator.state.canLoadAds, isTrue);
+      expect(current().canLoadAds, isTrue);
     });
   });
 }

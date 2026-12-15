@@ -9,16 +9,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// State notifier for managing ad state and countdown timer
-class AdsNotifier extends StateNotifier<AdsState> {
+class AdsNotifier extends Notifier<AdsState> {
   AdsNotifier({AdCountdownStore store = const AdCountdownStore()})
-    : _store = store,
-      super(const AdsState()) {
+    : _store = store;
+
+  @override
+  AdsState build() {
     _countdown = AdCountdownController(
       read: () => state,
       write: (next) => state = next,
-      store: store,
+      store: _store,
     );
-    store.clearLeftover();
+    _store.clearLeftover();
+    ref.onDispose(_dispose);
+    return const AdsState();
   }
 
   final AdCountdownStore _store;
@@ -179,18 +183,14 @@ class AdsNotifier extends StateNotifier<AdsState> {
     await _store.clear();
   }
 
-  @override
-  void dispose() {
+  void _dispose() {
     debugPrint('AdsNotifier disposing - stopping countdown timer');
     // Clear disposal callback
     _countdown.onAdShouldDispose = null;
     // Clear persisted countdown on dispose to prevent zombie timers
     _countdown.dispose();
-    super.dispose();
   }
 }
 
 /// Provider for ads state management
-final adsProvider = StateNotifierProvider<AdsNotifier, AdsState>((ref) {
-  return AdsNotifier();
-});
+final adsProvider = NotifierProvider<AdsNotifier, AdsState>(AdsNotifier.new);

@@ -33,8 +33,10 @@ void main() {
       overrides: [
         adsAllowedProvider.overrideWithValue(true),
         adEnvironmentProvider.overrideWith(
-          (ref) =>
-              AdEnvironmentNotifier(() async => adMobDisabled, isMobile: true),
+          () => AdEnvironmentNotifier(
+            isAdMobDisabled: () async => adMobDisabled,
+            isMobile: true,
+          ),
         ),
       ],
     );

@@ -3,7 +3,6 @@ import 'package:defyx_vpn/features/ads/application/ad_consent_flow.dart';
 import 'package:defyx_vpn/features/ads/application/ad_tracking_prompt.dart';
 import 'package:defyx_vpn/features/ads/data/ad_consent_platform.dart';
 import 'package:defyx_vpn/features/ads/data/ad_readiness_store.dart';
-import 'package:defyx_vpn/features/ads/data/ump_consent_cache.dart';
 import 'package:defyx_vpn/features/ads/domain/ad_consent_rules.dart';
 import 'package:defyx_vpn/features/ads/domain/ad_readiness_state.dart';
 import 'package:flutter/foundation.dart';
@@ -12,26 +11,26 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 /// Single source of truth for ad readiness and consent. Runs ATT → UMP →
 /// AdMob setup once per launch through [AdConsentFlow].
-class AdReadinessCoordinator extends StateNotifier<AdReadinessState>
+class AdReadinessCoordinator extends Notifier<AdReadinessState>
     implements AdFlowSteps {
-  // ignore: unused_field
-  final UmpConsentCacheService? _umpCache;
   // Sets the AdMob SDK up (MobileAds.initialize); replaceable in tests.
   final Future<void> Function() _initializeSdk;
   final AdReadinessStore _store;
   final AdConsentPlatform _platform;
 
-  AdReadinessCoordinator([
-    this._umpCache,
+  AdReadinessCoordinator({
     Future<void> Function()? initializeSdk,
     AdReadinessStore store = const AdReadinessStore(),
     AdConsentPlatform platform = const AdConsentPlatform(),
-  ]) : _initializeSdk =
+  }) : _initializeSdk =
            initializeSdk ?? (() => MobileAds.instance.initialize()),
        _store = store,
-       _platform = platform,
-       super(AdReadinessState.initial()) {
+       _platform = platform;
+
+  @override
+  AdReadinessState build() {
     _loadPersistedState();
+    return AdReadinessState.initial();
   }
 
   /// Load persisted state and migrate from old keys if needed
@@ -172,7 +171,6 @@ class AdReadinessCoordinator extends StateNotifier<AdReadinessState>
 
 /// Provider for ad readiness coordinator
 final adReadinessCoordinatorProvider =
-    StateNotifierProvider<AdReadinessCoordinator, AdReadinessState>((ref) {
-      final umpCache = ref.watch(umpConsentCacheServiceProvider);
-      return AdReadinessCoordinator(umpCache);
-    });
+    NotifierProvider<AdReadinessCoordinator, AdReadinessState>(
+      AdReadinessCoordinator.new,
+    );

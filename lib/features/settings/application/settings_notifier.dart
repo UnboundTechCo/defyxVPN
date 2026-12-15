@@ -14,16 +14,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The settings groups: loaded from storage, kept in step with the
 /// flowline, and saved after every change.
-class SettingsNotifier extends StateNotifier<SettingsState> {
-  final Ref<SettingsState> ref;
-  final SettingsStore _store;
+class SettingsNotifier extends Notifier<SettingsState> {
+  late final SettingsStore _store;
   bool _isInitialized = false;
   static const _connection = SettingsGroupId.connectionMethod;
 
-  SettingsNotifier(this.ref, {SettingsStore? store})
-    : _store = store ?? SettingsStore(ref.read(secureStorageProvider)),
-      super(const SettingsState(groups: {})) {
+  @override
+  SettingsState build() {
+    _store = SettingsStore(ref.read(secureStorageProvider));
     _initializeSettings();
+    return const SettingsState(groups: {});
   }
 
   Future<void> _initializeSettings() async {
