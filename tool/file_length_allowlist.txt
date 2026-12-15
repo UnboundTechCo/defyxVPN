@@ -1,7 +1,6 @@
 # Entries may only shrink or be removed. See docs/refactoring/REFACTORING_PLAN.md §4.3.
 # Files over 200 lines: <lines> <path>.
 252 lib/app/app.dart
-313 lib/app/router/app_router.dart
 241 lib/app/shell/navbar/widgets/quick_menu_dialog.dart
 337 lib/core/network/http_client.dart
 250 lib/core/platform/alert_service.dart

@@ -1,7 +1,7 @@
-import 'package:defyx_vpn/app/router/app_router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:defyx_vpn/app/router/safe_back_button_dispatcher.dart';
 
 void main() {
   // A route into a ShellRoute whose navigator isn't built until the next frame.

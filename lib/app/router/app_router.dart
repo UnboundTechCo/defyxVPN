@@ -1,14 +1,8 @@
-import 'dart:io';
 
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
-import 'package:defyx_vpn/core/utils/toast_util.dart';
-import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:defyx_vpn/core/telemetry/crash/crash_reporting_service.dart';
 
 import 'package:defyx_vpn/features/home/presentation/screens/main_screen.dart';
 import 'package:defyx_vpn/features/splash/presentation/splash_screen.dart';
@@ -17,161 +11,9 @@ import 'package:defyx_vpn/features/split_tunnel/presentation/split_tunnel_screen
 import 'package:defyx_vpn/features/speed_test/presentation/screens/speed_test_screen.dart';
 import 'package:defyx_vpn/features/premium/presentation/screens/premium_screen.dart';
 import 'package:defyx_vpn/app/shell/navbar/defyx_navbar.dart';
-import 'package:defyx_vpn/app/router/dpad_shell_page.dart';
-
-enum SlideDirection { leftToRight, rightToLeft }
-
-Widget _buildSlideTransition(
-  BuildContext context,
-  Animation<double> animation,
-  Animation<double> secondaryAnimation,
-  Widget child,
-  SlideDirection direction,
-) {
-  const curve = Curves.fastOutSlowIn;
-
-  final Offset beginOffset, endOffset;
-  if (direction == SlideDirection.rightToLeft) {
-    beginOffset = const Offset(1.0, 0.0);
-    endOffset = const Offset(-1.0, 0.0);
-  } else {
-    beginOffset = const Offset(-1.0, 0.0);
-    endOffset = const Offset(1.0, 0.0);
-  }
-
-  final slideAnimation = animation.drive(
-    Tween(begin: beginOffset, end: Offset.zero).chain(CurveTween(curve: curve)),
-  );
-
-  final slideOutAnimation = secondaryAnimation.drive(
-    Tween(begin: Offset.zero, end: endOffset).chain(CurveTween(curve: curve)),
-  );
-
-  final fadeAnimation = animation.drive(
-    Tween(begin: 0.0, end: 1.0).chain(CurveTween(curve: curve)),
-  );
-
-  final fadeOutAnimation = secondaryAnimation.drive(
-    Tween(begin: 1.0, end: 0.0).chain(CurveTween(curve: curve)),
-  );
-
-  return Stack(
-    children: [
-      Transform.translate(
-        offset: slideOutAnimation.value,
-        child: Opacity(
-          opacity: fadeOutAnimation.value,
-          child: const SizedBox.shrink(),
-        ),
-      ),
-      Transform.translate(
-        offset: slideAnimation.value,
-        child: Opacity(opacity: fadeAnimation.value, child: child),
-      ),
-    ],
-  );
-}
-
-CustomTransitionPage<void> _createPageAnimation(
-  Widget child,
-  LocalKey key,
-  SlideDirection direction,
-) {
-  // DpadShellPage lets D-pad focus move from the page to the nav bar.
-  return DpadShellPage<void>(
-    key: key,
-    child: child,
-    transitionDuration: const Duration(milliseconds: 320),
-    reverseTransitionDuration: const Duration(milliseconds: 280),
-    transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-        _buildSlideTransition(
-          context,
-          animation,
-          secondaryAnimation,
-          child,
-          direction,
-        ),
-  );
-}
-
-/// Makes the system Back button step back through the app instead of closing
-/// it: Settings and Speed Test go Home, Premium and Split Tunnel go to
-/// Settings. Home leaves the app only on a second Back press shortly after
-/// the first, which shows an exit hint instead.
-///
-/// The top-level screens are opened with `go`, so there is no route to pop;
-/// go_router then asks the shell's route, which honors this [PopScope].
-/// Screens pushed on top (e.g. Split Tunnel via `push`) still pop normally.
-class _ShellBackHandler extends StatefulWidget {
-  const _ShellBackHandler({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_ShellBackHandler> createState() => _ShellBackHandlerState();
-}
-
-class _ShellBackHandlerState extends State<_ShellBackHandler> {
-  static const Duration _exitWindow = Duration(seconds: 2);
-
-  DateTime? _lastExitAttempt;
-
-  static String? _parentOf(String path) {
-    if (path == DefyxVPNRoutes.main.route) return null;
-    if (path == DefyxVPNRoutes.premium.route ||
-        path.startsWith('${DefyxVPNRoutes.settings.route}/')) {
-      return DefyxVPNRoutes.settings.route;
-    }
-    return DefyxVPNRoutes.main.route;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final parent = _parentOf(GoRouterState.of(context).uri.path);
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
-        if (parent != null) {
-          context.go(parent);
-        } else {
-          _confirmExit();
-        }
-      },
-      child: widget.child,
-    );
-  }
-
-  /// Android: to the background rather than closed. Closing threw away the
-  /// Flutter side, and with it the ad shown at the connect tap; reopening
-  /// while connected could not get it back. Elsewhere (and if that fails):
-  /// close as before.
-  Future<void> _leaveApp() async {
-    if (Platform.isAndroid) {
-      try {
-        await VpnBridge().moveToBackground();
-        return;
-      } catch (e) {
-        debugPrint('moveToBackground failed: $e');
-      }
-    }
-    SystemNavigator.pop();
-  }
-
-  void _confirmExit() {
-    final now = DateTime.now();
-    final last = _lastExitAttempt;
-    if (last != null && now.difference(last) < _exitWindow) {
-      _leaveApp();
-      return;
-    }
-    _lastExitAttempt = now;
-    ToastUtil.showToast(
-      AppLocalizations.of(context).pressBackAgainToExit,
-      duration: _exitWindow,
-    );
-  }
-}
+import 'package:defyx_vpn/app/router/page_transitions.dart';
+import 'package:defyx_vpn/app/router/shell_back_handler.dart';
+import 'package:defyx_vpn/app/router/safe_back_button_dispatcher.dart';
 
 /// [routerProvider]'s router for MaterialApp.router, behind a
 /// [SafeBackButtonDispatcher].
@@ -185,28 +27,6 @@ final routerConfigProvider = Provider((ref) {
   );
 });
 
-/// go_router's popRoute force-unwraps the ShellRoute's navigator
-/// (`_findCurrentNavigator`, still so upstream), which isn't built yet just
-/// after a route change. A back press then threw "Null check operator used
-/// on a null value". It counts as handled instead (so the app stays open);
-/// the next press works.
-class SafeBackButtonDispatcher extends RootBackButtonDispatcher {
-  @override
-  Future<bool> didPopRoute() async {
-    try {
-      return await super.didPopRoute();
-    } catch (e, stack) {
-      debugPrint('Back press failed: $e');
-      CrashReportingService().recordError(
-        e,
-        stack,
-        reason: 'Back press failed (go_router popRoute)',
-      );
-      return true;
-    }
-  }
-}
-
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,
@@ -219,7 +39,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ShellRoute(
         builder: (context, state, child) {
           final isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-          return _ShellBackHandler(
+          return ShellBackHandler(
             child: Scaffold(
               extendBody: true,
               body: Stack(
@@ -243,7 +63,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: DefyxVPNRoutes.main.route,
-            pageBuilder: (context, state) => _createPageAnimation(
+            pageBuilder: (context, state) => createPageAnimation(
               const MainScreen(),
               state.pageKey,
               SlideDirection.leftToRight,
@@ -251,7 +71,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: DefyxVPNRoutes.settings.route,
-            pageBuilder: (context, state) => _createPageAnimation(
+            pageBuilder: (context, state) => createPageAnimation(
               const SettingsScreen(),
               state.pageKey,
               SlideDirection.rightToLeft,
@@ -259,7 +79,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: DefyxVPNRoutes.splitTunnel.route,
-            pageBuilder: (context, state) => _createPageAnimation(
+            pageBuilder: (context, state) => createPageAnimation(
               const SplitTunnelScreen(),
               state.pageKey,
               SlideDirection.rightToLeft,
@@ -267,7 +87,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: DefyxVPNRoutes.speedTest.route,
-            pageBuilder: (context, state) => _createPageAnimation(
+            pageBuilder: (context, state) => createPageAnimation(
               const SpeedTestScreen(),
               state.pageKey,
               SlideDirection.leftToRight,
@@ -275,7 +95,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: DefyxVPNRoutes.premium.route,
-            pageBuilder: (context, state) => _createPageAnimation(
+            pageBuilder: (context, state) => createPageAnimation(
               const PremiumScreen(),
               state.pageKey,
               SlideDirection.rightToLeft,
