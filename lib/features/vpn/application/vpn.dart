@@ -26,7 +26,7 @@ import 'package:defyx_vpn/core/telemetry/crash/crash_reporting_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:defyx_vpn/features/connection_methods/data/flowline_service.dart';
+import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_data.dart';
 
 class VPN {

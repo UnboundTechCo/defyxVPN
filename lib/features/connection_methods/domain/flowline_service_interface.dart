@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/features/connection_methods/data/flowline_settings.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/flowline_settings.dart';
 
 abstract interface class IFlowlineService {
   Future<String> getFlowline();

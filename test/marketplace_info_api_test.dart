@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:defyx_vpn/features/premium/data/dtos/subscription_usage_dto.dart';
-import 'package:defyx_vpn/features/connection_methods/data/flowline_service.dart';
-import 'package:defyx_vpn/features/connection_methods/data/flowline_service_interface.dart';
-import 'package:defyx_vpn/features/connection_methods/data/flowline_settings.dart';
+import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/flowline_service_interface.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/flowline_settings.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_interface.dart';

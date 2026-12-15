@@ -3,7 +3,7 @@
 // and a TV. Pins its look before main_screen.dart is split.
 import 'dart:convert';
 
-import 'package:defyx_vpn/features/connection_methods/data/flowline_service.dart';
+import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/features/home/presentation/screens/main_screen.dart';
 import 'package:defyx_vpn/features/home/presentation/dialogs/privacy_notice_dialog.dart';

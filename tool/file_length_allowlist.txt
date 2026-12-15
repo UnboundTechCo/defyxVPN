@@ -21,7 +21,7 @@
 775 lib/features/ads/strategies/google/google_ad_strategy.dart
 309 lib/features/ads/strategies/internal/internal_ad_strategy.dart
 242 lib/features/app_update/presentation/update_dialog.dart
-249 lib/features/connection_methods/data/flowline_service.dart
+249 lib/features/connection_methods/application/flowline_service.dart
 346 lib/features/connection_methods/domain/method_sections.dart
 319 lib/features/connection_methods/presentation/method_section_widgets.dart
 465 lib/features/home/presentation/dialogs/privacy_notice_dialog.dart

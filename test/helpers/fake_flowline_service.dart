@@ -1,5 +1,5 @@
-import 'package:defyx_vpn/features/connection_methods/data/flowline_service_interface.dart';
-import 'package:defyx_vpn/features/connection_methods/data/flowline_settings.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/flowline_service_interface.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/flowline_settings.dart';
 
 /// Records what the VPN asks of the flowline service; never reaches a server.
 class FakeFlowlineService implements IFlowlineService {

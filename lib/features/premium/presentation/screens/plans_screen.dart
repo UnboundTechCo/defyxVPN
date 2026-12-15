@@ -1,5 +1,5 @@
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
-import 'package:defyx_vpn/features/connection_methods/data/flowline_service.dart';
+import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_plans_details.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_plans_options.dart';
 import 'package:defyx_vpn/features/premium/application/premium_wallet_provider.dart';

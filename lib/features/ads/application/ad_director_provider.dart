@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:defyx_vpn/features/ads/application/advertise_director.dart';
-import 'package:defyx_vpn/features/connection_methods/data/flowline_service.dart';
+import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
 import 'package:defyx_vpn/features/ads/application/ads_notifier.dart';
 import 'package:defyx_vpn/features/ads/strategies/ad_loading_strategy.dart';
 import 'package:defyx_vpn/features/ads/strategies/google/google_ad_strategy.dart';

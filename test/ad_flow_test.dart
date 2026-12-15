@@ -3,7 +3,7 @@
 import 'dart:async';
 
 import 'package:defyx_vpn/features/ads/application/ad_director_provider.dart';
-import 'package:defyx_vpn/features/connection_methods/data/flowline_settings.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/flowline_settings.dart';
 import 'package:defyx_vpn/features/ads/domain/ad_readiness_state.dart';
 import 'package:defyx_vpn/features/ads/application/ad_readiness_coordinator.dart';
 import 'package:flutter/services.dart';
