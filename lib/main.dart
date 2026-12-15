@@ -133,16 +133,13 @@ void main(List<String> arguments) async {
     }
   }
 
-  prefs ??= await SharedPreferences.getInstance();
-  final languageNotifier = LanguageNotifier(prefs);
-  final hapticsNotifier = HapticsNotifier(prefs);
-
+  final appPrefs = prefs ?? await SharedPreferences.getInstance();
   // Run app in same zone as ensureInitialized
   runApp(
     ProviderScope(
       overrides: [
-        languageProvider.overrideWith((ref) => languageNotifier),
-        hapticsProvider.overrideWith((ref) => hapticsNotifier),
+        languageProvider.overrideWith(() => LanguageNotifier(appPrefs)),
+        hapticsProvider.overrideWith(() => HapticsNotifier(appPrefs)),
         currentRouteOverride,
         appVpnUiOverride,
         ...appFeatureUiOverrides,

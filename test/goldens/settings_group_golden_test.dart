@@ -98,7 +98,7 @@ void main() {
           ),
           device: device,
           overrides: [
-            hapticsProvider.overrideWith((ref) => HapticsNotifier(prefs)),
+            hapticsProvider.overrideWith(() => HapticsNotifier(prefs)),
           ],
         );
         await tester.pumpAndSettle();

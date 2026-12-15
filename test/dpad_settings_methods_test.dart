@@ -59,7 +59,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            hapticsProvider.overrideWith((ref) => HapticsNotifier(prefs)),
+            hapticsProvider.overrideWith(() => HapticsNotifier(prefs)),
           ],
           child: ScreenUtilInit(
             designSize: const Size(393, 852),

@@ -50,10 +50,13 @@ class LanguageState {
   }
 }
 
-class LanguageNotifier extends StateNotifier<LanguageState> {
+class LanguageNotifier extends Notifier<LanguageState> {
   final SharedPreferences _prefs;
 
-  LanguageNotifier(this._prefs) : super(_buildInitialState(_prefs));
+  LanguageNotifier(this._prefs);
+
+  @override
+  LanguageState build() => _buildInitialState(_prefs);
 
   static LanguageState _buildInitialState(SharedPreferences prefs) {
     final isAutoDetect = prefs.getBool(_autoDetectKey) ?? true;
@@ -105,13 +108,6 @@ class LanguageNotifier extends StateNotifier<LanguageState> {
   Locale get currentLocale => state.language.locale;
 }
 
-final languageProvider = StateNotifierProvider<LanguageNotifier, LanguageState>(
-  (ref) {
-    throw UnimplementedError('languageProvider must be overridden');
-  },
-);
-
-final languageInitProvider = FutureProvider<LanguageNotifier>((ref) async {
-  final prefs = await SharedPreferences.getInstance();
-  return LanguageNotifier(prefs);
+final languageProvider = NotifierProvider<LanguageNotifier, LanguageState>(() {
+  throw UnimplementedError('languageProvider must be overridden');
 });

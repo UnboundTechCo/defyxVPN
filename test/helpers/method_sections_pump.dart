@@ -32,9 +32,7 @@ pumpMethodSections(
   final expansions = <(String, bool)>[];
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [
-        hapticsProvider.overrideWith((ref) => HapticsNotifier(prefs)),
-      ],
+      overrides: [hapticsProvider.overrideWith(() => HapticsNotifier(prefs))],
       child: ScreenUtilInit(
         designSize: const Size(393, 852),
         builder: (context, child) => MaterialApp(
