@@ -1,77 +1,35 @@
-import 'dart:io';
+import 'package:app_tracking_transparency/app_tracking_transparency.dart';
+import 'package:defyx_vpn/features/ads/data/ad_consent_platform.dart';
+import 'package:defyx_vpn/features/ads/data/ad_personalization_store.dart';
+import 'package:defyx_vpn/features/ads/domain/ad_personalization_state.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:app_tracking_transparency/app_tracking_transparency.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-/// Ad personalization state based on ATT authorization
-class AdPersonalizationState {
-  final TrackingStatus attStatus;
-  final bool canUsePersonalizedAds;
-  final DateTime? lastChecked;
-  final bool consentFlowComplete;
-  final bool vpnProfileSetup;
-  final bool adMobInitializationStarted;
-
-  const AdPersonalizationState({
-    required this.attStatus,
-    required this.canUsePersonalizedAds,
-    this.lastChecked,
-    this.consentFlowComplete = false,
-    this.vpnProfileSetup = false,
-    this.adMobInitializationStarted = false,
-  });
-
-  AdPersonalizationState copyWith({
-    TrackingStatus? attStatus,
-    bool? canUsePersonalizedAds,
-    DateTime? lastChecked,
-    bool? consentFlowComplete,
-    bool? vpnProfileSetup,
-    bool? adMobInitializationStarted,
-  }) {
-    return AdPersonalizationState(
-      attStatus: attStatus ?? this.attStatus,
-      canUsePersonalizedAds:
-          canUsePersonalizedAds ?? this.canUsePersonalizedAds,
-      lastChecked: lastChecked ?? this.lastChecked,
-      consentFlowComplete: consentFlowComplete ?? this.consentFlowComplete,
-      vpnProfileSetup: vpnProfileSetup ?? this.vpnProfileSetup,
-      adMobInitializationStarted:
-          adMobInitializationStarted ?? this.adMobInitializationStarted,
-    );
-  }
-
-  /// Initial state - not determined yet
-  factory AdPersonalizationState.initial() {
-    return const AdPersonalizationState(
-      attStatus: TrackingStatus.notDetermined,
-      canUsePersonalizedAds: false,
-      lastChecked: null,
-      consentFlowComplete: false,
-      vpnProfileSetup: false,
-      adMobInitializationStarted: false,
-    );
-  }
-}
+export 'package:defyx_vpn/features/ads/domain/ad_personalization_state.dart';
 
 /// Notifier for managing ad personalization state
 class AdPersonalizationNotifier extends StateNotifier<AdPersonalizationState> {
-  AdPersonalizationNotifier() : super(AdPersonalizationState.initial()) {
+  AdPersonalizationNotifier({
+    AdPersonalizationStore store = const AdPersonalizationStore(),
+    AdConsentPlatform platform = const AdConsentPlatform(),
+  }) : _store = store,
+       _platform = platform,
+       super(AdPersonalizationState.initial()) {
     _loadPersistedState();
   }
 
-  static const String _storageKey = 'ad_personalization_state';
+  final AdPersonalizationStore _store;
+  final AdConsentPlatform _platform;
 
   /// Load persisted ATT status on initialization
   Future<void> _loadPersistedState() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final storedStatus = prefs.getInt('${_storageKey}_att_status');
-      final storedVpnSetup = prefs.getBool('${_storageKey}_vpn_profile_setup');
+      final saved = await _store.read();
+      final storedStatus = saved.attStatus;
+      final storedVpnSetup = saved.vpnProfileSetup;
 
       // Android doesn't have ATT - always default to authorized
-      if (!Platform.isIOS) {
+      if (!_platform.isIOS) {
         state = state.copyWith(
           attStatus: TrackingStatus.authorized,
           canUsePersonalizedAds: true,
@@ -112,7 +70,7 @@ class AdPersonalizationNotifier extends StateNotifier<AdPersonalizationState> {
 
   /// Check current ATT status (iOS only)
   Future<void> checkTrackingStatus() async {
-    if (!Platform.isIOS) {
+    if (!_platform.isIOS) {
       // Android doesn't have ATT - always allow personalized ads
       state = state.copyWith(
         attStatus: TrackingStatus.authorized,
@@ -124,7 +82,7 @@ class AdPersonalizationNotifier extends StateNotifier<AdPersonalizationState> {
     }
 
     try {
-      final status = await AppTrackingTransparency.trackingAuthorizationStatus;
+      final status = await _platform.trackingStatus();
       final canPersonalize = status == TrackingStatus.authorized;
 
       state = state.copyWith(
@@ -144,14 +102,13 @@ class AdPersonalizationNotifier extends StateNotifier<AdPersonalizationState> {
 
   /// Request ATT authorization (iOS only)
   Future<TrackingStatus> requestATT() async {
-    if (!Platform.isIOS) {
+    if (!_platform.isIOS) {
       debugPrint('Skipping ATT request (not iOS)');
       return TrackingStatus.authorized;
     }
 
     try {
-      final status =
-          await AppTrackingTransparency.requestTrackingAuthorization();
+      final status = await _platform.requestTracking();
       final canPersonalize = status == TrackingStatus.authorized;
 
       state = state.copyWith(
@@ -173,31 +130,13 @@ class AdPersonalizationNotifier extends StateNotifier<AdPersonalizationState> {
   }
 
   /// Persist ATT state to SharedPreferences
-  Future<void> _persistState() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt('${_storageKey}_att_status', state.attStatus.index);
-      await prefs.setBool(
-        '${_storageKey}_can_personalize',
-        state.canUsePersonalizedAds,
-      );
-      await prefs.setBool(
-        '${_storageKey}_vpn_profile_setup',
-        state.vpnProfileSetup,
-      );
-      debugPrint(
-        'Persisted ATT state: ${state.attStatus.name}, vpnProfileSetup=${state.vpnProfileSetup}',
-      );
-    } catch (e) {
-      debugPrint('Failed to persist ATT state: $e');
-    }
-  }
+  Future<void> _persistState() => _store.save(state);
 
   /// Check if we should request UMP consent
   /// Returns false if ATT was denied (Apple compliance)
   bool get shouldRequestUMP {
     // Android - always request UMP (GDPR compliance)
-    if (!Platform.isIOS) return true;
+    if (!_platform.isIOS) return true;
 
     // iOS - only request UMP if ATT authorized
     // This prevents "asking for tracking twice" (Apple guideline 5.1.2)
