@@ -64,6 +64,8 @@ dev_dependencies:
     sdk: flutter
 
   flutter_lints: ^5.0.0
+  # Test fakes for the store (already locked as a dependency of in_app_purchase).
+  in_app_purchase_platform_interface: ^1.4.1
   build_runner: ^2.4.0
   retrofit_generator: ^9.7.0
   json_serializable: ^6.8.0
