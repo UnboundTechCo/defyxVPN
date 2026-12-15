@@ -1,0 +1,93 @@
+import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
+import 'package:defyx_vpn/features/connection_methods/application/group_provider.dart';
+import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/vpn_connection_flow.dart';
+import 'package:defyx_vpn/features/vpn/application/vpn_context.dart';
+import 'package:defyx_vpn/features/vpn/application/vpn_telemetry.dart';
+import 'package:defyx_vpn/features/vpn/application/vpn_tunnel_manager.dart';
+
+/// Acts on each line of the core's progress events ("Data: ...").
+class VpnEventHandler {
+  VpnEventHandler(this._vpn, this._flow, this._tunnels, this._telemetry);
+
+  final VpnContext _vpn;
+  final VpnConnectionFlow _flow;
+  final VpnTunnelManager _tunnels;
+  final VpnTelemetry _telemetry;
+  final _tokenExpiry = TokenExpiryDebounce();
+
+  void handle(String msg) {
+    final loggerNotifier = _vpn.logger;
+    final groupNotifier = _vpn.read(groupStateProvider.notifier);
+    final connectionStateIsError = _vpn.status == ConnectionStatus.error;
+
+    if (msg.startsWith("Data: Config index: ")) {
+      final configIndex = msg.replaceAll("Data: Config index: ", "");
+      final step = int.parse(configIndex);
+      _vpn.setConnectionStep(step);
+      loggerNotifier.setConnecting();
+
+      if (step > 1) {
+        _vpn.alertService.heartbeat();
+      }
+    }
+
+    if (msg.startsWith("Data: Firebase ")) {
+      final message = msg.replaceAll("Data: Firebase ", "");
+      return _telemetry.sendCoreFirebaseMessage(message);
+    }
+
+    if (msg.startsWith("Data: VPN connected")) {
+      _flow.onConnected();
+    }
+    if (msg.startsWith("Data: VPN failed")) {
+      _flow.onConnectFailed();
+    }
+    if (msg.startsWith("Data: VPN cancelled")) {
+      _tunnels.closeTunnel(keepConnectionStatus: connectionStateIsError);
+    }
+    if (msg.startsWith("Data: VPN group failed")) {
+      loggerNotifier.setSwitchingMethod();
+    }
+    if (msg.startsWith("Data: VPN stopped")) {
+      _tunnels.onProxyStopped(keepConnectionStatus: connectionStateIsError);
+    }
+    if (msg.startsWith("Data: VPN connecting")) {
+      _flow.onLoading();
+    }
+    if (msg.startsWith("Data: Config label: ")) {
+      final configLabel = msg.replaceAll("Data: Config label: ", "");
+      _vpn.bridge.setConnectionMethod(configLabel);
+      groupNotifier.setGroupName(configLabel);
+    }
+
+    if (msg.startsWith("Data: Config Numbers: ")) {
+      final configIndex = msg.replaceAll("Data: Config Numbers: ", "");
+      _vpn.setConnectionTotalSteps(int.parse(configIndex));
+    }
+
+    if (msg.startsWith("Data: Token expired")) {
+      _onTokenExpired();
+    }
+
+    if (msg.contains("VPN Service Destroyed")) {
+      _tunnels.onTunnelClosed();
+    }
+
+    _vpn.log.addLog(msg);
+  }
+
+  void _onTokenExpired() {
+    if (!_tokenExpiry.shouldHandle(DateTime.now())) return;
+    _vpn.crashReportingService.recordError(
+      'Token expired signal received from native VPN engine',
+      null,
+      reason: 'TokenExpiredSignal',
+    );
+    _vpn.read(authProvider.notifier).logout();
+    _vpn
+        .read(flowlineServiceProvider)
+        .saveFlowline(offlineMode: false, forceUpdate: true);
+  }
+}
