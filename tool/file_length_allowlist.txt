@@ -39,7 +39,7 @@
 221 lib/features/premium/presentation/widgets/premium_login.dart
 248 lib/features/premium/presentation/widgets/premium_wallet_topup_form.dart
 318 lib/features/settings/application/settings_factory.dart
-573 lib/features/settings/application/settings_provider.dart
+553 lib/features/settings/application/settings_provider.dart
 529 lib/features/settings/presentation/screens/settings_screen.dart
 359 lib/features/settings/presentation/widgets/diagnostics_experiments_dialog.dart
 781 lib/features/settings/presentation/widgets/settings_group_widget.dart

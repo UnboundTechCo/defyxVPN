@@ -10,29 +10,9 @@ import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_group.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
 import 'package:defyx_vpn/features/settings/application/settings_factory.dart';
-import 'package:defyx_vpn/features/settings/presentation/widgets/settings_toast_message.dart';
-
-class SettingsState {
-  final Map<String, SettingsGroup> groups;
-  final bool isLoading;
-
-  const SettingsState({required this.groups, this.isLoading = false});
-
-  SettingsState copyWith({
-    Map<String, SettingsGroup>? groups,
-    bool? isLoading,
-  }) {
-    return SettingsState(
-      groups: groups ?? this.groups,
-      isLoading: isLoading ?? this.isLoading,
-    );
-  }
-
-  List<SettingsGroup> get groupList =>
-      groups.values.where((group) => group.items.isNotEmpty).toList();
-
-  SettingsGroup? getGroup(String id) => groups[id];
-}
+import 'package:defyx_vpn/features/settings/application/settings_state.dart';
+import 'package:defyx_vpn/features/settings/application/settings_text.dart';
+import 'package:defyx_vpn/core/utils/toast_util.dart';
 
 class SettingsNotifier extends StateNotifier<SettingsState> {
   final Ref<SettingsState> ref;
@@ -402,7 +382,7 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
     if (group.id != SettingsGroupId.connectionMethod) return true;
     if (_activeMethods(group).isNotEmpty) return true;
     if (context != null) {
-      SettingsToastMessage.show(SettingsText(context).atLeastOneCoreRequired);
+      ToastUtil.showToast(SettingsText(context).atLeastOneCoreRequired);
     }
     return false;
   }

@@ -7,7 +7,7 @@ import 'package:defyx_vpn/features/ads/strategies/internal/internal_ad_strategy.
 import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_group.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
-import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
+import 'package:defyx_vpn/features/settings/application/settings_state.dart';
 import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
