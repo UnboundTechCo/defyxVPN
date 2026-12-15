@@ -54,7 +54,7 @@ class SubscriptionUsageRing extends StatelessWidget {
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Directionality(
-                textDirection: TextDirection.ltr,
+                textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
                 child: RichText(
                   maxLines: 1,
                   text: TextSpan(
