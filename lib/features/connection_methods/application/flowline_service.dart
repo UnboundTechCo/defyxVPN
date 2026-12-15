@@ -1,16 +1,15 @@
 import 'dart:convert';
 import 'package:defyx_vpn/features/connection_methods/domain/flowline_service_interface.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/flowline_settings.dart';
+import 'package:defyx_vpn/features/connection_methods/application/account_methods_filter.dart';
+import 'package:defyx_vpn/features/connection_methods/application/flowline_saver.dart';
+import 'package:defyx_vpn/features/connection_methods/application/flowline_settings_reader.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_interface.dart';
-import 'package:defyx_vpn/features/app_update/domain/update_version.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ports.dart';
-import 'package:defyx_vpn/features/settings/application/settings_factory.dart';
-import 'package:defyx_vpn/features/connection_methods/domain/method_sections.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
-import 'package:defyx_vpn/core/config/global_vars.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flow_line_provider.dart';
 import 'package:defyx_vpn/core/telemetry/crash/desktop_error_logger.dart';
 import 'package:flutter/material.dart';
@@ -21,17 +20,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Goes up by one each time new flowline settings are saved, so whatever is
 /// derived from them (such as whether AdMob is on) can be worked out again.
 final flowlineSettingsRevisionProvider = StateProvider<int>((ref) => 0);
-
-/// [methods] without those that belong to an account: premium, market and
-/// rewards. Only built-in methods are left, sorted as [MethodSectionOf] does.
-@visibleForTesting
-List<dynamic> withoutAccountMethods(List<dynamic> methods) => [
-  for (final method in methods)
-    if (method is! Map<String, dynamic> ||
-        SettingsFactory.itemFromFlow(method, sortOrder: 0).section ==
-            MethodSection.builtIn)
-      method,
-];
 
 final flowlineServiceProvider = Provider<IFlowlineService>((ref) {
   final secureStorage = ref.watch(secureStorageProvider);
@@ -45,6 +33,12 @@ class FlowlineService implements IFlowlineService {
   final lastFlowlineUpdateKey = 'lastFlowlineUpdate';
   static final _updateFlowlinePerios =
       int.parse(dotenv.env['UPDATE_FLOWLINE_PERIOD'] ?? "60") * 1000;
+
+  late final _saver = FlowlineSaver(
+    _secureStorage,
+    onSettingsSaved: () =>
+        _container.read(flowlineSettingsRevisionProvider.notifier).state++,
+  );
 
   FlowlineService(this._secureStorage, this._container);
 
@@ -154,36 +148,7 @@ class FlowlineService implements IFlowlineService {
           return;
         }
 
-        final advertiseStorageMap = {'api_advertise': decoded['advertise']};
-        final appBuildType = GlobalVars.appBuildType;
-        final version = decoded['version']?[appBuildType];
-
-        // Cached blobs from older app versions may not have a 'settings' field.
-        final settingsStorageMap =
-            (decoded['settings'] as Map<String, dynamic>?) ??
-            <String, dynamic>{};
-        await _secureStorage.writeMap(apiAvertiseKey, advertiseStorageMap);
-        await _secureStorage.writeMap(flowlineSettingsKey, settingsStorageMap);
-        _container.read(flowlineSettingsRevisionProvider.notifier).state++;
-
-        // Save tips if available
-        if (decoded['tips'] != null) {
-          final tipsJson = json.encode(decoded['tips']);
-          await _secureStorage.write(apiTipsKey, tipsJson);
-        }
-
-        final forceUpdateMap = decoded['forceUpdate'] as Map?;
-        final versionStorageMap = {
-          'api_app_version': version,
-          'forceUpdate': forceUpdateMap?[version],
-          'minForcedVersion': minimumForcedVersion(forceUpdateMap, version),
-          'changeLog': (decoded['changeLog'] as Map?)?[version],
-        };
-
-        await _secureStorage.writeMap(
-          apiVersionParametersKey,
-          versionStorageMap,
-        );
+        await _saver.savePayload(decoded);
 
         // The cached flowline is the last one fetched, which can still hold
         // the methods of an account that signed out while offline.
@@ -194,7 +159,7 @@ class FlowlineService implements IFlowlineService {
           methods = withoutAccountMethods(methods);
         }
 
-        await _secureStorage.write(flowLineKey, json.encode(methods));
+        await _saver.saveMethods(methods);
         final settings = _container.read(settingsProvider.notifier);
         await settings.updateSettingsBasedOnFlowLine();
         if (!offlineMode) {
@@ -223,27 +188,6 @@ class FlowlineService implements IFlowlineService {
       FlowlineSettings(disabledAdmob: [], baseUrls: []);
 
   @override
-  Future<FlowlineSettings?> getSavedFlowlineSettings() async {
-    final String? settingsString;
-    try {
-      settingsString = await _secureStorage.read(flowlineSettingsKey);
-    } catch (e) {
-      debugPrint('Failed to read flowline settings: $e');
-      return null;
-    }
-    if (settingsString == null || settingsString.isEmpty) return null;
-
-    try {
-      final decodedSettings = json.decode(settingsString);
-      return FlowlineSettings.fromJson(decodedSettings);
-    } catch (e, stack) {
-      debugPrint('Failed to read flowline settings: $e');
-      await DesktopErrorLogger().logError(
-        'FlowlineService.getFlowlineSettings',
-        e,
-        stack,
-      );
-      return FlowlineSettings(disabledAdmob: [], baseUrls: []);
-    }
-  }
+  Future<FlowlineSettings?> getSavedFlowlineSettings() =>
+      readSavedFlowlineSettings(_secureStorage);
 }
