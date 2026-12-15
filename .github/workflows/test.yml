@@ -1,0 +1,77 @@
+name: Test
+
+# Checks every change before it lands: analyzer (no new issues compared with
+# tool/analyzer_baseline.txt), tests with coverage, the 200-line file limit
+# and formatting (advisory for now). Builds and releases live in build.yml.
+
+on:
+  pull_request:
+  push:
+    branches-ignore:
+      - release
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: "3.47.6"
+          channel: "stable"
+          cache: true
+
+      # .env is bundled as an asset, so it has to exist. Tests never read the
+      # real values, so the template is enough.
+      - name: Create .env from template
+        run: cp .env.example .env
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: File length (max 200 lines)
+        run: dart run tool/check_file_length.dart
+
+      - name: Analyze (no new issues)
+        run: |
+          set -o pipefail
+          flutter analyze --no-fatal-infos --no-fatal-warnings | tee analyze.txt
+          count=$(grep -cE '^\s*(info|warning|error) •' analyze.txt || true)
+          baseline=$(tr -d '[:space:]' < tool/analyzer_baseline.txt)
+          echo "Analyzer issues: $count (baseline $baseline)"
+          if [ "$count" -gt "$baseline" ]; then
+            echo "::error::flutter analyze reports $count issues, more than the baseline of $baseline. Fix the new ones."
+            exit 1
+          fi
+          if [ "$count" -lt "$baseline" ]; then
+            echo "::notice::Analyzer issues dropped to $count. Lower tool/analyzer_baseline.txt to lock that in."
+          fi
+
+      - name: Test
+        run: flutter test --coverage
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-lcov
+          path: coverage/lcov.info
+          if-no-files-found: ignore
+
+      # Advisory until the refactoring plan's Phase 6 makes it blocking.
+      - name: Format
+        continue-on-error: true
+        run: dart format --output=none --set-exit-if-changed lib test tool
