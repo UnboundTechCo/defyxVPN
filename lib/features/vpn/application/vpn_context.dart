@@ -15,14 +15,29 @@ import 'package:defyx_vpn/features/vpn/data/vpn_data_interface.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// What the VPN's parts share: the app's provider container, the services
-/// they report to, and the state of the current connection.
+/// they report to, and the state of the current connection. The services
+/// default to the app's singletons; tests pass fakes.
 class VpnContext {
-  final log = Log();
-  final analyticsService = FirebaseAnalyticsService();
-  final crashReportingService = CrashReportingService();
-  final alertService = AlertService();
-  final bridge = VpnBridge();
-  final networkStatus = NetworkStatus();
+  VpnContext({
+    Log? log,
+    FirebaseAnalyticsService? analyticsService,
+    CrashReportingService? crashReportingService,
+    AlertService? alertService,
+    VpnBridge? bridge,
+    NetworkStatus? networkStatus,
+  }) : log = log ?? Log(),
+       analyticsService = analyticsService ?? FirebaseAnalyticsService(),
+       crashReportingService = crashReportingService ?? CrashReportingService(),
+       alertService = alertService ?? AlertService(),
+       bridge = bridge ?? VpnBridge(),
+       networkStatus = networkStatus ?? NetworkStatus();
+
+  final Log log;
+  final FirebaseAnalyticsService analyticsService;
+  final CrashReportingService crashReportingService;
+  final AlertService alertService;
+  final VpnBridge bridge;
+  final NetworkStatus networkStatus;
 
   /// Set once when the VPN starts.
   late final ProviderContainer container;
@@ -60,6 +75,15 @@ class VpnContext {
     read(pingLoadingProvider.notifier).state = true;
     read(pingProvider.notifier).state = await networkStatus.getPing();
     read(pingLoadingProvider.notifier).state = false;
+  }
+
+  /// The fresh ping, shown only while connected.
+  Future<void> updatePingIfConnected() async {
+    if (status != ConnectionStatus.connected) {
+      return;
+    }
+
+    read(pingProvider.notifier).state = await networkStatus.getPing();
   }
 
   /// Seconds since [connectionStartTime], or 0 when it is unset.

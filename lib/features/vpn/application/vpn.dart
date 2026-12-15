@@ -7,7 +7,6 @@ import 'package:defyx_vpn/core/platform/alert_service.dart';
 import 'package:defyx_vpn/core/telemetry/analytics/firebase_analytics_service.dart';
 import 'package:defyx_vpn/core/telemetry/crash/crash_reporting_service.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
-import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_connection_flow.dart';
@@ -121,7 +120,7 @@ class VPN {
       }
       _lastRoute = currentRoute;
       if (currentRoute == DefyxVPNRoutes.main.route) {
-        _updatePing();
+        _vpn.updatePingIfConnected();
       }
     });
   }
@@ -187,13 +186,5 @@ class VPN {
     } finally {
       _vpn.read(settingsLoadingProvider.notifier).state = false;
     }
-  }
-
-  Future<void> _updatePing() async {
-    if (_vpn.status != ConnectionStatus.connected) {
-      return;
-    }
-
-    _vpn.read(pingProvider.notifier).state = await _vpn.networkStatus.getPing();
   }
 }
