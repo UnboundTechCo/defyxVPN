@@ -1,15 +1,12 @@
-import 'package:defyx_vpn/core/theme/app_icons.dart';
 import 'package:defyx_vpn/core/config/global_vars.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
-
-enum UpdateType {
-  optional,
-  required,
-}
+import 'package:defyx_vpn/features/app_update/domain/update_store_url.dart';
+import 'package:defyx_vpn/features/app_update/presentation/update_feature_item.dart';
+import 'package:defyx_vpn/features/app_update/domain/update_type.dart';
 
 class CustomUpdateDialog {
   static Future<bool?> showUpdateDialog(
@@ -82,7 +79,7 @@ class CustomUpdateDialog {
                         SizedBox(height: 16.h),
                         ...features.map((feature) => Padding(
                               padding: EdgeInsets.only(bottom: 8.h),
-                              child: _buildFeatureItem(feature),
+                              child: UpdateFeatureItem(text: feature),
                             )),
                       ],
                       SizedBox(height: 20.h),
@@ -92,27 +89,9 @@ class CustomUpdateDialog {
                         child: ElevatedButton(
                           autofocus: TvSupport.isTv,
                           onPressed: () async {
-                            final String url;
-                            switch (GlobalVars.appBuildType) {
-                              case 'testFlight':
-                                url = GlobalVars.testFlight;
-                                break;
-                              case 'appStore':
-                                url = GlobalVars.appStore;
-                                break;
-                              case 'googlePlay':
-                                url = GlobalVars.googlePlay;
-                                break;
-                              case 'github':
-                                url = GlobalVars.github;
-                                break;
-                              case 'microsoftStore':
-                                  url = GlobalVars.microsoftStore;
-                                  break;
-                              default:
-                                url = GlobalVars.github;
-                                break;
-                            }
+                            final url = updateStoreUrl(
+                              GlobalVars.appBuildType,
+                            );
                             final uri = Uri.parse(url);
                             if (await canLaunchUrl(uri)) {
                               await launchUrl(uri);
@@ -172,71 +151,4 @@ class CustomUpdateDialog {
     );
   }
 
-  static Widget _buildFeatureItem(String text) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        AppIcons.checkCircle(
-          width: 20.w,
-          height: 20.h,
-        ),
-        SizedBox(width: 12.w),
-        Expanded(
-          child: Text(
-            text,
-            style: TextStyle(
-              fontSize: 14.sp,
-              color: Colors.black87,
-              height: 1.4,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class CustomUpdateDialogAlternative {
-  static Future<bool?> showUpdateDialog(
-    BuildContext context, {
-    required UpdateType updateType,
-    List<dynamic>? features,
-    String? description,
-  }) {
-    return showDialog<bool>(
-      context: context,
-      barrierDismissible: updateType == UpdateType.optional,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          backgroundColor: Colors.white,
-          contentPadding: EdgeInsets.zero,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16.r),
-          ),
-          content: Container(
-            width: 343.w,
-            padding: EdgeInsets.only(
-                left: 31.w, right: 31.w, top: 24.h, bottom: 24.h),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  updateType == UpdateType.optional
-                      ? AppLocalizations.of(context).updateAvailable
-                      : AppLocalizations.of(context).updateRequired,
-                  style: TextStyle(
-                    fontSize: 18.sp,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.black87,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
 }
