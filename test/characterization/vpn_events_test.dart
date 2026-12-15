@@ -63,7 +63,7 @@ void main() {
     await emit('Data: VPN group failed');
     expect(
       h.container.read(loggerStateProvider).status,
-      LoggerStatus.switching_method,
+      LoggerStatus.switchingMethod,
     );
   });
 
