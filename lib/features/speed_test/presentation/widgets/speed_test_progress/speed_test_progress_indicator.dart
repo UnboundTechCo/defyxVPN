@@ -7,6 +7,7 @@ import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dar
 import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_metrics/speed_test_metrics.dart';
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_progress/components/progress_arc_stack.dart';
+import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_progress/components/progress_arc_targets.dart';
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_progress/components/speed_value_display.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focus_ring.dart';
 
@@ -86,16 +87,9 @@ class _SpeedTestProgressIndicatorState extends State<SpeedTestProgressIndicator>
   }
 
   void _updateArcs() {
-    if (widget.currentStep == SpeedTestStep.upload) {
-      _uploadProgress = widget.progress;
-      _downloadProgress = 0.0;
-    } else if (widget.currentStep == SpeedTestStep.download) {
-      _uploadProgress = 0.0;
-      _downloadProgress = widget.progress;
-    } else {
-      _uploadProgress = widget.progress;
-      _downloadProgress = widget.progress;
-    }
+    final targets = progressArcTargets(widget.currentStep, widget.progress);
+    _uploadProgress = targets.upload;
+    _downloadProgress = targets.download;
 
     _animateArc(_uploadArc, _uploadProgress);
     _animateArc(_downloadArc, _downloadProgress);

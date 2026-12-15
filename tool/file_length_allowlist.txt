@@ -17,7 +17,6 @@
 236 lib/features/settings/presentation/widgets/connection_methods/sync_menu_dropdown.dart
 349 lib/features/speed_test/application/speed_test_provider.dart
 241 lib/features/speed_test/presentation/screens/speed_test_screen.dart
-205 lib/features/speed_test/presentation/widgets/speed_test_progress/speed_test_progress_indicator.dart
 732 lib/features/vpn/application/vpn.dart
 351 lib/features/vpn/data/desktop/tunnel/desktop_tunnel.dart
 222 lib/features/vpn/data/vpn_bridge.dart
