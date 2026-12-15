@@ -169,3 +169,33 @@ Gates at the end of Phase 5:
 | Tests | 573 passing |
 | File-length check | Passing (6 entries) |
 | Layer check | No violations |
+
+## Phase 6: finish
+
+- **Allowlist emptied.** Each of the six remaining long test files was split by subject. Their shared fakes, fixtures and pump helpers moved to `test/helpers/`. Test bodies and names are unchanged, and each split file group runs the same number of tests as the file it replaced:
+
+  | Original file | Tests |
+  |---|---|
+  | `method_sections_test` | 35 |
+  | `dpad_navigation_test` | 11 |
+  | `ad_connect_flow_test` | 28 |
+  | `marketplace_info_api_test` | 16 |
+  | `marketplace_info_sheet_test` | 5 |
+  | `ad_flow_test` | 12 |
+
+  Where the tests used private names (`_item`, `_container`, `_FakePremiumServer`…), the new files alias the shared helpers to those names, so the bodies didn't change.
+- **Formatting.** `dart format` was applied to `lib`, `test` and `tool` (38 files, formatting only). The CI format step is now blocking. One `if` in `tool/check_layers.dart` got braces after the formatter wrapped it onto two lines.
+- **Docs.** The README has a new "Technical Architecture" section, and `docs/ARCHITECTURE.md` describes the layout, rules, flows, tests and local checks.
+- **Regression report:** `regression_report.md`.
+
+Departure from the plan: the re-export barrels noted in Phases 4 and 5 stay. Removing them is a mechanical follow-up that only touches imports, and the report lists it with the plan's feature-barrel follow-up.
+
+Gates at the end of Phase 6:
+
+| Gate | Result |
+|---|---|
+| Analyzer issues | 60 (baseline 60) |
+| Tests | 573 passing |
+| File-length check | Passing, allowlist empty |
+| Layer check | No violations |
+| `dart format` | Clean |
