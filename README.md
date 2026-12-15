@@ -34,25 +34,38 @@ See the [official download page](https://unboundtech.de/defyx/download) for iPho
 
 ### Prerequisites
 
-- Flutter SDK ≥ 3.7.0
-- Dart SDK ≥ 3.0.0
+- Flutter SDK 3.47.6 (the version CI uses; it ships Dart 3.13)
 - Xcode for iOS/macOS development
 
 ### 🧑‍💻 How to Set Up
 
-1. Install dependencies:
+1. Create your `.env` from the template and fill in the values you need (it is bundled as an asset, so the file must exist even if the values are empty):
+
+```bash
+cp .env.example .env
+```
+
+2. Install dependencies:
 
 ```bash
 flutter pub get
 ```
 
-2. Run the application:
+3. Run the application:
 
 ```bash
 flutter run
 ```
 
-3. Build for iOS:
+4. Check your change the way CI does:
+
+```bash
+flutter analyze
+flutter test
+dart run tool/check_file_length.dart
+```
+
+5. Build for iOS:
 
 ```bash
 make build-ios
