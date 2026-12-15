@@ -9,8 +9,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'golden_harness.dart';
 
 class _FixedStatus extends ConnectionStateNotifier {
-  _FixedStatus(ConnectionStatus status) {
-    state = ConnectionState(
+  _FixedStatus(this.status);
+
+  final ConnectionStatus status;
+
+  // Starts the event listener as the real notifier does, then sets the fixed
+  // status through the state setter.
+  @override
+  ConnectionState build() {
+    super.build();
+    return state = ConnectionState(
       status: status,
       connectedAt: status == ConnectionStatus.connected ? DateTime.now() : null,
     );
@@ -35,7 +43,7 @@ void main() {
           Center(child: ConnectionButton(onTap: () {})),
           device: device,
           overrides: [
-            connectionStateProvider.overrideWith((ref) => _FixedStatus(status)),
+            connectionStateProvider.overrideWith(() => _FixedStatus(status)),
           ],
         );
         await expectLater(

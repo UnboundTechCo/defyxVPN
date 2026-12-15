@@ -13,12 +13,16 @@ import 'package:defyx_vpn/features/split_tunnel/domain/installed_app.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/popular_apps.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_config.dart';
 
-class SplitTunnelNotifier extends StateNotifier<SplitTunnelConfig> {
-  final ISecureStorage _storage;
-  late final Future<void> _ready;
+class SplitTunnelNotifier extends Notifier<SplitTunnelConfig> {
+  late ISecureStorage _storage;
+  late Future<void> _ready;
 
-  SplitTunnelNotifier(this._storage) : super(const SplitTunnelConfig()) {
+  @override
+  SplitTunnelConfig build() {
+    _storage = ref.read(secureStorageProvider);
+    // Sets the state once storage is read, after build returns.
     _ready = _load();
+    return const SplitTunnelConfig();
   }
 
   Future<SplitTunnelConfig> loadedConfig() async {
@@ -107,8 +111,8 @@ class SplitTunnelNotifier extends StateNotifier<SplitTunnelConfig> {
 }
 
 final splitTunnelProvider =
-    StateNotifierProvider<SplitTunnelNotifier, SplitTunnelConfig>(
-      (ref) => SplitTunnelNotifier(ref.read(secureStorageProvider)),
+    NotifierProvider<SplitTunnelNotifier, SplitTunnelConfig>(
+      SplitTunnelNotifier.new,
     );
 
 final installedAppsProvider = FutureProvider.autoDispose<List<InstalledApp>>((

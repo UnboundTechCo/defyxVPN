@@ -44,11 +44,11 @@ class ConnectionState {
 }
 
 final connectionStateProvider =
-    StateNotifierProvider<ConnectionStateNotifier, ConnectionState>((ref) {
-      return ConnectionStateNotifier();
-    });
+    NotifierProvider<ConnectionStateNotifier, ConnectionState>(
+      ConnectionStateNotifier.new,
+    );
 
-class ConnectionStateNotifier extends StateNotifier<ConnectionState> {
+class ConnectionStateNotifier extends Notifier<ConnectionState> {
   static const String _connectionStatusKey = 'connection_status';
   static const String _connectedAtKey = 'connected_at';
 
@@ -65,9 +65,12 @@ class ConnectionStateNotifier extends StateNotifier<ConnectionState> {
     super.state = value;
   }
 
-  ConnectionStateNotifier() : super(const ConnectionState()) {
-    // Initialize VPN status listener first, then load saved state
+  @override
+  ConnectionState build() {
+    // The initial state doesn't go through the state setter, as before.
     _initVpnStatusListener();
+    ref.onDispose(() => _eventSubscription?.cancel());
+    return const ConnectionState();
   }
 
   // Initialize the listener for VPN status events from native side
@@ -164,13 +167,6 @@ class ConnectionStateNotifier extends StateNotifier<ConnectionState> {
   void _setStatus(ConnectionStatus status, {DateTime? connectedAt}) {
     state = ConnectionState(status: status, connectedAt: connectedAt);
     _saveState();
-  }
-
-  @override
-  void dispose() {
-    // Cancel the subscription when the notifier is disposed
-    _eventSubscription?.cancel();
-    super.dispose();
   }
 }
 

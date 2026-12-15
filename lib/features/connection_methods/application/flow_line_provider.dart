@@ -18,13 +18,11 @@ class FlowLineState {
   }
 }
 
-final flowLineProvider = StateNotifierProvider<FlowLineNotifier, FlowLineState>(
-  (ref) {
-    return FlowLineNotifier();
-  },
+final flowLineProvider = NotifierProvider<FlowLineNotifier, FlowLineState>(
+  FlowLineNotifier.new,
 );
 
-class FlowLineNotifier extends StateNotifier<FlowLineState> {
+class FlowLineNotifier extends Notifier<FlowLineState> {
   static const String _flowLineStepKey = 'flow_line_step';
 
   /// Where [FlowLineState.mode] is saved. It's loaded asynchronously, so code
@@ -34,8 +32,11 @@ class FlowLineNotifier extends StateNotifier<FlowLineState> {
   /// The mode while the methods come from an imported flowline file.
   static const String importedMode = 'offline';
 
-  FlowLineNotifier() : super(const FlowLineState()) {
+  @override
+  FlowLineState build() {
+    // Sets the state once the saved values are read, after build returns.
     _loadSavedData();
+    return const FlowLineState();
   }
 
   Future<void> _loadSavedData() async {

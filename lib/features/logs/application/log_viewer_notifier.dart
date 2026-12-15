@@ -20,13 +20,18 @@ class LogsState {
 }
 
 // Provider for logs state
-class LogsNotifier extends StateNotifier<LogsState> {
-  LogsNotifier() : super(LogsState());
+class LogsNotifier extends Notifier<LogsState> {
   Timer? _refreshTimer;
   final log = Log();
 
   /// Lines shown at most.
   static const shownLines = 200;
+
+  @override
+  LogsState build() {
+    ref.onDispose(stopAutoRefresh);
+    return LogsState();
+  }
 
   // Where in the log the shown lines end (Log.position).
   int _seen = 0;
@@ -88,15 +93,9 @@ class LogsNotifier extends StateNotifier<LogsState> {
       _refreshTimer = null;
     }
   }
-
-  @override
-  void dispose() {
-    stopAutoRefresh();
-    super.dispose();
-  }
 }
 
 // Provider for the logs state
-final logsProvider = StateNotifierProvider<LogsNotifier, LogsState>((ref) {
-  return LogsNotifier();
-});
+final logsProvider = NotifierProvider<LogsNotifier, LogsState>(
+  LogsNotifier.new,
+);
