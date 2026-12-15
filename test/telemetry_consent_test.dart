@@ -5,6 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  // The Firebase path, on every host: the Linux runner would go desktop.
+  setUpAll(() => TelemetryConsent.isDesktopOverride = false);
+  tearDownAll(() => TelemetryConsent.isDesktopOverride = null);
 
   group('TelemetryConsent.load', () {
     test('is on when the user never turned it off', () async {

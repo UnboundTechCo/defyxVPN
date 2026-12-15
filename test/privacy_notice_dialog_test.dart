@@ -8,6 +8,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   late AppLocalizations l10n;
+  // The Firebase path, on every host: the Linux runner would go desktop.
+  setUpAll(() => TelemetryConsent.isDesktopOverride = false);
+  tearDownAll(() => TelemetryConsent.isDesktopOverride = null);
 
   Future<void> open(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 2400);

@@ -47,7 +47,13 @@ class TelemetryConsent {
   /// it off.
   static bool get asksConsent => isSupported && ConsentRegion.requiresOptIn;
 
-  static bool get _isDesktop => Platform.isWindows || Platform.isLinux;
+  /// Pins the platform path in tests, which otherwise follow the host: the
+  /// Linux CI runner would take the desktop path.
+  @visibleForTesting
+  static bool? isDesktopOverride;
+
+  static bool get _isDesktop =>
+      isDesktopOverride ?? (Platform.isWindows || Platform.isLinux);
 
   /// Android, iOS and macOS use Firebase SDKs. Windows and Linux offer
   /// sharing when the build has a crash endpoint or analytics configured.
