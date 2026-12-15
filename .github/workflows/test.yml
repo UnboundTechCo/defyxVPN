@@ -42,6 +42,16 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
+      - name: Generated code is up to date
+        run: |
+          dart run build_runner build --delete-conflicting-outputs
+          if [ -n "$(git status --porcelain -- lib test)" ]; then
+            git status --porcelain -- lib test
+            git diff -- lib test
+            echo "::error::Generated code is out of date. Run 'dart run build_runner build --delete-conflicting-outputs' and commit the result."
+            exit 1
+          fi
+
       - name: File length (max 200 lines)
         run: dart run tool/check_file_length.dart
 

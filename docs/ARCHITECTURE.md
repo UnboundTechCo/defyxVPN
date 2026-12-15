@@ -119,7 +119,13 @@ Fakes beat mocks here. Put a new fake in `test/helpers/` when a second test file
 
 ## Generated code
 
-`*.freezed.dart` and `*.g.dart` are committed. The code generators locked in `pubspec.lock` (freezed, json_serializable, riverpod_generator, retrofit_generator) can't run on the pinned Flutter 3.47.6: their analyzer fails on Dart 3.13 syntax. Until they're upgraded, change a generated file only together with its source, by the same rule the generator follows, and cover it with a test (see `test/premium_dtos_test.dart`).
+`*.freezed.dart` and `*.g.dart` are committed and produced by freezed and json_serializable. After changing a model, regenerate them:
+
+```sh
+dart run build_runner build --delete-conflicting-outputs
+```
+
+Never edit a generated file by hand. CI regenerates and fails if anything changes. `test/generated_models_test.dart` and `test/premium_dtos_test.dart` pin the models' JSON keys, equality and `copyWith`.
 
 ## Checking a change locally
 
