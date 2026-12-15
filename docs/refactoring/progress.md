@@ -223,3 +223,20 @@ Gates at `c39fd94`:
 | File-length check | Passing: 542 files, allowlist empty |
 | Layer check | No violations |
 | `dart format` | Clean |
+
+## Merge of dev
+
+- **Base.** The pull request now targets `dev`, merged in once at `a83f737`. Dev's features moved into the feature-first layout under the 200-line and layer rules. `regression_report.md` ("Merge of dev") lists what moved where.
+- **CI fixes after the merge.** Two tests depended on the host platform and failed on the Linux runner (`58c506f`, `892aa5a`). The DXcore lock moved to r6.6.4, which dev's login change needs on Android (`cb4921d`).
+- **Required check.** The `test` job is required on pull requests to `dev`, `release` and `main`, through the `contribution-control` ruleset.
+
+Gates at `cb4921d`:
+
+| Gate | Result |
+|---|---|
+| Analyzer issues | 0 (baseline 0) |
+| Tests | 658 passing |
+| File-length check | Passing: 583 files, allowlist empty |
+| Layer check | No violations |
+| `dart format` | Clean |
+| CI builds | Android, iOS, macOS, Windows, Windows Store and Linux |

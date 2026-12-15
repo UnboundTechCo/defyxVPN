@@ -107,9 +107,11 @@ What the builds needed on this machine:
 - **CocoaPods.** `Podfile.lock` was written by CocoaPods 1.17.0, so CocoaPods was upgraded from 1.16.2 and the specs repo updated. `Podfile.lock` didn't change.
 
 Still not verified:
-- **Windows and Linux builds**, and so the desktop tunnel. CI's `build.yml` covers them: run it with `workflow_dispatch` (publishing off) on this branch.
 - **A connected VPN session.** Testing one needs a signed build with the network-extension entitlements on a real device.
-- **Required checks.** The plan's definition of done asks for the test workflow to be **required on pull requests**. That is a GitHub branch-protection setting, so someone with admin rights has to turn it on.
+
+Since verified:
+- **Every platform builds in CI.** `build.yml`, run by hand with publishing off on this branch, built Android, iOS, macOS, Windows (GitHub and Store) and Linux (see [Merge of dev](#merge-of-dev)).
+- **Required checks.** The `contribution-control` ruleset, which covers `dev`, `release` and `main`, now requires the `test` job of the Test workflow on pull requests. Its other rules are unchanged.
 
 ## Follow-ups fixed after Phase 6
 
@@ -124,6 +126,24 @@ The phases kept these quirks on purpose, because fixing them would change behavi
 | `b4aa96d` | Removed the unused `AdReadinessCoordinator.resetAll` and `resetInitializationState` | No | |
 | `082ebe7` | Removed every re-export barrel and re-export. Importers now import the file that declares what they use | No | |
 | `7e2ce26`, `8a26d54`, `001aaae`, `1c7a3c7`, `6ae306f`, `c39fd94` | The 60 analyzer issues (see [Analyzer issues](#analyzer-issues)) and the baseline lowered to 0 | One small one: `context` (localizations, provider container) is now read before the `await`s instead of after. The dino game keeps its timing: `TapDetector.onTap` also ran straight after `onTapUp`, and that is where the tap logic now runs | `premium_dtos_test` for the DTO renames |
+
+## Merge of dev
+
+The pull request now targets `dev`. `origin/dev` was merged in once (`a83f737`), with every conflict resolved in that commit. Dev's work kept its behaviour and moved under the refactor's rules:
+- **New paths.** Changes dev made to files at their old paths were applied to the new ones, and the old paths stay deleted.
+- **200-line limit.** New parts files keep every file within it: `device_identity`, `purchase_recovery`, `balance_products`, `vpn_update_queue`, `premium_landing_parts`, `next_config_parts` and `tip_link`.
+- **Layer rules.** `premiumApiServiceProvider` moved to `premium/application`, and the purchase service takes a `premiumApi` function in place of a `Ref`.
+- **Tests.** Dev's new tests are split to fit the limit. The golden fakes set `connectedAt`, which the timer now needs. The two connected main-screen goldens were regenerated, because dev's next-config slider appears on that screen.
+
+The first CI runs after the merge found three problems:
+
+| Commit | Problem | Fix |
+|---|---|---|
+| `58c506f` | Four consent tests failed on the Linux runner. `TelemetryConsent` took the desktop path there, where a build without telemetry endpoints says sharing isn't supported | The tests pin the Firebase path with `TelemetryConsent.isDesktopOverride` |
+| `892aa5a` | "The tunnel not being created" failed on Linux. `VpnTunnelManager` started a desktop tunnel process instead of the mocked `startTunnel` call | `VpnTunnelManager.platformOverride`, which the test rig sets to `macos` |
+| `cb4921d` | The Android build didn't compile. Dev's login change (#328) passes a device argument to `Android.login` and `loginByCode`, which the Android core of DXcore r6.6.3 lacks | The lock pins r6.6.4, as written on `release` by the Update DXcore lock workflow. `dev` itself still pins r6.6.3, so its Android build fails the same way until it gets the new lock |
+
+Gates at `cb4921d`: analyzer 0 issues, 658 tests passing, file-length and layer checks passing, format clean, and every platform building in CI.
 
 ## Still open
 
