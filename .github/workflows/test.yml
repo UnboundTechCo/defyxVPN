@@ -45,6 +45,9 @@ jobs:
       - name: File length (max 200 lines)
         run: dart run tool/check_file_length.dart
 
+      - name: Dependency rules (layers)
+        run: dart run tool/check_layers.dart
+
       - name: Analyze (no new issues)
         run: |
           set -o pipefail
