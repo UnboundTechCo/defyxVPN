@@ -10,6 +10,7 @@ import 'package:defyx_vpn/core/telemetry/analytics/firebase_analytics_service.da
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn.dart';
+import 'package:defyx_vpn/features/vpn/application/vpn_tunnel_manager.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,6 +59,10 @@ class VpnUpdatesRig {
   static VpnUpdatesRig install() {
     TestWidgetsFlutterBinding.ensureInitialized();
     final rig = VpnUpdatesRig._();
+    // The macOS tunnel, on every host: the Linux runner would start a
+    // desktop tunnel process instead of the mocked startTunnel call.
+    setUpAll(() => VpnTunnelManager.platformOverride = 'macos');
+    tearDownAll(() => VpnTunnelManager.platformOverride = null);
     setUpAll(rig._setUpAll);
     setUp(rig._setUp);
     tearDown(rig._tearDown);

@@ -5,6 +5,7 @@ import 'package:defyx_vpn/features/split_tunnel/domain/popular_app.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/desktop_tunnel_coordinator.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_context.dart';
+import 'package:flutter/foundation.dart';
 
 /// The system tunnel on each platform: the permission it needs, creating it
 /// once the core is connected, and closing it.
@@ -16,8 +17,15 @@ class VpnTunnelManager {
   final VpnContext _vpn;
   late final DesktopTunnelCoordinator desktop;
 
+  /// Pins the platform in tests, which otherwise follow the host: the Linux
+  /// CI runner would take the desktop path.
+  @visibleForTesting
+  static String? platformOverride;
+
+  static String get _os => platformOverride ?? Platform.operatingSystem;
+
   Future<bool?> grantVpnPermission() async {
-    switch (Platform.operatingSystem) {
+    switch (_os) {
       case 'android':
         return await _vpn.bridge.grantVpnPermission();
       case "ios":
@@ -36,7 +44,7 @@ class VpnTunnelManager {
         .read(splitTunnelProvider.notifier)
         .loadedConfig();
 
-    switch (Platform.operatingSystem) {
+    switch (_os) {
       case 'android':
         return await _vpn.bridge.connectVpn(
               mode: splitTunnel.mode.coreValue,
@@ -110,9 +118,7 @@ class VpnTunnelManager {
       connectionNotifier.setDisconnecting();
     }
     await desktop.stop();
-    if (Platform.isIOS ||
-        Platform.isMacOS ||
-        (Platform.isAndroid && proxyLost)) {
+    if (_os == 'ios' || _os == 'macos' || (_os == 'android' && proxyLost)) {
       await _vpn.bridge.disconnectVpn();
     }
     await vpnData.disableVPN();
