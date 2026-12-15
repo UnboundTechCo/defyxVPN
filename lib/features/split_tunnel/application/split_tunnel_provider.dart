@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_interface.dart';
-import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
+import 'package:defyx_vpn/features/vpn/application/vpn_ports.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -115,13 +115,13 @@ final installedAppsProvider = FutureProvider.autoDispose<List<InstalledApp>>((
   ref,
 ) async {
   if (Platform.isIOS || Platform.isMacOS) return _popularApps();
-  final apps = await VpnBridge().getInstalledApps();
+  final apps = await VpnPorts.installedApps.getInstalledApps();
   return [...apps]
     ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
 });
 
 final appIconProvider = FutureProvider.family<Uint8List?, String>(
-  (ref, packageName) => VpnBridge().getAppIcon(packageName),
+  (ref, packageName) => VpnPorts.installedApps.getAppIcon(packageName),
 );
 
 Future<List<InstalledApp>> _popularApps() {

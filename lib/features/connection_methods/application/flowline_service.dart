@@ -5,7 +5,7 @@ import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_interface.dart';
 import 'package:defyx_vpn/features/app_update/domain/update_version.dart';
-import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
+import 'package:defyx_vpn/features/vpn/application/vpn_ports.dart';
 import 'package:defyx_vpn/features/settings/application/settings_factory.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/method_sections.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
@@ -41,7 +41,7 @@ final flowlineServiceProvider = Provider<IFlowlineService>((ref) {
 class FlowlineService implements IFlowlineService {
   final ISecureStorage _secureStorage;
   final ProviderContainer _container;
-  final _vpnBridge = VpnBridge();
+  final _vpnBridge = VpnPorts.flowline;
   final lastFlowlineUpdateKey = 'lastFlowlineUpdate';
   static final _updateFlowlinePerios =
       int.parse(dotenv.env['UPDATE_FLOWLINE_PERIOD'] ?? "60") * 1000;

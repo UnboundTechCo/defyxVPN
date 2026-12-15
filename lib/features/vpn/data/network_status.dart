@@ -2,9 +2,10 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
+import 'package:defyx_vpn/features/vpn/domain/vpn_ports.dart';
 import 'package:intl/intl.dart';
 
-class NetworkStatus {
+class NetworkStatus implements NetworkProbePort {
   NetworkStatus._internal();
   static final NetworkStatus _instance = NetworkStatus._internal();
   final _vpnBridge = VpnBridge();
@@ -20,6 +21,7 @@ class NetworkStatus {
     return formatter.format(changePing);
   }
 
+  @override
   Future<String> getFlag() async {
     final List<String> allowedCountries = [
       'at',
@@ -69,6 +71,7 @@ class NetworkStatus {
     }
   }
 
+  @override
   Future<bool> checkConnectivity() async {
     final List<ConnectivityResult> connectivityResult = await (Connectivity()
         .checkConnectivity());

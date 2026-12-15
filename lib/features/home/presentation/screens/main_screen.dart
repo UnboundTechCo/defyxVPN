@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:defyx_vpn/features/ads/application/ad_director_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn.dart';
-import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
+import 'package:defyx_vpn/features/vpn/application/vpn_ports.dart';
 import 'package:defyx_vpn/features/vpn/application/tray_connection_toggle.dart';
 import 'package:defyx_vpn/features/app_update/presentation/update_dialog_handler.dart';
 import 'package:defyx_vpn/features/logs/presentation/secret_tap_handler.dart';
@@ -63,7 +63,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       // On Windows, verify the DXcore gateway before doing anything else.
       if ((Platform.isWindows || Platform.isLinux) && !_gatewayVerified) {
         _gatewayVerified = true;
-        final gatewayOk = await VpnBridge().verifyGateway();
+        final gatewayOk = await VpnPorts.permission.verifyGateway();
         if (!mounted) return;
         if (!gatewayOk) {
           ref.read(connectionStateProvider.notifier).setCoreDown();
@@ -197,7 +197,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     PrivacyNoticeDialog.show(context, () async {
       if (ref.context.mounted) {
         // 1. Prepare VPN profile
-        final vpnBridge = VpnBridge();
+        final vpnBridge = VpnPorts.permission;
         final result = await vpnBridge.prepareVpn();
 
         if (result && ref.context.mounted) {

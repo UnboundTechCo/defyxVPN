@@ -2,7 +2,7 @@ import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/core/theme/app_icons.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn.dart';
-import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
+import 'package:defyx_vpn/features/vpn/application/vpn_ports.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -31,7 +31,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     });
     try {
       // final vpnData = await ref.read(vpnDataProvider.future);
-      final vpnStatus = await VpnBridge().getVpnStatus();
+      final vpnStatus = await VpnPorts.status.getVpnStatus();
 
       if (vpnStatus == "connected") {
         _onNavigate();

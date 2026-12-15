@@ -1,0 +1,44 @@
+import 'dart:typed_data';
+
+import 'package:defyx_vpn/features/split_tunnel/domain/installed_app.dart';
+
+// Narrow views of the platform bridge (VpnBridge) and the network checks
+// (NetworkStatus) for other features: each sees only what it calls. Get
+// them from VpnPorts (vpn/application).
+
+/// The tunnel's state as the platform reports it ("connected", ...).
+abstract interface class VpnStatusPort {
+  Future<String?> getVpnStatus();
+}
+
+/// The system's VPN permission and the gateway check before connecting.
+abstract interface class VpnPermissionPort {
+  Future<bool> prepareVpn();
+  Future<bool> verifyGateway();
+}
+
+/// Signing in through the VPN core. Each returns the account's token.
+abstract interface class AccountLoginPort {
+  Future<String> login(String email, String password);
+  Future<String> loginByCode(String code);
+}
+
+/// The flowline as the VPN core fetches, caches and verifies it.
+abstract interface class FlowlineSourcePort {
+  Future<String> getFlowLine(String token);
+  Future<String> getCachedFlowLine();
+  Future<String> decodeAndVerifyFlowline(String flowLine);
+}
+
+/// The installed apps that split tunnelling can include or leave out.
+abstract interface class InstalledAppsPort {
+  Future<List<InstalledApp>> getInstalledApps();
+  Future<Uint8List?> getAppIcon(String packageName);
+}
+
+/// Whether there is a network, and the flag of the country traffic leaves
+/// from.
+abstract interface class NetworkProbePort {
+  Future<bool> checkConnectivity();
+  Future<String> getFlag();
+}

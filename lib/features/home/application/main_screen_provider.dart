@@ -5,7 +5,7 @@ import 'package:defyx_vpn/features/app_update/domain/update_version.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:defyx_vpn/features/vpn/data/network_status.dart';
+import 'package:defyx_vpn/features/vpn/application/vpn_ports.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,7 +17,7 @@ final flagLoadingProvider = StateProvider<bool>((ref) => false);
 final pingProvider = StateProvider<String>((ref) => '0');
 final flagProvider = FutureProvider<String>((ref) async {
   final isLoading = ref.watch(flagLoadingProvider);
-  final network = NetworkStatus();
+  final network = VpnPorts.network;
 
   if (isLoading) {
     final flag = await network.getFlag();

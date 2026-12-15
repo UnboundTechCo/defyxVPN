@@ -1,0 +1,51 @@
+import 'dart:typed_data';
+
+import 'package:defyx_vpn/features/split_tunnel/domain/installed_app.dart';
+import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
+import 'package:defyx_vpn/features/vpn/domain/vpn_ports.dart';
+
+/// The ports other features use, each passed straight to [VpnBridge].
+class VpnBridgePorts
+    implements
+        VpnStatusPort,
+        VpnPermissionPort,
+        AccountLoginPort,
+        FlowlineSourcePort,
+        InstalledAppsPort {
+  VpnBridgePorts([VpnBridge? bridge]) : _bridge = bridge ?? VpnBridge();
+
+  final VpnBridge _bridge;
+
+  @override
+  Future<String?> getVpnStatus() => _bridge.getVpnStatus();
+
+  @override
+  Future<bool> prepareVpn() => _bridge.prepareVpn();
+
+  @override
+  Future<bool> verifyGateway() => _bridge.verifyGateway();
+
+  @override
+  Future<String> login(String email, String password) =>
+      _bridge.login(email, password);
+
+  @override
+  Future<String> loginByCode(String code) => _bridge.loginByCode(code);
+
+  @override
+  Future<String> getFlowLine(String token) => _bridge.getFlowLine(token);
+
+  @override
+  Future<String> getCachedFlowLine() => _bridge.getCachedFlowLine();
+
+  @override
+  Future<String> decodeAndVerifyFlowline(String flowLine) =>
+      _bridge.decodeAndVerifyFlowline(flowLine);
+
+  @override
+  Future<List<InstalledApp>> getInstalledApps() => _bridge.getInstalledApps();
+
+  @override
+  Future<Uint8List?> getAppIcon(String packageName) =>
+      _bridge.getAppIcon(packageName);
+}

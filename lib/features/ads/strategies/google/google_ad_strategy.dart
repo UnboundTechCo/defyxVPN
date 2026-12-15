@@ -6,8 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
-import 'package:defyx_vpn/features/vpn/data/network_status.dart';
-import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
+import 'package:defyx_vpn/features/vpn/application/vpn_ports.dart';
 import 'package:defyx_vpn/core/telemetry/analytics/firebase_analytics_service.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/ads/application/ad_readiness_coordinator.dart';
@@ -424,7 +423,7 @@ class GoogleAdStrategy implements AdLoadingStrategy {
     // still runs, it starts as "disconnected" until the status check. Ask
     // the VPN itself right before the request.
     try {
-      if (await VpnBridge().getVpnStatus() == 'connected') {
+      if (await VpnPorts.status.getVpnStatus() == 'connected') {
         debugPrint('$logPrefix Skipping - the VPN is up (need real IP)');
         return AdLoadResult.failure(
           errorCode: 'CONNECTED',
@@ -450,7 +449,7 @@ class GoogleAdStrategy implements AdLoadingStrategy {
       }
 
       // Check network connectivity
-      final network = NetworkStatus();
+      final network = VpnPorts.network;
       final hasNetwork = await network.checkConnectivity();
       if (!hasNetwork) {
         debugPrint('$logPrefix No network connectivity');
