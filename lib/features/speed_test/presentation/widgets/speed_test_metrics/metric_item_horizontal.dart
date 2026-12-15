@@ -78,7 +78,9 @@ class MetricItemHorizontal extends StatelessWidget {
                 )
               : Shimmer.fromColors(
                   baseColor: MetricStatusColors.base(connectionStatus),
-                  highlightColor: MetricStatusColors.highlight(connectionStatus),
+                  highlightColor: MetricStatusColors.highlight(
+                    connectionStatus,
+                  ),
                   enabled: animationService.shouldAnimate(),
                   child: Container(
                     width: 57.w,

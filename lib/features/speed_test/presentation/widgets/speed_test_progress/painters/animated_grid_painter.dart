@@ -56,7 +56,8 @@ class AnimatedGridPainter extends CustomPainter {
       if (y >= 0 && y <= size.height) {
         final perspectiveRatio = 1.0 - (y / size.height);
 
-        final lineWidth = topWidth + (bottomWidth - topWidth) * (1.0 - perspectiveRatio);
+        final lineWidth =
+            topWidth + (bottomWidth - topWidth) * (1.0 - perspectiveRatio);
         final lineStartX = centerX - lineWidth / 2;
         final lineEndX = centerX + lineWidth / 2;
 
@@ -67,11 +68,7 @@ class AnimatedGridPainter extends CustomPainter {
           ..strokeWidth = strokeWidth
           ..style = PaintingStyle.stroke;
 
-        canvas.drawLine(
-          Offset(lineStartX, y),
-          Offset(lineEndX, y),
-          fadePaint,
-        );
+        canvas.drawLine(Offset(lineStartX, y), Offset(lineEndX, y), fadePaint);
       }
     }
 
@@ -92,17 +89,14 @@ class AnimatedGridPainter extends CustomPainter {
         ..strokeWidth = strokeWidth
         ..style = PaintingStyle.stroke;
 
-      canvas.drawLine(
-        Offset(bottomX, size.height),
-        Offset(topX, 0),
-        fadePaint,
-      );
+      canvas.drawLine(Offset(bottomX, size.height), Offset(topX, 0), fadePaint);
     }
 
     final bottomShadowHeight = size.height * 0.4;
     final bottomShadowStartY = size.height - bottomShadowHeight;
     final bottomShadowTopWidth =
-        topWidth + (bottomWidth - topWidth) * (bottomShadowStartY / size.height);
+        topWidth +
+        (bottomWidth - topWidth) * (bottomShadowStartY / size.height);
     final bottomShadowBottomWidth = bottomWidth;
 
     final bottomShadowPath = Path()
@@ -112,7 +106,12 @@ class AnimatedGridPainter extends CustomPainter {
       ..lineTo(centerX - bottomShadowBottomWidth / 2, size.height)
       ..close();
 
-    final bottomShadowRect = Rect.fromLTWH(0, bottomShadowStartY, size.width, bottomShadowHeight);
+    final bottomShadowRect = Rect.fromLTWH(
+      0,
+      bottomShadowStartY,
+      size.width,
+      bottomShadowHeight,
+    );
     final bottomGradient = LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,

@@ -5,10 +5,7 @@ class SpeedTestAdsOverlay extends StatelessWidget {
   /// The ad box (AdsWidget), built by the screen that shows the overlay.
   final Widget adsWidget;
 
-  const SpeedTestAdsOverlay({
-    super.key,
-    required this.adsWidget,
-  });
+  const SpeedTestAdsOverlay({super.key, required this.adsWidget});
 
   @override
   Widget build(BuildContext context) {

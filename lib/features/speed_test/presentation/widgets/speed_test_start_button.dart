@@ -35,15 +35,14 @@ class _SpeedTestStartButtonState extends State<SpeedTestStartButton>
   void initState() {
     super.initState();
     _animationController = AnimationController(
-      duration: _animationService.adjustDuration(const Duration(milliseconds: 1500)),
+      duration: _animationService.adjustDuration(
+        const Duration(milliseconds: 1500),
+      ),
       vsync: this,
     );
 
     _animation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _animationController,
-        curve: Curves.easeInOut,
-      ),
+      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
     );
 
     if (widget.currentStep == SpeedTestStep.ready) {
@@ -54,7 +53,8 @@ class _SpeedTestStartButtonState extends State<SpeedTestStartButton>
   @override
   void didUpdateWidget(SpeedTestStartButton oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.currentStep == SpeedTestStep.ready && oldWidget.currentStep != SpeedTestStep.ready) {
+    if (widget.currentStep == SpeedTestStep.ready &&
+        oldWidget.currentStep != SpeedTestStep.ready) {
       _animationService.conditionalRepeat(_animationController, reverse: true);
     } else if (widget.currentStep != SpeedTestStep.ready &&
         oldWidget.currentStep == SpeedTestStep.ready) {
@@ -70,7 +70,8 @@ class _SpeedTestStartButtonState extends State<SpeedTestStartButton>
   }
 
   IconData _getIcon() {
-    if (widget.currentStep == SpeedTestStep.ready && widget.previousStep == null) {
+    if (widget.currentStep == SpeedTestStep.ready &&
+        widget.previousStep == null) {
       return Icons.near_me_outlined;
     } else {
       return Icons.cached_rounded;
@@ -95,7 +96,8 @@ class _SpeedTestStartButtonState extends State<SpeedTestStartButton>
         child: Stack(
           alignment: Alignment.center,
           children: [
-            if (widget.currentStep == SpeedTestStep.ready && widget.previousStep == null)
+            if (widget.currentStep == SpeedTestStep.ready &&
+                widget.previousStep == null)
               AnimatedBuilder(
                 animation: _animation,
                 builder: (context, child) {
@@ -110,17 +112,23 @@ class _SpeedTestStartButtonState extends State<SpeedTestStartButton>
               ),
             Positioned(
               right: 15.h,
-              bottom: widget.currentStep == SpeedTestStep.ready && widget.previousStep == null
+              bottom:
+                  widget.currentStep == SpeedTestStep.ready &&
+                      widget.previousStep == null
                   ? 15.h
                   : 0,
               child: Transform.rotate(
-                angle: widget.currentStep == SpeedTestStep.ready && widget.previousStep == null
+                angle:
+                    widget.currentStep == SpeedTestStep.ready &&
+                        widget.previousStep == null
                     ? 15 / 3.14
                     : 0,
                 child: Icon(
                   _getIcon(),
                   color: Colors.white,
-                  size: widget.currentStep == SpeedTestStep.ready && widget.previousStep == null
+                  size:
+                      widget.currentStep == SpeedTestStep.ready &&
+                          widget.previousStep == null
                       ? 20.sp
                       : 36.sp,
                 ),
@@ -137,10 +145,7 @@ class RadialLinesPainter extends CustomPainter {
   final double progress;
   final Color color;
 
-  RadialLinesPainter({
-    required this.progress,
-    required this.color,
-  });
+  RadialLinesPainter({required this.progress, required this.color});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -172,11 +177,7 @@ class RadialLinesPainter extends CustomPainter {
       final endX = center.dx + endRadius * math.cos(angle);
       final endY = center.dy + endRadius * math.sin(angle);
 
-      canvas.drawLine(
-        Offset(startX, startY),
-        Offset(endX, endY),
-        paint,
-      );
+      canvas.drawLine(Offset(startX, startY), Offset(endX, endY), paint);
     }
   }
 

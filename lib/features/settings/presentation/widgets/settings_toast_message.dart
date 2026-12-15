@@ -5,10 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class SettingsToastMessage extends StatelessWidget {
   final String message;
 
-  const SettingsToastMessage({
-    super.key,
-    required this.message,
-  });
+  const SettingsToastMessage({super.key, required this.message});
 
   @override
   Widget build(BuildContext context) {

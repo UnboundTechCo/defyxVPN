@@ -7,10 +7,7 @@ import 'package:defyx_vpn/l10n/app_localizations.dart';
 class SpeedTestHeader extends StatelessWidget {
   final SpeedTestStep step;
 
-  const SpeedTestHeader({
-    super.key,
-    required this.step,
-  });
+  const SpeedTestHeader({super.key, required this.step});
 
   @override
   Widget build(BuildContext context) {

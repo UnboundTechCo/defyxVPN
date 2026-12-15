@@ -12,16 +12,16 @@ class MeasurementStep {
   final bool warmUp;
 
   const MeasurementStep.latency(this.count, {this.warmUp = false})
-      : type = MeasurementType.latency,
-        bytes = 0;
+    : type = MeasurementType.latency,
+      bytes = 0;
 
   const MeasurementStep.download(this.bytes, this.count)
-      : type = MeasurementType.download,
-        warmUp = false;
+    : type = MeasurementType.download,
+      warmUp = false;
 
   const MeasurementStep.upload(this.bytes, this.count)
-      : type = MeasurementType.upload,
-        warmUp = false;
+    : type = MeasurementType.upload,
+      warmUp = false;
 }
 
 /// Tuning for the speed test. Timing and result rules follow Cloudflare's own

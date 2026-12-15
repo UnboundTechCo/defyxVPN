@@ -5,10 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class CopyableLink extends StatefulWidget {
   final String text;
 
-  const CopyableLink({
-    super.key,
-    required this.text,
-  });
+  const CopyableLink({super.key, required this.text});
 
   @override
   State<CopyableLink> createState() => _CopyableLinkState();
@@ -22,9 +19,7 @@ class _CopyableLinkState extends State<CopyableLink> {
     return InkWell(
       borderRadius: BorderRadius.circular(8.r),
       onTap: () async {
-        await Clipboard.setData(
-          ClipboardData(text: widget.text),
-        );
+        await Clipboard.setData(ClipboardData(text: widget.text));
         setState(() => _copied = true);
         Future.delayed(
           const Duration(seconds: 1),
@@ -43,10 +38,7 @@ class _CopyableLinkState extends State<CopyableLink> {
           children: [
             Text(
               widget.text,
-              style: TextStyle(
-                fontSize: 14.sp,
-                color: Colors.black,
-              ),
+              style: TextStyle(fontSize: 14.sp, color: Colors.black),
             ),
             _copied
                 ? Icon(Icons.check_circle, size: 15.w, color: Colors.green)

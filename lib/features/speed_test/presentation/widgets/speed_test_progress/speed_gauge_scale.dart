@@ -5,9 +5,7 @@
 /// and 20 Mbps at about 41%, where a linear 0–100 scale would put them at
 /// 0.4% and 20%.
 class SpeedGaugeScale {
-  static const List<double> marks = [
-    0, 1, 5, 10, 25, 50, 100, 250, 500, 1000,
-  ];
+  static const List<double> marks = [0, 1, 5, 10, 25, 50, 100, 250, 500, 1000];
 
   /// Position on the arc for [mbps], from 0 (empty) to 1 (full).
   static double fractionFor(double mbps) {

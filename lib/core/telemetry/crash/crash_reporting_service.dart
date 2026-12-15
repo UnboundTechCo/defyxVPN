@@ -59,12 +59,7 @@ class CrashReportingService {
     StackTrace? stack, {
     String? reason,
   }) async {
-    return recordError(
-      exception,
-      stack,
-      reason: reason,
-      fatal: true,
-    );
+    return recordError(exception, stack, reason: reason, fatal: true);
   }
 
   /// Record a Flutter error (from FlutterErrorDetails)

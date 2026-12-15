@@ -93,33 +93,33 @@ class _PremiumWalletViewState extends State<PremiumWalletView>
                               ),
                             )
                           : widget.isLoading
-                              ? const Center(
-                                  child: CircularProgressIndicator(
-                                    color: Colors.black,
+                          ? const Center(
+                              child: CircularProgressIndicator(
+                                color: Colors.black,
+                              ),
+                            )
+                          : RichText(
+                              text: TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: symbol,
+                                    style: TextStyle(
+                                      color: Colors.black,
+                                      fontSize: 36.sp,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                )
-                              : RichText(
-                                  text: TextSpan(
-                                    children: [
-                                      TextSpan(
-                                        text: symbol,
-                                        style: TextStyle(
-                                          color: Colors.black,
-                                          fontSize: 36.sp,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      TextSpan(
-                                        text: widget.balance.toStringAsFixed(2),
-                                        style: TextStyle(
-                                          color: Colors.black,
-                                          fontSize: 36.sp,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ],
+                                  TextSpan(
+                                    text: widget.balance.toStringAsFixed(2),
+                                    style: TextStyle(
+                                      color: Colors.black,
+                                      fontSize: 36.sp,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                ),
+                                ],
+                              ),
+                            ),
                       SizedBox(height: 20.h),
                       Row(
                         mainAxisSize: MainAxisSize.min,

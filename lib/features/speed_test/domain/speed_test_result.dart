@@ -1,9 +1,4 @@
-enum SpeedTestStep {
-  ready,
-  loading,
-  download,
-  upload,
-}
+enum SpeedTestStep { ready, loading, download, upload }
 
 class SpeedTestResult {
   final double downloadSpeed;

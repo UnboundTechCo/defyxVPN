@@ -63,7 +63,8 @@ class ResultsCalculatorService {
         ? 0.0
         : samples.requestFailures / samples.requestAttempts;
 
-    return result.downloadSpeed >= SpeedMeasurementConfig.unstableMinSpeedMbps &&
+    return result.downloadSpeed >=
+            SpeedMeasurementConfig.unstableMinSpeedMbps &&
         result.uploadSpeed >= SpeedMeasurementConfig.unstableMinSpeedMbps &&
         failureRate < SpeedMeasurementConfig.unstableFailureRate &&
         result.jitter <= SpeedMeasurementConfig.unstableJitterMs;

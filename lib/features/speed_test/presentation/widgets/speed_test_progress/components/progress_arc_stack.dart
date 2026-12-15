@@ -81,11 +81,7 @@ class ProgressArcStack extends StatelessWidget {
               ),
             ),
           ),
-        if (centerContent != null)
-          Positioned(
-            top: 90.h,
-            child: centerContent!,
-          ),
+        if (centerContent != null) Positioned(top: 90.h, child: centerContent!),
         if (showButton && button != null)
           Positioned(
             top: currentStep == null || currentStep == SpeedTestStep.ready

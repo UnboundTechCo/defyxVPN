@@ -159,7 +159,9 @@ class TunnelProcess {
   static List<String> _lockCandidates() {
     final String separator = Platform.pathSeparator;
     if (Platform.isWindows) {
-      return <String>['${Directory.systemTemp.path}${separator}defyx-tunnel.lock'];
+      return <String>[
+        '${Directory.systemTemp.path}${separator}defyx-tunnel.lock',
+      ];
     }
     return <String>[
       '/run/defyx-tunnel.lock',

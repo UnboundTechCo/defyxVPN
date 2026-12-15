@@ -28,7 +28,8 @@ class FirebaseAnalyticsService {
   FirebaseAnalyticsObserver getAnalyticsObserver() {
     if (_usesDesktopAnalytics) {
       throw UnsupportedError(
-          'Firebase Analytics is not supported on Windows and Linux');
+        'Firebase Analytics is not supported on Windows and Linux',
+      );
     }
     // Collection itself is off until consent, see TelemetryConsent.
     return FirebaseAnalyticsObserver(analytics: FirebaseAnalytics.instance);
@@ -48,26 +49,28 @@ class FirebaseAnalyticsService {
     }
   }
 
-  Future<void> logVpnConnectAttempt(String connectionMethod) => _log(
-        'vpn_connect_attempt',
-        {'connection_method': connectionMethod},
-      );
+  Future<void> logVpnConnectAttempt(String connectionMethod) =>
+      _log('vpn_connect_attempt', {'connection_method': connectionMethod});
 
   Future<void> logVpnConnected(
-          String connectionMethod, String? server, int durationSeconds) =>
-      _log('vpn_connected', {
-        'connection_method': connectionMethod,
-        'connection_duration_seconds': durationSeconds,
-        if (server != null) 'server': server,
-      });
+    String connectionMethod,
+    String? server,
+    int durationSeconds,
+  ) => _log('vpn_connected', {
+    'connection_method': connectionMethod,
+    'connection_duration_seconds': durationSeconds,
+    if (server != null) 'server': server,
+  });
 
   Future<void> logVpnConnectionFailed(
-          String connectionMethod, String? server, int durationSeconds) =>
-      _log('vpn_connection_failed', {
-        'connection_method': connectionMethod,
-        'attempt_duration_seconds': durationSeconds,
-        if (server != null) 'server': server,
-      });
+    String connectionMethod,
+    String? server,
+    int durationSeconds,
+  ) => _log('vpn_connection_failed', {
+    'connection_method': connectionMethod,
+    'attempt_duration_seconds': durationSeconds,
+    if (server != null) 'server': server,
+  });
 
   Future<void> logVpnDisconnected() => _log('vpn_disconnected');
 
@@ -139,6 +142,5 @@ class FirebaseAnalyticsService {
   Future<void> logEvent({
     required String name,
     Map<String, String>? parameters,
-  }) =>
-      _log(name, parameters);
+  }) => _log(name, parameters);
 }

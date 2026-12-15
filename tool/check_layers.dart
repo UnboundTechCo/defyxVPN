@@ -92,7 +92,9 @@ String? _checkInsideFeature(String? from, String? to) {
     case 'data':
       if (to != 'domain' && to != 'data') return 'data/ must not import $to/';
     case 'application':
-      if (to == 'presentation') return 'application/ must not import presentation/';
+      if (to == 'presentation') {
+        return 'application/ must not import presentation/';
+      }
   }
   return null;
 }
@@ -106,7 +108,8 @@ class _Location {
 
   String get root => parts.length > 1 ? parts.first : '';
 
-  String? get feature => root == 'features' && parts.length > 2 ? parts[1] : null;
+  String? get feature =>
+      root == 'features' && parts.length > 2 ? parts[1] : null;
 
   String? get layer {
     if (root == 'features') return parts.length > 3 ? parts[2] : null;

@@ -18,9 +18,7 @@ class AppDialog extends StatelessWidget {
     final screenHeight = MediaQuery.of(context).size.height;
 
     return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(15.r),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
       insetPadding: EdgeInsets.symmetric(horizontal: 24.w),
       child: AnimatedPadding(
         duration: const Duration(milliseconds: 250),
@@ -31,8 +29,7 @@ class AppDialog extends StatelessWidget {
             maxHeight: screenHeight * maxHeightFactor,
           ),
           child: SingleChildScrollView(
-            keyboardDismissBehavior:
-                ScrollViewKeyboardDismissBehavior.onDrag,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             child: Padding(
               padding: padding ?? EdgeInsets.all(20.w),
               child: child,

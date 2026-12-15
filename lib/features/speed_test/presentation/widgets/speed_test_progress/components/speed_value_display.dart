@@ -54,10 +54,10 @@ class SpeedValueDisplay extends StatelessWidget {
                       fontSize: shown >= 1000
                           ? 25.sp
                           : shown >= 100
-                              ? 50.sp
-                              : shown >= 10
-                                  ? 70.sp
-                                  : 90.sp,
+                          ? 50.sp
+                          : shown >= 10
+                          ? 70.sp
+                          : 90.sp,
                       fontFamily: AppTheme.fontFamily,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,

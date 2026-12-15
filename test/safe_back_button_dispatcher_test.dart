@@ -11,7 +11,9 @@ void main() {
       GoRoute(path: '/', builder: (_, _) => const Text('home')),
       ShellRoute(
         builder: (_, _, child) => child,
-        routes: [GoRoute(path: '/shell', builder: (_, _) => const Text('shell'))],
+        routes: [
+          GoRoute(path: '/shell', builder: (_, _) => const Text('shell')),
+        ],
       ),
     ],
   );

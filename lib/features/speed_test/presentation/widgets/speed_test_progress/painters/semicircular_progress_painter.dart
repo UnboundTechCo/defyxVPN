@@ -46,7 +46,8 @@ class SemicircularProgressPainter extends CustomPainter {
     if (animatedProgress > 0) {
       // Draw shadow first
       final shadowPaint = Paint()
-        ..color = const Color(0x6687BD23) // #87BD2366
+        ..color =
+            const Color(0x6687BD23) // #87BD2366
         ..strokeWidth = strokeWidth
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
@@ -67,7 +68,12 @@ class SemicircularProgressPainter extends CustomPainter {
 
       for (int i = 0; i < layers; i++) {
         final layerRadius = radius + middleLayerOffset - (i * layerSpacing);
-        final gradient = _createGradient(color, center, layerRadius, animatedProgress);
+        final gradient = _createGradient(
+          color,
+          center,
+          layerRadius,
+          animatedProgress,
+        );
 
         final progressPaint = Paint()
           ..shader = gradient
@@ -84,17 +90,16 @@ class SemicircularProgressPainter extends CustomPainter {
         );
       }
 
-      _drawProgressIndicator(
-        canvas,
-        center,
-        radius,
-        animatedProgress,
-        color,
-      );
+      _drawProgressIndicator(canvas, center, radius, animatedProgress, color);
     }
   }
 
-  Shader _createGradient(Color baseColor, Offset center, double radius, double progress) {
+  Shader _createGradient(
+    Color baseColor,
+    Offset center,
+    double radius,
+    double progress,
+  ) {
     List<Color> gradientColors;
 
     if (baseColor == Colors.green) {
@@ -142,7 +147,12 @@ class SemicircularProgressPainter extends CustomPainter {
   }
 
   void _drawProgressIndicator(
-      Canvas canvas, Offset center, double radius, double progress, Color color) {
+    Canvas canvas,
+    Offset center,
+    double radius,
+    double progress,
+    Color color,
+  ) {
     const startAngle = math.pi * 0.85;
     const sweepAngle = math.pi * 1.3;
     final angle = startAngle + (sweepAngle * progress);

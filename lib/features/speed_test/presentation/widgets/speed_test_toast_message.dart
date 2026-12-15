@@ -5,10 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class SpeedTestToastMessage extends StatelessWidget {
   final String message;
 
-  const SpeedTestToastMessage({
-    super.key,
-    required this.message,
-  });
+  const SpeedTestToastMessage({super.key, required this.message});
 
   @override
   Widget build(BuildContext context) {

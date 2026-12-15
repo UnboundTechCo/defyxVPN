@@ -6,11 +6,7 @@ class IntroLinkItem extends StatelessWidget {
   final String title;
   final String url;
 
-  const IntroLinkItem({
-    super.key,
-    required this.title,
-    required this.url,
-  });
+  const IntroLinkItem({super.key, required this.title, required this.url});
 
   @override
   Widget build(BuildContext context) {
@@ -18,10 +14,7 @@ class IntroLinkItem extends StatelessWidget {
       onTap: () {
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (context) => CustomWebViewScreen(
-              url: url,
-              title: title,
-            ),
+            builder: (context) => CustomWebViewScreen(url: url, title: title),
           ),
         );
       },
@@ -38,10 +31,7 @@ class IntroLinkItem extends StatelessWidget {
           children: [
             Text(
               title,
-              style: TextStyle(
-                fontSize: 14.sp,
-                color: Colors.black,
-              ),
+              style: TextStyle(fontSize: 14.sp, color: Colors.black),
             ),
             Icon(Icons.chevron_right, size: 20.w, color: Colors.grey),
           ],

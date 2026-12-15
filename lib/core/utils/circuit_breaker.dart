@@ -34,9 +34,8 @@ class CircuitBreaker {
   int _successCount = 0;
   DateTime? _openedAt;
 
-  CircuitBreaker({
-    CircuitBreakerConfig? config,
-  }) : config = config ?? const CircuitBreakerConfig();
+  CircuitBreaker({CircuitBreakerConfig? config})
+    : config = config ?? const CircuitBreakerConfig();
 
   /// Current state of the circuit breaker
   CircuitBreakerState get state => _state;

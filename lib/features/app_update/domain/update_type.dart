@@ -1,4 +1,1 @@
-enum UpdateType {
-  optional,
-  required,
-}
+enum UpdateType { optional, required }

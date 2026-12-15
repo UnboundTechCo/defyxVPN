@@ -93,7 +93,9 @@ class SpeedTestClient {
       _throwIfCancelled();
 
       if (received < bytes) {
-        throw SpeedTestException('Incomplete download: $received of $bytes bytes');
+        throw SpeedTestException(
+          'Incomplete download: $received of $bytes bytes',
+        );
       }
       return TransferSample(
         bytes: received,

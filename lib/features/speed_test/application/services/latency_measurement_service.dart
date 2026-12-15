@@ -46,7 +46,8 @@ class LatencyMeasurementService {
         consecutiveFailures++;
         debugPrint('Latency ${i + 1}/${step.count} failed: $e');
 
-        if (consecutiveFailures >= SpeedMeasurementConfig.maxConsecutiveFailures) {
+        if (consecutiveFailures >=
+            SpeedMeasurementConfig.maxConsecutiveFailures) {
           throw const SpeedTestException(
             'Network connection failed during the latency test.',
           );
@@ -71,7 +72,9 @@ class LatencyMeasurementService {
           if (isCancelled()) return;
           debugPrint('Speed test warm-up attempt $attempt failed: $e');
           if (attempt >= SpeedMeasurementConfig.maxConsecutiveFailures) {
-            throw SpeedTestException('Could not reach the speed test server: $e');
+            throw SpeedTestException(
+              'Could not reach the speed test server: $e',
+            );
           }
           await Future<void>.delayed(const Duration(milliseconds: 300));
         }

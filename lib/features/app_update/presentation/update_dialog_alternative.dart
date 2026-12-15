@@ -23,7 +23,11 @@ class CustomUpdateDialogAlternative {
           content: Container(
             width: 343.w,
             padding: EdgeInsets.only(
-                left: 31.w, right: 31.w, top: 24.h, bottom: 24.h),
+              left: 31.w,
+              right: 31.w,
+              top: 24.h,
+              bottom: 24.h,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,

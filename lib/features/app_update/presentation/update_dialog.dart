@@ -23,8 +23,10 @@ class CustomUpdateDialog {
           canPop: updateType == UpdateType.optional,
           child: Dialog(
             backgroundColor: Colors.transparent,
-            insetPadding:
-                EdgeInsets.symmetric(horizontal: 28.w, vertical: 24.h),
+            insetPadding: EdgeInsets.symmetric(
+              horizontal: 28.w,
+              vertical: 24.h,
+            ),
             child: Container(
               width: MediaQuery.of(context).size.width - 32.w,
               decoration: BoxDecoration(
@@ -34,7 +36,11 @@ class CustomUpdateDialog {
               child: SingleChildScrollView(
                 child: Padding(
                   padding: EdgeInsets.only(
-                      left: 31.w, right: 31.w, top: 24.h, bottom: 24.h),
+                    left: 31.w,
+                    right: 31.w,
+                    top: 24.h,
+                    bottom: 24.h,
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -53,7 +59,9 @@ class CustomUpdateDialog {
                       if (updateType == UpdateType.optional) ...[
                         Text(
                           description ??
-                              AppLocalizations.of(context).updateOptionalMessage,
+                              AppLocalizations.of(
+                                context,
+                              ).updateOptionalMessage,
                           style: TextStyle(
                             fontSize: 14.sp,
                             color: Colors.grey,
@@ -69,18 +77,23 @@ class CustomUpdateDialog {
                               color: const Color(0x80151920),
                               height: 1.4,
                             ),
-                            text: description ??
-                                AppLocalizations.of(context).updateRequiredMessage,
+                            text:
+                                description ??
+                                AppLocalizations.of(
+                                  context,
+                                ).updateRequiredMessage,
                           ),
                         ),
                       ],
                       if (updateType == UpdateType.optional &&
                           features != null) ...[
                         SizedBox(height: 16.h),
-                        ...features.map((feature) => Padding(
-                              padding: EdgeInsets.only(bottom: 8.h),
-                              child: UpdateFeatureItem(text: feature),
-                            )),
+                        ...features.map(
+                          (feature) => Padding(
+                            padding: EdgeInsets.only(bottom: 8.h),
+                            child: UpdateFeatureItem(text: feature),
+                          ),
+                        ),
                       ],
                       SizedBox(height: 20.h),
                       SizedBox(
@@ -89,9 +102,7 @@ class CustomUpdateDialog {
                         child: ElevatedButton(
                           autofocus: TvSupport.isTv,
                           onPressed: () async {
-                            final url = updateStoreUrl(
-                              GlobalVars.appBuildType,
-                            );
+                            final url = updateStoreUrl(GlobalVars.appBuildType);
                             final uri = Uri.parse(url);
                             if (await canLaunchUrl(uri)) {
                               await launchUrl(uri);
@@ -150,5 +161,4 @@ class CustomUpdateDialog {
       },
     );
   }
-
 }

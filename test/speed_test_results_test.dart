@@ -33,10 +33,7 @@ void main() {
         _sample(52),
         _sample(48),
       ];
-      expect(
-        ResultsCalculatorService.bandwidth(transfers),
-        closeTo(51.6, 0.1),
-      );
+      expect(ResultsCalculatorService.bandwidth(transfers), closeTo(51.6, 0.1));
     });
 
     test('bandwidth uses short transfers when nothing else exists', () {
@@ -154,9 +151,7 @@ void main() {
 
     test('falls back to the sum of cfSpeed entries', () {
       expect(
-        SpeedTestClient.parseServerTime(
-          'cfSpeedA;dur=1.5, cfSpeedB;dur=2.5',
-        ),
+        SpeedTestClient.parseServerTime('cfSpeedA;dur=1.5, cfSpeedB;dur=2.5'),
         const Duration(milliseconds: 4),
       );
     });

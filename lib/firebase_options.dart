@@ -43,25 +43,23 @@ class DefaultFirebaseOptions {
   }
 
   static FirebaseOptions get android => FirebaseOptions(
-        apiKey: dotenv.env['FIREBASE_ANDROID_API_KEY'] ?? '',
-        appId: dotenv.env['FIREBASE_ANDROID_APP_ID'] ?? '',
-        messagingSenderId: dotenv.env['FIREBASE_PROJECT_NUMBER'] ?? '',
-        projectId: dotenv.env['FIREBASE_PROJECT_ID'] ?? '',
-        storageBucket:
-            '${dotenv.env['FIREBASE_PROJECT_ID']}.firebasestorage.app',
-      );
+    apiKey: dotenv.env['FIREBASE_ANDROID_API_KEY'] ?? '',
+    appId: dotenv.env['FIREBASE_ANDROID_APP_ID'] ?? '',
+    messagingSenderId: dotenv.env['FIREBASE_PROJECT_NUMBER'] ?? '',
+    projectId: dotenv.env['FIREBASE_PROJECT_ID'] ?? '',
+    storageBucket: '${dotenv.env['FIREBASE_PROJECT_ID']}.firebasestorage.app',
+  );
 
   // The macOS app has the iOS app's bundle ID, and Firebase allows one Apple
   // app per bundle ID, so both use the same Firebase app.
   static FirebaseOptions get macos => ios;
 
   static FirebaseOptions get ios => FirebaseOptions(
-        apiKey: dotenv.env['FIREBASE_IOS_API_KEY'] ?? '',
-        appId: dotenv.env['FIREBASE_IOS_APP_ID'] ?? '',
-        messagingSenderId: dotenv.env['FIREBASE_PROJECT_NUMBER'] ?? '',
-        projectId: dotenv.env['FIREBASE_PROJECT_ID'] ?? '',
-        storageBucket:
-            '${dotenv.env['FIREBASE_PROJECT_ID']}.firebasestorage.app',
-        iosBundleId: 'de.unboundtech.defyxvpn',
-      );
+    apiKey: dotenv.env['FIREBASE_IOS_API_KEY'] ?? '',
+    appId: dotenv.env['FIREBASE_IOS_APP_ID'] ?? '',
+    messagingSenderId: dotenv.env['FIREBASE_PROJECT_NUMBER'] ?? '',
+    projectId: dotenv.env['FIREBASE_PROJECT_ID'] ?? '',
+    storageBucket: '${dotenv.env['FIREBASE_PROJECT_ID']}.firebasestorage.app',
+    iosBundleId: 'de.unboundtech.defyxvpn',
+  );
 }
