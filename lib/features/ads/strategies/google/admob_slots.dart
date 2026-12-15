@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 /// The AdMob ads and flags that outlive one GoogleAdStrategy (it is
@@ -73,7 +73,7 @@ class AdMobSlots {
       try {
         released.dispose();
       } catch (e) {
-        debugPrint('Error disposing NativeAd: $e');
+        AppLog.error('Error disposing NativeAd: $e');
       }
     });
   }
@@ -85,7 +85,7 @@ class AdMobSlots {
     try {
       next?.dispose();
     } catch (e) {
-      debugPrint('Error disposing NativeAd: $e');
+      AppLog.error('Error disposing NativeAd: $e');
     }
   }
 

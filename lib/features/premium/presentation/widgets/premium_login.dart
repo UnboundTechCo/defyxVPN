@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
 import 'package:defyx_vpn/shared/widgets/buttons/app_button_enums.dart';
 import 'package:defyx_vpn/shared/widgets/app_text_field.dart';
@@ -76,7 +77,7 @@ class _PremiumLoginState extends State<PremiumLogin> {
 
       if (mounted) Navigator.of(context).pop();
     } catch (e, stack) {
-      debugPrint('$e\n$stack');
+      AppLog.error('$e\n$stack');
       ToastUtil.showToast(errorMessage(e, l10n.loginFailed));
     } finally {
       if (mounted) setState(() => isSubmitting = false);

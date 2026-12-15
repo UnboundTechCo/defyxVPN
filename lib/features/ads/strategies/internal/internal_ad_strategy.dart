@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/telemetry/analytics/firebase_analytics_service.dart';
 import 'package:defyx_vpn/features/ads/application/ads_notifier.dart';
 import 'package:defyx_vpn/features/ads/domain/ads_state.dart';
@@ -89,7 +90,7 @@ class InternalAdStrategy implements AdLoadingStrategy {
     // iOS incorrectly resolves empty strings as file:/// URIs causing crashes
     if (imageUrl.isEmpty || !isWebImageUrl(imageUrl)) {
       if (imageUrl.isNotEmpty) {
-        debugPrint(
+        AppLog.warning(
           'Invalid URL in buildAdWidget, refusing to render: $imageUrl',
         );
       }
@@ -107,8 +108,8 @@ class InternalAdStrategy implements AdLoadingStrategy {
 
   /// Hides the ad box when its picture cannot be loaded. Runs once per ad.
   void _handleImageError(BuildContext context, String imageUrl, Object error) {
-    debugPrint('Failed to load internal ad image from: $imageUrl');
-    debugPrint('   Error: $error');
+    AppLog.error('Failed to load internal ad image from: $imageUrl');
+    AppLog.error('   Error: $error');
 
     if (_internalAdImageFailed) return;
     _internalAdImageFailed = true;
@@ -123,7 +124,7 @@ class InternalAdStrategy implements AdLoadingStrategy {
       );
 
       // Clear all ad data so the container disappears completely
-      debugPrint('Clearing ad data due to image load failure');
+      AppLog.error('Clearing ad data due to image load failure');
       container.read(adsProvider.notifier).clearCustomAdData();
     });
   }
@@ -136,13 +137,13 @@ class InternalAdStrategy implements AdLoadingStrategy {
     required bool hasInitialized,
     required Function() onRefreshNeeded,
   }) {
-    debugPrint(
+    AppLog.debug(
       'InternalAdStrategy connection: ${previous.name} -> ${current.name}',
     );
 
     final action = internalAdActionFor(previous, current);
     if (action == InternalAdAction.showAfterDelay) {
-      debugPrint(
+      AppLog.debug(
         'Connected - will load internal ad after network routing stabilizes',
       );
 
@@ -159,14 +160,14 @@ class InternalAdStrategy implements AdLoadingStrategy {
         }
         // One came up meanwhile (the user came back to the app).
         if ((ref.read(adsProvider).customImageUrl ?? '').isNotEmpty) return;
-        debugPrint(
+        AppLog.debug(
           'Network routing delay complete (2.5s) - loading fresh internal ad',
         );
 
         // Load fresh internal ad
         loadAd(ref: ref).then((result) {
           if (result.success) {
-            debugPrint('Fresh internal ad loaded - starting countdown');
+            AppLog.debug('Fresh internal ad loaded - starting countdown');
             ref.read(adsProvider.notifier).startCountdownTimer();
           }
         });
@@ -176,7 +177,7 @@ class InternalAdStrategy implements AdLoadingStrategy {
 
     // Disconnected: the AdMob strategy takes over where AdMob runs.
     if (action == InternalAdAction.clear) {
-      debugPrint('Disconnected - clearing internal ad');
+      AppLog.debug('Disconnected - clearing internal ad');
       ref.read(adsProvider.notifier).stopCountdownTimer();
       ref.read(adsProvider.notifier).clearCustomAdData();
     }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/logging/log.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/core/platform/alert_service.dart';
@@ -79,7 +80,7 @@ class VPN {
     alertService.init();
     DesktopTunnel.instance.onLog = (message) {
       log.addLog('[TUN] $message');
-      debugPrint('[TUN] $message');
+      AppLog.debug('[TUN] $message');
     };
     _loadChangeRootListener();
     log.logAppVersion();
@@ -87,7 +88,7 @@ class VPN {
     // Not awaited: a failure must not become an uncaught error.
     _vpn.bridge
         .setTimezone(offsetInHours.toString())
-        .catchError((Object e) => debugPrint('setTimezone failed: $e'));
+        .catchError((Object e) => AppLog.error('setTimezone failed: $e'));
     _vpnSub = vpnUpdates.listen(_updates.add);
 
     // Android records these natively and forwards them for the in-app log.
@@ -190,7 +191,7 @@ class VPN {
       );
     } catch (e) {
       // A saveFlowline failure must not block splash navigation to the main screen.
-      debugPrint('initVPN failed: $e');
+      AppLog.error('initVPN failed: $e');
     } finally {
       _vpn.read(settingsLoadingProvider.notifier).state = false;
     }

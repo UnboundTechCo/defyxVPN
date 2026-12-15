@@ -1,8 +1,8 @@
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/ads/data/ad_consent_platform.dart';
 import 'package:defyx_vpn/features/ads/domain/ad_consent_rules.dart';
 import 'package:defyx_vpn/features/ads/domain/ad_readiness_state.dart';
-import 'package:flutter/foundation.dart';
 
 /// One step of [AdTrackingPrompt]: the state to save, or null.
 typedef TrackingStep =
@@ -22,10 +22,10 @@ class AdTrackingPrompt {
 
     try {
       final status = await _platform.trackingStatus();
-      debugPrint('ATT status checked: ${status.name}');
+      AppLog.debug('ATT status checked: ${status.name}');
       return withTrackingStatus(current(), status);
     } catch (e) {
-      debugPrint('Failed to check ATT status: $e');
+      AppLog.error('Failed to check ATT status: $e');
       return null;
     }
   }
@@ -36,17 +36,17 @@ class AdTrackingPrompt {
 
     final att = current().attStatus;
     if (att != TrackingStatus.notDetermined) {
-      debugPrint('ℹ ATT already determined: ${att.name}');
+      AppLog.debug('ℹ ATT already determined: ${att.name}');
       return null;
     }
 
     try {
-      debugPrint('Requesting ATT authorization...');
+      AppLog.debug('Requesting ATT authorization...');
       final status = await _platform.requestTracking();
-      debugPrint('ATT authorization result: ${status.name}');
+      AppLog.debug('ATT authorization result: ${status.name}');
       return withTrackingStatus(current(), status);
     } catch (e) {
-      debugPrint('Failed to request ATT authorization: $e');
+      AppLog.error('Failed to request ATT authorization: $e');
       return current().copyWith(lastError: 'ATT request failed: $e');
     }
   }

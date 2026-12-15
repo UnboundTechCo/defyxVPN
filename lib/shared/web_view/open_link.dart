@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/shared/web_view/custom_webview_screen.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
@@ -14,7 +15,7 @@ Future<void> openLink(String url, {String? title}) async {
   try {
     launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
   } catch (e) {
-    debugPrint('Error launching URL: $e');
+    AppLog.error('Error launching URL: $e');
   }
   if (launched || !TvSupport.isTv) return;
 

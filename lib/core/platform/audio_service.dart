@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -24,7 +25,7 @@ final class AudioService extends AlertSub {
       await player.setPlayerMode(PlayerMode.lowLatency);
       await player.setReleaseMode(ReleaseMode.stop);
     } catch (e) {
-      debugPrint('Error initializing audio player: $e');
+      AppLog.error('Error initializing audio player: $e');
     }
   }
 
@@ -36,7 +37,7 @@ final class AudioService extends AlertSub {
     try {
       return await _vpnChannel.invokeMethod<bool>('canPlayAudio') ?? false;
     } catch (e) {
-      debugPrint('Error checking audio support: $e');
+      AppLog.error('Error checking audio support: $e');
       return false;
     }
   }
@@ -61,7 +62,7 @@ final class AudioService extends AlertSub {
                 return player.play(AssetSource('sounds/notification.wav'));
               })
               .catchError((e) {
-                debugPrint('Error playing sound on desktop: $e');
+                AppLog.error('Error playing sound on desktop: $e');
               }),
         );
       } else {
@@ -74,13 +75,13 @@ final class AudioService extends AlertSub {
               await player.stop();
               await player.play(AssetSource('sounds/notification.wav'));
             } catch (e) {
-              debugPrint('Error playing sound in post frame callback: $e');
+              AppLog.error('Error playing sound in post frame callback: $e');
             }
           });
         }
       }
     } catch (e) {
-      debugPrint('Error playing sound: $e');
+      AppLog.error('Error playing sound: $e');
     }
   }
 
@@ -89,7 +90,7 @@ final class AudioService extends AlertSub {
     try {
       await _playSound();
     } catch (e) {
-      debugPrint('Error in success audio: $e');
+      AppLog.error('Error in success audio: $e');
     }
   }
 
@@ -98,7 +99,7 @@ final class AudioService extends AlertSub {
     try {
       await _audioPlayer?.stop();
     } catch (e) {
-      debugPrint('Error stopping sound: $e');
+      AppLog.error('Error stopping sound: $e');
     }
   }
 
@@ -107,7 +108,7 @@ final class AudioService extends AlertSub {
     try {
       // await _playSound();
     } catch (e) {
-      debugPrint('Error in short audio: $e');
+      AppLog.error('Error in short audio: $e');
     }
   }
 
@@ -116,7 +117,7 @@ final class AudioService extends AlertSub {
     try {
       // await _playSound();
     } catch (e) {
-      debugPrint('Error in error audio: $e');
+      AppLog.error('Error in error audio: $e');
     }
   }
 
@@ -125,7 +126,7 @@ final class AudioService extends AlertSub {
     try {
       // await _playSound();
     } catch (e) {
-      debugPrint('Error in heartbeat audio: $e');
+      AppLog.error('Error in heartbeat audio: $e');
     }
   }
 
@@ -134,7 +135,7 @@ final class AudioService extends AlertSub {
       await _audioPlayer?.stop();
       await _audioPlayer?.dispose();
     } catch (e) {
-      debugPrint('Error disposing audio player: $e');
+      AppLog.error('Error disposing audio player: $e');
     }
   }
 }

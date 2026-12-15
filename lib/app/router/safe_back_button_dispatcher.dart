@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:flutter/material.dart';
 import 'package:defyx_vpn/core/telemetry/crash/crash_reporting_service.dart';
 
@@ -12,7 +13,7 @@ class SafeBackButtonDispatcher extends RootBackButtonDispatcher {
     try {
       return await super.didPopRoute();
     } catch (e, stack) {
-      debugPrint('Back press failed: $e');
+      AppLog.error('Back press failed: $e');
       CrashReportingService().recordError(
         e,
         stack,

@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/speed_test/application/speed_test_provider.dart';
 import 'package:defyx_vpn/features/speed_test/application/speed_test_state.dart';
 import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
@@ -60,7 +61,7 @@ class SpeedTestContent extends ConsumerWidget {
   ) {
     if (state.step == SpeedTestStep.ready &&
         !_isConnectionValid(connectionStatus)) {
-      debugPrint(
+      AppLog.debug(
         'Connection not valid, showing loading state. Status: $connectionStatus',
       );
       return const SpeedTestLoadingState();

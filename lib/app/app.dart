@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:defyx_vpn/app/app_frame.dart';
 import 'package:defyx_vpn/app/bootstrap/app_ad_flow.dart';
 import 'package:defyx_vpn/app/router/app_router.dart';
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
@@ -83,9 +84,9 @@ class _AppState extends ConsumerState<App> {
     try {
       final String vpnCacheDir = await VpnBridge().getSharedDirectory();
       await VpnBridge().setCacheDir(vpnCacheDir);
-      debugPrint('VPN cache directory set to: $vpnCacheDir');
+      AppLog.debug('VPN cache directory set to: $vpnCacheDir');
     } catch (e) {
-      debugPrint('Failed to set cache directory: $e');
+      AppLog.error('Failed to set cache directory: $e');
     }
 
     await VPN(container).getVPNStatus();

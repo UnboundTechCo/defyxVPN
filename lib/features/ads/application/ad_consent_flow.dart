@@ -1,8 +1,8 @@
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/ads/data/ad_consent_platform.dart';
 import 'package:defyx_vpn/features/ads/domain/ad_consent_rules.dart';
 import 'package:defyx_vpn/features/ads/domain/ad_readiness_state.dart';
-import 'package:flutter/foundation.dart';
 
 /// What the consent flow drives: the readiness state and its steps.
 abstract interface class AdFlowSteps {
@@ -38,22 +38,24 @@ class AdConsentFlow {
   ) async {
     final state = _steps.current;
     if (!state.canInitializeAdMob) {
-      debugPrint('Cannot initialize AdMob yet: $state');
+      AppLog.warning('Cannot initialize AdMob yet: $state');
       return;
     }
     if (state.adMobInitialized) {
-      debugPrint('ℹ AdMob already initialized');
+      AppLog.debug('ℹ AdMob already initialized');
       return;
     }
 
-    debugPrint('Starting ad initialization flow...');
+    AppLog.debug('Starting ad initialization flow...');
     await _steps.recordAttempt();
 
     try {
       // Step 1: Determine if UMP should run and run UMP flow FIRST (GDPR prompt)
       final att = _steps.current.attStatus;
       final shouldRequestUMP = shouldRequestUmp(att, isIOS: _platform.isIOS);
-      debugPrint('🔍 Should request UMP: $shouldRequestUMP (ATT: ${att.name})');
+      AppLog.debug(
+        '🔍 Should request UMP: $shouldRequestUMP (ATT: ${att.name})',
+      );
 
       // Consent the user gave in an earlier session, as UMP itself reports
       // it, already allows ad requests: set AdMob up now, so the first ad
@@ -64,7 +66,7 @@ class AdConsentFlow {
       // is dropped below.
       Future<void>? earlyStart;
       if (shouldRequestUMP && await _consentFromEarlierSession()) {
-        debugPrint('UMP: consent from an earlier session - AdMob starts now');
+        AppLog.debug('UMP: consent from an earlier session - AdMob starts now');
         earlyStart = _steps.markConsentComplete();
       }
 
@@ -74,7 +76,7 @@ class AdConsentFlow {
       // is required but was not collected (e.g. the form failed to load);
       // the next launch asks again.
       if (shouldRequestUMP && !await _platform.canRequestAds()) {
-        debugPrint('UMP: ads may not be requested yet - AdMob stays off');
+        AppLog.debug('UMP: ads may not be requested yet - AdMob stays off');
         if (earlyStart != null) {
           await earlyStart;
           _steps.revokeConsent();
@@ -87,7 +89,7 @@ class AdConsentFlow {
       // the earlier one are dropped and loaded again with this one.
       if (earlyStart != null && formShown) {
         await earlyStart;
-        debugPrint('UMP: consent answered again - reloading AdMob ads');
+        AppLog.debug('UMP: consent answered again - reloading AdMob ads');
         _steps.revokeConsent();
       }
 
@@ -106,8 +108,8 @@ class AdConsentFlow {
       // Step 4: Mark consent flow complete & initialize AdMob SDK
       await _steps.markConsentComplete();
     } catch (e, stack) {
-      debugPrint('Ad initialization flow failed: $e');
-      debugPrint(stack.toString());
+      AppLog.error('Ad initialization flow failed: $e');
+      AppLog.debug(stack.toString());
       // Don't throw - allow retry
       await _steps.recordError(e.toString());
     }
@@ -124,7 +126,7 @@ class AdConsentFlow {
     try {
       return await _platform.canRequestAds();
     } catch (e) {
-      debugPrint('UMP: earlier consent unknown ($e)');
+      AppLog.error('UMP: earlier consent unknown ($e)');
       return false;
     }
   }

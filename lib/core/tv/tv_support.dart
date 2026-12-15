@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -38,7 +39,7 @@ class TvSupport {
           // touchscreen the app is driven by a remote either way.
           !features.contains('android.hardware.touchscreen');
     } catch (e) {
-      debugPrint('TV detection failed: $e');
+      AppLog.error('TV detection failed: $e');
     }
     if (_isTv) {
       FocusManager.instance.highlightStrategy =

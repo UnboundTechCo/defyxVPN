@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// File-based error log for Windows/Linux, where Crashlytics is unavailable
@@ -28,7 +28,7 @@ class DesktopErrorLogger {
       await file.writeAsString(entry, mode: FileMode.append, flush: true);
       await _rotateIfNeeded(file);
     } catch (e) {
-      debugPrint('DesktopErrorLogger failed to write log: $e');
+      AppLog.error('DesktopErrorLogger failed to write log: $e');
     }
   }
 

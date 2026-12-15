@@ -1,7 +1,7 @@
 import 'dart:async';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/logging/log.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // State class for logs
@@ -61,7 +61,7 @@ class LogsNotifier extends Notifier<LogsState> {
       }
       state = state.copyWith(logs: updated);
     } catch (e) {
-      debugPrint('Error fetching logs: $e');
+      AppLog.error('Error fetching logs: $e');
     }
   }
 

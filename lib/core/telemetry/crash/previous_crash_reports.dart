@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/security/app_integrity.dart';
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:defyx_vpn/core/telemetry/crash/crash_report_text.dart';
@@ -12,7 +13,6 @@ import 'package:defyx_vpn/core/telemetry/crash/desktop/desktop_crash_reporter.da
 import 'package:defyx_vpn/core/telemetry/crash/desktop_error_logger.dart';
 import 'package:defyx_vpn/core/telemetry/crash/go_crash.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
-import 'package:flutter/foundation.dart';
 
 /// Reads reports from earlier runs and from the Apple packet tunnel. Each
 /// input stays on disk until Crashlytics records it or the desktop spool
@@ -90,7 +90,7 @@ class PreviousCrashReports {
         }
       }
     } catch (_) {
-      debugPrint('Could not read all pending crash reports');
+      AppLog.error('Could not read all pending crash reports');
     } finally {
       _polling = false;
     }
@@ -181,7 +181,7 @@ class PreviousCrashReports {
       }
       await file.delete();
     } catch (_) {
-      debugPrint('Could not accept a pending crash report');
+      AppLog.error('Could not accept a pending crash report');
     }
   }
 }

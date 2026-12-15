@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/speed_test/application/speed_test_provider.dart';
 import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
@@ -26,7 +27,7 @@ class SpeedTestReadyState extends ConsumerWidget {
           status == ConnectionStatus.connected) {
         ref.read(speedTestProvider.notifier).startTest();
       } else {
-        debugPrint(
+        AppLog.debug(
           'Button clicked but connection status is $status. Will start when connection is valid.',
         );
       }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/platform/alert_service.dart';
 import 'package:defyx_vpn/features/speed_test/application/services/results_calculator_service.dart';
 import 'package:defyx_vpn/features/speed_test/application/speed_test_measurements.dart';
@@ -9,7 +10,6 @@ import 'package:defyx_vpn/features/speed_test/application/speed_test_state.dart'
 import 'package:defyx_vpn/features/speed_test/data/speed_test_client.dart';
 import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final speedTestProvider = NotifierProvider<SpeedTestNotifier, SpeedTestState>(
@@ -38,14 +38,14 @@ class SpeedTestNotifier extends Notifier<SpeedTestState> {
     _cancelRun();
     _stopConnectionMonitoring();
     state = const SpeedTestState();
-    debugPrint('Speed test stopped and reset');
+    AppLog.debug('Speed test stopped and reset');
   }
 
   Future<void> startTest() async {
     _cancelRun();
     final run = SpeedTestRun();
     _run = run;
-    debugPrint('Cloudflare speed test started');
+    AppLog.debug('Cloudflare speed test started');
 
     state = const SpeedTestState(step: SpeedTestStep.loading);
     _startConnectionMonitoring();
@@ -79,7 +79,7 @@ class SpeedTestNotifier extends Notifier<SpeedTestState> {
       );
     } catch (e) {
       if (run.isCancelled) return;
-      debugPrint('Speed test error: $e');
+      AppLog.error('Speed test error: $e');
       _alertService.error();
       state = state.copyWith(
         errorType: SpeedTestErrorType.testFailed,
@@ -124,11 +124,11 @@ class SpeedTestNotifier extends Notifier<SpeedTestState> {
       connectionStateProvider,
       (previous, next) {
         final status = next.status;
-        debugPrint('Connection status during test: $status');
+        AppLog.debug('Connection status during test: $status');
 
         if (!connectionValidForSpeedTest(status) &&
             speedTestRunning(state.step)) {
-          debugPrint(
+          AppLog.warning(
             'Connection became invalid during speed test, stopping...',
           );
           stopAndResetTest();
@@ -150,7 +150,7 @@ class SpeedTestNotifier extends Notifier<SpeedTestState> {
   SpeedTestResult _finish(SpeedTestRun run) {
     final result = ResultsCalculatorService.calculate(run.samples);
     final stable = ResultsCalculatorService.isStable(result, run.samples);
-    debugPrint(
+    AppLog.error(
       'Speed test completed: '
       'download ${result.downloadSpeed.toStringAsFixed(2)} Mbps, '
       'upload ${result.uploadSpeed.toStringAsFixed(2)} Mbps, '

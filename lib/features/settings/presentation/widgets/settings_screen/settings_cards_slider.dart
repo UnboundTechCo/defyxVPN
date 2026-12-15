@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/cards/settings_donate_widget.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/cards/settings_premium_widget.dart';
@@ -65,7 +66,7 @@ class _SettingsCardsSliderState extends ConsumerState<SettingsCardsSlider> {
         curve: Curves.easeInOut,
       );
     } catch (e) {
-      debugPrint('[Scroll] Error: $e');
+      AppLog.error('[Scroll] Error: $e');
     }
   }
 

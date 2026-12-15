@@ -1,5 +1,5 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/telemetry/analytics/firebase_analytics_service.dart';
-import 'package:flutter/foundation.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Opens an in-house ad's [clickUrl] outside the app, after logging the
@@ -10,13 +10,13 @@ Future<void> openAdClickUrl(
   required FirebaseAnalyticsService analytics,
 }) async {
   if (clickUrl.isEmpty) {
-    debugPrint('No click URL provided for internal ad');
+    AppLog.debug('No click URL provided for internal ad');
     return;
   }
 
   try {
     final uri = Uri.parse(clickUrl);
-    debugPrint('Opening internal ad URL: $clickUrl');
+    AppLog.debug('Opening internal ad URL: $clickUrl');
 
     await analytics.logEvent(
       name: 'ads_internal_ad_clicked',
@@ -25,11 +25,11 @@ Future<void> openAdClickUrl(
 
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
-      debugPrint('Internal ad URL opened successfully');
+      AppLog.debug('Internal ad URL opened successfully');
     } else {
-      debugPrint('Cannot launch URL: $clickUrl');
+      AppLog.warning('Cannot launch URL: $clickUrl');
     }
   } catch (e) {
-    debugPrint('Error opening internal ad URL: $e');
+    AppLog.error('Error opening internal ad URL: $e');
   }
 }

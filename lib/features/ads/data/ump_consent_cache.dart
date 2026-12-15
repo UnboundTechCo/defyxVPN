@@ -1,6 +1,6 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_interface.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
@@ -74,9 +74,11 @@ class UmpConsentCacheService {
       );
 
       await _storage.writeMap(_cacheKey, cache.toJson());
-      debugPrint('UMP consent cached: ${status.name}, canShowAds=$canShowAds');
+      AppLog.debug(
+        'UMP consent cached: ${status.name}, canShowAds=$canShowAds',
+      );
     } catch (e) {
-      debugPrint('Failed to cache UMP consent: $e');
+      AppLog.error('Failed to cache UMP consent: $e');
     }
   }
 
@@ -85,24 +87,24 @@ class UmpConsentCacheService {
     try {
       final json = await _storage.readMap(_cacheKey);
       if (json.isEmpty) {
-        debugPrint('No cached UMP consent found');
+        AppLog.debug('No cached UMP consent found');
         return null;
       }
 
       final cache = ConsentCache.fromJson(json);
 
       if (!cache.isValid) {
-        debugPrint('Cached UMP consent expired (${cache.ageInMinutes}m old)');
+        AppLog.debug('Cached UMP consent expired (${cache.ageInMinutes}m old)');
         await clearCache();
         return null;
       }
 
-      debugPrint(
+      AppLog.debug(
         'Loaded cached UMP consent: ${cache.status.name}, age: ${cache.ageInMinutes}m',
       );
       return cache;
     } catch (e) {
-      debugPrint('Failed to load UMP consent cache: $e');
+      AppLog.error('Failed to load UMP consent cache: $e');
       return null;
     }
   }
@@ -111,9 +113,9 @@ class UmpConsentCacheService {
   Future<void> clearCache() async {
     try {
       await _storage.delete(_cacheKey);
-      debugPrint('UMP consent cache cleared');
+      AppLog.debug('UMP consent cache cleared');
     } catch (e) {
-      debugPrint('Failed to clear UMP consent cache: $e');
+      AppLog.error('Failed to clear UMP consent cache: $e');
     }
   }
 
@@ -152,7 +154,7 @@ class UmpConsentCacheService {
         'isValid': cache.isValid,
       };
     } catch (e) {
-      debugPrint('Failed to get UMP cache stats: $e');
+      AppLog.error('Failed to get UMP cache stats: $e');
       return {'cached': false, 'error': e.toString()};
     }
   }

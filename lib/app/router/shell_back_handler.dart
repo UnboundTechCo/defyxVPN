@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/core/utils/toast_util.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
@@ -68,7 +69,7 @@ class _ShellBackHandlerState extends State<ShellBackHandler> {
         await VpnBridge().moveToBackground();
         return;
       } catch (e) {
-        debugPrint('moveToBackground failed: $e');
+        AppLog.error('moveToBackground failed: $e');
       }
     }
     SystemNavigator.pop();

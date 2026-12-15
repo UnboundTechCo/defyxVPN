@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/core/theme/app_icons.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
@@ -51,7 +52,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       _onNavigate();
     } catch (e) {
       // Fall through to navigation so an unexpected startup error never leaves the user stuck on splash.
-      debugPrint('Splash startup failed: $e');
+      AppLog.error('Splash startup failed: $e');
       _onNavigate();
     }
   }

@@ -1,11 +1,11 @@
 import 'dart:convert';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_interface.dart';
 import 'package:defyx_vpn/core/telemetry/crash/crash_reporting_service.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_group.dart';
-import 'package:flutter/foundation.dart';
 
 /// Reads and writes the settings groups and the saved flowline in secure
 /// storage, under the same keys as before.
@@ -25,7 +25,7 @@ class SettingsStore {
         (key, value) => MapEntry(key, SettingsGroup.fromJson(value)),
       );
     } catch (e) {
-      debugPrint('Failed to load settings: $e');
+      AppLog.error('Failed to load settings: $e');
       return null;
     }
   }
@@ -51,7 +51,7 @@ class SettingsStore {
     try {
       await _storage?.write(SettingsStorageKey.appSettings, jsonString);
     } catch (e, stack) {
-      debugPrint('Failed to save settings: $e');
+      AppLog.error('Failed to save settings: $e');
       CrashReportingService().recordError(
         e,
         stack,

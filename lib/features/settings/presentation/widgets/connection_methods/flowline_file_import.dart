@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/telemetry/crash/crash_reporting_service.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/flowline_service_interface.dart';
@@ -20,7 +21,7 @@ void importFlowlineFile(IFlowlineService flowline) {
     } catch (e, stack) {
       // Android pickers don't always enforce the extension: a binary file
       // fails to decode as UTF-8.
-      debugPrint('Failed to read imported config: $e');
+      AppLog.error('Failed to read imported config: $e');
       CrashReportingService().recordError(
         e,
         stack,

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/ads/data/ad_countdown_store.dart';
 import 'package:defyx_vpn/features/ads/domain/ad_countdown_rules.dart';
 import 'package:defyx_vpn/features/ads/domain/ads_state.dart';
@@ -84,7 +85,7 @@ class AdCountdownController {
     final state = _read();
     if (state.countdown > 0) {
       final newCount = state.countdown - 1;
-      debugPrint(
+      AppLog.debug(
         '⏱️ Countdown: $newCount, rotation=${state.rotationCount}/$maxAdRotations',
       );
       _write(state.copyWith(countdown: newCount));
@@ -94,25 +95,25 @@ class AdCountdownController {
       return;
     }
 
-    debugPrint(
+    AppLog.debug(
       '⏱️ Countdown finished - rotation=${state.rotationCount}/$maxAdRotations',
     );
     if (canRotateAd(state)) {
-      debugPrint(
+      AppLog.debug(
         '🔄 Rotating to next ad (${state.rotationCount + 1}/$maxAdRotations)',
       );
       // The rotation callback restarts the countdown with the new ad.
       onAdShouldRotate?.call();
-      debugPrint('🔄 Ad rotation callback triggered');
+      AppLog.debug('🔄 Ad rotation callback triggered');
       return;
     }
 
-    debugPrint(
+    AppLog.debug(
       '⏱️ Max rotations reached or no next ad - disposing and clearing state',
     );
     _write(withAdsHidden(state));
     onAdShouldDispose?.call();
-    debugPrint('Ad disposal callback triggered');
+    AppLog.debug('Ad disposal callback triggered');
     timer.cancel();
     _store.clear();
   }

@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -47,7 +47,7 @@ class FlowLineNotifier extends Notifier<FlowLineState> {
 
       state = FlowLineState(step: savedStep ?? 0, mode: savedMode ?? '');
     } catch (e) {
-      debugPrint('Error loading saved flow line data: $e');
+      AppLog.error('Error loading saved flow line data: $e');
     }
   }
 
@@ -56,7 +56,7 @@ class FlowLineNotifier extends Notifier<FlowLineState> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt(_flowLineStepKey, state.step);
     } catch (e) {
-      debugPrint('Error saving flow line step: $e');
+      AppLog.error('Error saving flow line step: $e');
     }
   }
 

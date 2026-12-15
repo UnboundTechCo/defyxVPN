@@ -2,6 +2,7 @@
 /// strategies (see [AdsState] for which flag belongs to which).
 library;
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/ads/application/ad_countdown_controller.dart';
 import 'package:defyx_vpn/features/ads/data/ad_countdown_store.dart';
 import 'package:defyx_vpn/features/ads/domain/ads_state.dart';
@@ -51,14 +52,14 @@ class AdsNotifier extends Notifier<AdsState> {
 
   /// Mark that next ad is ready for rotation (pre-loaded)
   void setNextAdReady(bool ready) {
-    debugPrint('Next ad ready: $ready');
+    AppLog.debug('Next ad ready: $ready');
     state = state.copyWith(nextAdReady: ready);
   }
 
   /// Increment rotation count and update timestamp
   void incrementRotationCount() {
     final newCount = state.rotationCount + 1;
-    debugPrint(
+    AppLog.debug(
       'Incrementing rotation count: ${state.rotationCount} -> $newCount',
     );
     state = state.copyWith(
@@ -69,7 +70,7 @@ class AdsNotifier extends Notifier<AdsState> {
 
   /// Reset rotation count (called when connection state changes)
   void resetRotationCount() {
-    debugPrint('Resetting rotation count to 0');
+    AppLog.debug('Resetting rotation count to 0');
     state = state.copyWith(
       rotationCount: 0,
       nextAdReady: false,
@@ -79,7 +80,7 @@ class AdsNotifier extends Notifier<AdsState> {
 
   /// Set ad as loaded (for Google AdMob ads)
   void setAdLoaded(bool isLoaded) {
-    debugPrint('Ad loaded: $isLoaded');
+    AppLog.debug('Ad loaded: $isLoaded');
     state = state.copyWith(
       nativeAdIsLoaded: isLoaded,
       adLoadFailed: false,
@@ -94,7 +95,7 @@ class AdsNotifier extends Notifier<AdsState> {
   ///
   /// NOTE: This does NOT set nativeAdIsLoaded flag. That flag belongs to GoogleAdStrategy.
   void setCustomAdData(String imageUrl, String clickUrl) {
-    debugPrint('Custom ad loaded: $imageUrl');
+    AppLog.debug('Custom ad loaded: $imageUrl');
     state = state.copyWith(
       customImageUrl: imageUrl,
       customClickUrl: clickUrl,
@@ -107,13 +108,13 @@ class AdsNotifier extends Notifier<AdsState> {
 
   /// Mark custom image load as failed
   void setCustomImageLoadFailed() {
-    debugPrint('Custom ad image failed to load');
+    AppLog.error('Custom ad image failed to load');
     state = state.copyWith(customImageLoadFailed: true, adLoadFailed: true);
   }
 
   /// Clear internal/custom ad data (for switching to AdMob ads)
   void clearCustomAdData() {
-    debugPrint('Clearing internal ad data');
+    AppLog.debug('Clearing internal ad data');
     state = state.copyWith(
       customImageUrl: '',
       customClickUrl: '',
@@ -126,14 +127,14 @@ class AdsNotifier extends Notifier<AdsState> {
   /// Register a callback to be notified when ads should be disposed
   /// This allows strategies to clean up their ad instances (e.g., dispose NativeAd)
   void setAdDisposalCallback(VoidCallback callback) {
-    debugPrint('Registered ad disposal callback');
+    AppLog.debug('Registered ad disposal callback');
     _countdown.onAdShouldDispose = callback;
   }
 
   /// Register a callback to be notified when ad should rotate to next
   /// This allows strategies to swap to pre-loaded ad (carousel pattern)
   void setAdRotationCallback(VoidCallback callback) {
-    debugPrint('Registered ad rotation callback');
+    AppLog.debug('Registered ad rotation callback');
     _countdown.onAdShouldRotate = callback;
   }
 
@@ -146,19 +147,19 @@ class AdsNotifier extends Notifier<AdsState> {
 
   /// Unregister the ad disposal callback
   void clearAdDisposalCallback() {
-    debugPrint('Cleared ad disposal callback');
+    AppLog.debug('Cleared ad disposal callback');
     _countdown.onAdShouldDispose = null;
   }
 
   /// Unregister the ad rotation callback
   void clearAdRotationCallback() {
-    debugPrint('Cleared ad rotation callback');
+    AppLog.debug('Cleared ad rotation callback');
     _countdown.onAdShouldRotate = null;
   }
 
   /// Set fallback status to internal ads
   void setFallenBackToInternal(bool hasFallenBack) {
-    debugPrint('Fallen back to internal ads: $hasFallenBack');
+    AppLog.debug('Fallen back to internal ads: $hasFallenBack');
     state = state.copyWith(hasFallenBackToInternal: hasFallenBack);
   }
 
@@ -184,7 +185,7 @@ class AdsNotifier extends Notifier<AdsState> {
   }
 
   void _dispose() {
-    debugPrint('AdsNotifier disposing - stopping countdown timer');
+    AppLog.debug('AdsNotifier disposing - stopping countdown timer');
     // Clear disposal callback
     _countdown.onAdShouldDispose = null;
     // Clear persisted countdown on dispose to prevent zombie timers

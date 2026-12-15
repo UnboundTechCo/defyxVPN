@@ -1,9 +1,9 @@
 import 'dart:io';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/speed_test/domain/speed_measurement_config.dart';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
-import 'package:flutter/foundation.dart';
 
 /// The Dio a speed test run uses: through the VPN core's local proxy when
 /// [routeThroughVpnProxy] is set and the proxy accepts connections,
@@ -17,7 +17,7 @@ Future<({Dio dio, bool useProxy})> openSpeedTestDio({
   final useProxy =
       routeThroughVpnProxy && await _isReachable(proxyHost, proxyPort);
   if (routeThroughVpnProxy && !useProxy) {
-    debugPrint(
+    AppLog.debug(
       'Speed test: VPN proxy $proxyHost:$proxyPort is not reachable, '
       'measuring the direct connection instead',
     );
@@ -47,7 +47,7 @@ Future<({Dio dio, bool useProxy})> openSpeedTestDio({
     },
   );
 
-  debugPrint(
+  AppLog.debug(
     'Speed test: ${useProxy ? 'through the VPN proxy' : 'direct connection'}',
   );
   return (dio: dio, useProxy: useProxy);

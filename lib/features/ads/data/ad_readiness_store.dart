@@ -1,6 +1,6 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/ads/domain/ad_consent_rules.dart';
 import 'package:defyx_vpn/features/ads/domain/ad_readiness_state.dart';
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Saves the ad readiness state in SharedPreferences, and reads (then
@@ -52,7 +52,7 @@ class AdReadinessStore {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(storageKey, state.toJsonString());
     } catch (e) {
-      debugPrint('Failed to persist ad readiness state: $e');
+      AppLog.error('Failed to persist ad readiness state: $e');
     }
   }
 }

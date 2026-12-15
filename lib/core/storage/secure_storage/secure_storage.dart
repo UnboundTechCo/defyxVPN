@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/flutter_secure_storage_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,7 +26,7 @@ final class WindowsSecureStorage implements ISecureStorage {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('$_prefix$key', value);
     } catch (e) {
-      debugPrint('Failed to write $key to secure storage: $e');
+      AppLog.error('Failed to write $key to secure storage: $e');
       rethrow;
     }
   }
@@ -38,7 +38,7 @@ final class WindowsSecureStorage implements ISecureStorage {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('$_prefix$key', jsonString);
     } catch (e) {
-      debugPrint('Error saving map to Windows storage: $e');
+      AppLog.error('Error saving map to Windows storage: $e');
       rethrow;
     }
   }
@@ -53,7 +53,7 @@ final class WindowsSecureStorage implements ISecureStorage {
       }
       return jsonDecode(jsonString) as Map<String, dynamic>;
     } catch (e) {
-      debugPrint('Error reading map from Windows storage: $e');
+      AppLog.error('Error reading map from Windows storage: $e');
       return {};
     }
   }
@@ -69,7 +69,7 @@ final class WindowsSecureStorage implements ISecureStorage {
       //     'WindowsSecureStorage.read($key): hasValue=${value != null}, length=${value?.length ?? 0}');
       return value;
     } catch (e) {
-      debugPrint('Error reading from Windows storage: $e');
+      AppLog.error('Error reading from Windows storage: $e');
       return null;
     }
   }
@@ -80,7 +80,7 @@ final class WindowsSecureStorage implements ISecureStorage {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('$_prefix$key');
     } catch (e) {
-      debugPrint('Error deleting from Windows storage: $e');
+      AppLog.error('Error deleting from Windows storage: $e');
       rethrow;
     }
   }
@@ -97,7 +97,7 @@ final class SecureStorage implements ISecureStorage {
     try {
       await _storage.write(key: key, value: value);
     } catch (e) {
-      debugPrint('Error writing to secure storage: $e');
+      AppLog.error('Error writing to secure storage: $e');
       rethrow;
     }
   }
@@ -108,7 +108,7 @@ final class SecureStorage implements ISecureStorage {
       final jsonString = jsonEncode(map);
       await _storage.write(key: key, value: jsonString);
     } catch (e) {
-      debugPrint('Error saving map: $e');
+      AppLog.error('Error saving map: $e');
       rethrow;
     }
   }
@@ -122,7 +122,7 @@ final class SecureStorage implements ISecureStorage {
       }
       return jsonDecode(jsonString) as Map<String, dynamic>;
     } catch (e) {
-      debugPrint('Error reading map: $e');
+      AppLog.error('Error reading map: $e');
       return {};
     }
   }
@@ -132,7 +132,7 @@ final class SecureStorage implements ISecureStorage {
     try {
       return await _storage.read(key: key);
     } catch (e) {
-      debugPrint('Error reading from secure storage (key: $key): $e');
+      AppLog.error('Error reading from secure storage (key: $key): $e');
       return null;
     }
   }
@@ -142,7 +142,7 @@ final class SecureStorage implements ISecureStorage {
     try {
       await _storage.delete(key: key);
     } catch (e) {
-      debugPrint('Error deleting from secure storage: $e');
+      AppLog.error('Error deleting from secure storage: $e');
       rethrow;
     }
   }

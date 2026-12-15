@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Which version of the privacy notice this install accepted.
@@ -21,7 +21,7 @@ abstract final class PrivacyNoticeRecord {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt(versionKey, version);
     } catch (e) {
-      debugPrint('Failed to store the privacy notice version: $e');
+      AppLog.error('Failed to store the privacy notice version: $e');
     }
   }
 }

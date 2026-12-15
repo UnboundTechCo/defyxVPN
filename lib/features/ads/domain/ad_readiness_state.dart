@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:flutter/foundation.dart';
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 
@@ -129,7 +130,7 @@ class AdReadinessState {
         lastError: json['lastError'] as String?,
       );
     } catch (e) {
-      debugPrint('Failed to parse AdReadinessState: $e');
+      AppLog.error('Failed to parse AdReadinessState: $e');
       return AdReadinessState.initial();
     }
   }
@@ -148,7 +149,7 @@ class AdReadinessState {
       final json = jsonDecode(jsonString) as Map<String, dynamic>;
       return AdReadinessState.fromJson(json);
     } catch (e) {
-      debugPrint('Failed to decode AdReadinessState JSON: $e');
+      AppLog.error('Failed to decode AdReadinessState JSON: $e');
       return AdReadinessState.initial();
     }
   }

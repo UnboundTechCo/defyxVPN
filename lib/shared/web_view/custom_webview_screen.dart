@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/theme/app_colors.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:flutter/material.dart';
@@ -54,7 +55,7 @@ class _CustomWebViewScreenState extends State<CustomWebViewScreen> {
       case WebViewNavigation.openOutside:
         _openOutside(uri);
       case WebViewNavigation.refuse:
-        debugPrint('Web view refused ${uri.scheme}: navigation');
+        AppLog.debug('Web view refused ${uri.scheme}: navigation');
     }
     return NavigationDecision.prevent;
   }
@@ -63,7 +64,7 @@ class _CustomWebViewScreenState extends State<CustomWebViewScreen> {
     try {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (e) {
-      debugPrint('Could not open $uri outside the app: $e');
+      AppLog.error('Could not open $uri outside the app: $e');
     }
   }
 
@@ -92,7 +93,7 @@ class _CustomWebViewScreenState extends State<CustomWebViewScreen> {
     // Only the page's own host is ever loaded directly.
     final start = Uri.tryParse(widget.url);
     if (start == null || !_isAllowed(start)) {
-      debugPrint('Web view refused to open ${widget.url}');
+      AppLog.debug('Web view refused to open ${widget.url}');
       if (start != null && webViewExternalSchemes.contains(start.scheme)) {
         await _openOutside(start);
       }
@@ -107,7 +108,7 @@ class _CustomWebViewScreenState extends State<CustomWebViewScreen> {
       setState(() {});
     }
 
-    debugPrint(
+    AppLog.debug(
       'WebView initialized: Native privacy + continuous cookie blocking',
     );
   }
@@ -119,12 +120,12 @@ class _CustomWebViewScreenState extends State<CustomWebViewScreen> {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
         if (mounted) {
-          debugPrint('Could not launch URL: ${widget.url}');
+          AppLog.error('Could not launch URL: ${widget.url}');
         }
       }
     } catch (e) {
       if (mounted) {
-        debugPrint('Error launching URL: $e');
+        AppLog.error('Error launching URL: $e');
       }
     } finally {
       if (mounted) {

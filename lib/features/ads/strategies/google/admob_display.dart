@@ -1,8 +1,8 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/ads/application/ads_notifier.dart';
 import 'package:defyx_vpn/features/ads/domain/ads_state.dart';
 import 'package:defyx_vpn/features/ads/strategies/google/admob_slots.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Puts the ads of [AdMobSlots] on screen and takes them off: shows the
@@ -46,7 +46,7 @@ class AdMobDisplay {
       return;
     }
 
-    debugPrint('Rotating to the next AdMob ad');
+    AppLog.debug('Rotating to the next AdMob ad');
     _slots.nextFetchFailed = false;
     _slots.release(); // Disposed after the box's cross-fade.
     _slots.hold(next, nextLoadedAt);
@@ -62,7 +62,7 @@ class AdMobDisplay {
     if (!_slots.shownNow) return false;
     _slots.shownNow = false;
     _slots.onScreenAfterDisconnect = false;
-    debugPrint('AdMob ad time is up');
+    AppLog.debug('AdMob ad time is up');
     _slots.release();
     _slots.disposeNext();
     return true;
@@ -76,10 +76,10 @@ class AdMobDisplay {
     if (isShowing(ref)) return;
     final moment = forConnection ? 'connect tap' : 'after disconnect';
     if (!_slots.hasFreshUnseenAd) {
-      debugPrint('No AdMob ad ready ($moment)');
+      AppLog.debug('No AdMob ad ready ($moment)');
       return;
     }
-    debugPrint('Showing the held AdMob ad ($moment)');
+    AppLog.debug('Showing the held AdMob ad ($moment)');
     _slots.shownNow = true;
     _slots.onScreenAfterDisconnect = !forConnection;
     _slots.nextFetchFailed = false;

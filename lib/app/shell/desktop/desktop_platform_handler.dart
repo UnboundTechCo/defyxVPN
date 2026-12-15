@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,7 +19,7 @@ class DesktopPlatformHandler {
   }
 
   static Future<dynamic> _handleMethodCall(MethodCall call) async {
-    debugPrint('DesktopPlatformHandler: Received ${call.method}');
+    AppLog.debug('DesktopPlatformHandler: Received ${call.method}');
 
     switch (call.method) {
       case 'openIntroduction':
@@ -50,14 +51,14 @@ class DesktopPlatformHandler {
         await _handleConnectionStatusClick(call.arguments);
         break;
       default:
-        debugPrint('DesktopPlatformHandler: Unknown method ${call.method}');
+        AppLog.debug('DesktopPlatformHandler: Unknown method ${call.method}');
     }
   }
 
   static Future<void> _openIntroduction() async {
     final context = rootNavigatorKey.currentContext;
     if (context == null || !context.mounted) {
-      debugPrint('DesktopPlatformHandler: Context unavailable');
+      AppLog.debug('DesktopPlatformHandler: Context unavailable');
       return;
     }
 
@@ -75,7 +76,7 @@ class DesktopPlatformHandler {
   static Future<void> _openSpeedTest() async {
     final context = rootNavigatorKey.currentContext;
     if (context == null || !context.mounted) {
-      debugPrint('DesktopPlatformHandler: Context unavailable');
+      AppLog.debug('DesktopPlatformHandler: Context unavailable');
       return;
     }
 
@@ -85,7 +86,7 @@ class DesktopPlatformHandler {
   static Future<void> _openLogs() async {
     final context = rootNavigatorKey.currentContext;
     if (context == null || !context.mounted) {
-      debugPrint('DesktopPlatformHandler: Context unavailable');
+      AppLog.debug('DesktopPlatformHandler: Context unavailable');
       return;
     }
 
@@ -106,7 +107,7 @@ class DesktopPlatformHandler {
   static Future<void> _openPreferences() async {
     final context = rootNavigatorKey.currentContext;
     if (context == null || !context.mounted) {
-      debugPrint('DesktopPlatformHandler: Context unavailable');
+      AppLog.debug('DesktopPlatformHandler: Context unavailable');
       return;
     }
 
@@ -117,14 +118,14 @@ class DesktopPlatformHandler {
     if (arguments is Map) {
       final value = arguments['value'] as bool? ?? true;
       AlertService().setActionEnabled(value);
-      debugPrint('DesktopPlatformHandler: Sound effect set to $value');
+      AppLog.debug('DesktopPlatformHandler: Sound effect set to $value');
     }
   }
 
   static void _setAutoConnect(dynamic arguments) async {
     if (arguments is Map) {
       final value = arguments['value'] as bool? ?? false;
-      debugPrint('DesktopPlatformHandler: Auto-connect set to $value');
+      AppLog.debug('DesktopPlatformHandler: Auto-connect set to $value');
 
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('auto_connect_enabled', value);
@@ -139,11 +140,11 @@ class DesktopPlatformHandler {
     final connectionState = container.read(connectionStateProvider);
 
     if (connectionState.status == ConnectionStatus.disconnected) {
-      debugPrint('DesktopPlatformHandler: Auto-connect triggered from tray');
+      AppLog.debug('DesktopPlatformHandler: Auto-connect triggered from tray');
       try {
         container.read(trayConnectionToggleTriggerProvider.notifier).state++;
       } catch (e) {
-        debugPrint(
+        AppLog.error(
           'DesktopPlatformHandler: Error triggering auto-connect - $e',
         );
       }
@@ -153,7 +154,7 @@ class DesktopPlatformHandler {
   static Future<void> _handleConnectionStatusClick(dynamic arguments) async {
     final context = rootNavigatorKey.currentContext;
     if (context == null || !context.mounted) {
-      debugPrint('DesktopPlatformHandler: Context unavailable');
+      AppLog.debug('DesktopPlatformHandler: Context unavailable');
       return;
     }
 
@@ -167,7 +168,7 @@ class DesktopPlatformHandler {
       status = arguments['status'] as String?;
     }
 
-    debugPrint(
+    AppLog.debug(
       'DesktopPlatformHandler: Connection status click - status: $status',
     );
 
@@ -176,7 +177,7 @@ class DesktopPlatformHandler {
 
     if (connectionState.status == ConnectionStatus.analyzing ||
         connectionState.status == ConnectionStatus.loading) {
-      debugPrint(
+      AppLog.debug(
         'DesktopPlatformHandler: VPN is connecting, showing home screen only',
       );
       return;
@@ -184,12 +185,12 @@ class DesktopPlatformHandler {
 
     if (connectionState.status == ConnectionStatus.connected ||
         connectionState.status == ConnectionStatus.disconnected) {
-      debugPrint('DesktopPlatformHandler: Triggering VPN toggle');
+      AppLog.debug('DesktopPlatformHandler: Triggering VPN toggle');
 
       try {
         container.read(trayConnectionToggleTriggerProvider.notifier).state++;
       } catch (e) {
-        debugPrint('DesktopPlatformHandler: Error triggering toggle - $e');
+        AppLog.error('DesktopPlatformHandler: Error triggering toggle - $e');
       }
     }
   }

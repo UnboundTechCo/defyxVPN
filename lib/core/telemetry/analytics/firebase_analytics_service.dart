@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/telemetry/analytics/desktop_analytics.dart';
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
@@ -45,7 +46,7 @@ class FirebaseAnalyticsService {
       }
       await _analyticsInstance?.logEvent(name: name, parameters: parameters);
     } catch (e) {
-      debugPrint('Analytics error: $e');
+      AppLog.error('Analytics error: $e');
     }
   }
 
@@ -101,7 +102,7 @@ class FirebaseAnalyticsService {
       }
       await _analyticsInstance?.setUserId(id: userId);
     } catch (e) {
-      debugPrint('Analytics error: $e');
+      AppLog.error('Analytics error: $e');
     }
   }
 
@@ -145,7 +146,7 @@ class FirebaseAnalyticsService {
       }
       await _analyticsInstance?.setUserProperty(name: name, value: value);
     } catch (e) {
-      debugPrint('Analytics error: $e');
+      AppLog.error('Analytics error: $e');
     }
   }
 

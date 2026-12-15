@@ -1,9 +1,9 @@
 import 'dart:convert';
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/home/data/models/hint.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/core/l10n/language_provider.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Default fallback hints
@@ -59,7 +59,7 @@ Hint _applyTranslation(Hint hint, String localeCode) {
       );
     }
   } catch (e) {
-    debugPrint('Error applying translation: $e');
+    AppLog.error('Error applying translation: $e');
   }
 
   return hint;
@@ -98,7 +98,7 @@ final selectedHintsProvider = FutureProvider<List<Hint>>((ref) async {
     return localizedHints;
   } catch (e) {
     // On any error, return default hints
-    debugPrint('Error loading hints: $e');
+    AppLog.error('Error loading hints: $e');
     return _defaultHints;
   }
 });

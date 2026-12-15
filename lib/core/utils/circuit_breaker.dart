@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:defyx_vpn/core/logging/app_log.dart';
 
 /// Circuit breaker states
 enum CircuitBreakerState {
@@ -98,7 +98,7 @@ class CircuitBreaker {
 
       case CircuitBreakerState.halfOpen:
         _successCount++;
-        debugPrint(
+        AppLog.debug(
           'Circuit breaker half-open: $_successCount/${config.successThreshold} successes',
         );
         if (_successCount >= config.successThreshold) {
@@ -118,7 +118,7 @@ class CircuitBreaker {
     switch (_state) {
       case CircuitBreakerState.closed:
         _failureCount++;
-        debugPrint(
+        AppLog.error(
           'Circuit breaker failure: $_failureCount/${config.failureThreshold}',
         );
         if (_failureCount >= config.failureThreshold) {
@@ -128,7 +128,7 @@ class CircuitBreaker {
 
       case CircuitBreakerState.halfOpen:
         // Failed during test, back to open
-        debugPrint('Circuit breaker test failed, reopening');
+        AppLog.error('Circuit breaker test failed, reopening');
         _transitionToOpen();
         break;
 
@@ -148,7 +148,7 @@ class CircuitBreaker {
 
   /// Transition to closed state
   void _transitionToClosed() {
-    debugPrint('Circuit breaker closed - normal operation');
+    AppLog.debug('Circuit breaker closed - normal operation');
     _state = CircuitBreakerState.closed;
     _failureCount = 0;
     _successCount = 0;
@@ -157,7 +157,7 @@ class CircuitBreaker {
 
   /// Transition to open state
   void _transitionToOpen() {
-    debugPrint(
+    AppLog.warning(
       'Circuit breaker OPEN - blocking requests for ${config.resetTimeout.inSeconds}s',
     );
     _state = CircuitBreakerState.open;
@@ -167,14 +167,14 @@ class CircuitBreaker {
 
   /// Transition to half-open state
   void _transitionToHalfOpen() {
-    debugPrint('Circuit breaker half-open - testing recovery');
+    AppLog.debug('Circuit breaker half-open - testing recovery');
     _state = CircuitBreakerState.halfOpen;
     _successCount = 0;
   }
 
   /// Reset circuit breaker to closed state (manual override)
   void reset() {
-    debugPrint('Circuit breaker manually reset');
+    AppLog.debug('Circuit breaker manually reset');
     _transitionToClosed();
   }
 

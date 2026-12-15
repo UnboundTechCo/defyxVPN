@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/ads/application/ads_notifier.dart';
 import 'package:defyx_vpn/features/ads/strategies/google/google_ad_strategy.dart';
 import 'package:defyx_vpn/features/ads/strategies/internal/internal_ad_strategy.dart';
@@ -35,7 +36,7 @@ class AdConnectionListener {
   /// disconnected.
   void start() {
     _subscription = _ref.listen(conn.connectionStateProvider, (previous, next) {
-      debugPrint(
+      AppLog.debug(
         'Connection changed: ${previous?.status.name ?? "none"} -> ${next.status.name}',
       );
       onChanged(

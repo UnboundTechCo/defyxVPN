@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/ads/data/ump_consent_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,7 +19,7 @@ class UmpService {
     required WidgetRef ref,
     required VoidCallback onDone,
   }) async {
-    debugPrint('Starting UMP consent flow...');
+    AppLog.debug('Starting UMP consent flow...');
     return requestConsent(onDone: onDone);
   }
 
@@ -41,7 +42,7 @@ class UmpService {
     final consentInfo = ConsentInformation.instance;
     final params = ConsentRequestParameters(tagForUnderAgeOfConsent: false);
 
-    debugPrint('Requesting UMP consent info update...');
+    AppLog.debug('Requesting UMP consent info update...');
     consentInfo.requestConsentInfoUpdate(
       params,
       () => _onConsentInfoSuccess(
@@ -62,7 +63,7 @@ class UmpService {
   }) async {
     try {
       final status = await consentInfo.getConsentStatus();
-      debugPrint('📋 UMP consent status: ${status.name}');
+      AppLog.debug('📋 UMP consent status: ${status.name}');
 
       if (await consentInfo.isConsentFormAvailable() &&
           status == ConsentStatus.required) {
@@ -76,13 +77,13 @@ class UmpService {
         onDone();
       }
     } catch (e) {
-      debugPrint('⚠️ Error in _onConsentInfoSuccess: $e');
+      AppLog.error('⚠️ Error in _onConsentInfoSuccess: $e');
       onDone();
     }
   }
 
   void _onConsentInfoFailure(FormError error, VoidCallback onDone) {
-    debugPrint('UMP consent info request failed: ${error.message}');
+    AppLog.error('UMP consent info request failed: ${error.message}');
     onDone();
   }
 
@@ -91,31 +92,31 @@ class UmpService {
     VoidCallback onDone,
     VoidCallback onFormShown,
   ) {
-    debugPrint('UMP consent form loaded, showing to user...');
+    AppLog.debug('UMP consent form loaded, showing to user...');
     onFormShown();
     form.show((FormError? error) => _onFormDismissed(error, onDone));
   }
 
   void _onFormLoadFailed(FormError error, VoidCallback onDone) {
-    debugPrint('UMP consent form failed to load: ${error.message}');
+    AppLog.error('UMP consent form failed to load: ${error.message}');
     onDone();
   }
 
   void _onFormDismissed(FormError? error, VoidCallback onDone) async {
     try {
       if (error != null) {
-        debugPrint(
+        AppLog.error(
           '⚠️ UMP consent form dismissed with error: ${error.message}',
         );
       } else {
-        debugPrint('✅ UMP consent form completed');
+        AppLog.debug('✅ UMP consent form completed');
       }
 
       // Cache consent status after form dismissal
       final status = await ConsentInformation.instance.getConsentStatus();
       await _cacheConsentStatus(status);
     } catch (e) {
-      debugPrint('⚠️ Error handling form dismissal: $e');
+      AppLog.error('⚠️ Error handling form dismissal: $e');
     } finally {
       onDone();
     }
@@ -136,7 +137,7 @@ class UmpService {
         canRequestAds: canRequestAds,
       );
     } catch (e) {
-      debugPrint('Failed to cache UMP consent: $e');
+      AppLog.error('Failed to cache UMP consent: $e');
     }
   }
 
@@ -145,7 +146,7 @@ class UmpService {
     if (_cacheService != null) {
       final cachedResult = await _cacheService.getCachedCanShowAds();
       if (cachedResult != null) {
-        debugPrint('Using cached canShowAds: $cachedResult');
+        AppLog.debug('Using cached canShowAds: $cachedResult');
         return cachedResult;
       }
     }

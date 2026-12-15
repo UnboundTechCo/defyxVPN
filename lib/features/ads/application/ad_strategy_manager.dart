@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/ads/application/ad_connection_listener.dart';
 import 'package:defyx_vpn/features/ads/application/ad_environment_notifier.dart';
 import 'package:defyx_vpn/features/ads/application/ad_strategy_selector.dart'
@@ -135,7 +136,7 @@ class AdStrategyManager {
       now: DateTime.now(),
     );
     if (!due) return;
-    debugPrint('Back in the app while connected - showing an in-house ad');
+    AppLog.debug('Back in the app while connected - showing an in-house ad');
     _returnAdLoading = true;
     _internalStrategy
         .showOnReturn(_ref)
@@ -172,13 +173,13 @@ class AdStrategyManager {
 
   /// Dispose strategies and subscriptions
   void dispose() {
-    debugPrint('AdStrategyManager - Disposing');
+    AppLog.debug('AdStrategyManager - Disposing');
     _replaced = true;
     _environmentSubscription?.close();
     _connection.close();
     _internalStrategy.dispose();
     _googleStrategy?.dispose();
-    debugPrint('AdStrategyManager - Disposed');
+    AppLog.debug('AdStrategyManager - Disposed');
   }
 
   InternalAdStrategy get internalStrategy => _internalStrategy;

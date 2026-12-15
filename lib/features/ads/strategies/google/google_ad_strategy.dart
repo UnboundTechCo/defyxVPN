@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/ads/application/ads_notifier.dart';
 import 'package:defyx_vpn/features/ads/domain/ads_state.dart';
 import 'package:defyx_vpn/features/ads/domain/ad_load_result.dart';
@@ -100,7 +101,7 @@ class GoogleAdStrategy implements AdLoadingStrategy {
   void dropAds(Ref ref) {
     _slots.consentEpoch++;
     _preloader.retry.reset();
-    debugPrint('AdMob ads dropped: the consent changed');
+    AppLog.debug('AdMob ads dropped: the consent changed');
     if (_slots.shownNow) {
       _display.hide(ref);
     } else {
@@ -125,7 +126,7 @@ class GoogleAdStrategy implements AdLoadingStrategy {
     try {
       return AdWidget(ad: ad);
     } catch (e) {
-      debugPrint('Error rendering AdWidget: $e');
+      AppLog.error('Error rendering AdWidget: $e');
       return const SizedBox.shrink();
     }
   }
@@ -142,7 +143,7 @@ class GoogleAdStrategy implements AdLoadingStrategy {
     required bool hasInitialized,
     required Function() onRefreshNeeded,
   }) {
-    debugPrint(
+    AppLog.debug(
       'GoogleAdStrategy connection: ${previous.name} -> ${current.name} '
       '(held: ${_slots.ad != null})',
     );
@@ -188,11 +189,10 @@ class GoogleAdStrategy implements AdLoadingStrategy {
 
   @override
   void dispose() {
-    debugPrint('GoogleAdStrategy disposed');
+    AppLog.debug('GoogleAdStrategy disposed');
     _disposed = true;
     _preloader.close();
-    // The callback holds this instance's Ref, which is dead from here on. A
-    // replacement strategy registers its own.
+    // They hold this instance's dead Ref; a replacement registers its own.
     _adsNotifier?.clearAdDisposalCallback();
     _adsNotifier?.clearAdPreloadCallback();
     _adsNotifier?.clearAdRotationCallback();

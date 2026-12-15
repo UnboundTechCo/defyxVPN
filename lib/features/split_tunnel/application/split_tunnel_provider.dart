@@ -1,10 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_interface.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ports.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -38,7 +38,7 @@ class SplitTunnelNotifier extends Notifier<SplitTunnelConfig> {
         jsonDecode(raw) as Map<String, dynamic>,
       );
     } catch (e) {
-      debugPrint('Failed to load split tunnel settings: $e');
+      AppLog.error('Failed to load split tunnel settings: $e');
     }
   }
 
@@ -50,7 +50,7 @@ class SplitTunnelNotifier extends Notifier<SplitTunnelConfig> {
         jsonEncode(config.toJson()),
       );
     } catch (e) {
-      debugPrint('Failed to save split tunnel settings: $e');
+      AppLog.error('Failed to save split tunnel settings: $e');
     }
   }
 

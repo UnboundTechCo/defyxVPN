@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/ads/application/ad_director_provider.dart';
 import 'package:defyx_vpn/features/ads/application/ad_environment_notifier.dart';
 import 'package:defyx_vpn/features/ads/application/ad_readiness_coordinator.dart';
@@ -5,7 +6,6 @@ import 'package:defyx_vpn/features/ads/data/ump_service.dart';
 import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart'
     as conn;
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Starts the consent check and AdMob setup once the app allows it, and
@@ -50,7 +50,7 @@ class AppAdFlow {
       if (next.canLoadAds && !previous.canLoadAds) {
         final connectionState = _ref.read(conn.connectionStateProvider).status;
         if (connectionState == conn.ConnectionStatus.disconnected) {
-          debugPrint('Consent complete & disconnected - triggering ad load');
+          AppLog.debug('Consent complete & disconnected - triggering ad load');
           Future.delayed(const Duration(milliseconds: 100), () {
             _ref.read(adStrategyManagerProvider)?.preloadGoogleAd();
           });
@@ -68,7 +68,7 @@ class AppAdFlow {
     final environment = _ref.read(adEnvironmentProvider).valueOrNull;
     if (environment == null) return; // Server settings not saved yet.
     if (!environment.shouldInitializeAdMob) {
-      debugPrint('Using in-house ads only ($environment)');
+      AppLog.debug('Using in-house ads only ($environment)');
       return;
     }
     if (!_ref.read(adReadinessCoordinatorProvider).canInitializeAdMob) return;

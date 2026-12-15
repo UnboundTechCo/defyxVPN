@@ -1,6 +1,6 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/telemetry/crash/desktop/crash_firebase_project.dart';
 import 'package:defyx_vpn/core/telemetry/crash/desktop/desktop_crash_firestore.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Where the anonymous crash-intake session's refresh token is kept.
@@ -42,6 +42,6 @@ Future<void> deleteCrashCredentials(String key) async {
   try {
     await desktopCrashCredentials.delete(key: key);
   } catch (_) {
-    debugPrint('Could not clear the desktop crash credentials');
+    AppLog.error('Could not clear the desktop crash credentials');
   }
 }

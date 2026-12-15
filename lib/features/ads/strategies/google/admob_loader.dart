@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/telemetry/analytics/firebase_analytics_service.dart';
 import 'package:defyx_vpn/features/ads/application/ad_readiness_coordinator.dart';
 import 'package:defyx_vpn/features/ads/application/ads_notifier.dart';
@@ -10,7 +11,6 @@ import 'package:defyx_vpn/features/ads/strategies/google/admob_preflight.dart';
 import 'package:defyx_vpn/features/ads/strategies/google/admob_request.dart';
 import 'package:defyx_vpn/features/ads/strategies/google/admob_slots.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ports.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
@@ -37,7 +37,7 @@ class AdMobLoader {
     try {
       final adUnitId = AdHelper.adUnitId;
       if (adUnitId.isEmpty) {
-        debugPrint('$logPrefix No ad unit ID configured for this platform');
+        AppLog.debug('$logPrefix No ad unit ID configured for this platform');
         return AdLoadResult.failure(
           errorCode: 'NO_AD_UNIT_ID',
           errorMessage: 'No ad unit ID configured',
@@ -49,7 +49,7 @@ class AdMobLoader {
       final hasNetwork = await network.checkConnectivity();
       if (replaced()) return adMobReplacedWhileLoading();
       if (!hasNetwork) {
-        debugPrint('$logPrefix No network connectivity');
+        AppLog.debug('$logPrefix No network connectivity');
         return AdLoadResult.failure(
           errorCode: '2',
           errorMessage: 'Network unavailable',
@@ -100,13 +100,13 @@ class AdMobLoader {
       );
 
       // Load ad
-      debugPrint('Loading ad from AdMob...');
+      AppLog.debug('Loading ad from AdMob...');
       ad.load();
 
       // Wait for result
       return await completer.future;
     } catch (e) {
-      debugPrint('Error creating NativeAd: $e');
+      AppLog.error('Error creating NativeAd: $e');
       return AdLoadResult.failure(errorCode: '0', errorMessage: e.toString());
     }
   }

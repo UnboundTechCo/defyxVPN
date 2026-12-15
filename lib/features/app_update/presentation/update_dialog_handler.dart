@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/app_update/domain/update_version.dart';
 import 'package:flutter/material.dart';
 import 'package:defyx_vpn/features/app_update/presentation/update_dialog.dart';
@@ -41,7 +42,7 @@ class UpdateDialogHandler {
           break;
       }
     } catch (e) {
-      debugPrint('Error checking for updates: $e');
+      AppLog.error('Error checking for updates: $e');
     } finally {
       _busy = false;
     }

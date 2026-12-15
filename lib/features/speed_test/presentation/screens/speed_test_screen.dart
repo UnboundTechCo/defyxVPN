@@ -54,7 +54,7 @@ class _SpeedTestScreenState extends ConsumerState<SpeedTestScreen> {
       try {
         ref.read(speedTestProvider.notifier).stopAndResetTest();
       } catch (e) {
-        debugPrint('Speed test provider already disposed: $e');
+        AppLog.error('Speed test provider already disposed: $e');
       }
     });
     super.dispose();

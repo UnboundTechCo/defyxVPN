@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/telemetry/crash/desktop/crash_firebase_project.dart';
 import 'package:defyx_vpn/core/telemetry/crash/desktop/crash_frames.dart';
 import 'package:defyx_vpn/core/telemetry/crash/desktop/crash_ids.dart';
@@ -181,7 +182,7 @@ class DesktopCrashReporter {
       try {
         await action();
       } catch (_) {
-        debugPrint('Could not update the desktop crash queue');
+        AppLog.error('Could not update the desktop crash queue');
       }
     });
     return _diskWork;

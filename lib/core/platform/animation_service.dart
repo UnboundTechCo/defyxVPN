@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:battery_plus/battery_plus.dart';
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -29,9 +30,9 @@ class AnimationService {
         } catch (_) {
           _batteryLevel = 100;
         }
-      }, onError: (Object e) => debugPrint('Battery state failed: $e'));
+      }, onError: (Object e) => AppLog.error('Battery state failed: $e'));
     } catch (e) {
-      debugPrint('Error initializing animation service: $e');
+      AppLog.error('Error initializing animation service: $e');
     }
   }
 

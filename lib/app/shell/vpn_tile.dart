@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:defyx_vpn/app/router/app_router.dart';
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_tile_action.dart';
@@ -34,7 +35,7 @@ class VpnTile {
       if (premium == null) return;
       _channel
           .invokeMethod('setTilePremium', {'premium': premium})
-          .catchError((Object e) => debugPrint('setTilePremium failed: $e'));
+          .catchError((Object e) => AppLog.error('setTilePremium failed: $e'));
     }, fireImmediately: true);
 
     // A tap that started the app, then any that brings it back to front.
@@ -52,7 +53,7 @@ class VpnTile {
     try {
       name = await _channel.invokeMethod<String>('takeTileAction');
     } on PlatformException catch (e) {
-      debugPrint('takeTileAction failed: $e');
+      AppLog.error('takeTileAction failed: $e');
       return;
     }
     final action = VpnTileAction.values.asNameMap()[name];

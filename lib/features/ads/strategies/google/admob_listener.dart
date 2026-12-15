@@ -1,11 +1,11 @@
 import 'dart:async';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/telemetry/analytics/firebase_analytics_service.dart';
 import 'package:defyx_vpn/features/ads/application/ads_notifier.dart';
 import 'package:defyx_vpn/features/ads/domain/ad_load_result.dart';
 import 'package:defyx_vpn/features/ads/strategies/google/ad_unit_ids.dart';
 import 'package:defyx_vpn/features/ads/strategies/google/admob_slots.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
@@ -26,7 +26,7 @@ NativeAdListener adMobListener({
     onAdLoaded: (ad) {
       // Requested under a consent that no longer holds.
       if (epoch != slots.consentEpoch) {
-        debugPrint('$logPrefix Ad loaded after a consent change - dropped');
+        AppLog.debug('$logPrefix Ad loaded after a consent change - dropped');
         ad.dispose();
         if (!completer.isCompleted) {
           completer.complete(
@@ -38,7 +38,7 @@ NativeAdListener adMobListener({
         }
         return;
       }
-      debugPrint('$logPrefix Ad loaded successfully');
+      AppLog.debug('$logPrefix Ad loaded successfully');
 
       if (forRotation) {
         slots.holdNext(ad as NativeAd);
@@ -60,7 +60,7 @@ NativeAdListener adMobListener({
       }
     },
     onAdFailedToLoad: (ad, error) {
-      debugPrint(
+      AppLog.error(
         '$logPrefix Ad failed to load: ${error.code} - ${error.message}',
       );
       ad.dispose();
@@ -86,7 +86,7 @@ NativeAdListener adMobListener({
     },
     onAdClicked: (ad) {
       final rotationPosition = ref.read(adsProvider).rotationCount;
-      debugPrint('NativeAd clicked (rotation $rotationPosition)');
+      AppLog.debug('NativeAd clicked (rotation $rotationPosition)');
       analytics.logEvent(
         // Not 'ad_click': AdMob logs that itself when linked to Firebase.
         name: 'admob_ad_click',
@@ -100,7 +100,7 @@ NativeAdListener adMobListener({
     onAdImpression: (ad) {
       if (identical(ad, slots.ad)) slots.adSeen = true;
       final rotationPosition = ref.read(adsProvider).rotationCount;
-      debugPrint('NativeAd impression (rotation $rotationPosition)');
+      AppLog.debug('NativeAd impression (rotation $rotationPosition)');
       analytics.logEvent(
         // Not 'ad_impression': AdMob logs that itself (with revenue)
         // when linked to Firebase; the same name would double count.
@@ -118,7 +118,7 @@ NativeAdListener adMobListener({
       final revenueUsd = valueMicros / 1000000.0;
       final eCPM = revenueUsd * 1000;
 
-      debugPrint(
+      AppLog.debug(
         'Ad revenue earned: \$$revenueUsd USD (eCPM: \$$eCPM, rotation: $rotationPosition)',
       );
 

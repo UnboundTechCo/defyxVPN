@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:flutter/foundation.dart';
 
 /// Whether this Android install is one of our builds, by its signing
@@ -36,7 +37,7 @@ class AppIntegrity {
     // Unknown (the lookup failed): counted as ours.
     _official =
         found.isEmpty || found.any((s) => official.contains(s.toUpperCase()));
-    if (!_official) debugPrint('Signed with an unknown certificate: $found');
+    if (!_official) AppLog.debug('Signed with an unknown certificate: $found');
   }
 
   @visibleForTesting

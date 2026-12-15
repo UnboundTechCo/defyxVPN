@@ -1,9 +1,9 @@
 import 'dart:io';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/ads/application/advertise_director.dart';
 import 'package:defyx_vpn/features/ads/domain/ad_environment.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Works out [AdEnvironment] and works it out again whenever new flowline
@@ -54,7 +54,7 @@ class AdEnvironmentNotifier extends Notifier<AsyncValue<AdEnvironment>> {
         final adMobDisabled = await _isAdMobDisabled();
         if (_disposed) return;
         if (adMobDisabled == null) {
-          debugPrint('Ad environment: waiting for flowline settings');
+          AppLog.debug('Ad environment: waiting for flowline settings');
           continue;
         }
 
@@ -64,13 +64,13 @@ class AdEnvironmentNotifier extends Notifier<AsyncValue<AdEnvironment>> {
           shouldInitializeAdMob: _isMobile && !adMobDisabled,
         );
         if (state.valueOrNull != environment) {
-          debugPrint('Ad environment: $environment');
+          AppLog.debug('Ad environment: $environment');
           state = AsyncValue.data(environment);
         }
       } while (_refreshAgain && !_disposed);
     } catch (e) {
       // Keep the last decision; the next settings save tries again.
-      debugPrint('Ad environment: could not be worked out: $e');
+      AppLog.error('Ad environment: could not be worked out: $e');
     } finally {
       _refreshing = false;
     }

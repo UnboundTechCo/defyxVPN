@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
@@ -21,15 +22,15 @@ Interceptor errorLoggingInterceptor() {
 /// Log error details (only in debug mode)
 void _logError(DioException error) {
   if (kDebugMode) {
-    debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    debugPrint(
+    AppLog.debug('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    AppLog.error(
       '❌ ERROR [${error.response?.statusCode}] => ${error.requestOptions.uri}',
     );
-    debugPrint('Type: ${error.type}');
-    debugPrint('Message: ${error.message}');
+    AppLog.error('Type: ${error.type}');
+    AppLog.error('Message: ${error.message}');
     if (error.response != null) {
-      debugPrint('Response: ${error.response?.data}');
+      AppLog.error('Response: ${error.response?.data}');
     }
-    debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    AppLog.debug('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
   }
 }

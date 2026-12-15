@@ -1,10 +1,10 @@
 import 'dart:io';
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter/foundation.dart';
 import 'dart:math';
 
 class AdvertiseDirector {
@@ -49,7 +49,7 @@ class AdvertiseDirector {
   static Future<Map<String, String>> getRandomCustomAd(Ref ref) async {
     final String currentTimeZone =
         (await FlutterTimezone.getLocalTimezone()).identifier;
-    debugPrint('Ad Manager - Getting ad for timezone: $currentTimeZone');
+    AppLog.debug('Ad Manager - Getting ad for timezone: $currentTimeZone');
 
     final adversies = await ref
         .read(secureStorageProvider)
@@ -61,7 +61,7 @@ class AdvertiseDirector {
       // Try timezone-specific ads first
       if (advertiseMap.containsKey(currentTimeZone)) {
         final adsData = advertiseMap[currentTimeZone] as List<dynamic>;
-        debugPrint(
+        AppLog.debug(
           '📍 Ad Manager - Found ${adsData.length} timezone-specific ads',
         );
         if (adsData.isNotEmpty) {
@@ -70,7 +70,7 @@ class AdvertiseDirector {
           final selectedAd = adsData[randomIndex] as List<dynamic>;
 
           if (selectedAd.length >= 2) {
-            debugPrint('Ad Manager - Selected timezone ad #$randomIndex');
+            AppLog.debug('Ad Manager - Selected timezone ad #$randomIndex');
             return {
               'imageUrl': selectedAd[0] as String,
               'clickUrl': selectedAd[1] as String,
@@ -82,7 +82,7 @@ class AdvertiseDirector {
       // Fallback to "General" ads if no timezone-specific ads
       if (advertiseMap.containsKey('General')) {
         final adsData = advertiseMap['General'] as List<dynamic>;
-        debugPrint(
+        AppLog.warning(
           '📍 Ad Manager - Using "General" fallback ads (${adsData.length} available)',
         );
         if (adsData.isNotEmpty) {
@@ -91,7 +91,7 @@ class AdvertiseDirector {
           final selectedAd = adsData[randomIndex] as List<dynamic>;
 
           if (selectedAd.length >= 2) {
-            debugPrint('Ad Manager - Selected General ad #$randomIndex');
+            AppLog.debug('Ad Manager - Selected General ad #$randomIndex');
             return {
               'imageUrl': selectedAd[0] as String,
               'clickUrl': selectedAd[1] as String,

@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/telemetry/analytics/firebase_analytics_service.dart';
 import 'package:defyx_vpn/features/ads/application/ads_notifier.dart';
 import 'package:defyx_vpn/features/ads/application/advertise_director.dart';
@@ -70,7 +71,7 @@ class InternalAdLoader {
       ref.read(adsProvider.notifier).setCustomAdData(imageUrl, clickUrl);
       return const AdLoadResult.success();
     } catch (e) {
-      debugPrint('Failed to load internal ad: $e');
+      AppLog.error('Failed to load internal ad: $e');
       return _fail(
         ref,
         code: 'LOAD_ERROR',

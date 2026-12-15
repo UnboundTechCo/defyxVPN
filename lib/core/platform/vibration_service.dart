@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:flutter/services.dart';
 import 'package:defyx_vpn/core/platform/alert_sub.dart';
 
@@ -11,7 +11,7 @@ final class VibrationService extends AlertSub {
     try {
       hasAction = await _channel.invokeMethod<bool>('hasVibrator') ?? false;
     } catch (e) {
-      debugPrint('Error checking vibrator: $e');
+      AppLog.error('Error checking vibrator: $e');
       hasAction = false;
     }
   }
@@ -27,7 +27,7 @@ final class VibrationService extends AlertSub {
     try {
       await _channel.invokeMethod('vibrate', {'duration': duration});
     } catch (e) {
-      debugPrint('Error in vibration: $e');
+      AppLog.error('Error in vibration: $e');
     }
   }
 
@@ -56,7 +56,7 @@ final class VibrationService extends AlertSub {
     try {
       await _channel.invokeMethod('cancel');
     } catch (e) {
-      debugPrint('Error canceling vibration: $e');
+      AppLog.error('Error canceling vibration: $e');
     }
   }
 }

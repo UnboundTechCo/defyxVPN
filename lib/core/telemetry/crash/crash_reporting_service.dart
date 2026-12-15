@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:defyx_vpn/core/telemetry/crash/desktop/crash_kinds.dart';
 import 'package:defyx_vpn/core/telemetry/crash/desktop/desktop_crash_reporter.dart';
@@ -36,7 +37,7 @@ class CrashReportingService {
     CrashType type = CrashType.exception,
   }) async {
     if (_isDesktopPlatform) {
-      debugPrint('Crash report (desktop): $exception');
+      AppLog.error('Crash report (desktop): $exception');
       if (exception != null) {
         await DesktopCrashReporter.instance.enqueue(
           source: source,
@@ -57,7 +58,7 @@ class CrashReportingService {
         information: information,
       );
     } catch (e) {
-      debugPrint('Failed to record error to Crashlytics: $e');
+      AppLog.error('Failed to record error to Crashlytics: $e');
     }
   }
 
@@ -73,7 +74,7 @@ class CrashReportingService {
   /// Record a Flutter error (from FlutterErrorDetails)
   Future<void> recordFlutterFatalError(FlutterErrorDetails errorDetails) async {
     if (_isDesktopPlatform) {
-      debugPrint('Flutter error (desktop): ${errorDetails.exception}');
+      AppLog.error('Flutter error (desktop): ${errorDetails.exception}');
       await recordError(
         errorDetails.exception,
         errorDetails.stack,
@@ -85,7 +86,7 @@ class CrashReportingService {
     try {
       await _crashlyticsInstance?.recordFlutterFatalError(errorDetails);
     } catch (e) {
-      debugPrint('Failed to record Flutter error to Crashlytics: $e');
+      AppLog.error('Failed to record Flutter error to Crashlytics: $e');
     }
   }
 
@@ -96,7 +97,7 @@ class CrashReportingService {
     try {
       await _crashlyticsInstance?.setCustomKey(key, value);
     } catch (e) {
-      debugPrint('Failed to set custom key in Crashlytics: $e');
+      AppLog.error('Failed to set custom key in Crashlytics: $e');
     }
   }
 
@@ -107,21 +108,21 @@ class CrashReportingService {
     try {
       await _crashlyticsInstance?.setUserIdentifier(userId);
     } catch (e) {
-      debugPrint('Failed to set user ID in Crashlytics: $e');
+      AppLog.error('Failed to set user ID in Crashlytics: $e');
     }
   }
 
   /// Log a message to Crashlytics (appears in crash reports as breadcrumb)
   Future<void> log(String message) async {
     if (_isDesktopPlatform) {
-      debugPrint('Crash log (desktop): $message');
+      AppLog.error('Crash log (desktop): $message');
       return;
     }
 
     try {
       await _crashlyticsInstance?.log(message);
     } catch (e) {
-      debugPrint('Failed to log to Crashlytics: $e');
+      AppLog.error('Failed to log to Crashlytics: $e');
     }
   }
 
@@ -151,7 +152,7 @@ class CrashReportingService {
         fatal: false,
       );
     } catch (e) {
-      debugPrint('Failed to record VPN error to Crashlytics: $e');
+      AppLog.error('Failed to record VPN error to Crashlytics: $e');
     }
   }
 }

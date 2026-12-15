@@ -1,11 +1,10 @@
 import 'dart:async';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/features/app_update/domain/update_version.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn.dart';
-import 'package:flutter/foundation.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ports.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
@@ -52,7 +51,7 @@ class MainScreenLogic {
     try {
       return await VPN(ProviderScope.containerOf(ref.context)).nextConfig();
     } catch (e) {
-      debugPrint('Next config failed: $e');
+      AppLog.error('Next config failed: $e');
       return false;
     }
   }

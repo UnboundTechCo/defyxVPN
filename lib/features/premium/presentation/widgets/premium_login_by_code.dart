@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
 import 'package:defyx_vpn/shared/widgets/buttons/app_button_enums.dart';
 import 'package:defyx_vpn/shared/widgets/app_text_field.dart';
@@ -61,8 +62,7 @@ class _PremiumLoginByCodeState extends ConsumerState<PremiumLoginByCode> {
 
       if (mounted) Navigator.of(context).pop();
     } catch (e, stackTrace) {
-      debugPrint('Login by code failed: $e');
-      debugPrintStack(stackTrace: stackTrace);
+      AppLog.error('Login by code failed: $e', stackTrace);
       ToastUtil.showToast(errorMessage(e, l10n.loginFailed));
     } finally {
       if (mounted) setState(() => isSubmitting = false);

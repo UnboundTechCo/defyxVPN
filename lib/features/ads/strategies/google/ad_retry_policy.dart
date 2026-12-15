@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/ads/domain/ad_load_result.dart';
 import 'package:flutter/foundation.dart';
 
@@ -44,18 +45,18 @@ class AdMobRetry {
   /// retries are left.
   void schedule(AdLoadResult result, VoidCallback retry) {
     if (!isRetryableAdLoad(result)) {
-      debugPrint(
+      AppLog.error(
         'AdMob load failed (${result.errorCode}: ${result.errorMessage}) - '
         'not retried',
       );
       return;
     }
     if (_attempt >= adMobRetryDelays.length) {
-      debugPrint('AdMob load failed (${result.errorCode}) - no retries left');
+      AppLog.error('AdMob load failed (${result.errorCode}) - no retries left');
       return;
     }
     final delay = adMobRetryDelays[_attempt++];
-    debugPrint(
+    AppLog.error(
       'AdMob load failed (${result.errorCode}: ${result.errorMessage}) - '
       'retrying in ${delay.inSeconds}s',
     );

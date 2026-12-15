@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/logging/log.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/features/logs/application/log_viewer_notifier.dart';
@@ -54,7 +55,7 @@ class _LogPopupContentState extends ConsumerState<LogPopupContent> {
           //   curve: Curves.easeOut,
           // );
         } catch (e) {
-          debugPrint('Error scrolling to bottom: $e');
+          AppLog.error('Error scrolling to bottom: $e');
         }
       }
     });

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:math';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/telemetry/analytics/desktop_analytics_payload.dart';
 import 'package:defyx_vpn/core/telemetry/analytics/measurement_transport.dart';
 import 'package:flutter/foundation.dart';
@@ -66,7 +67,7 @@ class DesktopAnalytics {
       );
       await _send(body);
     } catch (e) {
-      debugPrint('Desktop analytics error: $e');
+      AppLog.error('Desktop analytics error: $e');
     }
   }
 
@@ -92,7 +93,7 @@ class DesktopAnalytics {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_clientIdKey);
     } catch (e) {
-      debugPrint('Failed to reset desktop analytics: $e');
+      AppLog.error('Failed to reset desktop analytics: $e');
     }
   }
 
@@ -112,7 +113,7 @@ class DesktopAnalytics {
       final info = await PackageInfo.fromPlatform();
       _userProperties.putIfAbsent('app_version', () => info.version);
     } catch (e) {
-      debugPrint('Desktop analytics: no app version: $e');
+      AppLog.error('Desktop analytics: no app version: $e');
     }
   }
 

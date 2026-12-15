@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:defyx_vpn/features/speed_test/data/speed_test_client.dart';
@@ -38,13 +39,15 @@ class LatencyMeasurementService {
         samples.latenciesMs.add((ping.inMicroseconds / 1000).round());
         consecutiveFailures = 0;
         onSample();
-        debugPrint('Latency ${i + 1}/${step.count}: ${ping.inMilliseconds} ms');
+        AppLog.debug(
+          'Latency ${i + 1}/${step.count}: ${ping.inMilliseconds} ms',
+        );
       } catch (e) {
         if (isCancelled()) return;
         samples.latencyFailures++;
         samples.requestFailures++;
         consecutiveFailures++;
-        debugPrint('Latency ${i + 1}/${step.count} failed: $e');
+        AppLog.error('Latency ${i + 1}/${step.count} failed: $e');
 
         if (consecutiveFailures >=
             SpeedMeasurementConfig.maxConsecutiveFailures) {
@@ -70,7 +73,7 @@ class LatencyMeasurementService {
           break;
         } catch (e) {
           if (isCancelled()) return;
-          debugPrint('Speed test warm-up attempt $attempt failed: $e');
+          AppLog.error('Speed test warm-up attempt $attempt failed: $e');
           if (attempt >= SpeedMeasurementConfig.maxConsecutiveFailures) {
             throw SpeedTestException(
               'Could not reach the speed test server: $e',

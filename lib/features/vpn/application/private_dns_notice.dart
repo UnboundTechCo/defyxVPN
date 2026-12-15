@@ -1,9 +1,9 @@
 import 'dart:io';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ui_port.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// With Private DNS set to a hostname, Android sends all DNS to that server
@@ -38,7 +38,7 @@ class PrivateDnsNotice {
         await _vpnBridge.openNetworkSettings();
       }
     } catch (e) {
-      debugPrint('Private DNS notice failed: $e');
+      AppLog.error('Private DNS notice failed: $e');
     }
   }
 }

@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -84,7 +85,7 @@ class LanguageNotifier extends Notifier<LanguageState> {
         orElse: () => AppLanguage.english,
       );
     } catch (e) {
-      debugPrint('🌍 Error detecting device language: $e');
+      AppLog.error('🌍 Error detecting device language: $e');
       return AppLanguage.english;
     }
   }

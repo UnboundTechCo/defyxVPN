@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/flowline_service_interface.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/flowline_settings.dart';
 import 'package:defyx_vpn/features/connection_methods/application/account_methods_filter.dart';
@@ -13,7 +14,6 @@ import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flow_line_provider.dart';
 import 'package:defyx_vpn/core/telemetry/crash/desktop_error_logger.dart';
 import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -90,7 +90,7 @@ class FlowlineService implements IFlowlineService {
           .read(settingsProvider.notifier)
           .updateSettingsBasedOnFlowLine();
     } catch (e, stack) {
-      debugPrint('Failed to drop account methods: $e');
+      AppLog.error('Failed to drop account methods: $e');
       await DesktopErrorLogger().logError(
         'FlowlineService.dropAccountMethods',
         e,
@@ -127,7 +127,7 @@ class FlowlineService implements IFlowlineService {
         // Pass to core for decoding and verification
         final verifiedFlowLine = await decodeAndVerifyFlowline(flowLine);
         if (verifiedFlowLine.isEmpty) {
-          debugPrint('Flowline verification failed in core');
+          AppLog.error('Flowline verification failed in core');
           return;
         }
         _container.read(flowLineProvider.notifier).setMode("offline");
@@ -148,7 +148,9 @@ class FlowlineService implements IFlowlineService {
         // A structurally-empty/placeholder blob (e.g. "{}") must never overwrite
         // previously-saved good data (would corrupt flowLineKey with "null").
         if (decoded is! Map || decoded['flowLine'] == null) {
-          debugPrint('Flowline payload has no flowLine data, skipping save');
+          AppLog.warning(
+            'Flowline payload has no flowLine data, skipping save',
+          );
           return;
         }
 
@@ -174,7 +176,7 @@ class FlowlineService implements IFlowlineService {
         }
       } catch (e, stack) {
         // Cached flowline may be from an incompatible older/newer schema; skip this write rather than crash startup.
-        debugPrint('Failed to parse/save flowline: $e');
+        AppLog.error('Failed to parse/save flowline: $e');
         await DesktopErrorLogger().logError(
           'FlowlineService.saveFlowline',
           e,
@@ -182,7 +184,7 @@ class FlowlineService implements IFlowlineService {
         );
       }
     } else {
-      debugPrint('Flowline is empty, cannot save');
+      AppLog.warning('Flowline is empty, cannot save');
     }
   }
 

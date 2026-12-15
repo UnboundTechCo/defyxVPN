@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:flutter/foundation.dart';
 import 'package:defyx_vpn/firebase_options.dart';
 import 'package:defyx_vpn/features/vpn/data/desktop/tunnel/tunnel_process.dart';
@@ -66,7 +67,7 @@ void main(List<String> arguments) async {
   try {
     prefs = await SharedPreferences.getInstance();
   } catch (e) {
-    debugPrint('Failed to load SharedPreferences: $e');
+    AppLog.error('Failed to load SharedPreferences: $e');
     await DesktopErrorLogger().logError('SharedPreferences.getInstance', e);
   }
 
@@ -86,7 +87,7 @@ void main(List<String> arguments) async {
       }
       await prefs.setString(lastAppVersionKey, currentVersion);
     } catch (e) {
-      debugPrint('Failed to run version-gated cache clear: $e');
+      AppLog.error('Failed to run version-gated cache clear: $e');
       await DesktopErrorLogger().logError('VersionGatedCacheClear', e);
     }
   }
@@ -99,7 +100,7 @@ void main(List<String> arguments) async {
     vpnCacheDir = await VpnBridge().getSharedDirectory();
     await VpnBridge().setCacheDir(vpnCacheDir);
   } catch (e) {
-    debugPrint('Failed to set cache directory: $e');
+    AppLog.error('Failed to set cache directory: $e');
     await DesktopErrorLogger().logError('setCacheDir', e);
   }
 
@@ -129,7 +130,7 @@ void main(List<String> arguments) async {
         DeviceOrientation.landscapeRight,
       ]);
     } catch (e) {
-      debugPrint('Could not set orientations: $e');
+      AppLog.error('Could not set orientations: $e');
     }
   }
 

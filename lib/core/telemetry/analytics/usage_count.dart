@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:defyx_vpn/core/config/global_vars.dart';
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/security/app_integrity.dart';
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
@@ -73,7 +74,7 @@ class UsageCount {
         prefs.getKeys().isEmpty ? 'new' : 'existing',
       );
     } catch (e) {
-      debugPrint('Failed to record the install state: $e');
+      AppLog.error('Failed to record the install state: $e');
     }
   }
 
@@ -91,9 +92,9 @@ class UsageCount {
       if (due == null) return;
       final body = await _body(due);
       await due.save(prefs);
-      if (!await send(body)) debugPrint('Usage count not taken');
+      if (!await send(body)) AppLog.debug('Usage count not taken');
     } catch (e) {
-      debugPrint('Usage count failed: $e');
+      AppLog.error('Usage count failed: $e');
     } finally {
       _sending = false;
     }

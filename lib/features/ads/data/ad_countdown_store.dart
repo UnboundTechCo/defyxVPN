@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// When the running ad countdown started, in SharedPreferences. Failures
@@ -14,11 +14,11 @@ class AdCountdownStore {
     try {
       final prefs = await SharedPreferences.getInstance();
       if (prefs.getInt(startKey) != null) {
-        debugPrint('Clearing persisted countdown from previous session');
+        AppLog.debug('Clearing persisted countdown from previous session');
         await clear();
       }
     } catch (e) {
-      debugPrint('Error loading persisted countdown: $e');
+      AppLog.error('Error loading persisted countdown: $e');
     }
   }
 
@@ -26,9 +26,9 @@ class AdCountdownStore {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt(startKey, at.millisecondsSinceEpoch);
-      debugPrint('Saved countdown start time');
+      AppLog.debug('Saved countdown start time');
     } catch (e) {
-      debugPrint('Error saving countdown start time: $e');
+      AppLog.error('Error saving countdown start time: $e');
     }
   }
 
@@ -36,9 +36,9 @@ class AdCountdownStore {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(startKey);
-      debugPrint('Cleared persisted countdown');
+      AppLog.debug('Cleared persisted countdown');
     } catch (e) {
-      debugPrint('Error clearing countdown: $e');
+      AppLog.error('Error clearing countdown: $e');
     }
   }
 }

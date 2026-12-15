@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/utils/toast_util.dart';
 import 'package:defyx_vpn/features/settings/application/connection_method_group.dart';
@@ -32,7 +33,7 @@ class SettingsNotifier extends Notifier<SettingsState> {
     await _updateConnectionMethodFromFlowLine(SettingsText());
     _ensureStaticGroups();
     _isInitialized = true;
-    debugPrint('Settings initialized');
+    AppLog.debug('Settings initialized');
   }
 
   Future<void> _saveSettings() async {
@@ -85,7 +86,7 @@ class SettingsNotifier extends Notifier<SettingsState> {
             : syncedConnectionMethodGroup(saved, flowline, text),
       );
     } catch (e) {
-      debugPrint('Error updating connection method: $e');
+      AppLog.error('Error updating connection method: $e');
       final flowline = await _store.loadFlowline();
       _updateGroup(_defaultConnectionGroup(flowline, text));
     }

@@ -1,6 +1,6 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/vpn/data/app_traffic.dart';
 import 'package:defyx_vpn/shared/layout/main_screen_background.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart';
@@ -86,7 +86,7 @@ class ConnectionStateNotifier extends Notifier<ConnectionState> {
           // Check if this is a status event
           if (statusEvent.containsKey('status')) {
             final String vpnStatus = statusEvent['status'] as String;
-            debugPrint('VPN status: $vpnStatus');
+            AppLog.debug('VPN status: $vpnStatus');
             // Update the state based on the VPN status from iOS
             switch (state.status) {
               case ConnectionStatus.analyzing:
@@ -107,7 +107,7 @@ class ConnectionStateNotifier extends Notifier<ConnectionState> {
         }
       },
       onError: (dynamic error) {
-        debugPrint('Error from VPN event channel: $error');
+        AppLog.error('Error from VPN event channel: $error');
         // On error, assume we're disconnected
         setDisconnected();
       },
@@ -127,9 +127,9 @@ class ConnectionStateNotifier extends Notifier<ConnectionState> {
       } else {
         await prefs.remove(_connectedAtKey);
       }
-      debugPrint('Saved connection state: ${state.status}');
+      AppLog.debug('Saved connection state: ${state.status}');
     } catch (e) {
-      debugPrint('Error saving connection state: $e');
+      AppLog.error('Error saving connection state: $e');
     }
   }
 

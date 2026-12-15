@@ -1,5 +1,5 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 
 /// Whether Google's generate_204 answers through [dio]: the internet is
 /// reachable. Never throws.
@@ -16,7 +16,7 @@ Future<bool> checkInternetReachable(Dio dio) async {
     );
     return response.statusCode == 204 || response.statusCode == 200;
   } catch (e) {
-    debugPrint('Network connectivity check failed: $e');
+    AppLog.error('Network connectivity check failed: $e');
     return false;
   }
 }

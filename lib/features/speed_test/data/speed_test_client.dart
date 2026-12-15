@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
@@ -149,7 +150,7 @@ class SpeedTestClient {
         cancelToken: cancelToken,
       );
     } catch (e) {
-      debugPrint('Speed test: failed to log results: $e');
+      AppLog.error('Speed test: failed to log results: $e');
     }
   }
 

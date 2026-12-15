@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/home/presentation/dialogs/privacy_notice/privacy_notice_body.dart';
@@ -103,7 +104,7 @@ class _PrivacyNoticeDialogState extends State<PrivacyNoticeDialog> {
         Navigator.of(context).pop();
       }
     } catch (e) {
-      debugPrint('Error in _handleGotIt: $e');
+      AppLog.error('Error in _handleGotIt: $e');
       if (!mounted) return;
       setState(() => _isLoading = false);
       Navigator.of(context).pop();

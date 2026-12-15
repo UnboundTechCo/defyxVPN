@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/security/app_integrity.dart';
 import 'package:defyx_vpn/core/telemetry/consent/consent_region.dart';
 import 'package:defyx_vpn/core/telemetry/analytics/desktop_analytics.dart';
@@ -87,7 +88,7 @@ class TelemetryConsent {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_key, granted);
     } catch (e) {
-      debugPrint('Failed to store telemetry consent: $e');
+      AppLog.error('Failed to store telemetry consent: $e');
     }
     await _apply(discardStored: !granted);
   }
@@ -116,7 +117,7 @@ class TelemetryConsent {
         await FirebaseCrashlytics.instance.deleteUnsentReports();
       }
     } catch (e) {
-      debugPrint('Failed to apply telemetry consent: $e');
+      AppLog.error('Failed to apply telemetry consent: $e');
     }
     await PreviousCrashReports.instance.poll();
   }

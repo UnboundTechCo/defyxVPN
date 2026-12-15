@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:defyx_vpn/features/speed_test/data/speed_test_client.dart';
@@ -61,7 +62,9 @@ class BandwidthMeasurementService {
       if (isCancelled()) return;
       if (_clock.elapsed >= SpeedMeasurementConfig.phaseTimeBudget &&
           _results.isNotEmpty) {
-        debugPrint('$_label: time budget used, skipping the remaining steps');
+        AppLog.warning(
+          '$_label: time budget used, skipping the remaining steps',
+        );
         _finished = true;
         return;
       }
@@ -95,14 +98,14 @@ class BandwidthMeasurementService {
         }
         onSample();
 
-        debugPrint(
+        AppLog.debug(
           '$_label ${i + 1}/${step.count} ($sizeLabel): '
           '${sample.mbps.toStringAsFixed(2)} Mbps '
           'in ${sample.duration.inMilliseconds} ms',
         );
 
         if (_isSaturated(durations)) {
-          debugPrint(
+          AppLog.warning(
             '$_label: transfers take over '
             '${SpeedMeasurementConfig.finishRequestDuration.inMilliseconds} ms, '
             'skipping larger sizes',
@@ -114,7 +117,7 @@ class BandwidthMeasurementService {
         if (isCancelled()) return;
         samples.requestFailures++;
         consecutiveFailures++;
-        debugPrint('$_label ${i + 1}/${step.count} ($sizeLabel) failed: $e');
+        AppLog.error('$_label ${i + 1}/${step.count} ($sizeLabel) failed: $e');
 
         if (consecutiveFailures >=
             SpeedMeasurementConfig.maxConsecutiveFailures) {

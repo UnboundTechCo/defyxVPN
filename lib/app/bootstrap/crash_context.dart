@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/core/config/global_vars.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart'
@@ -81,20 +82,20 @@ class CrashContext {
       FirebaseCrashlytics.instance.setCustomKey(key, value).catchError((
         Object e,
       ) {
-        debugPrint('Failed to set crash key $key: $e');
+        AppLog.error('Failed to set crash key $key: $e');
       });
     } catch (e) {
-      debugPrint('Failed to set crash key $key: $e');
+      AppLog.error('Failed to set crash key $key: $e');
     }
   }
 
   static void _log(String message) {
     try {
       FirebaseCrashlytics.instance.log(message).catchError((Object e) {
-        debugPrint('Failed to add crash log line: $e');
+        AppLog.error('Failed to add crash log line: $e');
       });
     } catch (e) {
-      debugPrint('Failed to add crash log line: $e');
+      AppLog.error('Failed to add crash log line: $e');
     }
   }
 }

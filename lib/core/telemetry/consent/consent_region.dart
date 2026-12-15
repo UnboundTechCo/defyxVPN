@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 
@@ -30,7 +31,7 @@ class ConsentRegion {
         const Duration(seconds: 2),
       )).identifier;
     } catch (e) {
-      debugPrint('Time zone unknown: $e');
+      AppLog.error('Time zone unknown: $e');
     }
     _requiresOptIn = decide(
       zone: zone,
