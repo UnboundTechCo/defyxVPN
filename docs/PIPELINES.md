@@ -10,7 +10,7 @@ CI.
 | Workflow | File | Trigger | What it does |
 | --- | --- | --- | --- |
 | Release a New Version | `release-new-version.yml` | Manual, on `release` | Bumps `pubspec.yaml`, commits, starts `build.yml` with publish on |
-| Build (orchestrator) | `build.yml` | Push to `release`, or manual | Checks the DXcore lock, builds every platform, publishes |
+| Build (orchestrator) | `build.yml` | Push to `release` or `pre-release`, or manual | Checks the DXcore lock, builds every platform, publishes (pre-releases to testers only) |
 | Update DXcore lock | `update-dxcore-lock.yml` | Called by `build.yml`, or manual | Pins the newest DXcore release through a pull request |
 | Android | `android.yml` | Called by `build.yml` | Play AABs (phone + TV) and GitHub APKs |
 | iOS | `ios.yml` | Called by `build.yml` | Signed IPA, optional TestFlight upload |
@@ -78,6 +78,39 @@ platform builds and uploads artifacts to the run, nothing leaves GitHub.
 workflow builds any branch, from the pinned lock. With `publish` ticked it
 also publishes, but only from `release`, and only a version without a tag
 yet. Use a manual run with `publish` off to check a branch before merging.
+
+### Pre-release track
+
+The `pre-release` branch puts a build in testers' hands before it reaches
+`release`. A push there publishes when:
+
+- its version (`X.Y.Z` in `pubspec.yaml`) has not been released, that is,
+  tag `vX.Y.Z` doesn't exist; and
+- its build number (`+N`) is above the build of the newest release tag and
+  of the newest pre-release tag. Google Play and TestFlight refuse a build
+  number they have seen, and the two tracks share them.
+
+The `plan` job then tags `vX.Y.Z-pre.<n>` at the commit (`n` counts up per
+version) and the run publishes to:
+
+| Destination | As |
+| --- | --- |
+| GitHub | a pre-release, published once its files are up, never marked latest |
+| Google Play | `internal` (phone) and `tv:internal`, as drafts, as on `release` |
+| TestFlight | iOS and macOS builds, for testers; nothing is submitted for review |
+| Telegram | the usual post, with the version as `vX.Y.Z-pre.<n> (pre-release for testers)` |
+
+The Microsoft Store never gets a pre-release. A push that doesn't qualify
+builds every platform and publishes nothing; the run's summary says which
+rule held it back. To publish the next pre-release, raise the `+N` in
+`pubspec.yaml` (and the version, once it has been released) and push.
+
+Re-runs work as on `release`: a commit that already has a pre-release tag
+publishes again under that tag, and Run workflow on `pre-release` with
+`publish` ticked and `from-run` sends an earlier run's files.
+
+`release` checks the other way: a new release whose build number is not
+above the newest pre-release's fails in `plan`, before anything is built.
 
 ## DXcore lock
 
