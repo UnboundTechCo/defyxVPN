@@ -1,7 +1,6 @@
 # Entries may only shrink or be removed. See docs/refactoring/REFACTORING_PLAN.md §4.3.
 # Files over 200 lines: <lines> <path>.
 775 lib/features/ads/strategies/google/google_ad_strategy.dart
-309 lib/features/ads/strategies/internal/internal_ad_strategy.dart
 223 lib/features/premium/data/api/premium_api_service.dart
 398 lib/features/premium/data/purchase/balance_purchase_service.dart
 349 lib/features/speed_test/application/speed_test_provider.dart

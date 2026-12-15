@@ -1,29 +1,22 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:defyx_vpn/features/ads/application/advertise_director.dart';
-import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
-import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
+
 import 'package:defyx_vpn/core/telemetry/analytics/firebase_analytics_service.dart';
 import 'package:defyx_vpn/features/ads/application/ads_notifier.dart';
-import 'package:defyx_vpn/features/ads/presentation/internal_ad_view.dart';
 import 'package:defyx_vpn/features/ads/domain/ad_load_result.dart';
+import 'package:defyx_vpn/features/ads/presentation/internal_ad_view.dart';
 import 'package:defyx_vpn/features/ads/strategies/ad_loading_strategy.dart';
+import 'package:defyx_vpn/features/ads/strategies/internal/ad_click_opener.dart';
+import 'package:defyx_vpn/features/ads/strategies/internal/internal_ad_connection_policy.dart';
+import 'package:defyx_vpn/features/ads/strategies/internal/internal_ad_loader.dart';
+import 'package:defyx_vpn/features/ads/strategies/internal/internal_ad_url.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Strategy for loading and displaying internal/custom ads
-///
-/// This strategy handles ads served from the app's own backend.
-/// Shows ads ONLY when VPN is connected (all users, including Iranian users).
-///
-/// Behavior:
-/// - Connected state: Load and display internal ad with its countdown
-/// - Back in the app while connected: another one, at most every few
-///   minutes (AdStrategyManager.onAppReturned)
-/// - Disconnected state: Clear ad data (GoogleAdStrategy handles disconnected for non-Iranian users)
-/// - Iranian users: Will see internal ads only when connected, nothing when disconnected
-///
-/// Handles internal ads ONLY - does not manage AdMob ads.
+/// In-house ads from the app's own backend, for every user, shown only
+/// while connected: one when the connection comes up, and one for a user
+/// back in the app at most every few minutes (see
+/// AdStrategyManager.onAppReturned). Does not manage AdMob ads.
 class InternalAdStrategy implements AdLoadingStrategy {
   bool _internalAdImageFailed = false;
   final FirebaseAnalyticsService _analytics = FirebaseAnalyticsService();
@@ -70,93 +63,16 @@ class InternalAdStrategy implements AdLoadingStrategy {
     ads.startCountdownTimer();
   }
 
-  Future<AdLoadResult> _load(Ref ref, {required String shownAt}) async {
-    // Premium users see no ads, in-house ones included.
-    if (!ref.read(adsAllowedProvider)) {
-      return const AdLoadResult.failure(
-        errorCode: 'PREMIUM',
-        errorMessage: 'No ads for premium users',
+  Future<AdLoadResult> _load(Ref ref, {required String shownAt}) =>
+      InternalAdLoader(_analytics).load(
+        ref,
+        shownAt: shownAt,
+        onAccepted: () {
+          // Reset failure flag for new ad attempt
+          _internalAdImageFailed = false;
+          _shownAt = shownAt;
+        },
       );
-    }
-
-    try {
-      // Track load attempt
-      await _analytics.logEvent(
-        name: 'ads_internal_ad_load_attempt',
-        parameters: {'shown_at': shownAt},
-      );
-
-      // Load ad data from backend
-      final adData = await AdvertiseDirector.getRandomCustomAd(ref);
-      final imageUrl = adData['imageUrl'] ?? '';
-      final clickUrl = adData['clickUrl'] ?? '';
-
-      if (imageUrl.isEmpty) {
-        await _analytics.logEvent(
-          name: 'ads_internal_ad_load_failure',
-          parameters: {'error_code': 'NO_AD'},
-        );
-
-        ref
-            .read(adsProvider.notifier)
-            .setAdLoadFailed(
-              errorCode: 'NO_AD',
-              errorMessage: 'No internal ads available',
-            );
-        return AdLoadResult.failure(
-          errorCode: 'NO_AD',
-          errorMessage: 'No internal ads available',
-        );
-      }
-
-      // Validate URL format before using it (safety check for iOS network issue)
-      if (!imageUrl.startsWith('http://') && !imageUrl.startsWith('https://')) {
-        await _analytics.logEvent(
-          name: 'ads_internal_ad_load_failure',
-          parameters: {'error_code': 'INVALID_URL', 'url': imageUrl},
-        );
-
-        ref
-            .read(adsProvider.notifier)
-            .setAdLoadFailed(
-              errorCode: 'INVALID_URL',
-              errorMessage: 'Invalid ad URL format',
-            );
-        return AdLoadResult.failure(
-          errorCode: 'INVALID_URL',
-          errorMessage: 'Invalid ad URL format: $imageUrl',
-        );
-      }
-
-      // Track success
-      await _analytics.logEvent(
-        name: 'ads_internal_ad_load_success',
-        parameters: {'shown_at': shownAt},
-      );
-
-      // Reset failure flag for new ad attempt
-      _internalAdImageFailed = false;
-      _shownAt = shownAt;
-      ref.read(adsProvider.notifier).setCustomAdData(imageUrl, clickUrl);
-
-      return const AdLoadResult.success();
-    } catch (e) {
-      debugPrint('Failed to load internal ad: $e');
-
-      await _analytics.logEvent(
-        name: 'ads_internal_ad_load_failure',
-        parameters: {'error': e.toString()},
-      );
-
-      ref
-          .read(adsProvider.notifier)
-          .setAdLoadFailed(errorCode: 'LOAD_ERROR', errorMessage: e.toString());
-      return AdLoadResult.failure(
-        errorCode: 'LOAD_ERROR',
-        errorMessage: e.toString(),
-      );
-    }
-  }
 
   @override
   Widget buildAdWidget({
@@ -170,8 +86,7 @@ class InternalAdStrategy implements AdLoadingStrategy {
     // Validate URL format before rendering (defensive check to prevent iOS file:/// error)
     // CRITICAL: Never pass empty or malformed URLs to Image.network on iOS
     // iOS incorrectly resolves empty strings as file:/// URIs causing crashes
-    if (imageUrl.isEmpty ||
-        (!imageUrl.startsWith('http://') && !imageUrl.startsWith('https://'))) {
+    if (imageUrl.isEmpty || !isWebImageUrl(imageUrl)) {
       if (imageUrl.isNotEmpty) {
         debugPrint(
           'Invalid URL in buildAdWidget, refusing to render: $imageUrl',
@@ -183,35 +98,10 @@ class InternalAdStrategy implements AdLoadingStrategy {
     return InternalAdView(
       imageUrl: imageUrl,
       backgroundColor: backgroundColor,
-      onTap: () => _openClickUrl(clickUrl),
+      onTap: () =>
+          openAdClickUrl(clickUrl, shownAt: _shownAt, analytics: _analytics),
       onImageError: (error) => _handleImageError(context, imageUrl, error),
     );
-  }
-
-  Future<void> _openClickUrl(String clickUrl) async {
-    if (clickUrl.isEmpty) {
-      debugPrint('No click URL provided for internal ad');
-      return;
-    }
-
-    try {
-      final uri = Uri.parse(clickUrl);
-      debugPrint('Opening internal ad URL: $clickUrl');
-
-      await _analytics.logEvent(
-        name: 'ads_internal_ad_clicked',
-        parameters: {'click_url': clickUrl, 'shown_at': _shownAt},
-      );
-
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-        debugPrint('Internal ad URL opened successfully');
-      } else {
-        debugPrint('Cannot launch URL: $clickUrl');
-      }
-    } catch (e) {
-      debugPrint('Error opening internal ad URL: $e');
-    }
   }
 
   /// Hides the ad box when its picture cannot be loaded. Runs once per ad.
@@ -249,10 +139,8 @@ class InternalAdStrategy implements AdLoadingStrategy {
       'InternalAdStrategy connection: ${previous.name} -> ${current.name}',
     );
 
-    // INTERNAL ADS: Show when connected (all users including Iranian)
-    // When connected, load fresh internal ad and show it
-    if (current == ConnectionStatus.connected &&
-        previous != ConnectionStatus.connected) {
+    final action = internalAdActionFor(previous, current);
+    if (action == InternalAdAction.showAfterDelay) {
       debugPrint(
         'Connected - will load internal ad after network routing stabilizes',
       );
@@ -285,11 +173,8 @@ class InternalAdStrategy implements AdLoadingStrategy {
       return;
     }
 
-    // When disconnecting, stop countdown and clear data (all users)
-    // For non-Iranian users: GoogleAdStrategy will show AdMob ad
-    // For Iranian users: Nothing will show (they don't have GoogleAdStrategy)
-    if (current == ConnectionStatus.disconnected &&
-        previous == ConnectionStatus.connected) {
+    // Disconnected: the AdMob strategy takes over where AdMob runs.
+    if (action == InternalAdAction.clear) {
       debugPrint('Disconnected - clearing internal ad');
       ref.read(adsProvider.notifier).stopCountdownTimer();
       ref.read(adsProvider.notifier).clearCustomAdData();
