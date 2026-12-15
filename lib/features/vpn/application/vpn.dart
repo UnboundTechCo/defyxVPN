@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:defyx_vpn/app/router/app_router.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/features/vpn/data/desktop/tunnel/desktop_tunnel.dart';
@@ -10,7 +9,7 @@ import 'package:defyx_vpn/core/logging/log.dart';
 import 'package:defyx_vpn/features/vpn/data/network_status.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
 import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
-import 'package:defyx_vpn/features/vpn/presentation/private_dns_dialog.dart';
+import 'package:defyx_vpn/features/vpn/application/vpn_ui_port.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/popular_app.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_config.dart';
@@ -118,9 +117,10 @@ class VPN {
   }
 
   void _loadChangeRootListener() {
-    final router = _container?.read(routerProvider);
-    router?.routeInformationProvider.addListener(() {
-      final currentRoute = _container?.read(currentRouteProvider);
+    final ui = _container?.read(vpnUiPortProvider);
+    if (ui == null) return;
+    ui.routeChanges.addListener(() {
+      final currentRoute = ui.currentRoute;
       if (currentRoute == _lastRoute) {
         return;
       }
@@ -430,7 +430,9 @@ class VPN {
       await prefs.setString(_privateDnsNoticeKey, host);
       if (!context.mounted) return;
 
-      final openSettings = await PrivateDnsDialog.show(context, host);
+      final openSettings = await _container
+          ?.read(vpnUiPortProvider)
+          .showPrivateDnsDialog(context, host);
       if (openSettings == true) {
         await _vpnBridge.openNetworkSettings();
       }
