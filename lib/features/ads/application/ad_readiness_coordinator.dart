@@ -168,28 +168,6 @@ class AdReadinessCoordinator extends StateNotifier<AdReadinessState>
   Map<String, String> getAdRequestExtras() => {
     'att_status': state.attStatus.name,
   };
-
-  /// Allows the setup to run again, when it is stuck or keeps failing.
-  Future<void> resetInitializationState() async {
-    debugPrint('Resetting initialization state...');
-    state = state.copyWith(
-      consentComplete: false,
-      adMobInitialized: false,
-      initAttempts: 0,
-      lastError: null,
-    );
-    await _persistState();
-    debugPrint('Initialization state reset - ready to retry');
-  }
-
-  /// Full reset (for debugging/testing)
-  Future<void> resetAll() async {
-    debugPrint('FULL RESET - clearing all ad state...');
-    state = AdReadinessState.initial();
-    if (!_platform.isIOS) state = withTrackingAllowed(state);
-    await _persistState();
-    debugPrint('Full reset complete');
-  }
 }
 
 /// Provider for ad readiness coordinator
