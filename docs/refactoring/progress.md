@@ -70,3 +70,38 @@ Departures from the plan:
 - `MethodLayout`, `SettingsFactory`, `DesktopAnalytics` and the speed-test client keep delegate methods for what moved out, so the 1106-line `method_sections_test` and the other characterization tests run unchanged.
 
 Gates at the end of Phase 3: 63 analyzer issues (baseline 63), 425 tests passing, file-length check passing (41 entries), no layer violations.
+
+## Phase 4: widget splits
+
+Every hand-written widget file is now under 200 lines (41 → 19 allowlist entries; the 19 left are Phase 5 services and Phase 6 test files). The goldens did not change at any step, and no characterization test was edited.
+
+| File | Now |
+|---|---|
+| `settings_group_widget` | `SettingsGroupDpad` (focus and move state, a `ChangeNotifier`), caption helpers, method location, reorderable block list, method rows and sections, footer |
+| `settings_screen` | Header, cards slider, `HorizontalVisibility`, groups list, diagnostics row |
+| `settings_item_widget` | Title, drag handle and left icon, trailing; `method_title` and `dpad_move_keys` re-exported |
+| `connection_button` | `ConnectionTimeStore` (same storage keys), `ConnectionTimer` and `formatElapsed`, pulse rings, shield button, content and painters |
+| `main_screen` | `MainScreenStartup`, `MainScreenLayout`, ad box, `adBoxGeometry`, dino game box |
+| `privacy_notice_dialog` | Style, `PrivacyNoticeRecord` (same version and key), parts, body, footer |
+| `method_section_widgets` | One file per header widget; the old file is a barrel |
+| `diagnostics_experiments_dialog` | Language row and menu option, switch and logs rows |
+| `marketplace_info_sheet` | `formatVolume` and usage view, jump card |
+| `logs_widget` | `LogsNotifier` moved to `logs/application/log_viewer_notifier.dart`; popup header, content, list, colours, screen and shake detector; the old file is a barrel |
+| `tips_slider` | Size measuring, tip content, header and dots |
+| `ads_widget` | AdMob and in-house frames; `AppReturnTracker` and `CountdownLabel` re-exported |
+| `custom_webview_screen` | `webViewNavigation` policy, private controller, chrome |
+| `splash_screen`, `speed_test_progress`, `sync_menu_dropdown`, `speed_test_screen` | One part each moved out |
+| `premium_login`, `premium_logged_in`, `premium_wallet_topup_form` | Validators, sign-up row, account line, delete confirmation, top-up dialog and amount picker (same product ids) |
+| `dino_game` | `DinoSprites`, component builders, `DinoJump`, `DinoTrack`, `DinoRules` |
+| `app` | `AppAdFlow` (app-wide ad listeners), `app_frame` (design size, D-pad policy, route builder) |
+
+New unit tests cover the extracted logic: settings captions and item helpers, `HorizontalVisibility`, the connection timer, `adBoxGeometry`, privacy-notice parts, language labels, `formatVolume`, log line colours, tips card height, the web-view navigation policy, progress-arc targets, login validators, dino rules and jump, and the app design size.
+
+Departures from the plan:
+
+- More re-export barrels: `method_section_widgets`, `logs_widget`, `settings_item_widget` (title, move keys), `ads_widget` (return tracker, countdown) and `custom_webview_screen` (`show webViewAllows, webViewDefaultHosts`). They keep imports in unsplit callers and tests unchanged. Phase 6 reconsiders them.
+- The log viewer's notifier moved to `log_viewer_notifier.dart`, because the name `logs_provider.dart` was already taken by the logger status provider.
+- State that used to live in widget `State` classes became `ChangeNotifier` controllers (`SettingsGroupDpad`, `ConnectionTimer`) that the `State` listens to, so the logic can be tested without pumping widgets.
+- `DinoGame` dropped its public `spawnObstacle`/`spawnClouds` methods and the sprite fields, which nothing outside the game used. Its constructor and Flame lifecycle are unchanged.
+
+Gates at the end of Phase 4: 63 analyzer issues (baseline 63), 489 tests passing, file-length check passing (19 entries), no layer violations.
