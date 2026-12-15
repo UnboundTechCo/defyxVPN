@@ -9,11 +9,11 @@ class PlansResponse with _$PlansResponse {
     @JsonKey(name: "id") required int id,
     @JsonKey(name: "name") required String name,
     @JsonKey(name: "description") required String description,
-    @JsonKey(name: "duration_days") required int duration_days,
-    @JsonKey(name: "bandwidth_limit") required int bandwidth_limit,
+    @JsonKey(name: "duration_days") required int durationDays,
+    @JsonKey(name: "bandwidth_limit") required int bandwidthLimit,
     @JsonKey(name: "price") required double price,
     @JsonKey(name: "international_price_multiplier")
-    required double international_price_multiplier,
+    required double internationalPriceMultiplier,
   }) = _PlansResponse;
 
   factory PlansResponse.fromJson(Map<String, dynamic> json) =>

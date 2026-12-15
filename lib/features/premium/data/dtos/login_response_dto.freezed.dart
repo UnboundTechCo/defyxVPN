@@ -22,7 +22,7 @@ LoginResponse _$LoginResponseFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$LoginResponse {
   @JsonKey(name: 'access_token')
-  String get access_token => throw _privateConstructorUsedError;
+  String get accessToken => throw _privateConstructorUsedError;
 
   /// Serializes this LoginResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -41,7 +41,7 @@ abstract class $LoginResponseCopyWith<$Res> {
     $Res Function(LoginResponse) then,
   ) = _$LoginResponseCopyWithImpl<$Res, LoginResponse>;
   @useResult
-  $Res call({@JsonKey(name: 'access_token') String access_token});
+  $Res call({@JsonKey(name: 'access_token') String accessToken});
 }
 
 /// @nodoc
@@ -58,12 +58,12 @@ class _$LoginResponseCopyWithImpl<$Res, $Val extends LoginResponse>
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
-  $Res call({Object? access_token = null}) {
+  $Res call({Object? accessToken = null}) {
     return _then(
       _value.copyWith(
-            access_token: null == access_token
-                ? _value.access_token
-                : access_token // ignore: cast_nullable_to_non_nullable
+            accessToken: null == accessToken
+                ? _value.accessToken
+                : accessToken // ignore: cast_nullable_to_non_nullable
                       as String,
           )
           as $Val,
@@ -80,7 +80,7 @@ abstract class _$$LoginResponseImplCopyWith<$Res>
   ) = __$$LoginResponseImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({@JsonKey(name: 'access_token') String access_token});
+  $Res call({@JsonKey(name: 'access_token') String accessToken});
 }
 
 /// @nodoc
@@ -96,12 +96,12 @@ class __$$LoginResponseImplCopyWithImpl<$Res>
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
-  $Res call({Object? access_token = null}) {
+  $Res call({Object? accessToken = null}) {
     return _then(
       _$LoginResponseImpl(
-        access_token: null == access_token
-            ? _value.access_token
-            : access_token // ignore: cast_nullable_to_non_nullable
+        accessToken: null == accessToken
+            ? _value.accessToken
+            : accessToken // ignore: cast_nullable_to_non_nullable
                   as String,
       ),
     );
@@ -112,7 +112,7 @@ class __$$LoginResponseImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$LoginResponseImpl implements _LoginResponse {
   const _$LoginResponseImpl({
-    @JsonKey(name: 'access_token') required this.access_token,
+    @JsonKey(name: 'access_token') required this.accessToken,
   });
 
   factory _$LoginResponseImpl.fromJson(Map<String, dynamic> json) =>
@@ -120,11 +120,11 @@ class _$LoginResponseImpl implements _LoginResponse {
 
   @override
   @JsonKey(name: 'access_token')
-  final String access_token;
+  final String accessToken;
 
   @override
   String toString() {
-    return 'LoginResponse(access_token: $access_token)';
+    return 'LoginResponse(accessToken: $accessToken)';
   }
 
   @override
@@ -132,13 +132,13 @@ class _$LoginResponseImpl implements _LoginResponse {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$LoginResponseImpl &&
-            (identical(other.access_token, access_token) ||
-                other.access_token == access_token));
+            (identical(other.accessToken, accessToken) ||
+                other.accessToken == accessToken));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, access_token);
+  int get hashCode => Object.hash(runtimeType, accessToken);
 
   /// Create a copy of LoginResponse
   /// with the given fields replaced by the non-null parameter values.
@@ -156,7 +156,7 @@ class _$LoginResponseImpl implements _LoginResponse {
 
 abstract class _LoginResponse implements LoginResponse {
   const factory _LoginResponse({
-    @JsonKey(name: 'access_token') required final String access_token,
+    @JsonKey(name: 'access_token') required final String accessToken,
   }) = _$LoginResponseImpl;
 
   factory _LoginResponse.fromJson(Map<String, dynamic> json) =
@@ -164,7 +164,7 @@ abstract class _LoginResponse implements LoginResponse {
 
   @override
   @JsonKey(name: 'access_token')
-  String get access_token;
+  String get accessToken;
 
   /// Create a copy of LoginResponse
   /// with the given fields replaced by the non-null parameter values.

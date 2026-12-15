@@ -28,14 +28,13 @@ mixin _$PlansResponse {
   @JsonKey(name: "description")
   String get description => throw _privateConstructorUsedError;
   @JsonKey(name: "duration_days")
-  int get duration_days => throw _privateConstructorUsedError;
+  int get durationDays => throw _privateConstructorUsedError;
   @JsonKey(name: "bandwidth_limit")
-  int get bandwidth_limit => throw _privateConstructorUsedError;
+  int get bandwidthLimit => throw _privateConstructorUsedError;
   @JsonKey(name: "price")
   double get price => throw _privateConstructorUsedError;
   @JsonKey(name: "international_price_multiplier")
-  double get international_price_multiplier =>
-      throw _privateConstructorUsedError;
+  double get internationalPriceMultiplier => throw _privateConstructorUsedError;
 
   /// Serializes this PlansResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -58,11 +57,11 @@ abstract class $PlansResponseCopyWith<$Res> {
     @JsonKey(name: "id") int id,
     @JsonKey(name: "name") String name,
     @JsonKey(name: "description") String description,
-    @JsonKey(name: "duration_days") int duration_days,
-    @JsonKey(name: "bandwidth_limit") int bandwidth_limit,
+    @JsonKey(name: "duration_days") int durationDays,
+    @JsonKey(name: "bandwidth_limit") int bandwidthLimit,
     @JsonKey(name: "price") double price,
     @JsonKey(name: "international_price_multiplier")
-    double international_price_multiplier,
+    double internationalPriceMultiplier,
   });
 }
 
@@ -84,10 +83,10 @@ class _$PlansResponseCopyWithImpl<$Res, $Val extends PlansResponse>
     Object? id = null,
     Object? name = null,
     Object? description = null,
-    Object? duration_days = null,
-    Object? bandwidth_limit = null,
+    Object? durationDays = null,
+    Object? bandwidthLimit = null,
     Object? price = null,
-    Object? international_price_multiplier = null,
+    Object? internationalPriceMultiplier = null,
   }) {
     return _then(
       _value.copyWith(
@@ -103,22 +102,21 @@ class _$PlansResponseCopyWithImpl<$Res, $Val extends PlansResponse>
                 ? _value.description
                 : description // ignore: cast_nullable_to_non_nullable
                       as String,
-            duration_days: null == duration_days
-                ? _value.duration_days
-                : duration_days // ignore: cast_nullable_to_non_nullable
+            durationDays: null == durationDays
+                ? _value.durationDays
+                : durationDays // ignore: cast_nullable_to_non_nullable
                       as int,
-            bandwidth_limit: null == bandwidth_limit
-                ? _value.bandwidth_limit
-                : bandwidth_limit // ignore: cast_nullable_to_non_nullable
+            bandwidthLimit: null == bandwidthLimit
+                ? _value.bandwidthLimit
+                : bandwidthLimit // ignore: cast_nullable_to_non_nullable
                       as int,
             price: null == price
                 ? _value.price
                 : price // ignore: cast_nullable_to_non_nullable
                       as double,
-            international_price_multiplier:
-                null == international_price_multiplier
-                ? _value.international_price_multiplier
-                : international_price_multiplier // ignore: cast_nullable_to_non_nullable
+            internationalPriceMultiplier: null == internationalPriceMultiplier
+                ? _value.internationalPriceMultiplier
+                : internationalPriceMultiplier // ignore: cast_nullable_to_non_nullable
                       as double,
           )
           as $Val,
@@ -139,11 +137,11 @@ abstract class _$$PlansResponseImplCopyWith<$Res>
     @JsonKey(name: "id") int id,
     @JsonKey(name: "name") String name,
     @JsonKey(name: "description") String description,
-    @JsonKey(name: "duration_days") int duration_days,
-    @JsonKey(name: "bandwidth_limit") int bandwidth_limit,
+    @JsonKey(name: "duration_days") int durationDays,
+    @JsonKey(name: "bandwidth_limit") int bandwidthLimit,
     @JsonKey(name: "price") double price,
     @JsonKey(name: "international_price_multiplier")
-    double international_price_multiplier,
+    double internationalPriceMultiplier,
   });
 }
 
@@ -164,10 +162,10 @@ class __$$PlansResponseImplCopyWithImpl<$Res>
     Object? id = null,
     Object? name = null,
     Object? description = null,
-    Object? duration_days = null,
-    Object? bandwidth_limit = null,
+    Object? durationDays = null,
+    Object? bandwidthLimit = null,
     Object? price = null,
-    Object? international_price_multiplier = null,
+    Object? internationalPriceMultiplier = null,
   }) {
     return _then(
       _$PlansResponseImpl(
@@ -183,21 +181,21 @@ class __$$PlansResponseImplCopyWithImpl<$Res>
             ? _value.description
             : description // ignore: cast_nullable_to_non_nullable
                   as String,
-        duration_days: null == duration_days
-            ? _value.duration_days
-            : duration_days // ignore: cast_nullable_to_non_nullable
+        durationDays: null == durationDays
+            ? _value.durationDays
+            : durationDays // ignore: cast_nullable_to_non_nullable
                   as int,
-        bandwidth_limit: null == bandwidth_limit
-            ? _value.bandwidth_limit
-            : bandwidth_limit // ignore: cast_nullable_to_non_nullable
+        bandwidthLimit: null == bandwidthLimit
+            ? _value.bandwidthLimit
+            : bandwidthLimit // ignore: cast_nullable_to_non_nullable
                   as int,
         price: null == price
             ? _value.price
             : price // ignore: cast_nullable_to_non_nullable
                   as double,
-        international_price_multiplier: null == international_price_multiplier
-            ? _value.international_price_multiplier
-            : international_price_multiplier // ignore: cast_nullable_to_non_nullable
+        internationalPriceMultiplier: null == internationalPriceMultiplier
+            ? _value.internationalPriceMultiplier
+            : internationalPriceMultiplier // ignore: cast_nullable_to_non_nullable
                   as double,
       ),
     );
@@ -211,11 +209,11 @@ class _$PlansResponseImpl implements _PlansResponse {
     @JsonKey(name: "id") required this.id,
     @JsonKey(name: "name") required this.name,
     @JsonKey(name: "description") required this.description,
-    @JsonKey(name: "duration_days") required this.duration_days,
-    @JsonKey(name: "bandwidth_limit") required this.bandwidth_limit,
+    @JsonKey(name: "duration_days") required this.durationDays,
+    @JsonKey(name: "bandwidth_limit") required this.bandwidthLimit,
     @JsonKey(name: "price") required this.price,
     @JsonKey(name: "international_price_multiplier")
-    required this.international_price_multiplier,
+    required this.internationalPriceMultiplier,
   });
 
   factory _$PlansResponseImpl.fromJson(Map<String, dynamic> json) =>
@@ -232,20 +230,20 @@ class _$PlansResponseImpl implements _PlansResponse {
   final String description;
   @override
   @JsonKey(name: "duration_days")
-  final int duration_days;
+  final int durationDays;
   @override
   @JsonKey(name: "bandwidth_limit")
-  final int bandwidth_limit;
+  final int bandwidthLimit;
   @override
   @JsonKey(name: "price")
   final double price;
   @override
   @JsonKey(name: "international_price_multiplier")
-  final double international_price_multiplier;
+  final double internationalPriceMultiplier;
 
   @override
   String toString() {
-    return 'PlansResponse(id: $id, name: $name, description: $description, duration_days: $duration_days, bandwidth_limit: $bandwidth_limit, price: $price)';
+    return 'PlansResponse(id: $id, name: $name, description: $description, durationDays: $durationDays, bandwidthLimit: $bandwidthLimit, price: $price)';
   }
 
   @override
@@ -257,10 +255,10 @@ class _$PlansResponseImpl implements _PlansResponse {
             (identical(other.name, name) || other.name == name) &&
             (identical(other.description, description) ||
                 other.description == description) &&
-            (identical(other.duration_days, duration_days) ||
-                other.duration_days == duration_days) &&
-            (identical(other.bandwidth_limit, bandwidth_limit) ||
-                other.bandwidth_limit == bandwidth_limit) &&
+            (identical(other.durationDays, durationDays) ||
+                other.durationDays == durationDays) &&
+            (identical(other.bandwidthLimit, bandwidthLimit) ||
+                other.bandwidthLimit == bandwidthLimit) &&
             (identical(other.price, price) || other.price == price));
   }
 
@@ -271,8 +269,8 @@ class _$PlansResponseImpl implements _PlansResponse {
     id,
     name,
     description,
-    duration_days,
-    bandwidth_limit,
+    durationDays,
+    bandwidthLimit,
     price,
   );
 
@@ -295,11 +293,11 @@ abstract class _PlansResponse implements PlansResponse {
     @JsonKey(name: "id") required final int id,
     @JsonKey(name: "name") required final String name,
     @JsonKey(name: "description") required final String description,
-    @JsonKey(name: "duration_days") required final int duration_days,
-    @JsonKey(name: "bandwidth_limit") required final int bandwidth_limit,
+    @JsonKey(name: "duration_days") required final int durationDays,
+    @JsonKey(name: "bandwidth_limit") required final int bandwidthLimit,
     @JsonKey(name: "price") required final double price,
     @JsonKey(name: "international_price_multiplier")
-    required final double international_price_multiplier,
+    required final double internationalPriceMultiplier,
   }) = _$PlansResponseImpl;
 
   factory _PlansResponse.fromJson(Map<String, dynamic> json) =
@@ -316,16 +314,16 @@ abstract class _PlansResponse implements PlansResponse {
   String get description;
   @override
   @JsonKey(name: "duration_days")
-  int get duration_days;
+  int get durationDays;
   @override
   @JsonKey(name: "bandwidth_limit")
-  int get bandwidth_limit;
+  int get bandwidthLimit;
   @override
   @JsonKey(name: "price")
   double get price;
   @override
   @JsonKey(name: "international_price_multiplier")
-  double get international_price_multiplier;
+  double get internationalPriceMultiplier;
 
   /// Create a copy of PlansResponse
   /// with the given fields replaced by the non-null parameter values.

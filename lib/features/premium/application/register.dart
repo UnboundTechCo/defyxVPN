@@ -38,7 +38,7 @@ class Register {
         .then((result) async {
           final authService = ref.read(authProvider.notifier);
 
-          await authService.login(credential.email ?? "", result.access_token);
+          await authService.login(credential.email ?? "", result.accessToken);
           return true;
         })
         .catchError((error) {
@@ -60,7 +60,7 @@ class Register {
         .then((result) async {
           final authService = ref.read(authProvider.notifier);
 
-          await authService.login("", result.access_token);
+          await authService.login("", result.accessToken);
           return true;
         })
         .catchError((error) {

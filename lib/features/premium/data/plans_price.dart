@@ -10,5 +10,5 @@ Future<String> calculateInternationalPrice(PlansResponse plan) async {
   if (isLocal) {
     return plan.price.toStringAsFixed(2);
   }
-  return (plan.price * plan.international_price_multiplier).toStringAsFixed(2);
+  return (plan.price * plan.internationalPriceMultiplier).toStringAsFixed(2);
 }

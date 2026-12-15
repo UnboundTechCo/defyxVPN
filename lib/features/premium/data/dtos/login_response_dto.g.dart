@@ -7,7 +7,7 @@ part of 'login_response_dto.dart';
 // **************************************************************************
 
 _$LoginResponseImpl _$$LoginResponseImplFromJson(Map<String, dynamic> json) =>
-    _$LoginResponseImpl(access_token: (json['access_token'] as String));
+    _$LoginResponseImpl(accessToken: (json['access_token'] as String));
 
 Map<String, dynamic> _$$LoginResponseImplToJson(_$LoginResponseImpl instance) =>
-    <String, dynamic>{'access_token': instance.access_token};
+    <String, dynamic>{'access_token': instance.accessToken};

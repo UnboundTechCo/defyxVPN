@@ -117,7 +117,7 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
                   ),
                 ),
                 Text(
-                  '${(plan.duration_days / 30).round()}',
+                  '${(plan.durationDays / 30).round()}',
                   style: TextStyle(
                     color: const Color(0xFF515151),
                     fontSize: 20.sp,
