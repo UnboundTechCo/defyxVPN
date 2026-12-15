@@ -1,7 +1,6 @@
 # Entries may only shrink or be removed. See docs/refactoring/REFACTORING_PLAN.md §4.3.
 # Files over 200 lines: <lines> <path>.
 252 lib/app/app.dart
-405 lib/core/theme/app_theme.dart
 500 lib/features/ads/application/ad_director_provider.dart
 249 lib/features/ads/application/ad_personalization_provider.dart
 438 lib/features/ads/application/ad_readiness_coordinator.dart
