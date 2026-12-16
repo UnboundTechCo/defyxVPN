@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
-import 'package:defyx_vpn/features/connection_methods/application/flowline_settings_reader.dart';
 import 'package:defyx_vpn/features/vpn/application/connect_attempt.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/last_failure_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/network_memory_order.dart';
 import 'package:defyx_vpn/features/vpn/application/private_dns_notice.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_context.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_tunnel_manager.dart';
@@ -65,7 +65,7 @@ class VpnConnectionFlow {
   Future<void> _start() async {
     final flowLineStorage =
         await _vpn.read(secureStorageProvider).read('flowLine') ?? "";
-    final pattern = await _triedFirst(_vpn.settings.getPattern());
+    final pattern = await triedFirst(_vpn, _vpn.settings.getPattern());
 
     final isDeep = _vpn.settings.isDeepScanEnabled();
     final healthCheckEnabled = _vpn.settings.isHealthCheckEnabled();
@@ -102,20 +102,6 @@ class VpnConnectionFlow {
       _vpn.log.addLog('[ERROR] Failed to start VPN: $e');
       _vpn.logAttemptFailed('start_error');
     }
-  }
-
-  /// [pattern] with the method that worked on this network first, when the
-  /// flowline settings turn that on (R4).
-  Future<String> _triedFirst(String pattern) async {
-    final flowline = await readSavedFlowlineSettings(
-      _vpn.read(secureStorageProvider),
-    );
-    if (flowline?.networkMemory != true) return pattern;
-    final ordered = await _vpn.networkMemory.order(pattern);
-    if (ordered != pattern) {
-      _vpn.log.addLog('[INFO] Trying first what worked on this network');
-    }
-    return ordered;
   }
 
   Future<void> onConnectFailed() async {

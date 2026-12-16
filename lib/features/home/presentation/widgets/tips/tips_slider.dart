@@ -1,15 +1,12 @@
 import 'dart:async';
-import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/features/home/application/hints_provider.dart';
 import 'package:defyx_vpn/features/home/data/models/hint.dart';
-import 'package:defyx_vpn/features/home/presentation/widgets/tips/measure_size.dart';
-import 'package:defyx_vpn/features/home/presentation/widgets/tips/tip_content.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/tips/tip_events.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/tips/tip_link.dart';
+import 'package:defyx_vpn/features/home/presentation/widgets/tips/tips_pager.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/tips/tips_parts.dart';
 import 'package:defyx_vpn/shared/web_view/open_link.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -86,10 +83,6 @@ class _TipsSliderState extends ConsumerState<TipsSlider> {
     _pageController.dispose();
     super.dispose();
   }
-
-  /// The link [hint] opens when tapped, or null. None on TV: the card is
-  /// not a D-pad focus stop, so a remote could never open it.
-  String? _linkOf(Hint hint) => TvSupport.isTv ? null : safeTipLink(hint.url);
 
   Future<void> _openTipLink(Hint hint, String link) async {
     logTipLinkOpened(hint, link, language: _language);
@@ -174,41 +167,12 @@ class _TipsSliderState extends ConsumerState<TipsSlider> {
                   children: [
                     // Sliding content
                     Expanded(
-                      child: ScrollConfiguration(
-                        behavior: ScrollConfiguration.of(context).copyWith(
-                          dragDevices: {
-                            PointerDeviceKind.touch,
-                            PointerDeviceKind.mouse,
-                          },
-                        ),
-                        child: PageView.builder(
-                          controller: _pageController,
-                          itemCount: tips.length,
-                          onPageChanged: _onPageChanged,
-                          itemBuilder: (context, index) {
-                            final hint = tips[index];
-                            final link = _linkOf(hint);
-                            final content = OverflowBox(
-                              alignment: AlignmentDirectional.topStart,
-                              minHeight: 0,
-                              maxHeight: double.infinity,
-                              child: MeasureSize(
-                                onChange: (size) =>
-                                    _onContentMeasured(index, size),
-                                child: TipContent(
-                                  title: hint.title,
-                                  message: hint.message,
-                                  showLinkCue: link != null,
-                                ),
-                              ),
-                            );
-                            if (link == null) return content;
-                            return TipLinkTarget(
-                              onTap: () => _openTipLink(hint, link),
-                              child: content,
-                            );
-                          },
-                        ),
+                      child: TipsPager(
+                        controller: _pageController,
+                        tips: tips,
+                        onPageChanged: _onPageChanged,
+                        onMeasured: _onContentMeasured,
+                        onOpenLink: _openTipLink,
                       ),
                     ),
                   ],
