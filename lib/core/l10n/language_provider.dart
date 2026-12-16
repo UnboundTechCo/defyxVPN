@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:defyx_vpn/core/logging/app_log.dart';
+import 'package:defyx_vpn/core/telemetry/analytics/firebase_analytics_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -57,7 +60,22 @@ class LanguageNotifier extends Notifier<LanguageState> {
   LanguageNotifier(this._prefs);
 
   @override
-  LanguageState build() => _buildInitialState(_prefs);
+  LanguageState build() {
+    final initial = _buildInitialState(_prefs);
+    _report(initial.language);
+    return initial;
+  }
+
+  /// The user property `app_language`, so the Growth Center sees how many
+  /// users have each language (F6; with consent only, like every event).
+  static void _report(AppLanguage language) => unawaited(
+    Future(
+      () => FirebaseAnalyticsService().setUserProperty(
+        'app_language',
+        language.code,
+      ),
+    ),
+  );
 
   static LanguageState _buildInitialState(SharedPreferences prefs) {
     final isAutoDetect = prefs.getBool(_autoDetectKey) ?? true;
@@ -95,6 +113,7 @@ class LanguageNotifier extends Notifier<LanguageState> {
     await _prefs.setBool(_autoDetectKey, false);
     await _prefs.setString(_languageKey, language.code);
     state = LanguageState(language: language, isAutoDetect: false);
+    _report(language);
   }
 
   Future<void> enableAutoDetect() async {
@@ -104,6 +123,7 @@ class LanguageNotifier extends Notifier<LanguageState> {
       language: _detectDeviceLanguage(),
       isAutoDetect: true,
     );
+    _report(state.language);
   }
 
   Locale get currentLocale => state.language.locale;

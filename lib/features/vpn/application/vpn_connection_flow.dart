@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
+import 'package:defyx_vpn/features/connection_methods/application/flowline_settings_reader.dart';
 import 'package:defyx_vpn/features/vpn/application/connect_attempt.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/last_failure_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/private_dns_notice.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_context.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_tunnel_manager.dart';
@@ -63,7 +65,7 @@ class VpnConnectionFlow {
   Future<void> _start() async {
     final flowLineStorage =
         await _vpn.read(secureStorageProvider).read('flowLine') ?? "";
-    final pattern = _vpn.settings.getPattern();
+    final pattern = await _triedFirst(_vpn.settings.getPattern());
 
     final isDeep = _vpn.settings.isDeepScanEnabled();
     final healthCheckEnabled = _vpn.settings.isHealthCheckEnabled();
@@ -71,6 +73,7 @@ class VpnConnectionFlow {
     // the next, so each attempt keeps exactly one outcome.
     _vpn.logAttemptFailed('superseded');
     _vpn.attempt.start(ConnectAttempt.attempt);
+    _vpn.networkMemory.attemptStarted();
     _vpn.analyticsService.logVpnConnectAttempt(_vpn.connectionMethod());
 
     try {
@@ -101,10 +104,25 @@ class VpnConnectionFlow {
     }
   }
 
+  /// [pattern] with the method that worked on this network first, when the
+  /// flowline settings turn that on (R4).
+  Future<String> _triedFirst(String pattern) async {
+    final flowline = await readSavedFlowlineSettings(
+      _vpn.read(secureStorageProvider),
+    );
+    if (flowline?.networkMemory != true) return pattern;
+    final ordered = await _vpn.networkMemory.order(pattern);
+    if (ordered != pattern) {
+      _vpn.log.addLog('[INFO] Trying first what worked on this network');
+    }
+    return ordered;
+  }
+
   Future<void> onConnectFailed() async {
     final settings = _vpn.settings;
     final currentGroup = _vpn.groupName;
     _vpn.logAttemptFailed('core_failed', withoutAttempt: true);
+    _vpn.read(lastConnectFailureProvider.notifier).state = DateTime.now();
 
     _vpn.connection.setError();
     await _vpn.bridge.disconnectVpn();
@@ -139,6 +157,7 @@ class VpnConnectionFlow {
     }
     _vpn.connection.setConnected();
     vpnData.enableVPN();
+    unawaited(_vpn.networkMemory.record(_vpn.groupName, ok: true));
     // Logged before the ping, which can be slow or fail, so a connection
     // that came up always counts.
     _vpn.logConnected();

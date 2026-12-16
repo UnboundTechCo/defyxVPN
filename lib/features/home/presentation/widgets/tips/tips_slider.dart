@@ -4,6 +4,7 @@ import 'package:defyx_vpn/features/home/application/hints_provider.dart';
 import 'package:defyx_vpn/features/home/data/models/hint.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/tips/measure_size.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/tips/tip_content.dart';
+import 'package:defyx_vpn/features/home/presentation/widgets/tips/tip_events.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/tips/tip_link.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/tips/tips_parts.dart';
 import 'package:defyx_vpn/shared/web_view/open_link.dart';
@@ -15,11 +16,18 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 /// The tip box on the main screen. A tip with a link (`url` in api.json,
 /// https only) opens it when tapped, and says so under its text.
 class TipsSlider extends ConsumerStatefulWidget {
-  const TipsSlider({super.key, this.onOpenLink});
+  const TipsSlider({super.key, this.onOpenLink, this.tipEvents});
 
   /// Opens a tip's link; [openLink] when null. Replaced in tests.
   @visibleForTesting
   final Future<void> Function(String url)? onOpenLink;
+
+  /// Records tips shown and skipped (F1); one for the whole app when null,
+  /// so a tip counts once a day however often the card is rebuilt.
+  @visibleForTesting
+  final TipEvents? tipEvents;
+
+  static final _appTipEvents = TipEvents();
 
   @override
   ConsumerState<TipsSlider> createState() => _TipsSliderState();
@@ -46,22 +54,34 @@ class _TipsSliderState extends ConsumerState<TipsSlider> {
   int _page = 0;
   int _tipCount = 0;
   Timer? _autoAdvance;
+  // True while the 30-second timer turns the page, so that is not a swipe.
+  bool _autoAdvancing = false;
+  List<Hint> _tips = const [];
+
+  TipEvents get _events => widget.tipEvents ?? TipsSlider._appTipEvents;
+
+  /// The app's language: MaterialApp's locale follows the language setting.
+  String get _language => Localizations.localeOf(context).languageCode;
 
   @override
   void initState() {
     super.initState();
     _autoAdvance = Timer.periodic(const Duration(seconds: 30), (_) {
       if (_tipCount < 2 || !_pageController.hasClients) return;
-      _pageController.animateToPage(
-        (_page + 1) % _tipCount,
-        duration: const Duration(milliseconds: 500),
-        curve: Curves.easeInOut,
-      );
+      _autoAdvancing = true;
+      _pageController
+          .animateToPage(
+            (_page + 1) % _tipCount,
+            duration: const Duration(milliseconds: 500),
+            curve: Curves.easeInOut,
+          )
+          .whenComplete(() => _autoAdvancing = false);
     });
   }
 
   @override
   void dispose() {
+    _events.hidden();
     _autoAdvance?.cancel();
     _pageController.dispose();
     super.dispose();
@@ -72,8 +92,22 @@ class _TipsSliderState extends ConsumerState<TipsSlider> {
   String? _linkOf(Hint hint) => TvSupport.isTv ? null : safeTipLink(hint.url);
 
   Future<void> _openTipLink(Hint hint, String link) async {
-    logTipLinkOpened(hint, link);
+    logTipLinkOpened(hint, link, language: _language);
     await (widget.onOpenLink ?? openLink)(link);
+  }
+
+  /// The tip at [index] is on screen (after the frame, not during build).
+  void _noteShown(int index) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _tips.isEmpty) return;
+      _events.showing(_tips[index % _tips.length], _language);
+    });
+  }
+
+  void _onPageChanged(int page) {
+    if (!_autoAdvancing) _events.swipedAway();
+    setState(() => _page = page);
+    _noteShown(page);
   }
 
   void _onContentMeasured(int index, Size size) {
@@ -99,7 +133,9 @@ class _TipsSliderState extends ConsumerState<TipsSlider> {
         final tips = hints;
 
         _tipCount = tips.length;
+        _tips = tips;
         final pageIndex = currentPage % tips.length;
+        _noteShown(pageIndex);
         final measuredContentHeight = _measuredContentHeights[pageIndex];
         final dynamicHeight = tipsCardHeight(
           measured: measuredContentHeight,
@@ -148,9 +184,7 @@ class _TipsSliderState extends ConsumerState<TipsSlider> {
                         child: PageView.builder(
                           controller: _pageController,
                           itemCount: tips.length,
-                          onPageChanged: (page) {
-                            setState(() => _page = page);
-                          },
+                          onPageChanged: _onPageChanged,
                           itemBuilder: (context, index) {
                             final hint = tips[index];
                             final link = _linkOf(hint);
