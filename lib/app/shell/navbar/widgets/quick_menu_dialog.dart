@@ -7,6 +7,7 @@ import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_divider.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_footer.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_social_row.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
+import 'package:defyx_vpn/features/support/application/open_support.dart';
 import 'package:defyx_vpn/shared/web_view/open_link.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -110,6 +111,19 @@ class _QuickMenuDialogState extends State<QuickMenuDialog> {
                       ),
                       const QuickMenuDivider(),
                       const QuickMenuSocialRow(),
+                      const QuickMenuDivider(),
+                      QuickMenuItem(
+                        title: l10n.support,
+                        leadingIcon: Icon(
+                          Icons.support_agent,
+                          size: 18.w,
+                          color: Colors.black,
+                        ),
+                        onTap: () async {
+                          Navigator.of(context).pop();
+                          await SupportEntry.open(title: l10n.support);
+                        },
+                      ),
                       const QuickMenuDivider(),
                       QuickMenuItem(
                         title: l10n.marketplace,

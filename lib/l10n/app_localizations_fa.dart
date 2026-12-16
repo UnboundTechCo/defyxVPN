@@ -87,6 +87,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get marketplace => 'مارکت‌پلیس';
 
   @override
+  String get support => 'پشتیبانی';
+
+  @override
   String get telegramBot => 'ربات تلگرام';
 
   @override

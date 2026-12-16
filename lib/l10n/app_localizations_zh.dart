@@ -86,6 +86,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marketplace => '商店';
 
   @override
+  String get support => '客服支持';
+
+  @override
   String get telegramBot => 'Telegram 机器人';
 
   @override

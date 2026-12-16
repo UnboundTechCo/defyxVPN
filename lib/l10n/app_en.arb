@@ -131,6 +131,10 @@
     "description": "Marketplace menu item"
   },
 
+  "support": "Support",
+  "@support": {
+    "description": "Quick menu item that opens a support ticket on the market website (later the in-app support chat)"
+  },
   "telegramBot": "Telegram Bot",
   "@telegramBot": {
     "description": "Telegram bot menu item"
