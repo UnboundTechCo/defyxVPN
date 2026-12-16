@@ -74,5 +74,15 @@ void main() {
       expect(overused.usedVolumeFraction, 1);
       expect(overused.usedDaysFraction, 1);
     });
+
+    test('shows an overused volume as nothing left, never negative', () {
+      final overused = SubscriptionUsageResponse.fromJson({
+        ..._usageJson,
+        'remaining_volume_gb': -9401.4,
+      });
+
+      expect(overused.remainingVolumeGb, 0);
+      expect(overused.usedVolumeFraction, 1);
+    });
   });
 }
