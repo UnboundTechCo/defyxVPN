@@ -3,6 +3,7 @@
 
 import 'dart:io';
 
+import 'package:defyx_vpn/features/home/presentation/widgets/tips/tip_events.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/tips/tips_slider.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 Widget tipsHost({
   required bool showTips,
   Future<void> Function(String url)? onOpenLink,
+  TipEvents? tipEvents,
 }) => ScreenUtilInit(
   designSize: const Size(393, 852),
   builder: (_, _) => MaterialApp(
@@ -27,7 +29,7 @@ Widget tipsHost({
               left: 24,
               right: 24,
               bottom: 150,
-              child: TipsSlider(onOpenLink: onOpenLink),
+              child: TipsSlider(onOpenLink: onOpenLink, tipEvents: tipEvents),
             ),
         ],
       ),

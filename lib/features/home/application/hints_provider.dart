@@ -1,9 +1,12 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/home/data/models/hint.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/core/l10n/language_provider.dart';
+import 'package:defyx_vpn/features/home/application/tip_tags.dart';
+import 'package:defyx_vpn/features/vpn/application/last_failure_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Default fallback hints
@@ -70,6 +73,12 @@ final selectedHintsProvider = FutureProvider<List<Hint>>((ref) async {
   final secureStorage = ref.watch(secureStorageProvider);
   final languageState = ref.watch(languageProvider);
   final currentLocale = languageState.language.code;
+  final tipContext = TipContext(
+    platform: Platform.operatingSystem,
+    language: currentLocale,
+    lastFailure: ref.watch(lastConnectFailureProvider),
+    now: DateTime.now(),
+  );
 
   try {
     // Try to read tips from secure storage
@@ -86,12 +95,16 @@ final selectedHintsProvider = FutureProvider<List<Hint>>((ref) async {
         .map((json) => Hint.fromJson(json as Map<String, dynamic>))
         .toList();
 
+    // R2: the tips whose tags fit this phone, `after_failure` ones first
+    // just after a failed connection.
+    final fitting = chooseTips(allHints, tipContext);
+
     // If no hints or empty list, use defaults
-    if (allHints.isEmpty) {
+    if (fitting.isEmpty) {
       return _defaultHints;
     }
     // Apply translations based on current locale
-    final localizedHints = allHints
+    final localizedHints = fitting
         .map((hint) => _applyTranslation(hint, currentLocale))
         .toList();
 

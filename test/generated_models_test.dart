@@ -52,6 +52,7 @@ Map<String, dynamic> _appJson() => {
       },
       'url': null,
       'growth': null,
+      'tags': null,
     },
   ],
 };
