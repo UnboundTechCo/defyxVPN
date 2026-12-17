@@ -252,7 +252,7 @@ abstract class AppLocalizations {
   /// **'Marketplace'**
   String get marketplace;
 
-  /// Quick menu item that opens a support ticket on the market website (later the in-app support chat)
+  /// Quick menu item that opens the Defyx Assistant chat (on TV: the support ticket form on the market website)
   ///
   /// In en, this message translates to:
   /// **'Support'**
@@ -1583,6 +1583,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{action} CONFIG'**
   String nextConfig(String action);
+
+  /// Name of the in-app support chat, its nav button and screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Defyx Assistant'**
+  String get assistantTitle;
+
+  /// Line under the chat's title
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about the app, your plan or a payment. If my answer doesn\'t help, open a ticket and our support team takes over.'**
+  String get assistantIntro;
+
+  /// The assistant's first message in an empty chat
+  ///
+  /// In en, this message translates to:
+  /// **'Hi! I\'m the Defyx Assistant. What can I help you with?'**
+  String get assistantGreeting;
+
+  /// Hint in the chat's text field
+  ///
+  /// In en, this message translates to:
+  /// **'Write your question'**
+  String get assistantInputHint;
+
+  /// Label of the chat's send button
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get assistantSend;
+
+  /// Shown while the assistant writes its answer
+  ///
+  /// In en, this message translates to:
+  /// **'Defyx Assistant is typing…'**
+  String get assistantTyping;
+
+  /// In place of a reply the assistant held back because a person has to answer
+  ///
+  /// In en, this message translates to:
+  /// **'This needs a person from our team. Open a ticket and they\'ll answer you here.'**
+  String get assistantHeld;
+
+  /// In place of a reply when the assistant was too busy
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m busy right now. Try again in a minute, or open a ticket.'**
+  String get assistantBusy;
+
+  /// In place of a reply when the assistant failed
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t answer right now. Try again later, or open a ticket.'**
+  String get assistantFailed;
+
+  /// Button under an answer: it solved the problem
+  ///
+  /// In en, this message translates to:
+  /// **'Solved'**
+  String get assistantSolved;
+
+  /// Button under an answer: it did not help, so open a support ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Not solved, open a ticket'**
+  String get assistantNotSolved;
+
+  /// Button that opens a support ticket from the chat
+  ///
+  /// In en, this message translates to:
+  /// **'Open a ticket'**
+  String get assistantOpenTicket;
+
+  /// Shown after the user marked an answer as solved
+  ///
+  /// In en, this message translates to:
+  /// **'Glad it helped!'**
+  String get assistantThanks;
+
+  /// Note in the chat that a support ticket was opened
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket #{id} opened: {title}'**
+  String assistantTicketOpened(int id, String title);
+
+  /// Note in the chat that the support ticket is closed
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket #{id} is closed.'**
+  String assistantTicketClosed(int id);
+
+  /// Banner above the text field while a ticket from the chat is open
+  ///
+  /// In en, this message translates to:
+  /// **'Our support team has your ticket. Messages you send now go to them, and their answers show up here.'**
+  String get assistantTicketBanner;
+
+  /// Name over messages written by the support team
+  ///
+  /// In en, this message translates to:
+  /// **'Support team'**
+  String get assistantSupportTeam;
+
+  /// Shown while the chat signs in and loads
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the chat ready…'**
+  String get assistantPreparing;
+
+  /// Shown when the chat could not sign in or load
+  ///
+  /// In en, this message translates to:
+  /// **'The chat couldn\'t start. Check your connection and try again.'**
+  String get assistantStartFailed;
+
+  /// Button to try loading the chat again
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get assistantRetry;
+
+  /// Shown when the chat is switched off on the server
+  ///
+  /// In en, this message translates to:
+  /// **'The chat isn\'t available right now. You can still write to us with the ticket form.'**
+  String get assistantOff;
+
+  /// Button that opens the support ticket form on the website
+  ///
+  /// In en, this message translates to:
+  /// **'Open the ticket form'**
+  String get assistantOpenForm;
+
+  /// Toast when a chat message could not be sent
+  ///
+  /// In en, this message translates to:
+  /// **'Your message wasn\'t sent. Try again.'**
+  String get assistantSendFailed;
+
+  /// Toast when the user asked too many questions in an hour
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve asked a lot this hour. Wait a little, or open a ticket.'**
+  String get assistantTooMany;
 }
 
 class _AppLocalizationsDelegate

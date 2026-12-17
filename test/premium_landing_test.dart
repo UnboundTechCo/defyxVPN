@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
+import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/premium/presentation/screens/premium_landing_screen.dart';
 import 'package:defyx_vpn/features/premium/application/premium_tab_provider.dart';
@@ -115,7 +116,8 @@ void main() {
     final router = _router(DefyxVPNRoutes.main.route);
     await _pump(tester, router, loggedIn: false);
 
-    expect(find.byType(DefyxNavItem), findsNWidgets(4));
+    expect(find.byType(DefyxNavItem), findsNWidgets(5));
+    expect(_navItem(AppScreen.assistant), findsOneWidget);
 
     await tester.tap(_navItem(AppScreen.premium));
     await tester.pumpAndSettle();
@@ -125,6 +127,16 @@ void main() {
       tester.widget<DefyxNavItem>(_navItem(AppScreen.premium)).current,
       AppScreen.premium,
     );
+  });
+
+  testWidgets('TV keeps four buttons: no Assistant chat there', (tester) async {
+    TvSupport.debugIsTv = true;
+    addTearDown(() => TvSupport.debugIsTv = false);
+    final router = _router(DefyxVPNRoutes.main.route);
+    await _pump(tester, router, loggedIn: false);
+
+    expect(find.byType(DefyxNavItem), findsNWidgets(4));
+    expect(_navItem(AppScreen.assistant), findsNothing);
   });
 
   for (final (loggedIn, label, tab) in [

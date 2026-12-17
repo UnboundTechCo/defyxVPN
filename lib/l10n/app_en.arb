@@ -133,7 +133,7 @@
 
   "support": "Support",
   "@support": {
-    "description": "Quick menu item that opens a support ticket on the market website (later the in-app support chat)"
+    "description": "Quick menu item that opens the Defyx Assistant chat (on TV: the support ticket form on the market website)"
   },
   "telegramBot": "Telegram Bot",
   "@telegramBot": {
@@ -1278,5 +1278,117 @@
         "example": "NEXT"
       }
     }
+  },
+  "assistantTitle": "Defyx Assistant",
+  "@assistantTitle": {
+    "description": "Name of the in-app support chat, its nav button and screen title"
+  },
+  "assistantIntro": "Ask about the app, your plan or a payment. If my answer doesn't help, open a ticket and our support team takes over.",
+  "@assistantIntro": {
+    "description": "Line under the chat's title"
+  },
+  "assistantGreeting": "Hi! I'm the Defyx Assistant. What can I help you with?",
+  "@assistantGreeting": {
+    "description": "The assistant's first message in an empty chat"
+  },
+  "assistantInputHint": "Write your question",
+  "@assistantInputHint": {
+    "description": "Hint in the chat's text field"
+  },
+  "assistantSend": "Send",
+  "@assistantSend": {
+    "description": "Label of the chat's send button"
+  },
+  "assistantTyping": "Defyx Assistant is typing…",
+  "@assistantTyping": {
+    "description": "Shown while the assistant writes its answer"
+  },
+  "assistantHeld": "This needs a person from our team. Open a ticket and they'll answer you here.",
+  "@assistantHeld": {
+    "description": "In place of a reply the assistant held back because a person has to answer"
+  },
+  "assistantBusy": "I'm busy right now. Try again in a minute, or open a ticket.",
+  "@assistantBusy": {
+    "description": "In place of a reply when the assistant was too busy"
+  },
+  "assistantFailed": "I couldn't answer right now. Try again later, or open a ticket.",
+  "@assistantFailed": {
+    "description": "In place of a reply when the assistant failed"
+  },
+  "assistantSolved": "Solved",
+  "@assistantSolved": {
+    "description": "Button under an answer: it solved the problem"
+  },
+  "assistantNotSolved": "Not solved, open a ticket",
+  "@assistantNotSolved": {
+    "description": "Button under an answer: it did not help, so open a support ticket"
+  },
+  "assistantOpenTicket": "Open a ticket",
+  "@assistantOpenTicket": {
+    "description": "Button that opens a support ticket from the chat"
+  },
+  "assistantThanks": "Glad it helped!",
+  "@assistantThanks": {
+    "description": "Shown after the user marked an answer as solved"
+  },
+  "assistantTicketOpened": "Ticket #{id} opened: {title}",
+  "@assistantTicketOpened": {
+    "description": "Note in the chat that a support ticket was opened",
+    "placeholders": {
+      "id": {
+        "type": "int",
+        "example": "42"
+      },
+      "title": {
+        "type": "String",
+        "example": "Payment did not arrive"
+      }
+    }
+  },
+  "assistantTicketClosed": "Ticket #{id} is closed.",
+  "@assistantTicketClosed": {
+    "description": "Note in the chat that the support ticket is closed",
+    "placeholders": {
+      "id": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "assistantTicketBanner": "Our support team has your ticket. Messages you send now go to them, and their answers show up here.",
+  "@assistantTicketBanner": {
+    "description": "Banner above the text field while a ticket from the chat is open"
+  },
+  "assistantSupportTeam": "Support team",
+  "@assistantSupportTeam": {
+    "description": "Name over messages written by the support team"
+  },
+  "assistantPreparing": "Getting the chat ready…",
+  "@assistantPreparing": {
+    "description": "Shown while the chat signs in and loads"
+  },
+  "assistantStartFailed": "The chat couldn't start. Check your connection and try again.",
+  "@assistantStartFailed": {
+    "description": "Shown when the chat could not sign in or load"
+  },
+  "assistantRetry": "Try again",
+  "@assistantRetry": {
+    "description": "Button to try loading the chat again"
+  },
+  "assistantOff": "The chat isn't available right now. You can still write to us with the ticket form.",
+  "@assistantOff": {
+    "description": "Shown when the chat is switched off on the server"
+  },
+  "assistantOpenForm": "Open the ticket form",
+  "@assistantOpenForm": {
+    "description": "Button that opens the support ticket form on the website"
+  },
+  "assistantSendFailed": "Your message wasn't sent. Try again.",
+  "@assistantSendFailed": {
+    "description": "Toast when a chat message could not be sent"
+  },
+  "assistantTooMany": "You've asked a lot this hour. Wait a little, or open a ticket.",
+  "@assistantTooMany": {
+    "description": "Toast when the user asked too many questions in an hour"
   }
 }

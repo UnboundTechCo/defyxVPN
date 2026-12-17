@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -802,4 +803,89 @@ class AppLocalizationsFa extends AppLocalizations {
   String nextConfig(String action) {
     return 'کانفیگ $action';
   }
+
+  @override
+  String get assistantTitle => 'دستیار دیفیکس';
+
+  @override
+  String get assistantIntro =>
+      'درباره‌ی برنامه، اشتراکت یا پرداخت‌هات بپرس. اگه جوابم کمکی نکرد، تیکت باز کن تا تیم پشتیبانی پیگیری کنه.';
+
+  @override
+  String get assistantGreeting =>
+      'سلام! من دستیار دیفیکسم. چطور می‌تونم کمکت کنم؟';
+
+  @override
+  String get assistantInputHint => 'سؤالت رو بنویس';
+
+  @override
+  String get assistantSend => 'ارسال';
+
+  @override
+  String get assistantTyping => 'دستیار دیفیکس داره می‌نویسه…';
+
+  @override
+  String get assistantHeld =>
+      'این مورد رو باید یکی از همکارای تیم پشتیبانی بررسی کنه. تیکت باز کن تا همین‌جا جوابت رو بدن.';
+
+  @override
+  String get assistantBusy =>
+      'الان سرم شلوغه. یه دقیقه دیگه دوباره امتحان کن، یا تیکت باز کن.';
+
+  @override
+  String get assistantFailed =>
+      'الان نتونستم جواب بدم. بعداً دوباره امتحان کن، یا تیکت باز کن.';
+
+  @override
+  String get assistantSolved => 'حل شد';
+
+  @override
+  String get assistantNotSolved => 'حل نشد، تیکت باز کن';
+
+  @override
+  String get assistantOpenTicket => 'باز کردن تیکت';
+
+  @override
+  String get assistantThanks => 'خوشحالم که کمک کرد!';
+
+  @override
+  String assistantTicketOpened(int id, String title) {
+    return 'تیکت #$id باز شد: $title';
+  }
+
+  @override
+  String assistantTicketClosed(int id) {
+    return 'تیکت #$id بسته شد.';
+  }
+
+  @override
+  String get assistantTicketBanner =>
+      'تیکتت دست تیم پشتیبانیه. پیام‌هایی که الان می‌فرستی به اون‌ها می‌رسه و جوابشون همین‌جا نشون داده می‌شه.';
+
+  @override
+  String get assistantSupportTeam => 'تیم پشتیبانی';
+
+  @override
+  String get assistantPreparing => 'در حال آماده کردن گفتگو…';
+
+  @override
+  String get assistantStartFailed =>
+      'گفتگو شروع نشد. اتصالت رو چک کن و دوباره امتحان کن.';
+
+  @override
+  String get assistantRetry => 'دوباره امتحان کن';
+
+  @override
+  String get assistantOff =>
+      'گفتگو الان در دسترس نیست. هنوز می‌تونی با فرم تیکت بهمون پیام بدی.';
+
+  @override
+  String get assistantOpenForm => 'باز کردن فرم تیکت';
+
+  @override
+  String get assistantSendFailed => 'پیامت ارسال نشد. دوباره امتحان کن.';
+
+  @override
+  String get assistantTooMany =>
+      'این ساعت زیاد سؤال پرسیدی. یه کم صبر کن، یا تیکت باز کن.';
 }
