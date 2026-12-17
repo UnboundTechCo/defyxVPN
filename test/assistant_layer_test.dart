@@ -39,6 +39,18 @@ void main() {
     expect(assistantButton, findsOneWidget);
   });
 
+  testWidgets('the button shows in every connection state', (tester) async {
+    final container = await pumpAssistantLayer(
+      tester,
+      home: ValueNotifier(true),
+    );
+    for (final status in ConnectionStatus.values) {
+      setConnectionStatus(container, status);
+      await tester.pumpAndSettle();
+      expect(assistantButton, findsOneWidget, reason: status.name);
+    }
+  });
+
   testWidgets('a failed connection offers help; the hint opens the chat', (
     tester,
   ) async {

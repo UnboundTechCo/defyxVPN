@@ -7,17 +7,15 @@ import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/ad_box_
 import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/dino_game_box.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/main_screen_ad_box.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/next_config/next_config_slider.dart';
-import 'package:defyx_vpn/features/home/presentation/widgets/tips/tips_slider.dart';
 import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// The main screen's page: header, shield, ad box or dino game, the
-/// header shadow, the tips card and the next-config slider. Where the
-/// Defyx Assistant's button floats over the nav bar's info button (not on
-/// TV), they leave it room: the ad box ends above it, and the tips card and
-/// the slider end beside it.
+/// header shadow and the next-config slider. Where the Defyx Assistant's
+/// button floats over the nav bar's info button (not on TV), they leave it
+/// room: the ad box ends above it, and the slider ends beside it.
 class MainScreenLayout extends StatelessWidget {
   const MainScreenLayout({
     super.key,
@@ -28,7 +26,6 @@ class MainScreenLayout extends StatelessWidget {
     required this.showAd,
     required this.adsWidget,
     required this.showHeaderShadow,
-    required this.showTips,
     required this.showNextConfig,
     required this.onNextConfig,
   });
@@ -42,7 +39,6 @@ class MainScreenLayout extends StatelessWidget {
   final bool showAd;
   final Widget adsWidget;
   final bool showHeaderShadow;
-  final bool showTips;
 
   /// Whether to offer the next config (connected, with more than one).
   final bool showNextConfig;
@@ -76,8 +72,8 @@ class MainScreenLayout extends StatelessWidget {
     );
     return Align(
       alignment: Alignment.topCenter,
-      // Full height, so the tips card below is placed from the bottom of
-      // the screen rather than from the end of the page content.
+      // Full height, so the next-config slider below is placed from the
+      // bottom of the screen rather than from the end of the page content.
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: 393.w,
@@ -142,17 +138,6 @@ class MainScreenLayout extends StatelessWidget {
               right: 0,
               child: HeaderShadow(visible: showHeaderShadow),
             ),
-            // Sits a fixed gap above the nav bar on every device; beside
-            // the assistant's button, level with its bottom.
-            if (showTips)
-              Positioned(
-                left: 24.w,
-                right: assistant ? besideAssistant : 24.w,
-                bottom: assistant
-                    ? NavBarMetrics.assistantButtonBottom(context)
-                    : NavBarMetrics.coveredHeight(context) + 15.h,
-                child: const TipsSlider(),
-              ),
             Positioned(
               left: assistant ? 24.w : 0,
               right: besideAssistant,

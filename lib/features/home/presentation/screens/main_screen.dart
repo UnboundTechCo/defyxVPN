@@ -125,9 +125,6 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   @override
   Widget build(BuildContext context) {
     final connectionState = ref.watch(connectionStateProvider);
-    final hasActiveAd = ref.watch(hasActiveAdProvider);
-    final showTips =
-        connectionState.status == ConnectionStatus.disconnected && !hasActiveAd;
     final totalSteps = ref.watch(
       flowLineProvider.select((state) => state.totalSteps),
     );
@@ -176,7 +173,6 @@ class _MainScreenState extends ConsumerState<MainScreen> {
           showAd: shouldShowAd,
           adsWidget: _adsWidget,
           showHeaderShadow: _showHeaderShadow,
-          showTips: showTips,
           showNextConfig:
               connectionState.status == ConnectionStatus.connected &&
               totalSteps != 1,
