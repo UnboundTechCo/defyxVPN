@@ -114,14 +114,7 @@ class FirebaseAnalyticsService {
     'flowline': {'method', 'asn', 'asn_number', 'device'},
     'asn': {'method', 'asn', 'asn_number', 'device'},
     'flag': {'country', 'asn', 'asn_number', 'device'},
-    'connect': {
-      'method',
-      'step',
-      'asn',
-      'asn_number',
-      'device',
-      'from_memory',
-    },
+    'connect': {'method', 'step', 'asn', 'asn_number', 'device', 'from_memory'},
   };
 
   /// The fields of a core event that may be sent, or null if the event may
