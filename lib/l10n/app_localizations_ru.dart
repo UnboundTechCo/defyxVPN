@@ -929,4 +929,12 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get assistantTooManyFree =>
       'За этот час вы задали много вопросов. Подождите немного.';
+
+  @override
+  String get assistantOffFree =>
+      'Чат сейчас недоступен. Попробуйте позже. С премиумом вы можете написать нам через форму тикета.';
+
+  @override
+  String get assistantTicketPremium =>
+      'Тикеты доступны только премиум-пользователям.';
 }

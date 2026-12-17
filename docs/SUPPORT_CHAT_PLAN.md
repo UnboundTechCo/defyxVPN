@@ -10,7 +10,7 @@ Status as of 2026-12-17: **built.** The app part is this branch; the backend par
 - **On TV,** there's no Assistant button, and Support opens the ticket form on the website (typing with a remote is hard).
 - **Answers.** The chat opens with the assistant's greeting. The user writes a question, the assistant shows as typing, and its answer appears. Under the newest answer are two buttons: **Solved** and **Not solved, open a ticket**. A line under the text field says the answers are written by AI, can be wrong, and that we can't take responsibility for them.
 - **Replies the user doesn't see.** When the backend holds a reply (it needs a person), or the assistant is busy or fails, the chat says so in the user's language and offers **Open a ticket**.
-- **Tickets are for Premium users.** Once the user has asked something, an **Open a ticket** chip over the text field opens a ticket about the latest question in the chat (the server needs a question to open one about). Users without Premium (`premiumStatusProvider` not true) see **Get Premium** in place of every ticket chip, which opens the Premium screen, and the chat's texts don't tell them to open a ticket. The backend doesn't check Premium yet.
+- **Tickets are for Premium users.** Once the user has asked something, an **Open a ticket** chip over the text field opens a ticket about the latest question in the chat (the server needs a question to open one about). Users without Premium (`premiumStatusProvider` not true) see **Get Premium** in place of every ticket chip, which opens the Premium screen, and the chat's texts don't tell them to open a ticket. The website's ticket form, offered when the chat can't start or is switched off, is for Premium users too. The backend checks Premium as well: a new ticket from a user without it gets 403 `PREMIUM_REQUIRED`, and the app says "Tickets are for Premium users".
 - **After a ticket is opened,** a banner says the support team has it. New messages go to the ticket, and the team's answers appear in the chat. Once staff close the ticket, questions go to the assistant again.
 
 ## Owner decisions (2026-12-17)
@@ -28,7 +28,7 @@ Status as of 2026-12-17: **built.** The app part is this branch; the backend par
   - `application/assistant_panel.dart`: whether the chat is open, and whether this install ever opened it.
   - `presentation/assistant_layer.dart`: the button, the hint and the chat card. The app shell puts it over the screens and under the nav bar.
   - `presentation/assistant_chat_panel.dart` and `widgets/`: the chat card.
-- **Switched off.** The server setting "Chat in the app" (Server settings → Defyx Assistant chat) switches the chat off without an app release. The chat then shows "Open the ticket form" (`SupportEntry.openForm`).
+- **Switched off.** The server setting "Chat in the app" (Server settings → Defyx Assistant chat) switches the chat off without an app release. The chat then shows "Open the ticket form" (`SupportEntry.openForm`) to Premium users, and "Get Premium" to others.
 - **Strings.** The chat's text is in `lib/l10n/app_{en,fa,ru,zh}.arb`, under keys starting with `assistant`.
 
 ## Later

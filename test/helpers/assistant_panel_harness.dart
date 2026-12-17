@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:toastification/toastification.dart';
 
 // Shared by the Defyx Assistant chat card tests.
 
@@ -69,13 +70,15 @@ Future<void> pumpAssistantPanel(
         assistantChatApiProvider.overrideWith((ref) async => api),
         assistantTicketsAllowedProvider.overrideWithValue(premium),
       ],
-      child: ScreenUtilInit(
-        designSize: const Size(393, 852),
-        builder: (_, _) => MaterialApp.router(
-          routerConfig: router,
-          locale: locale,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+      child: ToastificationWrapper(
+        child: ScreenUtilInit(
+          designSize: const Size(393, 852),
+          builder: (_, _) => MaterialApp.router(
+            routerConfig: router,
+            locale: locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
         ),
       ),
     ),

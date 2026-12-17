@@ -922,4 +922,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get assistantTooManyFree =>
       'You\'ve asked a lot this hour. Wait a little.';
+
+  @override
+  String get assistantOffFree =>
+      'The chat isn\'t available right now. Try again later. With Premium, you can write to us with the ticket form.';
+
+  @override
+  String get assistantTicketPremium => 'Tickets are for Premium users.';
 }

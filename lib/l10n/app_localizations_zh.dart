@@ -875,4 +875,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get assistantTooManyFree => '您这一小时提问太多了。请稍等片刻。';
+
+  @override
+  String get assistantOffFree => '聊天暂时不可用，请稍后再试。开通高级版后，您可以通过工单表单联系我们。';
+
+  @override
+  String get assistantTicketPremium => '工单仅限高级版用户使用。';
 }

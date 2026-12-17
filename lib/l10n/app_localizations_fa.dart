@@ -914,4 +914,11 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get assistantTooManyFree => 'این ساعت زیاد سؤال پرسیدی. یه کم صبر کن.';
+
+  @override
+  String get assistantOffFree =>
+      'گفتگو الان در دسترس نیست. بعداً دوباره امتحان کن. با پریمیوم می‌تونی با فرم تیکت بهمون پیام بدی.';
+
+  @override
+  String get assistantTicketPremium => 'تیکت فقط برای کاربرای پریمیومه.';
 }
