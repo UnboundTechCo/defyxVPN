@@ -107,12 +107,21 @@ class FirebaseAnalyticsService {
   }
 
   // The only events the core may report, and the fields each may carry.
-  // Anything else the core sends is dropped.
+  // Anything else the core sends is dropped. asn_number is the network's AS
+  // number (DXcore 6.6.5); from_memory says the config that connected was
+  // one the core remembered working on this network (6.6.6).
   static const _coreEvents = <String, Set<String>>{
-    'flowline': {'method', 'asn', 'device'},
-    'asn': {'method', 'asn', 'device'},
-    'flag': {'country', 'asn', 'device'},
-    'connect': {'method', 'step', 'asn', 'device'},
+    'flowline': {'method', 'asn', 'asn_number', 'device'},
+    'asn': {'method', 'asn', 'asn_number', 'device'},
+    'flag': {'country', 'asn', 'asn_number', 'device'},
+    'connect': {
+      'method',
+      'step',
+      'asn',
+      'asn_number',
+      'device',
+      'from_memory',
+    },
   };
 
   /// The fields of a core event that may be sent, or null if the event may
