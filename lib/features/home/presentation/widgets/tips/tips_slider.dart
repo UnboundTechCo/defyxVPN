@@ -10,8 +10,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// The tip box on the main screen. A tip with a link (`url` in api.json,
-/// https only) opens it when tapped, and says so under its text.
+/// The tip box on the main screen. A tip with a link (`url` in api.json:
+/// https, or mail to us; see `safeTipLink`) opens it when tapped, and says
+/// so under its text.
 class TipsSlider extends ConsumerStatefulWidget {
   const TipsSlider({super.key, this.onOpenLink, this.tipEvents});
 

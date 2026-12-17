@@ -23,15 +23,29 @@ final _defaultHints = [
   ),
 ];
 
+/// The company's domains a tip's mail link may write to.
+const tipMailDomains = {'unboundtech.de', 'defyxvpn.com'};
+
+/// One address, then an optional query: no second address.
+final _mailLink = RegExp(
+  r'^mailto:[a-z0-9._+-]+@([a-z0-9-]+(?:\.[a-z0-9-]+)+)(?:\?(.*))?$',
+  caseSensitive: false,
+);
+
 /// The link a tip may open, or null when it has none the app will open.
 ///
-/// Only absolute https links with a host and no user name: tips come from
-/// api.json, and a link must never start another app through its own
-/// scheme (intent:, tg:, file:, …) or hide its real host
-/// (`https://t.me@example.com`).
+/// Absolute https links with a host and no user name, or mail to one
+/// address at [tipMailDomains] with at most a subject and a body: tips come
+/// from api.json, and a link must never start another app through its own
+/// scheme (intent:, tg:, file:, …), hide its real host
+/// (`https://t.me@example.com`) or send mail to anyone else. The Growth
+/// Center checks the same (market-backend `tips/tip-link.ts`).
 String? safeTipLink(String? url) {
   final trimmed = url?.trim() ?? '';
   if (trimmed.isEmpty) return null;
+  if (trimmed.toLowerCase().startsWith('mailto:')) {
+    return _safeMailLink(trimmed);
+  }
   final uri = Uri.tryParse(trimmed);
   if (uri == null ||
       uri.scheme != 'https' ||
@@ -40,6 +54,23 @@ String? safeTipLink(String? url) {
     return null;
   }
   return trimmed;
+}
+
+String? _safeMailLink(String url) {
+  final match = _mailLink.firstMatch(url);
+  if (match == null) return null;
+  if (!tipMailDomains.contains(match.group(1)!.toLowerCase())) return null;
+  final query = match.group(2) ?? '';
+  if (query.isEmpty) return url;
+  try {
+    final fields = Uri.splitQueryString(query).keys.map((k) => k.toLowerCase());
+    return fields.every((k) => k == 'subject' || k == 'body') ? url : null;
+  } on FormatException {
+    return null;
+  } on ArgumentError {
+    // Bad percent-encoding, such as a truncated `%E0`.
+    return null;
+  }
 }
 
 // Helper function to apply translation to a hint based on locale
