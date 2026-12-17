@@ -1,3 +1,5 @@
+import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
+import 'package:defyx_vpn/features/support/application/assistant_tickets.dart';
 import 'package:defyx_vpn/features/support/domain/assistant_chat.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_entry_view.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
@@ -29,6 +31,23 @@ void main() {
       replyNote(l10n, ReplyStatus.busy, tickets: false),
       "I'm busy right now. Try again in a minute.",
     );
+  });
+
+  test('a donated (gift) Premium plan opens no tickets, as on the server', () {
+    SettingsItem method({bool premium = true, String? kind}) => SettingsItem(
+      id: 'm',
+      title: 'Method',
+      isEnabled: true,
+      isAccessible: true,
+      isPremium: premium,
+      kind: kind,
+    );
+    expect(supportPremiumOf([method(kind: 'premium')]), isTrue);
+    // Older flowlines send no kind.
+    expect(supportPremiumOf([method()]), isTrue);
+    expect(supportPremiumOf([method(kind: 'gift')]), isFalse);
+    expect(supportPremiumOf([method(premium: false, kind: 'market')]), isFalse);
+    expect(supportPremiumOf(const []), isFalse);
   });
 
   testWidgets('the chat says its answers come from AI', (tester) async {

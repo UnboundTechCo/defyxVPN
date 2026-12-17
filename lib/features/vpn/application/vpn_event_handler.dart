@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
 import 'package:defyx_vpn/features/connection_methods/application/group_provider.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
@@ -52,7 +50,6 @@ class VpnEventHandler {
       await _tunnels.closeTunnel(keepConnectionStatus: connectionStateIsError);
     }
     if (msg.startsWith("Data: VPN group failed")) {
-      unawaited(_vpn.networkMemory.record(_vpn.groupName, ok: false));
       loggerNotifier.setSwitchingMethod();
     }
     if (msg.startsWith("Data: VPN stopped")) {

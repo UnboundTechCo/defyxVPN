@@ -1775,6 +1775,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'ve asked a lot this hour. Wait a little.'**
   String get assistantTooManyFree;
+
+  /// Shown to users without Premium when the chat is switched off on the server (the ticket form is for Premium users)
+  ///
+  /// In en, this message translates to:
+  /// **'The chat isn\'t available right now. Try again later. With Premium, you can write to us with the ticket form.'**
+  String get assistantOffFree;
+
+  /// Toast when the server refused a ticket from the chat because the user has no Premium
+  ///
+  /// In en, this message translates to:
+  /// **'Tickets are for Premium users.'**
+  String get assistantTicketPremium;
 }
 
 class _AppLocalizationsDelegate

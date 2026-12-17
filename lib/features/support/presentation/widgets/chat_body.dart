@@ -12,7 +12,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// What the chat card holds: the conversation, or a notice while it
-/// loads, when it could not start, or when it is switched off.
+/// loads, when it could not start, or when it is switched off. Like tickets
+/// in the chat, the website's ticket form is offered to Premium users only.
 class ChatBody extends ConsumerWidget {
   const ChatBody({
     super.key,
@@ -27,7 +28,10 @@ class ChatBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final tickets = ref.watch(assistantTicketsAllowedProvider);
     void openForm() => SupportEntry.openForm(title: l10n.support);
+    // Leaving home closes the chat.
+    void getPremium() => context.go(DefyxVPNRoutes.premium.route);
     final chat = ref.watch(assistantChatProvider);
     if (signInFailed || (chat.hasError && !chat.isLoading)) {
       return ChatNotice(
@@ -36,7 +40,7 @@ class ChatBody extends ConsumerWidget {
         onAction: signInFailed
             ? onRetrySignIn
             : () => ref.invalidate(assistantChatProvider),
-        secondAction: l10n.assistantOpenForm,
+        secondAction: tickets ? l10n.assistantOpenForm : null,
         onSecondAction: openForm,
       );
     }
@@ -47,21 +51,19 @@ class ChatBody extends ConsumerWidget {
     }
     if (!view.chat.enabled) {
       return ChatNotice(
-        text: l10n.assistantOff,
-        action: l10n.assistantOpenForm,
-        onAction: openForm,
+        text: tickets ? l10n.assistantOff : l10n.assistantOffFree,
+        action: tickets ? l10n.assistantOpenForm : l10n.assistantGetPremium,
+        onAction: tickets ? openForm : getPremium,
       );
     }
     final notifier = ref.read(assistantChatProvider.notifier);
-    final tickets = ref.watch(assistantTicketsAllowedProvider);
     return ChatConversation(
       view: view,
       onSend: (text) => _send(context, notifier, text, tickets: tickets),
       onSolved: (id) => _act(context, notifier.markSolved(id)),
       onTicket: (id) => _act(context, notifier.openTicket(id)),
       tickets: tickets,
-      // Leaving home closes the chat.
-      onGetPremium: () => context.go(DefyxVPNRoutes.premium.route),
+      onGetPremium: getPremium,
     );
   }
 
@@ -88,10 +90,16 @@ class ChatBody extends ConsumerWidget {
     return false;
   }
 
-  /// "Solved" or "Open a ticket"; a toast when it failed.
+  /// "Solved" or "Open a ticket"; a toast when it failed. The server refuses
+  /// a ticket (403) when it finds no Premium, e.g. once it ran out.
   Future<void> _act(BuildContext context, Future<ApiException?> request) async {
-    final failed = AppLocalizations.of(context).assistantSendFailed;
+    final l10n = AppLocalizations.of(context);
     final error = await request;
-    if (error != null && context.mounted) ToastUtil.showToast(failed);
+    if (error == null || !context.mounted) return;
+    ToastUtil.showToast(
+      error.statusCode == 403
+          ? l10n.assistantTicketPremium
+          : l10n.assistantSendFailed,
+    );
   }
 }

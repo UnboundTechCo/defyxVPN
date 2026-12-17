@@ -16,6 +16,24 @@ void main() {
       expect(refused['reports'], isFalse);
     });
 
+    test('adds the link and power saving only when known and on', () {
+      final plain = jsonDecode(withReportConsent(methods, granted: false));
+      expect(plain.containsKey('link'), isFalse);
+      expect(plain.containsKey('powerSaving'), isFalse);
+
+      final device = jsonDecode(
+        withReportConsent(
+          methods,
+          granted: true,
+          link: 'cellular',
+          powerSaving: true,
+        ),
+      );
+      expect(device['methods'], jsonDecode(methods));
+      expect(device['link'], 'cellular');
+      expect(device['powerSaving'], isTrue);
+    });
+
     test('passes anything else as it is', () {
       const whole = '{"flowLine":[]}';
       expect(withReportConsent(whole, granted: true), whole);
