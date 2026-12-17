@@ -289,5 +289,6 @@
   "storyMute": "Больше не показывать",
   "storyMuteQuestion": "Больше не показывать эту историю?",
   "storyMuteYes": "Да!",
-  "storyMuteCancel": "Отмена"
+  "storyMuteCancel": "Отмена",
+  "storyMuteTopicQuestion": "Больше не показывать истории из темы «{topic}»?"
 }

@@ -945,4 +945,9 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get storyMuteCancel => 'بی‌خیال';
+
+  @override
+  String storyMuteTopicQuestion(String topic) {
+    return 'دیگه استوری‌های موضوع «$topic» رو نشونت ندیم؟';
+  }
 }

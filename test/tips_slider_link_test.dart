@@ -3,7 +3,7 @@
 
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/features/home/application/hints_provider.dart';
-import 'package:defyx_vpn/features/home/data/models/hint.dart';
+import 'package:defyx_vpn/features/home/domain/hint.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'package:defyx_vpn/features/home/application/hints_provider.dart';
-import 'package:defyx_vpn/features/home/data/models/hint.dart';
-import 'package:defyx_vpn/features/home/presentation/widgets/tips/tip_events.dart';
-import 'package:defyx_vpn/features/home/presentation/widgets/tips/tip_link.dart';
+import 'package:defyx_vpn/features/home/domain/hint.dart';
+import 'package:defyx_vpn/features/home/application/tip_events.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/tips/tips_pager.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/tips/tips_parts.dart';
 import 'package:defyx_vpn/shared/web_view/open_link.dart';

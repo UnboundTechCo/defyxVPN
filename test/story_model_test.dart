@@ -1,9 +1,10 @@
-// Stories from tips: stable ids, look, text size and time on screen, which
-// stories are shown, and the marks kept on the device.
+// Stories from tips: stable ids, look and time on screen, which stories are
+// shown (each once only), and the marks kept on the device.
 
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
-import 'package:defyx_vpn/features/home/data/models/hint.dart';
+import 'package:defyx_vpn/features/home/domain/hint.dart';
+import 'package:defyx_vpn/features/home/domain/hint_story.dart';
 import 'package:defyx_vpn/features/stories/application/stories_provider.dart';
 import 'package:defyx_vpn/features/stories/application/story_marks.dart';
 import 'package:defyx_vpn/features/stories/domain/story.dart';
@@ -32,12 +33,6 @@ void main() {
       expect(en.look, fa.look);
     });
 
-    test('text size by length: slogan, tip, long text', () {
-      expect(storyTextStyleFor('Safer. More private. Defyx!').size, 50);
-      expect(storyTextStyleFor('a' * 118).size, 30);
-      expect(storyTextStyleFor('a' * 200).size, 20);
-    });
-
     test('time on screen grows with the words, within 5 to 20 seconds', () {
       Duration of(int words) =>
           Story(Hint(message: List.filled(words, 'word').join(' '))).duration;
@@ -47,18 +42,23 @@ void main() {
     });
   });
 
-  test(
-    'stories leave out muted ones and repeats; start at the first unseen',
-    () {
-      final a = Story(const Hint(message: 'A', campaign: 'a'));
-      final b = Story(const Hint(message: 'B', campaign: 'b'));
-      final c = Story(const Hint(message: 'C', campaign: 'c'));
-      final shown = storiesFrom([a, b, a, c], muted: {'b'});
-      expect(shown.map((s) => s.id), ['a', 'c']);
-      expect(firstUnseenIndex(shown, {'a'}), 1);
-      expect(firstUnseenIndex(shown, {'a', 'c'}), 0);
-    },
-  );
+  test('stories leave out seen and muted ones, muted topics and repeats', () {
+    Story story(String id, [String? topic]) => Story(
+      Hint(
+        message: id,
+        campaign: id,
+        topic: topic == null ? null : HintTopic(id: topic, name: topic),
+      ),
+    );
+    final shown = storiesFrom([
+      story('a'),
+      story('b'),
+      story('a'),
+      story('c'),
+      story('d', 't'),
+    ], const StoryMarks(seen: {'c'}, muted: {'b'}, mutedTopics: {'t'}));
+    expect(shown.map((s) => s.id), ['a']);
+  });
 
   test('a set of marks keeps the newest ${StoryMarks.maxIds} ids', () {
     var ids = <String>{};
@@ -89,6 +89,7 @@ void main() {
       await marks().markSeen('a');
       await marks().toggleLiked('a');
       await marks().mute('b');
+      await marks().muteTopic('tutorials');
       final reloaded = ProviderContainer(
         overrides: [secureStorageProvider.overrideWithValue(storage)],
       );
@@ -97,6 +98,7 @@ void main() {
       expect(loaded.seen, {'a'});
       expect(loaded.liked, {'a'});
       expect(loaded.muted, {'b'});
+      expect(loaded.mutedTopics, {'tutorials'});
 
       await marks().toggleLiked('a');
       expect(container.read(storyMarksProvider).value!.liked, isEmpty);

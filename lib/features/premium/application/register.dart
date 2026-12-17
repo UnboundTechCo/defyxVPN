@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
 import 'package:defyx_vpn/features/premium/data/device_identity.dart' as device;
 import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
-import 'package:defyx_vpn/core/utils/toast_util.dart';
+import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';

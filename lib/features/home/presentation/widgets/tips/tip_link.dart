@@ -1,30 +1,8 @@
-import 'dart:async';
-
-import 'package:defyx_vpn/core/telemetry/analytics/firebase_analytics_service.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
-import 'package:defyx_vpn/features/home/data/models/hint.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-/// Records that the tip [hint] opened [link], in the app's [language]
-/// (counted as opened by the Growth Center's tip score, F1).
-void logTipLinkOpened(Hint hint, String link, {String? language}) {
-  // Firebase keeps at most 100 characters of a value.
-  String limit(String value) =>
-      value.length > 100 ? value.substring(0, 100) : value;
-  unawaited(
-    FirebaseAnalyticsService().logEvent(
-      name: 'tips_link_opened',
-      parameters: {
-        'link': limit(link),
-        if (hint.campaign != null) 'campaign': limit(hint.campaign!),
-        if (language != null) 'language': language,
-      },
-    ),
-  );
-}
 
 /// Makes [child] a link that calls [onTap]: a click cursor on desktop and
 /// a link to screen readers.

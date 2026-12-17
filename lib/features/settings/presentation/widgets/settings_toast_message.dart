@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/core/utils/toast_util.dart';
+import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 

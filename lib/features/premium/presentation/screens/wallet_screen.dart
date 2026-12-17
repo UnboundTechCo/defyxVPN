@@ -3,7 +3,7 @@ import 'package:defyx_vpn/features/premium/presentation/widgets/premium_wallet_t
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_wallet_view.dart';
 import 'package:defyx_vpn/features/premium/application/premium_wallet_provider.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
-import 'package:defyx_vpn/core/utils/toast_util.dart';
+import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

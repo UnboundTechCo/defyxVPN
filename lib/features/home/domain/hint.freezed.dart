@@ -289,7 +289,7 @@ as String,
 /// @nodoc
 mixin _$Hint {
 
-@JsonKey(name: "title") String? get title;@JsonKey(name: "desc") String get message;@JsonKey(name: "translate") Map<String, dynamic>? get translate;@JsonKey(name: "url") String? get url;@JsonKey(name: "growth") String? get campaign;@JsonKey(name: "tags", fromJson: hintTagsFromJson) List<String>? get tags;
+@JsonKey(name: "title") String? get title;@JsonKey(name: "desc") String get message;@JsonKey(name: "translate") Map<String, dynamic>? get translate;@JsonKey(name: "url") String? get url;@JsonKey(name: "growth") String? get campaign;@JsonKey(name: "tags", fromJson: hintTagsFromJson) List<String>? get tags;@JsonKey(name: "story", fromJson: hintStoryFromJson, toJson: hintStoryToJson) HintStory? get story;@JsonKey(name: "topic", fromJson: hintTopicFromJson, toJson: hintTopicToJson) HintTopic? get topic;
 /// Create a copy of Hint
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -303,20 +303,20 @@ $HintCopyWith<Hint> get copyWith => _$HintCopyWithImpl<Hint>(this as Hint, _$ide
 @override
 bool operator ==(Object other) {
   final _this = this as Hint;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Hint&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.message, _this.message) || other.message == _this.message)&&const DeepCollectionEquality().equals(other.translate, _this.translate)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.campaign, _this.campaign) || other.campaign == _this.campaign)&&const DeepCollectionEquality().equals(other.tags, _this.tags));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Hint&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.message, _this.message) || other.message == _this.message)&&const DeepCollectionEquality().equals(other.translate, _this.translate)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.campaign, _this.campaign) || other.campaign == _this.campaign)&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&(identical(other.story, _this.story) || other.story == _this.story)&&(identical(other.topic, _this.topic) || other.topic == _this.topic));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Hint;
-  return Object.hash(runtimeType,_this.title,_this.message,const DeepCollectionEquality().hash(_this.translate),_this.url,_this.campaign,const DeepCollectionEquality().hash(_this.tags));
+  return Object.hash(runtimeType,_this.title,_this.message,const DeepCollectionEquality().hash(_this.translate),_this.url,_this.campaign,const DeepCollectionEquality().hash(_this.tags),_this.story,_this.topic);
 }
 
 @override
 String toString() {
   final _this = this as Hint;
-  return 'Hint(title: ${_this.title}, message: ${_this.message}, translate: ${_this.translate}, url: ${_this.url}, campaign: ${_this.campaign}, tags: ${_this.tags})';
+  return 'Hint(title: ${_this.title}, message: ${_this.message}, translate: ${_this.translate}, url: ${_this.url}, campaign: ${_this.campaign}, tags: ${_this.tags}, story: ${_this.story}, topic: ${_this.topic})';
 }
 
 
@@ -327,7 +327,7 @@ abstract mixin class $HintCopyWith<$Res>  {
   factory $HintCopyWith(Hint value, $Res Function(Hint) _then) = _$HintCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: "title") String? title,@JsonKey(name: "desc") String message,@JsonKey(name: "translate") Map<String, dynamic>? translate,@JsonKey(name: "url") String? url,@JsonKey(name: "growth") String? campaign,@JsonKey(name: "tags", fromJson: hintTagsFromJson) List<String>? tags
+@JsonKey(name: "title") String? title,@JsonKey(name: "desc") String message,@JsonKey(name: "translate") Map<String, dynamic>? translate,@JsonKey(name: "url") String? url,@JsonKey(name: "growth") String? campaign,@JsonKey(name: "tags", fromJson: hintTagsFromJson) List<String>? tags,@JsonKey(name: "story", fromJson: hintStoryFromJson, toJson: hintStoryToJson) HintStory? story,@JsonKey(name: "topic", fromJson: hintTopicFromJson, toJson: hintTopicToJson) HintTopic? topic
 });
 
 
@@ -344,7 +344,7 @@ class _$HintCopyWithImpl<$Res>
 
 /// Create a copy of Hint
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? title = freezed,Object? message = null,Object? translate = freezed,Object? url = freezed,Object? campaign = freezed,Object? tags = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? title = freezed,Object? message = null,Object? translate = freezed,Object? url = freezed,Object? campaign = freezed,Object? tags = freezed,Object? story = freezed,Object? topic = freezed,}) {
   return _then(Hint(
 title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String?,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
@@ -352,7 +352,9 @@ as String,translate: freezed == translate ? _self.translate : translate // ignor
 as Map<String, dynamic>?,url: freezed == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as String?,campaign: freezed == campaign ? _self.campaign : campaign // ignore: cast_nullable_to_non_nullable
 as String?,tags: freezed == tags ? _self.tags : tags // ignore: cast_nullable_to_non_nullable
-as List<String>?,
+as List<String>?,story: freezed == story ? _self.story : story // ignore: cast_nullable_to_non_nullable
+as HintStory?,topic: freezed == topic ? _self.topic : topic // ignore: cast_nullable_to_non_nullable
+as HintTopic?,
   ));
 }
 
@@ -437,10 +439,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: "title")  String? title, @JsonKey(name: "desc")  String message, @JsonKey(name: "translate")  Map<String, dynamic>? translate, @JsonKey(name: "url")  String? url, @JsonKey(name: "growth")  String? campaign, @JsonKey(name: "tags", fromJson: hintTagsFromJson)  List<String>? tags)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: "title")  String? title, @JsonKey(name: "desc")  String message, @JsonKey(name: "translate")  Map<String, dynamic>? translate, @JsonKey(name: "url")  String? url, @JsonKey(name: "growth")  String? campaign, @JsonKey(name: "tags", fromJson: hintTagsFromJson)  List<String>? tags, @JsonKey(name: "story", fromJson: hintStoryFromJson, toJson: hintStoryToJson)  HintStory? story, @JsonKey(name: "topic", fromJson: hintTopicFromJson, toJson: hintTopicToJson)  HintTopic? topic)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Hint() when $default != null:
-return $default(_that.title,_that.message,_that.translate,_that.url,_that.campaign,_that.tags);case _:
+return $default(_that.title,_that.message,_that.translate,_that.url,_that.campaign,_that.tags,_that.story,_that.topic);case _:
   return orElse();
 
 }
@@ -458,10 +460,10 @@ return $default(_that.title,_that.message,_that.translate,_that.url,_that.campai
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: "title")  String? title, @JsonKey(name: "desc")  String message, @JsonKey(name: "translate")  Map<String, dynamic>? translate, @JsonKey(name: "url")  String? url, @JsonKey(name: "growth")  String? campaign, @JsonKey(name: "tags", fromJson: hintTagsFromJson)  List<String>? tags)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: "title")  String? title, @JsonKey(name: "desc")  String message, @JsonKey(name: "translate")  Map<String, dynamic>? translate, @JsonKey(name: "url")  String? url, @JsonKey(name: "growth")  String? campaign, @JsonKey(name: "tags", fromJson: hintTagsFromJson)  List<String>? tags, @JsonKey(name: "story", fromJson: hintStoryFromJson, toJson: hintStoryToJson)  HintStory? story, @JsonKey(name: "topic", fromJson: hintTopicFromJson, toJson: hintTopicToJson)  HintTopic? topic)  $default,) {final _that = this;
 switch (_that) {
 case _Hint():
-return $default(_that.title,_that.message,_that.translate,_that.url,_that.campaign,_that.tags);case _:
+return $default(_that.title,_that.message,_that.translate,_that.url,_that.campaign,_that.tags,_that.story,_that.topic);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -478,10 +480,10 @@ return $default(_that.title,_that.message,_that.translate,_that.url,_that.campai
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: "title")  String? title, @JsonKey(name: "desc")  String message, @JsonKey(name: "translate")  Map<String, dynamic>? translate, @JsonKey(name: "url")  String? url, @JsonKey(name: "growth")  String? campaign, @JsonKey(name: "tags", fromJson: hintTagsFromJson)  List<String>? tags)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: "title")  String? title, @JsonKey(name: "desc")  String message, @JsonKey(name: "translate")  Map<String, dynamic>? translate, @JsonKey(name: "url")  String? url, @JsonKey(name: "growth")  String? campaign, @JsonKey(name: "tags", fromJson: hintTagsFromJson)  List<String>? tags, @JsonKey(name: "story", fromJson: hintStoryFromJson, toJson: hintStoryToJson)  HintStory? story, @JsonKey(name: "topic", fromJson: hintTopicFromJson, toJson: hintTopicToJson)  HintTopic? topic)?  $default,) {final _that = this;
 switch (_that) {
 case _Hint() when $default != null:
-return $default(_that.title,_that.message,_that.translate,_that.url,_that.campaign,_that.tags);case _:
+return $default(_that.title,_that.message,_that.translate,_that.url,_that.campaign,_that.tags,_that.story,_that.topic);case _:
   return null;
 
 }
@@ -493,7 +495,7 @@ return $default(_that.title,_that.message,_that.translate,_that.url,_that.campai
 @JsonSerializable()
 
 class _Hint implements Hint {
-  const _Hint({@JsonKey(name: "title") this.title, @JsonKey(name: "desc") required this.message, @JsonKey(name: "translate")  Map<String, dynamic>? translate, @JsonKey(name: "url") this.url, @JsonKey(name: "growth") this.campaign, @JsonKey(name: "tags", fromJson: hintTagsFromJson)  List<String>? tags}): _translate = translate,_tags = tags;
+  const _Hint({@JsonKey(name: "title") this.title, @JsonKey(name: "desc") required this.message, @JsonKey(name: "translate")  Map<String, dynamic>? translate, @JsonKey(name: "url") this.url, @JsonKey(name: "growth") this.campaign, @JsonKey(name: "tags", fromJson: hintTagsFromJson)  List<String>? tags, @JsonKey(name: "story", fromJson: hintStoryFromJson, toJson: hintStoryToJson) this.story, @JsonKey(name: "topic", fromJson: hintTopicFromJson, toJson: hintTopicToJson) this.topic}): _translate = translate,_tags = tags;
   factory _Hint.fromJson(Map<String, dynamic> json) => _$HintFromJson(json);
 
 @override@JsonKey(name: "title") final  String? title;
@@ -518,6 +520,8 @@ class _Hint implements Hint {
   return EqualUnmodifiableListView(value);
 }
 
+@override@JsonKey(name: "story", fromJson: hintStoryFromJson, toJson: hintStoryToJson) final  HintStory? story;
+@override@JsonKey(name: "topic", fromJson: hintTopicFromJson, toJson: hintTopicToJson) final  HintTopic? topic;
 
 /// Create a copy of Hint
 /// with the given fields replaced by the non-null parameter values.
@@ -532,18 +536,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Hint&&(identical(other.title, title) || other.title == title)&&(identical(other.message, message) || other.message == message)&&const DeepCollectionEquality().equals(other.translate, _translate)&&(identical(other.url, url) || other.url == url)&&(identical(other.campaign, campaign) || other.campaign == campaign)&&const DeepCollectionEquality().equals(other.tags, _tags));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Hint&&(identical(other.title, title) || other.title == title)&&(identical(other.message, message) || other.message == message)&&const DeepCollectionEquality().equals(other.translate, _translate)&&(identical(other.url, url) || other.url == url)&&(identical(other.campaign, campaign) || other.campaign == campaign)&&const DeepCollectionEquality().equals(other.tags, _tags)&&(identical(other.story, story) || other.story == story)&&(identical(other.topic, topic) || other.topic == topic));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,title,message,const DeepCollectionEquality().hash(_translate),url,campaign,const DeepCollectionEquality().hash(_tags));
+    return Object.hash(runtimeType,title,message,const DeepCollectionEquality().hash(_translate),url,campaign,const DeepCollectionEquality().hash(_tags),story,topic);
 }
 
 @override
 String toString() {
-    return 'Hint(title: $title, message: $message, translate: $translate, url: $url, campaign: $campaign, tags: $tags)';
+    return 'Hint(title: $title, message: $message, translate: $translate, url: $url, campaign: $campaign, tags: $tags, story: $story, topic: $topic)';
 }
 
 
@@ -554,7 +558,7 @@ abstract mixin class _$HintCopyWith<$Res> implements $HintCopyWith<$Res> {
   factory _$HintCopyWith(_Hint value, $Res Function(_Hint) _then) = __$HintCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: "title") String? title,@JsonKey(name: "desc") String message,@JsonKey(name: "translate") Map<String, dynamic>? translate,@JsonKey(name: "url") String? url,@JsonKey(name: "growth") String? campaign,@JsonKey(name: "tags", fromJson: hintTagsFromJson) List<String>? tags
+@JsonKey(name: "title") String? title,@JsonKey(name: "desc") String message,@JsonKey(name: "translate") Map<String, dynamic>? translate,@JsonKey(name: "url") String? url,@JsonKey(name: "growth") String? campaign,@JsonKey(name: "tags", fromJson: hintTagsFromJson) List<String>? tags,@JsonKey(name: "story", fromJson: hintStoryFromJson, toJson: hintStoryToJson) HintStory? story,@JsonKey(name: "topic", fromJson: hintTopicFromJson, toJson: hintTopicToJson) HintTopic? topic
 });
 
 
@@ -571,7 +575,7 @@ class __$HintCopyWithImpl<$Res>
 
 /// Create a copy of Hint
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? title = freezed,Object? message = null,Object? translate = freezed,Object? url = freezed,Object? campaign = freezed,Object? tags = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? title = freezed,Object? message = null,Object? translate = freezed,Object? url = freezed,Object? campaign = freezed,Object? tags = freezed,Object? story = freezed,Object? topic = freezed,}) {
   return _then(_Hint(
 title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String?,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
@@ -579,7 +583,9 @@ as String,translate: freezed == translate ? _self._translate : translate // igno
 as Map<String, dynamic>?,url: freezed == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as String?,campaign: freezed == campaign ? _self.campaign : campaign // ignore: cast_nullable_to_non_nullable
 as String?,tags: freezed == tags ? _self._tags : tags // ignore: cast_nullable_to_non_nullable
-as List<String>?,
+as List<String>?,story: freezed == story ? _self.story : story // ignore: cast_nullable_to_non_nullable
+as HintStory?,topic: freezed == topic ? _self.topic : topic // ignore: cast_nullable_to_non_nullable
+as HintTopic?,
   ));
 }
 

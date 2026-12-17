@@ -1462,5 +1462,15 @@
   "storyMuteCancel": "Cancel",
   "@storyMuteCancel": {
     "description": "Toast button: keep showing the story"
+  },
+  "storyMuteTopicQuestion": "Would you like to stop receiving stories from the {topic} topic?",
+  "@storyMuteTopicQuestion": {
+    "description": "Toast after tapping the bell of a story that belongs to a topic (Figma Story#2)",
+    "placeholders": {
+      "topic": {
+        "type": "String",
+        "example": "Tutorials"
+      }
+    }
   }
 }

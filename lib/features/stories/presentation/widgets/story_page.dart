@@ -1,18 +1,22 @@
-import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/stories/domain/story.dart';
 import 'package:defyx_vpn/features/stories/presentation/widgets/story_bottom_bar.dart';
+import 'package:defyx_vpn/features/stories/presentation/widgets/story_media.dart';
+import 'package:defyx_vpn/features/stories/presentation/widgets/story_mute_toast.dart';
 import 'package:defyx_vpn/features/stories/presentation/widgets/story_page_actions.dart';
 import 'package:defyx_vpn/features/stories/presentation/widgets/story_progress_bars.dart';
+import 'package:defyx_vpn/features/stories/presentation/widgets/story_text.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/shared/widgets/defyx_toast.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-/// One story full screen (Figma "Story#3–#5"): its text on its color, the
-/// bars and ✕ at the top, read more, bell and heart at the bottom, and the
-/// "don't show again?" toast while [asking].
+/// One story full screen (Figma "Story#1–#5"): its video, picture or text,
+/// the bars and ✕ at the top, read more, bell and heart at the bottom, and
+/// the "don't show again?" toast while [asking].
+///
+/// A video plays while [playing]; a picture or video story reports through
+/// [onMediaReady] how long to stay once it is on screen.
 ///
 /// The bars and buttons keep their places in right-to-left languages; only
 /// the story's text and the toast follow the language.
@@ -26,6 +30,8 @@ class StoryPage extends StatelessWidget {
     required this.liked,
     required this.asking,
     required this.actions,
+    this.playing = true,
+    this.onMediaReady,
     this.likeFocus,
   });
 
@@ -36,6 +42,8 @@ class StoryPage extends StatelessWidget {
   final bool liked;
   final bool asking;
   final StoryPageActions actions;
+  final bool playing;
+  final ValueChanged<Duration>? onMediaReady;
   final FocusNode? likeFocus;
 
   @override
@@ -44,19 +52,24 @@ class StoryPage extends StatelessWidget {
     final textDirection = Directionality.of(context);
     final padding = MediaQuery.paddingOf(context);
     final top = padding.top + 8.h;
+    final text = story.kind == StoryKind.text;
     return Material(
-      color: story.look.background,
+      color: text ? story.look.background : Colors.black,
       child: Directionality(
         textDirection: TextDirection.ltr,
         child: Stack(
           children: [
             Positioned.fill(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(24.w, top + 70.h, 24.w, 151.h),
-                child: Directionality(
-                  textDirection: textDirection,
-                  child: _StoryText(story: story),
-                ),
+              child: Directionality(
+                textDirection: textDirection,
+                child: text
+                    ? StoryTextLayer(story: story)
+                    : StoryMedia(
+                        key: ValueKey('$index:${story.id}'),
+                        story: story,
+                        playing: playing,
+                        onReady: (length) => onMediaReady?.call(length),
+                      ),
               ),
             ),
             Positioned.fill(child: StoryGestures(actions: actions)),
@@ -119,56 +132,10 @@ class StoryPage extends StatelessWidget {
                 right: 24.w,
                 child: Directionality(
                   textDirection: textDirection,
-                  child: DefyxToast(
-                    message: l10n.storyMuteQuestion,
-                    actions: [
-                      DefyxToastAction(
-                        label: l10n.storyMuteYes,
-                        onTap: actions.confirmMute,
-                      ),
-                      DefyxToastAction(
-                        label: l10n.storyMuteCancel,
-                        color: DefyxToast.secondaryActionColor,
-                        onTap: actions.cancelMute,
-                      ),
-                    ],
-                  ),
+                  child: StoryMuteToast(story: story, actions: actions),
                 ),
               ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The story's text, its size by its length, made smaller if it would not
-/// fit.
-class _StoryText extends StatelessWidget {
-  const _StoryText({required this.story});
-
-  final Story story;
-
-  @override
-  Widget build(BuildContext context) {
-    final type = storyTextStyleFor(story.text);
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: AlignmentDirectional.centerStart,
-        child: SizedBox(
-          width: 343.w,
-          child: Text(
-            story.text,
-            style: TextStyle(
-              fontFamily: AppTheme.fontFamily,
-              fontWeight: FontWeight.w700,
-              color: story.look.text,
-              fontSize: type.size.sp,
-              height: type.height,
-            ),
-          ),
         ),
       ),
     );

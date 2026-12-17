@@ -289,5 +289,6 @@
   "storyMute": "دیگه نشونم نده",
   "storyMuteQuestion": "این استوری رو دیگه نشونت ندیم؟",
   "storyMuteYes": "آره!",
-  "storyMuteCancel": "بی‌خیال"
+  "storyMuteCancel": "بی‌خیال",
+  "storyMuteTopicQuestion": "دیگه استوری‌های موضوع «{topic}» رو نشونت ندیم؟"
 }
