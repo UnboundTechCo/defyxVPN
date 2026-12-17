@@ -23,11 +23,17 @@ class AppAdFlow {
     _ref.listen(adEnvironmentProvider, (previous, next) => maybeStart());
 
     // Ads only for users known not to be premium. Once that is known (the
-    // settings loaded, or a plan ended), set ads up and fill the box.
+    // settings loaded, or a plan ended), set ads up and fill the box. Not
+    // within the notice: it can come while the ad manager is being built
+    // (its start-up load asks whether ads are allowed), and the manager
+    // cannot be read, nor other providers changed, until that build ends.
     _ref.listen(adsAllowedProvider, (previous, allowed) {
       if (!allowed) return;
-      maybeStart();
-      _ref.read(adStrategyManagerProvider)?.preloadGoogleAd();
+      Future.microtask(() {
+        if (!_ref.context.mounted) return;
+        maybeStart();
+        _ref.read(adStrategyManagerProvider)?.preloadGoogleAd();
+      });
     });
 
     // Single listener for ad readiness state changes
