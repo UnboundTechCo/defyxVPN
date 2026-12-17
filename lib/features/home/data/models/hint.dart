@@ -16,7 +16,7 @@ abstract class HintTranslation with _$HintTranslation {
 
 /// One tip of the main screen's tip box, from api.json `tips`.
 ///
-/// [url] makes the tip open a page when tapped (https only, see
+/// [url] makes the tip open a page or a mail to us when tapped (see
 /// `safeTipLink`). [campaign] is set on tips the Growth Center publishes
 /// (their `growth` key), so taps can be counted per campaign. [tags] say
 /// where the tip fits (`tip_tags.dart`).

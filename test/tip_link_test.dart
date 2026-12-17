@@ -27,9 +27,41 @@ void main() {
         'intent://scan/#Intent;scheme=zxing;end',
         'javascript:alert(1)',
         'file:///etc/hosts',
-        'mailto:support@example.com',
         '/relative/path',
         't.me/defyxvpn_bot',
+      ]) {
+        expect(safeTipLink(url), isNull, reason: url);
+      }
+    });
+
+    test(
+      'keeps mail to one address at the company, with a subject or body',
+      () {
+        for (final url in [
+          'mailto:info@unboundtech.de',
+          'MAILTO:Info@UnboundTech.de',
+          'mailto:support@defyxvpn.com?subject=Help%20please&body=Hi',
+          'mailto:info@unboundtech.de?Subject=Hello',
+        ]) {
+          expect(safeTipLink(url), url, reason: url);
+        }
+        expect(
+          safeTipLink('  mailto:info@unboundtech.de  '),
+          'mailto:info@unboundtech.de',
+        );
+      },
+    );
+
+    test('drops mail to anyone else, to several, or with more fields', () {
+      for (final url in [
+        'mailto:support@example.com',
+        'mailto:info@unboundtech.de.example.com',
+        'mailto:info@unboundtech.de,someone@example.com',
+        'mailto:info@unboundtech.de?cc=someone@example.com',
+        'mailto:info@unboundtech.de?attach=/etc/hosts',
+        'mailto:info@unboundtech.de?subject=%E0%A4%A',
+        'mailto:',
+        'mailto:info',
       ]) {
         expect(safeTipLink(url), isNull, reason: url);
       }
