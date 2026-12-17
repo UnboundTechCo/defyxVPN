@@ -1,9 +1,9 @@
-import 'package:defyx_vpn/features/support/presentation/widgets/chat_bubble.dart';
+import 'package:defyx_vpn/features/support/presentation/widgets/chat_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// A message in place of the chat (loading, failed, switched off), with up
-/// to two buttons. As tall as its content: the chat's card hugs it.
+/// to two buttons, in the middle of the chat's card.
 class ChatNotice extends StatelessWidget {
   const ChatNotice({
     super.key,
@@ -30,15 +30,23 @@ class ChatNotice extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 28.h),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (loading) ...[
-              const CircularProgressIndicator(color: ChatColors.ink),
+              const CircularProgressIndicator(
+                color: ChatColors.ink,
+                strokeWidth: 2.5,
+              ),
               SizedBox(height: 16.h),
             ],
             Text(
               text,
               textAlign: TextAlign.center,
-              style: TextStyle(color: ChatColors.ink, fontSize: 13.sp),
+              style: TextStyle(
+                color: ChatColors.ink,
+                fontSize: 13.sp,
+                height: 1.45,
+              ),
             ),
             if (action != null) ...[
               SizedBox(height: 16.h),
@@ -46,7 +54,7 @@ class ChatNotice extends StatelessWidget {
                 onPressed: onAction,
                 style: FilledButton.styleFrom(
                   backgroundColor: ChatColors.mine,
-                  foregroundColor: Colors.white,
+                  foregroundColor: ChatColors.onMine,
                   shape: const StadiumBorder(),
                 ),
                 child: Text(action!),

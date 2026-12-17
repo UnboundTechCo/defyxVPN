@@ -1,10 +1,10 @@
 import 'package:defyx_vpn/core/theme/app_theme.dart';
-import 'package:defyx_vpn/features/support/presentation/widgets/chat_bubble.dart';
+import 'package:defyx_vpn/features/support/presentation/widgets/chat_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// A chip under the chat: a ready-made question, or "Solved / Not solved".
-/// [filled]: the one to take, in black.
+/// [filled]: the one to take, in white.
 class ChatChip extends StatelessWidget {
   const ChatChip({
     super.key,
@@ -23,27 +23,31 @@ class ChatChip extends StatelessWidget {
     return OutlinedButton(
       onPressed: onTap,
       style: OutlinedButton.styleFrom(
-        foregroundColor: filled ? Colors.white : ChatColors.ink,
+        foregroundColor: filled ? ChatColors.onMine : ChatColors.ink,
         backgroundColor: filled ? ChatColors.mine : Colors.transparent,
-        disabledForegroundColor: filled ? Colors.white70 : ChatColors.inkMuted,
+        disabledForegroundColor: filled
+            ? ChatColors.onMine.withValues(alpha: 0.6)
+            : ChatColors.inkMuted,
         disabledBackgroundColor: filled
-            ? ChatColors.mine.withValues(alpha: 0.5)
+            ? ChatColors.mine.withValues(alpha: 0.4)
             : Colors.transparent,
         side: BorderSide(
           color: filled
               ? Colors.transparent
-              : ChatColors.line.withValues(alpha: enabled ? 1 : 0.4),
+              : (enabled ? ChatColors.line : ChatColors.faintLine),
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
-        padding: EdgeInsets.symmetric(horizontal: 12.w),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10.r),
+        ),
+        padding: EdgeInsets.symmetric(horizontal: 14.w),
         minimumSize: Size(0, 36.h),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         // The button's own style would drop the app's font.
         textStyle: TextStyle(
           fontFamily: AppTheme.fontFamily,
           fontSize: 11.sp,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.3,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.4,
         ),
       ),
       child: Text(label.toUpperCase()),

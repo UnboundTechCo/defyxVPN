@@ -24,12 +24,14 @@ const assistantGreeting =
     "You can describe the issue you're experiencing so we can guide you, or "
     'select one of the predefined options.';
 
-/// The chat card alone, over a coloured page.
+/// The chat card alone, over a coloured page, in [locale] (English by
+/// default).
 Future<void> pumpAssistantPanel(
   WidgetTester tester, {
   required AssistantChatApi? api,
   bool loggedIn = true,
   GuestSignIn? signInGuest,
+  Locale? locale,
 }) async {
   tester.view.physicalSize = const Size(393, 852);
   tester.view.devicePixelRatio = 1;
@@ -43,6 +45,7 @@ Future<void> pumpAssistantPanel(
       child: ScreenUtilInit(
         designSize: const Size(393, 852),
         builder: (_, _) => MaterialApp(
+          locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(

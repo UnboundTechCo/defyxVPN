@@ -24,17 +24,27 @@ class ChatPresets extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final presets = questions(AppLocalizations.of(context));
-    return SizedBox(
-      height: 36.h,
-      child: ListView.separated(
-        key: const ValueKey('chat-presets'),
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: 16.w),
-        itemCount: presets.length,
-        separatorBuilder: (_, _) => SizedBox(width: 8.w),
-        itemBuilder: (_, index) => ChatChip(
-          label: presets[index],
-          onTap: enabled ? () => onPick(presets[index]) : null,
+    // The row fades out at its end, where it scrolls on.
+    return ShaderMask(
+      shaderCallback: (bounds) => LinearGradient(
+        begin: AlignmentDirectional.centerStart,
+        end: AlignmentDirectional.centerEnd,
+        colors: const [Colors.white, Colors.white, Colors.transparent],
+        stops: const [0, 0.86, 1],
+      ).createShader(bounds, textDirection: Directionality.of(context)),
+      blendMode: BlendMode.dstIn,
+      child: SizedBox(
+        height: 36.h,
+        child: ListView.separated(
+          key: const ValueKey('chat-presets'),
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          itemCount: presets.length,
+          separatorBuilder: (_, _) => SizedBox(width: 8.w),
+          itemBuilder: (_, index) => ChatChip(
+            label: presets[index],
+            onTap: enabled ? () => onPick(presets[index]) : null,
+          ),
         ),
       ),
     );

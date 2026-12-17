@@ -4,7 +4,7 @@ Status as of 2026-12-17: **built.** The app part is this branch; the backend par
 
 ## What the user sees
 
-- **The Assistant button.** On the home screen, a round glass button with a sparkle floats over the nav bar's info button (Figma: Defyx, "NavMenu v2 - AI Assistant"). It opens the chat in its place, on a card of frosted glass over the home screen. A tap beside the card, Back, Escape or another tab closes it. The Support item in the quick menu opens the same chat from any tab.
+- **The Assistant button.** On the home screen, a round see-through glass button with a sparkle floats over the nav bar's info button (Figma: Defyx, "NavMenu v2 - AI Assistant"). It opens the chat in its place, on a card of see-through glass over the home screen: white text, the Defyx robot beside the assistant's messages, the user's messages in white bubbles. Each message runs in its own text's direction, so an English answer reads right in the Persian app. A tap beside the card, Back, Escape or another tab closes it. The Support item in the quick menu opens the same chat from any tab.
 - **"Do you need any help?"** A hint beside the button shows for a few seconds once a run until the user first opens the chat, and whenever a connection fails. Tapping it opens the chat.
 - **Room on the home screen.** The ad box ends above the button, as nothing may cover an ad. The tips card and the next-config slider end beside it.
 - **On TV,** there's no Assistant button, and Support opens the ticket form on the website (typing with a remote is hard).

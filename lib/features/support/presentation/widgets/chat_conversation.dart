@@ -4,6 +4,8 @@ import 'package:defyx_vpn/features/support/presentation/widgets/chat_entry_view.
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_input_bar.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_presets.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_reply_actions.dart';
+import 'package:defyx_vpn/features/support/presentation/widgets/chat_sender_message.dart';
+import 'package:defyx_vpn/features/support/presentation/widgets/chat_ticket_banner.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -57,57 +59,29 @@ class ChatConversation extends StatelessWidget {
     ];
     return Column(
       mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.end,
       children: [
         Flexible(
           child: ListView(
             reverse: true,
             shrinkWrap: true,
-            padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 6.h),
+            padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 6.h),
             children: items.reversed.toList(),
           ),
         ),
-        if (chat.ticket != null) const _TicketBanner(),
+        if (chat.ticket != null) const ChatTicketBanner(),
         if (presets) ...[
-          SizedBox(height: 6.h),
+          SizedBox(height: 4.h),
           ChatPresets(enabled: view.canSend && !view.acting, onPick: onSend),
         ],
         Padding(
-          padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 16.h),
+          padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 16.h),
           child: ChatInputBar(
             canSend: view.canSend && !view.acting,
             onSend: onSend,
           ),
         ),
       ],
-    );
-  }
-}
-
-class _TicketBanner extends StatelessWidget {
-  const _TicketBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      key: const ValueKey('chat-ticket-banner'),
-      margin: EdgeInsets.symmetric(horizontal: 16.w),
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-      decoration: BoxDecoration(
-        color: ChatColors.staffTint,
-        borderRadius: BorderRadius.circular(12.r),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.support_agent, color: ChatColors.staff, size: 18.w),
-          SizedBox(width: 8.w),
-          Expanded(
-            child: Text(
-              AppLocalizations.of(context).assistantTicketBanner,
-              style: TextStyle(color: ChatColors.ink, fontSize: 12.sp),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

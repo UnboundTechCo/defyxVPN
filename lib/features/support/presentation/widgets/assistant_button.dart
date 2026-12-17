@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-/// The round glass button with the sparkle.
+/// The round see-through glass button with the sparkle.
 class AssistantButton extends StatelessWidget {
   const AssistantButton({super.key, required this.onTap});
 
@@ -24,6 +24,8 @@ class AssistantButton extends StatelessWidget {
         shape: BoxShape.circle,
         child: GlassBox(
           circle: true,
+          tint: 0.05,
+          blur: 14,
           child: SizedBox(
             width: size,
             height: size,
@@ -56,7 +58,9 @@ class AssistantHint extends StatelessWidget {
         constraints: BoxConstraints(maxWidth: 220.w),
         child: GlassBox(
           borderRadius: BorderRadius.circular(18.r),
-          tint: 0.24,
+          tint: 0.06,
+          shade: 0.3,
+          blur: 16,
           child: Padding(
             padding: EdgeInsets.fromLTRB(14.w, 10.h, 22.w, 10.h),
             child: Text(

@@ -1,4 +1,5 @@
-import 'package:defyx_vpn/features/support/presentation/widgets/chat_bubble.dart';
+import 'package:defyx_vpn/features/support/presentation/widgets/chat_colors.dart';
+import 'package:defyx_vpn/features/support/presentation/widgets/chat_send_button.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -20,8 +21,6 @@ class ChatInputBar extends StatefulWidget {
 }
 
 class _ChatInputBarState extends State<ChatInputBar> {
-  static const _hint = Color(0xFF9A9CA8);
-
   final _controller = TextEditingController();
 
   @override
@@ -63,36 +62,27 @@ class _ChatInputBarState extends State<ChatInputBar> {
             cursorColor: ChatColors.ink,
             decoration: InputDecoration(
               hintText: l10n.assistantInputHint,
-              hintStyle: TextStyle(color: _hint, fontSize: 13.sp),
+              hintStyle: TextStyle(color: ChatColors.inkMuted, fontSize: 13.sp),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: ChatColors.field,
               isDense: true,
               contentPadding: EdgeInsets.symmetric(
                 horizontal: 16.w,
-                vertical: 12.h,
+                vertical: 13.h,
               ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(22.r),
-                borderSide: BorderSide.none,
-              ),
+              enabledBorder: _edge(ChatColors.line),
+              focusedBorder: _edge(ChatColors.ink.withValues(alpha: 0.7)),
             ),
           ),
         ),
         SizedBox(width: 10.w),
-        IconButton.filled(
-          key: const ValueKey('chat-send'),
-          tooltip: l10n.assistantSend,
-          onPressed: ready ? _send : null,
-          style: IconButton.styleFrom(
-            backgroundColor: ChatColors.mine,
-            disabledBackgroundColor: ChatColors.mine.withValues(alpha: 0.55),
-            foregroundColor: Colors.white,
-            disabledForegroundColor: Colors.white70,
-            fixedSize: Size(42.w, 42.w),
-          ),
-          icon: const Icon(Icons.arrow_upward_rounded),
-        ),
+        ChatSendButton(onPressed: ready ? _send : null),
       ],
     );
   }
+
+  OutlineInputBorder _edge(Color color) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(22.r),
+    borderSide: BorderSide(color: color),
+  );
 }
