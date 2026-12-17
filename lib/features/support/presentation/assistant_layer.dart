@@ -16,8 +16,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 /// screens and under the nav bar, and shows on the home screen only
 /// ([visible]); leaving it closes the chat.
 ///
-/// The hint shows once a run until the user first opens the chat, and
-/// whenever a connection fails.
+/// The hint shows once a run, when home is in view, until the user first
+/// opens the chat, and whenever a connection fails.
 class AssistantLayer extends ConsumerStatefulWidget {
   const AssistantLayer({
     super.key,
@@ -79,10 +79,22 @@ class _AssistantLayerState extends ConsumerState<AssistantLayer> {
   void _offerOnce() {
     if (_offered) return;
     _offered = true;
+    _offerLater();
+  }
+
+  /// Not under a dialog, such as the first run's privacy notice, nor while
+  /// the system asks for a permission: it waits until home is in view.
+  void _offerLater() {
     _hintTimer?.cancel();
     _hintTimer = Timer(_hintDelay, () async {
-      if (await AssistantSeen.get()) return;
-      _showHint();
+      if (!mounted) return;
+      final life = WidgetsBinding.instance.lifecycleState;
+      if (ModalRoute.isCurrentOf(context) == false ||
+          (life != null && life != AppLifecycleState.resumed)) {
+        _offerLater();
+      } else if (!await AssistantSeen.get()) {
+        _showHint();
+      }
     });
   }
 
@@ -153,10 +165,7 @@ class _AssistantLayerState extends ConsumerState<AssistantLayer> {
             bottom: buttonBottom,
             child: AnimatedSwitcher(
               duration: duration,
-              transitionBuilder: (child, animation) => ScaleTransition(
-                scale: animation,
-                child: FadeTransition(opacity: animation, child: child),
-              ),
+              transitionBuilder: assistantPop,
               child: open
                   ? const SizedBox.shrink()
                   : AssistantButton(onTap: () => _setOpen(true)),
@@ -170,14 +179,7 @@ class _AssistantLayerState extends ConsumerState<AssistantLayer> {
               alignment: Alignment.bottomRight,
               child: AnimatedSwitcher(
                 duration: duration,
-                transitionBuilder: (child, animation) => FadeTransition(
-                  opacity: animation,
-                  child: ScaleTransition(
-                    alignment: Alignment.bottomRight,
-                    scale: Tween(begin: 0.9, end: 1.0).animate(animation),
-                    child: child,
-                  ),
-                ),
+                transitionBuilder: assistantGrow,
                 child: open
                     ? AssistantChatPanel(
                         room: constraints.maxHeight - panelBottom - panelTop,

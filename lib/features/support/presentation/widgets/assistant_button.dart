@@ -69,3 +69,21 @@ class AssistantHint extends StatelessWidget {
     );
   }
 }
+
+/// How the button comes and goes: it pops.
+Widget assistantPop(Widget child, Animation<double> animation) =>
+    ScaleTransition(
+      scale: animation,
+      child: FadeTransition(opacity: animation, child: child),
+    );
+
+/// How the chat card comes and goes: it grows from the button's corner.
+Widget assistantGrow(Widget child, Animation<double> animation) =>
+    FadeTransition(
+      opacity: animation,
+      child: ScaleTransition(
+        alignment: Alignment.bottomRight,
+        scale: Tween(begin: 0.9, end: 1.0).animate(animation),
+        child: child,
+      ),
+    );
