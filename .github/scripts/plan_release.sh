@@ -43,6 +43,7 @@ build=true
 publish=false
 prerelease=false
 from_run=""
+held=""
 BUILD_NUMBER=${BUILD_NUMBER:-$(sed -n 's/^version: *[0-9.]*+\([0-9][0-9]*\).*/\1/p' pubspec.yaml)}
 
 fail() {
@@ -145,7 +146,7 @@ elif [ "$track" = pre-release ]; then
     why="Publishing $tag, which is tagged at this commit, to testers ($only)."
   elif [ -n "$(tagged_commit "v$VERSION")" ]; then
     tag="v$VERSION"
-    why="Build only: $tag is already released. Raise the version in pubspec.yaml to pre-release a new one."
+    held="$tag is already released. Raise the version in pubspec.yaml to pre-release a new one."
   else
     floor=0
     for t in $(latest_release) $(latest_prerelease); do
@@ -154,7 +155,7 @@ elif [ "$track" = pre-release ]; then
     done
     if [ "$BUILD_NUMBER" -le "$floor" ]; then
       tag="v$VERSION"
-      why="Build only: build $BUILD_NUMBER is not above $floor, the newest build already published. Raise the +build in pubspec.yaml to pre-release this commit."
+      held="build $BUILD_NUMBER is not above $floor, the newest build already published. Raise the +build in pubspec.yaml to pre-release this commit."
     else
       last=$(tags_matching "v$VERSION-pre.*" | sed 's/.*-pre\.//' | sort -n | tail -n 1)
       tag="v$VERSION-pre.$((${last:-0} + 1))"
@@ -164,6 +165,16 @@ elif [ "$track" = pre-release ]; then
         fail "Could not create the tag $tag; if another run took it, re-run this one."
       publish=true
       why="Publishing $tag (build $BUILD_NUMBER), now tagged at this commit, to testers ($only)."
+    fi
+  fi
+  if [ -n "$held" ]; then
+    # A push that can't pre-release builds nothing; Run workflow still
+    # builds, so a build can be had on demand.
+    if [ "$GITHUB_EVENT_NAME" = push ]; then
+      build=false
+      why="Nothing built: $held"
+    else
+      why="Build only: $held"
     fi
   fi
 else

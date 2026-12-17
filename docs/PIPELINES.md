@@ -101,8 +101,9 @@ version) and the run publishes to:
 | Telegram | the usual post, with the version as `vX.Y.Z-pre.<n> (pre-release for testers)` |
 
 The Microsoft Store never gets a pre-release. A push that doesn't qualify
-builds every platform and publishes nothing; the run's summary says which
-rule held it back. To publish the next pre-release, raise the `+N` in
+builds nothing and publishes nothing; the run's summary says which rule
+held it back. Run workflow on `pre-release` still builds such a commit, so
+a build can be had on demand. To publish the next pre-release, raise the `+N` in
 `pubspec.yaml` (and the version, once it has been released) and push.
 
 Re-runs work as on `release`: a commit that already has a pre-release tag
