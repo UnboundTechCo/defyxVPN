@@ -95,9 +95,9 @@ void main() {
     final storage = FakeSecureStorage();
     final events = RecordedTipEvents();
     await _pump(tester, storage: storage, events: events);
-    await tester.tap(find.bySemanticsLabel("Don't show again"));
+    await tester.tap(find.bySemanticsLabel("Don't show similar stories"));
     await tester.pump();
-    expect(find.text("Don't show this story again?"), findsOneWidget);
+    expect(find.text("Don't show similar stories?"), findsOneWidget);
 
     // Paused while asking.
     await tester.pump(_a.duration * 2);
@@ -105,10 +105,10 @@ void main() {
 
     await tester.tap(find.text('CANCEL'));
     await tester.pump();
-    expect(find.text("Don't show this story again?"), findsNothing);
+    expect(find.text("Don't show similar stories?"), findsNothing);
     expect(events.names, isNot(contains('tip_muted')));
 
-    await tester.tap(find.bySemanticsLabel("Don't show again"));
+    await tester.tap(find.bySemanticsLabel("Don't show similar stories"));
     await tester.pump();
     await tester.tap(find.text('YES!'));
     await tester.pump();

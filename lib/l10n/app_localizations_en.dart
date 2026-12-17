@@ -943,10 +943,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyLike => 'Like';
 
   @override
-  String get storyMute => 'Don\'t show again';
+  String get storyMute => 'Don\'t show similar stories';
 
   @override
-  String get storyMuteQuestion => 'Don\'t show this story again?';
+  String get storyMuteQuestion => 'Don\'t show similar stories?';
 
   @override
   String get storyMuteYes => 'Yes!';

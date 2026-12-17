@@ -286,8 +286,8 @@
   "stories": "故事",
   "storyReadMore": "了解更多",
   "storyLike": "喜欢",
-  "storyMute": "不再显示",
-  "storyMuteQuestion": "不再显示这条故事？",
+  "storyMute": "不再显示类似的故事",
+  "storyMuteQuestion": "不再显示类似的故事？",
   "storyMuteYes": "是的！",
   "storyMuteCancel": "取消",
   "storyMuteTopicQuestion": "不再显示“{topic}”主题的故事？"

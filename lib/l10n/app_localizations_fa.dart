@@ -935,10 +935,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get storyLike => 'دوستش دارم';
 
   @override
-  String get storyMute => 'دیگه نشونم نده';
+  String get storyMute => 'دیگه استوری‌های مشابه رو نشونم نده';
 
   @override
-  String get storyMuteQuestion => 'این استوری رو دیگه نشونت ندیم؟';
+  String get storyMuteQuestion => 'دیگه استوری‌های مشابه رو نشونت ندیم؟';
 
   @override
   String get storyMuteYes => 'آره!';

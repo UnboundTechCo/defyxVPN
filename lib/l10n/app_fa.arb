@@ -286,8 +286,8 @@
   "stories": "استوری‌ها",
   "storyReadMore": "بیشتر بخون",
   "storyLike": "دوستش دارم",
-  "storyMute": "دیگه نشونم نده",
-  "storyMuteQuestion": "این استوری رو دیگه نشونت ندیم؟",
+  "storyMute": "دیگه استوری‌های مشابه رو نشونم نده",
+  "storyMuteQuestion": "دیگه استوری‌های مشابه رو نشونت ندیم؟",
   "storyMuteYes": "آره!",
   "storyMuteCancel": "بی‌خیال",
   "storyMuteTopicQuestion": "دیگه استوری‌های موضوع «{topic}» رو نشونت ندیم؟"
