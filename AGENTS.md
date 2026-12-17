@@ -40,7 +40,7 @@ dart format . && flutter analyze && flutter test
 - Clean code and SOLID: one responsibility per function/class/module, depend on abstractions,
   extend instead of editing callers, small interfaces. Clear names over comments. No dead code,
   commented-out blocks or copy-paste: extract shared logic.
-- **100 lines max per file.** Every source file you create or change stays within 100 lines.
+- **200 lines max per file.** Every source file you create or change stays within 200 lines.
   If a file you touch is already longer, do not make it longer: split it by responsibility as
   part of your change. Exempt: generated code, lockfiles, translation catalogs, migrations,
   data/fixtures and snapshots. The repo's own lint and size checks must still pass.
@@ -65,10 +65,10 @@ dart format . && flutter analyze && flutter test
 
 **Git flow** (this repo: `dev`, never `main` or `release`)
 1. Branch from an up-to-date `dev`: `feat/…`, `fix/…`, `chore/…`, `docs/…`.
-2. Before merging run `flutter analyze`, `flutter test` and a build. All must pass.
+2. Before merging run build, lint and tests (see Commands). All must pass.
 3. When green, merge into `dev`, push, then clean up: delete the branch locally and on origin,
    remove worktrees, temp files and debug code.
-4. Never push or merge into `main` or `release`: pushing `release` builds and publishes store
+4. Never push or merge into `main` or `release`: pushing `release` builds and publishes
    releases. Maintainers promote `dev` themselves.
 5. If a check fails or cannot run, do not merge: push the branch, open a PR into `dev`, report.
 
