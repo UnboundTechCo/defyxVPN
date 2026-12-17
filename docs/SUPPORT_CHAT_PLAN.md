@@ -4,9 +4,11 @@ Status as of 2026-12-17: **built.** The app part is this branch; the backend par
 
 ## What the user sees
 
-- **The Assistant button.** It's the fourth of five buttons in the nav bar (a chat bubble), and it opens the Defyx Assistant chat at `/assistant`. The Support item in the quick menu opens the same chat.
+- **The Assistant button.** On the home screen, a round glass button with a sparkle floats over the nav bar's info button (Figma: Defyx, "NavMenu v2 - AI Assistant"). It opens the chat in its place, on a card of frosted glass over the home screen. A tap beside the card, Back, Escape or another tab closes it. The Support item in the quick menu opens the same chat from any tab.
+- **"Do you need any help?"** A hint beside the button shows for a few seconds once a run until the user first opens the chat, and whenever a connection fails. Tapping it opens the chat.
+- **Room on the home screen.** The ad box ends above the button, as nothing may cover an ad. The tips card and the next-config slider end beside it.
 - **On TV,** there's no Assistant button, and Support opens the ticket form on the website (typing with a remote is hard).
-- **Answers.** The user writes a question, the assistant shows as typing, and its answer appears. Under the newest answer are two buttons: **Solved** and **Not solved, open a ticket**.
+- **Answers.** The chat opens with the assistant's greeting and four ready-made questions (Xray, a slow connection, logging in, payments) over the text field. The user taps one or writes a question, the assistant shows as typing, and its answer appears. Under the newest answer are two buttons: **Solved** and **Not solved, open a ticket**. The ready-made questions step aside while they show.
 - **Replies the user doesn't see.** When the backend holds a reply (it needs a person), or the assistant is busy or fails, the chat says so in the user's language and offers **Open a ticket**.
 - **After a ticket is opened,** a banner says the support team has it. New messages go to the ticket, and the team's answers appear in the chat. Once staff close the ticket, questions go to the assistant again.
 
@@ -21,8 +23,10 @@ Status as of 2026-12-17: **built.** The app part is this branch; the backend par
 - `lib/features/support/`:
   - `domain/assistant_chat.dart`: the chat as the backend returns it.
   - `data/assistant_chat_api.dart`: `GET /support/assistant`, `POST …/messages`, `POST …/messages/:id/feedback` and `POST …/tickets`, with the customer token the premium API uses.
-  - `application/assistant_chat_provider.dart`: loads the chat and keeps messages in an outbox while they're being sent. It polls while the screen is open: every 3 s while the assistant answers, otherwise every 10 s. It stops when the screen closes.
-  - `presentation/`: the screen and its widgets.
+  - `application/assistant_chat_provider.dart`: loads the chat and keeps messages in an outbox while they're being sent. It polls while the chat is open: every 3 s while the assistant answers, otherwise every 10 s. It stops when the chat closes.
+  - `application/assistant_panel.dart`: whether the chat is open, and whether this install ever opened it.
+  - `presentation/assistant_layer.dart`: the button, the hint and the chat card. The app shell puts it over the screens and under the nav bar.
+  - `presentation/assistant_chat_panel.dart` and `widgets/`: the chat card.
 - **Switched off.** The server setting "Chat in the app" (Server settings → Defyx Assistant chat) switches the chat off without an app release. The chat then shows "Open the ticket form" (`SupportEntry.openForm`).
 - **Strings.** The chat's text is in `lib/l10n/app_{en,fa,ru,zh}.arb`, under keys starting with `assistant`.
 

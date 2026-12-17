@@ -5,33 +5,32 @@ import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
 import 'package:defyx_vpn/features/support/application/assistant_chat_provider.dart';
 import 'package:defyx_vpn/features/support/application/open_support.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_conversation.dart';
-import 'package:defyx_vpn/features/support/presentation/widgets/chat_header.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_notice.dart';
-import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/shared/layout/main_screen_background.dart';
-import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
+import 'package:defyx_vpn/shared/widgets/glass_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// Signs in to the device's guest account; true when it worked.
 typedef GuestSignIn = Future<bool> Function(WidgetRef ref);
 
-Future<bool> _guestSignIn(WidgetRef ref) => Register(ref: ref).guestModeLogin();
+Future<bool> guestSignIn(WidgetRef ref) => Register(ref: ref).guestModeLogin();
 
-/// The Defyx Assistant chat (the nav bar's Assistant button). Someone who is
-/// not signed in gets the device's guest account, so anyone can ask.
-class AssistantChatScreen extends ConsumerStatefulWidget {
-  const AssistantChatScreen({super.key, this.signInGuest = _guestSignIn});
+/// The Defyx Assistant chat, on a card of frosted glass over the home screen
+/// (AssistantLayer). As tall as the chat, up to the height it is given.
+/// Someone who is not signed in gets the device's guest account, so anyone
+/// can ask.
+class AssistantChatPanel extends ConsumerStatefulWidget {
+  const AssistantChatPanel({super.key, this.signInGuest = guestSignIn});
 
   final GuestSignIn signInGuest;
 
   @override
-  ConsumerState<AssistantChatScreen> createState() =>
-      _AssistantChatScreenState();
+  ConsumerState<AssistantChatPanel> createState() => _AssistantChatPanelState();
 }
 
-class _AssistantChatScreenState extends ConsumerState<AssistantChatScreen> {
+class _AssistantChatPanelState extends ConsumerState<AssistantChatPanel> {
   Future<void>? _signingIn;
   bool _signInFailed = false;
 
@@ -85,24 +84,14 @@ class _AssistantChatScreenState extends ConsumerState<AssistantChatScreen> {
     ref.listen(authProvider, (_, next) {
       if (next.value?.isLoggedIn == false) _ensureSignedIn();
     });
-    final connection = ref.watch(connectionStateProvider);
-    final keyboardOpen = View.of(context).viewInsets.bottom > 0;
-    return MainScreenBackground(
-      tone: connection.status.backgroundTone,
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          // The nav bar floats over the bottom, and hides while typing.
-          padding: EdgeInsets.only(
-            bottom: keyboardOpen ? 0 : NavBarMetrics.coveredHeight(context),
-          ),
-          child: Column(
-            children: [
-              const ChatHeader(),
-              Expanded(child: _body(AppLocalizations.of(context))),
-            ],
-          ),
-        ),
+    return GlassBox(
+      key: const ValueKey('assistant-panel'),
+      borderRadius: BorderRadius.circular(20.r),
+      tint: 0.42,
+      blur: 24,
+      child: Material(
+        type: MaterialType.transparency,
+        child: _body(AppLocalizations.of(context)),
       ),
     );
   }

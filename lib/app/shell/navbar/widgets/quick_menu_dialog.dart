@@ -8,10 +8,12 @@ import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_footer.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_social_row.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
+import 'package:defyx_vpn/features/support/application/assistant_panel.dart';
 import 'package:defyx_vpn/features/support/application/open_support.dart';
 import 'package:defyx_vpn/shared/web_view/open_link.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -121,15 +123,24 @@ class _QuickMenuDialogState extends State<QuickMenuDialog> {
                           size: 18.w,
                           color: Colors.black,
                         ),
-                        // The chat on phones and computers; TV keeps the
-                        // web form, as typing there is hard.
+                        // The chat over the home screen on phones and
+                        // computers; TV keeps the web form, as typing there
+                        // is hard.
                         onTap: () async {
                           final router = GoRouter.of(context);
+                          final providers = ProviderScope.containerOf(
+                            context,
+                            listen: false,
+                          );
                           Navigator.of(context).pop();
                           if (TvSupport.isTv) {
                             await SupportEntry.openForm(title: l10n.support);
                           } else {
-                            router.go(DefyxVPNRoutes.assistant.route);
+                            router.go(DefyxVPNRoutes.main.route);
+                            providers
+                                    .read(assistantOpenProvider.notifier)
+                                    .state =
+                                true;
                           }
                         },
                       ),

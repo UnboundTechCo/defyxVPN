@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:defyx_vpn/features/home/presentation/widgets/connection/connection_button.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/dino/dino_game.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/header/header_section.dart';
@@ -12,7 +14,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// The main screen's page: header, shield, ad box or dino game, the
-/// header shadow, the tips card and the next-config slider.
+/// header shadow, the tips card and the next-config slider. Where the
+/// Defyx Assistant's button floats over the nav bar's info button (not on
+/// TV), they leave it room: the ad box ends above it, and the tips card and
+/// the slider end beside it.
 class MainScreenLayout extends StatelessWidget {
   const MainScreenLayout({
     super.key,
@@ -47,6 +52,10 @@ class MainScreenLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final connectionButtonTop = 130.h;
     final nextConfigGap = 12.h;
+    final assistant = NavBarMetrics.hasAssistantButton;
+    final besideAssistant = assistant
+        ? NavBarMetrics.assistantButtonStrip
+        : 0.0;
     final adBox = adBoxGeometry(
       shieldTip: connectionButtonTop + ConnectionButton.shieldBottom,
       shieldSize: ConnectionButton.shieldSize,
@@ -58,8 +67,12 @@ class MainScreenLayout extends StatelessWidget {
       gap: 8.h,
       fullHeight: 280.h,
       minHeight: 200.h,
-      // Room for the next-config slider over the nav bar.
-      bottomGap: NextConfigSlider.height + 2 * nextConfigGap,
+      // Room for the next-config slider over the nav bar, and for the
+      // assistant's button: nothing may cover an ad.
+      bottomGap: math.max(
+        NextConfigSlider.height + 2 * nextConfigGap,
+        assistant ? NavBarMetrics.assistantButtonReach + 8.h : 0.0,
+      ),
     );
     return Align(
       alignment: Alignment.topCenter,
@@ -129,17 +142,20 @@ class MainScreenLayout extends StatelessWidget {
               right: 0,
               child: HeaderShadow(visible: showHeaderShadow),
             ),
-            // Sits a fixed gap above the nav bar on every device.
+            // Sits a fixed gap above the nav bar on every device; beside
+            // the assistant's button, level with its bottom.
             if (showTips)
               Positioned(
                 left: 24.w,
-                right: 24.w,
-                bottom: NavBarMetrics.coveredHeight(context) + 15.h,
+                right: assistant ? besideAssistant : 24.w,
+                bottom: assistant
+                    ? NavBarMetrics.assistantButtonBottom(context)
+                    : NavBarMetrics.coveredHeight(context) + 15.h,
                 child: const TipsSlider(),
               ),
             Positioned(
-              left: 0,
-              right: 0,
+              left: assistant ? 24.w : 0,
+              right: besideAssistant,
               bottom: NavBarMetrics.coveredHeight(context) + nextConfigGap,
               child: Center(
                 child: AnimatedSwitcher(

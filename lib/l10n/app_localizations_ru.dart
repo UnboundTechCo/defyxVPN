@@ -821,21 +821,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get assistantTitle => 'Ассистент Defyx';
 
   @override
-  String get assistantIntro =>
-      'Спросите о приложении, подписке или оплате. Если мой ответ не поможет, откройте тикет — им займётся наша служба поддержки.';
-
-  @override
   String get assistantGreeting =>
-      'Здравствуйте! Я ассистент Defyx. Чем могу помочь?';
+      'Опишите проблему, и мы подскажем, что делать, или выберите один из готовых вариантов.';
 
   @override
-  String get assistantInputHint => 'Напишите свой вопрос';
+  String get assistantInputHint => 'Напишите что-нибудь…';
 
   @override
   String get assistantSend => 'Отправить';
 
   @override
-  String get assistantTyping => 'Ассистент Defyx печатает…';
+  String get assistantTyping => 'Печатает…';
 
   @override
   String get assistantHeld =>
@@ -902,4 +898,22 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get assistantTooMany =>
       'За этот час вы задали много вопросов. Подождите немного или откройте тикет.';
+
+  @override
+  String get assistantName => 'DEFYX';
+
+  @override
+  String get assistantHint => 'Нужна помощь?';
+
+  @override
+  String get assistantPresetXray => 'У меня не работает Xray';
+
+  @override
+  String get assistantPresetSlow => 'У меня медленный интернет';
+
+  @override
+  String get assistantPresetLogin => 'Не могу войти в приложение';
+
+  @override
+  String get assistantPresetPayment => 'Мой платёж не прошёл';
 }

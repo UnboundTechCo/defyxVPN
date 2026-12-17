@@ -1584,28 +1584,22 @@ abstract class AppLocalizations {
   /// **'{action} CONFIG'**
   String nextConfig(String action);
 
-  /// Name of the in-app support chat, its nav button and screen title
+  /// Name of the in-app support chat; the label of its round button on the home screen
   ///
   /// In en, this message translates to:
   /// **'Defyx Assistant'**
   String get assistantTitle;
 
-  /// Line under the chat's title
+  /// The assistant's first message, over every chat; the predefined options are the ready-made questions under it
   ///
   /// In en, this message translates to:
-  /// **'Ask about the app, your plan or a payment. If my answer doesn\'t help, open a ticket and our support team takes over.'**
-  String get assistantIntro;
-
-  /// The assistant's first message in an empty chat
-  ///
-  /// In en, this message translates to:
-  /// **'Hi! I\'m the Defyx Assistant. What can I help you with?'**
+  /// **'You can describe the issue you\'re experiencing so we can guide you, or select one of the predefined options.'**
   String get assistantGreeting;
 
   /// Hint in the chat's text field
   ///
   /// In en, this message translates to:
-  /// **'Write your question'**
+  /// **'Write something…'**
   String get assistantInputHint;
 
   /// Label of the chat's send button
@@ -1614,10 +1608,10 @@ abstract class AppLocalizations {
   /// **'Send'**
   String get assistantSend;
 
-  /// Shown while the assistant writes its answer
+  /// Shown under the assistant's name while it writes its answer
   ///
   /// In en, this message translates to:
-  /// **'Defyx Assistant is typing…'**
+  /// **'Typing…'**
   String get assistantTyping;
 
   /// In place of a reply the assistant held back because a person has to answer
@@ -1727,6 +1721,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'ve asked a lot this hour. Wait a little, or open a ticket.'**
   String get assistantTooMany;
+
+  /// Who the assistant's messages are from, over each of them in the chat
+  ///
+  /// In en, this message translates to:
+  /// **'DEFYX'**
+  String get assistantName;
+
+  /// Hint beside the assistant's round button on the home screen; tapping it opens the chat
+  ///
+  /// In en, this message translates to:
+  /// **'Do you need any help?'**
+  String get assistantHint;
+
+  /// A ready-made question under the chat: tapping it sends it as the user's message
+  ///
+  /// In en, this message translates to:
+  /// **'Xray isn\'t working for me'**
+  String get assistantPresetXray;
+
+  /// A ready-made question under the chat: tapping it sends it as the user's message
+  ///
+  /// In en, this message translates to:
+  /// **'My internet connection is slow'**
+  String get assistantPresetSlow;
+
+  /// A ready-made question under the chat: tapping it sends it as the user's message
+  ///
+  /// In en, this message translates to:
+  /// **'I can\'t log in to the app'**
+  String get assistantPresetLogin;
+
+  /// A ready-made question under the chat: tapping it sends it as the user's message
+  ///
+  /// In en, this message translates to:
+  /// **'My payment didn\'t go through'**
+  String get assistantPresetPayment;
 }
 
 class _AppLocalizationsDelegate

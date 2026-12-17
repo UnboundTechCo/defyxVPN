@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// A message in place of the chat (loading, failed, switched off), with up
-/// to two buttons.
+/// to two buttons. As tall as its content: the chat's card hugs it.
 class ChatNotice extends StatelessWidget {
   const ChatNotice({
     super.key,
@@ -24,28 +24,29 @@ class ChatNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    return SizedBox(
+      width: double.infinity,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 32.w),
+        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 28.h),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (loading) ...[
-              const CircularProgressIndicator(color: Colors.white),
+              const CircularProgressIndicator(color: ChatColors.ink),
               SizedBox(height: 16.h),
             ],
             Text(
               text,
               textAlign: TextAlign.center,
-              style: TextStyle(color: ChatColors.muted, fontSize: 14.sp),
+              style: TextStyle(color: ChatColors.ink, fontSize: 13.sp),
             ),
             if (action != null) ...[
               SizedBox(height: 16.h),
               FilledButton(
                 onPressed: onAction,
                 style: FilledButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: Colors.black,
+                  backgroundColor: ChatColors.mine,
+                  foregroundColor: Colors.white,
                   shape: const StadiumBorder(),
                 ),
                 child: Text(action!),
@@ -54,7 +55,7 @@ class ChatNotice extends StatelessWidget {
             if (secondAction != null)
               TextButton(
                 onPressed: onSecondAction,
-                style: TextButton.styleFrom(foregroundColor: Colors.white),
+                style: TextButton.styleFrom(foregroundColor: ChatColors.ink),
                 child: Text(secondAction!),
               ),
           ],

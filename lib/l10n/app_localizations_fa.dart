@@ -807,21 +807,17 @@ class AppLocalizationsFa extends AppLocalizations {
   String get assistantTitle => 'دستیار دیفیکس';
 
   @override
-  String get assistantIntro =>
-      'درباره‌ی برنامه، اشتراکت یا پرداخت‌هات بپرس. اگه جوابم کمکی نکرد، تیکت باز کن تا تیم پشتیبانی پیگیری کنه.';
-
-  @override
   String get assistantGreeting =>
-      'سلام! من دستیار دیفیکسم. چطور می‌تونم کمکت کنم؟';
+      'مشکلی که داری رو توضیح بده تا راهنماییت کنیم، یا یکی از گزینه‌های آماده رو انتخاب کن.';
 
   @override
-  String get assistantInputHint => 'سؤالت رو بنویس';
+  String get assistantInputHint => 'یه چیزی بنویس…';
 
   @override
   String get assistantSend => 'ارسال';
 
   @override
-  String get assistantTyping => 'دستیار دیفیکس داره می‌نویسه…';
+  String get assistantTyping => 'داره می‌نویسه…';
 
   @override
   String get assistantHeld =>
@@ -887,4 +883,22 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get assistantTooMany =>
       'این ساعت زیاد سؤال پرسیدی. یه کم صبر کن، یا تیکت باز کن.';
+
+  @override
+  String get assistantName => 'دیفیکس';
+
+  @override
+  String get assistantHint => 'کمک لازم داری؟';
+
+  @override
+  String get assistantPresetXray => 'Xray برام کار نمی‌کنه';
+
+  @override
+  String get assistantPresetSlow => 'اینترنتم کنده';
+
+  @override
+  String get assistantPresetLogin => 'نمی‌تونم وارد برنامه بشم';
+
+  @override
+  String get assistantPresetPayment => 'پرداختم انجام نشد';
 }

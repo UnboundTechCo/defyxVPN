@@ -249,11 +249,10 @@
   "nextConfigAction": "بعدی",
   "nextConfig": "کانفیگ {action}",
   "assistantTitle": "دستیار دیفیکس",
-  "assistantIntro": "درباره‌ی برنامه، اشتراکت یا پرداخت‌هات بپرس. اگه جوابم کمکی نکرد، تیکت باز کن تا تیم پشتیبانی پیگیری کنه.",
-  "assistantGreeting": "سلام! من دستیار دیفیکسم. چطور می‌تونم کمکت کنم؟",
-  "assistantInputHint": "سؤالت رو بنویس",
+  "assistantGreeting": "مشکلی که داری رو توضیح بده تا راهنماییت کنیم، یا یکی از گزینه‌های آماده رو انتخاب کن.",
+  "assistantInputHint": "یه چیزی بنویس…",
   "assistantSend": "ارسال",
-  "assistantTyping": "دستیار دیفیکس داره می‌نویسه…",
+  "assistantTyping": "داره می‌نویسه…",
   "assistantHeld": "این مورد رو باید یکی از همکارای تیم پشتیبانی بررسی کنه. تیکت باز کن تا همین‌جا جوابت رو بدن.",
   "assistantBusy": "الان سرم شلوغه. یه دقیقه دیگه دوباره امتحان کن، یا تیکت باز کن.",
   "assistantFailed": "الان نتونستم جواب بدم. بعداً دوباره امتحان کن، یا تیکت باز کن.",
@@ -271,5 +270,11 @@
   "assistantOff": "گفتگو الان در دسترس نیست. هنوز می‌تونی با فرم تیکت بهمون پیام بدی.",
   "assistantOpenForm": "باز کردن فرم تیکت",
   "assistantSendFailed": "پیامت ارسال نشد. دوباره امتحان کن.",
-  "assistantTooMany": "این ساعت زیاد سؤال پرسیدی. یه کم صبر کن، یا تیکت باز کن."
+  "assistantTooMany": "این ساعت زیاد سؤال پرسیدی. یه کم صبر کن، یا تیکت باز کن.",
+  "assistantName": "دیفیکس",
+  "assistantHint": "کمک لازم داری؟",
+  "assistantPresetXray": "Xray برام کار نمی‌کنه",
+  "assistantPresetSlow": "اینترنتم کنده",
+  "assistantPresetLogin": "نمی‌تونم وارد برنامه بشم",
+  "assistantPresetPayment": "پرداختم انجام نشد"
 }

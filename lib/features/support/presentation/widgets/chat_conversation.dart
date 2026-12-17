@@ -2,12 +2,15 @@ import 'package:defyx_vpn/features/support/application/assistant_chat_provider.d
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_bubble.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_entry_view.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_input_bar.dart';
+import 'package:defyx_vpn/features/support/presentation/widgets/chat_presets.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_reply_actions.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// The messages, newest at the bottom, and the field to write in.
+/// The greeting and the messages, newest at the bottom, then the ready-made
+/// questions and the field to write in. As tall as the messages, up to the
+/// height the card is given.
 class ChatConversation extends StatelessWidget {
   const ChatConversation({
     super.key,
@@ -27,44 +30,49 @@ class ChatConversation extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final chat = view.chat;
     final reply = chat.lastReply;
+    final replyActions = reply != null && view.canSend ? reply : null;
+    // Not beside "Solved / Not solved", and not once a person has the
+    // ticket.
+    final presets =
+        chat.ticket == null &&
+        (replyActions == null || !ChatReplyActions.asks(replyActions));
     final items = <Widget>[
-      if (chat.messages.isEmpty)
-        ChatBubble(
-          text: l10n.assistantGreeting,
-          mine: false,
-          label: l10n.assistantTitle,
-        ),
+      AssistantMessage(text: l10n.assistantGreeting),
       for (final entry in chat.messages)
         ChatEntryView(key: ValueKey(entry.id), entry: entry),
-      if (reply != null && view.canSend)
+      if (replyActions != null)
         ChatReplyActions(
-          reply: reply,
+          reply: replyActions,
           enabled: !view.acting,
-          onSolved: () => onSolved(reply.messageId),
-          onTicket: () => onTicket(reply.messageId),
+          onSolved: () => onSolved(replyActions.messageId),
+          onTicket: () => onTicket(replyActions.messageId),
         ),
-      for (final text in view.outbox)
-        ChatBubble(text: text, mine: true, muted: true),
+      for (final text in view.outbox) UserBubble(text: text, pending: true),
       if (chat.waiting)
-        ChatBubble(
+        AssistantMessage(
           key: const ValueKey('chat-typing'),
           text: l10n.assistantTyping,
-          mine: false,
           muted: true,
         ),
     ];
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Expanded(
+        Flexible(
           child: ListView(
             reverse: true,
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+            shrinkWrap: true,
+            padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 6.h),
             children: items.reversed.toList(),
           ),
         ),
         if (chat.ticket != null) const _TicketBanner(),
+        if (presets) ...[
+          SizedBox(height: 6.h),
+          ChatPresets(enabled: view.canSend && !view.acting, onPick: onSend),
+        ],
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+          padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 16.h),
           child: ChatInputBar(
             canSend: view.canSend && !view.acting,
             onSend: onSend,
@@ -85,17 +93,17 @@ class _TicketBanner extends StatelessWidget {
       margin: EdgeInsets.symmetric(horizontal: 16.w),
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
       decoration: BoxDecoration(
-        color: ChatColors.staff,
+        color: ChatColors.staffTint,
         borderRadius: BorderRadius.circular(12.r),
       ),
       child: Row(
         children: [
-          Icon(Icons.support_agent, color: ChatColors.staffLabel, size: 18.w),
+          Icon(Icons.support_agent, color: ChatColors.staff, size: 18.w),
           SizedBox(width: 8.w),
           Expanded(
             child: Text(
               AppLocalizations.of(context).assistantTicketBanner,
-              style: TextStyle(color: Colors.white, fontSize: 12.sp),
+              style: TextStyle(color: ChatColors.ink, fontSize: 12.sp),
             ),
           ),
         ],

@@ -9,7 +9,6 @@ enum DefyxVPNRoutes {
   settings("/settings"),
   speedTest("/speedTest"),
   premium("/premium"),
-  assistant("/assistant"),
   premiumMarketplace("/premium/marketplace"),
   splitTunnel("/settings/split_tunnel");
 

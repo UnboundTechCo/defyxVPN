@@ -815,21 +815,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantTitle => 'Defyx Assistant';
 
   @override
-  String get assistantIntro =>
-      'Ask about the app, your plan or a payment. If my answer doesn\'t help, open a ticket and our support team takes over.';
-
-  @override
   String get assistantGreeting =>
-      'Hi! I\'m the Defyx Assistant. What can I help you with?';
+      'You can describe the issue you\'re experiencing so we can guide you, or select one of the predefined options.';
 
   @override
-  String get assistantInputHint => 'Write your question';
+  String get assistantInputHint => 'Write something…';
 
   @override
   String get assistantSend => 'Send';
 
   @override
-  String get assistantTyping => 'Defyx Assistant is typing…';
+  String get assistantTyping => 'Typing…';
 
   @override
   String get assistantHeld =>
@@ -895,4 +891,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get assistantTooMany =>
       'You\'ve asked a lot this hour. Wait a little, or open a ticket.';
+
+  @override
+  String get assistantName => 'DEFYX';
+
+  @override
+  String get assistantHint => 'Do you need any help?';
+
+  @override
+  String get assistantPresetXray => 'Xray isn\'t working for me';
+
+  @override
+  String get assistantPresetSlow => 'My internet connection is slow';
+
+  @override
+  String get assistantPresetLogin => 'I can\'t log in to the app';
+
+  @override
+  String get assistantPresetPayment => 'My payment didn\'t go through';
 }

@@ -1281,17 +1281,13 @@
   },
   "assistantTitle": "Defyx Assistant",
   "@assistantTitle": {
-    "description": "Name of the in-app support chat, its nav button and screen title"
+    "description": "Name of the in-app support chat; the label of its round button on the home screen"
   },
-  "assistantIntro": "Ask about the app, your plan or a payment. If my answer doesn't help, open a ticket and our support team takes over.",
-  "@assistantIntro": {
-    "description": "Line under the chat's title"
-  },
-  "assistantGreeting": "Hi! I'm the Defyx Assistant. What can I help you with?",
+  "assistantGreeting": "You can describe the issue you're experiencing so we can guide you, or select one of the predefined options.",
   "@assistantGreeting": {
-    "description": "The assistant's first message in an empty chat"
+    "description": "The assistant's first message, over every chat; the predefined options are the ready-made questions under it"
   },
-  "assistantInputHint": "Write your question",
+  "assistantInputHint": "Write something…",
   "@assistantInputHint": {
     "description": "Hint in the chat's text field"
   },
@@ -1299,9 +1295,9 @@
   "@assistantSend": {
     "description": "Label of the chat's send button"
   },
-  "assistantTyping": "Defyx Assistant is typing…",
+  "assistantTyping": "Typing…",
   "@assistantTyping": {
-    "description": "Shown while the assistant writes its answer"
+    "description": "Shown under the assistant's name while it writes its answer"
   },
   "assistantHeld": "This needs a person from our team. Open a ticket and they'll answer you here.",
   "@assistantHeld": {
@@ -1390,5 +1386,29 @@
   "assistantTooMany": "You've asked a lot this hour. Wait a little, or open a ticket.",
   "@assistantTooMany": {
     "description": "Toast when the user asked too many questions in an hour"
+  },
+  "assistantName": "DEFYX",
+  "@assistantName": {
+    "description": "Who the assistant's messages are from, over each of them in the chat"
+  },
+  "assistantHint": "Do you need any help?",
+  "@assistantHint": {
+    "description": "Hint beside the assistant's round button on the home screen; tapping it opens the chat"
+  },
+  "assistantPresetXray": "Xray isn't working for me",
+  "@assistantPresetXray": {
+    "description": "A ready-made question under the chat: tapping it sends it as the user's message"
+  },
+  "assistantPresetSlow": "My internet connection is slow",
+  "@assistantPresetSlow": {
+    "description": "A ready-made question under the chat: tapping it sends it as the user's message"
+  },
+  "assistantPresetLogin": "I can't log in to the app",
+  "@assistantPresetLogin": {
+    "description": "A ready-made question under the chat: tapping it sends it as the user's message"
+  },
+  "assistantPresetPayment": "My payment didn't go through",
+  "@assistantPresetPayment": {
+    "description": "A ready-made question under the chat: tapping it sends it as the user's message"
   }
 }

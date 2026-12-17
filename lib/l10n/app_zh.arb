@@ -249,11 +249,10 @@
   "nextConfigAction": "下一个",
   "nextConfig": "{action}配置",
   "assistantTitle": "Defyx 助手",
-  "assistantIntro": "可以询问有关应用、订阅或付款的问题。如果我的回答没有帮助，请提交工单，我们的支持团队会接手处理。",
-  "assistantGreeting": "您好！我是 Defyx 助手。有什么可以帮您？",
-  "assistantInputHint": "输入您的问题",
+  "assistantGreeting": "描述您遇到的问题，我们会为您提供指导，或选择一个预设选项。",
+  "assistantInputHint": "写点什么…",
   "assistantSend": "发送",
-  "assistantTyping": "Defyx 助手正在输入…",
+  "assistantTyping": "正在输入…",
   "assistantHeld": "这个问题需要我们团队的人员处理。请提交工单，他们会在这里回复您。",
   "assistantBusy": "我现在有点忙。请一分钟后再试，或提交工单。",
   "assistantFailed": "我暂时无法回答。请稍后再试，或提交工单。",
@@ -271,5 +270,11 @@
   "assistantOff": "聊天暂时不可用。您仍然可以通过工单表单联系我们。",
   "assistantOpenForm": "打开工单表单",
   "assistantSendFailed": "消息未发送，请重试。",
-  "assistantTooMany": "您这一小时提问太多了。请稍等片刻，或提交工单。"
+  "assistantTooMany": "您这一小时提问太多了。请稍等片刻，或提交工单。",
+  "assistantName": "DEFYX",
+  "assistantHint": "需要帮助吗？",
+  "assistantPresetXray": "Xray 无法使用",
+  "assistantPresetSlow": "我的网络很慢",
+  "assistantPresetLogin": "我无法登录应用",
+  "assistantPresetPayment": "我的付款没有成功"
 }

@@ -20,43 +20,33 @@ class ChatReplyActions extends StatelessWidget {
   final VoidCallback onSolved;
   final VoidCallback onTicket;
 
+  /// Whether [reply] still waits for the user's answer, rather than a thanks.
+  static bool asks(AssistantEntry reply) =>
+      !(reply.status == ReplyStatus.answered && reply.solved == true);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    if (!asks(reply)) return ChatNote(lines: [l10n.assistantThanks]);
     final answered = reply.status == ReplyStatus.answered;
-    if (answered && reply.solved == true) {
-      return ChatNote(lines: [l10n.assistantThanks]);
-    }
-    final ticketLabel = answered
-        ? l10n.assistantNotSolved
-        : l10n.assistantOpenTicket;
     return Padding(
-      padding: EdgeInsets.only(top: 4.h, bottom: 8.h),
+      padding: EdgeInsetsDirectional.only(start: 40.w, top: 2.h, bottom: 8.h),
       child: Wrap(
         spacing: 8.w,
         runSpacing: 8.h,
         children: [
           if (answered)
-            OutlinedButton(
-              onPressed: enabled ? onSolved : null,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: const BorderSide(color: ChatColors.muted),
-                shape: const StadiumBorder(),
-              ),
-              child: Text(l10n.assistantSolved),
+            ChatChip(
+              label: l10n.assistantSolved,
+              onTap: enabled ? onSolved : null,
             ),
-          FilledButton(
+          ChatChip(
             key: const ValueKey('chat-open-ticket'),
-            onPressed: enabled ? onTicket : null,
-            style: FilledButton.styleFrom(
-              backgroundColor: reply.ticketOffered || !answered
-                  ? ChatColors.staffLabel
-                  : Colors.white,
-              foregroundColor: Colors.black,
-              shape: const StadiumBorder(),
-            ),
-            child: Text(ticketLabel),
+            label: answered
+                ? l10n.assistantNotSolved
+                : l10n.assistantOpenTicket,
+            filled: reply.ticketOffered || !answered,
+            onTap: enabled ? onTicket : null,
           ),
         ],
       ),

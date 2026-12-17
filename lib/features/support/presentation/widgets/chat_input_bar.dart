@@ -20,6 +20,8 @@ class ChatInputBar extends StatefulWidget {
 }
 
 class _ChatInputBarState extends State<ChatInputBar> {
+  static const _hint = Color(0xFF9A9CA8);
+
   final _controller = TextEditingController();
 
   @override
@@ -57,13 +59,13 @@ class _ChatInputBarState extends State<ChatInputBar> {
             maxLines: 4,
             textInputAction: TextInputAction.newline,
             inputFormatters: [LengthLimitingTextInputFormatter(maxChatMessage)],
-            style: TextStyle(color: Colors.white, fontSize: 14.sp),
-            cursorColor: Colors.white,
+            style: TextStyle(color: ChatColors.ink, fontSize: 13.sp),
+            cursorColor: ChatColors.ink,
             decoration: InputDecoration(
               hintText: l10n.assistantInputHint,
-              hintStyle: TextStyle(color: ChatColors.muted, fontSize: 14.sp),
+              hintStyle: TextStyle(color: _hint, fontSize: 13.sp),
               filled: true,
-              fillColor: ChatColors.assistant,
+              fillColor: Colors.white,
               isDense: true,
               contentPadding: EdgeInsets.symmetric(
                 horizontal: 16.w,
@@ -76,17 +78,17 @@ class _ChatInputBarState extends State<ChatInputBar> {
             ),
           ),
         ),
-        SizedBox(width: 8.w),
+        SizedBox(width: 10.w),
         IconButton.filled(
           key: const ValueKey('chat-send'),
           tooltip: l10n.assistantSend,
           onPressed: ready ? _send : null,
           style: IconButton.styleFrom(
             backgroundColor: ChatColors.mine,
-            disabledBackgroundColor: ChatColors.assistant,
+            disabledBackgroundColor: ChatColors.mine.withValues(alpha: 0.55),
             foregroundColor: Colors.white,
-            disabledForegroundColor: ChatColors.muted,
-            fixedSize: Size(44.w, 44.w),
+            disabledForegroundColor: Colors.white70,
+            fixedSize: Size(42.w, 42.w),
           ),
           icon: const Icon(Icons.arrow_upward_rounded),
         ),

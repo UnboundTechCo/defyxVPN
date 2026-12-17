@@ -1,5 +1,4 @@
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
-import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/app/router/app_screen_provider.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/defyx_nav_item.dart';
@@ -23,7 +22,6 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
   late FocusNode _homeFocusNode;
   late FocusNode _settingsFocusNode;
   late FocusNode _premiumFocusNode;
-  late FocusNode _assistantFocusNode;
   late FocusNode _infoBtnFocusNode;
 
   @override
@@ -33,7 +31,6 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
     _homeFocusNode = FocusNode();
     _settingsFocusNode = FocusNode();
     _premiumFocusNode = FocusNode();
-    _assistantFocusNode = FocusNode();
     _infoBtnFocusNode = FocusNode();
   }
 
@@ -43,7 +40,6 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
     _homeFocusNode.dispose();
     _settingsFocusNode.dispose();
     _premiumFocusNode.dispose();
-    _assistantFocusNode.dispose();
     _infoBtnFocusNode.dispose();
     super.dispose();
   }
@@ -57,10 +53,6 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
 
     final currentScreen = _getCurrentScreenFromLocation(location);
     final settingsLoading = ref.watch(settingsLoadingProvider);
-    // The Defyx Assistant chat; TV reaches support through the quick menu.
-    final withAssistant = !TvSupport.isTv;
-    final items = withAssistant ? 5 : 4;
-    final itemSize = NavBarMetrics.itemSizeFor(items);
 
     return SafeArea(
       child: Padding(
@@ -71,13 +63,10 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
             children: [
               Padding(
                 padding: EdgeInsets.only(
-                  left: NavBarMetrics.barLeft(
-                    constraints.maxWidth,
-                    items: items,
-                  ),
+                  left: NavBarMetrics.barLeft(constraints.maxWidth),
                 ),
                 child: Container(
-                  width: NavBarMetrics.barWidthFor(items).w,
+                  width: NavBarMetrics.barWidth.w,
                   height: NavBarMetrics.barHeight(Theme.of(context).platform),
                   decoration: BoxDecoration(
                     color: Colors.black,
@@ -95,7 +84,6 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
                           current: currentScreen,
                           onTap: () => _go(DefyxVPNRoutes.speedTest),
                           focusNode: _speedTestFocusNode,
-                          size: itemSize,
                         ),
                         DefyxNavItem(
                           screen: AppScreen.premium,
@@ -103,7 +91,6 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
                           current: currentScreen,
                           onTap: () => _go(DefyxVPNRoutes.premium),
                           focusNode: _premiumFocusNode,
-                          size: itemSize,
                         ),
                         DefyxNavItem(
                           screen: AppScreen.home,
@@ -111,17 +98,7 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
                           current: currentScreen,
                           onTap: () => _go(DefyxVPNRoutes.main),
                           focusNode: _homeFocusNode,
-                          size: itemSize,
                         ),
-                        if (withAssistant)
-                          DefyxNavItem(
-                            screen: AppScreen.assistant,
-                            icon: "support",
-                            current: currentScreen,
-                            onTap: () => _go(DefyxVPNRoutes.assistant),
-                            focusNode: _assistantFocusNode,
-                            size: itemSize,
-                          ),
                         DefyxNavItem(
                           screen: AppScreen.settings,
                           icon: "settings",
@@ -129,7 +106,6 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
                           current: currentScreen,
                           onTap: () => _go(DefyxVPNRoutes.settings),
                           focusNode: _settingsFocusNode,
-                          size: itemSize,
                         ),
                       ],
                     ),
@@ -158,9 +134,6 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
     }
     if (location.startsWith(DefyxVPNRoutes.premium.route)) {
       return AppScreen.premium;
-    }
-    if (location.startsWith(DefyxVPNRoutes.assistant.route)) {
-      return AppScreen.assistant;
     }
     switch (location) {
       case '/main':

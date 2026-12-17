@@ -3,7 +3,7 @@ import 'package:defyx_vpn/features/support/presentation/widgets/chat_bubble.dart
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-/// An entry of the chat as a bubble or a note.
+/// An entry of the chat as a message or a note.
 class ChatEntryView extends StatelessWidget {
   const ChatEntryView({super.key, required this.entry});
 
@@ -13,19 +13,16 @@ class ChatEntryView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return switch (entry) {
-      UserEntry(:final text) => ChatBubble(text: text, mine: true),
-      AssistantEntry(:final status, :final text) => ChatBubble(
+      UserEntry(:final text) => UserBubble(text: text),
+      AssistantEntry(:final status, :final text) => AssistantMessage(
         text: text ?? replyNote(l10n, status),
-        mine: false,
-        label: l10n.assistantTitle,
         muted: status != ReplyStatus.answered || text == null,
       ),
-      StaffEntry(:final text) => ChatBubble(
+      StaffEntry(:final text) => SenderMessage(
+        name: l10n.assistantSupportTeam,
+        avatar: const StaffAvatar(),
+        nameColor: ChatColors.staff,
         text: text,
-        mine: false,
-        label: l10n.assistantSupportTeam,
-        labelColor: ChatColors.staffLabel,
-        color: ChatColors.staff,
       ),
       TicketEntry(:final ticket) => ChatNote(
         lines: [

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -12,26 +13,27 @@ abstract final class NavBarMetrics {
   static const double infoButtonMargin = 24;
   static const double barWidth = 230;
   static const double barToInfoButtonGap = 22;
-  static const double itemSize = 55;
 
-  /// With a fifth button (the Assistant, not on TV) the buttons shrink and
-  /// the bar moves closer to the info button, to fit a phone.
-  static const double wideBarWidth = 268;
-  static const double wideBarToInfoButtonGap = 16;
-  static const double wideItemSize = 50;
+  /// The Defyx Assistant's round button, over the info button on the home
+  /// screen. Not on TV, where support is the ticket form on the website.
+  static bool get hasAssistantButton => !TvSupport.isTv;
+  static const double assistantButtonSize = infoButtonSize;
+  static const double assistantButtonGap = 16;
 
-  static double barWidthFor(int items) => items > 4 ? wideBarWidth : barWidth;
+  /// The space between the assistant button and what sits beside it.
+  static const double assistantButtonClearance = 12;
 
-  static double itemSizeFor(int items) => items > 4 ? wideItemSize : itemSize;
-
-  /// Where a bar of [items] buttons starts in a row [width] wide: centred,
-  /// unless that would bring it too close to the info button.
-  static double barLeft(double width, {int items = 4}) {
-    final bar = barWidthFor(items).w;
-    final gap = items > 4 ? wideBarToInfoButtonGap : barToInfoButtonGap;
+  /// Where the bar starts in a row [width] wide: centred, unless that would
+  /// bring it closer than [barToInfoButtonGap] to the info button.
+  static double barLeft(double width) {
+    final bar = barWidth.w;
     final centered = (width - bar) / 2;
     final besideInfoButton =
-        width - infoButtonMargin.w - infoButtonSize.w - gap.w - bar;
+        width -
+        infoButtonMargin.w -
+        infoButtonSize.w -
+        barToInfoButtonGap.w -
+        bar;
     return math.max(0.0, math.min(centered, besideInfoButton));
   }
 
@@ -53,4 +55,17 @@ abstract final class NavBarMetrics {
     );
     return (media?.padding.bottom ?? 0) + bottomPadding.h + barHeight;
   }
+
+  /// From the bottom of the screen to the assistant button's lower edge.
+  static double assistantButtonBottom(BuildContext context) =>
+      coveredHeight(context) + assistantButtonGap.h;
+
+  /// How far over the nav bar the assistant button reaches.
+  static double get assistantButtonReach =>
+      assistantButtonGap.h + assistantButtonSize.w;
+
+  /// The strip at the right of the screen that the assistant button keeps
+  /// for itself: what sits beside it ends this far from the right edge.
+  static double get assistantButtonStrip =>
+      infoButtonMargin.w + assistantButtonSize.w + assistantButtonClearance.w;
 }

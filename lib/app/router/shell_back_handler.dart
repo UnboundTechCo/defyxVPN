@@ -2,31 +2,33 @@ import 'dart:io';
 import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/core/utils/toast_util.dart';
+import 'package:defyx_vpn/features/support/application/assistant_panel.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// Makes the system Back button step back through the app instead of closing
 /// it: Settings, Speed Test and Premium go Home, the Premium marketplace goes
 /// to Premium and Split Tunnel goes to Settings. Home leaves the app only on a
 /// second Back press shortly after the first, which shows an exit hint
-/// instead.
+/// instead. An open Defyx Assistant chat closes first.
 ///
 /// The top-level screens are opened with `go`, so there is no route to pop;
 /// go_router then asks the shell's route, which honors this [PopScope].
 /// Screens pushed on top (e.g. Split Tunnel via `push`) still pop normally.
-class ShellBackHandler extends StatefulWidget {
+class ShellBackHandler extends ConsumerStatefulWidget {
   const ShellBackHandler({super.key, required this.child});
 
   final Widget child;
 
   @override
-  State<ShellBackHandler> createState() => _ShellBackHandlerState();
+  ConsumerState<ShellBackHandler> createState() => _ShellBackHandlerState();
 }
 
-class _ShellBackHandlerState extends State<ShellBackHandler> {
+class _ShellBackHandlerState extends ConsumerState<ShellBackHandler> {
   static const Duration _exitWindow = Duration(seconds: 2);
 
   DateTime? _lastExitAttempt;
@@ -49,7 +51,9 @@ class _ShellBackHandlerState extends State<ShellBackHandler> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
-        if (parent != null) {
+        if (ref.read(assistantOpenProvider)) {
+          ref.read(assistantOpenProvider.notifier).state = false;
+        } else if (parent != null) {
           context.go(parent);
         } else {
           _confirmExit();
