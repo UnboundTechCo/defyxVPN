@@ -9,7 +9,7 @@ CI.
 
 | Workflow | File | Trigger | What it does |
 | --- | --- | --- | --- |
-| Release a New Version | `release-new-version.yml` | Manual, on `release` | Bumps `pubspec.yaml`, commits, starts `build.yml` with publish on |
+| Release a New Version | `release-new-version.yml` | Manual, on `release` or `pre-release` | Bumps `pubspec.yaml`; on `release` opens a pull request, on `pre-release` pushes and starts `build.yml` with publish on |
 | Build (orchestrator) | `build.yml` | Push to `release` or `pre-release`, or manual | Checks the DXcore lock, builds every platform, publishes (pre-releases to testers only) |
 | Update DXcore lock | `update-dxcore-lock.yml` | Called by `build.yml`, or manual | Pins the newest DXcore release through a pull request |
 | Android | `android.yml` | Called by `build.yml` | Play AABs (phone + TV) and GitHub APKs |
@@ -103,8 +103,11 @@ version) and the run publishes to:
 The Microsoft Store never gets a pre-release. A push that doesn't qualify
 builds nothing and publishes nothing; the run's summary says which rule
 held it back. Run workflow on `pre-release` still builds such a commit, so
-a build can be had on demand. To publish the next pre-release, raise the `+N` in
-`pubspec.yaml` (and the version, once it has been released) and push.
+a build can be had on demand. To publish the next pre-release, run
+**Release a New Version** on `pre-release` with bump `build` (or `patch`,
+`minor`, `major` once the version has been released). It raises the `+N`
+past every published build, pushes to `pre-release` and starts `build.yml`
+with `publish` ticked. Raising it by hand and pushing works too.
 
 Re-runs work as on `release`: a commit that already has a pre-release tag
 publishes again under that tag, and Run workflow on `pre-release` with
