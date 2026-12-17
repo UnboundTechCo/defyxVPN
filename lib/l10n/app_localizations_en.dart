@@ -87,6 +87,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marketplace => 'Marketplace';
 
   @override
+  String get support => 'Support';
+
+  @override
   String get telegramBot => 'Telegram Bot';
 
   @override

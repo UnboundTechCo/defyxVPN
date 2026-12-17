@@ -252,6 +252,12 @@ abstract class AppLocalizations {
   /// **'Marketplace'**
   String get marketplace;
 
+  /// Quick menu item that opens a support ticket on the market website (later the in-app support chat)
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get support;
+
   /// Telegram bot menu item
   ///
   /// In en, this message translates to:
