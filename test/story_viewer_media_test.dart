@@ -124,7 +124,7 @@ void main() {
       storage: storage,
       events: events,
     );
-    await tester.tap(find.bySemanticsLabel("Don't show again"));
+    await tester.tap(find.bySemanticsLabel("Don't show similar stories"));
     await tester.pump();
     expect(
       find.text(

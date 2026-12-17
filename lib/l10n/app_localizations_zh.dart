@@ -895,10 +895,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyLike => '喜欢';
 
   @override
-  String get storyMute => '不再显示';
+  String get storyMute => '不再显示类似的故事';
 
   @override
-  String get storyMuteQuestion => '不再显示这条故事？';
+  String get storyMuteQuestion => '不再显示类似的故事？';
 
   @override
   String get storyMuteYes => '是的！';

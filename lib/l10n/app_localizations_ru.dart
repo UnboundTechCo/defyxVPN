@@ -951,10 +951,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get storyLike => 'Нравится';
 
   @override
-  String get storyMute => 'Больше не показывать';
+  String get storyMute => 'Не показывать похожие истории';
 
   @override
-  String get storyMuteQuestion => 'Больше не показывать эту историю?';
+  String get storyMuteQuestion => 'Больше не показывать похожие истории?';
 
   @override
   String get storyMuteYes => 'Да!';

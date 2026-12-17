@@ -1,5 +1,5 @@
 // Golden: the story viewer as Figma "Story#3–#5" draws it — the three
-// looks, the "don't show again?" toast, and Persian, where the bars and
+// looks, the "don't show similar stories?" toast, and Persian, where the bars and
 // buttons stay in place and only the text turns right-to-left.
 import 'package:defyx_vpn/features/stories/domain/story.dart';
 import 'package:defyx_vpn/features/stories/presentation/story_viewer.dart';

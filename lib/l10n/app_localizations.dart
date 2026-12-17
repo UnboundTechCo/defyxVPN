@@ -1815,13 +1815,13 @@ abstract class AppLocalizations {
   /// Screen-reader label of a story's bell button
   ///
   /// In en, this message translates to:
-  /// **'Don\'t show again'**
+  /// **'Don\'t show similar stories'**
   String get storyMute;
 
-  /// Toast after tapping a story's bell button
+  /// Toast after tapping the bell of a story without a topic: it hides the story and tells the Growth Center to show it less
   ///
   /// In en, this message translates to:
-  /// **'Don\'t show this story again?'**
+  /// **'Don\'t show similar stories?'**
   String get storyMuteQuestion;
 
   /// Toast button: stop showing the story

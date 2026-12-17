@@ -286,8 +286,8 @@
   "stories": "Истории",
   "storyReadMore": "Подробнее",
   "storyLike": "Нравится",
-  "storyMute": "Больше не показывать",
-  "storyMuteQuestion": "Больше не показывать эту историю?",
+  "storyMute": "Не показывать похожие истории",
+  "storyMuteQuestion": "Больше не показывать похожие истории?",
   "storyMuteYes": "Да!",
   "storyMuteCancel": "Отмена",
   "storyMuteTopicQuestion": "Больше не показывать истории из темы «{topic}»?"

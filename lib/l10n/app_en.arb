@@ -1447,13 +1447,13 @@
   "@storyLike": {
     "description": "Screen-reader label of a story's heart button"
   },
-  "storyMute": "Don't show again",
+  "storyMute": "Don't show similar stories",
   "@storyMute": {
     "description": "Screen-reader label of a story's bell button"
   },
-  "storyMuteQuestion": "Don't show this story again?",
+  "storyMuteQuestion": "Don't show similar stories?",
   "@storyMuteQuestion": {
-    "description": "Toast after tapping a story's bell button"
+    "description": "Toast after tapping the bell of a story without a topic: it hides the story and tells the Growth Center to show it less"
   },
   "storyMuteYes": "Yes!",
   "@storyMuteYes": {
