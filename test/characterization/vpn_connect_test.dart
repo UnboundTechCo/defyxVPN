@@ -48,8 +48,11 @@ void main() {
       expect(h.status, ConnectionStatus.analyzing);
       expect(h.container.read(flowLineProvider).step, 1);
       expect(h.methods, contains(_permissionMethod));
+      final methods = h.storage.values[flowLineKey];
       expect(h.lastCall('startVPN').arguments, {
-        'flowLine': h.storage.values[flowLineKey],
+        // The core gets the methods with the analytics consent (off here),
+        // which decides whether it sends connection reports.
+        'flowLine': '{"methods":$methods,"reports":false}',
         'pattern': 'A,B',
         'deepScan': 'false',
         'healthCheck': 'false',

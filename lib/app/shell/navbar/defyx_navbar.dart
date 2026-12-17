@@ -3,13 +3,12 @@ import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/app/router/app_screen_provider.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/defyx_nav_item.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/nav_info_button.dart';
-import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_dialog.dart';
+import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_launcher.dart';
 import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:defyx_vpn/l10n/app_localizations.dart';
 
 class DefyxNavBar extends ConsumerStatefulWidget {
   const DefyxNavBar({super.key});
@@ -117,7 +116,7 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
                 right: NavBarMetrics.infoButtonMargin.w,
                 child: NavInfoButton(
                   focusNode: _infoBtnFocusNode,
-                  onTap: () => _showShareDialog(context, ref),
+                  onTap: () => showQuickMenu(context, ref),
                 ),
               ),
             ],
@@ -144,38 +143,5 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
       default:
         return AppScreen.home;
     }
-  }
-
-  void _showShareDialog(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    ref.read(currentScreenProvider.notifier).state = AppScreen.share;
-    showGeneralDialog(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: l10n.quickMenu,
-      barrierColor: Colors.black.withValues(alpha: 0.5),
-      transitionDuration: const Duration(milliseconds: 250),
-      pageBuilder: (context, animation, secondaryAnimation) {
-        return const QuickMenuDialog();
-      },
-      transitionBuilder: (context, animation, secondaryAnimation, child) {
-        final curvedAnimation = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutCubic,
-          reverseCurve: Curves.easeInCubic,
-        );
-
-        return FadeTransition(
-          opacity: curvedAnimation,
-          child: ScaleTransition(
-            scale: Tween<double>(begin: 0.8, end: 1.0).animate(curvedAnimation),
-            alignment: Alignment.bottomRight,
-            child: child,
-          ),
-        );
-      },
-    ).then((_) {
-      ref.read(currentScreenProvider.notifier).state = AppScreen.home;
-    });
   }
 }

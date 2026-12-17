@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 class SubscriptionUsageResponse {
   final double usedVolumeGb;
   final double remainingVolumeGb;
@@ -18,7 +20,11 @@ class SubscriptionUsageResponse {
   factory SubscriptionUsageResponse.fromJson(Map<String, dynamic> json) {
     return SubscriptionUsageResponse(
       usedVolumeGb: (json['used_volume_gb'] as num).toDouble(),
-      remainingVolumeGb: (json['remaining_volume_gb'] as num).toDouble(),
+      // Overused reads as nothing left, not as a negative volume.
+      remainingVolumeGb: math.max(
+        0.0,
+        (json['remaining_volume_gb'] as num).toDouble(),
+      ),
       totalVolumeGb: (json['total_volume_gb'] as num).toDouble(),
       remainingDays: (json['remaining_days'] as num).toInt(),
       totalDays: (json['total_days'] as num).toInt(),

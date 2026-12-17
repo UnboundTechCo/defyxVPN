@@ -87,6 +87,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get marketplace => 'Магазин';
 
   @override
+  String get support => 'Поддержка';
+
+  @override
   String get telegramBot => 'Телеграм-бот';
 
   @override
@@ -813,4 +816,104 @@ class AppLocalizationsRu extends AppLocalizations {
   String nextConfig(String action) {
     return '$action КОНФИГ';
   }
+
+  @override
+  String get assistantTitle => 'Ассистент Defyx';
+
+  @override
+  String get assistantGreeting =>
+      'Опишите проблему, и мы подскажем, что делать, или выберите один из готовых вариантов.';
+
+  @override
+  String get assistantInputHint => 'Напишите что-нибудь…';
+
+  @override
+  String get assistantSend => 'Отправить';
+
+  @override
+  String get assistantTyping => 'Печатает…';
+
+  @override
+  String get assistantHeld =>
+      'Здесь нужен сотрудник нашей команды. Откройте тикет, и вам ответят здесь.';
+
+  @override
+  String get assistantBusy =>
+      'Сейчас я занят. Попробуйте через минуту или откройте тикет.';
+
+  @override
+  String get assistantFailed =>
+      'Сейчас не получилось ответить. Попробуйте позже или откройте тикет.';
+
+  @override
+  String get assistantSolved => 'Решено';
+
+  @override
+  String get assistantNotSolved => 'Не решено, открыть тикет';
+
+  @override
+  String get assistantOpenTicket => 'Открыть тикет';
+
+  @override
+  String get assistantThanks => 'Рады, что помогло!';
+
+  @override
+  String assistantTicketOpened(int id, String title) {
+    return 'Тикет #$id открыт: $title';
+  }
+
+  @override
+  String assistantTicketClosed(int id) {
+    return 'Тикет #$id закрыт.';
+  }
+
+  @override
+  String get assistantTicketBanner =>
+      'Вашим тикетом занимается служба поддержки. Новые сообщения уходят к ним, а их ответы появятся здесь.';
+
+  @override
+  String get assistantSupportTeam => 'Служба поддержки';
+
+  @override
+  String get assistantPreparing => 'Подготавливаем чат…';
+
+  @override
+  String get assistantStartFailed =>
+      'Не удалось открыть чат. Проверьте подключение и попробуйте снова.';
+
+  @override
+  String get assistantRetry => 'Попробовать снова';
+
+  @override
+  String get assistantOff =>
+      'Чат сейчас недоступен. Вы можете написать нам через форму тикета.';
+
+  @override
+  String get assistantOpenForm => 'Открыть форму тикета';
+
+  @override
+  String get assistantSendFailed =>
+      'Сообщение не отправлено. Попробуйте снова.';
+
+  @override
+  String get assistantTooMany =>
+      'За этот час вы задали много вопросов. Подождите немного или откройте тикет.';
+
+  @override
+  String get assistantName => 'DEFYX';
+
+  @override
+  String get assistantHint => 'Нужна помощь?';
+
+  @override
+  String get assistantPresetXray => 'У меня не работает Xray';
+
+  @override
+  String get assistantPresetSlow => 'У меня медленный интернет';
+
+  @override
+  String get assistantPresetLogin => 'Не могу войти в приложение';
+
+  @override
+  String get assistantPresetPayment => 'Мой платёж не прошёл';
 }

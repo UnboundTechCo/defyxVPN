@@ -16,9 +16,10 @@ abstract class HintTranslation with _$HintTranslation {
 
 /// One tip of the main screen's tip box, from api.json `tips`.
 ///
-/// [url] makes the tip open a page when tapped (https only, see
+/// [url] makes the tip open a page or a mail to us when tapped (see
 /// `safeTipLink`). [campaign] is set on tips the Growth Center publishes
-/// (their `growth` key), so taps can be counted per campaign.
+/// (their `growth` key), so taps can be counted per campaign. [tags] say
+/// where the tip fits (`tip_tags.dart`).
 @freezed
 abstract class Hint with _$Hint {
   const factory Hint({
@@ -27,7 +28,13 @@ abstract class Hint with _$Hint {
     @JsonKey(name: "translate") Map<String, dynamic>? translate,
     @JsonKey(name: "url") String? url,
     @JsonKey(name: "growth") String? campaign,
+    @JsonKey(name: "tags", fromJson: hintTagsFromJson) List<String>? tags,
   }) = _Hint;
 
   factory Hint.fromJson(Map<String, dynamic> json) => _$HintFromJson(json);
 }
+
+/// The strings of a tip's `tags`; anything else is left out, so a bad
+/// value never drops the whole tip list.
+List<String>? hintTagsFromJson(Object? value) =>
+    value is List ? value.whereType<String>().toList() : null;

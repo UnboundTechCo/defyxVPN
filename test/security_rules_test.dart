@@ -42,14 +42,50 @@ void main() {
         'method': 'xray',
         'step': 'a1',
         'asn': 'Example ISP',
+        'asn_number': 'AS64500',
         'device': 'android',
+        'from_memory': 'true',
         'server_ip': '203.0.113.7',
       });
       expect(sent, {
         'method': 'xray',
         'step': 'a1',
         'asn': 'Example ISP',
+        'asn_number': 'AS64500',
         'device': 'android',
+        'from_memory': 'true',
+      });
+    });
+
+    test('the network events carry the AS number', () {
+      for (final event in ['asn', 'flowline', 'flag']) {
+        final sent = FirebaseAnalyticsService.filterCoreEvent(event, {
+          'asn': 'Example ISP',
+          'asn_number': 'AS64500',
+          'from_memory': 'true',
+        });
+        expect(sent, {
+          'asn': 'Example ISP',
+          'asn_number': 'AS64500',
+        }, reason: event);
+      }
+    });
+
+    test('keep what the health monitor found', () {
+      final sent = FirebaseAnalyticsService.filterCoreEvent('health', {
+        'outcome': 'dead',
+        'step': 'kobabi/lite',
+        'asn_number': 'AS64500',
+        'connected_s': '42',
+        'recovered_by': 'standby',
+        'link': 'vless://secret@203.0.113.7:443',
+      });
+      expect(sent, {
+        'outcome': 'dead',
+        'step': 'kobabi/lite',
+        'asn_number': 'AS64500',
+        'connected_s': '42',
+        'recovered_by': 'standby',
       });
     });
 

@@ -87,6 +87,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marketplace => 'Marketplace';
 
   @override
+  String get support => 'Support';
+
+  @override
   String get telegramBot => 'Telegram Bot';
 
   @override
@@ -807,4 +810,103 @@ class AppLocalizationsEn extends AppLocalizations {
   String nextConfig(String action) {
     return '$action CONFIG';
   }
+
+  @override
+  String get assistantTitle => 'Defyx Assistant';
+
+  @override
+  String get assistantGreeting =>
+      'You can describe the issue you\'re experiencing so we can guide you, or select one of the predefined options.';
+
+  @override
+  String get assistantInputHint => 'Write something…';
+
+  @override
+  String get assistantSend => 'Send';
+
+  @override
+  String get assistantTyping => 'Typing…';
+
+  @override
+  String get assistantHeld =>
+      'This needs a person from our team. Open a ticket and they\'ll answer you here.';
+
+  @override
+  String get assistantBusy =>
+      'I\'m busy right now. Try again in a minute, or open a ticket.';
+
+  @override
+  String get assistantFailed =>
+      'I couldn\'t answer right now. Try again later, or open a ticket.';
+
+  @override
+  String get assistantSolved => 'Solved';
+
+  @override
+  String get assistantNotSolved => 'Not solved, open a ticket';
+
+  @override
+  String get assistantOpenTicket => 'Open a ticket';
+
+  @override
+  String get assistantThanks => 'Glad it helped!';
+
+  @override
+  String assistantTicketOpened(int id, String title) {
+    return 'Ticket #$id opened: $title';
+  }
+
+  @override
+  String assistantTicketClosed(int id) {
+    return 'Ticket #$id is closed.';
+  }
+
+  @override
+  String get assistantTicketBanner =>
+      'Our support team has your ticket. Messages you send now go to them, and their answers show up here.';
+
+  @override
+  String get assistantSupportTeam => 'Support team';
+
+  @override
+  String get assistantPreparing => 'Getting the chat ready…';
+
+  @override
+  String get assistantStartFailed =>
+      'The chat couldn\'t start. Check your connection and try again.';
+
+  @override
+  String get assistantRetry => 'Try again';
+
+  @override
+  String get assistantOff =>
+      'The chat isn\'t available right now. You can still write to us with the ticket form.';
+
+  @override
+  String get assistantOpenForm => 'Open the ticket form';
+
+  @override
+  String get assistantSendFailed => 'Your message wasn\'t sent. Try again.';
+
+  @override
+  String get assistantTooMany =>
+      'You\'ve asked a lot this hour. Wait a little, or open a ticket.';
+
+  @override
+  String get assistantName => 'DEFYX';
+
+  @override
+  String get assistantHint => 'Do you need any help?';
+
+  @override
+  String get assistantPresetXray => 'Xray isn\'t working for me';
+
+  @override
+  String get assistantPresetSlow => 'My internet connection is slow';
+
+  @override
+  String get assistantPresetLogin => 'I can\'t log in to the app';
+
+  @override
+  String get assistantPresetPayment => 'My payment didn\'t go through';
 }

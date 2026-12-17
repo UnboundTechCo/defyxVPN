@@ -1,0 +1,97 @@
+# AGENTS.md: defyxVPN
+
+The open-source Defyx VPN client (public repository). These instructions apply to every AI agent and every task in this repo.
+
+## This repo
+
+- Flutter/Dart (SDK ^3.8), Riverpod, go_router, freezed. Platforms: android, ios, macos,
+  windows, linux (+ Android TV with D-pad navigation).
+- Features in `lib/modules/<feature>/` (main, settings, premium, speed_test, splash, core) split
+  into `presentation/ application/ data/ providers/ models/`; shared code in `lib/core`,
+  `lib/shared`, `lib/common`; routes in `lib/app/router`.
+- Strings: `lib/l10n/app_{en,fa,ru,zh}.arb` (template `app_en.arb`).
+- DXcore arrives as prebuilt assets from `DXcore-private`, pinned in `.github/dxcore.lock`.
+- Read `docs/PIPELINES.md` (CI/CD), `docs/CRASH_REPORTING.md`, `CHANGELOG.md`.
+
+## Commands
+
+```sh
+flutter pub get
+flutter gen-l10n                     # after editing .arb files
+dart run build_runner build --delete-conflicting-outputs   # after freezed models
+dart format . && flutter analyze && flutter test
+```
+
+## Repo rules
+
+- **RTL: menus never change sides.** Persian switches the app to RTL, but menus, navbar,
+  drawers, settings rows, headers, switches and their icons stay exactly where they are in
+  English. Wrap such layout in `Directionality(textDirection: TextDirection.ltr, …)` as the
+  existing widgets do (`header_section.dart`, `settings_screen.dart`, switch thumbs); only the
+  text inside follows the locale. Check every UI change in `fa` and `en`.
+- Every user-facing string goes through `AppLocalizations`, added to all four `.arb` files.
+- Public repo: no secrets, internal hosts, server lists or DXcore internals in code or commits.
+- Don't edit `.github/dxcore.lock` or the `pubspec.yaml` version by hand; workflows own them.
+- Keep D-pad (TV) navigation working; never send IPs, configs or traffic data to analytics.
+
+## Team rules (all UnboundTech repos)
+
+**Code quality**
+- Clean code and SOLID: one responsibility per function/class/module, depend on abstractions,
+  extend instead of editing callers, small interfaces. Clear names over comments. No dead code,
+  commented-out blocks or copy-paste: extract shared logic.
+- **200 lines max per file.** Every source file you create or change stays within 200 lines.
+  If a file you touch is already longer, do not make it longer: split it by responsibility as
+  part of your change. Exempt: generated code, lockfiles, translation catalogs, migrations,
+  data/fixtures and snapshots. The repo's own lint and size checks must still pass.
+- Follow the existing layout, patterns and formatter. Add or update tests for behavior you change.
+
+**Non-destructive changes**
+- Additive by default. Do not delete or rename public APIs, endpoints, DB tables/columns, config
+  or FlowLine fields, translation keys or files that other repos or older app versions use:
+  add the new path, move callers, then deprecate.
+- Never drop or rewrite user data; migrations must be backward-compatible.
+- No force-push, history rewrites, `reset --hard` on shared branches, or `--no-verify`.
+- Stay in the task's scope. Ask the owner before anything irreversible (data deletion, key
+  rotation, store releases, paid plans).
+- Never commit secrets (`.env`, keys, tokens, keystores); add placeholders to `.env.example`.
+
+**Persian content: always informal (خودمونی)**
+- All Persian you write (UI strings, notifications, bot messages, support replies, marketing)
+  is informal: «تو» not «شما», spoken verb forms, short and friendly.
+  Example: «برای وصل شدن، دکمه رو بزن» not «برای اتصال، دکمه را بزنید».
+- When you change an existing formal string, make it informal. Don't bulk-rewrite untouched
+  strings unless asked. Never leave a key missing in `fa`.
+
+**Git flow** (this repo: `dev`, never `main` or `release`)
+1. Branch from an up-to-date `dev`: `feat/…`, `fix/…`, `chore/…`, `docs/…`.
+2. Before merging run build, lint and tests (see Commands). All must pass.
+3. When green, merge into `dev`, push, then clean up: delete the branch locally and on origin,
+   remove worktrees, temp files and debug code.
+4. Never push or merge into `main` or `release`: pushing `release` builds and publishes
+   releases. Maintainers promote `dev` themselves.
+5. If a check fails or cannot run, do not merge: push the branch, open a PR into `dev`, report.
+
+## Product and mission
+
+UnboundTech UG (Berlin) builds **Defyx**: secure internet access for everyone, everywhere,
+especially on unstable and censored networks. Most users read Persian. Their safety and privacy
+come before any feature.
+
+- **Defyx VPN** (`defyxVPN`): Flutter app for iOS, Android, Android TV, macOS, Windows and
+  Linux. One-tap connect; the app tries connection methods automatically. Free + Defyx Premium.
+- **DXcore** (`DXcore-private`; public facade `DXcore`; `dnstt-mobile`): the closed
+  circumvention core (WARP, Psiphon, Xray, Outline, DNS tunnel) built to resist traffic
+  analysis, protocol fingerprinting and active probing.
+- **FlowLine** (`defyxAPI`, `dx-api-proxy`, `refiner`): remote config that tells the app which
+  methods and endpoints to try, and in what order.
+- **Defyx Market** (`market-backend`, `market-web`, `market-bot`, `market-miniapp`,
+  `donor-web`): suppliers sell VPN configs to buyers via Telegram bot, Mini App and web; wallet,
+  payments, premium plans, German tax/VAT, and the privacy-preserving growth/analytics engine.
+- **Support and ops**: `defyx-support-assistant` (self-hosted AI support drafts),
+  `defyx-monitoring`, `radar` (internet-disruption dashboard), `website-next` (unboundtech.de,
+  replacing the legacy static `website`).
+
+Principles: user safety first; privacy by default (collect the minimum, no PII or IPs in logs
+or analytics); everything must work on bad networks; free tiers first (no paid service or plan
+upgrade without the owner's approval).

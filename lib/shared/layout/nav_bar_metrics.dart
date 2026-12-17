@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -12,6 +13,15 @@ abstract final class NavBarMetrics {
   static const double infoButtonMargin = 24;
   static const double barWidth = 230;
   static const double barToInfoButtonGap = 22;
+
+  /// The Defyx Assistant's round button, over the info button on the home
+  /// screen. Not on TV, where support is the ticket form on the website.
+  static bool get hasAssistantButton => !TvSupport.isTv;
+  static const double assistantButtonSize = infoButtonSize;
+  static const double assistantButtonGap = 16;
+
+  /// The space between the assistant button and what sits beside it.
+  static const double assistantButtonClearance = 12;
 
   /// Where the bar starts in a row [width] wide: centred, unless that would
   /// bring it closer than [barToInfoButtonGap] to the info button.
@@ -45,4 +55,17 @@ abstract final class NavBarMetrics {
     );
     return (media?.padding.bottom ?? 0) + bottomPadding.h + barHeight;
   }
+
+  /// From the bottom of the screen to the assistant button's lower edge.
+  static double assistantButtonBottom(BuildContext context) =>
+      coveredHeight(context) + assistantButtonGap.h;
+
+  /// How far over the nav bar the assistant button reaches.
+  static double get assistantButtonReach =>
+      assistantButtonGap.h + assistantButtonSize.w;
+
+  /// The strip at the right of the screen that the assistant button keeps
+  /// for itself: what sits beside it ends this far from the right edge.
+  static double get assistantButtonStrip =>
+      infoButtonMargin.w + assistantButtonSize.w + assistantButtonClearance.w;
 }

@@ -10,6 +10,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// A settings row's title with its badges, info icon and caption.
 class SettingsItemTitle extends StatelessWidget {
+  /// The premium badge, which opens the method's usage and server jump.
+  static const premiumBadgeKey = Key('settings-item-premium-badge');
+
   const SettingsItemTitle({
     super.key,
     required this.item,
@@ -32,9 +35,9 @@ class SettingsItemTitle extends StatelessWidget {
     final section = item.section;
     final isPremium = section == MethodSection.premium;
     final isMarket = section == MethodSection.market;
-    // A premium method's info icon opens its usage and server jump. Inside a
-    // plan, every location keeps it; the SOS backup has no subscription link
-    // to show them for.
+    // A premium method's usage and server jump open from its premium badge
+    // and, inside a plan, from each location's info icon. The SOS backup has
+    // no subscription link to show them for.
     final showsUsage = isPremium && !(compact && item.isSos);
 
     return _withCaption(
@@ -51,9 +54,10 @@ class SettingsItemTitle extends StatelessWidget {
           // description under the list instead.
           if (isPremium && !compact)
             InkWell(
+              key: premiumBadgeKey,
               canRequestFocus: false,
               child: AppIcons.premium(height: 18, width: 18),
-              onTap: () => SettingsToastMessage.show(item.description ?? ""),
+              onTap: () => MarketplaceInfoSheet.show(context, item),
             ),
           if (isMarket && !compact)
             InkWell(
@@ -75,7 +79,7 @@ class SettingsItemTitle extends StatelessWidget {
               ),
             ),
           ),
-          if (showsUsage)
+          if (showsUsage && compact)
             Padding(
               padding: EdgeInsetsDirectional.only(end: 12.w),
               child: _infoIcon(

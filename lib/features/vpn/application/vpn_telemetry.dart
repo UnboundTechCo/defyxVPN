@@ -38,6 +38,10 @@ class VpnTelemetry {
 
   void sendCoreFirebaseMessage(String message) {
     final (title, data) = coreFirebaseEvent(message);
+    // The network of this attempt, kept on the device (R4) whatever the
+    // analytics consent: it is not sent.
+    final network = data['asn'];
+    if (network != null) _vpn.networkMemory.noteNetwork(network);
     _vpn.analyticsService.logCoreData(title, data);
   }
 
