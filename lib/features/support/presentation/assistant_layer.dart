@@ -1,18 +1,14 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:defyx_vpn/features/support/application/assistant_panel.dart';
 import 'package:defyx_vpn/features/support/presentation/assistant_chat_panel.dart';
+import 'package:defyx_vpn/features/support/presentation/widgets/assistant_button.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
-import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
-import 'package:defyx_vpn/shared/widgets/glass_box.dart';
-import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 /// The Defyx Assistant over the home screen: a round glass button with a
 /// sparkle over the nav bar's info button, its "Do you need any help?" hint,
@@ -148,7 +144,7 @@ class _AssistantLayerState extends ConsumerState<AssistantLayer> {
             child: AnimatedSwitcher(
               duration: duration,
               child: _hint && !open
-                  ? _AssistantHint(onTap: () => _setOpen(true))
+                  ? AssistantHint(onTap: () => _setOpen(true))
                   : const SizedBox.shrink(),
             ),
           ),
@@ -163,7 +159,7 @@ class _AssistantLayerState extends ConsumerState<AssistantLayer> {
               ),
               child: open
                   ? const SizedBox.shrink()
-                  : _AssistantButton(onTap: () => _setOpen(true)),
+                  : AssistantButton(onTap: () => _setOpen(true)),
             ),
           ),
           Positioned(
@@ -183,101 +179,16 @@ class _AssistantLayerState extends ConsumerState<AssistantLayer> {
                   ),
                 ),
                 child: open
-                    ? ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: 420,
-                          maxHeight: math.max(
-                            0,
-                            math.min(
-                              constraints.maxHeight - panelBottom - panelTop,
-                              560.h,
-                            ),
-                          ),
-                        ),
-                        // Escape closes it on a computer.
-                        child: Actions(
-                          actions: {
-                            DismissIntent: CallbackAction<DismissIntent>(
-                              onInvoke: (_) => _setOpen(false),
-                            ),
-                          },
-                          child: FocusScope(
-                            autofocus: true,
-                            child: AssistantChatPanel(
-                              signInGuest: widget.signInGuest,
-                            ),
-                          ),
-                        ),
+                    ? AssistantChatPanel(
+                        room: constraints.maxHeight - panelBottom - panelTop,
+                        signInGuest: widget.signInGuest,
+                        onClose: () => _setOpen(false),
                       )
                     : const SizedBox.shrink(),
               ),
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// The round glass button with the sparkle.
-class _AssistantButton extends StatelessWidget {
-  const _AssistantButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final size = NavBarMetrics.assistantButtonSize.w;
-    return Semantics(
-      button: true,
-      label: AppLocalizations.of(context).assistantTitle,
-      child: TvFocusable(
-        key: const ValueKey('assistant-button'),
-        onTap: onTap,
-        shape: BoxShape.circle,
-        child: GlassBox(
-          circle: true,
-          child: SizedBox(
-            width: size,
-            height: size,
-            child: Center(
-              child: SvgPicture.asset(
-                'assets/icons/sparkle.svg',
-                width: 22.w,
-                height: 22.w,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// "Do you need any help?" beside the button; a tap opens the chat.
-class _AssistantHint extends StatelessWidget {
-  const _AssistantHint({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      key: const ValueKey('assistant-hint'),
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 220.w),
-        child: GlassBox(
-          borderRadius: BorderRadius.circular(18.r),
-          tint: 0.24,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(14.w, 10.h, 22.w, 10.h),
-            child: Text(
-              AppLocalizations.of(context).assistantHint,
-              style: TextStyle(color: Colors.white, fontSize: 13.sp),
-            ),
-          ),
-        ),
       ),
     );
   }

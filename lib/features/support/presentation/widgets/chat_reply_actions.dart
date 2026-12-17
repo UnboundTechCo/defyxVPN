@@ -1,5 +1,6 @@
 import 'package:defyx_vpn/features/support/domain/assistant_chat.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_bubble.dart';
+import 'package:defyx_vpn/features/support/presentation/widgets/chat_chip.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

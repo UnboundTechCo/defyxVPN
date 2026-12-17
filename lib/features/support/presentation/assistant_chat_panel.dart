@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:defyx_vpn/core/utils/toast_util.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/features/premium/application/register.dart';
@@ -22,9 +24,21 @@ Future<bool> guestSignIn(WidgetRef ref) => Register(ref: ref).guestModeLogin();
 /// Someone who is not signed in gets the device's guest account, so anyone
 /// can ask.
 class AssistantChatPanel extends ConsumerStatefulWidget {
-  const AssistantChatPanel({super.key, this.signInGuest = guestSignIn});
+  const AssistantChatPanel({
+    super.key,
+    this.signInGuest = guestSignIn,
+    this.onClose,
+    this.room = double.infinity,
+  });
 
   final GuestSignIn signInGuest;
+
+  /// The height there is for the card. It takes at most 560 of it, and
+  /// 420 wide.
+  final double room;
+
+  /// Escape on a computer; the panel then takes focus as it opens.
+  final VoidCallback? onClose;
 
   @override
   ConsumerState<AssistantChatPanel> createState() => _AssistantChatPanelState();
@@ -84,15 +98,34 @@ class _AssistantChatPanelState extends ConsumerState<AssistantChatPanel> {
     ref.listen(authProvider, (_, next) {
       if (next.value?.isLoggedIn == false) _ensureSignedIn();
     });
-    return GlassBox(
-      key: const ValueKey('assistant-panel'),
-      borderRadius: BorderRadius.circular(20.r),
-      tint: 0.42,
-      blur: 24,
-      child: Material(
-        type: MaterialType.transparency,
-        child: _body(AppLocalizations.of(context)),
+    final panel = ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: 420,
+        maxHeight: math.max(0, math.min(widget.room, 560.h)),
       ),
+      child: GlassBox(
+        key: const ValueKey('assistant-panel'),
+        borderRadius: BorderRadius.circular(20.r),
+        tint: 0.42,
+        blur: 24,
+        child: Material(
+          type: MaterialType.transparency,
+          child: _body(AppLocalizations.of(context)),
+        ),
+      ),
+    );
+    final close = widget.onClose;
+    if (close == null) return panel;
+    return Actions(
+      actions: {
+        DismissIntent: CallbackAction<DismissIntent>(
+          onInvoke: (_) {
+            close();
+            return null;
+          },
+        ),
+      },
+      child: FocusScope(autofocus: true, child: panel),
     );
   }
 
