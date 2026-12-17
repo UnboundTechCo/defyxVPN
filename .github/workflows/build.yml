@@ -26,7 +26,7 @@ name: Android & iOS & macOS & Linux & Windows Build with Store Uploads
 # The pre-release branch is the testers' track. A push whose build number is
 # above every build published so far, of a version not yet released, is
 # tagged v<version>-pre.<n> and goes out as a GitHub pre-release, to Google
-# Play's internal tracks as a draft, to TestFlight and to Telegram; never to
+# Play's internal tracks (rolled out live), to TestFlight and to Telegram; never to
 # the Microsoft Store. Other pushes there only build, and the plan says why.
 #
 # A failed run on release or pre-release posts the failed jobs to Telegram.
@@ -317,7 +317,7 @@ jobs:
           name: ${{ matrix.artifact }}
           path: bundle
 
-      - name: Upload to ${{ matrix.track }} as a draft
+      - name: Upload to ${{ matrix.track }} and roll out
         id: upload
         continue-on-error: true
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
@@ -326,7 +326,7 @@ jobs:
           packageName: de.unboundtech.defyxvpn
           releaseFiles: bundle/${{ matrix.bundle }}
           tracks: ${{ matrix.track }}
-          status: draft
+          status: completed
 
       # Play can turn an edit down with "A change was made to the application
       # outside of this Edit", as it did with the 6.1.0 TV bundle a minute
@@ -336,7 +336,7 @@ jobs:
         if: steps.upload.outcome == 'failure'
         run: sleep 120
 
-      - name: Upload to ${{ matrix.track }} as a draft (second try)
+      - name: Upload to ${{ matrix.track }} and roll out (second try)
         if: steps.upload.outcome == 'failure'
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
         with:
@@ -344,7 +344,7 @@ jobs:
           packageName: de.unboundtech.defyxvpn
           releaseFiles: bundle/${{ matrix.bundle }}
           tracks: ${{ matrix.track }}
-          status: draft
+          status: completed
 
   testflight-ios:
     name: TestFlight (iOS)
