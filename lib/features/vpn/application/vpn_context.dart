@@ -10,7 +10,6 @@ import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/features/settings/application/settings_notifier.dart';
 import 'package:defyx_vpn/features/vpn/application/connect_attempt.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
-import 'package:defyx_vpn/features/vpn/application/network_memory_store.dart';
 import 'package:defyx_vpn/features/vpn/data/network_status.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_data.dart';
@@ -28,14 +27,12 @@ class VpnContext {
     AlertService? alertService,
     VpnBridge? bridge,
     NetworkStatus? networkStatus,
-    NetworkMemoryStore? networkMemory,
   }) : log = log ?? Log(),
        analyticsService = analyticsService ?? FirebaseAnalyticsService(),
        crashReportingService = crashReportingService ?? CrashReportingService(),
        alertService = alertService ?? AlertService(),
        bridge = bridge ?? VpnBridge(),
-       networkStatus = networkStatus ?? NetworkStatus(),
-       networkMemory = networkMemory ?? NetworkMemoryStore.instance;
+       networkStatus = networkStatus ?? NetworkStatus();
 
   final Log log;
 
@@ -45,9 +42,6 @@ class VpnContext {
   final AlertService alertService;
   final VpnBridge bridge;
   final NetworkStatus networkStatus;
-
-  /// Which method worked on which network, on this device (R4).
-  final NetworkMemoryStore networkMemory;
 
   /// Set once when the VPN starts.
   late final ProviderContainer container;
