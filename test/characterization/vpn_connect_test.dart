@@ -51,8 +51,9 @@ void main() {
       final methods = h.storage.values[flowLineKey];
       expect(h.lastCall('startVPN').arguments, {
         // The core gets the methods with the analytics consent (off here),
-        // which decides whether it sends connection reports.
-        'flowLine': '{"methods":$methods,"reports":false}',
+        // which decides whether it sends connection reports, and the link
+        // the device is on (the harness reports Wi-Fi).
+        'flowLine': '{"methods":$methods,"reports":false,"link":"wifi"}',
         'pattern': 'A,B',
         'deepScan': 'false',
         'healthCheck': 'false',

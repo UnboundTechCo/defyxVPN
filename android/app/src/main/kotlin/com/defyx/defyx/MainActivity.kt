@@ -15,7 +15,6 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.net.VpnService
-import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -31,7 +30,6 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
-import io.flutter.plugin.common.StandardMethodCodec
 import io.flutter.plugins.googlemobileads.GoogleMobileAdsPlugin
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -52,7 +50,6 @@ class MainActivity : FlutterActivity() {
     private val CHANNEL = "com.defyx.vpn"
     private val STATUS_CHANNEL = "com.defyx.vpn_events"
     private val VIBRATION_CHANNEL = "com.defyx.vibration"
-    private val BATTERY_CHANNEL = "com.defyx.battery"
     private var eventSink: EventChannel.EventSink? = null
     private var pendingVpnResult: MethodChannel.Result? = null
     private var pendingConnectArgs: Map<String, Any>? = null
@@ -109,30 +106,7 @@ class MainActivity : FlutterActivity() {
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "com.defyx.crash_events")
                 .setStreamHandler(CrashStreamHandler())
         
-        // The battery level for AnimationService, off the main thread:
-        // BatteryManager asks a system service over binder, which can block
-        // for seconds (battery_plus ran it on the main thread: ANR).
-        val messenger = flutterEngine.dartExecutor.binaryMessenger
-        MethodChannel(
-                        messenger,
-                        BATTERY_CHANNEL,
-                        StandardMethodCodec.INSTANCE,
-                        messenger.makeBackgroundTaskQueue()
-                )
-                .setMethodCallHandler { call, result ->
-                    if (call.method != "level") {
-                        result.notImplemented()
-                        return@setMethodCallHandler
-                    }
-                    val level =
-                            try {
-                                (getSystemService(Context.BATTERY_SERVICE) as BatteryManager)
-                                        .getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-                            } catch (e: Exception) {
-                                -1
-                            }
-                    result.success(if (level in 0..100) level else -1)
-                }
+        BatteryChannel.register(this, flutterEngine.dartExecutor.binaryMessenger)
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, VIBRATION_CHANNEL).setMethodCallHandler {
                 call, result ->

@@ -6,12 +6,12 @@ import 'package:defyx_vpn/features/connection_methods/application/flowline_servi
 import 'package:defyx_vpn/features/vpn/application/connect_attempt.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/last_failure_provider.dart';
-import 'package:defyx_vpn/features/vpn/application/network_memory_order.dart';
 import 'package:defyx_vpn/features/vpn/application/private_dns_notice.dart';
 import 'package:defyx_vpn/features/vpn/application/report_consent.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_context.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_tunnel_manager.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ui_port.dart';
+import 'package:defyx_vpn/features/vpn/data/device_state.dart';
 
 /// Connecting: checks, permission and the core start, then the core's
 /// "connecting", "connected" and "failed" reports.
@@ -67,9 +67,13 @@ class VpnConnectionFlow {
   Future<void> _start() async {
     final methods =
         await _vpn.read(secureStorageProvider).read('flowLine') ?? "";
-    final reports = TelemetryConsent.isGranted;
-    final flowLineStorage = withReportConsent(methods, granted: reports);
-    final pattern = await triedFirst(_vpn, _vpn.settings.getPattern());
+    final flowLineStorage = withReportConsent(
+      methods,
+      granted: TelemetryConsent.isGranted,
+      link: await DeviceState.link(),
+      powerSaving: await DeviceState.powerSaving(),
+    );
+    final pattern = _vpn.settings.getPattern();
 
     final isDeep = _vpn.settings.isDeepScanEnabled();
     final healthCheckEnabled = _vpn.settings.isHealthCheckEnabled();
@@ -77,7 +81,6 @@ class VpnConnectionFlow {
     // the next, so each attempt keeps exactly one outcome.
     _vpn.logAttemptFailed('superseded');
     _vpn.attempt.start(ConnectAttempt.attempt);
-    _vpn.networkMemory.attemptStarted();
     _vpn.analyticsService.logVpnConnectAttempt(_vpn.connectionMethod());
 
     try {
@@ -147,7 +150,6 @@ class VpnConnectionFlow {
     }
     _vpn.connection.setConnected();
     vpnData.enableVPN();
-    unawaited(_vpn.networkMemory.record(_vpn.groupName, ok: true));
     // Logged before the ping, which can be slow or fail, so a connection
     // that came up always counts.
     _vpn.logConnected();
