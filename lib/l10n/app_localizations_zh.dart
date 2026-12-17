@@ -775,4 +775,81 @@ class AppLocalizationsZh extends AppLocalizations {
   String nextConfig(String action) {
     return '$action配置';
   }
+
+  @override
+  String get assistantTitle => 'Defyx 助手';
+
+  @override
+  String get assistantIntro =>
+      '可以询问有关应用、订阅或付款的问题。如果我的回答没有帮助，请提交工单，我们的支持团队会接手处理。';
+
+  @override
+  String get assistantGreeting => '您好！我是 Defyx 助手。有什么可以帮您？';
+
+  @override
+  String get assistantInputHint => '输入您的问题';
+
+  @override
+  String get assistantSend => '发送';
+
+  @override
+  String get assistantTyping => 'Defyx 助手正在输入…';
+
+  @override
+  String get assistantHeld => '这个问题需要我们团队的人员处理。请提交工单，他们会在这里回复您。';
+
+  @override
+  String get assistantBusy => '我现在有点忙。请一分钟后再试，或提交工单。';
+
+  @override
+  String get assistantFailed => '我暂时无法回答。请稍后再试，或提交工单。';
+
+  @override
+  String get assistantSolved => '已解决';
+
+  @override
+  String get assistantNotSolved => '未解决，提交工单';
+
+  @override
+  String get assistantOpenTicket => '提交工单';
+
+  @override
+  String get assistantThanks => '很高兴能帮到您！';
+
+  @override
+  String assistantTicketOpened(int id, String title) {
+    return '工单 #$id 已创建：$title';
+  }
+
+  @override
+  String assistantTicketClosed(int id) {
+    return '工单 #$id 已关闭。';
+  }
+
+  @override
+  String get assistantTicketBanner => '支持团队正在处理您的工单。您现在发送的消息会转给他们，他们的回复会显示在这里。';
+
+  @override
+  String get assistantSupportTeam => '支持团队';
+
+  @override
+  String get assistantPreparing => '正在准备聊天…';
+
+  @override
+  String get assistantStartFailed => '无法打开聊天。请检查网络连接后重试。';
+
+  @override
+  String get assistantRetry => '重试';
+
+  @override
+  String get assistantOff => '聊天暂时不可用。您仍然可以通过工单表单联系我们。';
+
+  @override
+  String get assistantOpenForm => '打开工单表单';
+
+  @override
+  String get assistantSendFailed => '消息未发送，请重试。';
+
+  @override
+  String get assistantTooMany => '您这一小时提问太多了。请稍等片刻，或提交工单。';
 }

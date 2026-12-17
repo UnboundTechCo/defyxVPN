@@ -12,7 +12,9 @@ class DefyxNavItem extends StatelessWidget {
   final bool isLoading;
   final FocusNode? focusNode;
 
-  static const double _navItemSize = 55;
+  /// The circle's diameter, in design pixels.
+  final double size;
+
   static const double _defaultIconSize = 25;
   static const double _selectedIconIncrease = 8;
 
@@ -24,6 +26,7 @@ class DefyxNavItem extends StatelessWidget {
     required this.onTap,
     this.isLoading = false,
     this.focusNode,
+    this.size = 55,
   });
 
   @override
@@ -39,8 +42,8 @@ class DefyxNavItem extends StatelessWidget {
       onTap: onTap,
       shape: BoxShape.circle,
       child: Container(
-        width: _navItemSize.w,
-        height: _navItemSize.w,
+        width: size.w,
+        height: size.w,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: isSelected ? const Color(0xFF555555) : Colors.transparent,
