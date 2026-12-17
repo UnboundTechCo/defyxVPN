@@ -18,7 +18,7 @@ CI.
 | Windows (GitHub) | `windows.yml` | Called by `build.yml` | Portable zip and Inno Setup installer |
 | Windows Store | `windows-store.yml` | Called by `build.yml` | MSIX, optional Partner Center submission |
 | Linux | `linux.yml` | Called by `build.yml` | AppImage, `.deb`, `.rpm` via fastforge |
-| GitHub Release + Play | `release.yml` | Called by `build.yml` | Tags, drafts the GitHub release, uploads AABs to Play |
+| GitHub release | `github-release.yml` | Called by `build.yml` on `release` | Publishes the GitHub release as a pre-release (not latest) with the APKs, Windows and Linux files |
 | Telegram | `telegram.yml` | Called by `build.yml` | Posts the build files to the Telegram channel |
 
 Repository housekeeping outside Actions: `.github/dependabot.yml` (monthly
@@ -67,7 +67,7 @@ it behaves as if `publish` were on.
 | android, windows, linux | lock is current | never themselves; they only produce artifacts |
 | ios, macos | lock is current | `publish` (or push) **and** the version tag is new → TestFlight |
 | windows-store | lock is current | `publish` (or push) **and** the version tag is new → Partner Center |
-| release | `publish` (or push) | new tag → tag, draft GitHub release, Play internal release (live). Existing tag → replaces the draft's assets only |
+| release | `publish` (or push) | new tag → tag, GitHub release published as a pre-release (not latest), Play internal release (live). Existing tag → replaces the pre-release's assets until it is promoted |
 | release-to-telegram | `publish` (or push) **and** tag is new | always, when it runs |
 
 Running `build.yml` manually with `publish` off is a build-only check: every
@@ -95,12 +95,11 @@ version) and the run publishes to:
 
 | Destination | As |
 | --- | --- |
-| GitHub | a pre-release, published once its files are up, never marked latest |
 | Google Play | `internal` (phone) and `tv:internal`, rolled out live (`status: completed`), as on `release` |
 | TestFlight | iOS and macOS builds, for testers; nothing is submitted for review |
 | Telegram | the usual post, with the version as `vX.Y.Z-pre.<n> (pre-release for testers)` |
 
-The Microsoft Store never gets a pre-release. A push that doesn't qualify
+Neither GitHub releases nor the Microsoft Store get a pre-release. A push that doesn't qualify
 builds nothing and publishes nothing; the run's summary says which rule
 held it back. Run workflow on `pre-release` still builds such a commit, so
 a build can be had on demand. To publish the next pre-release, run
@@ -266,7 +265,7 @@ fastforge's dependencies in the pub cache: lost shell output in
 ### `release.yml`
 
 - **New tag**: creates and pushes `v<version>`, writes the body from
-  `.github/release_message.md`, creates a **draft** GitHub release with the
+  `.github/release_message.md`, creates the GitHub release as a **pre-release** (not latest; promote it by hand) with the
   Android APKs, Windows and Linux files, and uploads the phone AAB to Play
   track `internal` and the TV AAB to `tv:internal`, both rolled out live to testers (package
   `de.unboundtech.defyxvpn`).
@@ -343,7 +342,7 @@ Things the pipeline does today that are worth knowing before relying on it:
 - No tests or `flutter analyze` run in CI, and nothing runs on pull requests.
 - `release.yml` re-uploads Android and Windows files when the tag exists,
   but not the Linux files, so a rebuild of an existing version leaves the
-  draft release without Linux assets.
+  GitHub pre-release without Linux assets.
 - The Telegram message lists Android, Windows and Linux only; iOS and macOS
   builds are not sent there.
 - Windows (GitHub) and Linux artifacts get no build-provenance attestation;

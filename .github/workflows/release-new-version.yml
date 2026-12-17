@@ -145,7 +145,7 @@ jobs:
           {
             echo "Raises the version from **$CURRENT** to **$NEW** ($BUMP)."
             echo
-            echo "Merging this pushes to \`release\`, which builds every platform and publishes v$VERSION: GitHub release (draft), Google Play internal (live), TestFlight, Microsoft Store (certification) and Telegram."
+            echo "Merging this pushes to \`release\`, which builds every platform and publishes v$VERSION: GitHub release (as a pre-release, not latest), Google Play internal (live), TestFlight, Microsoft Store (certification) and Telegram."
             echo
             echo "If an upload fails, open that build run and choose **Re-run failed jobs**."
           } > "$RUNNER_TEMP/pr-body.md"

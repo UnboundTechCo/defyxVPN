@@ -25,12 +25,12 @@
 # - release publishes a new version, vX.Y.Z, from one commit only: the
 #   first publishing run tags it there before it builds. Runs of that commit
 #   (re-runs) may publish again; other commits with that version can't.
-# - pre-release publishes vX.Y.Z-pre.N to testers: GitHub (as a
-#   pre-release), Google Play's internal tracks, TestFlight and Telegram,
-#   never the Microsoft Store. A push publishes when its build number is
-#   above every build already released or pre-released, and its version
-#   has not been released; the run tags vX.Y.Z-pre.N (N counts up per
-#   version) at its commit. Otherwise it only builds, and says why.
+# - pre-release publishes vX.Y.Z-pre.N to testers: Google Play's internal
+#   tracks, TestFlight and Telegram; never a GitHub release or the Microsoft
+#   Store. A push publishes when its build number is above every build
+#   already released or pre-released, and its version has not been released;
+#   the run tags vX.Y.Z-pre.N (N counts up per version) at its commit.
+#   Otherwise a push builds nothing, and Run workflow only builds.
 #
 # Google Play and TestFlight refuse a build number they have seen, and both
 # tracks share them, so release also refuses a build number that is not
@@ -38,7 +38,7 @@
 set -euo pipefail
 
 all='["github-release","google-play","testflight-ios","testflight-macos","microsoft-store","telegram"]'
-testers='["github-release","google-play","testflight-ios","testflight-macos","telegram"]'
+testers='["google-play","testflight-ios","testflight-macos","telegram"]'
 build=true
 publish=false
 prerelease=false
@@ -46,42 +46,10 @@ from_run=""
 held=""
 BUILD_NUMBER=${BUILD_NUMBER:-$(sed -n 's/^version: *[0-9.]*+\([0-9][0-9]*\).*/\1/p' pubspec.yaml)}
 
-fail() {
-  echo "::error::$1"
-  exit 1
-}
-
-# The commit a tag points at (for an annotated tag, ls-remote lists the
-# commit last), or nothing when there is no such tag.
-tagged_commit() {
-  git ls-remote --tags origin "refs/tags/$1" "refs/tags/$1^{}" | awk '{ c = $1 } END { print c }'
-}
-
-# The names of the tags matching a pattern, oldest version first.
-tags_matching() {
-  git ls-remote --tags --refs origin "refs/tags/$1" | sed 's|.*refs/tags/||' | sort -V
-}
-
-# The +build of pubspec.yaml at a commit or tag.
-build_at() {
-  gh api "repos/$GH_REPO/contents/pubspec.yaml?ref=$1" --jq .content | base64 -d |
-    sed -n 's/^version: *[0-9.]*+\([0-9][0-9]*\).*/\1/p'
-}
-
-# The newest release tag (vX.Y.Z) and pre-release tag (vX.Y.Z-pre.N).
-latest_release() { tags_matching 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | tail -n 1; }
-latest_prerelease() { tags_matching 'v*-pre.*' | tail -n 1; }
-
-# The pre-release tag of this version at a commit, if it has one.
-prerelease_tag_at() {
-  local t
-  for t in $(tags_matching "v$VERSION-pre.*"); do
-    if [ "$(tagged_commit "$t")" = "$1" ]; then
-      echo "$t"
-      return
-    fi
-  done
-}
+# shellcheck source=.github/scripts/release_tags.sh
+source "$(dirname "${BASH_SOURCE[0]}")/release_tags.sh"
+# shellcheck source=.github/scripts/plan_from_run.sh
+source "$(dirname "${BASH_SOURCE[0]}")/plan_from_run.sh"
 
 case "$GITHUB_REF" in
   refs/heads/release) track=release ;;
@@ -100,39 +68,12 @@ esac
 if [ "$track" = pre-release ]; then
   prerelease=true
   [ "$only" != microsoft-store ] || fail "Pre-releases don't go to the Microsoft Store."
+  [ "$only" != github-release ] || fail "Pre-releases don't get a GitHub release."
   [ "$only" != all ] || destinations=$testers
 fi
 
 if [ -n "${FROM_RUN:-}" ]; then
-  # Send the files of an earlier run again, with the workflows of this run.
-  [ -n "$track" ] ||
-    fail "Publish an earlier run from its branch: pick release or pre-release under \"Use workflow from\"."
-  [ "${PUBLISH_INPUT:-}" = true ] || fail "Tick publish to send the files of run $FROM_RUN."
-  [[ $FROM_RUN =~ ^[0-9]+$ ]] ||
-    fail "'$FROM_RUN' is not a run number: it is the number after /runs/ in the run's address."
-
-  info=$(gh api "repos/$GH_REPO/actions/runs/$FROM_RUN" --jq '[.path, .head_branch, .head_sha] | @tsv') ||
-    fail "Found no run $FROM_RUN."
-  IFS=$'\t' read -r path branch sha <<<"$info"
-  [ "$path" = .github/workflows/build.yml ] || fail "Run $FROM_RUN is not a build.yml run ($path)."
-  [ "$branch" = "$track" ] || fail "Run $FROM_RUN built $branch, not $track."
-
-  VERSION=$(gh api "repos/$GH_REPO/contents/pubspec.yaml?ref=$sha" --jq .content | base64 -d |
-    sed -n 's/^version: *\([0-9][0-9.]*\).*/\1/p') || VERSION=""
-  [ -n "$VERSION" ] || fail "Could not read the version that run $FROM_RUN built."
-  if [ "$track" = release ]; then
-    tag="v$VERSION"
-    [ "$(tagged_commit "$tag")" = "$sha" ] ||
-      fail "Run $FROM_RUN built ${sha:0:7}, but $tag is not tagged there, so that run did not release $tag."
-  else
-    tag=$(prerelease_tag_at "$sha")
-    [ -n "$tag" ] || fail "Run $FROM_RUN built ${sha:0:7}, which has no v$VERSION-pre tag, so that run did not pre-release it."
-  fi
-
-  build=false
-  publish=true
-  from_run=$FROM_RUN
-  why="Publishing the files of run $FROM_RUN ($tag) to $only; nothing is built."
+  plan_from_run
 elif [ -z "$track" ]; then
   tag="v$VERSION"
   why="Build only: publishing is done from the release and pre-release branches."
