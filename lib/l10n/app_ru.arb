@@ -281,5 +281,14 @@
   "assistantFailedFree": "Сейчас не получилось ответить. Попробуйте позже.",
   "assistantTooManyFree": "За этот час вы задали много вопросов. Подождите немного.",
   "assistantOffFree": "Чат сейчас недоступен. Попробуйте позже. С премиумом вы можете написать нам через форму тикета.",
-  "assistantTicketPremium": "Тикеты доступны только премиум-пользователям."
+  "assistantTicketPremium": "Тикеты доступны только премиум-пользователям.",
+  "navVpn": "VPN",
+  "stories": "Истории",
+  "storyReadMore": "Подробнее",
+  "storyLike": "Нравится",
+  "storyMute": "Не показывать похожие истории",
+  "storyMuteQuestion": "Больше не показывать похожие истории?",
+  "storyMuteYes": "Да!",
+  "storyMuteCancel": "Отмена",
+  "storyMuteTopicQuestion": "Больше не показывать истории из темы «{topic}»?"
 }

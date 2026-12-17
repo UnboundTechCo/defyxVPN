@@ -4,6 +4,7 @@ import 'package:defyx_vpn/app/router/app_screen_provider.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/defyx_nav_item.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/nav_info_button.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_launcher.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,6 +54,8 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
 
     final currentScreen = _getCurrentScreenFromLocation(location);
     final settingsLoading = ref.watch(settingsLoadingProvider);
+    // The quick menu sets the screen to `share` while it is open.
+    final menuOpen = ref.watch(currentScreenProvider) == AppScreen.share;
 
     return SafeArea(
       child: Padding(
@@ -75,39 +78,47 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
                   // The same order in RTL and LTR locales.
                   child: Directionality(
                     textDirection: TextDirection.ltr,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        DefyxNavItem(
-                          screen: AppScreen.speedTest,
-                          icon: "speed",
-                          current: currentScreen,
-                          onTap: () => _go(DefyxVPNRoutes.speedTest),
-                          focusNode: _speedTestFocusNode,
-                        ),
-                        DefyxNavItem(
-                          screen: AppScreen.premium,
-                          icon: "crown_outline",
-                          current: currentScreen,
-                          onTap: () => _go(DefyxVPNRoutes.premium),
-                          focusNode: _premiumFocusNode,
-                        ),
-                        DefyxNavItem(
-                          screen: AppScreen.home,
-                          icon: "chield",
-                          current: currentScreen,
-                          onTap: () => _go(DefyxVPNRoutes.main),
-                          focusNode: _homeFocusNode,
-                        ),
-                        DefyxNavItem(
-                          screen: AppScreen.settings,
-                          icon: "settings",
-                          isLoading: settingsLoading,
-                          current: currentScreen,
-                          onTap: () => _go(DefyxVPNRoutes.settings),
-                          focusNode: _settingsFocusNode,
-                        ),
-                      ],
+                    child: Padding(
+                      padding: EdgeInsets.only(left: 9.w, right: 11.w),
+                      child: Row(
+                        children: [
+                          DefyxNavItem(
+                            screen: AppScreen.home,
+                            icon: "nav_vpn",
+                            label: AppLocalizations.of(context).navVpn,
+                            current: currentScreen,
+                            outlined: menuOpen,
+                            onTap: () => _go(DefyxVPNRoutes.main),
+                            focusNode: _homeFocusNode,
+                          ),
+                          SizedBox(width: 11.w),
+                          DefyxNavItem(
+                            screen: AppScreen.settings,
+                            icon: "nav_preference",
+                            isLoading: settingsLoading,
+                            current: currentScreen,
+                            outlined: menuOpen,
+                            onTap: () => _go(DefyxVPNRoutes.settings),
+                            focusNode: _settingsFocusNode,
+                          ),
+                          DefyxNavItem(
+                            screen: AppScreen.speedTest,
+                            icon: "nav_speed",
+                            current: currentScreen,
+                            outlined: menuOpen,
+                            onTap: () => _go(DefyxVPNRoutes.speedTest),
+                            focusNode: _speedTestFocusNode,
+                          ),
+                          DefyxNavItem(
+                            screen: AppScreen.premium,
+                            icon: "nav_premium",
+                            current: currentScreen,
+                            outlined: menuOpen,
+                            onTap: () => _go(DefyxVPNRoutes.premium),
+                            focusNode: _premiumFocusNode,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -116,7 +127,8 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
                 right: NavBarMetrics.infoButtonMargin.w,
                 child: NavInfoButton(
                   focusNode: _infoBtnFocusNode,
-                  onTap: () => showQuickMenu(context, ref),
+                  menuOpen: menuOpen,
+                  onOpenMenu: () => showQuickMenu(context, ref),
                 ),
               ),
             ],

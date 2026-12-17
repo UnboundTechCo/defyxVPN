@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
-import 'package:defyx_vpn/core/utils/toast_util.dart';
+import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:defyx_vpn/features/support/application/assistant_panel.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';

@@ -1,6 +1,6 @@
 import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
-import 'package:defyx_vpn/core/utils/toast_util.dart';
+import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:defyx_vpn/features/settings/application/connection_method_group.dart';
 import 'package:defyx_vpn/features/settings/application/settings_group_edits.dart';
 import 'package:defyx_vpn/features/settings/application/settings_localizer.dart';

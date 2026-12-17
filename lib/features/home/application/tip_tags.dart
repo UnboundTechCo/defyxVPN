@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/features/home/data/models/hint.dart';
+import 'package:defyx_vpn/features/home/domain/hint.dart';
 
 /// How long `after_failure` tips come first after a failed connection.
 const tipFailureWindow = Duration(minutes: 10);

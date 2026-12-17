@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:defyx_vpn/features/home/data/models/app_api_response.dart';
-import 'package:defyx_vpn/features/home/data/models/hint.dart';
+import 'package:defyx_vpn/features/home/domain/hint.dart';
 import 'package:defyx_vpn/features/premium/data/dtos/balance_dto.dart';
 import 'package:defyx_vpn/features/premium/data/dtos/plans_dto.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,6 +53,12 @@ Map<String, dynamic> _appJson() => {
       'url': null,
       'growth': null,
       'tags': null,
+      'story': {'image': 'https://cdn.example/p.webp', 'background': '#101010'},
+      'topic': {
+        'id': 'tutorials',
+        'name': 'Tutorials',
+        'translate': {'fa': 'آموزش'},
+      },
     },
   ],
 };

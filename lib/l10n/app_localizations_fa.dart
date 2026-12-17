@@ -921,4 +921,33 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get assistantTicketPremium => 'تیکت فقط برای کاربرای پریمیومه.';
+
+  @override
+  String get navVpn => 'VPN';
+
+  @override
+  String get stories => 'استوری‌ها';
+
+  @override
+  String get storyReadMore => 'بیشتر بخون';
+
+  @override
+  String get storyLike => 'دوستش دارم';
+
+  @override
+  String get storyMute => 'دیگه استوری‌های مشابه رو نشونم نده';
+
+  @override
+  String get storyMuteQuestion => 'دیگه استوری‌های مشابه رو نشونت ندیم؟';
+
+  @override
+  String get storyMuteYes => 'آره!';
+
+  @override
+  String get storyMuteCancel => 'بی‌خیال';
+
+  @override
+  String storyMuteTopicQuestion(String topic) {
+    return 'دیگه استوری‌های موضوع «$topic» رو نشونت ندیم؟';
+  }
 }

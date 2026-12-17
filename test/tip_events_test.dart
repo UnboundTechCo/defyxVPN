@@ -2,8 +2,8 @@
 // 3 seconds, once per tip and day, for Growth Center tips only.
 
 import 'package:defyx_vpn/features/home/application/hints_provider.dart';
-import 'package:defyx_vpn/features/home/data/models/hint.dart';
-import 'package:defyx_vpn/features/home/presentation/widgets/tips/tip_events.dart';
+import 'package:defyx_vpn/features/home/domain/hint.dart';
+import 'package:defyx_vpn/features/home/application/tip_events.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -60,6 +60,21 @@ void main() {
         expect(logged, ['tip_shown cmp_a en']);
       },
     );
+
+    test('liked and muted: once a day, for the tip on screen only', () {
+      events.liked(); // Nothing on screen yet.
+      events.showing(_a, 'fa');
+      events.liked();
+      events.liked();
+      events.muted();
+      events.showing(_plain, 'fa');
+      events.liked(); // Hand-written: not counted.
+      expect(logged, [
+        'tip_shown cmp_a fa',
+        'tip_liked cmp_a fa',
+        'tip_muted cmp_a fa',
+      ]);
+    });
   });
 
   testWidgets('the card logs the first tip, a quick swipe and the next tip', (

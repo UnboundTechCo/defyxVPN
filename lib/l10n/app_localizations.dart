@@ -1787,6 +1787,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tickets are for Premium users.'**
   String get assistantTicketPremium;
+
+  /// Label of the nav bar's VPN tab (the home screen)
+  ///
+  /// In en, this message translates to:
+  /// **'VPN'**
+  String get navVpn;
+
+  /// Name of the full-screen stories (tips shown one after another); the info button's label while one waits
+  ///
+  /// In en, this message translates to:
+  /// **'Stories'**
+  String get stories;
+
+  /// Button on a story that opens its link
+  ///
+  /// In en, this message translates to:
+  /// **'Read more'**
+  String get storyReadMore;
+
+  /// Screen-reader label of a story's heart button
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get storyLike;
+
+  /// Screen-reader label of a story's bell button
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t show similar stories'**
+  String get storyMute;
+
+  /// Toast after tapping the bell of a story without a topic: it hides the story and tells the Growth Center to show it less
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t show similar stories?'**
+  String get storyMuteQuestion;
+
+  /// Toast button: stop showing the story
+  ///
+  /// In en, this message translates to:
+  /// **'Yes!'**
+  String get storyMuteYes;
+
+  /// Toast button: keep showing the story
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get storyMuteCancel;
+
+  /// Toast after tapping the bell of a story that belongs to a topic (Figma Story#2)
+  ///
+  /// In en, this message translates to:
+  /// **'Would you like to stop receiving stories from the {topic} topic?'**
+  String storyMuteTopicQuestion(String topic);
 }
 
 class _AppLocalizationsDelegate

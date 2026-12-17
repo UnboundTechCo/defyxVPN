@@ -881,4 +881,33 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get assistantTicketPremium => '工单仅限高级版用户使用。';
+
+  @override
+  String get navVpn => 'VPN';
+
+  @override
+  String get stories => '故事';
+
+  @override
+  String get storyReadMore => '了解更多';
+
+  @override
+  String get storyLike => '喜欢';
+
+  @override
+  String get storyMute => '不再显示类似的故事';
+
+  @override
+  String get storyMuteQuestion => '不再显示类似的故事？';
+
+  @override
+  String get storyMuteYes => '是的！';
+
+  @override
+  String get storyMuteCancel => '取消';
+
+  @override
+  String storyMuteTopicQuestion(String topic) {
+    return '不再显示“$topic”主题的故事？';
+  }
 }

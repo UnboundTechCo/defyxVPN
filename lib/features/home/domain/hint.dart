@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/features/home/domain/hint_story.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'hint.freezed.dart';
@@ -19,7 +20,8 @@ abstract class HintTranslation with _$HintTranslation {
 /// [url] makes the tip open a page or a mail to us when tapped (see
 /// `safeTipLink`). [campaign] is set on tips the Growth Center publishes
 /// (their `growth` key), so taps can be counted per campaign. [tags] say
-/// where the tip fits (`tip_tags.dart`).
+/// where the tip fits (`tip_tags.dart`). [story] and [topic] say how it
+/// shows as a story (`hint_story.dart`); older apps ignore both.
 @freezed
 abstract class Hint with _$Hint {
   const factory Hint({
@@ -29,6 +31,18 @@ abstract class Hint with _$Hint {
     @JsonKey(name: "url") String? url,
     @JsonKey(name: "growth") String? campaign,
     @JsonKey(name: "tags", fromJson: hintTagsFromJson) List<String>? tags,
+    @JsonKey(
+      name: "story",
+      fromJson: hintStoryFromJson,
+      toJson: hintStoryToJson,
+    )
+    HintStory? story,
+    @JsonKey(
+      name: "topic",
+      fromJson: hintTopicFromJson,
+      toJson: hintTopicToJson,
+    )
+    HintTopic? topic,
   }) = _Hint;
 
   factory Hint.fromJson(Map<String, dynamic> json) => _$HintFromJson(json);

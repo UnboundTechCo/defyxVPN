@@ -281,5 +281,14 @@
   "assistantFailedFree": "الان نتونستم جواب بدم. بعداً دوباره امتحان کن.",
   "assistantTooManyFree": "این ساعت زیاد سؤال پرسیدی. یه کم صبر کن.",
   "assistantOffFree": "گفتگو الان در دسترس نیست. بعداً دوباره امتحان کن. با پریمیوم می‌تونی با فرم تیکت بهمون پیام بدی.",
-  "assistantTicketPremium": "تیکت فقط برای کاربرای پریمیومه."
+  "assistantTicketPremium": "تیکت فقط برای کاربرای پریمیومه.",
+  "navVpn": "VPN",
+  "stories": "استوری‌ها",
+  "storyReadMore": "بیشتر بخون",
+  "storyLike": "دوستش دارم",
+  "storyMute": "دیگه استوری‌های مشابه رو نشونم نده",
+  "storyMuteQuestion": "دیگه استوری‌های مشابه رو نشونت ندیم؟",
+  "storyMuteYes": "آره!",
+  "storyMuteCancel": "بی‌خیال",
+  "storyMuteTopicQuestion": "دیگه استوری‌های موضوع «{topic}» رو نشونت ندیم؟"
 }

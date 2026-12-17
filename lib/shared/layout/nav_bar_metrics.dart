@@ -5,14 +5,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// The size of the floating nav bar (app/shell/navbar), which the screens
-/// under it leave room for.
+/// The size of the floating nav bar (app/shell/navbar, Figma "NavMenu
+/// v2"), which the screens under it leave room for.
 abstract final class NavBarMetrics {
   static const double bottomPadding = 20;
-  static const double infoButtonSize = 60;
-  static const double infoButtonMargin = 24;
-  static const double barWidth = 230;
-  static const double barToInfoButtonGap = 22;
+  static const double infoButtonSize = 66;
+  static const double infoButtonMargin = 25;
+  static const double barWidth = 254;
+  static const double barToInfoButtonGap = 25;
 
   /// The Defyx Assistant's round button, over the info button on the home
   /// screen. Not on TV, where support is the ticket form on the website.
@@ -39,7 +39,7 @@ abstract final class NavBarMetrics {
 
   static double barHeight(TargetPlatform platform) =>
       (platform == TargetPlatform.iOS || platform == TargetPlatform.android)
-      ? 65.h
+      ? 66.h
       : 75.h;
 
   /// The height at the bottom of the screen covered by the floating nav bar.

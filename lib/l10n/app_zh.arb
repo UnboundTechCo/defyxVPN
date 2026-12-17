@@ -281,5 +281,14 @@
   "assistantFailedFree": "我暂时无法回答。请稍后再试。",
   "assistantTooManyFree": "您这一小时提问太多了。请稍等片刻。",
   "assistantOffFree": "聊天暂时不可用，请稍后再试。开通高级版后，您可以通过工单表单联系我们。",
-  "assistantTicketPremium": "工单仅限高级版用户使用。"
+  "assistantTicketPremium": "工单仅限高级版用户使用。",
+  "navVpn": "VPN",
+  "stories": "故事",
+  "storyReadMore": "了解更多",
+  "storyLike": "喜欢",
+  "storyMute": "不再显示类似的故事",
+  "storyMuteQuestion": "不再显示类似的故事？",
+  "storyMuteYes": "是的！",
+  "storyMuteCancel": "取消",
+  "storyMuteTopicQuestion": "不再显示“{topic}”主题的故事？"
 }
