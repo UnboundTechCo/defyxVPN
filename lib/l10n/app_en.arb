@@ -1422,5 +1422,13 @@
   "assistantTooManyFree": "You've asked a lot this hour. Wait a little.",
   "@assistantTooManyFree": {
     "description": "Toast when a user without Premium asked too many questions in an hour"
+  },
+  "assistantOffFree": "The chat isn't available right now. Try again later. With Premium, you can write to us with the ticket form.",
+  "@assistantOffFree": {
+    "description": "Shown to users without Premium when the chat is switched off on the server (the ticket form is for Premium users)"
+  },
+  "assistantTicketPremium": "Tickets are for Premium users.",
+  "@assistantTicketPremium": {
+    "description": "Toast when the server refused a ticket from the chat because the user has no Premium"
   }
 }

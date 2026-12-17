@@ -54,6 +54,9 @@ class FakeAssistantChatApi implements AssistantChatApi {
   AssistantChat Function(int? messageId)? afterTicket;
   ApiException? sendError;
 
+  /// Set: opening a ticket fails with it.
+  ApiException? ticketError;
+
   /// Set: loading fails with it.
   ApiException? loadError;
 
@@ -85,6 +88,7 @@ class FakeAssistantChatApi implements AssistantChatApi {
 
   @override
   Future<AssistantChat> openTicket(int? messageId) async {
+    if (ticketError != null) throw ticketError!;
     tickets.add(messageId);
     chat = afterTicket?.call(messageId) ?? chat;
     return chat;
