@@ -1,6 +1,10 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/features/home/data/models/hint.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/tips/tip_events.dart';
+import 'package:defyx_vpn/features/stories/application/story_media_loader.dart';
 import 'package:defyx_vpn/features/stories/domain/story.dart';
 import 'package:defyx_vpn/features/stories/presentation/story_viewer.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
@@ -37,7 +41,7 @@ class RecordedTipEvents {
 }
 
 /// [StoryViewer] on a 393×852 phone in [language], with [storage] as the
-/// device's storage.
+/// device's storage and any provider [overrides] (story media, video).
 Widget storyViewerHost({
   required List<Story> stories,
   required FakeSecureStorage storage,
@@ -45,8 +49,9 @@ Widget storyViewerHost({
   String language = 'en',
   int start = 0,
   Future<void> Function(String url)? onOpenLink,
+  List<Override> overrides = const [],
 }) => ProviderScope(
-  overrides: [secureStorageProvider.overrideWithValue(storage)],
+  overrides: [secureStorageProvider.overrideWithValue(storage), ...overrides],
   child: ScreenUtilInit(
     designSize: const Size(393, 852),
     builder: (_, _) => MaterialApp(
@@ -63,3 +68,20 @@ Widget storyViewerHost({
     ),
   ),
 );
+
+/// Story media for tests: [files] by address, null for the rest; never
+/// resolves for [stalled] addresses. Records what was asked for.
+class FakeStoryMedia implements StoryMediaSource {
+  FakeStoryMedia({this.files = const {}, this.stalled = const {}});
+
+  final Map<String, File> files;
+  final Set<String> stalled;
+  final List<String> asked = [];
+
+  @override
+  Future<File?> load(String url) {
+    asked.add(url);
+    if (stalled.contains(url)) return Completer<File?>().future;
+    return Future.value(files[url]);
+  }
+}

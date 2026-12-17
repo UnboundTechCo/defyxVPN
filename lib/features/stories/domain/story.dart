@@ -1,10 +1,16 @@
 import 'dart:convert';
-import 'dart:ui';
 
 import 'package:defyx_vpn/features/home/data/models/hint.dart';
+import 'package:defyx_vpn/features/home/data/models/hint_story.dart';
+import 'package:defyx_vpn/features/stories/domain/story_look.dart';
 
-/// One story: for now a tip from api.json `tips`, shown full screen
-/// (Figma "Story#3–#5").
+export 'package:defyx_vpn/features/stories/domain/story_look.dart';
+
+/// What a story shows: a video (Figma Story#1–#2 with a moving picture), a
+/// picture (Story#1–#2), or its text on its colors (Story#3–#5).
+enum StoryKind { video, image, text }
+
+/// One story: for now a tip from api.json `tips`, shown full screen.
 class Story {
   Story(this.hint) : id = storyIdFor(hint);
 
@@ -14,12 +20,26 @@ class Story {
   /// Stays the same in every language and across app starts.
   final String id;
 
-  StoryLook get look => StoryLook.forId(id);
+  StoryLook get look => StoryLook.of(hint.story, id);
 
+  /// The tip's text: what a text story shows, and what a picture or video
+  /// is read out as (and shown as, if it can't load).
   String get text => hint.message;
 
-  /// How long the story stays before the next one: a few seconds plus
-  /// reading time, between [minStoryDuration] and [maxStoryDuration].
+  /// The topic the user can stop all at once; null for a lone tip.
+  HintTopic? get topic => hint.topic;
+
+  String? get video => safeMediaUrl(hint.story?.video);
+  String? get image => safeMediaUrl(hint.story?.image);
+
+  StoryKind get kind => video != null
+      ? StoryKind.video
+      : image != null
+      ? StoryKind.image
+      : StoryKind.text;
+
+  /// How long a text stays: a few seconds plus reading time, between
+  /// [minStoryDuration] and [maxStoryDuration].
   Duration get duration {
     final words = text.trim().split(RegExp(r'\s+')).length;
     final ms = 3000 + 300 * words;
@@ -35,6 +55,27 @@ class Story {
 const minStoryDuration = Duration(seconds: 5);
 const maxStoryDuration = Duration(seconds: 20);
 
+/// How long a picture stays.
+const imageStoryDuration = Duration(seconds: 6);
+
+/// The longest a video plays before the next story.
+const maxVideoStoryDuration = Duration(seconds: 60);
+
+/// [url] when the app may load a story's picture or video from it: https
+/// with a host and no user name. Anything else would reach the image and
+/// video loaders as a file or another scheme.
+String? safeMediaUrl(String? url) {
+  final trimmed = url?.trim() ?? '';
+  final uri = Uri.tryParse(trimmed);
+  if (uri == null ||
+      uri.scheme != 'https' ||
+      uri.host.isEmpty ||
+      uri.userInfo.isNotEmpty) {
+    return null;
+  }
+  return trimmed;
+}
+
 /// A tip's story id: its Growth Center campaign, else a hash of its texts
 /// in every language. The texts, not the shown one: [Hint.message] is
 /// already translated, while [Hint.translate] is the same in all languages.
@@ -44,40 +85,24 @@ String storyIdFor(Hint hint) {
   final source = hint.translate != null
       ? jsonEncode(hint.translate)
       : '${hint.title ?? ''}|${hint.message}';
-  return 'tip-${_fnv1a(source).toRadixString(16)}';
+  return 'tip-${fnv1a(source).toRadixString(16)}';
 }
 
-/// 32-bit FNV-1a: short, stable ids without a crypto package.
-int _fnv1a(String text) {
-  var hash = 0x811c9dc5;
-  for (final byte in utf8.encode(text)) {
-    hash ^= byte;
-    hash = (hash * 0x01000193) & 0xffffffff;
-  }
-  return hash;
-}
-
-/// A text story's colors (Figma Story#3, #4 and #5).
-class StoryLook {
-  const StoryLook(this.background, this.text);
-
-  final Color background;
-  final Color text;
-
-  static const yellow = StoryLook(Color(0xFFFFC927), Color(0xFF512800));
-  static const grey = StoryLook(Color(0xFF767676), Color(0xFFFFFFFF));
-  static const light = StoryLook(Color(0xFFF3F2F2), Color(0xFF2C2C2C));
-  static const all = [yellow, grey, light];
-
-  /// The same look for a story every time it is shown.
-  static StoryLook forId(String id) => all[_fnv1a(id) % all.length];
-}
-
-/// The text's size and line height by its length: big for a slogan
-/// (Story#3), smaller for a tip (#4) and for a long text (#5).
-({double size, double height}) storyTextStyleFor(String text) {
-  final length = text.trim().length;
-  if (length <= 40) return (size: 50, height: 1.05);
-  if (length <= 130) return (size: 30, height: 1.3);
-  return (size: 20, height: 1.3);
+/// [stories] after the user muted the one at [index]: without its topic
+/// (or without it alone, when it has none), with where the story after it
+/// now is.
+({List<Story> left, int next}) storiesAfterMute(
+  List<Story> stories,
+  int index,
+) {
+  final muted = stories[index];
+  final topic = muted.topic?.id;
+  bool goes(Story s) => topic == null ? s.id == muted.id : s.topic?.id == topic;
+  return (
+    left: [
+      for (final s in stories)
+        if (!goes(s)) s,
+    ],
+    next: stories.take(index).where((s) => !goes(s)).length,
+  );
 }

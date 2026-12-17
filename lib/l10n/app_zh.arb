@@ -289,5 +289,6 @@
   "storyMute": "不再显示",
   "storyMuteQuestion": "不再显示这条故事？",
   "storyMuteYes": "是的！",
-  "storyMuteCancel": "取消"
+  "storyMuteCancel": "取消",
+  "storyMuteTopicQuestion": "不再显示“{topic}”主题的故事？"
 }

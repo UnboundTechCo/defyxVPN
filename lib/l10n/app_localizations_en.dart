@@ -953,4 +953,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storyMuteCancel => 'Cancel';
+
+  @override
+  String storyMuteTopicQuestion(String topic) {
+    return 'Would you like to stop receiving stories from the $topic topic?';
+  }
 }

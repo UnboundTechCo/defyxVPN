@@ -961,4 +961,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get storyMuteCancel => 'Отмена';
+
+  @override
+  String storyMuteTopicQuestion(String topic) {
+    return 'Больше не показывать истории из темы «$topic»?';
+  }
 }

@@ -3,19 +3,25 @@ import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// What the user did with stories, by story id, kept on the device only.
+/// What the user did with stories, by story id (topics by topic id),
+/// kept on the device only.
 class StoryMarks {
   const StoryMarks({
     this.seen = const {},
     this.liked = const {},
     this.muted = const {},
+    this.mutedTopics = const {},
   });
 
+  /// Stories shown once: they are not shown again.
   final Set<String> seen;
   final Set<String> liked;
 
-  /// Stories the user asked not to see again.
+  /// Stories without a topic the user asked not to see again.
   final Set<String> muted;
+
+  /// Topics the user asked not to see stories of again.
+  final Set<String> mutedTopics;
 
   /// Ids kept per set; the oldest go first. Tips come and go, so the sets
   /// would otherwise only grow.
@@ -25,22 +31,26 @@ class StoryMarks {
     seen: _ids(json['seen']),
     liked: _ids(json['liked']),
     muted: _ids(json['muted']),
+    mutedTopics: _ids(json['mutedTopics']),
   );
 
   Map<String, dynamic> toJson() => {
     'seen': seen.toList(),
     'liked': liked.toList(),
     'muted': muted.toList(),
+    'mutedTopics': mutedTopics.toList(),
   };
 
   StoryMarks copyWith({
     Set<String>? seen,
     Set<String>? liked,
     Set<String>? muted,
+    Set<String>? mutedTopics,
   }) => StoryMarks(
     seen: seen ?? this.seen,
     liked: liked ?? this.liked,
     muted: muted ?? this.muted,
+    mutedTopics: mutedTopics ?? this.mutedTopics,
   );
 
   static Set<String> _ids(Object? value) =>
@@ -88,6 +98,9 @@ class StoryMarksNotifier extends AsyncNotifier<StoryMarks> {
 
   Future<void> mute(String id) =>
       _update((m) => m.copyWith(muted: withId(m.muted, id)));
+
+  Future<void> muteTopic(String topicId) =>
+      _update((m) => m.copyWith(mutedTopics: withId(m.mutedTopics, topicId)));
 
   /// Changes run one after another, so one never undoes another (a mute
   /// and the next story's "seen" come at once).

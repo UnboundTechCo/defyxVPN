@@ -905,4 +905,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyMuteCancel => '取消';
+
+  @override
+  String storyMuteTopicQuestion(String topic) {
+    return '不再显示“$topic”主题的故事？';
+  }
 }

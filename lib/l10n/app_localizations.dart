@@ -1835,6 +1835,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get storyMuteCancel;
+
+  /// Toast after tapping the bell of a story that belongs to a topic (Figma Story#2)
+  ///
+  /// In en, this message translates to:
+  /// **'Would you like to stop receiving stories from the {topic} topic?'**
+  String storyMuteTopicQuestion(String topic);
 }
 
 class _AppLocalizationsDelegate

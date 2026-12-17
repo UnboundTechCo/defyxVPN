@@ -22,6 +22,8 @@ _Hint _$HintFromJson(Map<String, dynamic> json) => _Hint(
   url: json['url'] as String?,
   campaign: json['growth'] as String?,
   tags: hintTagsFromJson(json['tags']),
+  story: hintStoryFromJson(json['story']),
+  topic: hintTopicFromJson(json['topic']),
 );
 
 Map<String, dynamic> _$HintToJson(_Hint instance) => <String, dynamic>{
@@ -31,4 +33,6 @@ Map<String, dynamic> _$HintToJson(_Hint instance) => <String, dynamic>{
   'url': instance.url,
   'growth': instance.campaign,
   'tags': instance.tags,
+  'story': hintStoryToJson(instance.story),
+  'topic': hintTopicToJson(instance.topic),
 };

@@ -53,6 +53,12 @@ Map<String, dynamic> _appJson() => {
       'url': null,
       'growth': null,
       'tags': null,
+      'story': {'image': 'https://cdn.example/p.webp', 'background': '#101010'},
+      'topic': {
+        'id': 'tutorials',
+        'name': 'Tutorials',
+        'translate': {'fa': 'آموزش'},
+      },
     },
   ],
 };

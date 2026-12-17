@@ -1,6 +1,5 @@
 import 'package:defyx_vpn/app/shell/navbar/widgets/story_ring.dart';
 import 'package:defyx_vpn/features/stories/application/stories_provider.dart';
-import 'package:defyx_vpn/features/stories/application/story_marks.dart';
 import 'package:defyx_vpn/features/stories/presentation/show_stories.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
@@ -49,7 +48,6 @@ class _NavInfoButtonState extends ConsumerState<NavInfoButton> {
     setState(() => _opening = true);
     final wait = Future<void>.delayed(NavInfoButton.openingTime);
     final stories = await ref.read(storiesProvider.future);
-    final marks = await ref.read(storyMarksProvider.future);
     await wait;
     if (!mounted) return;
     setState(() => _opening = false);
@@ -57,11 +55,7 @@ class _NavInfoButtonState extends ConsumerState<NavInfoButton> {
       widget.onOpenMenu();
       return;
     }
-    await showStories(
-      context,
-      stories: stories,
-      start: firstUnseenIndex(stories, marks.seen),
-    );
+    await showStories(context, stories: stories);
   }
 
   @override
