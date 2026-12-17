@@ -1430,5 +1430,37 @@
   "assistantTicketPremium": "Tickets are for Premium users.",
   "@assistantTicketPremium": {
     "description": "Toast when the server refused a ticket from the chat because the user has no Premium"
+  },
+  "navVpn": "VPN",
+  "@navVpn": {
+    "description": "Label of the nav bar's VPN tab (the home screen)"
+  },
+  "stories": "Stories",
+  "@stories": {
+    "description": "Name of the full-screen stories (tips shown one after another); the info button's label while one waits"
+  },
+  "storyReadMore": "Read more",
+  "@storyReadMore": {
+    "description": "Button on a story that opens its link"
+  },
+  "storyLike": "Like",
+  "@storyLike": {
+    "description": "Screen-reader label of a story's heart button"
+  },
+  "storyMute": "Don't show again",
+  "@storyMute": {
+    "description": "Screen-reader label of a story's bell button"
+  },
+  "storyMuteQuestion": "Don't show this story again?",
+  "@storyMuteQuestion": {
+    "description": "Toast after tapping a story's bell button"
+  },
+  "storyMuteYes": "Yes!",
+  "@storyMuteYes": {
+    "description": "Toast button: stop showing the story"
+  },
+  "storyMuteCancel": "Cancel",
+  "@storyMuteCancel": {
+    "description": "Toast button: keep showing the story"
   }
 }

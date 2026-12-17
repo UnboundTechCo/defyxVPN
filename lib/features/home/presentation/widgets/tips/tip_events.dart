@@ -16,7 +16,9 @@ void _logToFirebase(String name, Map<String, String> parameters) => unawaited(
 /// The tip box's events for the Growth Center's tip score (F1 in
 /// market-backend docs/growth/RECOMMENDATIONS_PLAN.md):
 /// - `tip_shown`: the tip came on screen;
-/// - `tip_skipped`: the user swiped it away within [tipSkipWindow].
+/// - `tip_skipped`: the user swiped it away within [tipSkipWindow];
+/// - `tip_liked`: the user liked it (the story's heart);
+/// - `tip_muted`: the user asked not to see it again (the story's bell).
 ///
 /// Each once per tip and day, with the tip's `campaign` and the app's
 /// `language`; only tips the Growth Center published (with a campaign).
@@ -54,6 +56,17 @@ class TipEvents {
     if (_clock().difference(since) < tipSkipWindow) {
       _once('tip_skipped', campaign, _language ?? '');
     }
+  }
+
+  /// The user liked the tip on screen.
+  void liked() => _forCurrent('tip_liked');
+
+  /// The user asked not to see the tip on screen again.
+  void muted() => _forCurrent('tip_muted');
+
+  void _forCurrent(String name) {
+    final campaign = _current;
+    if (campaign != null) _once(name, campaign, _language ?? '');
   }
 
   /// The tip box left the screen; the next tip shown counts again.
