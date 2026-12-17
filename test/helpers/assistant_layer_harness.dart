@@ -18,12 +18,8 @@ class _FakeAuth extends AuthNotifier {
 }
 
 class _Connection extends ConnectionStateNotifier {
-  _Connection(this.start);
-
-  final ConnectionStatus start;
-
   @override
-  ConnectionState build() => ConnectionState(status: start);
+  ConnectionState build() => const ConnectionState();
 
   void set(ConnectionStatus status) => state = ConnectionState(status: status);
 }
@@ -41,11 +37,9 @@ void setConnectionStatus(
 );
 
 /// The layer over a stand-in home screen; [home] says whether it is on it.
-/// Connected by default, as the button stays off standby.
 Future<ProviderContainer> pumpAssistantLayer(
   WidgetTester tester, {
   required ValueNotifier<bool> home,
-  ConnectionStatus status = ConnectionStatus.connected,
 }) async {
   tester.view.physicalSize = const Size(393, 852);
   tester.view.devicePixelRatio = 1;
@@ -53,7 +47,7 @@ Future<ProviderContainer> pumpAssistantLayer(
   final container = ProviderContainer(
     overrides: [
       authProvider.overrideWith(_FakeAuth.new),
-      connectionStateProvider.overrideWith(() => _Connection(status)),
+      connectionStateProvider.overrideWith(_Connection.new),
       assistantChatApiProvider.overrideWith(
         (ref) async => FakeAssistantChatApi(chatOf([])),
       ),

@@ -1,12 +1,14 @@
 import 'dart:async';
 
-import 'package:defyx_vpn/features/support/application/assistant_button_shown.dart';
+import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:defyx_vpn/features/support/application/assistant_panel.dart';
 import 'package:defyx_vpn/features/support/presentation/assistant_chat_panel.dart';
-import 'package:defyx_vpn/features/support/presentation/widgets/assistant_layer_body.dart';
+import 'package:defyx_vpn/features/support/presentation/widgets/assistant_button.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// The Defyx Assistant over the home screen: a round glass button with a
 /// sparkle over the nav bar's info button, its "Do you need any help?" hint,
@@ -14,9 +16,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// screens and under the nav bar, and shows on the home screen only
 /// ([visible]); leaving it closes the chat.
 ///
-/// The hint shows once a run, when home and the button are in view, until
-/// the user first opens the chat, and whenever a connection fails. For now
-/// the button stays off standby ([assistantButtonShownProvider]).
+/// The hint shows once a run, when home is in view, until the user first
+/// opens the chat, and whenever a connection fails.
 class AssistantLayer extends ConsumerStatefulWidget {
   const AssistantLayer({
     super.key,
@@ -82,16 +83,14 @@ class _AssistantLayerState extends ConsumerState<AssistantLayer> {
   }
 
   /// Not under a dialog, such as the first run's privacy notice, nor while
-  /// the system asks for a permission or the button is hidden: it waits
-  /// until home and the button are in view.
+  /// the system asks for a permission: it waits until home is in view.
   void _offerLater() {
     _hintTimer?.cancel();
     _hintTimer = Timer(_hintDelay, () async {
       if (!mounted) return;
       final life = WidgetsBinding.instance.lifecycleState;
       if (ModalRoute.isCurrentOf(context) == false ||
-          (life != null && life != AppLifecycleState.resumed) ||
-          !ref.read(assistantButtonShownProvider)) {
+          (life != null && life != AppLifecycleState.resumed)) {
         _offerLater();
       } else if (!await AssistantSeen.get()) {
         _showHint();
@@ -100,12 +99,7 @@ class _AssistantLayerState extends ConsumerState<AssistantLayer> {
   }
 
   void _showHint() {
-    if (!mounted ||
-        !widget.visible ||
-        ref.read(assistantOpenProvider) ||
-        !ref.read(assistantButtonShownProvider)) {
-      return;
-    }
+    if (!mounted || !widget.visible || ref.read(assistantOpenProvider)) return;
     _hintTimer?.cancel();
     setState(() => _hint = true);
     _hintTimer = Timer(_hintTime, _hideHint);
@@ -132,20 +126,72 @@ class _AssistantLayerState extends ConsumerState<AssistantLayer> {
       _hideHint();
       AssistantSeen.mark();
     });
-    // A first-run hint still to come waits for the button.
-    ref.listen(assistantButtonShownProvider, (_, shown) {
-      if (!shown && _hint) _hideHint();
-    });
     if (!widget.visible) return const SizedBox.shrink();
 
-    return AssistantLayerBody(
-      open: ref.watch(assistantOpenProvider),
-      hint: _hint,
-      button: ref.watch(assistantButtonShownProvider),
-      keyboardOpen: widget.keyboardOpen,
-      signInGuest: widget.signInGuest,
-      onOpen: () => _setOpen(true),
-      onClose: () => _setOpen(false),
+    final open = ref.watch(assistantOpenProvider);
+    final duration = AnimationService().adjustDuration(
+      const Duration(milliseconds: 220),
+    );
+    final buttonBottom = NavBarMetrics.assistantButtonBottom(context);
+    final buttonRight = NavBarMetrics.infoButtonMargin.w;
+    final buttonSize = NavBarMetrics.assistantButtonSize.w;
+    final panelBottom = widget.keyboardOpen ? 12.h : buttonBottom;
+    final panelTop = MediaQuery.paddingOf(context).top + 16.h;
+
+    return LayoutBuilder(
+      builder: (context, constraints) => Stack(
+        children: [
+          // A tap beside the chat closes it; the nav bar stays usable.
+          if (open)
+            Positioned.fill(
+              child: GestureDetector(
+                key: const ValueKey('assistant-barrier'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _setOpen(false),
+              ),
+            ),
+          Positioned(
+            right: buttonRight + buttonSize - 12.w,
+            bottom: buttonBottom + buttonSize * 0.62,
+            child: AnimatedSwitcher(
+              duration: duration,
+              child: _hint && !open
+                  ? AssistantHint(onTap: () => _setOpen(true))
+                  : const SizedBox.shrink(),
+            ),
+          ),
+          Positioned(
+            right: buttonRight,
+            bottom: buttonBottom,
+            child: AnimatedSwitcher(
+              duration: duration,
+              transitionBuilder: assistantPop,
+              child: open
+                  ? const SizedBox.shrink()
+                  : AssistantButton(onTap: () => _setOpen(true)),
+            ),
+          ),
+          Positioned(
+            left: NavBarMetrics.infoButtonMargin.w,
+            right: NavBarMetrics.infoButtonMargin.w,
+            bottom: panelBottom,
+            child: Align(
+              alignment: Alignment.bottomRight,
+              child: AnimatedSwitcher(
+                duration: duration,
+                transitionBuilder: assistantGrow,
+                child: open
+                    ? AssistantChatPanel(
+                        room: constraints.maxHeight - panelBottom - panelTop,
+                        signInGuest: widget.signInGuest,
+                        onClose: () => _setOpen(false),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
