@@ -51,7 +51,9 @@ class MainScreenLayout extends StatelessWidget {
       shieldTip: connectionButtonTop + ConnectionButton.shieldBottom,
       shieldSize: ConnectionButton.shieldSize,
       screenHeight: MediaQuery.sizeOf(context).height,
-      topPadding: MediaQuery.paddingOf(context).top,
+      // The window's: this page sits inside the screen's SafeArea, which
+      // takes the status bar out of its MediaQuery.
+      topPadding: MediaQueryData.fromView(View.of(context)).padding.top,
       navBarCovered: NavBarMetrics.coveredHeight(context),
       gap: 8.h,
       fullHeight: 280.h,
