@@ -71,6 +71,24 @@ void main() {
       }
     });
 
+    test('keep what the health monitor found', () {
+      final sent = FirebaseAnalyticsService.filterCoreEvent('health', {
+        'outcome': 'dead',
+        'step': 'kobabi/lite',
+        'asn_number': 'AS64500',
+        'connected_s': '42',
+        'recovered_by': 'standby',
+        'link': 'vless://secret@203.0.113.7:443',
+      });
+      expect(sent, {
+        'outcome': 'dead',
+        'step': 'kobabi/lite',
+        'asn_number': 'AS64500',
+        'connected_s': '42',
+        'recovered_by': 'standby',
+      });
+    });
+
     test('drop events that are not listed', () {
       expect(
         FirebaseAnalyticsService.filterCoreEvent('anything', {'a': 'b'}),

@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
+import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
 import 'package:defyx_vpn/features/vpn/application/connect_attempt.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/last_failure_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/network_memory_order.dart';
 import 'package:defyx_vpn/features/vpn/application/private_dns_notice.dart';
+import 'package:defyx_vpn/features/vpn/application/report_consent.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_context.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_tunnel_manager.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ui_port.dart';
@@ -63,8 +65,10 @@ class VpnConnectionFlow {
   }
 
   Future<void> _start() async {
-    final flowLineStorage =
+    final methods =
         await _vpn.read(secureStorageProvider).read('flowLine') ?? "";
+    final reports = TelemetryConsent.isGranted;
+    final flowLineStorage = withReportConsent(methods, granted: reports);
     final pattern = await triedFirst(_vpn, _vpn.settings.getPattern());
 
     final isDeep = _vpn.settings.isDeepScanEnabled();
