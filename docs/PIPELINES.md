@@ -67,7 +67,7 @@ it behaves as if `publish` were on.
 | android, windows, linux | lock is current | never themselves; they only produce artifacts |
 | ios, macos | lock is current | `publish` (or push) **and** the version tag is new → TestFlight |
 | windows-store | lock is current | `publish` (or push) **and** the version tag is new → Partner Center |
-| release | `publish` (or push) | new tag → tag, draft GitHub release, Play internal draft. Existing tag → replaces the draft's assets only |
+| release | `publish` (or push) | new tag → tag, draft GitHub release, Play internal release (live). Existing tag → replaces the draft's assets only |
 | release-to-telegram | `publish` (or push) **and** tag is new | always, when it runs |
 
 Running `build.yml` manually with `publish` off is a build-only check: every
@@ -96,7 +96,7 @@ version) and the run publishes to:
 | Destination | As |
 | --- | --- |
 | GitHub | a pre-release, published once its files are up, never marked latest |
-| Google Play | `internal` (phone) and `tv:internal`, as drafts, as on `release` |
+| Google Play | `internal` (phone) and `tv:internal`, rolled out live (`status: completed`), as on `release` |
 | TestFlight | iOS and macOS builds, for testers; nothing is submitted for review |
 | Telegram | the usual post, with the version as `vX.Y.Z-pre.<n> (pre-release for testers)` |
 
@@ -264,7 +264,7 @@ fastforge's dependencies in the pub cache: lost shell output in
 - **New tag**: creates and pushes `v<version>`, writes the body from
   `.github/release_message.md`, creates a **draft** GitHub release with the
   Android APKs, Windows and Linux files, and uploads the phone AAB to Play
-  track `internal` and the TV AAB to `tv:internal`, both as drafts (package
+  track `internal` and the TV AAB to `tv:internal`, both rolled out live to testers (package
   `de.unboundtech.defyxvpn`).
 - **Existing tag**: deletes every asset of that release and uploads the
   Android APKs and Windows files again. It fails if the release has no
