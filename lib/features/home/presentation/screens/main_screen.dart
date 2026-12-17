@@ -9,6 +9,7 @@ import 'package:defyx_vpn/features/home/presentation/widgets/dino/dino_game.dart
 import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/main_screen_layout.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/main_screen_startup.dart';
 import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
+import 'package:defyx_vpn/features/support/application/assistant_button_shown.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/tray_connection_toggle.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_tile_action.dart';
@@ -181,6 +182,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
               connectionState.status == ConnectionStatus.connected &&
               totalSteps != 1,
           onNextConfig: _logic.nextConfig,
+          assistantShown: ref.watch(assistantButtonShownProvider),
         ),
       ),
     );

@@ -6,8 +6,8 @@ import 'package:defyx_vpn/features/home/presentation/widgets/header/header_secti
 import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/ad_box_geometry.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/dino_game_box.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/main_screen_ad_box.dart';
+import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/main_screen_tips_slot.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/next_config/next_config_slider.dart';
-import 'package:defyx_vpn/features/home/presentation/widgets/tips/tips_slider.dart';
 import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:flutter/material.dart';
@@ -15,9 +15,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// The main screen's page: header, shield, ad box or dino game, the
 /// header shadow, the tips card and the next-config slider. Where the
-/// Defyx Assistant's button floats over the nav bar's info button (not on
-/// TV), they leave it room: the ad box ends above it, and the tips card and
-/// the slider end beside it.
+/// Defyx Assistant's button can float over the nav bar's info button (not
+/// on TV), the ad box always ends above it, as the button comes back on
+/// connecting, over the ad shown then. The tips card and the slider end
+/// beside it while it shows ([assistantShown]).
 class MainScreenLayout extends StatelessWidget {
   const MainScreenLayout({
     super.key,
@@ -31,6 +32,7 @@ class MainScreenLayout extends StatelessWidget {
     required this.showTips,
     required this.showNextConfig,
     required this.onNextConfig,
+    required this.assistantShown,
   });
 
   final VoidCallback onConnect;
@@ -48,12 +50,14 @@ class MainScreenLayout extends StatelessWidget {
   final bool showNextConfig;
   final Future<bool> Function() onNextConfig;
 
+  /// Whether the assistant's button is on screen.
+  final bool assistantShown;
+
   @override
   Widget build(BuildContext context) {
     final connectionButtonTop = 130.h;
     final nextConfigGap = 12.h;
-    final assistant = NavBarMetrics.hasAssistantButton;
-    final besideAssistant = assistant
+    final besideAssistant = assistantShown
         ? NavBarMetrics.assistantButtonStrip
         : 0.0;
     final adBox = adBoxGeometry(
@@ -68,10 +72,12 @@ class MainScreenLayout extends StatelessWidget {
       fullHeight: 280.h,
       minHeight: 200.h,
       // Room for the next-config slider over the nav bar, and for the
-      // assistant's button: nothing may cover an ad.
+      // assistant's button even while it is hidden: nothing may cover an ad.
       bottomGap: math.max(
         NextConfigSlider.height + 2 * nextConfigGap,
-        assistant ? NavBarMetrics.assistantButtonReach + 8.h : 0.0,
+        NavBarMetrics.hasAssistantButton
+            ? NavBarMetrics.assistantButtonReach + 8.h
+            : 0.0,
       ),
     );
     return Align(
@@ -142,19 +148,9 @@ class MainScreenLayout extends StatelessWidget {
               right: 0,
               child: HeaderShadow(visible: showHeaderShadow),
             ),
-            // Sits a fixed gap above the nav bar on every device; beside
-            // the assistant's button, level with its bottom.
-            if (showTips)
-              Positioned(
-                left: 24.w,
-                right: assistant ? besideAssistant : 24.w,
-                bottom: assistant
-                    ? NavBarMetrics.assistantButtonBottom(context)
-                    : NavBarMetrics.coveredHeight(context) + 15.h,
-                child: const TipsSlider(),
-              ),
+            if (showTips) MainScreenTipsSlot(besideAssistant: assistantShown),
             Positioned(
-              left: assistant ? 24.w : 0,
+              left: assistantShown ? 24.w : 0,
               right: besideAssistant,
               bottom: NavBarMetrics.coveredHeight(context) + nextConfigGap,
               child: Center(
