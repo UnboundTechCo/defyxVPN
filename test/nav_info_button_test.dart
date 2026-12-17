@@ -5,7 +5,7 @@ import 'package:defyx_vpn/app/shell/navbar/widgets/nav_info_button.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/story_ring.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/features/home/application/hints_provider.dart';
-import 'package:defyx_vpn/features/home/data/models/hint.dart';
+import 'package:defyx_vpn/features/home/domain/hint.dart';
 import 'package:defyx_vpn/features/stories/presentation/story_viewer.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';

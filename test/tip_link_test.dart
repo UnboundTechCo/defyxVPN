@@ -1,6 +1,6 @@
 // Tip links: which links from api.json a tip may open, and the fields read.
 
-import 'package:defyx_vpn/features/home/data/models/hint.dart';
+import 'package:defyx_vpn/features/home/domain/hint.dart';
 import 'package:defyx_vpn/features/home/application/hints_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 

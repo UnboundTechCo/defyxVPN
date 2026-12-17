@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:defyx_vpn/features/home/data/models/hint.dart';
-import 'package:defyx_vpn/features/home/data/models/hint_story.dart';
+import 'package:defyx_vpn/features/home/domain/hint.dart';
+import 'package:defyx_vpn/features/home/domain/hint_story.dart';
 import 'package:defyx_vpn/features/stories/domain/story_look.dart';
 
 export 'package:defyx_vpn/features/stories/domain/story_look.dart';

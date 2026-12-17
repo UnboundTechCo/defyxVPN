@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/features/home/data/models/hint_story.dart';
+import 'package:defyx_vpn/features/home/domain/hint_story.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'hint.freezed.dart';

@@ -1,6 +1,6 @@
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/features/home/application/hints_provider.dart';
-import 'package:defyx_vpn/features/home/data/models/hint.dart';
+import 'package:defyx_vpn/features/home/domain/hint.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/tips/measure_size.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/tips/tip_content.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/tips/tip_link.dart';

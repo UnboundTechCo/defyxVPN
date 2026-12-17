@@ -3,8 +3,8 @@
 
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
-import 'package:defyx_vpn/features/home/data/models/hint.dart';
-import 'package:defyx_vpn/features/home/data/models/hint_story.dart';
+import 'package:defyx_vpn/features/home/domain/hint.dart';
+import 'package:defyx_vpn/features/home/domain/hint_story.dart';
 import 'package:defyx_vpn/features/stories/application/stories_provider.dart';
 import 'package:defyx_vpn/features/stories/application/story_marks.dart';
 import 'package:defyx_vpn/features/stories/domain/story.dart';

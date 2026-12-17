@@ -1,6 +1,5 @@
 import 'package:defyx_vpn/features/home/application/hints_provider.dart';
-import 'package:defyx_vpn/features/home/presentation/widgets/tips/tip_events.dart';
-import 'package:defyx_vpn/features/home/presentation/widgets/tips/tip_link.dart';
+import 'package:defyx_vpn/features/home/application/tip_events.dart';
 import 'package:defyx_vpn/features/stories/application/story_marks.dart';
 import 'package:defyx_vpn/features/stories/domain/story.dart';
 import 'package:defyx_vpn/features/stories/presentation/story_keys.dart';

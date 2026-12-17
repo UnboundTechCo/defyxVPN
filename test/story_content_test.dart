@@ -1,8 +1,8 @@
 // What a story shows: its kind from the tip's `story` key, its colors,
 // its text fitted to the screen in any language, and its topic.
 
-import 'package:defyx_vpn/features/home/data/models/hint.dart';
-import 'package:defyx_vpn/features/home/data/models/hint_story.dart';
+import 'package:defyx_vpn/features/home/domain/hint.dart';
+import 'package:defyx_vpn/features/home/domain/hint_story.dart';
 import 'package:defyx_vpn/features/stories/domain/story.dart';
 import 'package:defyx_vpn/features/stories/domain/story_text_fit.dart';
 import 'package:flutter/painting.dart';

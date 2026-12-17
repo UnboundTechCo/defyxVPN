@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:defyx_vpn/core/telemetry/analytics/firebase_analytics_service.dart';
-import 'package:defyx_vpn/features/home/data/models/hint.dart';
+import 'package:defyx_vpn/features/home/domain/hint.dart';
 
 /// A tip swiped away sooner than this after it came on screen was skipped.
 const tipSkipWindow = Duration(seconds: 3);
@@ -90,3 +90,21 @@ class TipEvents {
 /// Firebase keeps at most 100 characters of a value.
 String _limit(String value) =>
     value.length > 100 ? value.substring(0, 100) : value;
+
+/// Records that the tip [hint] opened [link], in the app's [language]
+/// (counted as opened by the Growth Center's tip score, F1).
+void logTipLinkOpened(Hint hint, String link, {String? language}) {
+  // Firebase keeps at most 100 characters of a value.
+  String limit(String value) =>
+      value.length > 100 ? value.substring(0, 100) : value;
+  unawaited(
+    FirebaseAnalyticsService().logEvent(
+      name: 'tips_link_opened',
+      parameters: {
+        'link': limit(link),
+        if (hint.campaign != null) 'campaign': limit(hint.campaign!),
+        if (language != null) 'language': language,
+      },
+    ),
+  );
+}

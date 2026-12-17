@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:ui';
 
-import 'package:defyx_vpn/features/home/data/models/hint_story.dart';
+import 'package:defyx_vpn/features/home/domain/hint_story.dart';
 
 /// A text story's colors: the tip's own when it sets them, else one of the
 /// Figma looks (Story#3, #4 and #5).
