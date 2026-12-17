@@ -60,6 +60,21 @@ void main() {
         expect(logged, ['tip_shown cmp_a en']);
       },
     );
+
+    test('liked and muted: once a day, for the tip on screen only', () {
+      events.liked(); // Nothing on screen yet.
+      events.showing(_a, 'fa');
+      events.liked();
+      events.liked();
+      events.muted();
+      events.showing(_plain, 'fa');
+      events.liked(); // Hand-written: not counted.
+      expect(logged, [
+        'tip_shown cmp_a fa',
+        'tip_liked cmp_a fa',
+        'tip_muted cmp_a fa',
+      ]);
+    });
   });
 
   testWidgets('the card logs the first tip, a quick swipe and the next tip', (

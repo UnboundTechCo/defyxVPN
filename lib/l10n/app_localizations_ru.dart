@@ -937,4 +937,28 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get assistantTicketPremium =>
       'Тикеты доступны только премиум-пользователям.';
+
+  @override
+  String get navVpn => 'VPN';
+
+  @override
+  String get stories => 'Истории';
+
+  @override
+  String get storyReadMore => 'Подробнее';
+
+  @override
+  String get storyLike => 'Нравится';
+
+  @override
+  String get storyMute => 'Больше не показывать';
+
+  @override
+  String get storyMuteQuestion => 'Больше не показывать эту историю?';
+
+  @override
+  String get storyMuteYes => 'Да!';
+
+  @override
+  String get storyMuteCancel => 'Отмена';
 }

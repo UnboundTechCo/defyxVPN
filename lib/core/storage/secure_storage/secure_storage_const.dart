@@ -4,6 +4,7 @@ const String apiVersionParametersKey = 'api_version_parameters';
 const String apiVersionForceKey = 'force_update';
 const String apiAvertiseKey = 'api_advertise';
 const String apiTipsKey = 'api_tips';
+const String storyMarksKey = 'story_marks';
 const String premiumTokenKey = 'premium_token';
 const String premiumEmailKey = 'premium_email';
 const String premiumPlanTypeKey = 'premium_plan_type';

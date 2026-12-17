@@ -1787,6 +1787,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tickets are for Premium users.'**
   String get assistantTicketPremium;
+
+  /// Label of the nav bar's VPN tab (the home screen)
+  ///
+  /// In en, this message translates to:
+  /// **'VPN'**
+  String get navVpn;
+
+  /// Name of the full-screen stories (tips shown one after another); the info button's label while one waits
+  ///
+  /// In en, this message translates to:
+  /// **'Stories'**
+  String get stories;
+
+  /// Button on a story that opens its link
+  ///
+  /// In en, this message translates to:
+  /// **'Read more'**
+  String get storyReadMore;
+
+  /// Screen-reader label of a story's heart button
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get storyLike;
+
+  /// Screen-reader label of a story's bell button
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t show again'**
+  String get storyMute;
+
+  /// Toast after tapping a story's bell button
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t show this story again?'**
+  String get storyMuteQuestion;
+
+  /// Toast button: stop showing the story
+  ///
+  /// In en, this message translates to:
+  /// **'Yes!'**
+  String get storyMuteYes;
+
+  /// Toast button: keep showing the story
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get storyMuteCancel;
 }
 
 class _AppLocalizationsDelegate

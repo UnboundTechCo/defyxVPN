@@ -929,4 +929,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantTicketPremium => 'Tickets are for Premium users.';
+
+  @override
+  String get navVpn => 'VPN';
+
+  @override
+  String get stories => 'Stories';
+
+  @override
+  String get storyReadMore => 'Read more';
+
+  @override
+  String get storyLike => 'Like';
+
+  @override
+  String get storyMute => 'Don\'t show again';
+
+  @override
+  String get storyMuteQuestion => 'Don\'t show this story again?';
+
+  @override
+  String get storyMuteYes => 'Yes!';
+
+  @override
+  String get storyMuteCancel => 'Cancel';
 }
