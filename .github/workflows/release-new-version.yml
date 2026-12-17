@@ -1,8 +1,14 @@
 name: Release a New Version
 
-# Actions tab > "Release a New Version" > Run workflow. Pick release under
-# "Use workflow from": the default branch may hold an older copy of this
-# file.
+# Actions tab > "Release a New Version" > Run workflow. Pick release or
+# pre-release under "Use workflow from": the default branch may hold an
+# older copy of this file.
+#
+# On pre-release it raises the version (or, with "build", only the build
+# number), pushes it to pre-release and starts build.yml with publish ticked,
+# which pre-releases it to testers. A push made with the workflow's token
+# starts no workflow, hence the explicit start. pre-release takes direct
+# pushes; release doesn't, so on release it works as below.
 #
 # Raises the version in pubspec.yaml on release - patch, minor or major, plus
 # the build number Play needs - and opens a pull request into release with
@@ -19,9 +25,10 @@ on:
   workflow_dispatch:
     inputs:
       bump:
-        description: Which part of the version to raise
+        description: "Which part of the version to raise (build: only the +build, pre-release only)"
         type: choice
         options:
+          - build
           - patch
           - minor
           - major
@@ -36,16 +43,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      contents: write # push the version branch
+      contents: write # push the version branch, or pre-release
       pull-requests: write # open the pull request
+      actions: write # start build.yml on pre-release
     env:
       BRANCH: release-version-bump
       GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Only from release
-        if: github.ref != 'refs/heads/release'
+      - name: Only from release or pre-release
+        if: github.ref != 'refs/heads/release' && github.ref != 'refs/heads/pre-release'
         run: |
-          echo "::error::Pick release under \"Use workflow from\" (picked: ${{ github.ref_name }})."
+          echo "::error::Pick release or pre-release under \"Use workflow from\" (picked: ${{ github.ref_name }})."
           exit 1
 
       - name: Checkout repository
@@ -70,25 +78,27 @@ jobs:
             major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
             minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
             patch) PATCH=$((PATCH + 1)) ;;
+            build) [ "$GITHUB_REF_NAME" = pre-release ] ||
+                     { echo "::error::A release needs a new version: pick patch, minor or major."; exit 1; } ;;
           esac
           VERSION="$MAJOR.$MINOR.$PATCH"
           # Play and TestFlight need a build number (versionCode) above any
-          # they have seen, and pre-releases (vX.Y.Z-pre.N, from the
-          # pre-release branch) use them too: start from the newest one.
-          PRE=$(git ls-remote --tags --refs origin 'refs/tags/v*-pre.*' | sed 's|.*refs/tags/||' | sort -V | tail -n 1)
-          if [ -n "$PRE" ]; then
-            PRE_BUILD=$(gh api "repos/$GITHUB_REPOSITORY/contents/pubspec.yaml?ref=$PRE" --jq .content | base64 -d |
+          # they have seen, and releases and pre-releases (vX.Y.Z-pre.N)
+          # share them: count on from the newest published build.
+          tags() { git ls-remote --tags --refs origin "refs/tags/$1" | sed 's|.*refs/tags/||' | sort -V; }
+          for t in $(tags 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | tail -n 1) $(tags 'v*-pre.*' | tail -n 1); do
+            b=$(gh api "repos/$GITHUB_REPOSITORY/contents/pubspec.yaml?ref=$t" --jq .content | base64 -d |
               sed -n 's/^version: *[0-9.]*+\([0-9][0-9]*\).*/\1/p')
-            if [ -n "$PRE_BUILD" ] && [ "$PRE_BUILD" -gt "$BUILD" ]; then
-              echo "Pre-release $PRE used build $PRE_BUILD; counting on from there."
-              BUILD=$PRE_BUILD
+            if [ -n "$b" ] && [ "$b" -gt "$BUILD" ]; then
+              echo "$t used build $b; counting on from there."
+              BUILD=$b
             fi
-          fi
+          done
           NEW="$VERSION+$((BUILD + 1))"
 
           # build.yml publishes a version only while it has no tag.
           if [ -n "$(git ls-remote --tags origin "refs/tags/v$VERSION")" ]; then
-            echo "::error::v$VERSION is already tagged. Pick a bigger bump."
+            echo "::error::v$VERSION is already released. Pick a bigger bump."
             exit 1
           fi
 
@@ -99,7 +109,23 @@ jobs:
             echo "version=$VERSION"
           } >> "$GITHUB_OUTPUT"
 
+      - name: Pre-release it
+        if: github.ref == 'refs/heads/pre-release'
+        env:
+          NEW: ${{ steps.bump.outputs.new }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "🧪 Pre-release | Defyx v$NEW"
+          git push origin HEAD:refs/heads/pre-release
+          gh workflow run build.yml --ref pre-release -f publish=true
+          msg="Pushed $NEW to pre-release and started build.yml to pre-release it to testers."
+          echo "::notice title=Pre-release $NEW::$msg"
+          echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Open the pull request
+        if: github.ref == 'refs/heads/release'
         env:
           BUMP: ${{ inputs.bump }}
           CURRENT: ${{ steps.bump.outputs.current }}
