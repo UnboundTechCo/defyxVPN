@@ -8,9 +8,13 @@ import 'package:flutter/material.dart';
 
 /// An entry of the chat as a message or a note.
 class ChatEntryView extends StatelessWidget {
-  const ChatEntryView({super.key, required this.entry});
+  const ChatEntryView({super.key, required this.entry, required this.tickets});
 
   final ChatEntry entry;
+
+  /// Whether the user may open tickets (Premium): the notes in place of
+  /// unseen replies offer one only then.
+  final bool tickets;
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +22,7 @@ class ChatEntryView extends StatelessWidget {
     return switch (entry) {
       UserEntry(:final text) => UserBubble(text: text),
       AssistantEntry(:final status, :final text) => AssistantMessage(
-        text: text ?? replyNote(l10n, status),
+        text: text ?? replyNote(l10n, status, tickets: tickets),
         muted: status != ReplyStatus.answered || text == null,
       ),
       StaffEntry(:final text) => SenderMessage(
@@ -37,9 +41,18 @@ class ChatEntryView extends StatelessWidget {
   }
 }
 
-/// What the chat says in place of a reply the user does not see.
-String replyNote(AppLocalizations l10n, ReplyStatus status) => switch (status) {
-  ReplyStatus.held => l10n.assistantHeld,
-  ReplyStatus.busy => l10n.assistantBusy,
-  ReplyStatus.answered || ReplyStatus.failed => l10n.assistantFailed,
+/// What the chat says in place of a reply the user does not see. Only users
+/// who may open tickets ([tickets]) are told to open one.
+String replyNote(
+  AppLocalizations l10n,
+  ReplyStatus status, {
+  required bool tickets,
+}) => switch ((status, tickets)) {
+  (ReplyStatus.held, true) => l10n.assistantHeld,
+  (ReplyStatus.held, false) => l10n.assistantHeldFree,
+  (ReplyStatus.busy, true) => l10n.assistantBusy,
+  (ReplyStatus.busy, false) => l10n.assistantBusyFree,
+  (ReplyStatus.answered || ReplyStatus.failed, true) => l10n.assistantFailed,
+  (ReplyStatus.answered || ReplyStatus.failed, false) =>
+    l10n.assistantFailedFree,
 };

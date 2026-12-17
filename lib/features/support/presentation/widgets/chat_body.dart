@@ -1,12 +1,15 @@
+import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/core/utils/toast_util.dart';
 import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
 import 'package:defyx_vpn/features/support/application/assistant_chat_provider.dart';
+import 'package:defyx_vpn/features/support/application/assistant_tickets.dart';
 import 'package:defyx_vpn/features/support/application/open_support.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_conversation.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_notice.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// What the chat card holds: the conversation, or a notice while it
 /// loads, when it could not start, or when it is switched off.
@@ -50,11 +53,15 @@ class ChatBody extends ConsumerWidget {
       );
     }
     final notifier = ref.read(assistantChatProvider.notifier);
+    final tickets = ref.watch(assistantTicketsAllowedProvider);
     return ChatConversation(
       view: view,
-      onSend: (text) => _send(context, notifier, text),
+      onSend: (text) => _send(context, notifier, text, tickets: tickets),
       onSolved: (id) => _act(context, notifier.markSolved(id)),
       onTicket: (id) => _act(context, notifier.openTicket(id)),
+      tickets: tickets,
+      // Leaving home closes the chat.
+      onGetPremium: () => context.go(DefyxVPNRoutes.premium.route),
     );
   }
 
@@ -63,16 +70,19 @@ class ChatBody extends ConsumerWidget {
   Future<bool> _send(
     BuildContext context,
     AssistantChatNotifier notifier,
-    String text,
-  ) async {
+    String text, {
+    required bool tickets,
+  }) async {
     final l10n = AppLocalizations.of(context);
     final error = await notifier.send(text);
     if (error == null) return true;
     if (context.mounted && error.statusCode != 503) {
       ToastUtil.showToast(
-        error.statusCode == 429
+        error.statusCode != 429
+            ? l10n.assistantSendFailed
+            : tickets
             ? l10n.assistantTooMany
-            : l10n.assistantSendFailed,
+            : l10n.assistantTooManyFree,
       );
     }
     return false;

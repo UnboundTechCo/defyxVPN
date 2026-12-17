@@ -1,12 +1,14 @@
 import 'package:defyx_vpn/features/support/domain/assistant_chat.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_bubble.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_chip.dart';
+import 'package:defyx_vpn/features/support/presentation/widgets/chat_ticket_chip.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// Under the newest reply: "Solved / Not solved, open a ticket", or "Open a
-/// ticket" when the reply was not shown.
+/// ticket" when the reply was not shown. Without Premium, the ticket chip
+/// offers Premium instead ([ChatTicketChip]).
 class ChatReplyActions extends StatelessWidget {
   const ChatReplyActions({
     super.key,
@@ -14,12 +16,18 @@ class ChatReplyActions extends StatelessWidget {
     required this.enabled,
     required this.onSolved,
     required this.onTicket,
+    required this.tickets,
+    required this.onGetPremium,
   });
 
   final AssistantEntry reply;
   final bool enabled;
   final VoidCallback onSolved;
   final VoidCallback onTicket;
+
+  /// Whether the user may open tickets (Premium).
+  final bool tickets;
+  final VoidCallback onGetPremium;
 
   /// Whether [reply] still waits for the user's answer, rather than a thanks.
   static bool asks(AssistantEntry reply) =>
@@ -41,13 +49,13 @@ class ChatReplyActions extends StatelessWidget {
               label: l10n.assistantSolved,
               onTap: enabled ? onSolved : null,
             ),
-          ChatChip(
-            key: const ValueKey('chat-open-ticket'),
-            label: answered
-                ? l10n.assistantNotSolved
-                : l10n.assistantOpenTicket,
+          ChatTicketChip(
+            tickets: tickets,
+            notSolved: answered,
             filled: reply.ticketOffered || !answered,
-            onTap: enabled ? onTicket : null,
+            enabled: enabled,
+            onTicket: onTicket,
+            onGetPremium: onGetPremium,
           ),
         ],
       ),

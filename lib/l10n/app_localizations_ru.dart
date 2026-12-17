@@ -822,7 +822,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get assistantGreeting =>
-      'Опишите проблему, и мы подскажем, что делать, или выберите один из готовых вариантов.';
+      'Опишите проблему, и мы подскажем, что делать.';
 
   @override
   String get assistantInputHint => 'Напишите что-нибудь…';
@@ -906,14 +906,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get assistantHint => 'Нужна помощь?';
 
   @override
-  String get assistantPresetXray => 'У меня не работает Xray';
+  String get assistantAiNotice =>
+      'Ответы пишет ИИ, и в них могут быть ошибки. Мы не несём за них ответственности.';
 
   @override
-  String get assistantPresetSlow => 'У меня медленный интернет';
+  String get assistantGetPremium => 'Оформить премиум';
 
   @override
-  String get assistantPresetLogin => 'Не могу войти в приложение';
+  String get assistantNotSolvedPremium => 'Не решено, оформить премиум';
 
   @override
-  String get assistantPresetPayment => 'Мой платёж не прошёл';
+  String get assistantHeldFree =>
+      'Здесь нужен сотрудник нашей команды. С премиумом вы можете открыть тикет, и вам ответят здесь.';
+
+  @override
+  String get assistantBusyFree => 'Сейчас я занят. Попробуйте через минуту.';
+
+  @override
+  String get assistantFailedFree =>
+      'Сейчас не получилось ответить. Попробуйте позже.';
+
+  @override
+  String get assistantTooManyFree =>
+      'За этот час вы задали много вопросов. Подождите немного.';
 }

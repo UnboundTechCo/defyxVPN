@@ -3,7 +3,8 @@ import 'package:defyx_vpn/features/support/presentation/widgets/chat_colors.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// A chip under the chat: a ready-made question, or "Solved / Not solved".
+/// A chip under the chat: "Solved", "Not solved", "Open a ticket" or "Get
+/// Premium".
 /// [filled]: the one to take, in white.
 class ChatChip extends StatelessWidget {
   const ChatChip({

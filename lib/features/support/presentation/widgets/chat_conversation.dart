@@ -1,17 +1,20 @@
 import 'package:defyx_vpn/features/support/application/assistant_chat_provider.dart';
+import 'package:defyx_vpn/features/support/domain/assistant_chat.dart';
+import 'package:defyx_vpn/features/support/presentation/widgets/chat_ai_notice.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_bubble.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_entry_view.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_input_bar.dart';
-import 'package:defyx_vpn/features/support/presentation/widgets/chat_presets.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_reply_actions.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_sender_message.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_ticket_banner.dart';
+import 'package:defyx_vpn/features/support/presentation/widgets/chat_ticket_chip.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// The greeting and the messages, newest at the bottom, then the ready-made
-/// questions and the field to write in. As tall as the messages, up to the
+/// The greeting and the messages, newest at the bottom, then a way to a
+/// person (a ticket, or Premium without it), the field to write in and the
+/// note that the answers come from AI. As tall as the messages, up to the
 /// height the card is given.
 class ChatConversation extends StatelessWidget {
   const ChatConversation({
@@ -20,12 +23,20 @@ class ChatConversation extends StatelessWidget {
     required this.onSend,
     required this.onSolved,
     required this.onTicket,
+    required this.tickets,
+    required this.onGetPremium,
   });
 
   final ChatView view;
   final Future<bool> Function(String text) onSend;
   final void Function(int messageId) onSolved;
-  final void Function(int messageId) onTicket;
+
+  /// Opens a ticket about the reply [messageId], or the latest question.
+  final void Function(int? messageId) onTicket;
+
+  /// Whether the user may open tickets (Premium).
+  final bool tickets;
+  final VoidCallback onGetPremium;
 
   @override
   Widget build(BuildContext context) {
@@ -33,21 +44,24 @@ class ChatConversation extends StatelessWidget {
     final chat = view.chat;
     final reply = chat.lastReply;
     final replyActions = reply != null && view.canSend ? reply : null;
-    // Not beside "Solved / Not solved", and not once a person has the
-    // ticket.
-    final presets =
+    // Once there is a question to open it about (the server needs one), not
+    // beside the reply's own ticket chip, and not once a person has it.
+    final ticketRow =
         chat.ticket == null &&
+        chat.messages.any((entry) => entry is UserEntry) &&
         (replyActions == null || !ChatReplyActions.asks(replyActions));
     final items = <Widget>[
       AssistantMessage(text: l10n.assistantGreeting),
       for (final entry in chat.messages)
-        ChatEntryView(key: ValueKey(entry.id), entry: entry),
+        ChatEntryView(key: ValueKey(entry.id), entry: entry, tickets: tickets),
       if (replyActions != null)
         ChatReplyActions(
           reply: replyActions,
           enabled: !view.acting,
           onSolved: () => onSolved(replyActions.messageId),
           onTicket: () => onTicket(replyActions.messageId),
+          tickets: tickets,
+          onGetPremium: onGetPremium,
         ),
       for (final text in view.outbox) UserBubble(text: text, pending: true),
       if (chat.waiting)
@@ -70,17 +84,27 @@ class ChatConversation extends StatelessWidget {
           ),
         ),
         if (chat.ticket != null) const ChatTicketBanner(),
-        if (presets) ...[
-          SizedBox(height: 4.h),
-          ChatPresets(enabled: view.canSend && !view.acting, onPick: onSend),
-        ],
+        if (ticketRow)
+          Padding(
+            padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 0),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ChatTicketChip(
+                tickets: tickets,
+                enabled: view.canSend && !view.acting,
+                onTicket: () => onTicket(null),
+                onGetPremium: onGetPremium,
+              ),
+            ),
+          ),
         Padding(
-          padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 16.h),
+          padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
           child: ChatInputBar(
             canSend: view.canSend && !view.acting,
             onSend: onSend,
           ),
         ),
+        const ChatAiNotice(),
       ],
     );
   }

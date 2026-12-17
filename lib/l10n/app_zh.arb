@@ -249,7 +249,7 @@
   "nextConfigAction": "下一个",
   "nextConfig": "{action}配置",
   "assistantTitle": "Defyx 助手",
-  "assistantGreeting": "描述您遇到的问题，我们会为您提供指导，或选择一个预设选项。",
+  "assistantGreeting": "描述您遇到的问题，我们会为您提供指导。",
   "assistantInputHint": "写点什么…",
   "assistantSend": "发送",
   "assistantTyping": "正在输入…",
@@ -273,8 +273,11 @@
   "assistantTooMany": "您这一小时提问太多了。请稍等片刻，或提交工单。",
   "assistantName": "DEFYX",
   "assistantHint": "需要帮助吗？",
-  "assistantPresetXray": "Xray 无法使用",
-  "assistantPresetSlow": "我的网络很慢",
-  "assistantPresetLogin": "我无法登录应用",
-  "assistantPresetPayment": "我的付款没有成功"
+  "assistantAiNotice": "回答由 AI 生成，可能有误。我们不对回答内容承担责任。",
+  "assistantGetPremium": "开通高级版",
+  "assistantNotSolvedPremium": "未解决，开通高级版",
+  "assistantHeldFree": "这个问题需要我们团队的人员处理。开通高级版后，您可以提交工单，他们会在这里回复您。",
+  "assistantBusyFree": "我现在有点忙。请一分钟后再试。",
+  "assistantFailedFree": "我暂时无法回答。请稍后再试。",
+  "assistantTooManyFree": "您这一小时提问太多了。请稍等片刻。"
 }

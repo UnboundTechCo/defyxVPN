@@ -249,7 +249,7 @@
   "nextConfigAction": "СЛЕДУЮЩИЙ",
   "nextConfig": "{action} КОНФИГ",
   "assistantTitle": "Ассистент Defyx",
-  "assistantGreeting": "Опишите проблему, и мы подскажем, что делать, или выберите один из готовых вариантов.",
+  "assistantGreeting": "Опишите проблему, и мы подскажем, что делать.",
   "assistantInputHint": "Напишите что-нибудь…",
   "assistantSend": "Отправить",
   "assistantTyping": "Печатает…",
@@ -273,8 +273,11 @@
   "assistantTooMany": "За этот час вы задали много вопросов. Подождите немного или откройте тикет.",
   "assistantName": "DEFYX",
   "assistantHint": "Нужна помощь?",
-  "assistantPresetXray": "У меня не работает Xray",
-  "assistantPresetSlow": "У меня медленный интернет",
-  "assistantPresetLogin": "Не могу войти в приложение",
-  "assistantPresetPayment": "Мой платёж не прошёл"
+  "assistantAiNotice": "Ответы пишет ИИ, и в них могут быть ошибки. Мы не несём за них ответственности.",
+  "assistantGetPremium": "Оформить премиум",
+  "assistantNotSolvedPremium": "Не решено, оформить премиум",
+  "assistantHeldFree": "Здесь нужен сотрудник нашей команды. С премиумом вы можете открыть тикет, и вам ответят здесь.",
+  "assistantBusyFree": "Сейчас я занят. Попробуйте через минуту.",
+  "assistantFailedFree": "Сейчас не получилось ответить. Попробуйте позже.",
+  "assistantTooManyFree": "За этот час вы задали много вопросов. Подождите немного."
 }

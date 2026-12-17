@@ -1590,10 +1590,10 @@ abstract class AppLocalizations {
   /// **'Defyx Assistant'**
   String get assistantTitle;
 
-  /// The assistant's first message, over every chat; the predefined options are the ready-made questions under it
+  /// The assistant's first message, over every chat
   ///
   /// In en, this message translates to:
-  /// **'You can describe the issue you\'re experiencing so we can guide you, or select one of the predefined options.'**
+  /// **'You can describe the issue you\'re experiencing so we can guide you.'**
   String get assistantGreeting;
 
   /// Hint in the chat's text field
@@ -1734,29 +1734,47 @@ abstract class AppLocalizations {
   /// **'Do you need any help?'**
   String get assistantHint;
 
-  /// A ready-made question under the chat: tapping it sends it as the user's message
+  /// Small line under the chat's text field: the answers come from AI and we can't take responsibility for them
   ///
   /// In en, this message translates to:
-  /// **'Xray isn\'t working for me'**
-  String get assistantPresetXray;
+  /// **'Answers are written by AI and can be wrong. We can\'t take responsibility for them.'**
+  String get assistantAiNotice;
 
-  /// A ready-made question under the chat: tapping it sends it as the user's message
+  /// Chip in the chat for users without Premium, in place of opening a ticket (tickets are for Premium users); opens the Premium screen
   ///
   /// In en, this message translates to:
-  /// **'My internet connection is slow'**
-  String get assistantPresetSlow;
+  /// **'Get Premium'**
+  String get assistantGetPremium;
 
-  /// A ready-made question under the chat: tapping it sends it as the user's message
+  /// Under a shown answer, for users without Premium, in place of 'Not solved, open a ticket'; opens the Premium screen
   ///
   /// In en, this message translates to:
-  /// **'I can\'t log in to the app'**
-  String get assistantPresetLogin;
+  /// **'Not solved, get Premium'**
+  String get assistantNotSolvedPremium;
 
-  /// A ready-made question under the chat: tapping it sends it as the user's message
+  /// In place of a reply that needs a person, for users without Premium
   ///
   /// In en, this message translates to:
-  /// **'My payment didn\'t go through'**
-  String get assistantPresetPayment;
+  /// **'This needs a person from our team. With Premium, you can open a ticket and they\'ll answer you here.'**
+  String get assistantHeldFree;
+
+  /// In place of a reply when the assistant is busy, for users without Premium
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m busy right now. Try again in a minute.'**
+  String get assistantBusyFree;
+
+  /// In place of a reply that failed, for users without Premium
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t answer right now. Try again later.'**
+  String get assistantFailedFree;
+
+  /// Toast when a user without Premium asked too many questions in an hour
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve asked a lot this hour. Wait a little.'**
+  String get assistantTooManyFree;
 }
 
 class _AppLocalizationsDelegate

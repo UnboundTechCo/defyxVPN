@@ -1283,9 +1283,9 @@
   "@assistantTitle": {
     "description": "Name of the in-app support chat; the label of its round button on the home screen"
   },
-  "assistantGreeting": "You can describe the issue you're experiencing so we can guide you, or select one of the predefined options.",
+  "assistantGreeting": "You can describe the issue you're experiencing so we can guide you.",
   "@assistantGreeting": {
-    "description": "The assistant's first message, over every chat; the predefined options are the ready-made questions under it"
+    "description": "The assistant's first message, over every chat"
   },
   "assistantInputHint": "Write something…",
   "@assistantInputHint": {
@@ -1395,20 +1395,32 @@
   "@assistantHint": {
     "description": "Hint beside the assistant's round button on the home screen; tapping it opens the chat"
   },
-  "assistantPresetXray": "Xray isn't working for me",
-  "@assistantPresetXray": {
-    "description": "A ready-made question under the chat: tapping it sends it as the user's message"
+  "assistantAiNotice": "Answers are written by AI and can be wrong. We can't take responsibility for them.",
+  "@assistantAiNotice": {
+    "description": "Small line under the chat's text field: the answers come from AI and we can't take responsibility for them"
   },
-  "assistantPresetSlow": "My internet connection is slow",
-  "@assistantPresetSlow": {
-    "description": "A ready-made question under the chat: tapping it sends it as the user's message"
+  "assistantGetPremium": "Get Premium",
+  "@assistantGetPremium": {
+    "description": "Chip in the chat for users without Premium, in place of opening a ticket (tickets are for Premium users); opens the Premium screen"
   },
-  "assistantPresetLogin": "I can't log in to the app",
-  "@assistantPresetLogin": {
-    "description": "A ready-made question under the chat: tapping it sends it as the user's message"
+  "assistantNotSolvedPremium": "Not solved, get Premium",
+  "@assistantNotSolvedPremium": {
+    "description": "Under a shown answer, for users without Premium, in place of 'Not solved, open a ticket'; opens the Premium screen"
   },
-  "assistantPresetPayment": "My payment didn't go through",
-  "@assistantPresetPayment": {
-    "description": "A ready-made question under the chat: tapping it sends it as the user's message"
+  "assistantHeldFree": "This needs a person from our team. With Premium, you can open a ticket and they'll answer you here.",
+  "@assistantHeldFree": {
+    "description": "In place of a reply that needs a person, for users without Premium"
+  },
+  "assistantBusyFree": "I'm busy right now. Try again in a minute.",
+  "@assistantBusyFree": {
+    "description": "In place of a reply when the assistant is busy, for users without Premium"
+  },
+  "assistantFailedFree": "I couldn't answer right now. Try again later.",
+  "@assistantFailedFree": {
+    "description": "In place of a reply that failed, for users without Premium"
+  },
+  "assistantTooManyFree": "You've asked a lot this hour. Wait a little.",
+  "@assistantTooManyFree": {
+    "description": "Toast when a user without Premium asked too many questions in an hour"
   }
 }

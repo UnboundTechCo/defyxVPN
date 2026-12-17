@@ -249,7 +249,7 @@
   "nextConfigAction": "بعدی",
   "nextConfig": "کانفیگ {action}",
   "assistantTitle": "دستیار دیفیکس",
-  "assistantGreeting": "مشکلی که داری رو توضیح بده تا راهنماییت کنیم، یا یکی از گزینه‌های آماده رو انتخاب کن.",
+  "assistantGreeting": "مشکلی که داری رو توضیح بده تا راهنماییت کنیم.",
   "assistantInputHint": "یه چیزی بنویس…",
   "assistantSend": "ارسال",
   "assistantTyping": "داره می‌نویسه…",
@@ -273,8 +273,11 @@
   "assistantTooMany": "این ساعت زیاد سؤال پرسیدی. یه کم صبر کن، یا تیکت باز کن.",
   "assistantName": "دیفیکس",
   "assistantHint": "کمک لازم داری؟",
-  "assistantPresetXray": "Xray برام کار نمی‌کنه",
-  "assistantPresetSlow": "اینترنتم کنده",
-  "assistantPresetLogin": "نمی‌تونم وارد برنامه بشم",
-  "assistantPresetPayment": "پرداختم انجام نشد"
+  "assistantAiNotice": "جواب‌ها رو هوش مصنوعی می‌نویسه و ممکنه اشتباه باشن. ما مسئولیتشون رو قبول نمی‌کنیم.",
+  "assistantGetPremium": "پریمیوم بگیر",
+  "assistantNotSolvedPremium": "حل نشد، پریمیوم بگیر",
+  "assistantHeldFree": "این مورد رو باید یکی از همکارای تیم پشتیبانی بررسی کنه. با پریمیوم می‌تونی تیکت باز کنی تا همین‌جا جوابت رو بدن.",
+  "assistantBusyFree": "الان سرم شلوغه. یه دقیقه دیگه دوباره امتحان کن.",
+  "assistantFailedFree": "الان نتونستم جواب بدم. بعداً دوباره امتحان کن.",
+  "assistantTooManyFree": "این ساعت زیاد سؤال پرسیدی. یه کم صبر کن."
 }

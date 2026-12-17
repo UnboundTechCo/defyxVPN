@@ -780,7 +780,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get assistantTitle => 'Defyx 助手';
 
   @override
-  String get assistantGreeting => '描述您遇到的问题，我们会为您提供指导，或选择一个预设选项。';
+  String get assistantGreeting => '描述您遇到的问题，我们会为您提供指导。';
 
   @override
   String get assistantInputHint => '写点什么…';
@@ -856,14 +856,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get assistantHint => '需要帮助吗？';
 
   @override
-  String get assistantPresetXray => 'Xray 无法使用';
+  String get assistantAiNotice => '回答由 AI 生成，可能有误。我们不对回答内容承担责任。';
 
   @override
-  String get assistantPresetSlow => '我的网络很慢';
+  String get assistantGetPremium => '开通高级版';
 
   @override
-  String get assistantPresetLogin => '我无法登录应用';
+  String get assistantNotSolvedPremium => '未解决，开通高级版';
 
   @override
-  String get assistantPresetPayment => '我的付款没有成功';
+  String get assistantHeldFree => '这个问题需要我们团队的人员处理。开通高级版后，您可以提交工单，他们会在这里回复您。';
+
+  @override
+  String get assistantBusyFree => '我现在有点忙。请一分钟后再试。';
+
+  @override
+  String get assistantFailedFree => '我暂时无法回答。请稍后再试。';
+
+  @override
+  String get assistantTooManyFree => '您这一小时提问太多了。请稍等片刻。';
 }

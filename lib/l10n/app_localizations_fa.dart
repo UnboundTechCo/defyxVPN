@@ -808,7 +808,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get assistantGreeting =>
-      'مشکلی که داری رو توضیح بده تا راهنماییت کنیم، یا یکی از گزینه‌های آماده رو انتخاب کن.';
+      'مشکلی که داری رو توضیح بده تا راهنماییت کنیم.';
 
   @override
   String get assistantInputHint => 'یه چیزی بنویس…';
@@ -891,14 +891,27 @@ class AppLocalizationsFa extends AppLocalizations {
   String get assistantHint => 'کمک لازم داری؟';
 
   @override
-  String get assistantPresetXray => 'Xray برام کار نمی‌کنه';
+  String get assistantAiNotice =>
+      'جواب‌ها رو هوش مصنوعی می‌نویسه و ممکنه اشتباه باشن. ما مسئولیتشون رو قبول نمی‌کنیم.';
 
   @override
-  String get assistantPresetSlow => 'اینترنتم کنده';
+  String get assistantGetPremium => 'پریمیوم بگیر';
 
   @override
-  String get assistantPresetLogin => 'نمی‌تونم وارد برنامه بشم';
+  String get assistantNotSolvedPremium => 'حل نشد، پریمیوم بگیر';
 
   @override
-  String get assistantPresetPayment => 'پرداختم انجام نشد';
+  String get assistantHeldFree =>
+      'این مورد رو باید یکی از همکارای تیم پشتیبانی بررسی کنه. با پریمیوم می‌تونی تیکت باز کنی تا همین‌جا جوابت رو بدن.';
+
+  @override
+  String get assistantBusyFree =>
+      'الان سرم شلوغه. یه دقیقه دیگه دوباره امتحان کن.';
+
+  @override
+  String get assistantFailedFree =>
+      'الان نتونستم جواب بدم. بعداً دوباره امتحان کن.';
+
+  @override
+  String get assistantTooManyFree => 'این ساعت زیاد سؤال پرسیدی. یه کم صبر کن.';
 }

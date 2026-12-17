@@ -816,7 +816,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantGreeting =>
-      'You can describe the issue you\'re experiencing so we can guide you, or select one of the predefined options.';
+      'You can describe the issue you\'re experiencing so we can guide you.';
 
   @override
   String get assistantInputHint => 'Write something…';
@@ -899,14 +899,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantHint => 'Do you need any help?';
 
   @override
-  String get assistantPresetXray => 'Xray isn\'t working for me';
+  String get assistantAiNotice =>
+      'Answers are written by AI and can be wrong. We can\'t take responsibility for them.';
 
   @override
-  String get assistantPresetSlow => 'My internet connection is slow';
+  String get assistantGetPremium => 'Get Premium';
 
   @override
-  String get assistantPresetLogin => 'I can\'t log in to the app';
+  String get assistantNotSolvedPremium => 'Not solved, get Premium';
 
   @override
-  String get assistantPresetPayment => 'My payment didn\'t go through';
+  String get assistantHeldFree =>
+      'This needs a person from our team. With Premium, you can open a ticket and they\'ll answer you here.';
+
+  @override
+  String get assistantBusyFree => 'I\'m busy right now. Try again in a minute.';
+
+  @override
+  String get assistantFailedFree =>
+      'I couldn\'t answer right now. Try again later.';
+
+  @override
+  String get assistantTooManyFree =>
+      'You\'ve asked a lot this hour. Wait a little.';
 }
