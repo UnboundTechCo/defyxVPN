@@ -61,7 +61,7 @@ class _AssistantChatPanelState extends ConsumerState<AssistantChatPanel> {
   @override
   Widget build(BuildContext context) {
     ref.listen(authProvider, (_, next) {
-      if (next.value?.isLoggedIn == false) _ensureSignedIn();
+      if (next.valueOrNull?.isLoggedIn == false) _ensureSignedIn();
     });
     final panel = ChatCard(
       room: widget.room,

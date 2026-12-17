@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
 import 'package:defyx_vpn/features/support/domain/assistant_chat.dart';
 import 'package:dio/dio.dart';
@@ -75,6 +76,12 @@ class HttpAssistantChatApi implements AssistantChatApi {
           ? AssistantChat.fromJson(data)
           : AssistantChat.off;
     } on DioException catch (error) {
+      // Why, for the developer console: no message text, no token.
+      AppLog.warning(
+        'Assistant chat ${error.requestOptions.method} '
+        '${error.requestOptions.path} failed: ${error.type.name}, '
+        'status ${error.response?.statusCode}',
+      );
       throw chatApiError(error);
     }
   }

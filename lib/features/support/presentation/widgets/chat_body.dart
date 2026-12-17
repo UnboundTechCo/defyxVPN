@@ -37,7 +37,8 @@ class ChatBody extends ConsumerWidget {
         onSecondAction: openForm,
       );
     }
-    final view = chat.value;
+    // Not `value`: while "Try again" reloads, it rethrows the last error.
+    final view = chat.valueOrNull;
     if (view == null) {
       return ChatNotice(text: l10n.assistantPreparing, loading: true);
     }

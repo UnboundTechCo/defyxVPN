@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
 import 'package:defyx_vpn/features/support/data/assistant_chat_api.dart';
 import 'package:defyx_vpn/features/support/domain/assistant_chat.dart';
@@ -52,9 +54,17 @@ class FakeAssistantChatApi implements AssistantChatApi {
   AssistantChat Function(int? messageId)? afterTicket;
   ApiException? sendError;
 
+  /// Set: loading fails with it.
+  ApiException? loadError;
+
+  /// Set: loading waits for it.
+  Completer<void>? loadGate;
+
   @override
   Future<AssistantChat> load() async {
     loads += 1;
+    await loadGate?.future;
+    if (loadError != null) throw loadError!;
     return chat;
   }
 
