@@ -44,8 +44,8 @@ class DXCoreBridge {
   std::string Login(const std::string& email, const std::string& password, const std::string& device);
   std::string LoginByCode(const std::string& code, const std::string& device);
 
-  // Gateway handshake — verifies the loaded DXcore.dll is authentic.
-  // Returns true only when the full HMAC challenge-response succeeds.
+  // Verifies the loaded DXcore.dll when a gateway key is configured.
+  // Returns true if verification is disabled or the HMAC handshake succeeds.
   bool PerformGatewayHandshake();
 
   bool IsLoaded() const { return lib_ != nullptr; }
