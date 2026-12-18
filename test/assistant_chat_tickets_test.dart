@@ -15,7 +15,7 @@ final _openTicket = find.byKey(const ValueKey('chat-open-ticket'));
 final _getPremium = find.byKey(const ValueKey('chat-get-premium'));
 const _aiNotice =
     "Answers are written by AI and can be wrong. We can't take "
-    'responsibility for them.';
+    'responsibility for them. We may send your question to our support team.';
 
 void main() {
   test('only Premium users are told to open a ticket', () {
@@ -50,7 +50,9 @@ void main() {
     expect(supportPremiumOf(const []), isFalse);
   });
 
-  testWidgets('the chat says its answers come from AI', (tester) async {
+  testWidgets('the chat discloses AI answers and possible handoff', (
+    tester,
+  ) async {
     await pumpAssistantPanel(tester, api: FakeAssistantChatApi(chatOf([])));
     expect(find.text(_aiNotice), findsOneWidget);
   });

@@ -838,6 +838,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Здесь нужен сотрудник нашей команды. Откройте тикет, и вам ответят здесь.';
 
   @override
+  String get assistantForwarded =>
+      'Мы передали ваше сообщение в поддержку. Ответ может занять некоторое время. Загляните сюда позже.';
+
+  @override
   String get assistantBusy =>
       'Сейчас я занят. Попробуйте через минуту или откройте тикет.';
 
@@ -907,7 +911,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get assistantAiNotice =>
-      'Ответы пишет ИИ, и в них могут быть ошибки. Мы не несём за них ответственности.';
+      'Ответы пишет ИИ, и в них могут быть ошибки. Мы не несём за них ответственности. Мы можем передать ваш вопрос в службу поддержки.';
 
   @override
   String get assistantGetPremium => 'Оформить премиум';
