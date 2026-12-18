@@ -106,6 +106,7 @@ sealed class ChatEntry {
           _ => null,
         },
         ticketOffered: json['ticketOffered'] == true,
+        supportForwarded: json['supportForwarded'] == true,
       ),
       'support' => StaffEntry(id: id, at: at, text: _text(json['text'])),
       'ticket' => TicketEntry(
@@ -133,6 +134,7 @@ class AssistantEntry extends ChatEntry {
     required this.text,
     required this.solved,
     required this.ticketOffered,
+    this.supportForwarded = false,
   });
 
   final int messageId;
@@ -144,6 +146,9 @@ class AssistantEntry extends ChatEntry {
 
   /// The assistant thinks the team has to act: the ticket button stands out.
   final bool ticketOffered;
+
+  /// The support team has this question and can reply in the app.
+  final bool supportForwarded;
 }
 
 /// A message from the support team on a ticket opened from the chat.

@@ -1300,6 +1300,10 @@
     "description": "Shown under the assistant's name while it writes its answer"
   },
   "assistantHeld": "This needs a person from our team. Open a ticket and they'll answer you here.",
+  "assistantForwarded": "We sent your message to support. Check back here for a reply. It may take some time.",
+  "@assistantForwarded": {
+    "description": "Confirms that a question was handed off to support for an asynchronous reply."
+  },
   "@assistantHeld": {
     "description": "In place of a reply the assistant held back because a person has to answer"
   },
@@ -1395,7 +1399,7 @@
   "@assistantHint": {
     "description": "Hint beside the assistant's round button on the home screen; tapping it opens the chat"
   },
-  "assistantAiNotice": "Answers are written by AI and can be wrong. We can't take responsibility for them.",
+  "assistantAiNotice": "Answers are written by AI and can be wrong. We can't take responsibility for them. We may send your question to our support team.",
   "@assistantAiNotice": {
     "description": "Small line under the chat's text field: the answers come from AI and we can't take responsibility for them"
   },

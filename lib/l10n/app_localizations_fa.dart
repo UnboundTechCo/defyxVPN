@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -824,6 +825,10 @@ class AppLocalizationsFa extends AppLocalizations {
       'این مورد رو باید یکی از همکارای تیم پشتیبانی بررسی کنه. تیکت باز کن تا همین‌جا جوابت رو بدن.';
 
   @override
+  String get assistantForwarded =>
+      'پیامت رو برای تیم پشتیبانی فرستادیم. ممکنه جوابشون یه کم طول بکشه. بعداً همین‌جا سر بزن.';
+
+  @override
   String get assistantBusy =>
       'الان سرم شلوغه. یه دقیقه دیگه دوباره امتحان کن، یا تیکت باز کن.';
 
@@ -892,7 +897,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get assistantAiNotice =>
-      'جواب‌ها رو هوش مصنوعی می‌نویسه و ممکنه اشتباه باشن. ما مسئولیتشون رو قبول نمی‌کنیم.';
+      'جواب‌ها رو هوش مصنوعی می‌نویسه و ممکنه اشتباه باشن. ما مسئولیتشون رو قبول نمی‌کنیم. ممکنه سؤالت رو برای تیم پشتیبانی بفرستیم.';
 
   @override
   String get assistantGetPremium => 'پریمیوم بگیر';
