@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
+
 class ElevationResult {
   const ElevationResult({required this.launched, this.process, this.error});
 
@@ -9,6 +11,8 @@ class ElevationResult {
 }
 
 class ElevatedLauncher {
+  static const MethodChannel _vpnChannel = MethodChannel('com.defyx.vpn');
+
   static const List<String> _passthroughVariables = <String>[
     'DISPLAY',
     'XAUTHORITY',
@@ -58,30 +62,109 @@ class ElevatedLauncher {
     String executable,
     List<String> arguments,
   ) async {
-    final String argumentList = arguments.map(_quote).join(',');
-    final String command =
-        'Start-Process -FilePath ${_quote(executable)} '
-        '-ArgumentList $argumentList -Verb RunAs -WindowStyle Hidden';
-
+    final String argumentList = arguments.map(_quoteWindowsArgument).join(' ');
+    late final String powershellError;
     try {
+      final String command =
+          r"$ErrorActionPreference = 'Stop'; "
+          'try { '
+          'Start-Process -FilePath ${_quote(executable)} '
+          '-ArgumentList ${_quote(argumentList)} -Verb RunAs -WindowStyle Hidden; '
+          'exit 0 '
+          '} catch { '
+          r'$exception = $_.Exception; '
+          r'while ($null -ne $exception) { '
+          r'if ($exception -is [System.ComponentModel.Win32Exception] '
+          r'-and $exception.NativeErrorCode -eq 1223) { exit 1223 }; '
+          r'$exception = $exception.InnerException '
+          r'}; '
+          r'[Console]::Error.WriteLine($_.ToString()); exit 1 '
+          '}';
       final ProcessResult result = await Process.run('powershell', <String>[
         '-NoProfile',
         '-NonInteractive',
         '-Command',
         command,
       ]);
-      if (result.exitCode != 0) {
-        final String message = '${result.stderr}'.trim();
-        return ElevationResult(
+      if (result.exitCode == 0) {
+        return const ElevationResult(launched: true);
+      }
+      if (result.exitCode == 1223) {
+        return const ElevationResult(
           launched: false,
-          error: message.isEmpty ? 'elevation was declined' : message,
+          error: 'elevation was declined',
         );
       }
-      return const ElevationResult(launched: true);
+
+      final String message = result.stderr.toString().trim();
+      powershellError = message.isEmpty
+          ? 'PowerShell failed with exit code ${result.exitCode}'
+          : 'PowerShell failed: $message';
     } catch (error) {
-      return ElevationResult(launched: false, error: '$error');
+      powershellError = 'PowerShell could not be started: $error';
+    }
+
+    final ElevationResult fallback = await _launchWindowsFallback(
+      executable,
+      argumentList,
+    );
+    if (fallback.launched) return fallback;
+
+    return ElevationResult(
+      launched: false,
+      error: '$powershellError; ${fallback.error}',
+    );
+  }
+
+  static Future<ElevationResult> _launchWindowsFallback(
+    String executable,
+    String argumentList,
+  ) async {
+    try {
+      final dynamic result = await _vpnChannel.invokeMethod<dynamic>(
+        'RunAsAdmin',
+        <String, String>{'path': executable, 'arguments': argumentList},
+      );
+      if (result is num && result > 32) {
+        return const ElevationResult(launched: true);
+      }
+
+      return ElevationResult(
+        launched: false,
+        error: 'RunAsAdmin failed with ShellExecute result: $result',
+      );
+    } catch (error) {
+      return ElevationResult(
+        launched: false,
+        error: 'RunAsAdmin failed: $error',
+      );
     }
   }
+
+  static String _quoteWindowsArgument(String value) {
+    final StringBuffer quoted = StringBuffer('"');
+    var backslashes = 0;
+    for (final int codeUnit in value.codeUnits) {
+      if (codeUnit == 0x5c) {
+        backslashes++;
+        continue;
+      }
+      if (codeUnit == 0x22) {
+        quoted.write(_backslashes(backslashes * 2 + 1));
+        quoted.write('"');
+      } else {
+        quoted.write(_backslashes(backslashes));
+        quoted.writeCharCode(codeUnit);
+      }
+      backslashes = 0;
+    }
+    quoted.write(_backslashes(backslashes * 2));
+    quoted.write('"');
+    return quoted.toString();
+  }
+
+  static String _backslashes(int count) =>
+      List<String>.filled(count, '\\').join();
 
   static String _quote(String value) => "'${value.replaceAll("'", "''")}'";
 }
