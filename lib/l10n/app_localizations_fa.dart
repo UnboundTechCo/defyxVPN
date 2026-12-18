@@ -961,34 +961,87 @@ class AppLocalizationsFa extends AppLocalizations {
   String get insightsHeadlineTrust => 'رفیق مطمئنته';
 
   @override
+  String get insightsHeadlineYou => 'الان';
+
+  @override
+  String get insightsHeadlineUnprotected => 'امن نیستی';
+
+  @override
+  String get insightsConnect => 'وصل شو';
+
+  @override
   String get insightsCheckConnected => 'به VPN وصلی';
 
   @override
-  String get insightsCheckDns => 'DNS فعاله';
-
-  @override
-  String get insightsCheckNoLeaks => 'DNS نشتی نداره';
+  String get insightsCheckInternet => 'اینترنت از VPN رد می‌شه';
 
   @override
   String get insightsCheckLocation => 'موقعیتت مخفیه';
 
   @override
-  String get insightsCheckIp => 'آی‌پی‌ات مخفیه';
+  String insightsAppearsFrom(String country) {
+    return 'سایت‌ها فکر می‌کنن تو $country هستی';
+  }
 
   @override
-  String get insightsActivity => 'فعالیت ۱۴ روز گذشته';
+  String get insightsActivity => '۷ روز گذشته';
 
   @override
-  String get insightsTopProtocols => 'پروتکل‌های پرکاربرد';
+  String insightsProtectedWeek(String time) {
+    return '$time امن بودی';
+  }
 
   @override
-  String get insightsTopLocations => 'لوکیشن‌های پرکاربرد';
+  String insightsDuration(int hours, int minutes) {
+    return '$hours ساعت و $minutes دقیقه';
+  }
 
   @override
-  String get insightsOther => 'بقیه';
+  String insightsMinutes(int minutes) {
+    return '$minutes دقیقه';
+  }
+
+  @override
+  String insightsReliability(int successes, int attempts) {
+    return 'از $attempts بار، $successes بار وصل شدی';
+  }
+
+  @override
+  String insightsConnectTime(int seconds) {
+    return 'معمولاً تو $seconds ثانیه وصل می‌شی';
+  }
+
+  @override
+  String get insightsWhatWorks => 'چی برات جواب می‌ده';
+
+  @override
+  String get insightsChangeMethod => 'عوض کردن روش';
+
+  @override
+  String get insightsSpeedTests => 'تست‌های سرعت اخیر';
+
+  @override
+  String get insightsNoSpeedTests => 'هنوز تست سرعت نگرفتی';
+
+  @override
+  String get insightsRunSpeedTest => 'یه تست بگیر';
 
   @override
   String get insightsNoActivity => 'هنوز چیزی نیست. وصل شو تا اینجا ببینیش.';
+
+  @override
+  String get insightsPrivacyNote =>
+      'فقط ۷ روز روی همین دستگاه می‌مونه و هیچ‌جا فرستاده نمی‌شه.';
+
+  @override
+  String get insightsClearHistory => 'پاک کردن تاریخچه';
+
+  @override
+  String get insightsClearConfirm =>
+      'تاریخچه‌ی دیفیکس رو از این دستگاه پاک کنیم؟ دیگه برنمی‌گرده.';
+
+  @override
+  String get insightsClearYes => 'پاک کن';
 
   @override
   String get insightsSecure => 'اتصالت امنه';

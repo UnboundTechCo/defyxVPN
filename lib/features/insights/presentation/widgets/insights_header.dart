@@ -4,9 +4,12 @@ import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// "Defyx is / yours to trust", in the home header's type.
+/// "Defyx is / yours to trust" while [secure]; "You're / not protected"
+/// otherwise, in the home header's type.
 class InsightsHeader extends StatelessWidget {
-  const InsightsHeader({super.key});
+  const InsightsHeader({super.key, required this.secure});
+
+  final bool secure;
 
   @override
   Widget build(BuildContext context) {
@@ -21,33 +24,40 @@ class InsightsHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            // The logo text reads the same way in every locale.
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: RichText(
-                text: TextSpan(
-                  children: [
-                    _logoSpan(l10n.headerTitleFirst, 35, FontWeight.w700),
-                    _logoSpan(l10n.headerTitleRest, 32, FontWeight.w400),
-                  ],
+        if (secure)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              // The logo text reads the same way in every locale.
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: RichText(
+                  text: TextSpan(
+                    children: [
+                      _logoSpan(l10n.headerTitleFirst, 35, FontWeight.w700),
+                      _logoSpan(l10n.headerTitleRest, 32, FontWeight.w400),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            if (l10n.insightsHeadlineIs.isNotEmpty) ...[
-              SizedBox(width: 6.w),
-              Text(l10n.insightsHeadlineIs, style: lineStyle),
+              if (l10n.insightsHeadlineIs.isNotEmpty) ...[
+                SizedBox(width: 6.w),
+                Text(l10n.insightsHeadlineIs, style: lineStyle),
+              ],
             ],
-          ],
-        ),
+          )
+        else
+          Text(l10n.insightsHeadlineYou, style: lineStyle),
         Text(
-          l10n.insightsHeadlineTrust,
+          secure
+              ? l10n.insightsHeadlineTrust
+              : l10n.insightsHeadlineUnprotected,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: lineStyle,
+          style: secure
+              ? lineStyle
+              : lineStyle.copyWith(fontWeight: FontWeight.w700),
         ),
       ],
     );

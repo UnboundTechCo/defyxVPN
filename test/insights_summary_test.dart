@@ -1,86 +1,97 @@
-import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
-import 'package:defyx_vpn/features/insights/domain/usage_session.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'dart:convert';
 
-UsageSession _session(
-  DateTime start,
-  Duration duration, {
-  String protocol = 'XRAY',
-  String location = 'de',
-}) => UsageSession(
-  start: start,
-  duration: duration,
-  protocol: protocol,
-  location: location,
-);
+import 'package:defyx_vpn/features/insights/domain/insights_history.dart';
+import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
+import 'package:defyx_vpn/features/insights/domain/speed_record.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   final now = DateTime(2026, 12, 18, 15);
 
-  test('14 days ending today, oldest first', () {
-    final summary = InsightsSummary.from(const [], now);
-    expect(summary.days, hasLength(14));
-    expect(summary.days.first, DateTime(2026, 12, 5));
+  test('7 days ending today, oldest first', () {
+    final summary = InsightsSummary.from(const InsightsHistory(), now);
+    expect(summary.days, hasLength(7));
+    expect(summary.days.first, DateTime(2026, 12, 12));
     expect(summary.days.last, DateTime(2026, 12, 18));
-    expect(summary.isEmpty, isTrue);
-    expect(summary.topProtocols, isEmpty);
+    expect(summary.hasActivity, isFalse);
+    expect(summary.typicalConnectTime, isNull);
   });
 
-  test('a session over midnight is split between both days', () {
-    final summary = InsightsSummary.from([
-      _session(DateTime(2026, 12, 16, 23), const Duration(hours: 2)),
-    ], now);
-    expect(summary.daily[11], const Duration(hours: 1));
-    expect(summary.daily[12], const Duration(hours: 1));
-  });
-
-  test('sessions older than 14 days are left out', () {
-    final summary = InsightsSummary.from([
-      _session(DateTime(2026, 11, 1), const Duration(hours: 5)),
-    ], now);
-    expect(summary.isEmpty, isTrue);
-    expect(summary.topLocations, isEmpty);
-  });
-
-  test('top lists keep four names by time, then the rest as other', () {
-    final sessions = [
-      for (final (p, h) in [
-        ('XRAY', 5),
-        ('WARP', 4),
-        ('PSIPHON', 3),
-        ('OUTLINE', 2),
-        ('DNSTT', 1),
-      ])
-        _session(DateTime(2026, 12, 18, 1), Duration(hours: h), protocol: p),
-      _session(
-        DateTime(2026, 12, 18, 9),
-        const Duration(hours: 1),
-        protocol: '',
-      ),
-    ];
-    final top = InsightsSummary.from(sessions, now).topProtocols;
-    expect(top.map((e) => e.name), [
-      'XRAY',
-      'WARP',
-      'PSIPHON',
-      'OUTLINE',
-      InsightsSummary.other,
-    ]);
-    expect(top.first.share, closeTo(5 / 16, 1e-9));
-    expect(top.last.share, closeTo(2 / 16, 1e-9));
-  });
-
-  test('a session survives its JSON; a broken entry reads as null', () {
-    final session = _session(
-      DateTime(2026, 12, 18, 1),
-      const Duration(minutes: 7),
+  test('protected time is split at midnight', () {
+    final history = const InsightsHistory().addProtected(
+      DateTime(2026, 12, 16, 23),
+      DateTime(2026, 12, 17, 1),
     );
-    final back = UsageSession.fromJson(session.toJson())!;
-    expect(back.start, session.start);
-    expect(back.duration, session.duration);
-    expect(back.protocol, 'XRAY');
-    expect(back.location, 'de');
-    expect(UsageSession.fromJson({'s': 'x'}), isNull);
-    expect(UsageSession.fromJson('nope'), isNull);
+    final summary = InsightsSummary.from(history, now);
+    expect(summary.daily[4], const Duration(hours: 1));
+    expect(summary.daily[5], const Duration(hours: 1));
+    expect(summary.protectedTotal, const Duration(hours: 2));
+  });
+
+  test('attempts give the success rate, connect time and methods', () {
+    final at = DateTime(2026, 12, 18, 9);
+    final history = const InsightsHistory()
+        .addAttempt(
+          at,
+          connected: true,
+          method: 'XRAY',
+          took: const Duration(seconds: 4),
+        )
+        .addAttempt(
+          at,
+          connected: true,
+          method: 'XRAY',
+          took: const Duration(seconds: 8),
+        )
+        .addAttempt(at, connected: false, method: 'WARP')
+        .addAttempt(
+          at,
+          connected: true,
+          method: 'WARP',
+          took: const Duration(seconds: 12),
+        )
+        .addAttempt(at, connected: false, method: '');
+    final summary = InsightsSummary.from(history, now);
+    expect(summary.attempts, 5);
+    expect(summary.successes, 3);
+    expect(summary.typicalConnectTime, const Duration(seconds: 8));
+    expect(summary.methods.map((m) => m.name), ['XRAY', 'WARP']);
+    expect(summary.methods.last, (name: 'WARP', attempts: 2, successes: 1));
+  });
+
+  test('pruning keeps a week; old speeds go too; newest speed first', () {
+    final history = const InsightsHistory()
+        .addProtected(DateTime(2026, 12, 1, 9), DateTime(2026, 12, 1, 10))
+        .addSpeed(
+          const SpeedRecord(day: '2026-12-01', download: 1, upload: 1, ping: 1),
+        )
+        .addSpeed(
+          const SpeedRecord(day: '2026-12-17', download: 2, upload: 1, ping: 1),
+        )
+        .addSpeed(
+          const SpeedRecord(day: '2026-12-18', download: 3, upload: 1, ping: 1),
+        )
+        .pruned(now);
+    expect(history.days, isEmpty);
+    final summary = InsightsSummary.from(history, now);
+    expect(summary.speeds.map((s) => s.download), [3, 2]);
+  });
+
+  test('the history survives JSON; holds no times of day', () {
+    final history = const InsightsHistory()
+        .addProtected(DateTime(2026, 12, 18, 9, 41), DateTime(2026, 12, 18, 10))
+        .addAttempt(
+          DateTime(2026, 12, 18, 9, 41),
+          connected: true,
+          method: 'XRAY',
+        );
+    final json = jsonEncode(history.toJson());
+    expect(json, isNot(contains('09:41')));
+    expect(json, isNot(contains('T09')));
+    final back = InsightsHistory.fromJson(jsonDecode(json));
+    final summary = InsightsSummary.from(back, now);
+    expect(summary.protectedTotal, const Duration(minutes: 19));
+    expect(summary.successes, 1);
+    expect(InsightsHistory.fromJson('nope').days, isEmpty);
   });
 }

@@ -977,35 +977,88 @@ class AppLocalizationsRu extends AppLocalizations {
   String get insightsHeadlineTrust => 'заслуживает доверия';
 
   @override
+  String get insightsHeadlineYou => 'Вы';
+
+  @override
+  String get insightsHeadlineUnprotected => 'не защищены';
+
+  @override
+  String get insightsConnect => 'Подключиться';
+
+  @override
   String get insightsCheckConnected => 'Подключено к VPN';
 
   @override
-  String get insightsCheckDns => 'DNS активен';
-
-  @override
-  String get insightsCheckNoLeaks => 'Нет утечек DNS';
+  String get insightsCheckInternet => 'Интернет идёт через VPN';
 
   @override
   String get insightsCheckLocation => 'Местоположение скрыто';
 
   @override
-  String get insightsCheckIp => 'IP скрыт';
+  String insightsAppearsFrom(String country) {
+    return 'Сайты видят вас в стране: $country';
+  }
 
   @override
-  String get insightsActivity => 'Активность за 14 дней';
+  String get insightsActivity => 'Последние 7 дней';
 
   @override
-  String get insightsTopProtocols => 'Топ протоколов';
+  String insightsProtectedWeek(String time) {
+    return 'Под защитой: $time';
+  }
 
   @override
-  String get insightsTopLocations => 'Топ локаций';
+  String insightsDuration(int hours, int minutes) {
+    return '$hours ч $minutes мин';
+  }
 
   @override
-  String get insightsOther => 'Другое';
+  String insightsMinutes(int minutes) {
+    return '$minutes мин';
+  }
+
+  @override
+  String insightsReliability(int successes, int attempts) {
+    return 'Подключено $successes из $attempts попыток';
+  }
+
+  @override
+  String insightsConnectTime(int seconds) {
+    return 'Обычно подключается за $seconds с';
+  }
+
+  @override
+  String get insightsWhatWorks => 'Что у вас работает';
+
+  @override
+  String get insightsChangeMethod => 'Сменить метод';
+
+  @override
+  String get insightsSpeedTests => 'Последние тесты скорости';
+
+  @override
+  String get insightsNoSpeedTests => 'Тестов скорости пока нет';
+
+  @override
+  String get insightsRunSpeedTest => 'Запустить тест';
 
   @override
   String get insightsNoActivity =>
       'Пока нет активности. Подключитесь, и она появится здесь.';
+
+  @override
+  String get insightsPrivacyNote =>
+      'Хранится только на этом устройстве 7 дней и никуда не отправляется.';
+
+  @override
+  String get insightsClearHistory => 'Очистить историю';
+
+  @override
+  String get insightsClearConfirm =>
+      'Удалить историю Defyx на этом устройстве? Это нельзя отменить.';
+
+  @override
+  String get insightsClearYes => 'Удалить';
 
   @override
   String get insightsSecure => 'Соединение защищено';

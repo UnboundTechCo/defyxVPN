@@ -1479,51 +1479,141 @@
   },
   "insightsHeadlineIs": "is",
   "@insightsHeadlineIs": {
-    "description": "Insights headline, after the Defyx logo text (empty where the language needs none)"
+    "description": "Insights headline while connected, after the Defyx logo text (empty where the language needs none)"
   },
   "insightsHeadlineTrust": "yours to trust",
   "@insightsHeadlineTrust": {
-    "description": "Insights headline, second line"
+    "description": "Insights headline while connected, second line"
+  },
+  "insightsHeadlineYou": "You're",
+  "@insightsHeadlineYou": {
+    "description": "Insights headline while not connected, first line"
+  },
+  "insightsHeadlineUnprotected": "not protected",
+  "@insightsHeadlineUnprotected": {
+    "description": "Insights headline while not connected, second line"
+  },
+  "insightsConnect": "Connect",
+  "@insightsConnect": {
+    "description": "Insights: button that goes home and connects"
   },
   "insightsCheckConnected": "Connected to VPN",
   "@insightsCheckConnected": {
     "description": "Insights checklist item"
   },
-  "insightsCheckDns": "DNS is active",
-  "@insightsCheckDns": {
-    "description": "Insights checklist item"
-  },
-  "insightsCheckNoLeaks": "No DNS leaks",
-  "@insightsCheckNoLeaks": {
-    "description": "Insights checklist item"
+  "insightsCheckInternet": "Internet works through VPN",
+  "@insightsCheckInternet": {
+    "description": "Insights checklist item: a ping through the tunnel answered"
   },
   "insightsCheckLocation": "Location is hidden",
   "@insightsCheckLocation": {
-    "description": "Insights checklist item"
+    "description": "Insights checklist item: the exit country differs from the device's own"
   },
-  "insightsCheckIp": "IP is hidden",
-  "@insightsCheckIp": {
-    "description": "Insights checklist item"
+  "insightsAppearsFrom": "Sites see you in {country}",
+  "@insightsAppearsFrom": {
+    "description": "Insights: under the checklist, the exit country",
+    "placeholders": {
+      "country": {
+        "type": "String",
+        "example": "Germany"
+      }
+    }
   },
-  "insightsActivity": "Last 14 days activity",
+  "insightsActivity": "Last 7 days",
   "@insightsActivity": {
-    "description": "Insights: label above the 14-day bar chart of time connected"
+    "description": "Insights: label above the 7-day bar chart of time protected"
   },
-  "insightsTopProtocols": "Top protocols",
-  "@insightsTopProtocols": {
-    "description": "Insights: card listing the connection methods used most"
+  "insightsProtectedWeek": "Protected for {time}",
+  "@insightsProtectedWeek": {
+    "description": "Insights: total time protected in the last 7 days",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "12h 30m"
+      }
+    }
   },
-  "insightsTopLocations": "Top locations",
-  "@insightsTopLocations": {
-    "description": "Insights: card listing the exit countries used most"
+  "insightsDuration": "{hours}h {minutes}m",
+  "@insightsDuration": {
+    "description": "A duration in hours and minutes",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
   },
-  "insightsOther": "Other",
-  "@insightsOther": {
-    "description": "Insights: the rest of a top list"
+  "insightsMinutes": "{minutes}m",
+  "@insightsMinutes": {
+    "description": "A duration under an hour, in minutes",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsReliability": "Connected {successes} of {attempts} tries",
+  "@insightsReliability": {
+    "description": "Insights: how many connect attempts worked",
+    "placeholders": {
+      "successes": {
+        "type": "int"
+      },
+      "attempts": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsConnectTime": "Usually connects in {seconds}s",
+  "@insightsConnectTime": {
+    "description": "Insights: the average time a connect took",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsWhatWorks": "What works for you",
+  "@insightsWhatWorks": {
+    "description": "Insights: card of the connection methods that connected most"
+  },
+  "insightsChangeMethod": "Change method",
+  "@insightsChangeMethod": {
+    "description": "Insights: button to the connection method settings"
+  },
+  "insightsSpeedTests": "Recent speed tests",
+  "@insightsSpeedTests": {
+    "description": "Insights: card of the latest speed tests"
+  },
+  "insightsNoSpeedTests": "No speed tests yet",
+  "@insightsNoSpeedTests": {
+    "description": "Insights: shown when no speed test ran this week"
+  },
+  "insightsRunSpeedTest": "Run a test",
+  "@insightsRunSpeedTest": {
+    "description": "Insights: button to the speed test"
   },
   "insightsNoActivity": "No activity yet. Connect and it shows up here.",
   "@insightsNoActivity": {
-    "description": "Insights: shown instead of the chart before any connection was recorded"
+    "description": "Insights: shown instead of the chart before anything was recorded"
+  },
+  "insightsPrivacyNote": "Kept on this device only, for 7 days. Never sent anywhere.",
+  "@insightsPrivacyNote": {
+    "description": "Insights: where the history is kept"
+  },
+  "insightsClearHistory": "Clear history",
+  "@insightsClearHistory": {
+    "description": "Insights: button that deletes the history"
+  },
+  "insightsClearConfirm": "Delete the Defyx history on this device? You can't undo this.",
+  "@insightsClearConfirm": {
+    "description": "Insights: question before deleting the history"
+  },
+  "insightsClearYes": "Delete",
+  "@insightsClearYes": {
+    "description": "Insights: confirms deleting the history"
   },
   "insightsSecure": "Your connection is secure",
   "@insightsSecure": {

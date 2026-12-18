@@ -1,18 +1,22 @@
 import 'package:defyx_vpn/features/insights/domain/security_check.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_style.dart';
+import 'package:defyx_vpn/features/settings/domain/country_names.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// Each [SecurityCheck], ticked when it is in [passed].
+/// Each [SecurityCheck], ticked when [inputs] show it holds, then the
+/// country sites see.
 class SecurityChecklist extends StatelessWidget {
-  const SecurityChecklist({super.key, required this.passed});
+  const SecurityChecklist({super.key, required this.inputs});
 
-  final Set<SecurityCheck> passed;
+  final SecurityInputs inputs;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final passed = inputs.passed;
+    final exit = inputs.isSecure ? inputs.knownExit : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -25,16 +29,27 @@ class SecurityChecklist extends StatelessWidget {
               done: passed.contains(check),
             ),
           ),
+        if (exit != null) ...[
+          SizedBox(height: 6.h),
+          Text(
+            l10n.insightsAppearsFrom(_countryName(context, exit)),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: InsightsStyle.item(color: Colors.white70),
+          ),
+        ],
       ],
     );
   }
 
+  String _countryName(BuildContext context, String code) =>
+      CountryNames.of(code, Localizations.localeOf(context).languageCode) ??
+      code.toUpperCase();
+
   String _text(AppLocalizations l10n, SecurityCheck check) => switch (check) {
     SecurityCheck.connectedToVpn => l10n.insightsCheckConnected,
-    SecurityCheck.dnsActive => l10n.insightsCheckDns,
-    SecurityCheck.noDnsLeaks => l10n.insightsCheckNoLeaks,
+    SecurityCheck.internetThroughVpn => l10n.insightsCheckInternet,
     SecurityCheck.locationHidden => l10n.insightsCheckLocation,
-    SecurityCheck.ipHidden => l10n.insightsCheckIp,
   };
 }
 
@@ -60,7 +75,7 @@ class _CheckRow extends StatelessWidget {
           Flexible(
             child: Text(
               text.toUpperCase(),
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: InsightsStyle.item(color: color),
             ),

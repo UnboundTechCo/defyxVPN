@@ -969,35 +969,88 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insightsHeadlineTrust => 'yours to trust';
 
   @override
+  String get insightsHeadlineYou => 'You\'re';
+
+  @override
+  String get insightsHeadlineUnprotected => 'not protected';
+
+  @override
+  String get insightsConnect => 'Connect';
+
+  @override
   String get insightsCheckConnected => 'Connected to VPN';
 
   @override
-  String get insightsCheckDns => 'DNS is active';
-
-  @override
-  String get insightsCheckNoLeaks => 'No DNS leaks';
+  String get insightsCheckInternet => 'Internet works through VPN';
 
   @override
   String get insightsCheckLocation => 'Location is hidden';
 
   @override
-  String get insightsCheckIp => 'IP is hidden';
+  String insightsAppearsFrom(String country) {
+    return 'Sites see you in $country';
+  }
 
   @override
-  String get insightsActivity => 'Last 14 days activity';
+  String get insightsActivity => 'Last 7 days';
 
   @override
-  String get insightsTopProtocols => 'Top protocols';
+  String insightsProtectedWeek(String time) {
+    return 'Protected for $time';
+  }
 
   @override
-  String get insightsTopLocations => 'Top locations';
+  String insightsDuration(int hours, int minutes) {
+    return '${hours}h ${minutes}m';
+  }
 
   @override
-  String get insightsOther => 'Other';
+  String insightsMinutes(int minutes) {
+    return '${minutes}m';
+  }
+
+  @override
+  String insightsReliability(int successes, int attempts) {
+    return 'Connected $successes of $attempts tries';
+  }
+
+  @override
+  String insightsConnectTime(int seconds) {
+    return 'Usually connects in ${seconds}s';
+  }
+
+  @override
+  String get insightsWhatWorks => 'What works for you';
+
+  @override
+  String get insightsChangeMethod => 'Change method';
+
+  @override
+  String get insightsSpeedTests => 'Recent speed tests';
+
+  @override
+  String get insightsNoSpeedTests => 'No speed tests yet';
+
+  @override
+  String get insightsRunSpeedTest => 'Run a test';
 
   @override
   String get insightsNoActivity =>
       'No activity yet. Connect and it shows up here.';
+
+  @override
+  String get insightsPrivacyNote =>
+      'Kept on this device only, for 7 days. Never sent anywhere.';
+
+  @override
+  String get insightsClearHistory => 'Clear history';
+
+  @override
+  String get insightsClearConfirm =>
+      'Delete the Defyx history on this device? You can\'t undo this.';
+
+  @override
+  String get insightsClearYes => 'Delete';
 
   @override
   String get insightsSecure => 'Your connection is secure';

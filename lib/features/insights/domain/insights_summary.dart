@@ -1,97 +1,94 @@
-import 'package:defyx_vpn/features/insights/domain/usage_session.dart';
+import 'package:defyx_vpn/features/insights/domain/day_usage.dart';
+import 'package:defyx_vpn/features/insights/domain/insights_history.dart';
+import 'package:defyx_vpn/features/insights/domain/speed_record.dart';
 
-/// One row of a top list: a name and its share of the time, 0 to 1.
-typedef ShareEntry = ({String name, double share});
+/// A connection method's record: how often it was tried and connected.
+typedef MethodScore = ({String name, int attempts, int successes});
 
-/// What the Insights screen shows from the sessions of the last [days] days.
+/// What the Insights screen shows from an [InsightsHistory].
 class InsightsSummary {
   const InsightsSummary({
     required this.days,
     required this.daily,
-    required this.topProtocols,
-    required this.topLocations,
+    required this.attempts,
+    required this.successes,
+    required this.typicalConnectTime,
+    required this.methods,
+    required this.speeds,
   });
 
-  static const int dayCount = 14;
-  static const int topCount = 4;
-
-  /// The empty name: a top list's "other" row.
-  static const String other = '';
+  static const int dayCount = InsightsHistory.keepDays;
+  static const int methodCount = 4;
 
   /// Midnight of each day, oldest first; the last is today.
   final List<DateTime> days;
 
-  /// Time connected on each of [days].
+  /// Time protected on each of [days].
   final List<Duration> daily;
-  final List<ShareEntry> topProtocols;
-  final List<ShareEntry> topLocations;
+  final int attempts;
+  final int successes;
 
-  bool get isEmpty => daily.every((d) => d == Duration.zero);
+  /// The average time a successful connect took; null with none.
+  final Duration? typicalConnectTime;
 
-  factory InsightsSummary.from(List<UsageSession> sessions, DateTime now) {
-    final today = DateTime(now.year, now.month, now.day);
+  /// The methods that connected most, best first.
+  final List<MethodScore> methods;
+
+  /// The latest speed tests, newest first.
+  final List<SpeedRecord> speeds;
+
+  Duration get protectedTotal => daily.fold(Duration.zero, (a, b) => a + b);
+
+  bool get hasActivity => protectedTotal > Duration.zero || attempts > 0;
+
+  factory InsightsSummary.from(InsightsHistory history, DateTime now) {
     final days = [
       for (var i = dayCount - 1; i >= 0; i--)
-        DateTime(today.year, today.month, today.day - i),
+        DateTime(now.year, now.month, now.day - i),
     ];
-    final daily = List<Duration>.filled(dayCount, Duration.zero);
-    final recent = <UsageSession>[];
-    for (final session in sessions) {
-      final counted = _addByDay(session, days, daily);
-      if (counted) recent.add(session);
-    }
+    final byKey = {for (final d in history.days) d.day: d};
+    final recent = [
+      for (final day in days) byKey[DayUsage.keyOf(day)] ?? DayUsage(day: ''),
+    ];
+    final successes = recent.fold<int>(0, (n, d) => n + d.successes);
+    final connectSeconds = recent.fold<int>(0, (n, d) => n + d.connectSeconds);
+    final recentKeys = days.map(DayUsage.keyOf).toSet();
     return InsightsSummary(
       days: days,
-      daily: daily,
-      topProtocols: _top(recent, (s) => s.protocol),
-      topLocations: _top(recent, (s) => s.location),
+      daily: [for (final d in recent) Duration(seconds: d.protectedSeconds)],
+      attempts: recent.fold<int>(0, (n, d) => n + d.attempts),
+      successes: successes,
+      typicalConnectTime: successes == 0
+          ? null
+          : Duration(seconds: (connectSeconds / successes).round()),
+      methods: _methods(recent),
+      speeds: history.speeds
+          .where((s) => recentKeys.contains(s.day))
+          .toList()
+          .reversed
+          .toList(),
     );
   }
 
-  /// Adds [session]'s time to [daily], split at midnight. False when none
-  /// of it falls in [days].
-  static bool _addByDay(
-    UsageSession session,
-    List<DateTime> days,
-    List<Duration> daily,
-  ) {
-    var from = session.start;
-    final end = session.start.add(session.duration);
-    var counted = false;
-    while (from.isBefore(end)) {
-      final day = DateTime(from.year, from.month, from.day);
-      final next = DateTime(day.year, day.month, day.day + 1);
-      final until = next.isBefore(end) ? next : end;
-      final index = days.indexOf(day);
-      if (index >= 0) {
-        daily[index] += until.difference(from);
-        counted = true;
+  static List<MethodScore> _methods(List<DayUsage> days) {
+    final totals = <String, List<int>>{};
+    for (final day in days) {
+      for (final MapEntry(:key, :value) in day.methods.entries) {
+        final sum = totals.putIfAbsent(key, () => [0, 0]);
+        sum[0] += value[0];
+        sum[1] += value[1];
       }
-      from = until;
     }
-    return counted;
-  }
-
-  /// The [topCount] names with the most time, then [other] with the rest.
-  static List<ShareEntry> _top(
-    List<UsageSession> sessions,
-    String Function(UsageSession) nameOf,
-  ) {
-    final seconds = <String, int>{};
-    var total = 0;
-    for (final session in sessions) {
-      final s = session.duration.inSeconds;
-      seconds.update(nameOf(session), (v) => v + s, ifAbsent: () => s);
-      total += s;
-    }
-    if (total == 0) return const [];
-    final named = seconds.entries.where((e) => e.key != other).toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-    final top = named.take(topCount).toList();
-    final rest = total - top.fold<int>(0, (sum, e) => sum + e.value);
-    return [
-      for (final e in top) (name: e.key, share: e.value / total),
-      if (rest > 0) (name: other, share: rest / total),
-    ];
+    final scores =
+        [
+          for (final MapEntry(:key, :value) in totals.entries)
+            (name: key, attempts: value[0], successes: value[1]),
+        ]..sort((a, b) {
+          final bySuccesses = b.successes.compareTo(a.successes);
+          return bySuccesses != 0
+              ? bySuccesses
+              : a.attempts.compareTo(b.attempts);
+        });
+    return scores.take(methodCount).toList();
   }
 }

@@ -1,15 +1,38 @@
+import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/features/insights/data/usage_history_store.dart';
+import 'package:defyx_vpn/features/insights/domain/home_region.dart';
 import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 
 final usageHistoryStoreProvider = Provider<UsageHistoryStore>(
   (ref) => UsageHistoryStore(),
 );
 
-/// The last two weeks of connections, for the Insights screen.
+/// Whether this device keeps an Insights history. Not on TV, which is often
+/// shared.
+final insightsHistoryEnabledProvider = Provider<bool>((ref) => !TvSupport.isTv);
+
+/// The last week, for the Insights screen.
 final insightsSummaryProvider = FutureProvider.autoDispose<InsightsSummary>((
   ref,
 ) async {
-  final sessions = await ref.watch(usageHistoryStoreProvider).load();
-  return InsightsSummary.from(sessions, DateTime.now());
+  final history = await ref.watch(usageHistoryStoreProvider).load();
+  return InsightsSummary.from(history, DateTime.now());
 });
+
+/// The device's own country, from its time zone; null when unknown.
+final homeCountryProvider = FutureProvider<String?>((ref) async {
+  try {
+    final zone = await FlutterTimezone.getLocalTimezone();
+    return HomeRegion.ofTimeZone(zone.identifier);
+  } catch (_) {
+    return null;
+  }
+});
+
+/// Deletes the whole Insights history.
+Future<void> clearInsightsHistory(WidgetRef ref) async {
+  await ref.read(usageHistoryStoreProvider).clear();
+  ref.invalidate(insightsSummaryProvider);
+}
