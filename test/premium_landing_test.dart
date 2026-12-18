@@ -116,7 +116,7 @@ void main() {
     final router = _router(DefyxVPNRoutes.main.route);
     await _pump(tester, router, loggedIn: false);
 
-    expect(find.byType(DefyxNavItem), findsNWidgets(4));
+    expect(find.byType(DefyxNavItem), findsNWidgets(5));
 
     await tester.tap(_navItem(AppScreen.premium));
     await tester.pumpAndSettle();
@@ -130,7 +130,7 @@ void main() {
 
     expect(find.byType(PremiumLandingScreen), findsNothing);
     expect(find.text('home'), findsOneWidget);
-    expect(find.byType(DefyxNavItem), findsNWidgets(4));
+    expect(find.byType(DefyxNavItem), findsNWidgets(5));
   });
 
   testWidgets('opened on its own, the × goes Home', (tester) async {
