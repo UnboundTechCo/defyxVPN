@@ -1472,5 +1472,65 @@
         "example": "Tutorials"
       }
     }
+  },
+  "insightsTitle": "Insights",
+  "@insightsTitle": {
+    "description": "Quick menu item and title of the Insights screen (connection security and usage)"
+  },
+  "insightsHeadlineIs": "is",
+  "@insightsHeadlineIs": {
+    "description": "Insights headline, after the Defyx logo text (empty where the language needs none)"
+  },
+  "insightsHeadlineTrust": "yours to trust",
+  "@insightsHeadlineTrust": {
+    "description": "Insights headline, second line"
+  },
+  "insightsCheckConnected": "Connected to VPN",
+  "@insightsCheckConnected": {
+    "description": "Insights checklist item"
+  },
+  "insightsCheckDns": "DNS is active",
+  "@insightsCheckDns": {
+    "description": "Insights checklist item"
+  },
+  "insightsCheckNoLeaks": "No DNS leaks",
+  "@insightsCheckNoLeaks": {
+    "description": "Insights checklist item"
+  },
+  "insightsCheckLocation": "Location is hidden",
+  "@insightsCheckLocation": {
+    "description": "Insights checklist item"
+  },
+  "insightsCheckIp": "IP is hidden",
+  "@insightsCheckIp": {
+    "description": "Insights checklist item"
+  },
+  "insightsActivity": "Last 14 days activity",
+  "@insightsActivity": {
+    "description": "Insights: label above the 14-day bar chart of time connected"
+  },
+  "insightsTopProtocols": "Top protocols",
+  "@insightsTopProtocols": {
+    "description": "Insights: card listing the connection methods used most"
+  },
+  "insightsTopLocations": "Top locations",
+  "@insightsTopLocations": {
+    "description": "Insights: card listing the exit countries used most"
+  },
+  "insightsOther": "Other",
+  "@insightsOther": {
+    "description": "Insights: the rest of a top list"
+  },
+  "insightsNoActivity": "No activity yet. Connect and it shows up here.",
+  "@insightsNoActivity": {
+    "description": "Insights: shown instead of the chart before any connection was recorded"
+  },
+  "insightsSecure": "Your connection is secure",
+  "@insightsSecure": {
+    "description": "Screen-reader label of the Insights shield while connected"
+  },
+  "insightsNotSecure": "Your connection isn't secure",
+  "@insightsNotSecure": {
+    "description": "Screen-reader label of the Insights shield while not connected"
   }
 }

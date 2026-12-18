@@ -80,8 +80,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -89,9 +88,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1841,6 +1838,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Would you like to stop receiving stories from the {topic} topic?'**
   String storyMuteTopicQuestion(String topic);
+
+  /// Quick menu item and title of the Insights screen (connection security and usage)
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get insightsTitle;
+
+  /// Insights headline, after the Defyx logo text (empty where the language needs none)
+  ///
+  /// In en, this message translates to:
+  /// **'is'**
+  String get insightsHeadlineIs;
+
+  /// Insights headline, second line
+  ///
+  /// In en, this message translates to:
+  /// **'yours to trust'**
+  String get insightsHeadlineTrust;
+
+  /// Insights checklist item
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to VPN'**
+  String get insightsCheckConnected;
+
+  /// Insights checklist item
+  ///
+  /// In en, this message translates to:
+  /// **'DNS is active'**
+  String get insightsCheckDns;
+
+  /// Insights checklist item
+  ///
+  /// In en, this message translates to:
+  /// **'No DNS leaks'**
+  String get insightsCheckNoLeaks;
+
+  /// Insights checklist item
+  ///
+  /// In en, this message translates to:
+  /// **'Location is hidden'**
+  String get insightsCheckLocation;
+
+  /// Insights checklist item
+  ///
+  /// In en, this message translates to:
+  /// **'IP is hidden'**
+  String get insightsCheckIp;
+
+  /// Insights: label above the 14-day bar chart of time connected
+  ///
+  /// In en, this message translates to:
+  /// **'Last 14 days activity'**
+  String get insightsActivity;
+
+  /// Insights: card listing the connection methods used most
+  ///
+  /// In en, this message translates to:
+  /// **'Top protocols'**
+  String get insightsTopProtocols;
+
+  /// Insights: card listing the exit countries used most
+  ///
+  /// In en, this message translates to:
+  /// **'Top locations'**
+  String get insightsTopLocations;
+
+  /// Insights: the rest of a top list
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get insightsOther;
+
+  /// Insights: shown instead of the chart before any connection was recorded
+  ///
+  /// In en, this message translates to:
+  /// **'No activity yet. Connect and it shows up here.'**
+  String get insightsNoActivity;
+
+  /// Screen-reader label of the Insights shield while connected
+  ///
+  /// In en, this message translates to:
+  /// **'Your connection is secure'**
+  String get insightsSecure;
+
+  /// Screen-reader label of the Insights shield while not connected
+  ///
+  /// In en, this message translates to:
+  /// **'Your connection isn\'t secure'**
+  String get insightsNotSecure;
 }
 
 class _AppLocalizationsDelegate

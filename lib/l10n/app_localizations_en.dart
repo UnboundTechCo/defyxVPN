@@ -958,4 +958,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String storyMuteTopicQuestion(String topic) {
     return 'Would you like to stop receiving stories from the $topic topic?';
   }
+
+  @override
+  String get insightsTitle => 'Insights';
+
+  @override
+  String get insightsHeadlineIs => 'is';
+
+  @override
+  String get insightsHeadlineTrust => 'yours to trust';
+
+  @override
+  String get insightsCheckConnected => 'Connected to VPN';
+
+  @override
+  String get insightsCheckDns => 'DNS is active';
+
+  @override
+  String get insightsCheckNoLeaks => 'No DNS leaks';
+
+  @override
+  String get insightsCheckLocation => 'Location is hidden';
+
+  @override
+  String get insightsCheckIp => 'IP is hidden';
+
+  @override
+  String get insightsActivity => 'Last 14 days activity';
+
+  @override
+  String get insightsTopProtocols => 'Top protocols';
+
+  @override
+  String get insightsTopLocations => 'Top locations';
+
+  @override
+  String get insightsOther => 'Other';
+
+  @override
+  String get insightsNoActivity =>
+      'No activity yet. Connect and it shows up here.';
+
+  @override
+  String get insightsSecure => 'Your connection is secure';
+
+  @override
+  String get insightsNotSecure => 'Your connection isn\'t secure';
 }

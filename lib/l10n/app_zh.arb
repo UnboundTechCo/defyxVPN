@@ -290,5 +290,20 @@
   "storyMuteQuestion": "不再显示类似的故事？",
   "storyMuteYes": "是的！",
   "storyMuteCancel": "取消",
-  "storyMuteTopicQuestion": "不再显示“{topic}”主题的故事？"
+  "storyMuteTopicQuestion": "不再显示“{topic}”主题的故事？",
+  "insightsTitle": "洞察",
+  "insightsHeadlineIs": "",
+  "insightsHeadlineTrust": "值得你信赖",
+  "insightsCheckConnected": "已连接 VPN",
+  "insightsCheckDns": "DNS 已启用",
+  "insightsCheckNoLeaks": "无 DNS 泄漏",
+  "insightsCheckLocation": "位置已隐藏",
+  "insightsCheckIp": "IP 已隐藏",
+  "insightsActivity": "最近 14 天活动",
+  "insightsTopProtocols": "常用协议",
+  "insightsTopLocations": "常用位置",
+  "insightsOther": "其他",
+  "insightsNoActivity": "暂无活动。连接后会显示在这里。",
+  "insightsSecure": "连接安全",
+  "insightsNotSecure": "连接不安全"
 }

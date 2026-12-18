@@ -290,5 +290,20 @@
   "storyMuteQuestion": "Больше не показывать похожие истории?",
   "storyMuteYes": "Да!",
   "storyMuteCancel": "Отмена",
-  "storyMuteTopicQuestion": "Больше не показывать истории из темы «{topic}»?"
+  "storyMuteTopicQuestion": "Больше не показывать истории из темы «{topic}»?",
+  "insightsTitle": "Статистика",
+  "insightsHeadlineIs": "",
+  "insightsHeadlineTrust": "заслуживает доверия",
+  "insightsCheckConnected": "Подключено к VPN",
+  "insightsCheckDns": "DNS активен",
+  "insightsCheckNoLeaks": "Нет утечек DNS",
+  "insightsCheckLocation": "Местоположение скрыто",
+  "insightsCheckIp": "IP скрыт",
+  "insightsActivity": "Активность за 14 дней",
+  "insightsTopProtocols": "Топ протоколов",
+  "insightsTopLocations": "Топ локаций",
+  "insightsOther": "Другое",
+  "insightsNoActivity": "Пока нет активности. Подключитесь, и она появится здесь.",
+  "insightsSecure": "Соединение защищено",
+  "insightsNotSecure": "Соединение не защищено"
 }

@@ -950,4 +950,49 @@ class AppLocalizationsFa extends AppLocalizations {
   String storyMuteTopicQuestion(String topic) {
     return 'دیگه استوری‌های موضوع «$topic» رو نشونت ندیم؟';
   }
+
+  @override
+  String get insightsTitle => 'آمار من';
+
+  @override
+  String get insightsHeadlineIs => '';
+
+  @override
+  String get insightsHeadlineTrust => 'رفیق مطمئنته';
+
+  @override
+  String get insightsCheckConnected => 'به VPN وصلی';
+
+  @override
+  String get insightsCheckDns => 'DNS فعاله';
+
+  @override
+  String get insightsCheckNoLeaks => 'DNS نشتی نداره';
+
+  @override
+  String get insightsCheckLocation => 'موقعیتت مخفیه';
+
+  @override
+  String get insightsCheckIp => 'آی‌پی‌ات مخفیه';
+
+  @override
+  String get insightsActivity => 'فعالیت ۱۴ روز گذشته';
+
+  @override
+  String get insightsTopProtocols => 'پروتکل‌های پرکاربرد';
+
+  @override
+  String get insightsTopLocations => 'لوکیشن‌های پرکاربرد';
+
+  @override
+  String get insightsOther => 'بقیه';
+
+  @override
+  String get insightsNoActivity => 'هنوز چیزی نیست. وصل شو تا اینجا ببینیش.';
+
+  @override
+  String get insightsSecure => 'اتصالت امنه';
+
+  @override
+  String get insightsNotSecure => 'اتصالت امن نیست';
 }

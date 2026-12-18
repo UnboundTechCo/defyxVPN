@@ -290,5 +290,20 @@
   "storyMuteQuestion": "دیگه استوری‌های مشابه رو نشونت ندیم؟",
   "storyMuteYes": "آره!",
   "storyMuteCancel": "بی‌خیال",
-  "storyMuteTopicQuestion": "دیگه استوری‌های موضوع «{topic}» رو نشونت ندیم؟"
+  "storyMuteTopicQuestion": "دیگه استوری‌های موضوع «{topic}» رو نشونت ندیم؟",
+  "insightsTitle": "آمار من",
+  "insightsHeadlineIs": "",
+  "insightsHeadlineTrust": "رفیق مطمئنته",
+  "insightsCheckConnected": "به VPN وصلی",
+  "insightsCheckDns": "DNS فعاله",
+  "insightsCheckNoLeaks": "DNS نشتی نداره",
+  "insightsCheckLocation": "موقعیتت مخفیه",
+  "insightsCheckIp": "آی‌پی‌ات مخفیه",
+  "insightsActivity": "فعالیت ۱۴ روز گذشته",
+  "insightsTopProtocols": "پروتکل‌های پرکاربرد",
+  "insightsTopLocations": "لوکیشن‌های پرکاربرد",
+  "insightsOther": "بقیه",
+  "insightsNoActivity": "هنوز چیزی نیست. وصل شو تا اینجا ببینیش.",
+  "insightsSecure": "اتصالت امنه",
+  "insightsNotSecure": "اتصالت امن نیست"
 }

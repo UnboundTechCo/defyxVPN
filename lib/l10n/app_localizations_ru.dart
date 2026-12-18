@@ -966,4 +966,50 @@ class AppLocalizationsRu extends AppLocalizations {
   String storyMuteTopicQuestion(String topic) {
     return 'Больше не показывать истории из темы «$topic»?';
   }
+
+  @override
+  String get insightsTitle => 'Статистика';
+
+  @override
+  String get insightsHeadlineIs => '';
+
+  @override
+  String get insightsHeadlineTrust => 'заслуживает доверия';
+
+  @override
+  String get insightsCheckConnected => 'Подключено к VPN';
+
+  @override
+  String get insightsCheckDns => 'DNS активен';
+
+  @override
+  String get insightsCheckNoLeaks => 'Нет утечек DNS';
+
+  @override
+  String get insightsCheckLocation => 'Местоположение скрыто';
+
+  @override
+  String get insightsCheckIp => 'IP скрыт';
+
+  @override
+  String get insightsActivity => 'Активность за 14 дней';
+
+  @override
+  String get insightsTopProtocols => 'Топ протоколов';
+
+  @override
+  String get insightsTopLocations => 'Топ локаций';
+
+  @override
+  String get insightsOther => 'Другое';
+
+  @override
+  String get insightsNoActivity =>
+      'Пока нет активности. Подключитесь, и она появится здесь.';
+
+  @override
+  String get insightsSecure => 'Соединение защищено';
+
+  @override
+  String get insightsNotSecure => 'Соединение не защищено';
 }

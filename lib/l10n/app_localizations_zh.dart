@@ -910,4 +910,49 @@ class AppLocalizationsZh extends AppLocalizations {
   String storyMuteTopicQuestion(String topic) {
     return '不再显示“$topic”主题的故事？';
   }
+
+  @override
+  String get insightsTitle => '洞察';
+
+  @override
+  String get insightsHeadlineIs => '';
+
+  @override
+  String get insightsHeadlineTrust => '值得你信赖';
+
+  @override
+  String get insightsCheckConnected => '已连接 VPN';
+
+  @override
+  String get insightsCheckDns => 'DNS 已启用';
+
+  @override
+  String get insightsCheckNoLeaks => '无 DNS 泄漏';
+
+  @override
+  String get insightsCheckLocation => '位置已隐藏';
+
+  @override
+  String get insightsCheckIp => 'IP 已隐藏';
+
+  @override
+  String get insightsActivity => '最近 14 天活动';
+
+  @override
+  String get insightsTopProtocols => '常用协议';
+
+  @override
+  String get insightsTopLocations => '常用位置';
+
+  @override
+  String get insightsOther => '其他';
+
+  @override
+  String get insightsNoActivity => '暂无活动。连接后会显示在这里。';
+
+  @override
+  String get insightsSecure => '连接安全';
+
+  @override
+  String get insightsNotSecure => '连接不安全';
 }
