@@ -8,6 +8,7 @@ import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/app/shell/navbar/defyx_navbar.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/defyx_nav_item.dart';
 import 'package:defyx_vpn/app/router/app_screen_provider.dart';
+import 'package:defyx_vpn/app/router/premium_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,15 +60,12 @@ GoRouter _router(String initialLocation) => GoRouter(
           builder: (_, _) => const Scaffold(body: Text('home')),
         ),
         GoRoute(
-          path: DefyxVPNRoutes.premium.route,
-          builder: (_, _) => const PremiumLandingScreen(),
-        ),
-        GoRoute(
           path: DefyxVPNRoutes.premiumMarketplace.route,
           builder: (_, _) => const Scaffold(body: Text('marketplace')),
         ),
       ],
     ),
+    premiumRoute(),
   ],
 );
 
@@ -106,12 +104,15 @@ Future<ProviderContainer> _pump(
   return container;
 }
 
+final _close = find.byKey(const ValueKey('premium-close'));
+
 Finder _navItem(AppScreen screen) => find.byWidgetPredicate(
   (widget) => widget is DefyxNavItem && widget.screen == screen,
 );
 
 void main() {
-  testWidgets('the crown in the nav bar opens the Premium tab', (tester) async {
+  testWidgets('the crown opens Premium over the screen and its nav bar; '
+      'the × closes it back there', (tester) async {
     final router = _router(DefyxVPNRoutes.main.route);
     await _pump(tester, router, loggedIn: false);
 
@@ -121,10 +122,29 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(PremiumLandingScreen), findsOneWidget);
+    expect(find.byType(DefyxNavItem), findsNothing);
+    expect(find.text('home'), findsNothing);
+
+    await tester.tap(_close);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PremiumLandingScreen), findsNothing);
+    expect(find.text('home'), findsOneWidget);
+    expect(find.byType(DefyxNavItem), findsNWidgets(4));
+  });
+
+  testWidgets('opened on its own, the × goes Home', (tester) async {
+    final router = _router(DefyxVPNRoutes.premium.route);
+    await _pump(tester, router, loggedIn: false);
+
+    await tester.tap(_close);
+    await tester.pumpAndSettle();
+
     expect(
-      tester.widget<DefyxNavItem>(_navItem(AppScreen.premium)).current,
-      AppScreen.premium,
+      router.routerDelegate.currentConfiguration.uri.path,
+      DefyxVPNRoutes.main.route,
     );
+    expect(find.text('home'), findsOneWidget);
   });
 
   for (final (loggedIn, label, tab) in [

@@ -1,6 +1,44 @@
 import 'package:defyx_vpn/core/theme/app_icons.dart';
+import 'package:defyx_vpn/core/tv/tv_support.dart';
+import 'package:defyx_vpn/shared/widgets/buttons/round_close_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+/// The Premium page's top row: the close button on the left and the title
+/// in the middle. The button stays on the left in RTL locales too, as menus
+/// never change sides.
+class PremiumLandingHeader extends StatelessWidget {
+  const PremiumLandingHeader({
+    super.key,
+    required this.title,
+    required this.onClose,
+  });
+
+  final String title;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            // The nav bar is covered here, so on TV focus starts on it.
+            child: RoundCloseButton(
+              key: const ValueKey('premium-close'),
+              onTap: onClose,
+              autofocus: TvSupport.isTv,
+            ),
+          ),
+        ),
+        PremiumHeading(title: title),
+      ],
+    );
+  }
+}
 
 /// The "Premium" title with the crown over its first letter.
 class PremiumHeading extends StatelessWidget {
