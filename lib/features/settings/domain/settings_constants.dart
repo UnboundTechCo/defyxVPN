@@ -49,4 +49,7 @@ abstract class SettingsMessage {
 abstract class SettingsStorageKey {
   static const appSettings = 'app_settings_v2';
   static const splitTunnel = 'split_tunnel_v1';
+  // Set once Auto Reconnect was turned on for an install, see
+  // withAutoReconnectTurnedOnOnce.
+  static const autoReconnectDefault = 'auto_reconnect_default_v1';
 }

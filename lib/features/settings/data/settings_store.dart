@@ -4,6 +4,7 @@ import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_interface.dart';
 import 'package:defyx_vpn/core/telemetry/crash/crash_reporting_service.dart';
+import 'package:defyx_vpn/features/settings/data/auto_reconnect_default.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_group.dart';
 
@@ -29,6 +30,11 @@ class SettingsStore {
       return null;
     }
   }
+
+  /// [loadGroups], with defaults that changed since they were saved
+  /// brought up to date.
+  Future<Map<String, SettingsGroup>?> loadCurrentGroups() async =>
+      withAutoReconnectTurnedOnOnce(_storage, await loadGroups());
 
   /// The saved group [groupId], or null when it isn't saved. Throws when
   /// the saved settings don't parse.
