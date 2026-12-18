@@ -944,35 +944,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insightsHeadlineTrust => '值得你信赖';
 
   @override
-  String get insightsHeadlineYou => '你';
-
-  @override
-  String get insightsHeadlineUnprotected => '当前未受保护';
-
-  @override
-  String get insightsConnect => '连接';
-
-  @override
   String get insightsCheckConnected => '已连接 VPN';
-
-  @override
-  String get insightsCheckInternet => '网络经由 VPN 畅通';
 
   @override
   String get insightsCheckLocation => '位置已隐藏';
 
   @override
-  String insightsAppearsFrom(String country) {
-    return '网站看到你在 $country';
+  String get insightsCheckDnsActive => 'DNS 已生效';
+
+  @override
+  String get insightsCheckNoDnsLeaks => '无 DNS 泄漏';
+
+  @override
+  String get insightsCheckIpHidden => 'IP 已隐藏';
+
+  @override
+  String get insightsCheckPassed => '已通过';
+
+  @override
+  String get insightsCheckFailed => '未受保护';
+
+  @override
+  String get insightsCheckUnknown => '尚未检查';
+
+  @override
+  String insightsActivityDays(int days) {
+    return '最近 $days 天的活动';
   }
 
   @override
-  String get insightsActivity => '最近 7 天';
+  String get insightsTopProtocols => '常用协议';
 
   @override
-  String insightsProtectedWeek(String time) {
-    return '受保护 $time';
-  }
+  String get insightsTopLocations => '常用位置';
+
+  @override
+  String get insightsOther => '其他';
 
   @override
   String insightsDuration(int hours, int minutes) {
@@ -985,35 +992,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String insightsReliability(int successes, int attempts) {
-    return '$attempts 次尝试中成功 $successes 次';
-  }
-
-  @override
-  String insightsConnectTime(int seconds) {
-    return '通常 $seconds 秒内连上';
-  }
-
-  @override
-  String get insightsWhatWorks => '对你有效的方式';
-
-  @override
-  String get insightsChangeMethod => '更换方式';
-
-  @override
-  String get insightsSpeedTests => '最近的测速';
-
-  @override
-  String get insightsNoSpeedTests => '还没有测速';
-
-  @override
-  String get insightsRunSpeedTest => '去测速';
-
-  @override
   String get insightsNoActivity => '暂无活动。连接后会显示在这里。';
 
   @override
-  String get insightsPrivacyNote => '仅在本设备保存 7 天，不会发送到任何地方。';
+  String get insightsPrivacyNote => '仅在本设备保存 14 天，不会发送到任何地方。';
 
   @override
   String get insightsClearHistory => '清除记录';

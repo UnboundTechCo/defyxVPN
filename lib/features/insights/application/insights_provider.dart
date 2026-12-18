@@ -13,7 +13,7 @@ final usageHistoryStoreProvider = Provider<UsageHistoryStore>(
 /// shared.
 final insightsHistoryEnabledProvider = Provider<bool>((ref) => !TvSupport.isTv);
 
-/// The last week, for the Insights screen.
+/// The last two weeks, for the Insights screen.
 final insightsSummaryProvider = FutureProvider.autoDispose<InsightsSummary>((
   ref,
 ) async {

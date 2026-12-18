@@ -985,35 +985,42 @@ class AppLocalizationsFa extends AppLocalizations {
   String get insightsHeadlineTrust => 'رفیق مطمئنته';
 
   @override
-  String get insightsHeadlineYou => 'الان';
-
-  @override
-  String get insightsHeadlineUnprotected => 'امن نیستی';
-
-  @override
-  String get insightsConnect => 'وصل شو';
-
-  @override
   String get insightsCheckConnected => 'به VPN وصلی';
-
-  @override
-  String get insightsCheckInternet => 'اینترنت از VPN رد می‌شه';
 
   @override
   String get insightsCheckLocation => 'موقعیتت مخفیه';
 
   @override
-  String insightsAppearsFrom(String country) {
-    return 'سایت‌ها فکر می‌کنن تو $country هستی';
+  String get insightsCheckDnsActive => 'DNS فعاله';
+
+  @override
+  String get insightsCheckNoDnsLeaks => 'DNS نشت نمی‌کنه';
+
+  @override
+  String get insightsCheckIpHidden => 'IPت مخفیه';
+
+  @override
+  String get insightsCheckPassed => 'اوکیه';
+
+  @override
+  String get insightsCheckFailed => 'محافظت نمی‌شه';
+
+  @override
+  String get insightsCheckUnknown => 'هنوز چک نشده';
+
+  @override
+  String insightsActivityDays(int days) {
+    return 'فعالیت $days روز گذشته';
   }
 
   @override
-  String get insightsActivity => '۷ روز گذشته';
+  String get insightsTopProtocols => 'پروتکل‌های برتر';
 
   @override
-  String insightsProtectedWeek(String time) {
-    return '$time امن بودی';
-  }
+  String get insightsTopLocations => 'لوکیشن‌های برتر';
+
+  @override
+  String get insightsOther => 'بقیه';
 
   @override
   String insightsDuration(int hours, int minutes) {
@@ -1026,36 +1033,11 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String insightsReliability(int successes, int attempts) {
-    return 'از $attempts بار، $successes بار وصل شدی';
-  }
-
-  @override
-  String insightsConnectTime(int seconds) {
-    return 'معمولاً تو $seconds ثانیه وصل می‌شی';
-  }
-
-  @override
-  String get insightsWhatWorks => 'چی برات جواب می‌ده';
-
-  @override
-  String get insightsChangeMethod => 'عوض کردن روش';
-
-  @override
-  String get insightsSpeedTests => 'تست‌های سرعت اخیر';
-
-  @override
-  String get insightsNoSpeedTests => 'هنوز تست سرعت نگرفتی';
-
-  @override
-  String get insightsRunSpeedTest => 'یه تست بگیر';
-
-  @override
   String get insightsNoActivity => 'هنوز چیزی نیست. وصل شو تا اینجا ببینیش.';
 
   @override
   String get insightsPrivacyNote =>
-      'فقط ۷ روز روی همین دستگاه می‌مونه و هیچ‌جا فرستاده نمی‌شه.';
+      'فقط ۱۴ روز روی همین دستگاه می‌مونه و هیچ‌جا فرستاده نمی‌شه.';
 
   @override
   String get insightsClearHistory => 'پاک کردن تاریخچه';

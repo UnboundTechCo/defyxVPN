@@ -1,8 +1,9 @@
 import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
 import 'package:defyx_vpn/features/insights/application/insights_provider.dart';
 import 'package:defyx_vpn/features/insights/domain/security_check.dart';
-import 'package:defyx_vpn/features/insights/presentation/widgets/connect_prompt.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/insights_entrance.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_header.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/insights_style.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_usage.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/security_checklist.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/security_shield.dart';
@@ -15,19 +16,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// How safe the connection is now, and how the VPN did on this device in
-/// the last week.
+/// the last two weeks (Figma "Insights").
 class InsightsScreen extends ConsumerWidget {
   const InsightsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final status = ref.watch(conn.connectionStateProvider).status;
+    final status = ref.watch(
+      conn.connectionStateProvider.select((s) => s.status),
+    );
     final inputs = _securityInputs(ref, status);
     final summary = ref.watch(insightsHistoryEnabledProvider)
         ? ref.watch(insightsSummaryProvider).valueOrNull
         : null;
+    final side = InsightsStyle.sidePadding;
     return MainScreenBackground(
-      tone: status.backgroundTone,
+      tone: BackgroundTone.insights,
       child: SafeArea(
         bottom: false,
         child: Align(
@@ -36,29 +40,39 @@ class InsightsScreen extends ConsumerWidget {
             constraints: BoxConstraints(maxWidth: 393.w),
             child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(
-                24.w,
-                45.h,
-                24.w,
+                side,
+                20.h,
+                side,
                 NavBarMetrics.coveredHeight(context) + 16.h,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  InsightsHeader(secure: inputs.isSecure),
-                  SizedBox(height: 24.h),
-                  Row(
-                    children: [
-                      SecurityShield(secure: inputs.isSecure),
-                      SizedBox(width: 24.w),
-                      Expanded(child: SecurityChecklist(inputs: inputs)),
-                    ],
+                  const InsightsEntrance(order: 0, child: InsightsHeader()),
+                  SizedBox(height: 40.h),
+                  InsightsEntrance(
+                    order: 1,
+                    // The shield and the checks keep their sides in every
+                    // locale, as menus do.
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Row(
+                        children: [
+                          SecurityShield(secure: inputs.isSecure),
+                          Expanded(
+                            child: Align(
+                              alignment: const Alignment(0.7, 0),
+                              child: SecurityChecklist(inputs: inputs),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  if (_canConnect(status)) ...[
-                    SizedBox(height: 20.h),
-                    const ConnectPrompt(),
+                  if (summary != null) ...[
+                    SizedBox(height: 30.h),
+                    InsightsUsage(summary: summary, order: 2),
                   ],
-                  SizedBox(height: 24.h),
-                  if (summary != null) InsightsUsage(summary: summary),
                 ],
               ),
             ),
@@ -72,17 +86,12 @@ class InsightsScreen extends ConsumerWidget {
   /// connected, as the home screen does.
   SecurityInputs _securityInputs(WidgetRef ref, conn.ConnectionStatus status) {
     final connected = status == conn.ConnectionStatus.connected;
-    final ping = ref.watch(pingProvider).replaceAll(RegExp(r'[^0-9]'), '');
+    final exit = connected ? ref.watch(flagProvider) : null;
     return SecurityInputs(
       status: status,
-      pingMs: connected ? int.tryParse(ping) ?? 0 : 0,
-      exitCountry: connected ? ref.watch(flagProvider).valueOrNull : null,
+      exitCountry: exit?.valueOrNull,
       homeCountry: ref.watch(homeCountryProvider).valueOrNull,
+      exitPending: exit?.isLoading ?? false,
     );
   }
-
-  bool _canConnect(conn.ConnectionStatus status) =>
-      status == conn.ConnectionStatus.disconnected ||
-      status == conn.ConnectionStatus.error ||
-      status == conn.ConnectionStatus.noInternet;
 }

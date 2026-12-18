@@ -4,72 +4,54 @@ import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// "Defyx is / yours to trust" while [secure]; "You're / not protected"
-/// otherwise, in the home header's type.
+/// "Defyx is / yours to trust", a size up from the home header. The shield
+/// and the checks under it say whether the connection is secure.
 class InsightsHeader extends StatelessWidget {
-  const InsightsHeader({super.key, required this.secure});
-
-  final bool secure;
+  const InsightsHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final lineStyle = TextStyle(
-      fontSize: AppTheme.statusHeadlineFontSize.sp,
+    final size = (AppTheme.statusHeadlineFontSize * 1.25).sp;
+    final style = TextStyle(
+      fontSize: size,
       fontFamily: AppTheme.fontFamily,
       fontWeight: FontWeight.w400,
       color: Colors.white,
+      height: 1.2,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (secure)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              // The logo text reads the same way in every locale.
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: RichText(
-                  text: TextSpan(
-                    children: [
-                      _logoSpan(l10n.headerTitleFirst, 35, FontWeight.w700),
-                      _logoSpan(l10n.headerTitleRest, 32, FontWeight.w400),
-                    ],
-                  ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            // The logo text reads the same way in every locale.
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(
+                l10n.headerTitleFirst + l10n.headerTitleRest,
+                style: style.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: InsightsStyle.headline,
                 ),
               ),
-              if (l10n.insightsHeadlineIs.isNotEmpty) ...[
-                SizedBox(width: 6.w),
-                Text(l10n.insightsHeadlineIs, style: lineStyle),
-              ],
+            ),
+            if (l10n.insightsHeadlineIs.isNotEmpty) ...[
+              SizedBox(width: size * 0.25),
+              Text(l10n.insightsHeadlineIs, style: style),
             ],
-          )
-        else
-          Text(l10n.insightsHeadlineYou, style: lineStyle),
+          ],
+        ),
         Text(
-          secure
-              ? l10n.insightsHeadlineTrust
-              : l10n.insightsHeadlineUnprotected,
+          l10n.insightsHeadlineTrust,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: secure
-              ? lineStyle
-              : lineStyle.copyWith(fontWeight: FontWeight.w700),
+          style: style,
         ),
       ],
     );
   }
-
-  TextSpan _logoSpan(String text, double size, FontWeight weight) => TextSpan(
-    text: text,
-    style: TextStyle(
-      fontSize: size.sp,
-      fontFamily: AppTheme.fontFamily,
-      fontWeight: weight,
-      color: InsightsStyle.headline,
-    ),
-  );
 }

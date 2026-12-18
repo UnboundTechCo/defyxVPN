@@ -1902,35 +1902,11 @@ abstract class AppLocalizations {
   /// **'yours to trust'**
   String get insightsHeadlineTrust;
 
-  /// Insights headline while not connected, first line
-  ///
-  /// In en, this message translates to:
-  /// **'You\'re'**
-  String get insightsHeadlineYou;
-
-  /// Insights headline while not connected, second line
-  ///
-  /// In en, this message translates to:
-  /// **'not protected'**
-  String get insightsHeadlineUnprotected;
-
-  /// Insights: button that goes home and connects
-  ///
-  /// In en, this message translates to:
-  /// **'Connect'**
-  String get insightsConnect;
-
   /// Insights checklist item
   ///
   /// In en, this message translates to:
   /// **'Connected to VPN'**
   String get insightsCheckConnected;
-
-  /// Insights checklist item: a ping through the tunnel answered
-  ///
-  /// In en, this message translates to:
-  /// **'Internet works through VPN'**
-  String get insightsCheckInternet;
 
   /// Insights checklist item: the exit country differs from the device's own
   ///
@@ -1938,23 +1914,65 @@ abstract class AppLocalizations {
   /// **'Location is hidden'**
   String get insightsCheckLocation;
 
-  /// Insights: under the checklist, the exit country
+  /// Insights checklist item: lookups go through the VPN's DNS
   ///
   /// In en, this message translates to:
-  /// **'Sites see you in {country}'**
-  String insightsAppearsFrom(String country);
+  /// **'DNS is active'**
+  String get insightsCheckDnsActive;
 
-  /// Insights: label above the 7-day bar chart of time protected
+  /// Insights checklist item: no lookups leave outside the VPN
   ///
   /// In en, this message translates to:
-  /// **'Last 7 days'**
-  String get insightsActivity;
+  /// **'No DNS leaks'**
+  String get insightsCheckNoDnsLeaks;
 
-  /// Insights: total time protected in the last 7 days
+  /// Insights checklist item: sites see the VPN's address, not the device's
   ///
   /// In en, this message translates to:
-  /// **'Protected for {time}'**
-  String insightsProtectedWeek(String time);
+  /// **'IP is hidden'**
+  String get insightsCheckIpHidden;
+
+  /// Screen-reader state of an Insights check that passed
+  ///
+  /// In en, this message translates to:
+  /// **'passed'**
+  String get insightsCheckPassed;
+
+  /// Screen-reader state of an Insights check that failed
+  ///
+  /// In en, this message translates to:
+  /// **'not protected'**
+  String get insightsCheckFailed;
+
+  /// Screen-reader state of an Insights check nothing measured yet
+  ///
+  /// In en, this message translates to:
+  /// **'not checked yet'**
+  String get insightsCheckUnknown;
+
+  /// Insights: label above the bar chart of time protected each day
+  ///
+  /// In en, this message translates to:
+  /// **'Last {days} days activity'**
+  String insightsActivityDays(int days);
+
+  /// Insights: label of the card listing the methods used most
+  ///
+  /// In en, this message translates to:
+  /// **'Top protocols'**
+  String get insightsTopProtocols;
+
+  /// Insights: label of the card listing the exit countries used most
+  ///
+  /// In en, this message translates to:
+  /// **'Top locations'**
+  String get insightsTopLocations;
+
+  /// Insights: the last row of a top list, all the rest together
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get insightsOther;
 
   /// A duration in hours and minutes
   ///
@@ -1968,48 +1986,6 @@ abstract class AppLocalizations {
   /// **'{minutes}m'**
   String insightsMinutes(int minutes);
 
-  /// Insights: how many connect attempts worked
-  ///
-  /// In en, this message translates to:
-  /// **'Connected {successes} of {attempts} tries'**
-  String insightsReliability(int successes, int attempts);
-
-  /// Insights: the average time a connect took
-  ///
-  /// In en, this message translates to:
-  /// **'Usually connects in {seconds}s'**
-  String insightsConnectTime(int seconds);
-
-  /// Insights: card of the connection methods that connected most
-  ///
-  /// In en, this message translates to:
-  /// **'What works for you'**
-  String get insightsWhatWorks;
-
-  /// Insights: button to the connection method settings
-  ///
-  /// In en, this message translates to:
-  /// **'Change method'**
-  String get insightsChangeMethod;
-
-  /// Insights: card of the latest speed tests
-  ///
-  /// In en, this message translates to:
-  /// **'Recent speed tests'**
-  String get insightsSpeedTests;
-
-  /// Insights: shown when no speed test ran this week
-  ///
-  /// In en, this message translates to:
-  /// **'No speed tests yet'**
-  String get insightsNoSpeedTests;
-
-  /// Insights: button to the speed test
-  ///
-  /// In en, this message translates to:
-  /// **'Run a test'**
-  String get insightsRunSpeedTest;
-
   /// Insights: shown instead of the chart before anything was recorded
   ///
   /// In en, this message translates to:
@@ -2019,7 +1995,7 @@ abstract class AppLocalizations {
   /// Insights: where the history is kept
   ///
   /// In en, this message translates to:
-  /// **'Kept on this device only, for 7 days. Never sent anywhere.'**
+  /// **'Kept on this device only, for 14 days. Never sent anywhere.'**
   String get insightsPrivacyNote;
 
   /// Insights: button that deletes the history

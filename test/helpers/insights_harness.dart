@@ -1,9 +1,8 @@
+import 'package:defyx_vpn/app/app_frame.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
 import 'package:defyx_vpn/features/insights/application/insights_provider.dart';
-import 'package:defyx_vpn/features/insights/domain/insights_history.dart';
 import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
-import 'package:defyx_vpn/features/insights/domain/speed_record.dart';
 import 'package:defyx_vpn/features/insights/presentation/insights_screen.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
@@ -14,6 +13,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+export 'insights_fixtures.dart';
+
 class _FixedConnection extends ConnectionStateNotifier {
   _FixedConnection(this.status);
 
@@ -23,45 +24,34 @@ class _FixedConnection extends ConnectionStateNotifier {
   ConnectionState build() => ConnectionState(status: status);
 }
 
-/// A made-up week: protected time each day, attempts over three methods and
-/// two speed tests.
-InsightsHistory sampleHistory(DateTime now) {
-  var history = const InsightsHistory();
-  for (var i = 0; i < 7; i++) {
-    final day = DateTime(now.year, now.month, now.day - i, 9);
-    history = history
-        .addProtected(day, day.add(Duration(minutes: 20 + (i * 37) % 180)))
-        .addAttempt(
-          day,
-          connected: true,
-          method: 'XRAY',
-          took: Duration(seconds: 4 + i),
-        )
-        .addAttempt(
-          day,
-          connected: i.isEven,
-          method: 'WARP',
-          took: const Duration(seconds: 9),
-        );
-  }
-  final today =
-      '${now.year}-${now.month.toString().padLeft(2, '0')}-'
-      '${now.day.toString().padLeft(2, '0')}';
-  return history
-      .addAttempt(now, connected: false, method: 'PSIPHON')
-      .addSpeed(SpeedRecord(day: today, download: 18.4, upload: 6.2, ping: 92))
-      .addSpeed(SpeedRecord(day: today, download: 24.9, upload: 8.1, ping: 85));
-}
+/// The screen's providers, fixed: [status], [summary], at home in Iran
+/// and leaving from Germany.
+List<Override> insightsOverrides(
+  ConnectionStatus status,
+  InsightsSummary summary, {
+  bool history = true,
+}) => [
+  connectionStateProvider.overrideWith(() => _FixedConnection(status)),
+  insightsSummaryProvider.overrideWith((ref) async => summary),
+  insightsHistoryEnabledProvider.overrideWithValue(history),
+  homeCountryProvider.overrideWith((ref) async => 'ir'),
+  flagProvider.overrideWith((ref) async => 'de'),
+];
 
-/// Pumps the Insights screen at /insights, with /main showing "home".
+/// Pumps the Insights screen on a [size] screen, with the design size the
+/// app picks for it. With [settle] false it stops after the entrance, for
+/// screens that keep animating. Without [history] it is as on TV.
 Future<void> pumpInsights(
   WidgetTester tester, {
   required ConnectionStatus status,
   required InsightsSummary summary,
   Locale locale = const Locale('en'),
+  Size size = const Size(393, 852),
+  bool settle = true,
+  bool history = true,
   List<Override> overrides = const [],
 }) async {
-  tester.view.physicalSize = const Size(393, 852);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   tester.binding.defaultBinaryMessenger.setMockStreamHandler(
@@ -75,28 +65,18 @@ Future<void> pumpInsights(
         path: DefyxVPNRoutes.insights.route,
         builder: (_, _) => const InsightsScreen(),
       ),
-      for (final route in [
-        DefyxVPNRoutes.main,
-        DefyxVPNRoutes.settings,
-        DefyxVPNRoutes.speedTest,
-      ])
-        GoRoute(path: route.route, builder: (_, _) => Text(route.name)),
     ],
   );
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        connectionStateProvider.overrideWith(() => _FixedConnection(status)),
-        insightsSummaryProvider.overrideWith((ref) async => summary),
-        insightsHistoryEnabledProvider.overrideWithValue(true),
-        homeCountryProvider.overrideWith((ref) async => 'ir'),
-        flagProvider.overrideWith((ref) async => 'de'),
-        pingProvider.overrideWith((ref) => '85'),
+        ...insightsOverrides(status, summary, history: history),
         ...overrides,
       ],
       child: ScreenUtilInit(
-        designSize: const Size(393, 852),
+        designSize: appDesignSize(size),
         builder: (_, _) => MaterialApp.router(
+          debugShowCheckedModeBanner: false,
           routerConfig: router,
           locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -105,5 +85,10 @@ Future<void> pumpInsights(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+  }
 }

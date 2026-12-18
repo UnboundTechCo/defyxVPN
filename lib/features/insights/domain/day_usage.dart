@@ -1,104 +1,67 @@
-/// One day's totals for the Insights screen. Only totals: no times of day
-/// and no countries, so a phone searched later shows little.
+/// One day's protected time for the Insights screen: the total, and how it
+/// split over connection methods and exit countries. No times of day, no
+/// addresses, no servers: only country codes and method names.
 class DayUsage {
   const DayUsage({
     required this.day,
     this.protectedSeconds = 0,
-    this.attempts = 0,
-    this.successes = 0,
-    this.connectSeconds = 0,
     this.methods = const {},
+    this.exits = const {},
   });
 
   /// The day as `yyyy-mm-dd`, in local time.
   final String day;
   final int protectedSeconds;
 
-  /// Connect attempts that ended connected or failed (cancels don't count).
-  final int attempts;
-  final int successes;
+  /// Seconds protected per connection method group.
+  final Map<String, int> methods;
 
-  /// How long the successful attempts took, added up.
-  final int connectSeconds;
-
-  /// Per connection method group: [attempts, successes].
-  final Map<String, List<int>> methods;
+  /// Seconds protected per exit country code.
+  final Map<String, int> exits;
 
   static String keyOf(DateTime time) =>
       '${time.year.toString().padLeft(4, '0')}-'
       '${time.month.toString().padLeft(2, '0')}-'
       '${time.day.toString().padLeft(2, '0')}';
 
-  DayUsage addProtected(int seconds) => _copy(protectedSeconds: seconds);
+  /// Adds [seconds] protected through [method] from [exit]; either may be
+  /// empty when it isn't known, and then counts only in the total.
+  DayUsage addProtected(int seconds, {String method = '', String exit = ''}) =>
+      DayUsage(
+        day: day,
+        protectedSeconds: protectedSeconds + seconds,
+        methods: _add(methods, method, seconds),
+        exits: _add(exits, exit, seconds),
+      );
 
-  /// Counts an attempt that [connected] (in [seconds]) or failed, for
-  /// [method] when it is known.
-  DayUsage addAttempt({
-    required bool connected,
-    required String method,
-    int seconds = 0,
-  }) {
-    final next = {
-      for (final e in methods.entries) e.key: [...e.value],
-    };
-    if (method.isNotEmpty) {
-      final counts = next.putIfAbsent(method, () => [0, 0]);
-      counts[0]++;
-      if (connected) counts[1]++;
-    }
-    return _copy(
-      attempts: 1,
-      successes: connected ? 1 : 0,
-      connectSeconds: connected ? seconds : 0,
-      methods: next,
-    );
+  static Map<String, int> _add(Map<String, int> map, String key, int value) {
+    if (key.isEmpty) return map;
+    return {...map, key: (map[key] ?? 0) + value};
   }
-
-  DayUsage _copy({
-    int protectedSeconds = 0,
-    int attempts = 0,
-    int successes = 0,
-    int connectSeconds = 0,
-    Map<String, List<int>>? methods,
-  }) => DayUsage(
-    day: day,
-    protectedSeconds: this.protectedSeconds + protectedSeconds,
-    attempts: this.attempts + attempts,
-    successes: this.successes + successes,
-    connectSeconds: this.connectSeconds + connectSeconds,
-    methods: methods ?? this.methods,
-  );
 
   Map<String, Object> toJson() => {
     'd': day,
     'p': protectedSeconds,
-    'a': attempts,
-    's': successes,
-    'c': connectSeconds,
     'm': methods,
+    'x': exits,
   };
 
   /// Null for an entry that isn't a day, so one bad entry drops alone.
+  /// Reads the first version too, whose per-method counts it drops.
   static DayUsage? fromJson(Object? json) {
     if (json is! Map || json['d'] is! String) return null;
-    int number(String key) => json[key] is int ? json[key] as int : 0;
-    final methods = <String, List<int>>{};
-    final raw = json['m'];
-    if (raw is Map) {
-      for (final MapEntry(:key, :value) in raw.entries) {
-        if (key is String && value is List && value.length == 2) {
-          final counts = value.whereType<int>().toList();
-          if (counts.length == 2) methods[key] = counts;
-        }
-      }
-    }
+    final protected = json['p'];
     return DayUsage(
       day: json['d'] as String,
-      protectedSeconds: number('p'),
-      attempts: number('a'),
-      successes: number('s'),
-      connectSeconds: number('c'),
-      methods: methods,
+      protectedSeconds: protected is int ? protected : 0,
+      methods: _seconds(json['m']),
+      exits: _seconds(json['x']),
     );
   }
+
+  static Map<String, int> _seconds(Object? raw) => {
+    if (raw is Map)
+      for (final MapEntry(:key, :value) in raw.entries)
+        if (key is String && value is int) key: value,
+  };
 }
