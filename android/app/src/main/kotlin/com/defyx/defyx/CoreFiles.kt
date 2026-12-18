@@ -1,4 +1,4 @@
-package com.defyx.defyx
+package de.unboundtech.defyxvpn
 
 import android.content.Context
 import java.io.File
