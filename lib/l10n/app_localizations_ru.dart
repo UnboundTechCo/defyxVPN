@@ -966,4 +966,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String storyMuteTopicQuestion(String topic) {
     return 'Больше не показывать истории из темы «$topic»?';
   }
+
+  @override
+  String get setupWizardTitle => 'Начало работы';
+
+  @override
+  String get setupWizardIntro =>
+      'Вы впервые открыли Defyx: эти шаги по порядку подготовят всё к работе.';
+
+  @override
+  String setupWizardStepLabel(int number) {
+    return 'ШАГ $number';
+  }
+
+  @override
+  String get setupWizardStepProfile => 'Создание профиля';
+
+  @override
+  String get setupWizardStepFlowline => 'Загрузка Flowline';
+
+  @override
+  String get setupWizardStepConfiguration => 'Настройка';
 }

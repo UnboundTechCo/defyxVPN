@@ -1472,5 +1472,35 @@
         "example": "Tutorials"
       }
     }
+  },
+  "setupWizardTitle": "Get Started",
+  "@setupWizardTitle": {
+    "description": "Title of the first-run setup wizard shown after the privacy notice"
+  },
+  "setupWizardIntro": "For your first time using Defyx, these steps will guide you through the setup step by step.",
+  "@setupWizardIntro": {
+    "description": "Text under the setup wizard's title"
+  },
+  "setupWizardStepLabel": "STEP {number}",
+  "@setupWizardStepLabel": {
+    "description": "Small label above each setup wizard step",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "setupWizardStepProfile": "Create Profile",
+  "@setupWizardStepProfile": {
+    "description": "Setup wizard step: the VPN profile is created"
+  },
+  "setupWizardStepFlowline": "Fetch Flowline",
+  "@setupWizardStepFlowline": {
+    "description": "Setup wizard step: connection settings (Flowline) are fetched"
+  },
+  "setupWizardStepConfiguration": "Configuration",
+  "@setupWizardStepConfiguration": {
+    "description": "Setup wizard step: preferences are updated"
   }
 }

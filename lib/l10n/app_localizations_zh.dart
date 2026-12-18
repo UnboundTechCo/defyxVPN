@@ -910,4 +910,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String storyMuteTopicQuestion(String topic) {
     return '不再显示“$topic”主题的故事？';
   }
+
+  @override
+  String get setupWizardTitle => '开始使用';
+
+  @override
+  String get setupWizardIntro => '这是你第一次使用 Defyx，以下步骤将逐步完成设置。';
+
+  @override
+  String setupWizardStepLabel(int number) {
+    return '第 $number 步';
+  }
+
+  @override
+  String get setupWizardStepProfile => '创建配置文件';
+
+  @override
+  String get setupWizardStepFlowline => '获取 Flowline';
+
+  @override
+  String get setupWizardStepConfiguration => '配置';
 }

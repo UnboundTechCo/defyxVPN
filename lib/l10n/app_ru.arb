@@ -290,5 +290,11 @@
   "storyMuteQuestion": "Больше не показывать похожие истории?",
   "storyMuteYes": "Да!",
   "storyMuteCancel": "Отмена",
-  "storyMuteTopicQuestion": "Больше не показывать истории из темы «{topic}»?"
+  "storyMuteTopicQuestion": "Больше не показывать истории из темы «{topic}»?",
+  "setupWizardTitle": "Начало работы",
+  "setupWizardIntro": "Вы впервые открыли Defyx: эти шаги по порядку подготовят всё к работе.",
+  "setupWizardStepLabel": "ШАГ {number}",
+  "setupWizardStepProfile": "Создание профиля",
+  "setupWizardStepFlowline": "Загрузка Flowline",
+  "setupWizardStepConfiguration": "Настройка"
 }
