@@ -8,6 +8,7 @@ import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/dino_ga
 import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/main_screen_ad_box.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/next_config/next_config_slider.dart';
 import 'package:defyx_vpn/core/platform/animation_service.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/insights_shortcut.dart';
 import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -138,6 +139,9 @@ class MainScreenLayout extends StatelessWidget {
               right: 0,
               child: HeaderShadow(visible: showHeaderShadow),
             ),
+            // Temporary way to Insights, above the header, on the right in
+            // every locale.
+            Positioned(top: 4.h, right: 24.w, child: const InsightsShortcut()),
             Positioned(
               left: assistant ? 24.w : 0,
               right: besideAssistant,
