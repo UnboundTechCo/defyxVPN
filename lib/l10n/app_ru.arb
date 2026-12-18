@@ -296,5 +296,6 @@
   "setupWizardStepLabel": "ШАГ {number}",
   "setupWizardStepProfile": "Создание профиля",
   "setupWizardStepFlowline": "Загрузка Flowline",
-  "setupWizardStepConfiguration": "Настройка"
+  "setupWizardStepConfiguration": "Настройка",
+  "notificationOpenLink": "Открыть"
 }

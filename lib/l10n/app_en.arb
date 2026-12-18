@@ -1502,5 +1502,9 @@
   "setupWizardStepConfiguration": "Configuration",
   "@setupWizardStepConfiguration": {
     "description": "Setup wizard step: preferences are updated"
+  },
+  "notificationOpenLink": "Open",
+  "@notificationOpenLink": {
+    "description": "Button in a notification from the Defyx team that opens its link"
   }
 }

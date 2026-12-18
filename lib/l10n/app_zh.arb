@@ -296,5 +296,6 @@
   "setupWizardStepLabel": "第 {number} 步",
   "setupWizardStepProfile": "创建配置文件",
   "setupWizardStepFlowline": "获取 Flowline",
-  "setupWizardStepConfiguration": "配置"
+  "setupWizardStepConfiguration": "配置",
+  "notificationOpenLink": "打开"
 }

@@ -1877,6 +1877,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Configuration'**
   String get setupWizardStepConfiguration;
+
+  /// Button in a notification from the Defyx team that opens its link
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get notificationOpenLink;
 }
 
 class _AppLocalizationsDelegate

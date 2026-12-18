@@ -971,4 +971,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get setupWizardStepConfiguration => 'به‌روز کردن تنظیمات';
+
+  @override
+  String get notificationOpenLink => 'بازش کن';
 }

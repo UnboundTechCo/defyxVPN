@@ -930,4 +930,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get setupWizardStepConfiguration => '配置';
+
+  @override
+  String get notificationOpenLink => '打开';
 }

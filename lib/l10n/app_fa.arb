@@ -296,5 +296,6 @@
   "setupWizardStepLabel": "مرحله {number}",
   "setupWizardStepProfile": "ساختن پروفایل",
   "setupWizardStepFlowline": "گرفتن فلولاین",
-  "setupWizardStepConfiguration": "به‌روز کردن تنظیمات"
+  "setupWizardStepConfiguration": "به‌روز کردن تنظیمات",
+  "notificationOpenLink": "بازش کن"
 }

@@ -979,4 +979,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupWizardStepConfiguration => 'Configuration';
+
+  @override
+  String get notificationOpenLink => 'Open';
 }

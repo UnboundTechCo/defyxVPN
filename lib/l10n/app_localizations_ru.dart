@@ -987,4 +987,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get setupWizardStepConfiguration => 'Настройка';
+
+  @override
+  String get notificationOpenLink => 'Открыть';
 }
