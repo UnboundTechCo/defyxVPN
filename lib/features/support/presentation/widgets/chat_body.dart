@@ -30,8 +30,8 @@ class ChatBody extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final tickets = ref.watch(assistantTicketsAllowedProvider);
     void openForm() => SupportEntry.openForm(title: l10n.support);
-    // Leaving home closes the chat.
-    void getPremium() => context.go(DefyxVPNRoutes.premium.route);
+    // Over home; closing Premium comes back here.
+    void getPremium() => context.push(DefyxVPNRoutes.premium.route);
     final chat = ref.watch(assistantChatProvider);
     if (signInFailed || (chat.hasError && !chat.isLoading)) {
       return ChatNotice(

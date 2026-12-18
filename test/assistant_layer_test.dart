@@ -39,6 +39,28 @@ void main() {
     expect(assistantButton, findsOneWidget);
   });
 
+  testWidgets('the × on top of the chat closes it', (tester) async {
+    final container = await pumpAssistantLayer(
+      tester,
+      home: ValueNotifier(true),
+    );
+    await tester.tap(assistantButton);
+    await tester.pumpAndSettle();
+
+    final close = find.byKey(const ValueKey('assistant-close'));
+    expect(close, findsOneWidget);
+    expect(
+      tester.getBottomLeft(close).dy,
+      lessThanOrEqualTo(tester.getTopLeft(assistantPanel).dy),
+    );
+
+    await tester.tap(close);
+    await tester.pumpAndSettle();
+    expect(container.read(assistantOpenProvider), isFalse);
+    expect(assistantPanel, findsNothing);
+    expect(assistantButton, findsOneWidget);
+  });
+
   testWidgets('the button shows in every connection state', (tester) async {
     final container = await pumpAssistantLayer(
       tester,

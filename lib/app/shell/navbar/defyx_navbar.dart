@@ -114,7 +114,9 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
                             icon: "nav_premium",
                             current: currentScreen,
                             outlined: menuOpen,
-                            onTap: () => _go(DefyxVPNRoutes.premium),
+                            // Over the current screen; its × comes back.
+                            onTap: () =>
+                                context.push(DefyxVPNRoutes.premium.route),
                             focusNode: _premiumFocusNode,
                           ),
                         ],
