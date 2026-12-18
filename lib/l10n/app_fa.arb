@@ -290,5 +290,6 @@
   "storyMuteQuestion": "دیگه استوری‌های مشابه رو نشونت ندیم؟",
   "storyMuteYes": "آره!",
   "storyMuteCancel": "بی‌خیال",
-  "storyMuteTopicQuestion": "دیگه استوری‌های موضوع «{topic}» رو نشونت ندیم؟"
+  "storyMuteTopicQuestion": "دیگه استوری‌های موضوع «{topic}» رو نشونت ندیم؟",
+  "notificationOpenLink": "بازش کن"
 }

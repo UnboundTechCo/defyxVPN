@@ -1472,5 +1472,9 @@
         "example": "Tutorials"
       }
     }
+  },
+  "notificationOpenLink": "Open",
+  "@notificationOpenLink": {
+    "description": "Button in a notification from the Defyx team that opens its link"
   }
 }

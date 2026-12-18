@@ -1841,6 +1841,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Would you like to stop receiving stories from the {topic} topic?'**
   String storyMuteTopicQuestion(String topic);
+
+  /// Button in a notification from the Defyx team that opens its link
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get notificationOpenLink;
 }
 
 class _AppLocalizationsDelegate

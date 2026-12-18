@@ -5,6 +5,7 @@ import 'package:defyx_vpn/features/ads/application/ad_readiness_coordinator.dart
 import 'package:defyx_vpn/features/home/application/home_ui_port.dart';
 import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
 import 'package:defyx_vpn/features/home/presentation/dialogs/privacy_notice_dialog.dart';
+import 'package:defyx_vpn/features/home/presentation/notification_presenter.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn.dart';
@@ -15,14 +16,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// What the main screen does once it is first shown: check the desktop
 /// gateway, reconnect, ask for privacy consent, run a pending tile tap,
-/// auto-connect on desktop and look for updates.
+/// auto-connect on desktop, show team notifications and look for updates.
 class MainScreenStartup {
-  MainScreenStartup(this._ref, this._logic);
+  MainScreenStartup(this._ref, this._logic, this._notifications);
 
   static bool _gatewayVerified = false;
 
   final WidgetRef _ref;
   final MainScreenLogic _logic;
+  final NotificationPresenter _notifications;
 
   /// Set once the start-up checks ran: tile taps wait for them.
   bool tileActionsReady = false;
@@ -74,6 +76,9 @@ class MainScreenStartup {
     }
 
     onChecksDone();
+
+    // Not over the privacy notice: they then wait for the next start.
+    if (!askedPrivacy && context.mounted) _notifications.start(context);
 
     if (!(Platform.isAndroid || Platform.isIOS)) {
       await _logic.triggerAutoConnectIfEnabled();

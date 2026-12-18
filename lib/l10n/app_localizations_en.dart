@@ -958,4 +958,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String storyMuteTopicQuestion(String topic) {
     return 'Would you like to stop receiving stories from the $topic topic?';
   }
+
+  @override
+  String get notificationOpenLink => 'Open';
 }

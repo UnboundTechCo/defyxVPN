@@ -14,7 +14,8 @@ class FlowlineSaver {
   /// Called right after the flowline settings are written.
   final void Function() onSettingsSaved;
 
-  /// Saves the advertise, settings, tips and version data of [decoded].
+  /// Saves the advertise, settings, notifications, tips and version data
+  /// of [decoded].
   Future<void> savePayload(Map<dynamic, dynamic> decoded) async {
     final advertiseStorageMap = {'api_advertise': decoded['advertise']};
     final appBuildType = GlobalVars.appBuildType;
@@ -25,6 +26,11 @@ class FlowlineSaver {
         (decoded['settings'] as Map<String, dynamic>?) ?? <String, dynamic>{};
     await _storage.writeMap(apiAvertiseKey, advertiseStorageMap);
     await _storage.writeMap(flowlineSettingsKey, settingsStorageMap);
+    // Before onSettingsSaved: its revision makes the app read them again.
+    await _storage.write(
+      apiNotificationsKey,
+      json.encode(notificationsOf(decoded)),
+    );
     onSettingsSaved();
 
     // Save tips if available
@@ -45,6 +51,12 @@ class FlowlineSaver {
     };
 
     await _storage.writeMap(apiVersionParametersKey, versionStorageMap);
+  }
+
+  /// The payload's `notifications`; none when it has no such list.
+  static List<dynamic> notificationsOf(Map<dynamic, dynamic> decoded) {
+    final notifications = decoded['notifications'];
+    return notifications is List ? notifications : const [];
   }
 
   /// Saves the connection methods.

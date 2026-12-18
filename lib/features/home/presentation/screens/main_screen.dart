@@ -8,6 +8,8 @@ import 'package:defyx_vpn/features/home/presentation/secret_tap_handler.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/dino/dino_game.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/main_screen_layout.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/main_screen_startup.dart';
+import 'package:defyx_vpn/features/notifications/application/notifications_provider.dart';
+import 'package:defyx_vpn/features/home/presentation/notification_presenter.dart';
 import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/tray_connection_toggle.dart';
@@ -29,6 +31,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   ConnectionStatus? _previousConnectionStatus;
   late MainScreenLogic _logic;
   late MainScreenStartup _startup;
+  late final NotificationPresenter _notifications;
   late final Widget _adsWidget;
   late SecretTapHandler _secretTapHandler;
   late final AppLifecycleListener _updateLifecycle;
@@ -39,7 +42,8 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   void initState() {
     super.initState();
     _logic = MainScreenLogic(ref);
-    _startup = MainScreenStartup(ref, _logic);
+    _notifications = NotificationPresenter(ref);
+    _startup = MainScreenStartup(ref, _logic, _notifications);
     _updateLifecycle = AppLifecycleListener(onResume: _checkForUpdates);
     _secretTapHandler = SecretTapHandler(
       ref.read(homeUiPortProvider).showAppLogs,
@@ -130,6 +134,11 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     );
 
     final shouldShowAd = _shouldShowAd;
+
+    // A notification that arrives with a new flowline shows right away.
+    ref.listen(pendingNotificationProvider, (_, _) {
+      _notifications.present(context);
+    });
 
     ref.listen<VpnTileAction?>(vpnTileActionProvider, (_, action) {
       if (action != null && _startup.tileActionsReady) {

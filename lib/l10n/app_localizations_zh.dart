@@ -910,4 +910,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String storyMuteTopicQuestion(String topic) {
     return '不再显示“$topic”主题的故事？';
   }
+
+  @override
+  String get notificationOpenLink => '打开';
 }

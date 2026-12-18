@@ -290,5 +290,6 @@
   "storyMuteQuestion": "Больше не показывать похожие истории?",
   "storyMuteYes": "Да!",
   "storyMuteCancel": "Отмена",
-  "storyMuteTopicQuestion": "Больше не показывать истории из темы «{topic}»?"
+  "storyMuteTopicQuestion": "Больше не показывать истории из темы «{topic}»?",
+  "notificationOpenLink": "Открыть"
 }

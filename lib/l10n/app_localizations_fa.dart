@@ -950,4 +950,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String storyMuteTopicQuestion(String topic) {
     return 'دیگه استوری‌های موضوع «$topic» رو نشونت ندیم؟';
   }
+
+  @override
+  String get notificationOpenLink => 'بازش کن';
 }

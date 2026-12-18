@@ -12,3 +12,5 @@ const String premiumPlanExpiryKey = 'premium_plan_expiry';
 const String walletBalanceKey = 'wallet_balance';
 const String walletCurrencyKey = 'wallet_currency';
 const String flowlineSettingsKey = 'flowline_settings';
+const String apiNotificationsKey = 'api_notifications';
+const String notificationsSeenKey = 'notifications_seen';

@@ -1,9 +1,10 @@
 import 'package:defyx_vpn/features/app_update/domain/update_version.dart';
+import 'package:defyx_vpn/features/notifications/domain/app_notification.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// What the main screen shows from other features: the ad box, the update
-/// dialog and the app logs. app/ provides it (AppHomeUi), so home doesn't
+/// dialog, team notifications and the app logs. app/ provides it (AppHomeUi), so home doesn't
 /// import their screens.
 abstract interface class HomeUiPort {
   /// The ad box. Built once per screen and kept in one place in the tree.
@@ -14,6 +15,12 @@ abstract interface class HomeUiPort {
   Future<void> checkForUpdates(
     BuildContext context,
     Future<UpdateCheck> Function() checkForUpdate,
+  );
+
+  /// Shows [notification] until the user closes it.
+  Future<void> showNotification(
+    BuildContext context,
+    AppNotification notification,
   );
 
   /// Opens the app logs over the screen.

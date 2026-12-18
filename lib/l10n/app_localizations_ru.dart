@@ -966,4 +966,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String storyMuteTopicQuestion(String topic) {
     return 'Больше не показывать истории из темы «$topic»?';
   }
+
+  @override
+  String get notificationOpenLink => 'Открыть';
 }

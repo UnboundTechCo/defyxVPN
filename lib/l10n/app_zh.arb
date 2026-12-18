@@ -290,5 +290,6 @@
   "storyMuteQuestion": "不再显示类似的故事？",
   "storyMuteYes": "是的！",
   "storyMuteCancel": "取消",
-  "storyMuteTopicQuestion": "不再显示“{topic}”主题的故事？"
+  "storyMuteTopicQuestion": "不再显示“{topic}”主题的故事？",
+  "notificationOpenLink": "打开"
 }
