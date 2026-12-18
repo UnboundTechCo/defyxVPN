@@ -1883,6 +1883,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open'**
   String get notificationOpenLink;
+
+  /// Quick menu item and title of the Insights screen (connection security and usage)
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get insightsTitle;
+
+  /// Insights headline while connected, after the Defyx logo text (empty where the language needs none)
+  ///
+  /// In en, this message translates to:
+  /// **'is'**
+  String get insightsHeadlineIs;
+
+  /// Insights headline while connected, second line
+  ///
+  /// In en, this message translates to:
+  /// **'yours to trust'**
+  String get insightsHeadlineTrust;
+
+  /// Insights headline while not connected, first line
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re'**
+  String get insightsHeadlineYou;
+
+  /// Insights headline while not connected, second line
+  ///
+  /// In en, this message translates to:
+  /// **'not protected'**
+  String get insightsHeadlineUnprotected;
+
+  /// Insights: button that goes home and connects
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get insightsConnect;
+
+  /// Insights checklist item
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to VPN'**
+  String get insightsCheckConnected;
+
+  /// Insights checklist item: a ping through the tunnel answered
+  ///
+  /// In en, this message translates to:
+  /// **'Internet works through VPN'**
+  String get insightsCheckInternet;
+
+  /// Insights checklist item: the exit country differs from the device's own
+  ///
+  /// In en, this message translates to:
+  /// **'Location is hidden'**
+  String get insightsCheckLocation;
+
+  /// Insights: under the checklist, the exit country
+  ///
+  /// In en, this message translates to:
+  /// **'Sites see you in {country}'**
+  String insightsAppearsFrom(String country);
+
+  /// Insights: label above the 7-day bar chart of time protected
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get insightsActivity;
+
+  /// Insights: total time protected in the last 7 days
+  ///
+  /// In en, this message translates to:
+  /// **'Protected for {time}'**
+  String insightsProtectedWeek(String time);
+
+  /// A duration in hours and minutes
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String insightsDuration(int hours, int minutes);
+
+  /// A duration under an hour, in minutes
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m'**
+  String insightsMinutes(int minutes);
+
+  /// Insights: how many connect attempts worked
+  ///
+  /// In en, this message translates to:
+  /// **'Connected {successes} of {attempts} tries'**
+  String insightsReliability(int successes, int attempts);
+
+  /// Insights: the average time a connect took
+  ///
+  /// In en, this message translates to:
+  /// **'Usually connects in {seconds}s'**
+  String insightsConnectTime(int seconds);
+
+  /// Insights: card of the connection methods that connected most
+  ///
+  /// In en, this message translates to:
+  /// **'What works for you'**
+  String get insightsWhatWorks;
+
+  /// Insights: button to the connection method settings
+  ///
+  /// In en, this message translates to:
+  /// **'Change method'**
+  String get insightsChangeMethod;
+
+  /// Insights: card of the latest speed tests
+  ///
+  /// In en, this message translates to:
+  /// **'Recent speed tests'**
+  String get insightsSpeedTests;
+
+  /// Insights: shown when no speed test ran this week
+  ///
+  /// In en, this message translates to:
+  /// **'No speed tests yet'**
+  String get insightsNoSpeedTests;
+
+  /// Insights: button to the speed test
+  ///
+  /// In en, this message translates to:
+  /// **'Run a test'**
+  String get insightsRunSpeedTest;
+
+  /// Insights: shown instead of the chart before anything was recorded
+  ///
+  /// In en, this message translates to:
+  /// **'No activity yet. Connect and it shows up here.'**
+  String get insightsNoActivity;
+
+  /// Insights: where the history is kept
+  ///
+  /// In en, this message translates to:
+  /// **'Kept on this device only, for 7 days. Never sent anywhere.'**
+  String get insightsPrivacyNote;
+
+  /// Insights: button that deletes the history
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get insightsClearHistory;
+
+  /// Insights: question before deleting the history
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the Defyx history on this device? You can\'t undo this.'**
+  String get insightsClearConfirm;
+
+  /// Insights: confirms deleting the history
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get insightsClearYes;
+
+  /// Screen-reader label of the Insights shield while connected
+  ///
+  /// In en, this message translates to:
+  /// **'Your connection is secure'**
+  String get insightsSecure;
+
+  /// Screen-reader label of the Insights shield while not connected
+  ///
+  /// In en, this message translates to:
+  /// **'Your connection isn\'t secure'**
+  String get insightsNotSecure;
 }
 
 class _AppLocalizationsDelegate

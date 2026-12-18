@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:defyx_vpn/features/home/presentation/screens/main_screen.dart';
+import 'package:defyx_vpn/features/insights/presentation/insights_screen.dart';
 import 'package:defyx_vpn/features/splash/presentation/splash_screen.dart';
 import 'package:defyx_vpn/features/settings/presentation/screens/settings_screen.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/split_tunnel_screen.dart';
@@ -103,6 +104,14 @@ final routerProvider = Provider<GoRouter>((ref) {
               const SpeedTestScreen(),
               state.pageKey,
               SlideDirection.leftToRight,
+            ),
+          ),
+          GoRoute(
+            path: DefyxVPNRoutes.insights.route,
+            pageBuilder: (context, state) => createPageAnimation(
+              const InsightsScreen(),
+              state.pageKey,
+              SlideDirection.rightToLeft,
             ),
           ),
           GoRoute(

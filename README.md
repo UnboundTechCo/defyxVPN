@@ -39,7 +39,7 @@ See the [official download page](https://unboundtech.de/defyx/download) for iPho
 
 ### 🧑‍💻 How to Set Up
 
-1. Create your `.env` from the template and fill in the values you need (it is bundled as an asset, so the file must exist even if the values are empty):
+1. Create your `.env` from the template and fill in the values you need (it is bundled as an asset, so the file must exist even if the values are empty). Every key is explained in [docs/ENV_AND_SECRETS.md](docs/ENV_AND_SECRETS.md):
 
 ```bash
 cp .env.example .env
