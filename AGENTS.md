@@ -11,7 +11,8 @@ The open-source Defyx VPN client (public repository). These instructions apply t
   `lib/shared`, `lib/common`; routes in `lib/app/router`.
 - Strings: `lib/l10n/app_{en,fa,ru,zh}.arb` (template `app_en.arb`).
 - DXcore arrives as prebuilt assets from `DXcore-private`, pinned in `.github/dxcore.lock`.
-- Read `docs/PIPELINES.md` (CI/CD), `docs/CRASH_REPORTING.md`, `CHANGELOG.md`.
+- Read `docs/PIPELINES.md` (CI/CD), `docs/ENV_AND_SECRETS.md`, `docs/CRASH_REPORTING.md`,
+  `CHANGELOG.md`.
 
 ## Commands
 

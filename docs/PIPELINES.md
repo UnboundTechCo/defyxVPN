@@ -284,25 +284,9 @@ large the file is skipped.
 
 ## Secrets and variables
 
-Configured under the repository's Settings › Secrets and variables › Actions.
-
-| Group | Names | Used by |
-| --- | --- | --- |
-| DXcore | `DXCORE_PRIVATE_ACCESS_TOKEN` | lock check, every platform build |
-| Android signing | `KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS` | android |
-| Google Play | `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | release |
-| Apple signing | `IOS_BUILD_CERTIFICATE_BASE64`, `IOS_BUILD_CERTIFICATE_PASSWORD`, `IOS_PROVISION_MAIN`, `IOS_PROVISION_TUNNEL`, `IOS_PROVISION_CONTROLS` | ios (certificate also macos) |
-| macOS signing | `MACOS_INSTALLER_CERTIFICATE_BASE64`, `MACOS_INSTALLER_CERTIFICATE_PASSWORD`, `MACOS_PROVISION_MAIN`, `MACOS_PROVISION_TUNNEL`, `MACOS_PROVISION_CONTROLS` | macos |
-| App Store Connect | `APPSTORE_API_KEY_ID`, `APPSTORE_API_KEY_ISSUER`, `APPSTORE_API_PRIVATE_KEY` | ios, macos (publish only) |
-| Partner Center | `PARTNER_CENTER_TENANT_ID`, `PARTNER_CENTER_SELLER_ID`, `PARTNER_CENTER_CLIENT_ID`, `PARTNER_CENTER_CLIENT_SECRET` | windows-store (publish only) |
-| Telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | telegram |
-| Ads | `ANDROID_AD_APP_ID`, `ANDROID_AD_UNIT_ID`, `IOS_AD_APP_ID`, `IOS_AD_UNIT_ID` | `.env` |
-| Firebase | `FIREBASE_PROJECT_ID`, `FIREBASE_PROJECT_NUMBER`, `FIREBASE_ANDROID_API_KEY`, `FIREBASE_ANDROID_APP_ID`, `FIREBASE_IOS_API_KEY`, `FIREBASE_IOS_APP_ID`, `FIREBASE_DESKTOP_API_KEY`, `FIREBASE_DESKTOP_APP_ID`, `FIREBASE_DESKTOP_MEASUREMENT_ID`, `FIREBASE_DESKTOP_MP_API_SECRET` | `.env` |
-| App config (secrets) | `API_BASE_URL`, `UPDATE_FLOWLINE_PERIOD`, `WEBSITE_SIGN_UP`, `WEBSITE_DONATION`, `YOUTUBE_CHANNEL` | `.env` |
-| App config (variables) | `LINK_APP_STORE`, `LINK_TEST_FLIGHT`, `LINK_GOOGLE_PLAY`, `LINK_MICROSOFT_STORE` | `.env` |
-
-iOS and macOS check their required secrets up front and list any that are
-missing; the other workflows fail where the secret is first used.
+Every secret, variable and `.env` key (what it is for, which workflow reads
+it, what breaks without it, when it expires) is in
+[ENV_AND_SECRETS.md](ENV_AND_SECRETS.md).
 
 ## Local build script
 
