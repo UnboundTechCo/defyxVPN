@@ -22,6 +22,7 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
   late FocusNode _speedTestFocusNode;
   late FocusNode _homeFocusNode;
   late FocusNode _settingsFocusNode;
+  late FocusNode _insightsFocusNode;
   late FocusNode _premiumFocusNode;
   late FocusNode _infoBtnFocusNode;
 
@@ -31,6 +32,7 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
     _speedTestFocusNode = FocusNode();
     _homeFocusNode = FocusNode();
     _settingsFocusNode = FocusNode();
+    _insightsFocusNode = FocusNode();
     _premiumFocusNode = FocusNode();
     _infoBtnFocusNode = FocusNode();
   }
@@ -40,6 +42,7 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
     _speedTestFocusNode.dispose();
     _homeFocusNode.dispose();
     _settingsFocusNode.dispose();
+    _insightsFocusNode.dispose();
     _premiumFocusNode.dispose();
     _infoBtnFocusNode.dispose();
     super.dispose();
@@ -69,7 +72,7 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
                   left: NavBarMetrics.barLeft(constraints.maxWidth),
                 ),
                 child: Container(
-                  width: NavBarMetrics.barWidth.w,
+                  width: NavBarMetrics.barWidthIn(constraints.maxWidth),
                   height: NavBarMetrics.barHeight(Theme.of(context).platform),
                   decoration: BoxDecoration(
                     color: Colors.black,
@@ -79,7 +82,9 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
                   child: Directionality(
                     textDirection: TextDirection.ltr,
                     child: Padding(
-                      padding: EdgeInsets.only(left: 9.w, right: 11.w),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: NavBarMetrics.barPadding.w,
+                      ),
                       child: Row(
                         children: [
                           DefyxNavItem(
@@ -91,34 +96,46 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
                             onTap: () => _go(DefyxVPNRoutes.main),
                             focusNode: _homeFocusNode,
                           ),
-                          SizedBox(width: 11.w),
-                          DefyxNavItem(
-                            screen: AppScreen.settings,
-                            icon: "nav_preference",
-                            isLoading: settingsLoading,
-                            current: currentScreen,
-                            outlined: menuOpen,
-                            onTap: () => _go(DefyxVPNRoutes.settings),
-                            focusNode: _settingsFocusNode,
-                          ),
-                          DefyxNavItem(
-                            screen: AppScreen.speedTest,
-                            icon: "nav_speed",
-                            current: currentScreen,
-                            outlined: menuOpen,
-                            onTap: () => _go(DefyxVPNRoutes.speedTest),
-                            focusNode: _speedTestFocusNode,
-                          ),
-                          DefyxNavItem(
-                            screen: AppScreen.premium,
-                            icon: "nav_premium",
-                            current: currentScreen,
-                            outlined: menuOpen,
-                            // Over the current screen; its × comes back.
-                            onTap: () =>
-                                context.push(DefyxVPNRoutes.premium.route),
-                            focusNode: _premiumFocusNode,
-                          ),
+                          SizedBox(width: NavBarMetrics.pillGap.w),
+                          // The icon tabs share the rest of the bar.
+                          for (final tab in [
+                            DefyxNavItem(
+                              screen: AppScreen.settings,
+                              icon: "nav_preference",
+                              isLoading: settingsLoading,
+                              current: currentScreen,
+                              outlined: menuOpen,
+                              onTap: () => _go(DefyxVPNRoutes.settings),
+                              focusNode: _settingsFocusNode,
+                            ),
+                            DefyxNavItem(
+                              screen: AppScreen.insights,
+                              icon: "nav_insights",
+                              current: currentScreen,
+                              outlined: menuOpen,
+                              onTap: () => _go(DefyxVPNRoutes.insights),
+                              focusNode: _insightsFocusNode,
+                            ),
+                            DefyxNavItem(
+                              screen: AppScreen.speedTest,
+                              icon: "nav_speed",
+                              current: currentScreen,
+                              outlined: menuOpen,
+                              onTap: () => _go(DefyxVPNRoutes.speedTest),
+                              focusNode: _speedTestFocusNode,
+                            ),
+                            DefyxNavItem(
+                              screen: AppScreen.premium,
+                              icon: "nav_premium",
+                              current: currentScreen,
+                              outlined: menuOpen,
+                              // Over the current screen; its × comes back.
+                              onTap: () =>
+                                  context.push(DefyxVPNRoutes.premium.route),
+                              focusNode: _premiumFocusNode,
+                            ),
+                          ])
+                            Expanded(child: tab),
                         ],
                       ),
                     ),

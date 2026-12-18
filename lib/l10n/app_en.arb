@@ -1509,7 +1509,7 @@
   },
   "insightsTitle": "Insights",
   "@insightsTitle": {
-    "description": "Quick menu item and title of the Insights screen (connection security and usage)"
+    "description": "Nav bar tab and title of the Insights screen (connection security and usage)"
   },
   "insightsHeadlineIs": "is",
   "@insightsHeadlineIs": {

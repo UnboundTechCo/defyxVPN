@@ -1884,7 +1884,7 @@ abstract class AppLocalizations {
   /// **'Open'**
   String get notificationOpenLink;
 
-  /// Quick menu item and title of the Insights screen (connection security and usage)
+  /// Nav bar tab and title of the Insights screen (connection security and usage)
   ///
   /// In en, this message translates to:
   /// **'Insights'**
