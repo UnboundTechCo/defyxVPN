@@ -22,7 +22,10 @@ class HistoryFooter extends ConsumerWidget {
         Text(
           l10n.insightsPrivacyNote,
           textAlign: TextAlign.center,
-          style: InsightsStyle.label().copyWith(letterSpacing: 0),
+          style: InsightsStyle.sectionLabel().copyWith(
+            letterSpacing: 0,
+            fontSize: 12.sp,
+          ),
         ),
         InsightsLink(
           text: l10n.insightsClearHistory,

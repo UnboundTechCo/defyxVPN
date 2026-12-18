@@ -993,35 +993,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insightsHeadlineTrust => 'yours to trust';
 
   @override
-  String get insightsHeadlineYou => 'You\'re';
-
-  @override
-  String get insightsHeadlineUnprotected => 'not protected';
-
-  @override
-  String get insightsConnect => 'Connect';
-
-  @override
   String get insightsCheckConnected => 'Connected to VPN';
-
-  @override
-  String get insightsCheckInternet => 'Internet works through VPN';
 
   @override
   String get insightsCheckLocation => 'Location is hidden';
 
   @override
-  String insightsAppearsFrom(String country) {
-    return 'Sites see you in $country';
+  String get insightsCheckDnsActive => 'DNS is active';
+
+  @override
+  String get insightsCheckNoDnsLeaks => 'No DNS leaks';
+
+  @override
+  String get insightsCheckIpHidden => 'IP is hidden';
+
+  @override
+  String get insightsCheckPassed => 'passed';
+
+  @override
+  String get insightsCheckFailed => 'not protected';
+
+  @override
+  String get insightsCheckUnknown => 'not checked yet';
+
+  @override
+  String insightsActivityDays(int days) {
+    return 'Last $days days activity';
   }
 
   @override
-  String get insightsActivity => 'Last 7 days';
+  String get insightsTopProtocols => 'Top protocols';
 
   @override
-  String insightsProtectedWeek(String time) {
-    return 'Protected for $time';
-  }
+  String get insightsTopLocations => 'Top locations';
+
+  @override
+  String get insightsOther => 'Other';
 
   @override
   String insightsDuration(int hours, int minutes) {
@@ -1034,37 +1041,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String insightsReliability(int successes, int attempts) {
-    return 'Connected $successes of $attempts tries';
-  }
-
-  @override
-  String insightsConnectTime(int seconds) {
-    return 'Usually connects in ${seconds}s';
-  }
-
-  @override
-  String get insightsWhatWorks => 'What works for you';
-
-  @override
-  String get insightsChangeMethod => 'Change method';
-
-  @override
-  String get insightsSpeedTests => 'Recent speed tests';
-
-  @override
-  String get insightsNoSpeedTests => 'No speed tests yet';
-
-  @override
-  String get insightsRunSpeedTest => 'Run a test';
-
-  @override
   String get insightsNoActivity =>
       'No activity yet. Connect and it shows up here.';
 
   @override
   String get insightsPrivacyNote =>
-      'Kept on this device only, for 7 days. Never sent anywhere.';
+      'Kept on this device only, for 14 days. Never sent anywhere.';
 
   @override
   String get insightsClearHistory => 'Clear history';

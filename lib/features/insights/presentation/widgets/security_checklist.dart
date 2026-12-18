@@ -1,12 +1,12 @@
 import 'package:defyx_vpn/features/insights/domain/security_check.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/check_row.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_style.dart';
-import 'package:defyx_vpn/features/settings/domain/country_names.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// Each [SecurityCheck], ticked when [inputs] show it holds, then the
-/// country sites see.
+/// Each [SecurityCheck] with what it came to: ticked when it passed, an
+/// empty circle when it failed, dimmed while nothing measured it, pulsing
+/// while its answer is on the way.
 class SecurityChecklist extends StatelessWidget {
   const SecurityChecklist({super.key, required this.inputs});
 
@@ -15,73 +15,29 @@ class SecurityChecklist extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final passed = inputs.passed;
-    final exit = inputs.isSecure ? inputs.knownExit : null;
+    final still = InsightsStyle.still(context);
+    const checks = SecurityCheck.values;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final check in SecurityCheck.values)
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 4.h),
-            child: _CheckRow(
-              text: _text(l10n, check),
-              done: passed.contains(check),
-            ),
+        for (var i = 0; i < checks.length; i++)
+          CheckRow(
+            text: _text(l10n, checks[i]),
+            result: inputs.resultOf(checks[i]),
+            measuring: inputs.isMeasuring(checks[i]),
+            delay: i / checks.length * 0.6,
+            still: still,
           ),
-        if (exit != null) ...[
-          SizedBox(height: 6.h),
-          Text(
-            l10n.insightsAppearsFrom(_countryName(context, exit)),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: InsightsStyle.item(color: Colors.white70),
-          ),
-        ],
       ],
     );
   }
 
-  String _countryName(BuildContext context, String code) =>
-      CountryNames.of(code, Localizations.localeOf(context).languageCode) ??
-      code.toUpperCase();
-
   String _text(AppLocalizations l10n, SecurityCheck check) => switch (check) {
     SecurityCheck.connectedToVpn => l10n.insightsCheckConnected,
-    SecurityCheck.internetThroughVpn => l10n.insightsCheckInternet,
+    SecurityCheck.dnsActive => l10n.insightsCheckDnsActive,
+    SecurityCheck.noDnsLeaks => l10n.insightsCheckNoDnsLeaks,
     SecurityCheck.locationHidden => l10n.insightsCheckLocation,
+    SecurityCheck.ipHidden => l10n.insightsCheckIpHidden,
   };
-}
-
-class _CheckRow extends StatelessWidget {
-  const _CheckRow({required this.text, required this.done});
-
-  final String text;
-  final bool done;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = done ? Colors.white : Colors.white38;
-    return Semantics(
-      checked: done,
-      child: Row(
-        children: [
-          Icon(
-            done ? Icons.check_circle_outline : Icons.radio_button_unchecked,
-            size: 14.w,
-            color: color,
-          ),
-          SizedBox(width: 8.w),
-          Flexible(
-            child: Text(
-              text.toUpperCase(),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: InsightsStyle.item(color: color),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

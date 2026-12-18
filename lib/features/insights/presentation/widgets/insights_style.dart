@@ -3,79 +3,80 @@ import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// The Insights screen's colors, text styles and duration format.
+/// The Insights screen's colors, sizes and text styles, as Figma "Insights"
+/// draws them on a 393-wide screen.
 abstract final class InsightsStyle {
-  static const Color secure = Color(0xFF21AD86);
-  static const Color notSecure = Color(0xFFD9B639);
-  static const Color bar = Color(0xFF14B8B0);
-  static const Color barSelected = Color(0xFF4DF7F0);
-  static const Color barTrack = Color(0x1A14B8B0);
-  static const Color card = Color(0x33000000);
   static const Color headline = Color(0xFFFFC927);
+  static const Color label = Color(0xFF8E8E93);
+  static const Color bar = Color(0xFF0A9396);
+  static const Color barSelected = Color(0xFF20FAFF);
+  static const Color barTrack = Color(0x0D0A9396);
+  static const Color dayLabel = Color(0xFF9D9D9D);
+  static const Color card = Color(0x10FFFFFF);
+  static const Color tooltip = Color(0xFFE4E4E4);
+  static const Color tooltipText = Color(0xFF282828);
+
+  static const Duration motion = Duration(milliseconds: 400);
+  static const Curve curve = Curves.easeOutCubic;
+
+  /// The space at each side of the screen's content.
+  static double get sidePadding => 22.w;
+
+  /// How far the parts' labels sit in from the content's edge.
+  static double get labelInset => 16.w;
 
   /// The small upper-case labels over each part.
-  static TextStyle label() => TextStyle(
+  static TextStyle sectionLabel() => TextStyle(
     fontFamily: AppTheme.fontFamily,
-    fontSize: 11.sp,
-    letterSpacing: 0.4,
-    fontWeight: FontWeight.w500,
-    color: Colors.white54,
+    fontSize: 13.sp,
+    letterSpacing: 0.2,
+    fontWeight: FontWeight.w400,
+    color: label,
+    height: 1.2,
   );
 
-  static TextStyle item({Color color = Colors.white}) => TextStyle(
-    fontFamily: AppTheme.fontFamily,
-    fontSize: 12.sp,
-    fontWeight: FontWeight.w500,
-    color: color,
-  );
+  static TextStyle item({Color color = Colors.white, double size = 13}) =>
+      TextStyle(
+        fontFamily: AppTheme.fontFamily,
+        fontSize: size.sp,
+        fontWeight: FontWeight.w400,
+        color: color,
+        height: 1.2,
+      );
 
+  /// Spoken length of a day, for screen readers: "2h 5m" or "5m".
   static String duration(AppLocalizations l10n, Duration d) => d.inHours == 0
       ? l10n.insightsMinutes(d.inMinutes)
       : l10n.insightsDuration(d.inHours, d.inMinutes % 60);
+
+  /// A day's length on the chart, as hours and minutes: "11:55".
+  static String clock(Duration d) =>
+      '${d.inHours}:${(d.inMinutes % 60).toString().padLeft(2, '0')}';
+
+  /// Whether to skip animations, as the system asks.
+  static bool still(BuildContext context) =>
+      MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 }
 
-/// A part's upper-case label.
+/// A part's upper-case label, set in from the content's edge.
 class InsightsLabel extends StatelessWidget {
   const InsightsLabel(this.text, {super.key});
 
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(
-    text.toUpperCase(),
-    maxLines: 1,
-    overflow: TextOverflow.ellipsis,
-    style: InsightsStyle.label(),
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.symmetric(horizontal: InsightsStyle.labelInset),
+    child: Text(
+      text.toUpperCase(),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: InsightsStyle.sectionLabel(),
+    ),
   );
 }
 
-/// A labelled dark card.
-class InsightsCard extends StatelessWidget {
-  const InsightsCard({super.key, required this.title, required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      InsightsLabel(title),
-      SizedBox(height: 8.h),
-      Container(
-        width: double.infinity,
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-        decoration: BoxDecoration(
-          color: InsightsStyle.card,
-          borderRadius: BorderRadius.circular(10.r),
-        ),
-        child: child,
-      ),
-    ],
-  );
-}
-
-/// A small text button inside a card.
+/// A small text button.
 class InsightsLink extends StatelessWidget {
   const InsightsLink({super.key, required this.text, required this.onTap});
 
@@ -87,8 +88,8 @@ class InsightsLink extends StatelessWidget {
     onPressed: onTap,
     style: TextButton.styleFrom(
       foregroundColor: InsightsStyle.barSelected,
-      padding: EdgeInsets.symmetric(horizontal: 4.w),
-      minimumSize: Size(0, 32.h),
+      padding: EdgeInsets.symmetric(horizontal: 8.w),
+      minimumSize: Size(0, 36.h),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
     ),
     child: Text(

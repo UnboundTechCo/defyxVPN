@@ -1519,53 +1519,59 @@
   "@insightsHeadlineTrust": {
     "description": "Insights headline while connected, second line"
   },
-  "insightsHeadlineYou": "You're",
-  "@insightsHeadlineYou": {
-    "description": "Insights headline while not connected, first line"
-  },
-  "insightsHeadlineUnprotected": "not protected",
-  "@insightsHeadlineUnprotected": {
-    "description": "Insights headline while not connected, second line"
-  },
-  "insightsConnect": "Connect",
-  "@insightsConnect": {
-    "description": "Insights: button that goes home and connects"
-  },
   "insightsCheckConnected": "Connected to VPN",
   "@insightsCheckConnected": {
     "description": "Insights checklist item"
-  },
-  "insightsCheckInternet": "Internet works through VPN",
-  "@insightsCheckInternet": {
-    "description": "Insights checklist item: a ping through the tunnel answered"
   },
   "insightsCheckLocation": "Location is hidden",
   "@insightsCheckLocation": {
     "description": "Insights checklist item: the exit country differs from the device's own"
   },
-  "insightsAppearsFrom": "Sites see you in {country}",
-  "@insightsAppearsFrom": {
-    "description": "Insights: under the checklist, the exit country",
+  "insightsCheckDnsActive": "DNS is active",
+  "@insightsCheckDnsActive": {
+    "description": "Insights checklist item: lookups go through the VPN's DNS"
+  },
+  "insightsCheckNoDnsLeaks": "No DNS leaks",
+  "@insightsCheckNoDnsLeaks": {
+    "description": "Insights checklist item: no lookups leave outside the VPN"
+  },
+  "insightsCheckIpHidden": "IP is hidden",
+  "@insightsCheckIpHidden": {
+    "description": "Insights checklist item: sites see the VPN's address, not the device's"
+  },
+  "insightsCheckPassed": "passed",
+  "@insightsCheckPassed": {
+    "description": "Screen-reader state of an Insights check that passed"
+  },
+  "insightsCheckFailed": "not protected",
+  "@insightsCheckFailed": {
+    "description": "Screen-reader state of an Insights check that failed"
+  },
+  "insightsCheckUnknown": "not checked yet",
+  "@insightsCheckUnknown": {
+    "description": "Screen-reader state of an Insights check nothing measured yet"
+  },
+  "insightsActivityDays": "Last {days} days activity",
+  "@insightsActivityDays": {
+    "description": "Insights: label above the bar chart of time protected each day",
     "placeholders": {
-      "country": {
-        "type": "String",
-        "example": "Germany"
+      "days": {
+        "type": "int",
+        "example": "14"
       }
     }
   },
-  "insightsActivity": "Last 7 days",
-  "@insightsActivity": {
-    "description": "Insights: label above the 7-day bar chart of time protected"
+  "insightsTopProtocols": "Top protocols",
+  "@insightsTopProtocols": {
+    "description": "Insights: label of the card listing the methods used most"
   },
-  "insightsProtectedWeek": "Protected for {time}",
-  "@insightsProtectedWeek": {
-    "description": "Insights: total time protected in the last 7 days",
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "12h 30m"
-      }
-    }
+  "insightsTopLocations": "Top locations",
+  "@insightsTopLocations": {
+    "description": "Insights: label of the card listing the exit countries used most"
+  },
+  "insightsOther": "Other",
+  "@insightsOther": {
+    "description": "Insights: the last row of a top list, all the rest together"
   },
   "insightsDuration": "{hours}h {minutes}m",
   "@insightsDuration": {
@@ -1588,52 +1594,11 @@
       }
     }
   },
-  "insightsReliability": "Connected {successes} of {attempts} tries",
-  "@insightsReliability": {
-    "description": "Insights: how many connect attempts worked",
-    "placeholders": {
-      "successes": {
-        "type": "int"
-      },
-      "attempts": {
-        "type": "int"
-      }
-    }
-  },
-  "insightsConnectTime": "Usually connects in {seconds}s",
-  "@insightsConnectTime": {
-    "description": "Insights: the average time a connect took",
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "insightsWhatWorks": "What works for you",
-  "@insightsWhatWorks": {
-    "description": "Insights: card of the connection methods that connected most"
-  },
-  "insightsChangeMethod": "Change method",
-  "@insightsChangeMethod": {
-    "description": "Insights: button to the connection method settings"
-  },
-  "insightsSpeedTests": "Recent speed tests",
-  "@insightsSpeedTests": {
-    "description": "Insights: card of the latest speed tests"
-  },
-  "insightsNoSpeedTests": "No speed tests yet",
-  "@insightsNoSpeedTests": {
-    "description": "Insights: shown when no speed test ran this week"
-  },
-  "insightsRunSpeedTest": "Run a test",
-  "@insightsRunSpeedTest": {
-    "description": "Insights: button to the speed test"
-  },
   "insightsNoActivity": "No activity yet. Connect and it shows up here.",
   "@insightsNoActivity": {
     "description": "Insights: shown instead of the chart before anything was recorded"
   },
-  "insightsPrivacyNote": "Kept on this device only, for 7 days. Never sent anywhere.",
+  "insightsPrivacyNote": "Kept on this device only, for 14 days. Never sent anywhere.",
   "@insightsPrivacyNote": {
     "description": "Insights: where the history is kept"
   },
