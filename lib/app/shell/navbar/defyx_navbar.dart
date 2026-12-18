@@ -154,6 +154,8 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
         return AppScreen.home;
       case '/speedTest':
         return AppScreen.speedTest;
+      case '/insights':
+        return AppScreen.insights;
       default:
         return AppScreen.home;
     }
