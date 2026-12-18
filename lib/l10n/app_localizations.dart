@@ -1620,6 +1620,12 @@ abstract class AppLocalizations {
   /// **'This needs a person from our team. Open a ticket and they\'ll answer you here.'**
   String get assistantHeld;
 
+  /// Confirms that a question was handed off to support for an asynchronous reply.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent your message to support. Check back here for a reply. It may take some time.'**
+  String get assistantForwarded;
+
   /// In place of a reply when the assistant was too busy
   ///
   /// In en, this message translates to:
@@ -1737,7 +1743,7 @@ abstract class AppLocalizations {
   /// Small line under the chat's text field: the answers come from AI and we can't take responsibility for them
   ///
   /// In en, this message translates to:
-  /// **'Answers are written by AI and can be wrong. We can\'t take responsibility for them.'**
+  /// **'Answers are written by AI and can be wrong. We can\'t take responsibility for them. We may send your question to our support team.'**
   String get assistantAiNotice;
 
   /// Chip in the chat for users without Premium, in place of opening a ticket (tickets are for Premium users); opens the Premium screen

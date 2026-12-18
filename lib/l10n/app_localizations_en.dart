@@ -832,6 +832,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This needs a person from our team. Open a ticket and they\'ll answer you here.';
 
   @override
+  String get assistantForwarded =>
+      'We sent your message to support. Check back here for a reply. It may take some time.';
+
+  @override
   String get assistantBusy =>
       'I\'m busy right now. Try again in a minute, or open a ticket.';
 
@@ -900,7 +904,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantAiNotice =>
-      'Answers are written by AI and can be wrong. We can\'t take responsibility for them.';
+      'Answers are written by AI and can be wrong. We can\'t take responsibility for them. We may send your question to our support team.';
 
   @override
   String get assistantGetPremium => 'Get Premium';
