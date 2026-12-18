@@ -1,5 +1,6 @@
 import 'package:defyx_vpn/app/router/app_screen_provider.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
+import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -9,6 +10,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 /// state is a grey circle, or with [label] a pill that shows the label next
 /// to the icon (the VPN tab). [outlined] draws the selected state as an
 /// outline, while the quick menu is open over the screen.
+///
+/// An icon tab fills the width its slot in the bar gives it
+/// ([NavBarMetrics.iconSlotWidth] as designed); its selected circle is a
+/// little wider and reaches past it.
 class DefyxNavItem extends StatelessWidget {
   final AppScreen screen;
   final String icon;
@@ -19,10 +24,6 @@ class DefyxNavItem extends StatelessWidget {
   final String? label;
   final bool outlined;
 
-  /// The width an icon tab takes in the bar; its selected circle is a
-  /// little wider and reaches past it.
-  static const double slotWidth = 46;
-  static const double pillWidth = 85;
   static const double _circle = 48;
   static const double _iconSize = 20;
   static const Color _selectedColor = Color(0xFF696969);
@@ -48,7 +49,7 @@ class DefyxNavItem extends StatelessWidget {
     final pill = label != null;
     final radius = BorderRadius.circular(29.r);
     final background = Container(
-      width: pill ? pillWidth.w : _circle.w,
+      width: pill ? NavBarMetrics.pillWidth.w : _circle.w,
       height: _circle.w,
       decoration: BoxDecoration(
         color: isSelected && !outlined ? _selectedColor : Colors.transparent,
@@ -87,7 +88,6 @@ class DefyxNavItem extends StatelessWidget {
     );
     if (pill) return tab;
     return SizedBox(
-      width: slotWidth.w,
       height: _circle.w,
       child: OverflowBox(maxWidth: _circle.w, child: tab),
     );

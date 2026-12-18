@@ -5,7 +5,6 @@ import 'package:defyx_vpn/app/shell/navbar/widgets/introduction_dialog.dart';
 import 'package:defyx_vpn/shared/widgets/quick_menu_item.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_divider.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_footer.dart';
-import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_insights_item.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_social_row.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
@@ -84,8 +83,6 @@ class _QuickMenuDialogState extends State<QuickMenuDialog> {
                           );
                         },
                       ),
-                      const QuickMenuDivider(),
-                      const QuickMenuInsightsItem(),
                       const QuickMenuDivider(),
                       QuickMenuItem(
                         title: l10n.privacyPolicy,
