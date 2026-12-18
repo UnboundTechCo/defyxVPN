@@ -10,6 +10,7 @@
 #include <string>
 #include <system_error>
 
+#include "core_data_dir.h"
 #include "defyx_core.h"
 #include "proxy_manager.h"
 #include "system_tray.h"
@@ -791,7 +792,7 @@ void VPNChannelHandler::HandleMethodCall(FlMethodChannel *channel,
         }
         else if (strcmp(method, "getSharedDirectory") == 0)
         {
-            FinishWithString(method_call, "/tmp/defyx");
+            FinishWithString(method_call, CoreDataDir());
         }
         else if (strcmp(method, "startVPN") == 0)
         {
@@ -803,9 +804,7 @@ void VPNChannelHandler::HandleMethodCall(FlMethodChannel *channel,
             bool deepScan = (deepScanStr == "true" || deepScanStr == "1");
             bool healthCheck = (healthCheckStr == "true" || healthCheckStr == "1");
 
-            std::string cache_dir = "/tmp/defyx";
-            std::error_code ec;
-            std::filesystem::create_directories(cache_dir, ec);
+            const std::string cache_dir = CoreDataDir();
 
             defyx_core::StartVPN(cache_dir, flow, pattern, deepScan, healthCheck);
 

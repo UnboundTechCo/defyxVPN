@@ -7,6 +7,15 @@ import 'package:defyx_vpn/features/settings/domain/settings_group.dart';
 bool trafficSwitchOn(SettingsGroup? saved, String itemId) =>
     SettingsFactory.getSavedItemState(saved?.items, itemId);
 
+/// Whether Auto Reconnect is on in [saved]: on unless the user turned it
+/// off, so also when nothing is saved yet.
+bool autoReconnectOn(SettingsGroup? saved) =>
+    saved?.items
+        .where((item) => item.id == SettingsItemId.healthCheck)
+        .firstOrNull
+        ?.isEnabled ??
+    true;
+
 /// The traffic control (escape mode) group, keeping the switches of [saved].
 SettingsGroup trafficControlGroup(SettingsGroup? saved, SettingsText text) {
   return SettingsFactory.createTrafficControlGroup(
@@ -19,7 +28,7 @@ SettingsGroup trafficControlGroup(SettingsGroup? saved, SettingsText text) {
     splitTunnelEnabled: trafficSwitchOn(saved, SettingsItemId.splitTunnel),
     killSwitchEnabled: trafficSwitchOn(saved, SettingsItemId.killSwitch),
     deepScanEnabled: trafficSwitchOn(saved, SettingsItemId.deepScan),
-    healthCheckEnabled: trafficSwitchOn(saved, SettingsItemId.healthCheck),
+    healthCheckEnabled: autoReconnectOn(saved),
   );
 }
 

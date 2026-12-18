@@ -28,7 +28,7 @@ class SettingsNotifier extends Notifier<SettingsState> {
   }
 
   Future<void> _initializeSettings() async {
-    final groups = await _store.loadGroups();
+    final groups = await _store.loadCurrentGroups();
     if (groups != null) state = state.copyWith(groups: groups);
     await _updateConnectionMethodFromFlowLine(SettingsText());
     _ensureStaticGroups();
