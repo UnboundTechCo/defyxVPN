@@ -71,7 +71,9 @@ void main() {
     ]);
     expect(summary.protocols.last.time, const Duration(minutes: 15));
     // Time without a known method counts only in the day's total.
-    expect(summary.locations, [(name: 'nl', time: const Duration(minutes: 25))]);
+    expect(summary.locations, [
+      (name: 'nl', time: const Duration(minutes: 25)),
+    ]);
     expect(summary.protectedTotal, const Duration(minutes: 180));
   });
 

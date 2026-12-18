@@ -1,7 +1,6 @@
-import 'dart:math' as math;
-
 import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_style.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/share_row.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -14,12 +13,11 @@ class TopSharesCard extends StatelessWidget {
   final String title;
   final List<UsageShare> shares;
 
-  static const double rowPitch = 19;
   static const double _padding = 14;
 
   /// Tall enough for a full list, so the two cards side by side match.
   static double get minHeight =>
-      2 * _padding + rowPitch * InsightsSummary.shareRows;
+      2 * _padding + ShareRow.pitch * InsightsSummary.shareRows;
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +46,7 @@ class TopSharesCard extends StatelessWidget {
                   builder: (context, grow, _) => Column(
                     children: [
                       for (final share in shares)
-                        _ShareRow(
+                        ShareRow(
                           name: (share.name ?? l10n.insightsOther)
                               .toUpperCase(),
                           fraction: most == 0
@@ -61,64 +59,6 @@ class TopSharesCard extends StatelessWidget {
                 ),
         ),
       ],
-    );
-  }
-}
-
-class _ShareRow extends StatelessWidget {
-  const _ShareRow({
-    required this.name,
-    required this.fraction,
-    required this.time,
-  });
-
-  final String name;
-  final double fraction;
-  final String time;
-
-  @override
-  Widget build(BuildContext context) {
-    final height = 11.w;
-    return Semantics(
-      label: '$name: $time',
-      excludeSemantics: true,
-      child: SizedBox(
-        height: TopSharesCard.rowPitch.h,
-        child: Row(
-          children: [
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) => Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  // Even the least share shows as a sliver.
-                  child: Container(
-                    width: math.max(
-                      4.w,
-                      constraints.maxWidth * fraction.clamp(0.0, 1.0),
-                    ),
-                    height: height,
-                    decoration: BoxDecoration(
-                      color: InsightsStyle.bar,
-                      borderRadius: BorderRadius.circular(height / 2),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(width: 10.w),
-            SizedBox(
-              width: 56.w,
-              child: Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.end,
-                style: InsightsStyle.item(size: 12),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

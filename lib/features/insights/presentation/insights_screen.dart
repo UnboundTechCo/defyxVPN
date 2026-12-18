@@ -52,17 +52,21 @@ class InsightsScreen extends ConsumerWidget {
                   SizedBox(height: 40.h),
                   InsightsEntrance(
                     order: 1,
-                    child: Row(
-                      children: [
-                        SecurityShield(secure: inputs.isSecure),
-                        Expanded(
-                          child: Align(
-                            // Nearer the end, as designed.
-                            alignment: const AlignmentDirectional(0.7, 0),
-                            child: SecurityChecklist(inputs: inputs),
+                    // The shield and the checks keep their sides in every
+                    // locale, as menus do.
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Row(
+                        children: [
+                          SecurityShield(secure: inputs.isSecure),
+                          Expanded(
+                            child: Align(
+                              alignment: const Alignment(0.7, 0),
+                              child: SecurityChecklist(inputs: inputs),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                   if (summary != null) ...[
@@ -82,10 +86,12 @@ class InsightsScreen extends ConsumerWidget {
   /// connected, as the home screen does.
   SecurityInputs _securityInputs(WidgetRef ref, conn.ConnectionStatus status) {
     final connected = status == conn.ConnectionStatus.connected;
+    final exit = connected ? ref.watch(flagProvider) : null;
     return SecurityInputs(
       status: status,
-      exitCountry: connected ? ref.watch(flagProvider).valueOrNull : null,
+      exitCountry: exit?.valueOrNull,
       homeCountry: ref.watch(homeCountryProvider).valueOrNull,
+      exitPending: exit?.isLoading ?? false,
     );
   }
 }

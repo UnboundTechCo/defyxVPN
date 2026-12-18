@@ -12,6 +12,22 @@ class ConnectionTracker {
   String _method = '';
   String _exit = '';
 
+  /// Where an earlier run of the app saved this connection up to; set
+  /// before the first state, so a restart doesn't count that time again.
+  DateTime? resumeAfter;
+
+  /// Where the history holds this connection up to; null while it isn't
+  /// connected.
+  DateTime? get countedUntil => _since;
+
+  /// Saves the time so far while connected, so a killed app loses little.
+  HistoryChange? checkpoint(DateTime now) {
+    final since = _since;
+    if (since == null || !now.isAfter(since)) return null;
+    _since = now;
+    return _segment(since, now);
+  }
+
   /// The connection method's group, as the core reports it. A new method
   /// while connected ends the segment so far.
   HistoryChange? noteMethod(String method, DateTime now) {
@@ -34,11 +50,14 @@ class ConnectionTracker {
   HistoryChange? onState(ConnectionState state, DateTime now) {
     final since = _since;
     if (state.status == ConnectionStatus.connected) {
-      _since ??= state.connectedAt ?? now;
+      final start = state.connectedAt ?? now;
+      final resume = resumeAfter;
+      _since ??= resume != null && resume.isAfter(start) ? resume : start;
       return null;
     }
     if (since == null) return null;
     _since = null;
+    resumeAfter = null;
     final ended = _segment(since, now);
     _exit = '';
     return ended;

@@ -40,7 +40,9 @@ class InsightsUsage extends StatelessWidget {
         SizedBox(height: 22.h),
         InsightsEntrance(
           order: order + 1,
+          // Protocols left, locations right, in every locale.
           child: Row(
+            textDirection: TextDirection.ltr,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(

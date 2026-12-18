@@ -44,6 +44,7 @@ Future<void> pumpGolden(
   List<Override> overrides = const [],
   Duration settle = const Duration(milliseconds: 500),
   Color background = const Color(0xFF0B1C1B),
+  Locale? locale,
 }) async {
   tester.view.physicalSize = device.size;
   tester.view.devicePixelRatio = 1;
@@ -68,6 +69,7 @@ Future<void> pumpGolden(
         builder: (_, _) => MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
+          locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(backgroundColor: background, body: child),

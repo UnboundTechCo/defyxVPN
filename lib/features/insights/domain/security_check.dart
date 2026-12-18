@@ -20,6 +20,7 @@ class SecurityInputs {
     required this.status,
     this.exitCountry,
     this.homeCountry,
+    this.exitPending = false,
   });
 
   final ConnectionStatus status;
@@ -30,7 +31,17 @@ class SecurityInputs {
   /// The device's own country, from its time zone; null when unknown.
   final String? homeCountry;
 
+  /// The exit country is being asked for.
+  final bool exitPending;
+
   bool get isConnected => status == ConnectionStatus.connected;
+
+  /// Whether [check] is unknown only because its answer is on the way.
+  bool isMeasuring(SecurityCheck check) =>
+      check == SecurityCheck.locationHidden &&
+      isConnected &&
+      exitPending &&
+      resultOf(check) == CheckResult.unknown;
 
   /// The exit country, when the core knows it.
   String? get knownExit {

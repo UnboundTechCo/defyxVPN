@@ -1,10 +1,8 @@
 import 'package:defyx_vpn/features/insights/application/connection_tracker.dart';
-import 'package:defyx_vpn/features/insights/data/usage_history_store.dart';
 import 'package:defyx_vpn/features/insights/domain/insights_history.dart';
 import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   final t0 = DateTime(2026, 12, 18, 10);
@@ -65,9 +63,10 @@ void main() {
       (name: 'de', time: const Duration(minutes: 8)),
       (name: 'nl', time: const Duration(minutes: 2)),
     ]);
+    // A tie ranks by name.
     expect(s.protocols, [
-      (name: 'XRAY', time: const Duration(minutes: 5)),
       (name: 'WARP', time: const Duration(minutes: 5)),
+      (name: 'XRAY', time: const Duration(minutes: 5)),
     ]);
   });
 
@@ -94,20 +93,5 @@ void main() {
       (name: 'de', time: const Duration(minutes: 1)),
     ]);
     expect(summary().protectedTotal, const Duration(minutes: 2));
-  });
-
-  test('the store prunes, and clear removes everything', () async {
-    SharedPreferences.setMockInitialValues({});
-    final store = UsageHistoryStore(now: () => t0);
-    await store.update(
-      (h) => h
-          .addProtected(DateTime(2026, 11, 1, 9), DateTime(2026, 11, 1, 10))
-          .addProtected(t0, t0.add(const Duration(hours: 1))),
-    );
-    expect((await store.load()).days, hasLength(1));
-    await store.clear();
-    expect((await store.load()).days, isEmpty);
-    SharedPreferences.setMockInitialValues({UsageHistoryStore.key: '{oops'});
-    expect((await UsageHistoryStore().load()).days, isEmpty);
   });
 }

@@ -11,6 +11,10 @@ class UsageHistoryStore {
 
   static const String key = 'insights_history';
 
+  /// How far the history holds the connection that is still on; kept only
+  /// while connected.
+  static const String countedKey = 'insights_counted_until';
+
   final DateTime Function() _now;
 
   Future<InsightsHistory> load() async {
@@ -29,6 +33,21 @@ class UsageHistoryStore {
     final next = change(await load()).pruned(_now());
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(key, jsonEncode(next.toJson()));
+  }
+
+  Future<DateTime?> loadCountedUntil() async {
+    final prefs = await SharedPreferences.getInstance();
+    final ms = prefs.getInt(countedKey);
+    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
+  Future<void> saveCountedUntil(DateTime? until) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (until == null) {
+      await prefs.remove(countedKey);
+    } else {
+      await prefs.setInt(countedKey, until.millisecondsSinceEpoch);
+    }
   }
 
   Future<void> clear() async {

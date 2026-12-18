@@ -66,6 +66,26 @@ void main() {
     }
   });
 
+  test('only the location check is measured, while the exit loads', () {
+    const loading = SecurityInputs(
+      status: ConnectionStatus.connected,
+      homeCountry: 'ir',
+      exitPending: true,
+    );
+    expect(
+      [
+        for (final c in SecurityCheck.values)
+          if (loading.isMeasuring(c)) c,
+      ],
+      [SecurityCheck.locationHidden],
+    );
+    const off = SecurityInputs(
+      status: ConnectionStatus.loading,
+      exitPending: true,
+    );
+    expect(SecurityCheck.values.where(off.isMeasuring), isEmpty);
+  });
+
   test('time zones map to countries', () {
     expect(HomeRegion.ofTimeZone('Asia/Tehran'), 'ir');
     expect(HomeRegion.ofTimeZone('Mars/Olympus'), isNull);
