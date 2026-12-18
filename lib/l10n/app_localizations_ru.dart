@@ -1001,35 +1001,42 @@ class AppLocalizationsRu extends AppLocalizations {
   String get insightsHeadlineTrust => 'заслуживает доверия';
 
   @override
-  String get insightsHeadlineYou => 'Вы';
-
-  @override
-  String get insightsHeadlineUnprotected => 'не защищены';
-
-  @override
-  String get insightsConnect => 'Подключиться';
-
-  @override
   String get insightsCheckConnected => 'Подключено к VPN';
-
-  @override
-  String get insightsCheckInternet => 'Интернет идёт через VPN';
 
   @override
   String get insightsCheckLocation => 'Местоположение скрыто';
 
   @override
-  String insightsAppearsFrom(String country) {
-    return 'Сайты видят вас в стране: $country';
+  String get insightsCheckDnsActive => 'DNS работает';
+
+  @override
+  String get insightsCheckNoDnsLeaks => 'Нет утечек DNS';
+
+  @override
+  String get insightsCheckIpHidden => 'IP скрыт';
+
+  @override
+  String get insightsCheckPassed => 'пройдено';
+
+  @override
+  String get insightsCheckFailed => 'не защищено';
+
+  @override
+  String get insightsCheckUnknown => 'ещё не проверено';
+
+  @override
+  String insightsActivityDays(int days) {
+    return 'Активность за $days дней';
   }
 
   @override
-  String get insightsActivity => 'Последние 7 дней';
+  String get insightsTopProtocols => 'Топ протоколов';
 
   @override
-  String insightsProtectedWeek(String time) {
-    return 'Под защитой: $time';
-  }
+  String get insightsTopLocations => 'Топ локаций';
+
+  @override
+  String get insightsOther => 'Другие';
 
   @override
   String insightsDuration(int hours, int minutes) {
@@ -1042,37 +1049,12 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String insightsReliability(int successes, int attempts) {
-    return 'Подключено $successes из $attempts попыток';
-  }
-
-  @override
-  String insightsConnectTime(int seconds) {
-    return 'Обычно подключается за $seconds с';
-  }
-
-  @override
-  String get insightsWhatWorks => 'Что у вас работает';
-
-  @override
-  String get insightsChangeMethod => 'Сменить метод';
-
-  @override
-  String get insightsSpeedTests => 'Последние тесты скорости';
-
-  @override
-  String get insightsNoSpeedTests => 'Тестов скорости пока нет';
-
-  @override
-  String get insightsRunSpeedTest => 'Запустить тест';
-
-  @override
   String get insightsNoActivity =>
       'Пока нет активности. Подключитесь, и она появится здесь.';
 
   @override
   String get insightsPrivacyNote =>
-      'Хранится только на этом устройстве 7 дней и никуда не отправляется.';
+      'Хранится только на этом устройстве 14 дней и никуда не отправляется.';
 
   @override
   String get insightsClearHistory => 'Очистить историю';

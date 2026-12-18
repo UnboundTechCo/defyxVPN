@@ -5,7 +5,7 @@ import 'package:defyx_vpn/features/insights/domain/insights_history.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The Insights history in SharedPreferences on the device. Each save keeps
-/// only the last week; [clear] removes it all.
+/// only the last two weeks; [clear] removes it all.
 class UsageHistoryStore {
   UsageHistoryStore({DateTime Function()? now}) : _now = now ?? DateTime.now;
 

@@ -1,45 +1,39 @@
 import 'package:defyx_vpn/features/insights/domain/day_usage.dart';
 import 'package:defyx_vpn/features/insights/domain/insights_history.dart';
-import 'package:defyx_vpn/features/insights/domain/speed_record.dart';
 
-/// A connection method's record: how often it was tried and connected.
-typedef MethodScore = ({String name, int attempts, int successes});
+/// One row of a "top" list: a method or a country and the time protected
+/// through it. A null [name] stands for all the rest together ("Other").
+typedef UsageShare = ({String? name, Duration time});
 
 /// What the Insights screen shows from an [InsightsHistory].
 class InsightsSummary {
   const InsightsSummary({
     required this.days,
     required this.daily,
-    required this.attempts,
-    required this.successes,
-    required this.typicalConnectTime,
-    required this.methods,
-    required this.speeds,
+    required this.protocols,
+    required this.locations,
   });
 
   static const int dayCount = InsightsHistory.keepDays;
-  static const int methodCount = 4;
+
+  /// The most rows a top list shows; past it, the last row sums the rest.
+  static const int shareRows = 5;
 
   /// Midnight of each day, oldest first; the last is today.
   final List<DateTime> days;
 
   /// Time protected on each of [days].
   final List<Duration> daily;
-  final int attempts;
-  final int successes;
 
-  /// The average time a successful connect took; null with none.
-  final Duration? typicalConnectTime;
+  /// Connection methods by time protected, most first.
+  final List<UsageShare> protocols;
 
-  /// The methods that connected most, best first.
-  final List<MethodScore> methods;
-
-  /// The latest speed tests, newest first.
-  final List<SpeedRecord> speeds;
+  /// Exit countries by time protected, most first.
+  final List<UsageShare> locations;
 
   Duration get protectedTotal => daily.fold(Duration.zero, (a, b) => a + b);
 
-  bool get hasActivity => protectedTotal > Duration.zero || attempts > 0;
+  bool get hasActivity => protectedTotal > Duration.zero;
 
   factory InsightsSummary.from(InsightsHistory history, DateTime now) {
     final days = [
@@ -50,45 +44,35 @@ class InsightsSummary {
     final recent = [
       for (final day in days) byKey[DayUsage.keyOf(day)] ?? DayUsage(day: ''),
     ];
-    final successes = recent.fold<int>(0, (n, d) => n + d.successes);
-    final connectSeconds = recent.fold<int>(0, (n, d) => n + d.connectSeconds);
-    final recentKeys = days.map(DayUsage.keyOf).toSet();
     return InsightsSummary(
       days: days,
       daily: [for (final d in recent) Duration(seconds: d.protectedSeconds)],
-      attempts: recent.fold<int>(0, (n, d) => n + d.attempts),
-      successes: successes,
-      typicalConnectTime: successes == 0
-          ? null
-          : Duration(seconds: (connectSeconds / successes).round()),
-      methods: _methods(recent),
-      speeds: history.speeds
-          .where((s) => recentKeys.contains(s.day))
-          .toList()
-          .reversed
-          .toList(),
+      protocols: _top([for (final d in recent) d.methods]),
+      locations: _top([for (final d in recent) d.exits]),
     );
   }
 
-  static List<MethodScore> _methods(List<DayUsage> days) {
-    final totals = <String, List<int>>{};
-    for (final day in days) {
-      for (final MapEntry(:key, :value) in day.methods.entries) {
-        final sum = totals.putIfAbsent(key, () => [0, 0]);
-        sum[0] += value[0];
-        sum[1] += value[1];
+  static List<UsageShare> _top(List<Map<String, int>> perDay) {
+    final totals = <String, int>{};
+    for (final day in perDay) {
+      for (final MapEntry(:key, :value) in day.entries) {
+        totals[key] = (totals[key] ?? 0) + value;
       }
     }
-    final scores =
-        [
-          for (final MapEntry(:key, :value) in totals.entries)
-            (name: key, attempts: value[0], successes: value[1]),
-        ]..sort((a, b) {
-          final bySuccesses = b.successes.compareTo(a.successes);
-          return bySuccesses != 0
-              ? bySuccesses
-              : a.attempts.compareTo(b.attempts);
-        });
-    return scores.take(methodCount).toList();
+    final sorted = totals.entries.where((e) => e.value > 0).toList()
+      ..sort((a, b) {
+        final byTime = b.value.compareTo(a.value);
+        return byTime != 0 ? byTime : a.key.compareTo(b.key);
+      });
+    UsageShare share(String? name, int seconds) =>
+        (name: name, time: Duration(seconds: seconds));
+    if (sorted.length <= shareRows) {
+      return [for (final e in sorted) share(e.key, e.value)];
+    }
+    final rest = sorted.skip(shareRows - 1).fold<int>(0, (n, e) => n + e.value);
+    return [
+      for (final e in sorted.take(shareRows - 1)) share(e.key, e.value),
+      share(null, rest),
+    ];
   }
 }
