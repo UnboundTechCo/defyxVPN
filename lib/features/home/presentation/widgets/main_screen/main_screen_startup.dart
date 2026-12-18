@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
@@ -5,9 +6,8 @@ import 'package:defyx_vpn/features/ads/application/ad_readiness_coordinator.dart
 import 'package:defyx_vpn/features/home/application/home_ui_port.dart';
 import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
 import 'package:defyx_vpn/features/home/presentation/dialogs/privacy_notice_dialog.dart';
-import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
+import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/first_run_setup.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
-import 'package:defyx_vpn/features/vpn/application/vpn.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ports.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_tile_action.dart';
 import 'package:flutter/material.dart';
@@ -49,7 +49,7 @@ class MainScreenStartup {
     var askedPrivacy = false;
     if (adReadiness.canShowPrivacyDialog) {
       askedPrivacy = true;
-      _showPrivacyNoticeDialog();
+      unawaited(FirstRunSetup(_ref, _logic).run());
     } else if ((TelemetryConsent.asksConsent && !TelemetryConsent.isDecided) ||
         !await PrivacyNoticeDialog.hasAcceptedCurrent()) {
       // Users who accepted an earlier notice: in the EU, EEA, UK and
@@ -104,35 +104,5 @@ class MainScreenStartup {
             status == ConnectionStatus.analyzing,
     };
     if (stillAsSeen) _logic.connectOrDisconnect();
-  }
-
-  void _showPrivacyNoticeDialog() {
-    PrivacyNoticeDialog.show(_ref.context, () async {
-      if (_ref.context.mounted) {
-        // 1. Prepare VPN profile
-        final vpnBridge = VpnPorts.permission;
-        final result = await vpnBridge.prepareVpn();
-
-        if (result && _ref.context.mounted) {
-          // 2. Initialize VPN
-          final vpn = VPN(ProviderScope.containerOf(_ref.context));
-          await vpn.initVPN();
-
-          // 3. Save settings
-          await _ref.read(settingsProvider.notifier).saveState();
-
-          // 4. Mark privacy accepted in coordinator (replaces old scattered state)
-          await _ref
-              .read(adReadinessCoordinatorProvider.notifier)
-              .markPrivacyAccepted();
-
-          if (!(Platform.isAndroid || Platform.isIOS)) {
-            await _logic.triggerAutoConnectIfEnabled();
-          }
-          return true;
-        }
-      }
-      return false;
-    });
   }
 }

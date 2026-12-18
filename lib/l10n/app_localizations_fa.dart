@@ -950,4 +950,25 @@ class AppLocalizationsFa extends AppLocalizations {
   String storyMuteTopicQuestion(String topic) {
     return 'دیگه استوری‌های موضوع «$topic» رو نشونت ندیم؟';
   }
+
+  @override
+  String get setupWizardTitle => 'شروع کنیم';
+
+  @override
+  String get setupWizardIntro =>
+      'اولین باره که دیفیکس رو باز کردی؛ این چند مرحله قدم به قدم همه‌چی رو برات آماده می‌کنه.';
+
+  @override
+  String setupWizardStepLabel(int number) {
+    return 'مرحله $number';
+  }
+
+  @override
+  String get setupWizardStepProfile => 'ساختن پروفایل';
+
+  @override
+  String get setupWizardStepFlowline => 'گرفتن فلولاین';
+
+  @override
+  String get setupWizardStepConfiguration => 'به‌روز کردن تنظیمات';
 }

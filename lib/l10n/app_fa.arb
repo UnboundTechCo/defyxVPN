@@ -290,5 +290,11 @@
   "storyMuteQuestion": "دیگه استوری‌های مشابه رو نشونت ندیم؟",
   "storyMuteYes": "آره!",
   "storyMuteCancel": "بی‌خیال",
-  "storyMuteTopicQuestion": "دیگه استوری‌های موضوع «{topic}» رو نشونت ندیم؟"
+  "storyMuteTopicQuestion": "دیگه استوری‌های موضوع «{topic}» رو نشونت ندیم؟",
+  "setupWizardTitle": "شروع کنیم",
+  "setupWizardIntro": "اولین باره که دیفیکس رو باز کردی؛ این چند مرحله قدم به قدم همه‌چی رو برات آماده می‌کنه.",
+  "setupWizardStepLabel": "مرحله {number}",
+  "setupWizardStepProfile": "ساختن پروفایل",
+  "setupWizardStepFlowline": "گرفتن فلولاین",
+  "setupWizardStepConfiguration": "به‌روز کردن تنظیمات"
 }

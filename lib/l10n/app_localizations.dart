@@ -1841,6 +1841,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Would you like to stop receiving stories from the {topic} topic?'**
   String storyMuteTopicQuestion(String topic);
+
+  /// Title of the first-run setup wizard shown after the privacy notice
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get setupWizardTitle;
+
+  /// Text under the setup wizard's title
+  ///
+  /// In en, this message translates to:
+  /// **'For your first time using Defyx, these steps will guide you through the setup step by step.'**
+  String get setupWizardIntro;
+
+  /// Small label above each setup wizard step
+  ///
+  /// In en, this message translates to:
+  /// **'STEP {number}'**
+  String setupWizardStepLabel(int number);
+
+  /// Setup wizard step: the VPN profile is created
+  ///
+  /// In en, this message translates to:
+  /// **'Create Profile'**
+  String get setupWizardStepProfile;
+
+  /// Setup wizard step: connection settings (Flowline) are fetched
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch Flowline'**
+  String get setupWizardStepFlowline;
+
+  /// Setup wizard step: preferences are updated
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration'**
+  String get setupWizardStepConfiguration;
 }
 
 class _AppLocalizationsDelegate

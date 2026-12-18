@@ -958,4 +958,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String storyMuteTopicQuestion(String topic) {
     return 'Would you like to stop receiving stories from the $topic topic?';
   }
+
+  @override
+  String get setupWizardTitle => 'Get Started';
+
+  @override
+  String get setupWizardIntro =>
+      'For your first time using Defyx, these steps will guide you through the setup step by step.';
+
+  @override
+  String setupWizardStepLabel(int number) {
+    return 'STEP $number';
+  }
+
+  @override
+  String get setupWizardStepProfile => 'Create Profile';
+
+  @override
+  String get setupWizardStepFlowline => 'Fetch Flowline';
+
+  @override
+  String get setupWizardStepConfiguration => 'Configuration';
 }
