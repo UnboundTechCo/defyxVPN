@@ -911,7 +911,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get assistantAiNotice =>
-      'Ответы пишет ИИ, и в них могут быть ошибки. Мы не несём за них ответственности. Мы можем передать ваш вопрос в службу поддержки.';
+      'Ответы ИИ могут быть ошибочными, и мы не несём за них ответственности; служба поддержки может прочитать ваш чат. Не отправляйте пароли и ссылки на конфиги. Мы удаляем личные данные, обезличиваем чаты для обучения и удаляем их через 90 дней.';
 
   @override
   String get assistantGetPremium => 'Оформить премиум';
@@ -1075,4 +1075,106 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get insightsNotSecure => 'Соединение не защищено';
+
+  @override
+  String get insightsTapToConnect => 'Нажмите на замок, чтобы подключиться';
+
+  @override
+  String get insightsShieldTitle => 'Ваш щит';
+
+  @override
+  String get insightsShieldInfo =>
+      'Он зелёный, когда вы подключены и все проверки, которые удалось выполнить, пройдены, и жёлтый, когда вы не подключены или проверка не пройдена. Нажмите на проверку, чтобы узнать, что она значит.';
+
+  @override
+  String get insightsCheckInfoConnected =>
+      'Ваш трафик идёт через зашифрованный туннель Defyx, поэтому ваша сеть не может его прочитать или изменить.';
+
+  @override
+  String get insightsCheckInfoDnsActive =>
+      'Имена сайтов определяются через туннель, а не вашим провайдером, поэтому он не видит, какие сайты вы открываете.';
+
+  @override
+  String get insightsCheckInfoNoDnsLeaks =>
+      'Проверяет, что ни один запрос не уходит мимо туннеля. Эта проверка скоро появится, поэтому пока не выполняется.';
+
+  @override
+  String get insightsCheckInfoLocation =>
+      'Сайты видят другую страну, а не ту, где вы находитесь.';
+
+  @override
+  String get insightsCheckInfoIpHidden => 'Сайты видят адрес VPN, а не ваш.';
+
+  @override
+  String insightsCheckNow(String state) {
+    return 'Сейчас: $state';
+  }
+
+  @override
+  String insightsActivityInfo(int days) {
+    return 'Сколько Defyx защищал вас в каждый из последних $days дней. Нажмите на столбец, чтобы увидеть этот день.';
+  }
+
+  @override
+  String get insightsTopProtocolsInfo =>
+      'Способы подключения, которые защищали вас дольше всего. Defyx сам выбирает лучший для вашей сети.';
+
+  @override
+  String get insightsTopLocationsInfo =>
+      'Страны, из которых выходил ваш трафик, — по убыванию времени.';
+
+  @override
+  String insightsAboutPart(String part) {
+    return 'О разделе «$part»';
+  }
+
+  @override
+  String get insightsPremiumFreeNow => 'Функция Premium, пока бесплатно';
+
+  @override
+  String get premiumFeatureInsights => 'СТАТИСТИКА ПОДКЛЮЧЕНИЯ';
+
+  @override
+  String get premiumFeatureFreeNow => 'ПОКА БЕСПЛАТНО';
+
+  @override
+  String get assistantPremiumOnly =>
+      'Ассистент Defyx входит в премиум: быстрые ответы от нашего ИИ и тикет в поддержку, когда нужен человек.';
+
+  @override
+  String get assistantShareDetails => 'Передавать данные аккаунта и устройства';
+
+  @override
+  String get assistantHelpImprove => 'Помогать улучшать ассистента';
+
+  @override
+  String get assistantTicketTitle => 'Открыть тикет?';
+
+  @override
+  String get assistantTicketBody =>
+      'Служба поддержки прочитает этот чат и ответит вам здесь.';
+
+  @override
+  String get assistantAttachLogs =>
+      'Приложить логи приложения (IP, серверы и ключи удаляются)';
+
+  @override
+  String get assistantTicketConfirm => 'Открыть';
+
+  @override
+  String get premiumFeatureAiAssistant => 'ИИ-АССИСТЕНТ ПОДДЕРЖКИ';
+
+  @override
+  String get premiumFeatureSupportTickets => 'ТИКЕТЫ В ПОДДЕРЖКУ';
+
+  @override
+  String get assistantTeaserExample => 'Пример';
+
+  @override
+  String get assistantTeaserQuestion =>
+      'VPN подключается, но сайты не открываются.';
+
+  @override
+  String get assistantTeaserAnswer =>
+      'Попробуйте другой способ подключения в настройках и подключитесь снова. Если не поможет, наша команда разберётся.';
 }

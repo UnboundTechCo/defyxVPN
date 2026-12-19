@@ -54,6 +54,7 @@ private:
     void SetupStatusChannel();
     void SetupProgressChannel();
     void SetupMethodChannel();
+    bool UpdateTrayState(const std::string &status);
 
     FlBinaryMessenger *messenger_;
     SystemTray *system_tray_;

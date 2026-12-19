@@ -1399,9 +1399,9 @@
   "@assistantHint": {
     "description": "Hint beside the assistant's round button on the home screen; tapping it opens the chat"
   },
-  "assistantAiNotice": "Answers are written by AI and can be wrong. We can't take responsibility for them. We may send your question to our support team.",
+  "assistantAiNotice": "AI answers can be wrong; we can't take responsibility for them, and our team may read your chat. Don't send passwords or config links. We remove personal details, anonymize chats for training and delete them after 90 days.",
   "@assistantAiNotice": {
-    "description": "Small line under the chat's text field: the answers come from AI and we can't take responsibility for them"
+    "description": "Small text under the chat: AI on our own server, can be wrong, what not to send, what we keep and for how long"
   },
   "assistantGetPremium": "Get Premium",
   "@assistantGetPremium": {
@@ -1625,5 +1625,146 @@
   "insightsNotSecure": "Your connection isn't secure",
   "@insightsNotSecure": {
     "description": "Screen-reader label of the Insights shield while not connected"
+  },
+  "insightsTapToConnect": "Tap the lock to connect",
+  "@insightsTapToConnect": {
+    "description": "Insights: caption under the shield while not connected; tapping the shield connects"
+  },
+  "insightsShieldTitle": "Your shield",
+  "@insightsShieldTitle": {
+    "description": "Insights: title of the sheet explaining the shield"
+  },
+  "insightsShieldInfo": "It turns green when you're connected and every check that could be measured passed, and amber when you're not connected or a check failed. Tap a check to see what it means.",
+  "@insightsShieldInfo": {
+    "description": "Insights: sheet explaining what the shield's colors mean"
+  },
+  "insightsCheckInfoConnected": "Your traffic goes through Defyx's encrypted tunnel, so your network can't read or change it.",
+  "@insightsCheckInfoConnected": {
+    "description": "Insights: sheet explaining the 'Connected to VPN' check"
+  },
+  "insightsCheckInfoDnsActive": "Website names are looked up through the tunnel, not by your internet provider, so it can't see which sites you open.",
+  "@insightsCheckInfoDnsActive": {
+    "description": "Insights: sheet explaining the 'DNS is active' check"
+  },
+  "insightsCheckInfoNoDnsLeaks": "Makes sure no lookup slips out past the tunnel. This test is coming soon, so it isn't checked yet.",
+  "@insightsCheckInfoNoDnsLeaks": {
+    "description": "Insights: sheet explaining the 'No DNS leaks' check, which is not measured yet"
+  },
+  "insightsCheckInfoLocation": "Websites see a different country than the one you're in.",
+  "@insightsCheckInfoLocation": {
+    "description": "Insights: sheet explaining the 'Location is hidden' check"
+  },
+  "insightsCheckInfoIpHidden": "Websites see the VPN's address, not your own.",
+  "@insightsCheckInfoIpHidden": {
+    "description": "Insights: sheet explaining the 'IP is hidden' check"
+  },
+  "insightsCheckNow": "Right now: {state}",
+  "@insightsCheckNow": {
+    "description": "Insights: in a check's sheet, where the check stands now; state is insightsCheckPassed, insightsCheckFailed or insightsCheckUnknown",
+    "placeholders": {
+      "state": {
+        "type": "String",
+        "example": "passed"
+      }
+    }
+  },
+  "insightsActivityInfo": "How long Defyx protected you on each of the last {days} days. Tap a bar to see that day.",
+  "@insightsActivityInfo": {
+    "description": "Insights: sheet explaining the daily activity chart",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
+  "insightsTopProtocolsInfo": "The connection methods that protected you the longest. Defyx picks the one that works best on your network.",
+  "@insightsTopProtocolsInfo": {
+    "description": "Insights: sheet explaining the top protocols card"
+  },
+  "insightsTopLocationsInfo": "The countries your traffic left from, longest first.",
+  "@insightsTopLocationsInfo": {
+    "description": "Insights: sheet explaining the top locations card"
+  },
+  "insightsAboutPart": "About {part}",
+  "@insightsAboutPart": {
+    "description": "Insights: screen-reader label of a section heading that opens its explanation",
+    "placeholders": {
+      "part": {
+        "type": "String",
+        "example": "Top protocols"
+      }
+    }
+  },
+  "insightsPremiumFreeNow": "Premium feature, free for now",
+  "@insightsPremiumFreeNow": {
+    "description": "Insights: note under the headline that Insights is a Premium feature, free for everyone for a while; opens the Premium tab"
+  },
+  "premiumFeatureInsights": "CONNECTION INSIGHTS",
+  "@premiumFeatureInsights": {
+    "description": "Premium tab: feature badge for the Insights screen"
+  },
+  "premiumFeatureFreeNow": "FREE FOR NOW",
+  "@premiumFeatureFreeNow": {
+    "description": "Premium tab: small note on the Insights badge, free for everyone for a while"
+  },
+  "assistantPremiumOnly": "Defyx Assistant is part of Premium: quick answers from our AI, and a support ticket to our team when you need a person.",
+  "@assistantPremiumOnly": {
+    "description": "In place of the chat for users without Premium, with a Get Premium button"
+  },
+
+  "assistantShareDetails": "Share my account and device details",
+  "@assistantShareDetails": {
+    "description": "Switch under the chat: send the account (orders, payments, tickets) and device with each question"
+  },
+
+  "assistantHelpImprove": "Help improve the assistant",
+  "@assistantHelpImprove": {
+    "description": "Switch under the chat: allow anonymized chats to improve the assistant"
+  },
+
+  "assistantTicketTitle": "Open a ticket?",
+  "@assistantTicketTitle": {
+    "description": "Title of the dialog before a ticket is opened from the chat"
+  },
+
+  "assistantTicketBody": "Our support team will read this chat and answer you here.",
+  "@assistantTicketBody": {
+    "description": "Text of the dialog before a ticket is opened from the chat"
+  },
+
+  "assistantAttachLogs": "Attach app logs (IPs, servers and keys are removed)",
+  "@assistantAttachLogs": {
+    "description": "Checkbox in the ticket dialog: attach the app's logs, cleaned on the device"
+  },
+
+  "assistantTicketConfirm": "Open ticket",
+  "@assistantTicketConfirm": {
+    "description": "Button that opens the ticket in the ticket dialog"
+  },
+
+  "premiumFeatureAiAssistant": "AI SUPPORT ASSISTANT",
+  "@premiumFeatureAiAssistant": {
+    "description": "Premium tab - feature badge"
+  },
+
+  "premiumFeatureSupportTickets": "SUPPORT TICKETS",
+  "@premiumFeatureSupportTickets": {
+    "description": "Premium tab - feature badge"
+  },
+
+  "assistantTeaserExample": "Example",
+  "@assistantTeaserExample": {
+    "description": "Over the faded example chat shown to users without Premium"
+  },
+
+  "assistantTeaserQuestion": "My VPN connects but no sites open.",
+  "@assistantTeaserQuestion": {
+    "description": "The user's question in the example chat shown to users without Premium"
+  },
+
+  "assistantTeaserAnswer": "Try another connection method in Settings, then connect again. If it still doesn't work, our team can take a look.",
+  "@assistantTeaserAnswer": {
+    "description": "The assistant's answer in the example chat shown to users without Premium"
   }
 }

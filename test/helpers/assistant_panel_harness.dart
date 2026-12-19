@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toastification/toastification.dart';
 
 // Shared by the Defyx Assistant chat card tests.
@@ -37,6 +38,7 @@ Future<void> pumpAssistantPanel(
   Locale? locale,
   bool premium = true,
 }) async {
+  SharedPreferences.setMockInitialValues({});
   final page = Scaffold(
     backgroundColor: Colors.indigo,
     body: Align(
@@ -84,5 +86,19 @@ Future<void> pumpAssistantPanel(
     ),
   );
   await tester.pump();
+  await tester.pump();
+}
+
+/// Answers the dialog a ticket asks first, with app logs or without.
+Future<void> confirmTicket(
+  WidgetTester tester, {
+  bool attachLogs = false,
+}) async {
+  await tester.pumpAndSettle();
+  if (attachLogs) {
+    await tester.tap(find.byKey(const ValueKey('chat-attach-logs')));
+    await tester.pump();
+  }
+  await tester.tap(find.byKey(const ValueKey('chat-ticket-confirm')));
   await tester.pump();
 }

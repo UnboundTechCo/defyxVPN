@@ -21,6 +21,9 @@ mixin VpnEngineCalls {
   Future<void> disconnectVpn() async =>
       await vpnChannel.invokeMethod('disconnect');
 
+  Future<void> updateTrayState(String status) async =>
+      await vpnChannel.invokeMethod('updateTrayState', {'status': status});
+
   Future<void> stopVPN() async => await vpnChannel.invokeMethod('stopVPN');
 
   /// Asks the core to move on to its next config; false when it can't.

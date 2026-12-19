@@ -45,8 +45,9 @@ void main() {
       ),
     ], ticket: const ChatTicket(id: 9, title: 'VPN?', status: 'in_progress'));
     await tester.tap(find.text('NOT SOLVED, OPEN A TICKET'));
-    await tester.pump();
+    await confirmTicket(tester);
     expect(api.tickets, [1]);
+    expect(api.ticketLogs, [null]);
     expect(find.text('Ticket #9 opened: VPN?'), findsOneWidget);
     expect(find.byKey(const ValueKey('chat-ticket-banner')), findsOneWidget);
     expect(find.text('SOLVED'), findsNothing);
