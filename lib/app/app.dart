@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:defyx_vpn/app/app_frame.dart';
 import 'package:defyx_vpn/app/bootstrap/app_ad_flow.dart';
 import 'package:defyx_vpn/app/router/app_router.dart';
+import 'package:defyx_vpn/app/shell/desktop/desktop_platform_handler.dart';
 import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/insights/application/usage_recorder.dart';
@@ -49,6 +50,10 @@ class _AppState extends ConsumerState<App> {
   @override
   void initState() {
     super.initState();
+    // Native tray actions call back into Flutter over the VPN method channel.
+    if (!kIsWeb && (Platform.isWindows || Platform.isLinux)) {
+      DesktopPlatformHandler.initialize();
+    }
     // Keeps crash reports' custom keys and log lines current.
     CrashContext.attach(ref);
     // The anonymous once-a-day user count, on connect.

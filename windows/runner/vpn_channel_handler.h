@@ -49,6 +49,7 @@ class VPNChannelHandler {
   void SetupStatusChannel();
   void SetupProgressChannel();
   void SetupMethodChannel();
+  bool UpdateTrayState(const std::string& status);
 
   void SendStatus();
 

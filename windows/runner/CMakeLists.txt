@@ -11,6 +11,7 @@ add_executable(${BINARY_NAME} WIN32
   "dxcore_bridge.cpp"
   "registry_manager.cpp"
   "vpn_channel_handler.cpp"
+  "vpn_channel_handler_tray.cpp"
   "main.cpp"
   "utils.cpp"
   "win32_window.cpp"
