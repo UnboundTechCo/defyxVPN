@@ -659,6 +659,12 @@ void VPNChannelHandler::SetupMethodChannel() {
           return;
         }
 
+        if (method == "startupDone") {
+          PostMessage(window_handle_, WM_STARTUP_DONE, 0, 0);
+          result->Success();
+          return;
+        }
+
         if (method == "isVPNPrepared") {
           result->Success(flutter::EncodableValue(true));
           return;

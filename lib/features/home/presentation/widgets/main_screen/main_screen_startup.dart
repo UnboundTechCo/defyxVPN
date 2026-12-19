@@ -32,6 +32,16 @@ class MainScreenStartup {
   /// Runs the start-up steps; [onChecksDone] runs once tile taps are
   /// allowed, before auto-connect and the update check.
   Future<void> run({required VoidCallback onChecksDone}) async {
+    try {
+      await _run(onChecksDone);
+    } finally {
+      // Windows: a window hidden in the tray stops drawing only from now
+      // on, since start-up (auto-connect included) needs frames.
+      if (Platform.isWindows) unawaited(VpnPorts.window.startupDone());
+    }
+  }
+
+  Future<void> _run(VoidCallback onChecksDone) async {
     final context = _ref.context;
     // On Windows, verify the DXcore gateway before doing anything else.
     if ((Platform.isWindows || Platform.isLinux) && !_gatewayVerified) {

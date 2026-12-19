@@ -1,6 +1,7 @@
 import 'package:defyx_vpn/core/theme/app_colors.dart';
 import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
+import 'package:defyx_vpn/shared/widgets/low_frame_rate_ticker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
@@ -47,7 +48,7 @@ class SpeedTestProgressIndicator extends StatefulWidget {
 }
 
 class _SpeedTestProgressIndicatorState extends State<SpeedTestProgressIndicator>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, LowFrameRateTickerProviderStateMixin {
   final AnimationService _animationService = AnimationService();
 
   // The controllers' values are the arc fills (0..1).
@@ -65,7 +66,7 @@ class _SpeedTestProgressIndicatorState extends State<SpeedTestProgressIndicator>
     _downloadArc = AnimationController(vsync: this);
 
     _gridAnimationController = AnimationController(
-      vsync: this,
+      vsync: lowFrameRateVsync, // Endless decoration; the arcs keep full rate.
       duration: _animationService.adjustDuration(const Duration(seconds: 3)),
     );
     _animationService.conditionalRepeat(_gridAnimationController);

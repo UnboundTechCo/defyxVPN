@@ -11,7 +11,7 @@ CI.
 | --- | --- | --- | --- |
 | Release a New Version | `release-new-version.yml` | Manual, on `release` or `pre-release` | Bumps `pubspec.yaml`; on `release` opens a pull request, on `pre-release` pushes and starts `build.yml` with publish on |
 | Build (orchestrator) | `build.yml` | Push to `release` or `pre-release`, or manual | Checks the DXcore lock, builds every platform, publishes (pre-releases to testers only) |
-| Update DXcore lock | `update-dxcore-lock.yml` | Called by `build.yml`, or manual | Pins the newest DXcore release through a pull request |
+| Update DXcore lock | `update-dxcore-lock.yml` | Called by `build.yml`, or manual (pick `into`: `pre-release` or `release`) | Pins the newest DXcore release through a pull request into that branch |
 | Android | `android.yml` | Called by `build.yml` | Play AABs (phone + TV) and GitHub APKs |
 | iOS | `ios.yml` | Called by `build.yml` | Signed IPA, optional TestFlight upload |
 | macOS | `macos.yml` | Called by `build.yml` | Signed `.pkg`, optional TestFlight upload |
@@ -33,14 +33,13 @@ flowchart TD
     A[Release a New Version<br/>manual, bump patch/minor/major] -->|commit version to release| B
     A -->|gh workflow run build.yml publish=true| B[build.yml]
     P[Push to release] --> B
-    B --> L{dxcore-lock:<br/>lock pins newest DXcore?}
-    L -- no --> PR[Open/refresh PR<br/>'ci: pin DXcore rX.Y.Z'<br/>nothing is built]
-    PR -->|merge = push to release| B
-    L -- yes --> V[version: is tag vX.Y.Z new?]
-    L -- yes --> AND[android] & WIN[windows] & LIN[linux]
-    V --> IOS[ios] & MAC[macos] & WS[windows-store]
-    AND & WIN & LIN --> REL[release.yml]
-    AND & WIN & LIN & V --> TG[telegram.yml]
+    B --> V{plan: new version above the newest release,<br/>build number above every published build?}
+    V -- no --> N[nothing is built]
+    V -- yes --> L{lock pins newest DXcore?}
+    L -- no --> PR[dxcore-lock: open/refresh PR<br/>'ci: pin DXcore rX.Y.Z' into this branch<br/>nothing is built, nothing tagged]
+    PR -->|merge = push of the same version| B
+    L -- yes --> T[tag the version] --> AND[android] & IOS[ios] & MAC[macos] & WIN[windows] & WS[windows-store] & LIN[linux]
+    AND & IOS & MAC & WIN & WS & LIN --> PUB[one upload job per destination]
 ```
 
 1. Run **Release a New Version** on the `release` branch and pick
@@ -49,8 +48,9 @@ flowchart TD
    `versionCode` every time), commits `🚀 Build & Release | Defyx v<version>`
    to `release`, and dispatches `build.yml` with `publish=true`. The dispatch
    is needed because a push made with `GITHUB_TOKEN` starts no workflow.
-2. `build.yml` runs. Its first job, `dxcore-lock`, decides whether anything
-   is built at all (see [DXcore lock](#dxcore-lock)).
+2. `build.yml` runs. Its first job, `plan`, decides whether anything is
+   built at all: the version rules below, then the DXcore lock (see
+   [DXcore lock](#dxcore-lock)).
 3. The `version` job reads the version from `pubspec.yaml` (without `+build`)
    and checks whether tag `v<version>` already exists. A new tag means a new
    release.
@@ -73,22 +73,30 @@ it behaves as if `publish` were on.
 Running `build.yml` manually with `publish` off is a build-only check: every
 platform builds and uploads artifacts to the run, nothing leaves GitHub.
 
-`dxcore-lock` runs only on `refs/heads/release`.
-`.github/scripts/plan_release.sh` (the `plan` job) decides the rest. Run
-workflow builds any branch, from the pinned lock. With `publish` ticked it
-also publishes, but only from `release`, and only a version without a tag
-yet. Use a manual run with `publish` off to check a branch before merging.
+`.github/scripts/plan_release.sh` (the `plan` job) decides. On `release`
+and `pre-release` alike, something new (nothing tagged at the commit yet)
+publishes only when, checked in this order and before anything is tagged:
+
+1. its version (`X.Y.Z`) is above the newest release tag;
+2. its build number (`+N`) is above the build of the newest release tag and
+   of the newest pre-release tag. Google Play and TestFlight refuse a build
+   number they have seen, and the two tracks share them;
+3. `.github/dxcore.lock` pins the newest DXcore release. If it doesn't, the
+   `dxcore-lock` job opens a pull request pinning it into that branch (see
+   [DXcore lock](#dxcore-lock)).
+
+A push that fails one builds nothing, and the run's summary says which. A
+commit that already has its tag (a re-run) publishes again without these
+checks. Run workflow builds any branch, from the pinned lock; with
+`publish` ticked it also publishes from `release` or `pre-release`, under
+the same rules. Use a manual run with `publish` off to check a branch
+before merging.
 
 ### Pre-release track
 
 The `pre-release` branch puts a build in testers' hands before it reaches
-`release`. A push there publishes when:
-
-- its version (`X.Y.Z` in `pubspec.yaml`) has not been released, that is,
-  tag `vX.Y.Z` doesn't exist; and
-- its build number (`+N`) is above the build of the newest release tag and
-  of the newest pre-release tag. Google Play and TestFlight refuse a build
-  number they have seen, and the two tracks share them.
+`release`. A push there publishes under the rules above; its version must
+also not be released yet (tag `vX.Y.Z` doesn't exist).
 
 The `plan` job then tags `vX.Y.Z-pre.<n>` at the commit (`n` counts up per
 version) and the run publishes to:
@@ -112,10 +120,9 @@ Re-runs work as on `release`: a commit that already has a pre-release tag
 publishes again under that tag, and Run workflow on `pre-release` with
 `publish` ticked and `from-run` sends an earlier run's files.
 
-`release` checks the other way. A new release whose build number is not
-above the newest pre-release's isn't built: a push says so and builds
-nothing, and Run workflow with `publish` fails. **Release a New Version**
-counts on from the newest pre-release's build number, so it never collides.
+On `release`, a push held by the version rules builds nothing and Run
+workflow with `publish` fails. **Release a New Version** counts on from the
+newest published build number, so it never collides.
 
 Once testers are happy, a pre-release becomes a release:
 
@@ -144,20 +151,31 @@ DXcore-macos.zip=<sha256>   # optional
 
 Never edit it by hand. Two ways to change it:
 
-- **Update DXcore lock** (`update-dxcore-lock.yml`). `build.yml` calls it
-  first on every push to `release`. It compares the lock with the latest
-  DXcore release:
-  - same tag and all four required hashes present → `build=true`, the build
-    continues;
+- **Update DXcore lock** (`update-dxcore-lock.yml`). It pins into one
+  branch, `into`: `pre-release` (the default) or `release`. It checks out
+  that branch and compares its lock with the latest DXcore release:
+  - same tag and all four required hashes present → `build=true`, nothing
+    to do;
   - a newer release → runs `scripts/update_dxcore_lock.sh`, pushes branch
-    `dxcore-lock/<tag>-into-release`, opens (or updates) a PR into `release`
-    with a compare link, and returns `build=false`. Nothing is built until
-    that PR is merged; merging it pushes to `release` and builds with the new
-    core;
-  - any error → nothing is built.
+    `dxcore-lock/<tag>-into-<into>`, opens (or updates) a PR into that
+    branch with a compare link, and returns `build=false`;
+  - any error → the run fails.
+
+  Run it by hand (Actions → Update DXcore lock → Run workflow, pick `into`)
+  to bring a new core in. The usual way is `pre-release`: testers get the
+  core first, and `release` gets it when `pre-release` is promoted. Pick
+  `release` to pin there directly.
+
+  `build.yml` calls it on its own when a push to `release` or `pre-release`
+  would publish a new version but the lock there is old (`plan` output
+  `pin`). That push builds nothing and tags nothing, so merging the PR
+  pushes the same version with the new core, which then publishes. Pushes
+  that wouldn't publish anyway (merging `dev`, a DXcore pin) don't check the
+  lock and open no PR.
 
   This keeps a core update a reviewed change (audit item APP-04). Runs are
-  serialised by the `update-dxcore-lock` concurrency group.
+  serialised per branch by the `update-dxcore-lock-<into>` concurrency
+  group.
 - **Locally**: `GITHUB_TOKEN=<token that reads DXcore-private> scripts/update_dxcore_lock.sh r6.4.5`.
   It downloads every asset, checks them against the release's `SHA256SUMS`
   when published, and writes the lock. The four non-macOS assets must exist;

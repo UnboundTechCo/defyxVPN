@@ -60,73 +60,78 @@ jobs:
         run: |
           TEXT="🚀 *New Build Generated*\n\n📌 *Version:* $VERSION\nIncluded Platforms:\n• Android\n• Windows\n• Linux\n\nSending all build files..."
 
-          curl -sS --fail-with-body -X POST \
+          curl -sS --fail-with-body --connect-timeout 10 --max-time 30 -X POST \
             -H "Content-Type: application/json" \
             -d "{\"chat_id\":\"$CHAT\",\"text\":\"$TEXT\",\"parse_mode\":\"Markdown\"}" \
             "https://api.telegram.org/bot$BOT/sendMessage"
 
-      # shell: bash adds pipefail, so a failed upload inside the loops below
-      # fails the step instead of passing unnoticed.
       - name: Send all Android + Windows + Linux files
         shell: bash
         env:
           BOT: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          MAX_SIZE=$((50 * 1024 * 1024)) # 50MB
+          MAX_SIZE=$((50 * 1024 * 1024))
+          upload_failures=0
+          shopt -s globstar nullglob dotglob
 
           send_file() {
-            FILE="$1"
-            DESC="$2"
-            BASENAME=$(basename "$FILE")
+            local file="$1" caption="$2" name size archive compression_started
+            name=$(basename "$file")
+            size=$(stat -c%s "$file") || return 1
 
-            if [ ! -f "$FILE" ]; then
-              echo "File not found: $FILE"
-              return
+            if (( size > MAX_SIZE )); then
+              if [[ "$file" == *.aab ]]; then
+                echo "Skipping oversized Google Play bundle $name ($size bytes)"
+                return 0
+              fi
+
+              archive="${file}.zip"
+              compression_started=$SECONDS
+              echo "Compressing $name ($size bytes)"
+              if ! timeout 60s zip -j "$archive" "$file" >/dev/null; then
+                return 1
+              fi
+
+              size=$(stat -c%s "$archive") || return 1
+              echo "Compressed $name in $((SECONDS - compression_started))s ($size bytes)"
+              if (( size > MAX_SIZE )); then
+                echo "Skipping $name. ZIP exceeds the upload limit."
+                return 0
+              fi
+
+              file="$archive"
+              caption="$caption (ZIPPED)"
             fi
 
-            FILE_SIZE=$(stat -c%s "$FILE")
-
-            if [ "$FILE_SIZE" -le "$MAX_SIZE" ]; then
-              echo "Uploading (raw): $BASENAME ($((FILE_SIZE/1024/1024)) MB)"
-              curl -sS --fail-with-body -F chat_id="$CHAT" \
-                   -F document=@"$FILE" \
-                   -F caption="$DESC" \
-                   "https://api.telegram.org/bot$BOT/sendDocument"
-              return
-            fi
-
-            echo "File $BASENAME is too large ($((FILE_SIZE/1024/1024)) MB). Zipping..."
-
-            ZIP_PATH="${FILE}.zip"
-            zip -j "$ZIP_PATH" "$FILE" >/dev/null
-
-            ZIP_SIZE=$(stat -c%s "$ZIP_PATH")
-
-            if [ "$ZIP_SIZE" -le "$MAX_SIZE" ]; then
-              echo "Uploading ZIP: $(basename "$ZIP_PATH") ($((ZIP_SIZE/1024/1024)) MB)"
-
-              curl -sS --fail-with-body -F chat_id="$CHAT" \
-                   -F document=@"$ZIP_PATH" \
-                   -F caption="$DESC (ZIPPED)" \
-                   "https://api.telegram.org/bot$BOT/sendDocument"
-            else
-              echo "Skipping $BASENAME. ZIP is still too large ($((ZIP_SIZE/1024/1024)) MB)"
-            fi
+            echo "Uploading $(basename "$file") ($size bytes)"
+            # A request that times out may already have posted the file.
+            curl -sS --fail --connect-timeout 10 --max-time 120 \
+              -o /dev/null \
+              -w 'Telegram HTTP %{http_code}, uploaded %{size_upload} bytes in %{time_total}s (%{speed_upload} B/s)\n' \
+              -F chat_id="$CHAT" \
+              -F document=@"$file" \
+              -F caption="$caption" \
+              "https://api.telegram.org/bot$BOT/sendDocument"
           }
 
-          echo "=== Sending Android Files ==="
-          find android-files -type f | while read -r f; do
-            send_file "$f" "📱 Android Build File"
-          done
+          send_platform() {
+            local directory="$1" caption="$2" file
+            echo "Sending files from $directory"
+            for file in "$directory"/**/*; do
+              [[ -f "$file" ]] || continue
+              if ! send_file "$file" "$caption"; then
+                echo "::error::Failed to deliver $(basename "$file") to Telegram"
+                upload_failures=$((upload_failures + 1))
+              fi
+            done
+          }
 
+          send_platform android-files "📱 Android Build File"
+          send_platform windows-files "🖥 Windows Build File"
+          send_platform linux-files "🐧 Linux Build File"
 
-          echo "=== Sending Windows Files ==="
-          find windows-files -type f | while read -r f; do
-            send_file "$f" "🖥 Windows Build File"
-          done
-
-          echo "=== Sending Linux Files ==="
-          find linux-files -type f | while read -r f; do
-            send_file "$f" "🐧 Linux Build File"
-          done
+          if (( upload_failures > 0 )); then
+            echo "$upload_failures file(s) failed Telegram delivery."
+            exit 1
+          fi
