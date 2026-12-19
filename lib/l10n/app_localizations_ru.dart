@@ -911,7 +911,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get assistantAiNotice =>
-      'Ответы пишет ИИ, и в них могут быть ошибки. Мы не несём за них ответственности. Мы можем передать ваш вопрос в службу поддержки.';
+      'Ответы ИИ могут быть ошибочными, и мы не несём за них ответственности; служба поддержки может прочитать ваш чат. Не отправляйте пароли и ссылки на конфиги. Мы удаляем личные данные, обезличиваем чаты для обучения и удаляем их через 90 дней.';
 
   @override
   String get assistantGetPremium => 'Оформить премиум';
@@ -1075,4 +1075,45 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get insightsNotSecure => 'Соединение не защищено';
+
+  @override
+  String get assistantPremiumOnly =>
+      'Ассистент Defyx входит в премиум: быстрые ответы от нашего ИИ и тикет в поддержку, когда нужен человек.';
+
+  @override
+  String get assistantShareDetails => 'Передавать данные аккаунта и устройства';
+
+  @override
+  String get assistantHelpImprove => 'Помогать улучшать ассистента';
+
+  @override
+  String get assistantTicketTitle => 'Открыть тикет?';
+
+  @override
+  String get assistantTicketBody =>
+      'Служба поддержки прочитает этот чат и ответит вам здесь.';
+
+  @override
+  String get assistantAttachLogs =>
+      'Приложить логи приложения (IP, серверы и ключи удаляются)';
+
+  @override
+  String get assistantTicketConfirm => 'Открыть';
+
+  @override
+  String get premiumFeatureAiAssistant => 'ИИ-АССИСТЕНТ ПОДДЕРЖКИ';
+
+  @override
+  String get premiumFeatureSupportTickets => 'ТИКЕТЫ В ПОДДЕРЖКУ';
+
+  @override
+  String get assistantTeaserExample => 'Пример';
+
+  @override
+  String get assistantTeaserQuestion =>
+      'VPN подключается, но сайты не открываются.';
+
+  @override
+  String get assistantTeaserAnswer =>
+      'Попробуйте другой способ подключения в настройках и подключитесь снова. Если не поможет, наша команда разберётся.';
 }

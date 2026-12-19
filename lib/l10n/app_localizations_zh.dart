@@ -860,7 +860,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get assistantAiNotice =>
-      '回答由 AI 生成，可能有误。我们不对回答内容承担责任。我们可能会将您的问题转给支持团队。';
+      'AI 回答可能有误，我们不对其承担责任；支持团队可能会阅读您的聊天。请勿发送密码或配置链接。我们会删除个人信息，用于训练的聊天会先匿名化，聊天记录 90 天后删除。';
 
   @override
   String get assistantGetPremium => '开通高级版';
@@ -1015,4 +1015,41 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get insightsNotSecure => '连接不安全';
+
+  @override
+  String get assistantPremiumOnly =>
+      'Defyx 助手是高级版功能：由我们的 AI 快速解答，需要人工时还可以向支持团队提交工单。';
+
+  @override
+  String get assistantShareDetails => '共享我的账户和设备信息';
+
+  @override
+  String get assistantHelpImprove => '帮助改进助手';
+
+  @override
+  String get assistantTicketTitle => '提交工单？';
+
+  @override
+  String get assistantTicketBody => '支持团队会阅读此聊天，并在这里回复您。';
+
+  @override
+  String get assistantAttachLogs => '附上应用日志（IP、服务器和密钥会被删除）';
+
+  @override
+  String get assistantTicketConfirm => '提交';
+
+  @override
+  String get premiumFeatureAiAssistant => 'AI 支持助手';
+
+  @override
+  String get premiumFeatureSupportTickets => '支持工单';
+
+  @override
+  String get assistantTeaserExample => '示例';
+
+  @override
+  String get assistantTeaserQuestion => 'VPN 已连接，但网站都打不开。';
+
+  @override
+  String get assistantTeaserAnswer => '在设置里换一种连接方式，然后重新连接。如果还是不行，我们的团队会帮您查看。';
 }

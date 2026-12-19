@@ -6,14 +6,17 @@ import 'package:defyx_vpn/features/support/application/assistant_tickets.dart';
 import 'package:defyx_vpn/features/support/application/open_support.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_conversation.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_notice.dart';
+import 'package:defyx_vpn/features/support/presentation/widgets/chat_premium_teaser.dart';
+import 'package:defyx_vpn/features/support/presentation/widgets/chat_ticket_dialog.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// What the chat card holds: the conversation, or a notice while it
-/// loads, when it could not start, or when it is switched off. Like tickets
-/// in the chat, the website's ticket form is offered to Premium users only.
+/// loads, when it could not start, when it is switched off, or without
+/// Premium. The assistant, its tickets and the website's ticket form are for
+/// Premium users; a chat the support team is in stays open after it ends.
 class ChatBody extends ConsumerWidget {
   const ChatBody({
     super.key,
@@ -56,12 +59,19 @@ class ChatBody extends ConsumerWidget {
         onAction: tickets ? openForm : getPremium,
       );
     }
+    if (!tickets && !view.chat.withSupport) {
+      return ChatPremiumTeaser(onGetPremium: getPremium);
+    }
     final notifier = ref.read(assistantChatProvider.notifier);
     return ChatConversation(
       view: view,
       onSend: (text) => _send(context, notifier, text, tickets: tickets),
       onSolved: (id) => _act(context, notifier.markSolved(id)),
-      onTicket: (id) => _act(context, notifier.openTicket(id)),
+      onTicket: (id) async {
+        final attachLogs = await askTicketLogs(context);
+        if (attachLogs == null || !context.mounted) return;
+        await _act(context, notifier.openTicket(id, attachLogs: attachLogs));
+      },
       tickets: tickets,
       onGetPremium: getPremium,
     );
@@ -80,7 +90,9 @@ class ChatBody extends ConsumerWidget {
     if (error == null) return true;
     if (context.mounted && error.statusCode != 503) {
       ToastUtil.showToast(
-        error.statusCode != 429
+        error.statusCode == 403
+            ? l10n.assistantPremiumOnly
+            : error.statusCode != 429
             ? l10n.assistantSendFailed
             : tickets
             ? l10n.assistantTooMany

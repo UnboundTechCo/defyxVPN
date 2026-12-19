@@ -46,18 +46,20 @@ void main() {
         'requestId': 'r1',
         'message': 'وصل نمیشه',
         'device': {'platform': 'ios', 'appVersion': '5.16.8'},
+        'shareDetails': true,
+        'training': true,
       });
     });
 
     test('sends no device when nothing about it is known', () {
-      expect(messageBody('r1', 'Hi', ChatDevice()), {
+      const body = {
         'requestId': 'r1',
         'message': 'Hi',
-      });
-      expect(messageBody('r1', 'Hi', null), {
-        'requestId': 'r1',
-        'message': 'Hi',
-      });
+        'shareDetails': true,
+        'training': true,
+      };
+      expect(messageBody('r1', 'Hi', ChatDevice()), body);
+      expect(messageBody('r1', 'Hi', null), body);
     });
   });
 }

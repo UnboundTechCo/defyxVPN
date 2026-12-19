@@ -27,6 +27,8 @@ class PremiumLandingContent extends StatelessWidget {
       l10n.premiumFeatureAdFree,
       l10n.premiumFeatureChooseLocation,
       l10n.premiumFeatureHigherSpeeds,
+      l10n.premiumFeatureAiAssistant,
+      l10n.premiumFeatureSupportTickets,
     ];
     TextStyle headline(Color color, FontWeight weight) => TextStyle(
       color: color,

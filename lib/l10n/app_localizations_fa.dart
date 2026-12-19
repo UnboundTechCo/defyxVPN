@@ -896,7 +896,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get assistantAiNotice =>
-      'جواب‌ها رو هوش مصنوعی می‌نویسه و ممکنه اشتباه باشن. ما مسئولیتشون رو قبول نمی‌کنیم. ممکنه سؤالت رو برای تیم پشتیبانی بفرستیم.';
+      'جواب‌های هوش مصنوعی ممکنه اشتباه باشن و ما مسئولیتشون رو قبول نمی‌کنیم؛ ممکنه تیم پشتیبانی هم گفتگوت رو بخونه. رمز یا لینک کانفیگ نفرست. اطلاعات شخصیت رو پاک می‌کنیم، گفتگوها رو برای آموزش بی‌نام می‌کنیم و بعد از ۹۰ روز پاکشون می‌کنیم.';
 
   @override
   String get assistantGetPremium => 'پریمیوم بگیر';
@@ -1058,4 +1058,45 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get insightsNotSecure => 'اتصالت امن نیست';
+
+  @override
+  String get assistantPremiumOnly =>
+      'دستیار دیفیکس جزو پریمیومه: جواب سریع از هوش مصنوعی‌مون، و هر وقت لازم شد تیکت به تیم پشتیبانی.';
+
+  @override
+  String get assistantShareDetails => 'اطلاعات حساب و دستگاهم رو بفرست';
+
+  @override
+  String get assistantHelpImprove => 'به بهتر شدن دستیار کمک کن';
+
+  @override
+  String get assistantTicketTitle => 'تیکت باز کنیم؟';
+
+  @override
+  String get assistantTicketBody =>
+      'تیم پشتیبانی این گفتگو رو می‌خونه و همین‌جا جوابت رو می‌ده.';
+
+  @override
+  String get assistantAttachLogs =>
+      'لاگ‌های اپ رو هم بفرست (آی‌پی، سرورها و کلیدها پاک می‌شن)';
+
+  @override
+  String get assistantTicketConfirm => 'باز کن';
+
+  @override
+  String get premiumFeatureAiAssistant => 'دستیار هوشمند پشتیبانی';
+
+  @override
+  String get premiumFeatureSupportTickets => 'تیکت پشتیبانی';
+
+  @override
+  String get assistantTeaserExample => 'نمونه';
+
+  @override
+  String get assistantTeaserQuestion =>
+      'وی‌پی‌ان وصل می‌شه ولی هیچ سایتی باز نمی‌شه.';
+
+  @override
+  String get assistantTeaserAnswer =>
+      'از تنظیمات یه روش اتصال دیگه رو امتحان کن و دوباره وصل شو. اگه باز درست نشد، تیم پشتیبانی بررسیش می‌کنه.';
 }

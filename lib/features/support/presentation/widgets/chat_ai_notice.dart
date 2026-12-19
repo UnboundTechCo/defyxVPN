@@ -1,25 +1,61 @@
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_colors.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
+import 'package:defyx_vpn/shared/web_view/custom_webview_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// Under the chat's text field: the answers are written by AI, can be wrong,
-/// and we can't take responsibility for them.
+/// The privacy policy's section on the assistant.
+const assistantPrivacyUrl =
+    'https://defyxvpn.com/privacy-policy#defyx-assistant';
+
+/// Under the chat's text field: the answers come from AI on our own server
+/// and can be wrong, what to keep out of the chat, what we keep and for how
+/// long, and a link to the privacy policy.
 class ChatAiNotice extends StatelessWidget {
   const ChatAiNotice({super.key});
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 12.h),
-    child: Text(
-      AppLocalizations.of(context).assistantAiNotice,
-      key: const ValueKey('chat-ai-notice'),
-      textAlign: TextAlign.center,
-      style: TextStyle(
-        color: ChatColors.inkMuted,
-        fontSize: 10.sp,
-        height: 1.35,
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final style = TextStyle(
+      color: ChatColors.inkMuted,
+      fontSize: 10.sp,
+      height: 1.35,
+    );
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 12.h),
+      child: Column(
+        children: [
+          Text(
+            l10n.assistantAiNotice,
+            key: const ValueKey('chat-ai-notice'),
+            textAlign: TextAlign.center,
+            style: style,
+          ),
+          InkWell(
+            key: const ValueKey('chat-privacy-policy'),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => CustomWebViewScreen(
+                  url: assistantPrivacyUrl,
+                  title: l10n.privacyPolicy,
+                ),
+              ),
+            ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 4.h),
+              child: Text(
+                l10n.privacyPolicy,
+                style: style.copyWith(
+                  color: ChatColors.ink,
+                  decoration: TextDecoration.underline,
+                  decorationColor: ChatColors.ink,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
-    ),
-  );
+    );
+  }
 }
