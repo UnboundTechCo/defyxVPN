@@ -783,7 +783,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumLandingDescription =>
-      'Get exclusive access to dedicated servers, preferred locations, and an ad-free experience';
+      'Get exclusive access to dedicated servers, preferred locations, an ad-free experience, and support from our AI assistant and team';
 
   @override
   String get premiumFeatureDedicatedServers => 'DEDICATED SERVERS';
