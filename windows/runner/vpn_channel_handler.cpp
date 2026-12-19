@@ -386,19 +386,17 @@ void VPNChannelHandler::SetupMethodChannel() {
           return;
         }
 
-        if (method == "getFlag") {
-          std::thread([this, result = std::move(result)]() {
-            std::string flag = "xx";
-
-            if (vpn_status_ == "connected") {
-              flag = dxcore_->GetFlag();
-
-              if (flag.empty()) {
-                flag = "xx";
-              }
-            }
-
-            result->Success(flutter::EncodableValue(flag));
+        // The exit country ("xx" when unknown) and the security report (null
+        // when not measured, as with an older DLL), only while connected.
+        if (method == "getFlag" || method == "getSecurityReport") {
+          const bool flag = method == "getFlag";
+          const bool connected = vpn_status_ == "connected";
+          std::thread([this, flag, connected, result = std::move(result)]() {
+            std::string answer;
+            if (connected) answer = flag ? dxcore_->GetFlag() : dxcore_->GetSecurityReport();
+            if (flag && answer.empty()) answer = "xx";
+            result->Success(answer.empty() ? flutter::EncodableValue()
+                                           : flutter::EncodableValue(answer));
           }).detach();
           return;
         }

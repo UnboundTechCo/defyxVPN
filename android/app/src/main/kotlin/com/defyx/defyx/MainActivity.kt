@@ -272,7 +272,8 @@ class MainActivity : FlutterActivity() {
                 "moveToBackground" -> result.success(moveTaskToBack(true))
                 "isTunnelRunning" -> isTunnelRunning(result)
                 "calculatePing" -> calculatePing(result)
-                "getFlag" -> getFlag(result)
+                "getFlag" -> CoreQueries.getFlag(result)
+                "getSecurityReport" -> CoreQueries.getSecurityReport(result)
                 "startVPN" -> startVPN(call.arguments as? Map<String, Any>, result)
                 "stopVPN" -> stopVPN(result)
                 "nextStep" -> nextStep(result)
@@ -566,17 +567,6 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun getFlag(result: MethodChannel.Result) {
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                val flag = DefyxVpnService.getInstance().getFlag()
-                result.success(flag)
-            } catch (e: Exception) {
-                e.printStackTrace()
-                withContext(Dispatchers.Main) { result.success("xx") }
-            }
-        }
-    }
     private fun setAsnName(result: MethodChannel.Result) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
