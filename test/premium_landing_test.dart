@@ -61,14 +61,12 @@ void main() {
     expect(find.text('home'), findsOneWidget);
   });
 
-  for (final (loggedIn, label, tab) in [
-    (false, 'UNLOCK ACCESS', PremiumTab.account),
-    (true, "LET'S EXPLORE", PremiumTab.plans),
+  for (final (loggedIn, label) in [
+    (false, 'UNLOCK ACCESS'),
+    (true, "LET'S EXPLORE"),
   ]) {
     testWidgets('signed ${loggedIn ? 'in' : 'out'}: $label opens the '
-        '${tab.name} tab of the marketplace, without the nav bar', (
-      tester,
-    ) async {
+        'plans in the marketplace, without the nav bar', (tester) async {
       final router = premiumRouter(DefyxVPNRoutes.premium.route);
       final container = await pumpPremium(tester, router, loggedIn: loggedIn);
       container.read(premiumTabProvider.notifier).state = PremiumTab.wallet;
@@ -85,7 +83,7 @@ void main() {
         router.routerDelegate.currentConfiguration.uri.path,
         DefyxVPNRoutes.premiumMarketplace.route,
       );
-      expect(container.read(premiumTabProvider), tab);
+      expect(container.read(premiumTabProvider), PremiumTab.plans);
       expect(find.byType(DefyxNavItem), findsNothing);
     });
   }
