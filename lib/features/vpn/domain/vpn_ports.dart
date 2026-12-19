@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:defyx_vpn/features/split_tunnel/domain/installed_app.dart';
+import 'package:defyx_vpn/features/vpn/domain/security_report.dart';
 
 // Narrow views of the platform bridge (VpnBridge) and the network checks
 // (NetworkStatus) for other features: each sees only what it calls. Get
@@ -42,4 +43,9 @@ abstract interface class InstalledAppsPort {
 abstract interface class NetworkProbePort {
   Future<bool> checkConnectivity();
   Future<String> getFlag();
+}
+
+/// What the VPN core measured about the connection.
+abstract interface class SecurityReportPort {
+  Future<SecurityReport> getSecurityReport();
 }

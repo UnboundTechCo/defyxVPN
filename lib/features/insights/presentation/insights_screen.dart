@@ -9,6 +9,8 @@ import 'package:defyx_vpn/features/insights/presentation/widgets/security_checkl
 import 'package:defyx_vpn/features/insights/presentation/widgets/security_shield.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart'
     as conn;
+import 'package:defyx_vpn/features/vpn/application/security_report_provider.dart';
+import 'package:defyx_vpn/features/vpn/domain/security_report.dart';
 import 'package:defyx_vpn/shared/layout/main_screen_background.dart';
 import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:flutter/material.dart';
@@ -82,13 +84,16 @@ class InsightsScreen extends ConsumerWidget {
     );
   }
 
-  /// The checks' inputs. The exit country is only asked for while
-  /// connected, as the home screen does.
+  /// The checks' inputs. The exit country and the core's report are only
+  /// asked for while connected, as the home screen does.
   SecurityInputs _securityInputs(WidgetRef ref, conn.ConnectionStatus status) {
     final connected = status == conn.ConnectionStatus.connected;
     final exit = connected ? ref.watch(flagProvider) : null;
+    final report = connected ? ref.watch(securityReportProvider) : null;
     return SecurityInputs(
       status: status,
+      report: report?.valueOrNull ?? SecurityReport.unmeasured,
+      reportPending: report?.isLoading ?? false,
       exitCountry: exit?.valueOrNull,
       homeCountry: ref.watch(homeCountryProvider).valueOrNull,
       exitPending: exit?.isLoading ?? false,

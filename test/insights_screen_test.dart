@@ -2,6 +2,7 @@ import 'package:defyx_vpn/features/insights/domain/insights_history.dart';
 import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/activity_bar.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/vpn/domain/security_report.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/insights_harness.dart';
@@ -34,6 +35,29 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('^US: ')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^OTHER: ')), findsNWidgets(2));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the core\'s report ticks the checks it measured', (
+    tester,
+  ) async {
+    await pumpInsights(
+      tester,
+      status: ConnectionStatus.connected,
+      summary: weeks,
+      report: const SecurityReport(
+        dnsActive: true,
+        locationHidden: true,
+        ipHidden: false,
+      ),
+    );
+    expect(check('DNS is active', 'passed'), findsOneWidget);
+    expect(check('No DNS leaks', 'not checked yet'), findsOneWidget);
+    expect(check('Location is hidden', 'passed'), findsOneWidget);
+    expect(check('IP is hidden', 'not protected'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel("Your connection isn't secure"),
+      findsOneWidget,
+    );
   });
 
   testWidgets('disconnected: every check fails; no activity yet', (

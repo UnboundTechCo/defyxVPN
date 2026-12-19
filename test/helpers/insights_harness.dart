@@ -5,6 +5,8 @@ import 'package:defyx_vpn/features/insights/application/insights_provider.dart';
 import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
 import 'package:defyx_vpn/features/insights/presentation/insights_screen.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/security_report_provider.dart';
+import 'package:defyx_vpn/features/vpn/domain/security_report.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart' hide ConnectionState;
 import 'package:flutter/services.dart';
@@ -25,12 +27,14 @@ class _FixedConnection extends ConnectionStateNotifier {
 }
 
 /// The screen's providers, fixed: [status], [summary], at home in Iran
-/// and leaving from Germany.
+/// and leaving from Germany, with the core's [report].
 List<Override> insightsOverrides(
   ConnectionStatus status,
   InsightsSummary summary, {
   bool history = true,
+  SecurityReport report = SecurityReport.unmeasured,
 }) => [
+  securityReportProvider.overrideWith((ref) async => report),
   connectionStateProvider.overrideWith(() => _FixedConnection(status)),
   insightsSummaryProvider.overrideWith((ref) async => summary),
   insightsHistoryEnabledProvider.overrideWithValue(history),
@@ -49,6 +53,7 @@ Future<void> pumpInsights(
   Size size = const Size(393, 852),
   bool settle = true,
   bool history = true,
+  SecurityReport report = SecurityReport.unmeasured,
   List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = size;
@@ -70,7 +75,7 @@ Future<void> pumpInsights(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        ...insightsOverrides(status, summary, history: history),
+        ...insightsOverrides(status, summary, history: history, report: report),
         ...overrides,
       ],
       child: ScreenUtilInit(

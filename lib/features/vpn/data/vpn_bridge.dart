@@ -1,13 +1,19 @@
 import 'package:defyx_vpn/features/vpn/data/bridge/vpn_device_calls.dart';
 import 'package:defyx_vpn/features/vpn/data/bridge/vpn_engine_calls.dart';
 import 'package:defyx_vpn/features/vpn/data/bridge/vpn_flowline_calls.dart';
+import 'package:defyx_vpn/features/vpn/data/bridge/vpn_security_calls.dart';
 import 'package:defyx_vpn/features/vpn/data/bridge/vpn_tunnel_calls.dart';
 import 'package:flutter/services.dart';
 
 /// The app's one door to the native side's `com.defyx.vpn` channel; each
 /// group of calls lives in its own mixin.
 class VpnBridge
-    with VpnEngineCalls, VpnTunnelCalls, VpnFlowlineCalls, VpnDeviceCalls {
+    with
+        VpnEngineCalls,
+        VpnTunnelCalls,
+        VpnFlowlineCalls,
+        VpnDeviceCalls,
+        VpnSecurityCalls {
   VpnBridge._internal();
   static final VpnBridge _instance = VpnBridge._internal();
   factory VpnBridge() => _instance;

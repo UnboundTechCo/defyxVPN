@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:defyx_vpn/features/split_tunnel/domain/installed_app.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
+import 'package:defyx_vpn/features/vpn/domain/security_report.dart';
 import 'package:defyx_vpn/features/vpn/domain/vpn_ports.dart';
 
 /// The ports other features use, each passed straight to [VpnBridge].
@@ -11,7 +12,8 @@ class VpnBridgePorts
         VpnPermissionPort,
         AccountLoginPort,
         FlowlineSourcePort,
-        InstalledAppsPort {
+        InstalledAppsPort,
+        SecurityReportPort {
   VpnBridgePorts([VpnBridge? bridge]) : _bridge = bridge ?? VpnBridge();
 
   final VpnBridge _bridge;
@@ -49,4 +51,7 @@ class VpnBridgePorts
   @override
   Future<Uint8List?> getAppIcon(String packageName) =>
       _bridge.getAppIcon(packageName);
+
+  @override
+  Future<SecurityReport> getSecurityReport() => _bridge.getSecurityReport();
 }
