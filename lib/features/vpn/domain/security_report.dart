@@ -27,6 +27,11 @@ class SecurityReport {
   /// Sites see another address than the device's own.
   final bool? ipHidden;
 
+  /// Every check the core measures today was answered. The DNS leak test
+  /// isn't measured yet, so it isn't waited for.
+  bool get isComplete =>
+      dnsActive != null && locationHidden != null && ipHidden != null;
+
   /// The core's answer: its JSON, or the same as a map. Anything else, and
   /// any field that isn't a boolean, reads as not measured.
   factory SecurityReport.parse(Object? raw) {

@@ -47,6 +47,20 @@ void main() {
     });
   });
 
+  test('complete once every check the core measures is answered', () {
+    const measured = SecurityReport(
+      dnsActive: true,
+      locationHidden: false,
+      ipHidden: true,
+    );
+    expect(measured.isComplete, isTrue);
+    expect(SecurityReport.unmeasured.isComplete, isFalse);
+    expect(
+      const SecurityReport(dnsActive: true, ipHidden: true).isComplete,
+      isFalse,
+    );
+  });
+
   group('getSecurityReport', () {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
