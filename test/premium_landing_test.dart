@@ -1,5 +1,6 @@
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/premium/presentation/screens/premium_landing_screen.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/premium_landing_content.dart';
 import 'package:defyx_vpn/features/premium/application/premium_tab_provider.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/defyx_nav_item.dart';
 import 'package:defyx_vpn/app/router/app_screen_provider.dart';
@@ -45,6 +46,26 @@ void main() {
     );
     expect(find.text('CONNECTION INSIGHTS'), findsOneWidget);
     expect(find.text('FREE FOR NOW'), findsOneWidget);
+  });
+
+  testWidgets('the lock is decoded at the size it shows, not 1024 px', (
+    tester,
+  ) async {
+    await pumpPremium(
+      tester,
+      premiumRouter(DefyxVPNRoutes.premium.route),
+      loggedIn: false,
+    );
+    final lock = tester.widget<Image>(find.byType(Image)).image;
+    expect(lock, isA<ResizeImage>());
+    expect((lock as ResizeImage).height, lessThan(1024));
+  });
+
+  test('the decoded lock height steps by 128 px, up to the picture\'s', () {
+    expect(PremiumLandingContent.decodeHeight(1), 128);
+    expect(PremiumLandingContent.decodeHeight(256), 256);
+    expect(PremiumLandingContent.decodeHeight(300.5), 384);
+    expect(PremiumLandingContent.decodeHeight(4000), 1024);
   });
 
   testWidgets('opened on its own, the × goes Home', (tester) async {
