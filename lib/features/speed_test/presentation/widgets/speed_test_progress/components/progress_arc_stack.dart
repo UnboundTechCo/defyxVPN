@@ -60,12 +60,16 @@ class ProgressArcStack extends StatelessWidget {
         ),
         Positioned(
           top: 235.h,
-          child: CustomPaint(
-            size: Size(350.w, 45.h),
-            painter: AnimatedGridPainter(
-              animation: gridAnimation,
-              // gridColor: color,
-              strokeWidth: 1.w,
+          // Own layer: the moving grid does not repaint the arcs and the
+          // numbers with it.
+          child: RepaintBoundary(
+            child: CustomPaint(
+              size: Size(350.w, 45.h),
+              painter: AnimatedGridPainter(
+                animation: gridAnimation,
+                // gridColor: color,
+                strokeWidth: 1.w,
+              ),
             ),
           ),
         ),

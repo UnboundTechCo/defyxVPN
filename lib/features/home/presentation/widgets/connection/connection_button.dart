@@ -2,6 +2,7 @@ import 'package:defyx_vpn/features/home/presentation/widgets/connection/connecti
 import 'package:defyx_vpn/features/home/presentation/widgets/connection/pulse_rings.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/connection/shield_button.dart';
 import 'package:defyx_vpn/core/platform/animation_service.dart';
+import 'package:defyx_vpn/shared/widgets/low_frame_rate_ticker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -28,7 +29,7 @@ class ConnectionButton extends StatefulWidget {
 }
 
 class _ConnectionButtonState extends State<ConnectionButton>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, LowFrameRateTickerProviderStateMixin {
   final AnimationService _animationService = AnimationService();
   late AnimationController _animationController;
   late AnimationController _shieldLoadingController;
@@ -57,8 +58,10 @@ class _ConnectionButtonState extends State<ConnectionButton>
   }
 
   void _setupAnimations() {
+    // The pulse runs as long as the main screen is open: at a decorative
+    // frame rate. The shield's loading sweep below keeps the display's rate.
     _animationController = AnimationController(
-      vsync: this,
+      vsync: lowFrameRateVsync,
       duration: _animationService.adjustDuration(
         const Duration(milliseconds: 2000),
       ),
@@ -96,28 +99,32 @@ class _ConnectionButtonState extends State<ConnectionButton>
 
         _handleShieldAnimation(connectionState.status);
 
-        return Stack(
-          alignment: Alignment.center,
-          children: [
-            // Pulse animation rings
-            PulseRings(
-              animation: _animationController,
-              pulse: _pulseAnimation,
-              size: _pulseMaxSize,
-            ),
+        // The pulse repaints every frame, and the shield's loading animations
+        // while connecting. Their own layers keep the rest of the page (the
+        // header, the ad box and its blurred picture) from being repainted
+        // with them.
+        return RepaintBoundary(
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // Pulse animation rings
+              RepaintBoundary(
+                child: PulseRings(pulse: _pulseAnimation, size: _pulseMaxSize),
+              ),
 
-            // Main connection button
-            ShieldButton(
-              onTap: widget.onTap,
-              status: connectionState.status,
-              rotation: _shieldRotationAnimation,
-              size: _buttonSize,
-              iconSize: _iconSize,
-              animationSize: _animationSize,
-            ),
+              // Main connection button
+              ShieldButton(
+                onTap: widget.onTap,
+                status: connectionState.status,
+                rotation: _shieldRotationAnimation,
+                size: _buttonSize,
+                iconSize: _iconSize,
+                animationSize: _animationSize,
+              ),
 
-            _buildTimerDisplay(connectionState),
-          ],
+              _buildTimerDisplay(connectionState),
+            ],
+          ),
         );
       },
     );

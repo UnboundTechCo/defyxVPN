@@ -29,11 +29,20 @@ class FlutterWindow : public Win32Window {
  private:
   void HandleTrayAction(SystemTray::TrayAction action);
 
+  // Tells the engine whether the Flutter view can be seen. While it cannot,
+  // the app is "hidden" and draws no frames.
+  void SetViewVisible(bool visible);
+
   flutter::DartProject project_;
   bool tunnel_mode_ = false;
   std::unique_ptr<flutter::FlutterViewController> flutter_controller_;
   std::unique_ptr<SystemTray> system_tray_;
   std::unique_ptr<VPNChannelHandler> vpn_channel_handler_;
+
+  // Set once the app has started (WM_STARTUP_DONE). Start-up needs frames
+  // (the splash, the main screen, auto-connect), so a hidden window is only
+  // reported hidden from then on.
+  bool startup_done_ = false;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_
