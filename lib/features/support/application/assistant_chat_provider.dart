@@ -4,9 +4,14 @@ import 'dart:math';
 import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
 import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
 import 'package:defyx_vpn/features/support/data/assistant_chat_api.dart';
+import 'package:defyx_vpn/features/support/data/chat_device_reader.dart';
 import 'package:defyx_vpn/features/support/domain/assistant_chat.dart';
+import 'package:defyx_vpn/features/support/domain/chat_device.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// This device as the chat tells the assistant, read once per run.
+final chatDeviceProvider = FutureProvider<ChatDevice>((_) => readChatDevice());
 
 /// The chat API for the signed-in customer; null while nobody is signed in.
 final assistantChatApiProvider = FutureProvider.autoDispose<AssistantChatApi?>((
@@ -15,7 +20,12 @@ final assistantChatApiProvider = FutureProvider.autoDispose<AssistantChatApi?>((
   final service = await ref.watch(premiumApiServiceProvider.future);
   final token = service.token;
   if (token == null || token.isEmpty) return null;
-  return HttpAssistantChatApi(baseUrl: service.baseUrl, token: token);
+  final device = await ref.watch(chatDeviceProvider.future);
+  return HttpAssistantChatApi(
+    baseUrl: service.baseUrl,
+    token: token,
+    device: device,
+  );
 });
 
 /// How often the open chat asks for news: soon while the assistant answers,
