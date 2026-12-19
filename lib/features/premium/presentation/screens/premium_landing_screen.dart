@@ -3,6 +3,7 @@ import 'package:defyx_vpn/core/theme/app_colors.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/premium/application/premium_tab_provider.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
+import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_explore_button.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_landing_content.dart';
 import 'package:flutter/material.dart';
@@ -12,8 +13,9 @@ import 'package:go_router/go_router.dart';
 
 /// The Premium page before the marketplace: what Premium offers, and a
 /// button pinned to the bottom into the marketplace (its plans when signed
-/// in, else sign-in). It opens full screen over the current screen and its
-/// nav bar; the × and Back return to that screen.
+/// in, else sign-in), left out once the user has Premium. It opens full
+/// screen over the current screen and its nav bar; the × and Back return to
+/// that screen.
 class PremiumLandingScreen extends ConsumerStatefulWidget {
   const PremiumLandingScreen({super.key});
 
@@ -56,6 +58,7 @@ class _PremiumLandingScreenState extends ConsumerState<PremiumLandingScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isLoggedIn = ref.watch(authProvider).valueOrNull?.isLoggedIn ?? false;
+    final hasPremium = ref.watch(premiumStatusProvider) == true;
     final side = 24.w;
     final insets = MediaQuery.paddingOf(context);
     return PopScope(
@@ -88,7 +91,8 @@ class _PremiumLandingScreenState extends ConsumerState<PremiumLandingScreen> {
                     side + insets.left,
                     insets.top + 14.h,
                     side + insets.right,
-                    insets.bottom + PremiumExploreButton.clearance,
+                    insets.bottom +
+                        (hasPremium ? side : PremiumExploreButton.clearance),
                   ),
                   child: PremiumLandingContent(
                     scroll: _scroll,
@@ -96,17 +100,18 @@ class _PremiumLandingScreenState extends ConsumerState<PremiumLandingScreen> {
                   ),
                 ),
               ),
-              Positioned(
-                left: side + insets.left,
-                right: side + insets.right,
-                bottom: insets.bottom + PremiumExploreButton.bottomGap,
-                child: PremiumExploreButton(
-                  label: isLoggedIn
-                      ? l10n.premiumLetsExplore
-                      : l10n.premiumUnlockAccess,
-                  onTap: _openPlans,
+              if (!hasPremium)
+                Positioned(
+                  left: side + insets.left,
+                  right: side + insets.right,
+                  bottom: insets.bottom + PremiumExploreButton.bottomGap,
+                  child: PremiumExploreButton(
+                    label: isLoggedIn
+                        ? l10n.premiumLetsExplore
+                        : l10n.premiumUnlockAccess,
+                    onTap: _openPlans,
+                  ),
                 ),
-              ),
             ],
           ),
         ),
