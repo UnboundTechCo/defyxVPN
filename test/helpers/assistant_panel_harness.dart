@@ -1,3 +1,5 @@
+import 'package:defyx_vpn/core/l10n/language_provider.dart';
+import 'package:defyx_vpn/core/platform/haptics_provider.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/features/support/application/assistant_chat_provider.dart';
 import 'package:defyx_vpn/features/support/application/assistant_tickets.dart';
@@ -39,6 +41,7 @@ Future<void> pumpAssistantPanel(
   bool premium = true,
 }) async {
   SharedPreferences.setMockInitialValues({});
+  final prefs = await SharedPreferences.getInstance();
   final page = Scaffold(
     backgroundColor: Colors.indigo,
     body: Align(
@@ -71,6 +74,9 @@ Future<void> pumpAssistantPanel(
         authProvider.overrideWith(() => _FakeAuth(loggedIn)),
         assistantChatApiProvider.overrideWith((ref) async => api),
         assistantTicketsAllowedProvider.overrideWithValue(premium),
+        // For Settings › Diagnostics & Experiments, which the chat links to.
+        hapticsProvider.overrideWith(() => HapticsNotifier(prefs)),
+        languageProvider.overrideWith(() => LanguageNotifier(prefs)),
       ],
       child: ToastificationWrapper(
         child: ScreenUtilInit(

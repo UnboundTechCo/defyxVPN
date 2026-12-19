@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/features/settings/presentation/widgets/diagnostics_experiments_dialog.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_colors.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/web_view/custom_webview_screen.dart';
@@ -10,7 +11,8 @@ const assistantPrivacyUrl =
 
 /// Under the chat's text field: the answers come from AI on our own server
 /// and can be wrong, what to keep out of the chat, what we keep and for how
-/// long, and a link to the privacy policy.
+/// long, a link to the privacy policy, and one to the switches for what the
+/// chat may use (Settings › Diagnostics & Experiments).
 class ChatAiNotice extends StatelessWidget {
   const ChatAiNotice({super.key});
 
@@ -32,30 +34,63 @@ class ChatAiNotice extends StatelessWidget {
             textAlign: TextAlign.center,
             style: style,
           ),
-          InkWell(
-            key: const ValueKey('chat-privacy-policy'),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => CustomWebViewScreen(
-                  url: assistantPrivacyUrl,
-                  title: l10n.privacyPolicy,
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 16.w,
+            children: [
+              _NoticeLink(
+                key: const ValueKey('chat-privacy-policy'),
+                label: l10n.privacyPolicy,
+                style: style,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => CustomWebViewScreen(
+                      url: assistantPrivacyUrl,
+                      title: l10n.privacyPolicy,
+                    ),
+                  ),
                 ),
               ),
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 4.h),
-              child: Text(
-                l10n.privacyPolicy,
-                style: style.copyWith(
-                  color: ChatColors.ink,
-                  decoration: TextDecoration.underline,
-                  decorationColor: ChatColors.ink,
-                ),
+              _NoticeLink(
+                key: const ValueKey('chat-sharing-settings'),
+                label: l10n.assistantSharingSettings,
+                style: style,
+                onTap: () => DiagnosticsExperimentsDialog.show(context),
               ),
-            ),
+            ],
           ),
         ],
       ),
     );
   }
+}
+
+/// An underlined link in the notice.
+class _NoticeLink extends StatelessWidget {
+  const _NoticeLink({
+    super.key,
+    required this.label,
+    required this.style,
+    required this.onTap,
+  });
+
+  final String label;
+  final TextStyle style;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    child: Padding(
+      padding: EdgeInsets.symmetric(vertical: 4.h),
+      child: Text(
+        label,
+        style: style.copyWith(
+          color: ChatColors.ink,
+          decoration: TextDecoration.underline,
+          decorationColor: ChatColors.ink,
+        ),
+      ),
+    ),
+  );
 }

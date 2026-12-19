@@ -342,6 +342,7 @@
   "assistantPremiumOnly": "Defyx 助手是高级版功能：由我们的 AI 快速解答，需要人工时还可以向支持团队提交工单。",
   "assistantShareDetails": "共享我的账户和设备信息",
   "assistantHelpImprove": "帮助改进助手",
+  "assistantSharingSettings": "共享设置",
   "assistantTicketTitle": "提交工单？",
   "assistantTicketBody": "支持团队会阅读此聊天，并在这里回复您。",
   "assistantAttachLogs": "附上应用日志（IP、服务器和密钥会被删除）",

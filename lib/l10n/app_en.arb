@@ -1722,6 +1722,10 @@
   "@assistantHelpImprove": {
     "description": "Switch under the chat: allow anonymized chats to improve the assistant"
   },
+  "assistantSharingSettings": "Sharing settings",
+  "@assistantSharingSettings": {
+    "description": "Link under the assistant chat; opens Settings > Diagnostics & Experiments, where the assistant's share and help-improve switches are"
+  },
 
   "assistantTicketTitle": "Open a ticket?",
   "@assistantTicketTitle": {

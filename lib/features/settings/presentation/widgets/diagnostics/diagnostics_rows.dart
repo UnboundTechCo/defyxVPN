@@ -16,7 +16,8 @@ TextStyle diagnosticsLabelStyle() => TextStyle(
   letterSpacing: 0.3,
 );
 
-/// A labelled switch.
+/// A labelled switch. The switch stays on the right in every language, as
+/// switches do across the app; the label follows the locale.
 class DiagnosticsSwitchRow extends StatelessWidget {
   const DiagnosticsSwitchRow({
     super.key,
@@ -31,17 +32,25 @@ class DiagnosticsSwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 6.h),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Flexible(
-            child: Text(label.toUpperCase(), style: diagnosticsLabelStyle()),
-          ),
-          SizedBox(width: 12.w),
-          DefyxSwitch(value: value, onChanged: onChanged),
-        ],
+    final textDirection = Directionality.of(context);
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: 6.h),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
+              child: Text(
+                label.toUpperCase(),
+                textDirection: textDirection,
+                style: diagnosticsLabelStyle(),
+              ),
+            ),
+            SizedBox(width: 12.w),
+            DefyxSwitch(value: value, onChanged: onChanged),
+          ],
+        ),
       ),
     );
   }
