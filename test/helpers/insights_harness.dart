@@ -77,6 +77,10 @@ Future<void> pumpInsights(
         path: DefyxVPNRoutes.insights.route,
         builder: (_, _) => const InsightsScreen(),
       ),
+      GoRoute(
+        path: DefyxVPNRoutes.main.route,
+        builder: (_, _) => const Text('home'),
+      ),
     ],
   );
   await tester.pumpWidget(

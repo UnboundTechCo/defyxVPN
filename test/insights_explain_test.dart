@@ -1,5 +1,5 @@
-// The Insights shield connects while the VPN is off and explains itself
-// otherwise; checks and section headings explain what they show; a note
+// The Insights shield opens the VPN page and connects there while the VPN
+// is off, and explains itself otherwise; checks and section headings explain what they show; a note
 // says Insights is Premium, free for now, to users who aren't Premium.
 import 'package:defyx_vpn/features/insights/application/insights_connect.dart';
 import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
@@ -38,7 +38,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('off: the caption asks for a tap, and a tap connects', (
+  testWidgets('off: a tap opens the VPN page and connects there', (
     tester,
   ) async {
     final connects = await pump(tester, ConnectionStatus.disconnected);
@@ -46,6 +46,7 @@ void main() {
     await tester.tap(find.byType(SecurityShield));
     await tester.pumpAndSettle();
     expect(connects(), 1);
+    expect(find.text('home'), findsOneWidget);
     expect(find.text('Your shield'), findsNothing);
   });
 
@@ -56,6 +57,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(connects(), 1);
+    expect(find.text('home'), findsOneWidget);
   });
 
   testWidgets('connecting: says so; connected: a tap explains the shield', (
@@ -66,6 +68,7 @@ void main() {
     await tester.tap(find.byType(SecurityShield));
     await tester.pumpAndSettle();
     expect(connects(), 0);
+    expect(find.text('home'), findsNothing);
     expect(find.text('Your shield'), findsOneWidget);
     expect(find.text("Your connection isn't secure"), findsOneWidget);
     await close(tester);
