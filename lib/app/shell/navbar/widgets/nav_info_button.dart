@@ -7,7 +7,7 @@ import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:defyx_vpn/shared/widgets/tinted_svg.dart';
 
 /// The round info button at the right of the nav bar (Figma "NavMenu v2").
 ///
@@ -93,14 +93,11 @@ class _NavInfoButtonState extends ConsumerState<NavInfoButton> {
                     shape: BoxShape.circle,
                   ),
                 ),
-              SvgPicture.asset(
+              TintedSvg(
                 'assets/icons/nav_info.svg',
+                color: widget.menuOpen ? Colors.white : _icon,
                 width: 20.w,
                 height: 20.w,
-                colorFilter: ColorFilter.mode(
-                  widget.menuOpen ? Colors.white : _icon,
-                  BlendMode.srcIn,
-                ),
               ),
             ],
           ),

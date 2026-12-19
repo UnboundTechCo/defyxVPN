@@ -16,6 +16,14 @@ class PremiumLandingContent extends StatelessWidget {
 
   static const lockImagePath = 'assets/images/premium_lock.png';
 
+  /// The lock's height in pixels when decoded, for [pixels] on screen. The
+  /// picture is 1024 px square, four times what it usually shows: decoded at
+  /// its full size it took 4 MB, and more again on the GPU. Rounded up to
+  /// 128 px steps, so resizing the window decodes it a few times, not at
+  /// every size; never more than the picture has.
+  static int decodeHeight(double pixels) =>
+      ((pixels / 128).ceil() * 128).clamp(128, 1024);
+
   static const _headlineColor = Color(0xFFB1FCC1);
   static const _descriptionColor = Color(0xFFC0C0C0);
 
@@ -49,7 +57,13 @@ class PremiumLandingContent extends StatelessWidget {
         Center(
           child: SizedBox(
             height: 256.h,
-            child: Image.asset(lockImagePath, fit: BoxFit.contain),
+            child: Image.asset(
+              lockImagePath,
+              fit: BoxFit.contain,
+              cacheHeight: decodeHeight(
+                256.h * MediaQuery.devicePixelRatioOf(context),
+              ),
+            ),
           ),
         ),
         SizedBox(height: 45.h),

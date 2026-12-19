@@ -4,7 +4,7 @@ import 'package:defyx_vpn/app/router/app_screen_provider.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:defyx_vpn/shared/widgets/tinted_svg.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// One tab of the nav bar (Figma "NavMenu v2"): an icon whose selected
@@ -136,11 +136,11 @@ class DefyxNavItem extends StatelessWidget {
         child: CircularProgressIndicator(strokeWidth: 2, color: color),
       );
     }
-    return SvgPicture.asset(
+    return TintedSvg(
       'assets/icons/$icon.svg',
+      color: color,
       width: _iconSize.w,
       height: _iconSize.w,
-      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
     );
   }
 }
