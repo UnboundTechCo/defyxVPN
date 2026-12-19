@@ -14,6 +14,7 @@ add_executable(${BINARY_NAME}
   "settings_manager.cpp"
   "system_tray.cpp"
   "vpn_channel_handler.cpp"
+  "vpn_channel_handler_tray.cpp"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
 )
 
