@@ -34,9 +34,11 @@ const _silentEventChannels = [
   'dev.fluttercommunity.plus/charging',
 ];
 
-/// Pumps [child] the way the app hosts it, lets assets (SVG, Lottie) load in
-/// real time, and leaves the clock at [settle] so repeating animations are
-/// caught at the same frame every time.
+/// Pumps [child] the way the app hosts it, on [device] (or a [size] screen
+/// scaled as [device]) with the system's [insets] (status bar, home bar),
+/// lets assets (SVG, Lottie) load in real time, and leaves the clock at
+/// [settle] so repeating animations are caught at the same frame every
+/// time.
 Future<void> pumpGolden(
   WidgetTester tester,
   Widget child, {
@@ -45,9 +47,19 @@ Future<void> pumpGolden(
   Duration settle = const Duration(milliseconds: 500),
   Color background = const Color(0xFF0B1C1B),
   Locale? locale,
+  Size? size,
+  EdgeInsets insets = EdgeInsets.zero,
 }) async {
-  tester.view.physicalSize = device.size;
+  tester.view.physicalSize = size ?? device.size;
   tester.view.devicePixelRatio = 1;
+  final padding = FakeViewPadding(
+    left: insets.left,
+    top: insets.top,
+    right: insets.right,
+    bottom: insets.bottom,
+  );
+  tester.view.padding = padding;
+  tester.view.viewPadding = padding;
   addTearDown(tester.view.reset);
   TvSupport.debugIsTv = device.isTv;
   addTearDown(() => TvSupport.debugIsTv = false);

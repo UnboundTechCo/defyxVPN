@@ -24,6 +24,8 @@ void SetTunnelDNS(const std::string& address);
 void Stop();
 long long MeasurePing();
 std::string GetFlag();
+// The core's security report as JSON; empty when the library is too old.
+std::string GetSecurityReport();
 void SetAsnName();
 void SetTimeZone(float tz);
 std::string GetFlowLine(bool isTest = false, const std::string& token = "");

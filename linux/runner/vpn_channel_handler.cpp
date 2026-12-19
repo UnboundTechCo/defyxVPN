@@ -124,16 +124,18 @@ namespace
         FinishWithResponse(method_call, response);
     }
 
-    struct AsyncPingTask
+    // A method call kept until its answer, worked out in the background, is
+    // delivered on the main loop.
+    struct AsyncCallTask
     {
         FlMethodCall *method_call;
 
-        AsyncPingTask(FlMethodCall *call) : method_call(call)
+        AsyncCallTask(FlMethodCall *call) : method_call(call)
         {
             g_object_ref(method_call);
         }
 
-        ~AsyncPingTask()
+        ~AsyncCallTask()
         {
             if (method_call)
             {
@@ -142,41 +144,9 @@ namespace
         }
     };
 
-    struct AsyncFlagTask
-    {
-        FlMethodCall *method_call;
-
-        AsyncFlagTask(FlMethodCall *call) : method_call(call)
-        {
-            g_object_ref(method_call);
-        }
-
-        ~AsyncFlagTask()
-        {
-            if (method_call)
-            {
-                g_object_unref(method_call);
-            }
-        }
-    };
-
-    struct AsyncGatewayTask
-    {
-        FlMethodCall *method_call;
-
-        AsyncGatewayTask(FlMethodCall *call) : method_call(call)
-        {
-            g_object_ref(method_call);
-        }
-
-        ~AsyncGatewayTask()
-        {
-            if (method_call)
-            {
-                g_object_unref(method_call);
-            }
-        }
-    };
+    using AsyncPingTask = AsyncCallTask;
+    using AsyncFlagTask = AsyncCallTask;
+    using AsyncGatewayTask = AsyncCallTask;
 
     gboolean DeliverPingResult(gpointer user_data)
     {
@@ -295,6 +265,31 @@ namespace
 
         auto *result_data = new std::pair<AsyncFlagTask *, std::string>(task, flag_result);
         g_idle_add(DeliverFlagResult, result_data);
+    }
+
+    gboolean DeliverSecurityReport(gpointer user_data)
+    {
+        auto *data = static_cast<std::pair<AsyncCallTask *, std::string> *>(user_data);
+        // Empty when the library is too old to measure: null, nothing measured.
+        if (data->second.empty())
+            FinishWithNull(data->first->method_call);
+        else
+            FinishWithString(data->first->method_call, data->second);
+        delete data->first;
+        delete data;
+        return FALSE;
+    }
+
+    // The core's probes take seconds, so they run off the main loop.
+    void ExecuteSecurityReportInBackground(AsyncCallTask *task)
+    {
+        std::string report;
+        try
+        {
+            report = defyx_core::GetSecurityReport();
+        }
+        catch (...) {}
+        g_idle_add(DeliverSecurityReport, new std::pair<AsyncCallTask *, std::string>(task, report));
     }
 
     struct AsyncLoginTask
@@ -705,6 +700,10 @@ void VPNChannelHandler::HandleMethodCall(FlMethodChannel *channel,
         {
             auto *flag_task = new AsyncFlagTask(method_call);
             std::thread(ExecuteFlagInBackground, flag_task).detach();
+        }
+        else if (strcmp(method, "getSecurityReport") == 0)
+        {
+            std::thread(ExecuteSecurityReportInBackground, new AsyncCallTask(method_call)).detach();
         }
         else if (strcmp(method, "setAsnName") == 0)
         {

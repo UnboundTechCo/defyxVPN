@@ -5,11 +5,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Loads the app's fonts (Lato and Vazir, regular and bold), so goldens
+/// Loads the app's fonts (Lato light, regular and bold; Vazir regular and
+/// bold), so goldens
 /// show real letters in English and Persian rather than boxes.
 Future<void> loadAppFonts() async {
   for (final (family, files) in [
-    ('Lato', ['assets/fonts/Lato-Regular.ttf', 'assets/fonts/Lato-Bold.ttf']),
+    (
+      'Lato',
+      [
+        'assets/fonts/Lato-Light.ttf',
+        'assets/fonts/Lato-Regular.ttf',
+        'assets/fonts/Lato-Bold.ttf',
+      ],
+    ),
     (
       'Vazir',
       [

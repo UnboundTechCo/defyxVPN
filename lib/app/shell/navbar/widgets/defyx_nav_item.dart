@@ -1,6 +1,7 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:defyx_vpn/app/router/app_screen_provider.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
-import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -11,9 +12,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 /// to the icon (the VPN tab). [outlined] draws the selected state as an
 /// outline, while the quick menu is open over the screen.
 ///
-/// An icon tab fills the width its slot in the bar gives it
-/// ([NavBarMetrics.iconSlotWidth] as designed); its selected circle is a
-/// little wider and reaches past it.
+/// A tab fills the width its slot in the bar gives it. An icon tab's
+/// selected circle is centred in the slot, reaching past it where the slot
+/// is narrower. The VPN tab is the pill as wide as its slot at [expansion]
+/// 1, and folds into an icon tab, its label fading out, as [expansion] goes
+/// to 0; its label stays its name for screen readers.
 class DefyxNavItem extends StatelessWidget {
   final AppScreen screen;
   final String icon;
@@ -24,7 +27,11 @@ class DefyxNavItem extends StatelessWidget {
   final String? label;
   final bool outlined;
 
-  static const double _circle = 48;
+  /// From 0 (an icon tab) to 1 (the labelled pill); only with [label].
+  final double expansion;
+
+  /// The selected circle's diameter, before scaling.
+  static const double circle = 48;
   static const double _iconSize = 20;
   static const Color _selectedColor = Color(0xFF696969);
   static const Color _idleColor = Color(0xFF9A9999);
@@ -39,33 +46,74 @@ class DefyxNavItem extends StatelessWidget {
     this.focusNode,
     this.label,
     this.outlined = false,
+    this.expansion = 1,
   });
 
   bool get isSelected => current == screen;
 
   @override
   Widget build(BuildContext context) {
-    final color = isSelected && !outlined ? Colors.white : _idleColor;
     final pill = label != null;
-    final radius = BorderRadius.circular(29.r);
+    if (!pill) return _slot(_tab(circle.w, BoxShape.circle));
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final full = constraints.hasBoundedWidth
+            ? constraints.maxWidth
+            : circle.w;
+        final width = lerpDouble(circle.w, full, expansion)!;
+        return _slot(_tab(width, BoxShape.rectangle));
+      },
+    );
+  }
+
+  /// [tab] centred in the slot, which may be narrower.
+  Widget _slot(Widget tab) => SizedBox(
+    height: circle.w,
+    child: OverflowBox(minWidth: 0, maxWidth: double.infinity, child: tab),
+  );
+
+  Widget _tab(double width, BoxShape shape) {
+    final color = isSelected && !outlined ? Colors.white : _idleColor;
+    final radius = shape == BoxShape.rectangle
+        ? BorderRadius.circular(circle.w / 2)
+        : null;
     final background = Container(
-      width: pill ? NavBarMetrics.pillWidth.w : _circle.w,
-      height: _circle.w,
+      width: width,
+      height: circle.w,
+      clipBehavior: Clip.hardEdge,
       decoration: BoxDecoration(
         color: isSelected && !outlined ? _selectedColor : Colors.transparent,
         border: isSelected && outlined
             ? Border.all(color: _selectedColor, width: 2)
             : null,
-        borderRadius: pill ? radius : null,
-        shape: pill ? BoxShape.rectangle : BoxShape.circle,
+        borderRadius: radius,
+        shape: shape,
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          _icon(color),
-          if (pill) ...[
-            SizedBox(width: 10.w),
-            Text(
+        children: [_icon(color), if (label != null) _label(color)],
+      ),
+    );
+    return TvFocusable(
+      focusNode: focusNode,
+      onTap: onTap,
+      shape: shape,
+      borderRadius: radius,
+      child: Semantics(selected: isSelected, label: label, child: background),
+    );
+  }
+
+  /// The label beside the icon, as wide and as opaque as [expansion].
+  Widget _label(Color color) => ExcludeSemantics(
+    child: ClipRect(
+      child: Align(
+        alignment: Alignment.centerLeft,
+        widthFactor: expansion,
+        child: Opacity(
+          opacity: expansion,
+          child: Padding(
+            padding: EdgeInsets.only(left: 10.w),
+            child: Text(
               label!,
               maxLines: 1,
               style: TextStyle(
@@ -75,23 +123,11 @@ class DefyxNavItem extends StatelessWidget {
                 fontWeight: FontWeight.w400,
               ),
             ),
-          ],
-        ],
+          ),
+        ),
       ),
-    );
-    final tab = TvFocusable(
-      focusNode: focusNode,
-      onTap: onTap,
-      shape: pill ? BoxShape.rectangle : BoxShape.circle,
-      borderRadius: pill ? radius : null,
-      child: Semantics(selected: isSelected, child: background),
-    );
-    if (pill) return tab;
-    return SizedBox(
-      height: _circle.w,
-      child: OverflowBox(maxWidth: _circle.w, child: tab),
-    );
-  }
+    ),
+  );
 
   Widget _icon(Color color) {
     if (isLoading) {

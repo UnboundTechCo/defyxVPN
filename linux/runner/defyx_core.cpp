@@ -28,6 +28,7 @@ typedef void (*dx_set_tunnel_dns_fn)(const char*);
 typedef void (*dx_stop_fn)();
 typedef long long (*dx_measure_ping_fn)();
 typedef char* (*dx_get_flag_fn)();
+typedef char* (*dx_security_report_fn)();
 typedef char* (*dx_get_flowline_fn)(int, const char*);
 typedef char* (*dx_get_cached_flowline_fn)();
 typedef char* (*dx_decode_verify_flowline_fn)(const char*);
@@ -61,6 +62,7 @@ static dx_set_tunnel_dns_fn g_set_tunnel_dns = nullptr;
 static dx_stop_fn g_stop_all = nullptr;
 static dx_measure_ping_fn g_measure_ping = nullptr;
 static dx_get_flag_fn g_get_flag = nullptr;
+static dx_security_report_fn g_security_report = nullptr;
 static dx_set_asn_name_fn g_set_asn_name = nullptr;
 static dx_set_timezone_fn g_set_timezone = nullptr;
 static dx_get_flowline_fn g_get_flowline = nullptr;
@@ -77,6 +79,13 @@ static dx_request_handshake_fn g_request_handshake = nullptr;
 static dx_complete_handshake_fn g_complete_handshake = nullptr;
 static dx_login_fn g_login = nullptr;
 static dx_login_by_code_fn g_login_by_code = nullptr;
+
+// Copies a string the library returned and hands it back to be freed.
+static std::string TakeString(char* s) {
+  std::string out = s ? std::string(s) : std::string();
+  if (s && g_free_string) g_free_string(s);
+  return out;
+}
 
 // Helper: get directory of current executable
 static std::string GetExeDir() {
@@ -178,6 +187,8 @@ bool LoadCoreDll(const std::string& dllPath) {
   g_stop_all = (dx_stop_fn)dlsym(g_dx_dll, "Stop");
   g_measure_ping = (dx_measure_ping_fn)dlsym(g_dx_dll, "MeasurePing");
   g_get_flag = (dx_get_flag_fn)dlsym(g_dx_dll, "GetFlag");
+  // Optional: older libraries can't measure it.
+  g_security_report = (dx_security_report_fn)dlsym(g_dx_dll, "SecurityReport");
   g_set_asn_name = (dx_set_asn_name_fn)dlsym(g_dx_dll, "SetAsnName");
   g_set_timezone = (dx_set_timezone_fn)dlsym(g_dx_dll, "SetTimeZone");
   g_get_flowline = (dx_get_flowline_fn)dlsym(g_dx_dll, "GetFlowLine");
@@ -406,12 +417,7 @@ void StopTunnel() {
 std::string GetTunnelDNS() {
   try {
     if (!g_dx_dll) LoadCoreDll("");
-    if (g_get_tunnel_dns) {
-      char* address = g_get_tunnel_dns();
-      std::string result = address ? std::string(address) : std::string();
-      if (g_free_string && address) g_free_string(address);
-      return result;
-    }
+    if (g_get_tunnel_dns) return TakeString(g_get_tunnel_dns());
   } catch (...) {}
   return {};
 }
@@ -437,18 +443,19 @@ std::string GetFlag() {
     defyx_core::LogMessage("GetFlag called");
     if (!g_dx_dll) LoadCoreDll("");
     if (g_get_flag) {
-      char* flag = g_get_flag();
-      std::string result;
-      if (flag && flag[0] != '\0') {
-        result = std::string(flag);
-      } else {
-        result = "xx";
-      }
-      if (g_free_string && flag) g_free_string(flag);
-      return result;
+      std::string flag = TakeString(g_get_flag());
+      return flag.empty() ? "xx" : flag;
     }
   } catch (...) {}
   return "xx";
+}
+
+std::string GetSecurityReport() {
+  try {
+    if (!g_dx_dll) LoadCoreDll("");
+    if (g_security_report) return TakeString(g_security_report());
+  } catch (...) {}
+  return {};
 }
 
 void SetAsnName() {
@@ -491,15 +498,7 @@ std::string GetCachedFlowLine() {
   try {
     defyx_core::LogMessage("GetCachedFlowLine called");
     if (!g_dx_dll) LoadCoreDll("");
-    if (g_get_cached_flowline) {
-      char* line = g_get_cached_flowline();
-      std::string result;
-      if (line && line[0] != '\0') {
-        result = std::string(line);
-      }
-      if (g_free_string && line) g_free_string(line);
-      return result;
-    }
+    if (g_get_cached_flowline) return TakeString(g_get_cached_flowline());
   } catch (...) {}
   return "";
 }

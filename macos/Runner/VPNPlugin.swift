@@ -71,6 +71,8 @@ class VpnPlugin: VpnStatusDelegate {
             measurePing(reply)
         case "getFlag":
             getFlag(reply)
+        case "getSecurityReport":
+            getSecurityReport(reply)
         case "startVPN":
             startVPN(args, reply)
         case "stopVPN":
@@ -192,17 +194,9 @@ class VpnPlugin: VpnStatusDelegate {
     }
 
     private func isTunnelRunning(_ result: @escaping FlutterResult) {
-        guard let status = VpnService.shared.manager?.connection.status else {
-            result(false)
-            return
-        }
-        switch status {
-        case .connected, .connecting, .disconnecting, .reasserting:
-            result(true)
-        case .disconnected, .invalid:
-            result(false)
-        @unknown default:
-            result(false)
+        switch VpnService.shared.manager?.connection.status {
+        case .connected?, .connecting?, .disconnecting?, .reasserting?: result(true)
+        default: result(false)
         }
     }
 
@@ -267,6 +261,11 @@ class VpnPlugin: VpnStatusDelegate {
         VpnService.shared.sendTunnelMessage(["command": "NEXT_STEP"]) { response in
             result(response == "NEXT_STEP_STARTED")
         }
+    }
+
+    // The core that connected runs in the extension; no answer reads as nothing measured.
+    private func getSecurityReport(_ result: @escaping FlutterResult) {
+        VpnService.shared.sendTunnelMessage(["command": "GET_SECURITY_REPORT"]) { result($0) }
     }
 
     private func startTunnel(_ arguments: [String: Any]?, _ result: @escaping FlutterResult) {

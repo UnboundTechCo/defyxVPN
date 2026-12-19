@@ -2,6 +2,7 @@ import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/app/router/app_screen_provider.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/defyx_nav_item.dart';
+import 'package:defyx_vpn/app/shell/navbar/widgets/nav_bar_tabs.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/nav_info_button.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_launcher.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
@@ -85,57 +86,54 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
                       padding: EdgeInsets.symmetric(
                         horizontal: NavBarMetrics.barPadding.w,
                       ),
-                      child: Row(
-                        children: [
+                      child: NavBarTabs(
+                        vpnSelected: currentScreen == AppScreen.home,
+                        vpn: (expansion) => DefyxNavItem(
+                          screen: AppScreen.home,
+                          icon: "nav_vpn",
+                          label: AppLocalizations.of(context).navVpn,
+                          expansion: expansion,
+                          current: currentScreen,
+                          outlined: menuOpen,
+                          onTap: () => _go(DefyxVPNRoutes.main),
+                          focusNode: _homeFocusNode,
+                        ),
+                        tabs: [
                           DefyxNavItem(
-                            screen: AppScreen.home,
-                            icon: "nav_vpn",
-                            label: AppLocalizations.of(context).navVpn,
+                            screen: AppScreen.settings,
+                            icon: "nav_preference",
+                            isLoading: settingsLoading,
                             current: currentScreen,
                             outlined: menuOpen,
-                            onTap: () => _go(DefyxVPNRoutes.main),
-                            focusNode: _homeFocusNode,
+                            onTap: () => _go(DefyxVPNRoutes.settings),
+                            focusNode: _settingsFocusNode,
                           ),
-                          SizedBox(width: NavBarMetrics.pillGap.w),
-                          // The icon tabs share the rest of the bar.
-                          for (final tab in [
-                            DefyxNavItem(
-                              screen: AppScreen.settings,
-                              icon: "nav_preference",
-                              isLoading: settingsLoading,
-                              current: currentScreen,
-                              outlined: menuOpen,
-                              onTap: () => _go(DefyxVPNRoutes.settings),
-                              focusNode: _settingsFocusNode,
-                            ),
-                            DefyxNavItem(
-                              screen: AppScreen.insights,
-                              icon: "nav_insights",
-                              current: currentScreen,
-                              outlined: menuOpen,
-                              onTap: () => _go(DefyxVPNRoutes.insights),
-                              focusNode: _insightsFocusNode,
-                            ),
-                            DefyxNavItem(
-                              screen: AppScreen.speedTest,
-                              icon: "nav_speed",
-                              current: currentScreen,
-                              outlined: menuOpen,
-                              onTap: () => _go(DefyxVPNRoutes.speedTest),
-                              focusNode: _speedTestFocusNode,
-                            ),
-                            DefyxNavItem(
-                              screen: AppScreen.premium,
-                              icon: "nav_premium",
-                              current: currentScreen,
-                              outlined: menuOpen,
-                              // Over the current screen; its × comes back.
-                              onTap: () =>
-                                  context.push(DefyxVPNRoutes.premium.route),
-                              focusNode: _premiumFocusNode,
-                            ),
-                          ])
-                            Expanded(child: tab),
+                          DefyxNavItem(
+                            screen: AppScreen.insights,
+                            icon: "nav_insights",
+                            current: currentScreen,
+                            outlined: menuOpen,
+                            onTap: () => _go(DefyxVPNRoutes.insights),
+                            focusNode: _insightsFocusNode,
+                          ),
+                          DefyxNavItem(
+                            screen: AppScreen.speedTest,
+                            icon: "nav_speed",
+                            current: currentScreen,
+                            outlined: menuOpen,
+                            onTap: () => _go(DefyxVPNRoutes.speedTest),
+                            focusNode: _speedTestFocusNode,
+                          ),
+                          DefyxNavItem(
+                            screen: AppScreen.premium,
+                            icon: "nav_premium",
+                            current: currentScreen,
+                            outlined: menuOpen,
+                            // Over the current screen; its × comes back.
+                            onTap: () =>
+                                context.push(DefyxVPNRoutes.premium.route),
+                            focusNode: _premiumFocusNode,
+                          ),
                         ],
                       ),
                     ),
