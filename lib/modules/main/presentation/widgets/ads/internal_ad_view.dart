@@ -4,6 +4,7 @@ import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/services/animation_service.dart';
 import 'package:defyx_vpn/shared/tv/tv_support.dart';
+import 'package:defyx_vpn/shared/widgets/low_frame_rate_ticker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -113,7 +114,7 @@ class AdClickCue extends StatefulWidget {
 }
 
 class _AdClickCueState extends State<AdClickCue>
-    with SingleTickerProviderStateMixin {
+    with LowFrameRateTickerProviderStateMixin {
   static const Color _brandYellow = Color(0xFFFFC927);
   static const Color _ink = Color(0xFF19312F);
 
@@ -123,8 +124,9 @@ class _AdClickCueState extends State<AdClickCue>
   @override
   void initState() {
     super.initState();
+    // Bobs for as long as the ad is shown: at a decorative frame rate.
     _bob = AnimationController(
-      vsync: this,
+      vsync: lowFrameRateVsync,
       duration: const Duration(milliseconds: 650),
     );
     _animationService.conditionalRepeat(_bob, reverse: true);

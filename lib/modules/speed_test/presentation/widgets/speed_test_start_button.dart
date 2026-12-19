@@ -1,4 +1,5 @@
 import 'package:defyx_vpn/shared/services/animation_service.dart';
+import 'package:defyx_vpn/shared/widgets/low_frame_rate_ticker.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -26,7 +27,7 @@ class SpeedTestStartButton extends StatefulWidget {
 }
 
 class _SpeedTestStartButtonState extends State<SpeedTestStartButton>
-    with SingleTickerProviderStateMixin {
+    with LowFrameRateTickerProviderStateMixin {
   final AnimationService _animationService = AnimationService();
   late AnimationController _animationController;
   late Animation<double> _animation;
@@ -34,9 +35,11 @@ class _SpeedTestStartButtonState extends State<SpeedTestStartButton>
   @override
   void initState() {
     super.initState();
+    // Pulses for as long as the test waits to start: at a decorative frame
+    // rate.
     _animationController = AnimationController(
       duration: _animationService.adjustDuration(const Duration(milliseconds: 1500)),
-      vsync: this,
+      vsync: lowFrameRateVsync,
     );
 
     _animation = Tween<double>(begin: 0.0, end: 1.0).animate(
@@ -96,17 +99,20 @@ class _SpeedTestStartButtonState extends State<SpeedTestStartButton>
           alignment: Alignment.center,
           children: [
             if (widget.currentStep == SpeedTestStep.ready && widget.previousStep == null)
-              AnimatedBuilder(
-                animation: _animation,
-                builder: (context, child) {
-                  return CustomPaint(
-                    size: Size(50.w, 50.w),
-                    painter: RadialLinesPainter(
-                      progress: _animation.value,
-                      color: Colors.white,
-                    ),
-                  );
-                },
+              // Own layer: the pulse does not repaint the page around it.
+              RepaintBoundary(
+                child: AnimatedBuilder(
+                  animation: _animation,
+                  builder: (context, child) {
+                    return CustomPaint(
+                      size: Size(50.w, 50.w),
+                      painter: RadialLinesPainter(
+                        progress: _animation.value,
+                        color: Colors.white,
+                      ),
+                    );
+                  },
+                ),
               ),
             Positioned(
               right: 15.h,

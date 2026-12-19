@@ -18,7 +18,13 @@ class AnimationService {
   // over binder on the main thread, which can block for seconds (ANR).
   static const _androidBattery = MethodChannel('com.defyx.battery');
 
-  Future<void> init() async {
+  Future<void>? _initialization;
+
+  /// Starts following the battery level, once: each call used to add
+  /// another listener.
+  Future<void> init() => _initialization ??= _init();
+
+  Future<void> _init() async {
     if (TvSupport.isTv) return; // No battery.
     try {
       // Android repeats the state with every battery broadcast; the level

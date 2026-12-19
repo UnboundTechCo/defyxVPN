@@ -2,6 +2,7 @@ import 'package:defyx_vpn/core/theme/app_icons.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/shared/services/animation_service.dart';
 import 'package:defyx_vpn/shared/tv/tv_support.dart';
+import 'package:defyx_vpn/shared/widgets/low_frame_rate_ticker.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,7 +34,7 @@ class ConnectionButton extends StatefulWidget {
 }
 
 class _ConnectionButtonState extends State<ConnectionButton>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, LowFrameRateTickerProviderStateMixin {
   final AnimationService _animationService = AnimationService();
   late AnimationController _animationController;
   late AnimationController _shieldLoadingController;
@@ -62,8 +63,10 @@ class _ConnectionButtonState extends State<ConnectionButton>
   }
 
   void _setupAnimations() {
+    // The pulse runs as long as the main screen is open: at a decorative
+    // frame rate. The shield's loading sweep below keeps the display's rate.
     _animationController = AnimationController(
-      vsync: this,
+      vsync: lowFrameRateVsync,
       duration: _animationService.adjustDuration(
         const Duration(milliseconds: 2000),
       ),
@@ -101,17 +104,23 @@ class _ConnectionButtonState extends State<ConnectionButton>
 
         _handleShieldAnimation(connectionState.status);
 
-        return Stack(
-          alignment: Alignment.center,
-          children: [
-            // Pulse animation rings
-            _buildPulseRings(),
+        // The pulse repaints every frame, and the shield's loading animations
+        // while connecting. Their own layers keep the rest of the page (the
+        // header, the ad box and its blurred picture) from being repainted
+        // with them.
+        return RepaintBoundary(
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // Pulse animation rings
+              RepaintBoundary(child: _buildPulseRings()),
 
-            // Main connection button
-            _buildMainButton(connectionState),
+              // Main connection button
+              _buildMainButton(connectionState),
 
-            _buildTimerDisplay(connectionState),
-          ],
+              _buildTimerDisplay(connectionState),
+            ],
+          ),
         );
       },
     );
@@ -128,57 +137,18 @@ class _ConnectionButtonState extends State<ConnectionButton>
     }
   }
 
+  /// Four outlines of the shield, growing and fading in turn.
+  ///
+  /// They were four Shield.svg pictures, each under an Opacity and a
+  /// Transform rebuilt every frame: an offscreen layer per ring for the
+  /// opacity, more for the picture's mask, each up to the widget's full size,
+  /// at the display's refresh rate for as long as the main screen is open.
+  /// Costly on the GPU, most of all on Windows. The outline is now stroked
+  /// directly with the faded colour, which looks the same.
   Widget _buildPulseRings() {
-    return AnimatedBuilder(
-      animation: _animationController,
-      builder: (context, child) {
-        return Stack(
-          alignment: Alignment.center,
-          children: [
-            // Extra outer ring
-            _buildPulseRing(
-              opacity: (0.3 * (1 - _pulseAnimation.value)).clamp(0.02, 0.1),
-              scale: 1.1 + (_pulseAnimation.value * 0.2),
-            ),
-
-            // Outer ring
-            _buildPulseRing(
-              opacity: (0.35 * (1 - _pulseAnimation.value)).clamp(0.05, 0.15),
-              scale: 0.9 + (_pulseAnimation.value * 0.2),
-            ),
-
-            // Middle ring
-            _buildPulseRing(
-              opacity: (0.32 * (1 - _pulseAnimation.value * 0.8)).clamp(
-                0.08,
-                0.25,
-              ),
-              scale: 0.7 + (_pulseAnimation.value * 0.2),
-            ),
-            // Inner ring
-            _buildPulseRing(
-              opacity: (0.4 * (1 - _pulseAnimation.value * 0.6)).clamp(
-                0.15,
-                0.3,
-              ),
-              scale: 0.5 + (_pulseAnimation.value * 0.2),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildPulseRing({required double opacity, required double scale}) {
-    return Opacity(
-      opacity: opacity,
-      child: Transform.scale(
-        scale: scale,
-        child: AppIcons.shieldAnime(
-          width: _pulseMaxSize,
-          height: _pulseMaxSize,
-        ),
-      ),
+    return CustomPaint(
+      size: Size.square(_pulseMaxSize),
+      painter: _PulseRingsPainter(_pulseAnimation),
     );
   }
 
@@ -372,6 +342,13 @@ class _ConnectionTimerState extends State<_ConnectionTimer> {
   }
 }
 
+/// The shield's inner edge (the mask in assets/icons/Shield.svg). Parsed once:
+/// [ShieldLoadingPainter] used to parse it again every frame while
+/// connecting.
+final Path _shieldPath = parseSvgPathData(
+  "M51.39 1.16517L100.313 21.8855C100.72 22.0581 100.966 22.4781 100.917 22.918L94.1288 83.2901C93.9546 84.8395 93.1841 86.2602 91.9806 87.2513L51.6357 120.476C51.2665 120.781 50.7336 120.781 50.3643 120.476L10.0194 87.2513C8.8159 86.2602 8.04544 84.8395 7.87124 83.2901L1.08337 22.918C1.03392 22.4781 1.27953 22.0581 1.68712 21.8855L50.61 1.16517C50.8593 1.0596 51.1407 1.0596 51.39 1.16517Z",
+);
+
 class SvgShieldClipper extends CustomClipper<Path> {
   final double size;
 
@@ -379,10 +356,7 @@ class SvgShieldClipper extends CustomClipper<Path> {
 
   @override
   Path getClip(Size clipSize) {
-    const String svgPathData =
-        "M51.39 1.16517L100.313 21.8855C100.72 22.0581 100.966 22.4781 100.917 22.918L94.1288 83.2901C93.9546 84.8395 93.1841 86.2602 91.9806 87.2513L51.6357 120.476C51.2665 120.781 50.7336 120.781 50.3643 120.476L10.0194 87.2513C8.8159 86.2602 8.04544 84.8395 7.87124 83.2901L1.08337 22.918C1.03392 22.4781 1.27953 22.0581 1.68712 21.8855L50.61 1.16517C50.8593 1.0596 51.1407 1.0596 51.39 1.16517Z";
-
-    final path = parseSvgPathData(svgPathData);
+    final path = _shieldPath;
 
     // Get the exact bounds of the SVG path
     final bounds = path.getBounds();
@@ -425,10 +399,7 @@ class ShieldLoadingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size canvasSize) {
-    const String svgPathData =
-        "M51.39 1.16517L100.313 21.8855C100.72 22.0581 100.966 22.4781 100.917 22.918L94.1288 83.2901C93.9546 84.8395 93.1841 86.2602 91.9806 87.2513L51.6357 120.476C51.2665 120.781 50.7336 120.781 50.3643 120.476L10.0194 87.2513C8.8159 86.2602 8.04544 84.8395 7.87124 83.2901L1.08337 22.918C1.03392 22.4781 1.27953 22.0581 1.68712 21.8855L50.61 1.16517C50.8593 1.0596 51.1407 1.0596 51.39 1.16517Z";
-
-    final path = parseSvgPathData(svgPathData);
+    final path = _shieldPath;
     final bounds = path.getBounds();
 
     // Scale and center the path - exactly match the ClipPath calculation
@@ -482,4 +453,89 @@ class ShieldLoadingPainter extends CustomPainter {
   bool shouldRepaint(covariant ShieldLoadingPainter oldDelegate) {
     return oldDelegate.progress != progress;
   }
+}
+
+/// The pulse around the shield: four outlines of assets/icons/Shield.svg, as
+/// that file draws them (a white stroke at 20% opacity; its masked group is
+/// empty), each faded and scaled about the centre.
+///
+/// Repaints with [pulse] without rebuilding any widget.
+class _PulseRingsPainter extends CustomPainter {
+  _PulseRingsPainter(this.pulse) : super(repaint: pulse);
+
+  final Animation<double> pulse;
+
+  /// The outline in Shield.svg, in its 102×122 view box.
+  static final Path _outline = parseSvgPathData(
+    'M50.5576 0.652344C50.8939 0.54856 51.2579 0.566566 51.585 0.705078L100.508 21.4248L100.619 21.4775C101.127 21.7435 101.439 22.2775 101.422 22.8506L101.413 22.9736L94.626 83.3457C94.449 84.9194 93.7039 86.3707 92.5371 87.4307L92.2988 87.6377L51.9531 120.862C51.4339 121.29 50.6995 121.316 50.1533 120.942L50.0469 120.862L9.70117 87.6377C8.4789 86.6311 7.66899 85.2151 7.41699 83.6592L7.37402 83.3457L0.586914 22.9736C0.512821 22.3139 0.880857 21.6837 1.49219 21.4248L50.415 0.705078L50.5576 0.652344Z',
+  );
+  static const Size _viewBox = Size(102, 122);
+  static const double _strokeOpacity = 0.2;
+
+  final Paint _stroke = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1
+    ..strokeCap = StrokeCap.round;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final t = pulse.value;
+    // Extra outer ring
+    _ring(
+      canvas,
+      size,
+      opacity: (0.3 * (1 - t)).clamp(0.02, 0.1),
+      scale: 1.1 + t * 0.2,
+    );
+    // Outer ring
+    _ring(
+      canvas,
+      size,
+      opacity: (0.35 * (1 - t)).clamp(0.05, 0.15),
+      scale: 0.9 + t * 0.2,
+    );
+    // Middle ring
+    _ring(
+      canvas,
+      size,
+      opacity: (0.32 * (1 - t * 0.8)).clamp(0.08, 0.25),
+      scale: 0.7 + t * 0.2,
+    );
+    // Inner ring
+    _ring(
+      canvas,
+      size,
+      opacity: (0.4 * (1 - t * 0.6)).clamp(0.15, 0.3),
+      scale: 0.5 + t * 0.2,
+    );
+  }
+
+  void _ring(
+    Canvas canvas,
+    Size size, {
+    required double opacity,
+    required double scale,
+  }) {
+    // Fitted into [size] and centred, as SvgPicture draws the file, then
+    // scaled about the centre.
+    final fit = math.min(
+      size.width / _viewBox.width,
+      size.height / _viewBox.height,
+    );
+    canvas
+      ..save()
+      ..translate(size.width / 2, size.height / 2)
+      ..scale(scale * fit)
+      ..translate(-_viewBox.width / 2, -_viewBox.height / 2)
+      ..drawPath(
+        _outline,
+        _stroke
+          ..color = Colors.white.withValues(alpha: _strokeOpacity * opacity),
+      )
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(_PulseRingsPainter oldDelegate) =>
+      oldDelegate.pulse != pulse;
 }

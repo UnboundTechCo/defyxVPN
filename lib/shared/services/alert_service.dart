@@ -220,7 +220,14 @@ class AlertService {
 
   bool get _canAlert => _batteryLevel > 20;
 
-  Future<void> init() async {
+  Future<void>? _initialization;
+
+  /// Sets up the alert backend once; later calls (App, VPN and the speed
+  /// test each call it) wait for that. Each call used to make a new audio
+  /// player, never disposed, and add another battery listener.
+  Future<void> init() => _initialization ??= _init();
+
+  Future<void> _init() async {
     if (kIsWeb ||
         (Platform.isWindows || Platform.isMacOS || Platform.isLinux)) {
       _alertSub = AudioService();

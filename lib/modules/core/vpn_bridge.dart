@@ -207,6 +207,16 @@ class VpnBridge {
   Future<bool> isVPNPrepared() async =>
       (await _methodChannel.invokeMethod<bool>('isVPNPrepared')) ?? false;
 
+  /// Windows: start-up is over (the main screen's first run, auto-connect
+  /// included). From then on the runner reports a window hidden in the tray
+  /// as hidden, which stops the app drawing frames for it; start-up needs
+  /// them.
+  Future<void> startupDone() async {
+    try {
+      await _methodChannel.invokeMethod('startupDone');
+    } catch (_) {}
+  }
+
   Future<bool> verifyGateway() async {
     try {
       return (await _methodChannel.invokeMethod<bool>('verifyGateway')) ??

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:defyx_vpn/app/ad_director_provider.dart';
@@ -64,56 +65,65 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      // On Windows, verify the DXcore gateway before doing anything else.
-      if ((Platform.isWindows || Platform.isLinux) && !_gatewayVerified) {
-        _gatewayVerified = true;
-        final gatewayOk = await VpnBridge().verifyGateway();
-        if (!mounted) return;
-        if (!gatewayOk) {
-          ref.read(connectionStateProvider.notifier).setCoreDown();
-          return;
-        }
+      try {
+        await _startUp();
+      } finally {
+        // Windows: a window hidden in the tray stops drawing only from now
+        // on, since start-up (auto-connect included) needs frames.
+        if (Platform.isWindows) unawaited(VpnBridge().startupDone());
       }
-
-      _logic.checkAndReconnect();
-
-      // Check if privacy notice should be shown using coordinator
-      final adReadiness = ref.read(adReadinessCoordinatorProvider);
-      var askedPrivacy = false;
-      if (adReadiness.canShowPrivacyDialog) {
-        askedPrivacy = true;
-        _showPrivacyNoticeDialog();
-      } else if ((TelemetryConsent.asksConsent &&
-              !TelemetryConsent.isDecided) ||
-          !await PrivacyNoticeDialog.hasAcceptedCurrent()) {
-        // Users who accepted an earlier notice: in the EU, EEA, UK and
-        // Switzerland they must answer before anything is shared, or the
-        // notice has said something new since (PrivacyNoticeDialog.version).
-        if (!mounted) return;
-        askedPrivacy = true;
-        PrivacyNoticeDialog.show(
-          context,
-          () async => true,
-          mentionVpnProfile: false,
-        );
-      }
-
-      // A tile tap while the privacy notice waits for an answer is dropped:
-      // nothing connects before it is answered.
-      _tileActionsReady = true;
-      if (askedPrivacy) {
-        ref.read(vpnTileActionProvider.notifier).state = null;
-      } else {
-        _runTileAction();
-      }
-
-      _checkInitialConnectionState();
-
-      if (!(Platform.isAndroid || Platform.isIOS)) {
-        await _logic.triggerAutoConnectIfEnabled();
-      }
-      _checkForUpdates();
     });
+  }
+
+  Future<void> _startUp() async {
+    // On Windows, verify the DXcore gateway before doing anything else.
+    if ((Platform.isWindows || Platform.isLinux) && !_gatewayVerified) {
+      _gatewayVerified = true;
+      final gatewayOk = await VpnBridge().verifyGateway();
+      if (!mounted) return;
+      if (!gatewayOk) {
+        ref.read(connectionStateProvider.notifier).setCoreDown();
+        return;
+      }
+    }
+
+    _logic.checkAndReconnect();
+
+    // Check if privacy notice should be shown using coordinator
+    final adReadiness = ref.read(adReadinessCoordinatorProvider);
+    var askedPrivacy = false;
+    if (adReadiness.canShowPrivacyDialog) {
+      askedPrivacy = true;
+      _showPrivacyNoticeDialog();
+    } else if ((TelemetryConsent.asksConsent && !TelemetryConsent.isDecided) ||
+        !await PrivacyNoticeDialog.hasAcceptedCurrent()) {
+      // Users who accepted an earlier notice: in the EU, EEA, UK and
+      // Switzerland they must answer before anything is shared, or the
+      // notice has said something new since (PrivacyNoticeDialog.version).
+      if (!mounted) return;
+      askedPrivacy = true;
+      PrivacyNoticeDialog.show(
+        context,
+        () async => true,
+        mentionVpnProfile: false,
+      );
+    }
+
+    // A tile tap while the privacy notice waits for an answer is dropped:
+    // nothing connects before it is answered.
+    _tileActionsReady = true;
+    if (askedPrivacy) {
+      ref.read(vpnTileActionProvider.notifier).state = null;
+    } else {
+      _runTileAction();
+    }
+
+    _checkInitialConnectionState();
+
+    if (!(Platform.isAndroid || Platform.isIOS)) {
+      await _logic.triggerAutoConnectIfEnabled();
+    }
+    _checkForUpdates();
   }
 
   void _checkForUpdates() {

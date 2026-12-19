@@ -48,6 +48,13 @@ class App extends ConsumerStatefulWidget {
 class _AppState extends ConsumerState<App> {
   bool _hasCheckedInitialization = false;
 
+  // Started once, at the first build. It used to be started in build, so it
+  // ran again whenever App rebuilt: App depends on MediaQuery, so on every
+  // window resize, DPI change and minimize/restore on desktop. Each run made
+  // another audio player (a Media Foundation engine on Windows) that was
+  // never disposed, and more battery listeners.
+  late final Future<void> _initialization = _initializeApp();
+
   bool get _isMobilePlatform =>
       !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
@@ -114,7 +121,7 @@ class _AppState extends ConsumerState<App> {
     });
 
     return FutureBuilder<void>(
-      future: _initializeApp(),
+      future: _initialization,
       builder: (context, snapshot) {
         // Check ONCE if we need to initialize ads after app startup (e.g., after migration)
         if (snapshot.connectionState == ConnectionState.done &&
