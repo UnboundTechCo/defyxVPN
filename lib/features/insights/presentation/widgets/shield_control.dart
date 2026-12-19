@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/insights/application/insights_connect.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_explainer.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_style.dart';
@@ -8,10 +9,12 @@ import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 
-/// The shield as a control. While the VPN is off a tap connects, and the
-/// caption under it says so; while it connects the caption says that. Any
-/// other time a tap explains what the shield shows.
+/// The shield as a control. While the VPN is off a tap opens the VPN page
+/// and connects there, and the caption under it says so; while it connects
+/// the caption says that. Any other time a tap explains what the shield
+/// shows.
 class ShieldControl extends ConsumerWidget {
   const ShieldControl({super.key, required this.secure});
 
@@ -36,8 +39,14 @@ class ShieldControl extends ConsumerWidget {
               status == ConnectionStatus.analyzing
         ? l10n.connecting
         : null;
+    void connectOnHome() {
+      // Started before leaving: it reads what it needs at once.
+      ref.read(insightsConnectProvider)(ref);
+      context.go(DefyxVPNRoutes.main.route);
+    }
+
     void onTap() => connect
-        ? ref.read(insightsConnectProvider)(ref)
+        ? connectOnHome()
         : InsightsExplainer.show(
             context,
             title: l10n.insightsShieldTitle,
