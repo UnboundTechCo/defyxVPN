@@ -1058,4 +1058,66 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get insightsNotSecure => 'اتصالت امن نیست';
+
+  @override
+  String get insightsTapToConnect => 'بزن تا وصل شی';
+
+  @override
+  String get insightsShieldTitle => 'سپرت';
+
+  @override
+  String get insightsShieldInfo =>
+      'وقتی وصلی و همه‌ی چک‌هایی که می‌شد انجام داد اوکی باشن، سبز می‌شه؛ وقتی وصل نیستی یا یه چک رد بشه، نارنجی می‌شه. روی هر چک بزن تا ببینی یعنی چی.';
+
+  @override
+  String get insightsCheckInfoConnected =>
+      'ترافیکت از تونل رمزنگاری‌شده‌ی دیفیکس رد می‌شه، پس شبکه‌ت نمی‌تونه بخونه‌ش یا دستکاریش کنه.';
+
+  @override
+  String get insightsCheckInfoDnsActive =>
+      'اسم سایت‌ها از توی تونل پیدا می‌شن، نه از طرف اینترنتت، پس نمی‌فهمه کدوم سایت‌ها رو باز می‌کنی.';
+
+  @override
+  String get insightsCheckInfoNoDnsLeaks =>
+      'چک می‌کنه هیچ درخواستی از کنار تونل بیرون نره. این تست به‌زودی میاد، واسه همین هنوز چک نشده.';
+
+  @override
+  String get insightsCheckInfoLocation =>
+      'سایت‌ها یه کشور دیگه می‌بینن، نه کشوری که توشی.';
+
+  @override
+  String get insightsCheckInfoIpHidden =>
+      'سایت‌ها آدرس VPN رو می‌بینن، نه آدرس خودت رو.';
+
+  @override
+  String insightsCheckNow(String state) {
+    return 'الان: $state';
+  }
+
+  @override
+  String insightsActivityInfo(int days) {
+    return 'اینکه توی هر کدوم از $days روز گذشته دیفیکس چقدر ازت محافظت کرده. روی هر ستون بزن تا اون روز رو ببینی.';
+  }
+
+  @override
+  String get insightsTopProtocolsInfo =>
+      'روش‌های اتصالی که بیشتر از همه ازت محافظت کردن. دیفیکس خودش بهترین روش رو برای شبکه‌ت انتخاب می‌کنه.';
+
+  @override
+  String get insightsTopLocationsInfo =>
+      'کشورهایی که ترافیکت ازشون بیرون رفته، از بیشترین به کمترین.';
+
+  @override
+  String insightsAboutPart(String part) {
+    return 'درباره‌ی $part';
+  }
+
+  @override
+  String get insightsPremiumFreeNow => 'قابلیت پریمیوم، فعلاً رایگان';
+
+  @override
+  String get premiumFeatureInsights => 'آمار اتصال';
+
+  @override
+  String get premiumFeatureFreeNow => 'فعلاً رایگان';
 }

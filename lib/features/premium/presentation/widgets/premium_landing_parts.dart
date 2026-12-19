@@ -79,11 +79,13 @@ class PremiumHeading extends StatelessWidget {
   }
 }
 
-/// A ticked pill naming one premium feature.
+/// A ticked pill naming one premium feature, with an optional small [note]
+/// after the name (e.g. that everyone gets it for now).
 class PremiumFeatureBadge extends StatelessWidget {
-  const PremiumFeatureBadge({super.key, required this.label});
+  const PremiumFeatureBadge({super.key, required this.label, this.note});
 
   final String label;
+  final String? note;
 
   static const _background = Color(0xFF354B49);
   static const _checkColor = Color(0xFF9EDDA0);
@@ -111,6 +113,25 @@ class PremiumFeatureBadge extends StatelessWidget {
               ),
             ),
           ),
+          if (note != null) ...[
+            SizedBox(width: 6.w),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+              decoration: BoxDecoration(
+                color: _checkColor.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(100.r),
+              ),
+              child: Text(
+                note!,
+                style: TextStyle(
+                  color: _checkColor,
+                  fontSize: 10.sp,
+                  fontWeight: FontWeight.w600,
+                  height: 1.2,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

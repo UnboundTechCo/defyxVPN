@@ -322,5 +322,21 @@
   "insightsClearConfirm": "تاریخچه‌ی دیفیکس رو از این دستگاه پاک کنیم؟ دیگه برنمی‌گرده.",
   "insightsClearYes": "پاک کن",
   "insightsSecure": "اتصالت امنه",
-  "insightsNotSecure": "اتصالت امن نیست"
+  "insightsNotSecure": "اتصالت امن نیست",
+  "insightsTapToConnect": "بزن تا وصل شی",
+  "insightsShieldTitle": "سپرت",
+  "insightsShieldInfo": "وقتی وصلی و همه‌ی چک‌هایی که می‌شد انجام داد اوکی باشن، سبز می‌شه؛ وقتی وصل نیستی یا یه چک رد بشه، نارنجی می‌شه. روی هر چک بزن تا ببینی یعنی چی.",
+  "insightsCheckInfoConnected": "ترافیکت از تونل رمزنگاری‌شده‌ی دیفیکس رد می‌شه، پس شبکه‌ت نمی‌تونه بخونه‌ش یا دستکاریش کنه.",
+  "insightsCheckInfoDnsActive": "اسم سایت‌ها از توی تونل پیدا می‌شن، نه از طرف اینترنتت، پس نمی‌فهمه کدوم سایت‌ها رو باز می‌کنی.",
+  "insightsCheckInfoNoDnsLeaks": "چک می‌کنه هیچ درخواستی از کنار تونل بیرون نره. این تست به‌زودی میاد، واسه همین هنوز چک نشده.",
+  "insightsCheckInfoLocation": "سایت‌ها یه کشور دیگه می‌بینن، نه کشوری که توشی.",
+  "insightsCheckInfoIpHidden": "سایت‌ها آدرس VPN رو می‌بینن، نه آدرس خودت رو.",
+  "insightsCheckNow": "الان: {state}",
+  "insightsActivityInfo": "اینکه توی هر کدوم از {days} روز گذشته دیفیکس چقدر ازت محافظت کرده. روی هر ستون بزن تا اون روز رو ببینی.",
+  "insightsTopProtocolsInfo": "روش‌های اتصالی که بیشتر از همه ازت محافظت کردن. دیفیکس خودش بهترین روش رو برای شبکه‌ت انتخاب می‌کنه.",
+  "insightsTopLocationsInfo": "کشورهایی که ترافیکت ازشون بیرون رفته، از بیشترین به کمترین.",
+  "insightsAboutPart": "درباره‌ی {part}",
+  "insightsPremiumFreeNow": "قابلیت پریمیوم، فعلاً رایگان",
+  "premiumFeatureInsights": "آمار اتصال",
+  "premiumFeatureFreeNow": "فعلاً رایگان"
 }

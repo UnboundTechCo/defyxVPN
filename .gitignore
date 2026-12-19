@@ -57,3 +57,5 @@ macos/Runner/GoogleService-Info.plist.bak
 # Windows
 defyx_complete.ps1
 defyxvpn_cert.pfx
+# Diff images flutter test writes when a golden fails
+test/goldens/failures/

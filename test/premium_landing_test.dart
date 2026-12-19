@@ -37,6 +37,16 @@ void main() {
     expect(find.byType(DefyxNavItem), findsNWidgets(5));
   });
 
+  testWidgets('Insights is listed as Premium, free for now', (tester) async {
+    await pumpPremium(
+      tester,
+      premiumRouter(DefyxVPNRoutes.premium.route),
+      loggedIn: false,
+    );
+    expect(find.text('CONNECTION INSIGHTS'), findsOneWidget);
+    expect(find.text('FREE FOR NOW'), findsOneWidget);
+  });
+
   testWidgets('opened on its own, the × goes Home', (tester) async {
     final router = premiumRouter(DefyxVPNRoutes.premium.route);
     await pumpPremium(tester, router, loggedIn: false);

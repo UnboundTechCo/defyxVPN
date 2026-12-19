@@ -322,5 +322,21 @@
   "insightsClearConfirm": "删除本设备上的 Defyx 记录？此操作无法撤销。",
   "insightsClearYes": "删除",
   "insightsSecure": "连接安全",
-  "insightsNotSecure": "连接不安全"
+  "insightsNotSecure": "连接不安全",
+  "insightsTapToConnect": "点击锁即可连接",
+  "insightsShieldTitle": "你的护盾",
+  "insightsShieldInfo": "当你已连接且所有能检测的项目都通过时，它是绿色的；未连接或有检查未通过时，它是琥珀色的。点击某项检查即可了解它的含义。",
+  "insightsCheckInfoConnected": "你的流量经过 Defyx 的加密隧道，你所在的网络无法读取或篡改它。",
+  "insightsCheckInfoDnsActive": "网站域名通过隧道解析，而不是由你的网络服务商解析，所以它看不到你打开了哪些网站。",
+  "insightsCheckInfoNoDnsLeaks": "确保没有任何查询绕过隧道。此项检测即将推出，所以暂未检查。",
+  "insightsCheckInfoLocation": "网站看到的是另一个国家，而不是你所在的国家。",
+  "insightsCheckInfoIpHidden": "网站看到的是 VPN 的地址，而不是你自己的。",
+  "insightsCheckNow": "当前：{state}",
+  "insightsActivityInfo": "过去 {days} 天里 Defyx 每天保护你的时长。点击柱状条查看当天。",
+  "insightsTopProtocolsInfo": "保护你时间最长的连接方式。Defyx 会为你的网络选择效果最好的方式。",
+  "insightsTopLocationsInfo": "你的流量出口所在的国家，按时长排序。",
+  "insightsAboutPart": "关于{part}",
+  "insightsPremiumFreeNow": "Premium 功能，暂时免费",
+  "premiumFeatureInsights": "连接洞察",
+  "premiumFeatureFreeNow": "暂时免费"
 }

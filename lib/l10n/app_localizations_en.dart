@@ -1067,4 +1067,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insightsNotSecure => 'Your connection isn\'t secure';
+
+  @override
+  String get insightsTapToConnect => 'Tap the lock to connect';
+
+  @override
+  String get insightsShieldTitle => 'Your shield';
+
+  @override
+  String get insightsShieldInfo =>
+      'It turns green when you\'re connected and every check that could be measured passed, and amber when you\'re not connected or a check failed. Tap a check to see what it means.';
+
+  @override
+  String get insightsCheckInfoConnected =>
+      'Your traffic goes through Defyx\'s encrypted tunnel, so your network can\'t read or change it.';
+
+  @override
+  String get insightsCheckInfoDnsActive =>
+      'Website names are looked up through the tunnel, not by your internet provider, so it can\'t see which sites you open.';
+
+  @override
+  String get insightsCheckInfoNoDnsLeaks =>
+      'Makes sure no lookup slips out past the tunnel. This test is coming soon, so it isn\'t checked yet.';
+
+  @override
+  String get insightsCheckInfoLocation =>
+      'Websites see a different country than the one you\'re in.';
+
+  @override
+  String get insightsCheckInfoIpHidden =>
+      'Websites see the VPN\'s address, not your own.';
+
+  @override
+  String insightsCheckNow(String state) {
+    return 'Right now: $state';
+  }
+
+  @override
+  String insightsActivityInfo(int days) {
+    return 'How long Defyx protected you on each of the last $days days. Tap a bar to see that day.';
+  }
+
+  @override
+  String get insightsTopProtocolsInfo =>
+      'The connection methods that protected you the longest. Defyx picks the one that works best on your network.';
+
+  @override
+  String get insightsTopLocationsInfo =>
+      'The countries your traffic left from, longest first.';
+
+  @override
+  String insightsAboutPart(String part) {
+    return 'About $part';
+  }
+
+  @override
+  String get insightsPremiumFreeNow => 'Premium feature, free for now';
+
+  @override
+  String get premiumFeatureInsights => 'CONNECTION INSIGHTS';
+
+  @override
+  String get premiumFeatureFreeNow => 'FREE FOR NOW';
 }

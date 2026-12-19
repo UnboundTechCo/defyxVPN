@@ -1,5 +1,6 @@
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
+import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -58,22 +59,55 @@ abstract final class InsightsStyle {
       MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 }
 
-/// A part's upper-case label, set in from the content's edge.
+/// A part's upper-case label, set in from the content's edge. With
+/// [onInfo] it is a button, marked with an info icon, that explains the part.
 class InsightsLabel extends StatelessWidget {
-  const InsightsLabel(this.text, {super.key});
+  const InsightsLabel(this.text, {super.key, this.onInfo});
 
   final String text;
+  final VoidCallback? onInfo;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(horizontal: InsightsStyle.labelInset),
-    child: Text(
+  Widget build(BuildContext context) {
+    final label = Text(
       text.toUpperCase(),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: InsightsStyle.sectionLabel(),
-    ),
-  );
+    );
+    final inset = EdgeInsets.symmetric(horizontal: InsightsStyle.labelInset);
+    if (onInfo == null) return Padding(padding: inset, child: label);
+    return Padding(
+      padding: inset,
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TvFocusable(
+          onTap: onInfo,
+          borderRadius: BorderRadius.circular(6.r),
+          child: Semantics(
+            button: true,
+            label: AppLocalizations.of(context).insightsAboutPart(text),
+            excludeSemantics: true,
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 4.h),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(child: label),
+                  SizedBox(width: 6.w),
+                  Icon(
+                    Icons.info_outline_rounded,
+                    size: 14.sp,
+                    color: InsightsStyle.label,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// A small text button.

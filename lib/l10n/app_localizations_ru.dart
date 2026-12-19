@@ -1075,4 +1075,65 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get insightsNotSecure => 'Соединение не защищено';
+
+  @override
+  String get insightsTapToConnect => 'Нажмите на замок, чтобы подключиться';
+
+  @override
+  String get insightsShieldTitle => 'Ваш щит';
+
+  @override
+  String get insightsShieldInfo =>
+      'Он зелёный, когда вы подключены и все проверки, которые удалось выполнить, пройдены, и жёлтый, когда вы не подключены или проверка не пройдена. Нажмите на проверку, чтобы узнать, что она значит.';
+
+  @override
+  String get insightsCheckInfoConnected =>
+      'Ваш трафик идёт через зашифрованный туннель Defyx, поэтому ваша сеть не может его прочитать или изменить.';
+
+  @override
+  String get insightsCheckInfoDnsActive =>
+      'Имена сайтов определяются через туннель, а не вашим провайдером, поэтому он не видит, какие сайты вы открываете.';
+
+  @override
+  String get insightsCheckInfoNoDnsLeaks =>
+      'Проверяет, что ни один запрос не уходит мимо туннеля. Эта проверка скоро появится, поэтому пока не выполняется.';
+
+  @override
+  String get insightsCheckInfoLocation =>
+      'Сайты видят другую страну, а не ту, где вы находитесь.';
+
+  @override
+  String get insightsCheckInfoIpHidden => 'Сайты видят адрес VPN, а не ваш.';
+
+  @override
+  String insightsCheckNow(String state) {
+    return 'Сейчас: $state';
+  }
+
+  @override
+  String insightsActivityInfo(int days) {
+    return 'Сколько Defyx защищал вас в каждый из последних $days дней. Нажмите на столбец, чтобы увидеть этот день.';
+  }
+
+  @override
+  String get insightsTopProtocolsInfo =>
+      'Способы подключения, которые защищали вас дольше всего. Defyx сам выбирает лучший для вашей сети.';
+
+  @override
+  String get insightsTopLocationsInfo =>
+      'Страны, из которых выходил ваш трафик, — по убыванию времени.';
+
+  @override
+  String insightsAboutPart(String part) {
+    return 'О разделе «$part»';
+  }
+
+  @override
+  String get insightsPremiumFreeNow => 'Функция Premium, пока бесплатно';
+
+  @override
+  String get premiumFeatureInsights => 'СТАТИСТИКА ПОДКЛЮЧЕНИЯ';
+
+  @override
+  String get premiumFeatureFreeNow => 'ПОКА БЕСПЛАТНО';
 }
