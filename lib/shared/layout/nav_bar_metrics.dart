@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:flutter/foundation.dart';
@@ -16,14 +17,29 @@ abstract final class NavBarMetrics {
   static const double infoButtonMargin = 24;
   static const double barToInfoButtonGap = 15;
 
-  /// Inside the bar, left to right: [barPadding], the VPN pill, [pillGap],
-  /// one slot per icon tab (preferences, Insights, speed test, Premium) and
-  /// [barPadding] again.
+  /// Inside the bar while VPN is selected, left to right: [barPadding], the
+  /// VPN pill, [pillGap], one slot per icon tab (preferences, Insights,
+  /// speed test, Premium) and [barPadding] again. While another tab is
+  /// selected, the VPN tab folds into an icon tab and all five share the
+  /// inside equally.
   static const double barPadding = 9;
   static const double pillWidth = 85;
   static const double pillGap = 9;
   static const double iconSlotWidth = 38;
   static const int iconTabs = 4;
+
+  /// How long the VPN pill takes to open or fold into an icon tab.
+  static const Duration pillMotion = Duration(milliseconds: 250);
+
+  /// The VPN tab's width in a bar whose inside is [inner] wide: the pill
+  /// while VPN is selected ([expansion] 1), one of five equal slots while
+  /// another tab is ([expansion] 0), and in between as it changes.
+  static double vpnTabWidth(double inner, double expansion) =>
+      lerpDouble(inner / (iconTabs + 1), pillWidth.w, expansion)!;
+
+  /// The space after the VPN tab: [pillGap] beside the pill, none when the
+  /// VPN tab is an icon tab like the others.
+  static double vpnTabGap(double expansion) => pillGap.w * expansion;
 
   /// As designed: 264, which with both margins, the gap and the info button
   /// fills a 393-wide phone.
