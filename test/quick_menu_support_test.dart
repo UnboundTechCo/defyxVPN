@@ -1,12 +1,8 @@
-// Support in the quick menu: the Defyx Assistant's chat where the assistant
-// has its button, otherwise (it is hidden for now, and on TV) the ticket form
-// on the website.
-
 import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_launcher.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
+import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/features/support/application/assistant_panel.dart';
-import 'package:defyx_vpn/features/support/application/open_support.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:flutter/material.dart';
@@ -25,9 +21,14 @@ void main() {
   // Real letters: the test font's boxes are too wide for the menu's rows.
   setUpAll(loadAppFonts);
 
-  testWidgets('Support opens the chat only where the assistant has a button', (
-    tester,
-  ) async {
+  test('the home screen Assistant button is hidden on Android TV', () {
+    TvSupport.debugIsTv = true;
+    addTearDown(() => TvSupport.debugIsTv = false);
+    expect(NavBarMetrics.hasAssistantButton, isFalse);
+  });
+
+  testWidgets('Support opens Defyx Assistant on phones', (tester) async {
+    expect(NavBarMetrics.hasAssistantButton, isTrue);
     tester.view
       ..physicalSize = const Size(393, 852)
       ..devicePixelRatio = 1;
@@ -85,8 +86,7 @@ void main() {
     await tester.tap(find.text('Support'));
     await tester.pumpAndSettle();
 
-    final chat = NavBarMetrics.hasAssistantButton;
-    expect(container.read(assistantOpenProvider), chat);
-    expect(launched, chat ? isEmpty : [SupportEntry.ticketUrl]);
+    expect(container.read(assistantOpenProvider), isTrue);
+    expect(launched, isEmpty);
   });
 }

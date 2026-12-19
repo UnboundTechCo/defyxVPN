@@ -30,10 +30,8 @@ abstract final class NavBarMetrics {
   static const double barWidth =
       barPadding + pillWidth + pillGap + iconSlotWidth * iconTabs + barPadding;
 
-  /// Whether the Defyx Assistant is offered at all. Hidden for now: Support
-  /// opens the ticket form on the website instead, as on TV. Set to true to
-  /// bring the assistant back.
-  static const bool assistantEnabled = false;
+  /// Whether the app offers the Defyx Assistant entry point.
+  static const bool assistantEnabled = true;
 
   /// The Defyx Assistant's round button, over the info button on the home
   /// screen. Not on TV, where support is the ticket form on the website.
