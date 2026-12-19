@@ -56,7 +56,10 @@ class SpeedTestClient {
       final response = await _dio.get<ResponseBody>(
         '/__down',
         queryParameters: {'bytes': 0, 'measId': measurementId},
-        options: Options(responseType: ResponseType.stream),
+        options: Options(
+          responseType: ResponseType.stream,
+          receiveTimeout: SpeedMeasurementConfig.latencyTimeout,
+        ),
         cancelToken: cancelToken,
       );
       final ttfb = stopwatch.elapsed;

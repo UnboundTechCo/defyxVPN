@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:defyx_vpn/features/speed_test/data/speed_test_client.dart';
 import 'package:defyx_vpn/features/speed_test/application/services/live_speed_meter.dart';
+import 'package:defyx_vpn/features/speed_test/application/services/parallel_transfer.dart';
 import 'package:defyx_vpn/features/speed_test/domain/speed_measurement_config.dart';
 import 'package:defyx_vpn/features/speed_test/application/services/speed_test_samples.dart';
 import 'package:defyx_vpn/features/speed_test/data/transfer_sample.dart';
@@ -51,7 +52,9 @@ class BandwidthMeasurementService {
     assert(step.type == type);
     if (_finished) return;
 
-    final sizeLabel = SpeedMeasurementConfig.formatBytes(step.bytes);
+    final sizeLabel =
+        '${SpeedMeasurementConfig.parallelStreams} x '
+        '${SpeedMeasurementConfig.formatBytes(step.bytes)}';
     final payload = _isDownload
         ? null
         : SpeedTestClient.createPayload(step.bytes);
@@ -73,17 +76,16 @@ class BandwidthMeasurementService {
       _meter.beginRequest();
 
       try {
-        final sample = _isDownload
-            ? await client.download(
-                step.bytes,
-                measurementId,
-                onChunk: _onBytes,
-              )
-            : await client.upload(
-                payload!,
-                measurementId,
-                onSent: _onUploadProgress,
-              );
+        final sample = await runParallel(
+          SpeedMeasurementConfig.parallelStreams,
+          () => _isDownload
+              ? client.download(step.bytes, measurementId, onChunk: _onBytes)
+              : client.upload(
+                  payload!,
+                  measurementId,
+                  onSent: _onUploadProgress,
+                ),
+        );
         if (isCancelled()) return;
 
         consecutiveFailures = 0;

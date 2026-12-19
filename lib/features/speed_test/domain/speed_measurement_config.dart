@@ -29,17 +29,26 @@ class MeasurementStep {
 class SpeedMeasurementConfig {
   /// Grouped by direction so the screen moves through latency, download and
   /// upload once each. Bandwidth steps grow in size; a direction stops early
-  /// once its requests get slow (see [finishRequestDuration]).
+  /// once its requests get slow (see [finishRequestDuration]). Each transfer
+  /// of a bandwidth step runs [parallelStreams] times at once. Few small
+  /// transfers: through a VPN they only measure the round trip, and they
+  /// would use up [phaseTimeBudget] before the large ones run.
   static const List<MeasurementStep> measurements = [
     MeasurementStep.latency(1, warmUp: true),
     MeasurementStep.latency(20),
-    MeasurementStep.download(100000, 10),
-    MeasurementStep.download(1000000, 8),
-    MeasurementStep.download(10000000, 6),
-    MeasurementStep.upload(100000, 8),
-    MeasurementStep.upload(1000000, 6),
-    MeasurementStep.upload(10000000, 4),
+    MeasurementStep.download(100000, 2),
+    MeasurementStep.download(1000000, 3),
+    MeasurementStep.download(10000000, 3),
+    MeasurementStep.download(25000000, 2),
+    MeasurementStep.upload(100000, 2),
+    MeasurementStep.upload(1000000, 3),
+    MeasurementStep.upload(10000000, 3),
   ];
+
+  /// Connections each bandwidth transfer uses at once. One TCP connection
+  /// over a VPN's long round trip spends most of a transfer ramping up, so
+  /// alone it reports a fraction of the real speed.
+  static const int parallelStreams = 4;
 
   static const String baseUrl = 'https://speed.cloudflare.com';
   static const String userAgent = 'Defyx VPN Speed Test';
@@ -50,10 +59,15 @@ class SpeedMeasurementConfig {
   static const int vpnProxyPort = 5000;
   static const Duration vpnProxyProbeTimeout = Duration(milliseconds: 800);
 
-  static const Duration connectTimeout = Duration(seconds: 15);
+  static const Duration connectTimeout = Duration(seconds: 10);
 
-  /// Longest silence allowed between two chunks of a response.
-  static const Duration receiveTimeout = Duration(seconds: 30);
+  /// Longest silence allowed between two chunks of a response. A connection
+  /// the VPN dropped stalls instead of failing; this keeps one from freezing
+  /// the test.
+  static const Duration receiveTimeout = Duration(seconds: 10);
+
+  /// Longest wait for the answer to one latency probe: a slower one is lost.
+  static const Duration latencyTimeout = Duration(seconds: 4);
 
   /// Longest time allowed to send a whole upload body.
   static const Duration sendTimeout = Duration(seconds: 60);
@@ -79,7 +93,7 @@ class SpeedMeasurementConfig {
 
   /// Once [finishMinSamples] transfers of a step all took longer than this,
   /// the link is saturated and larger steps in that direction are skipped.
-  static const Duration finishRequestDuration = Duration(seconds: 1);
+  static const Duration finishRequestDuration = Duration(seconds: 2);
   static const int finishMinSamples = 3;
 
   /// No new transfer starts after a direction has run this long.
