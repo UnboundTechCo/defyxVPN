@@ -183,23 +183,6 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
       flutter_controller_->engine()->ReloadSystemFonts();
       break;
 
-    case WM_SHOWWINDOW:
-      // Shown, or hidden: closing and minimizing hide the window (to the
-      // tray).
-      if (wparam != FALSE || startup_done_) {
-        SetViewVisible(wparam != FALSE);
-      }
-      break;
-
-    case WM_STARTUP_DONE:
-      // Started in the tray, or hidden there during start-up: until the
-      // window is opened, stop drawing.
-      startup_done_ = true;
-      if (!IsWindowVisible(hwnd)) {
-        SetViewVisible(false);
-      }
-      return 0;
-
     case WM_PING_RESULT: {
       int ping_value = static_cast<int>(lparam);
       if (vpn_channel_handler_) {
@@ -224,21 +207,6 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   }
 
   return Win32Window::MessageHandler(hwnd, message, wparam, lparam);
-}
-
-// Hiding the window hides only the top-level window. The engine counts the
-// Flutter view's child window as visible until it is resized to nothing (as on
-// a real minimize, which this app turns into hiding) or destroyed. So the app
-// stayed "inactive" rather than "hidden" in the tray, and went on drawing
-// frames, the animations included, for a window no one could see. The view's
-// visibility is reported here as the engine's own handling of a window does.
-void FlutterWindow::SetViewVisible(bool visible) {
-  if (!flutter_controller_ || !flutter_controller_->view()) {
-    return;
-  }
-  flutter_controller_->engine()->ProcessExternalWindowMessage(
-      flutter_controller_->view()->GetNativeWindow(), WM_SHOWWINDOW,
-      visible ? TRUE : FALSE, 0);
 }
 
 void FlutterWindow::HandleTrayAction(SystemTray::TrayAction action) {

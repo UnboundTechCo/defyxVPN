@@ -2,11 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/modules/settings/models/installed_app.dart';
-import 'package:defyx_vpn/modules/settings/models/popular_app.dart';
-import 'package:defyx_vpn/modules/settings/models/split_tunnel_config.dart';
-import 'package:defyx_vpn/modules/settings/presentation/widgets/split_tunnel_installed_apps_list.dart';
-import 'package:defyx_vpn/modules/settings/providers/split_tunnel_provider.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/installed_app.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/popular_app.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/popular_apps.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_config.dart';
+import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_installed_apps_list.dart';
+import 'package:defyx_vpn/features/split_tunnel/application/split_tunnel_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

@@ -32,6 +32,34 @@ void DeleteDirectoryContentsRecursive(const std::wstring& dir) {
   FindClose(find_handle);
 }
 
+std::wstring Utf8ToWide(std::string_view utf8) {
+  if (utf8.empty()) {
+    return {};
+  }
+
+  const int input_size = static_cast<int>(utf8.size());
+  const int required = MultiByteToWideChar(
+      CP_UTF8, MB_ERR_INVALID_CHARS,
+      utf8.data(), input_size,
+      nullptr, 0);
+
+  if (required == 0) {
+    return {};
+  }
+
+  std::wstring wide(required, L'\0');
+  const int converted = MultiByteToWideChar(
+      CP_UTF8, MB_ERR_INVALID_CHARS,
+      utf8.data(), input_size,
+      wide.data(), required);
+
+  if (converted == 0) {
+    return {};
+  }
+
+  return wide;
+}
+
 }  // namespace
 
 VPNChannelHandler::VPNChannelHandler(flutter::BinaryMessenger* messenger,
@@ -271,6 +299,34 @@ void VPNChannelHandler::SetupMethodChannel() {
         if (method == "isVpnModeEnabled") {
           result->Success(flutter::EncodableValue(
               system_tray_ ? system_tray_->GetVPNMode() : false));
+          return;
+        }
+
+        if (method == "RunAsAdmin") {
+          if (!call.arguments() ||
+              !std::holds_alternative<flutter::EncodableMap>(*call.arguments())) {
+            result->Error("invalid_arguments", "Expected path and arguments.");
+            return;
+          }
+          const auto& m = std::get<flutter::EncodableMap>(*call.arguments());
+          const std::wstring path = Utf8ToWide(get_string_arg(m, "path"));
+          const std::wstring arguments =
+              Utf8ToWide(get_string_arg(m, "arguments"));
+          if (path.empty()) {
+            result->Error("invalid_arguments", "Executable path is empty.");
+            return;
+          }
+          HINSTANCE exe_result = ShellExecuteW(
+            nullptr,
+            L"runas",
+            path.c_str(),
+            arguments.c_str(),
+            nullptr,
+            SW_SHOWNORMAL
+          );
+          result->Success(flutter::EncodableValue(
+              static_cast<std::int64_t>(
+                  reinterpret_cast<std::intptr_t>(exe_result))));
           return;
         }
 
@@ -600,12 +656,6 @@ void VPNChannelHandler::SetupMethodChannel() {
 
           SendStatus();
           result->Success(flutter::EncodableValue(true));
-          return;
-        }
-
-        if (method == "startupDone") {
-          PostMessage(window_handle_, WM_STARTUP_DONE, 0, 0);
-          result->Success();
           return;
         }
 

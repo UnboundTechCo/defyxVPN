@@ -9,8 +9,8 @@ CI.
 
 | Workflow | File | Trigger | What it does |
 | --- | --- | --- | --- |
-| Release a New Version | `release-new-version.yml` | Manual, on `release` | Bumps `pubspec.yaml`, commits, starts `build.yml` with publish on |
-| Build (orchestrator) | `build.yml` | Push to `release`, or manual | Checks the DXcore lock, builds every platform, publishes |
+| Release a New Version | `release-new-version.yml` | Manual, on `release` or `pre-release` | Bumps `pubspec.yaml`; on `release` opens a pull request, on `pre-release` pushes and starts `build.yml` with publish on |
+| Build (orchestrator) | `build.yml` | Push to `release` or `pre-release`, or manual | Checks the DXcore lock, builds every platform, publishes (pre-releases to testers only) |
 | Update DXcore lock | `update-dxcore-lock.yml` | Called by `build.yml`, or manual | Pins the newest DXcore release through a pull request |
 | Android | `android.yml` | Called by `build.yml` | Play AABs (phone + TV) and GitHub APKs |
 | iOS | `ios.yml` | Called by `build.yml` | Signed IPA, optional TestFlight upload |
@@ -18,7 +18,7 @@ CI.
 | Windows (GitHub) | `windows.yml` | Called by `build.yml` | Portable zip and Inno Setup installer |
 | Windows Store | `windows-store.yml` | Called by `build.yml` | MSIX, optional Partner Center submission |
 | Linux | `linux.yml` | Called by `build.yml` | AppImage, `.deb`, `.rpm` via fastforge |
-| GitHub Release + Play | `release.yml` | Called by `build.yml` | Tags, drafts the GitHub release, uploads AABs to Play |
+| GitHub release | `github-release.yml` | Called by `build.yml` on `release` | Publishes the GitHub release as a pre-release (not latest) with the APKs, Windows and Linux files |
 | Telegram | `telegram.yml` | Called by `build.yml` | Posts the build files to the Telegram channel |
 
 Repository housekeeping outside Actions: `.github/dependabot.yml` (monthly
@@ -67,15 +67,65 @@ it behaves as if `publish` were on.
 | android, windows, linux | lock is current | never themselves; they only produce artifacts |
 | ios, macos | lock is current | `publish` (or push) **and** the version tag is new → TestFlight |
 | windows-store | lock is current | `publish` (or push) **and** the version tag is new → Partner Center |
-| release | `publish` (or push) | new tag → tag, draft GitHub release, Play internal draft. Existing tag → replaces the draft's assets only |
+| release | `publish` (or push) | new tag → tag, GitHub release published as a pre-release (not latest), Play internal release (live). Existing tag → replaces the pre-release's assets until it is promoted |
 | release-to-telegram | `publish` (or push) **and** tag is new | always, when it runs |
 
 Running `build.yml` manually with `publish` off is a build-only check: every
 platform builds and uploads artifacts to the run, nothing leaves GitHub.
 
-Both `dxcore-lock` and `version` run only on `refs/heads/release`. Every
-platform job depends on `dxcore-lock`, so a manual run from any other branch
-is skipped entirely.
+`dxcore-lock` runs only on `refs/heads/release`.
+`.github/scripts/plan_release.sh` (the `plan` job) decides the rest. Run
+workflow builds any branch, from the pinned lock. With `publish` ticked it
+also publishes, but only from `release`, and only a version without a tag
+yet. Use a manual run with `publish` off to check a branch before merging.
+
+### Pre-release track
+
+The `pre-release` branch puts a build in testers' hands before it reaches
+`release`. A push there publishes when:
+
+- its version (`X.Y.Z` in `pubspec.yaml`) has not been released, that is,
+  tag `vX.Y.Z` doesn't exist; and
+- its build number (`+N`) is above the build of the newest release tag and
+  of the newest pre-release tag. Google Play and TestFlight refuse a build
+  number they have seen, and the two tracks share them.
+
+The `plan` job then tags `vX.Y.Z-pre.<n>` at the commit (`n` counts up per
+version) and the run publishes to:
+
+| Destination | As |
+| --- | --- |
+| Google Play | `internal` (phone) and `tv:internal`, rolled out live (`status: completed`), as on `release` |
+| TestFlight | iOS and macOS builds, for testers; nothing is submitted for review |
+| Telegram | the usual post, with the version as `vX.Y.Z-pre.<n> (pre-release for testers)` |
+
+Neither GitHub releases nor the Microsoft Store get a pre-release. A push that doesn't qualify
+builds nothing and publishes nothing; the run's summary says which rule
+held it back. Run workflow on `pre-release` still builds such a commit, so
+a build can be had on demand. To publish the next pre-release, run
+**Release a New Version** on `pre-release` with bump `build` (or `patch`,
+`minor`, `major` once the version has been released). It raises the `+N`
+past every published build, pushes to `pre-release` and starts `build.yml`
+with `publish` ticked. Raising it by hand and pushing works too.
+
+Re-runs work as on `release`: a commit that already has a pre-release tag
+publishes again under that tag, and Run workflow on `pre-release` with
+`publish` ticked and `from-run` sends an earlier run's files.
+
+`release` checks the other way. A new release whose build number is not
+above the newest pre-release's isn't built: a push says so and builds
+nothing, and Run workflow with `publish` fails. **Release a New Version**
+counts on from the newest pre-release's build number, so it never collides.
+
+Once testers are happy, a pre-release becomes a release:
+
+1. Merge `pre-release` into `release`. The one conflict is the `version:`
+   line of `pubspec.yaml`: keep release's. The push builds nothing, because
+   release's version is already tagged.
+2. Run **Release a New Version** on `release` with the bump the version
+   needs, for example `minor` for 6.2.1+354 → 6.3.0+356 after
+   v6.3.0-pre.1 (build 355). Merging its pull request publishes the release.
+3. Merge `release` into `dev`.
 
 ## DXcore lock
 
@@ -175,7 +225,7 @@ to rebuild DXcore with `MACOS_MIN_VERSION`. TestFlight upload uses `altool`.
 
 ### Windows, GitHub build (`windows.yml`, windows-2022)
 
-Sets `appBuildType = 'github'` in `lib/shared/global_vars.dart` (otherwise the
+Sets `appBuildType = 'github'` in `lib/core/config/global_vars.dart` (otherwise the
 update button points to the store and analytics report the channel as
 `other`), runs `flutter build windows --release`, then produces:
 
@@ -215,9 +265,9 @@ fastforge's dependencies in the pub cache: lost shell output in
 ### `release.yml`
 
 - **New tag**: creates and pushes `v<version>`, writes the body from
-  `.github/release_message.md`, creates a **draft** GitHub release with the
+  `.github/release_message.md`, creates the GitHub release as a **pre-release** (not latest; promote it by hand) with the
   Android APKs, Windows and Linux files, and uploads the phone AAB to Play
-  track `internal` and the TV AAB to `tv:internal`, both as drafts (package
+  track `internal` and the TV AAB to `tv:internal`, both rolled out live to testers (package
   `de.unboundtech.defyxvpn`).
 - **Existing tag**: deletes every asset of that release and uploads the
   Android APKs and Windows files again. It fails if the release has no
@@ -234,25 +284,9 @@ large the file is skipped.
 
 ## Secrets and variables
 
-Configured under the repository's Settings › Secrets and variables › Actions.
-
-| Group | Names | Used by |
-| --- | --- | --- |
-| DXcore | `DXCORE_PRIVATE_ACCESS_TOKEN` | lock check, every platform build |
-| Android signing | `KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS` | android |
-| Google Play | `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | release |
-| Apple signing | `IOS_BUILD_CERTIFICATE_BASE64`, `IOS_BUILD_CERTIFICATE_PASSWORD`, `IOS_PROVISION_MAIN`, `IOS_PROVISION_TUNNEL`, `IOS_PROVISION_CONTROLS` | ios (certificate also macos) |
-| macOS signing | `MACOS_INSTALLER_CERTIFICATE_BASE64`, `MACOS_INSTALLER_CERTIFICATE_PASSWORD`, `MACOS_PROVISION_MAIN`, `MACOS_PROVISION_TUNNEL`, `MACOS_PROVISION_CONTROLS` | macos |
-| App Store Connect | `APPSTORE_API_KEY_ID`, `APPSTORE_API_KEY_ISSUER`, `APPSTORE_API_PRIVATE_KEY` | ios, macos (publish only) |
-| Partner Center | `PARTNER_CENTER_TENANT_ID`, `PARTNER_CENTER_SELLER_ID`, `PARTNER_CENTER_CLIENT_ID`, `PARTNER_CENTER_CLIENT_SECRET` | windows-store (publish only) |
-| Telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | telegram |
-| Ads | `ANDROID_AD_APP_ID`, `ANDROID_AD_UNIT_ID`, `IOS_AD_APP_ID`, `IOS_AD_UNIT_ID` | `.env` |
-| Firebase | `FIREBASE_PROJECT_ID`, `FIREBASE_PROJECT_NUMBER`, `FIREBASE_ANDROID_API_KEY`, `FIREBASE_ANDROID_APP_ID`, `FIREBASE_IOS_API_KEY`, `FIREBASE_IOS_APP_ID`, `FIREBASE_DESKTOP_API_KEY`, `FIREBASE_DESKTOP_APP_ID`, `FIREBASE_DESKTOP_MEASUREMENT_ID`, `FIREBASE_DESKTOP_MP_API_SECRET` | `.env` |
-| App config (secrets) | `API_BASE_URL`, `UPDATE_FLOWLINE_PERIOD`, `WEBSITE_SIGN_UP`, `WEBSITE_DONATION`, `YOUTUBE_CHANNEL` | `.env` |
-| App config (variables) | `LINK_APP_STORE`, `LINK_TEST_FLIGHT`, `LINK_GOOGLE_PLAY`, `LINK_MICROSOFT_STORE` | `.env` |
-
-iOS and macOS check their required secrets up front and list any that are
-missing; the other workflows fail where the secret is first used.
+Every secret, variable and `.env` key (what it is for, which workflow reads
+it, what breaks without it, when it expires) is in
+[ENV_AND_SECRETS.md](ENV_AND_SECRETS.md).
 
 ## Local build script
 
@@ -292,7 +326,7 @@ Things the pipeline does today that are worth knowing before relying on it:
 - No tests or `flutter analyze` run in CI, and nothing runs on pull requests.
 - `release.yml` re-uploads Android and Windows files when the tag exists,
   but not the Linux files, so a rebuild of an existing version leaves the
-  draft release without Linux assets.
+  GitHub pre-release without Linux assets.
 - The Telegram message lists Android, Windows and Linux only; iOS and macOS
   builds are not sent there.
 - Windows (GitHub) and Linux artifacts get no build-provenance attestation;

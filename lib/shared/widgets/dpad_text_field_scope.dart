@@ -1,8 +1,8 @@
-import 'package:defyx_vpn/shared/tv/tv_support.dart';
-import 'package:defyx_vpn/shared/utils/tv_keyboard_helper.dart';
-import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
+import 'package:defyx_vpn/core/tv/tv_support.dart';
+import 'package:defyx_vpn/core/tv/tv_keyboard_helper.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:defyx_vpn/shared/widgets/tv_focus_ring.dart';
 
 /// Lets D-pad users move focus out of a single-line text field.
 ///

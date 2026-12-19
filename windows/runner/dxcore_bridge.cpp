@@ -292,14 +292,13 @@ std::string GatewayGenRandom32() {
 }  // namespace
 
 bool DXCoreBridge::PerformGatewayHandshake() {
-  if (!pRequestHandshake_ || !pCompleteHandshake_) return false;
-
   // Embedded key: raw ASCII bytes of the (whitespace-stripped) base64 string.
   // Matches Go's []byte(GATEWAY_KEY) — the string itself, not base64-decoded.
   const std::vector<uint8_t> embedded_key(
       reinterpret_cast<const uint8_t*>(kWindowsGatewayKey),
       reinterpret_cast<const uint8_t*>(kWindowsGatewayKey) + strlen(kWindowsGatewayKey));
-  if (embedded_key.empty()) return false;
+  if (embedded_key.empty()) return true;
+  if (!pRequestHandshake_ || !pCompleteHandshake_) return false;
 
   // Step 1 — 32-char alphanumeric app random (32 ASCII bytes, no nulls).
   const std::string app_random_str = GatewayGenRandom32();

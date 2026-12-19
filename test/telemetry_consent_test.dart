@@ -1,10 +1,13 @@
-import 'package:defyx_vpn/shared/services/consent_region.dart';
-import 'package:defyx_vpn/shared/services/telemetry_consent.dart';
+import 'package:defyx_vpn/core/telemetry/consent/consent_region.dart';
+import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  // The Firebase path, on every host: the Linux runner would go desktop.
+  setUpAll(() => TelemetryConsent.isDesktopOverride = false);
+  tearDownAll(() => TelemetryConsent.isDesktopOverride = null);
 
   group('TelemetryConsent.load', () {
     test('is on when the user never turned it off', () async {

@@ -2,21 +2,33 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:defyx_vpn/core/theme/app_colors.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
+
+/// The look of the screens' background, one per kind of connection state.
+enum BackgroundTone {
+  readyToConnect,
+  connected,
+  noInternet,
+  error,
+  connecting,
+  coreDown,
+
+  /// The Insights screen's own, whatever the connection's state.
+  insights,
+}
 
 class MainScreenBackground extends StatelessWidget {
   final Widget child;
-  final ConnectionStatus connectionStatus;
+  final BackgroundTone tone;
 
   const MainScreenBackground({
     super.key,
     required this.child,
-    required this.connectionStatus,
+    required this.tone,
   });
 
   @override
   Widget build(BuildContext context) {
-    final gradient = _getCurrentGradient(connectionStatus);
+    final gradient = _getCurrentGradient(tone);
     final bottomBrightness = ThemeData.estimateBrightnessForColor(
       gradient.colors.last,
     );
@@ -39,27 +51,16 @@ class MainScreenBackground extends StatelessWidget {
     );
   }
 
-  LinearGradient _getCurrentGradient(ConnectionStatus connectionState) {
-    switch (connectionState) {
-      case ConnectionStatus.disconnected:
-        return LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            AppColors.topGradientReadyToConnect,
-            AppColors.middleGradient,
-            AppColors.bottomGradient,
-          ],
-          stops: const [0.2, 0.7, 1.0],
-        );
-      case ConnectionStatus.connected:
+  LinearGradient _getCurrentGradient(BackgroundTone tone) {
+    switch (tone) {
+      case BackgroundTone.connected:
         return LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [AppColors.topGradient, AppColors.bottomGradientConnected],
           stops: const [0.0, 1.0],
         );
-      case ConnectionStatus.noInternet:
+      case BackgroundTone.noInternet:
         return LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
@@ -70,7 +71,7 @@ class MainScreenBackground extends StatelessWidget {
           ],
           stops: const [0.2, 0.7, 1.0],
         );
-      case ConnectionStatus.error:
+      case BackgroundTone.error:
         return LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
@@ -81,8 +82,7 @@ class MainScreenBackground extends StatelessWidget {
           ],
           stops: const [0.2, 0.7, 1.0],
         );
-      case ConnectionStatus.loading:
-      case ConnectionStatus.analyzing:
+      case BackgroundTone.connecting:
         return LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
@@ -93,7 +93,7 @@ class MainScreenBackground extends StatelessWidget {
           ],
           stops: const [0.2, 0.7, 1.0],
         );
-      case ConnectionStatus.coreDown:
+      case BackgroundTone.coreDown:
         return LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
@@ -104,7 +104,18 @@ class MainScreenBackground extends StatelessWidget {
           ],
           stops: const [0.2, 0.7, 1.0],
         );
-      default:
+      case BackgroundTone.insights:
+        return const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            AppColors.topGradient,
+            AppColors.topGradient,
+            AppColors.bottomGradientInsights,
+          ],
+          stops: [0.0, 0.3, 1.0],
+        );
+      case BackgroundTone.readyToConnect:
         return LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,

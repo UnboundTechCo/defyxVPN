@@ -1,7 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:defyx_vpn/shared/services/desktop_crash_firestore.dart';
+import 'package:defyx_vpn/core/telemetry/crash/desktop/crash_firebase_project.dart';
+import 'package:defyx_vpn/core/telemetry/crash/desktop/desktop_crash_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const reportId = 'ba731eee5b854c1686ba0808690d3d74';

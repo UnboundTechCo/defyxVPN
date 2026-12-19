@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 
-import 'package:defyx_vpn/modules/premium/presentation/screens/wallet_screen.dart';
-import 'package:defyx_vpn/modules/premium/providers/premium_wallet_provider.dart';
-import 'package:defyx_vpn/modules/settings/providers/auth_provider.dart';
+import 'package:defyx_vpn/features/premium/presentation/screens/wallet_screen.dart';
+import 'package:defyx_vpn/features/premium/application/premium_wallet_provider.dart';
+import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

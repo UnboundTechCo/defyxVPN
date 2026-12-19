@@ -1,0 +1,104 @@
+name: GitHub release
+
+# Puts the Android, Windows and Linux files of a build.yml run on the GitHub
+# release of a tag that plan has made, as a pre-release that is not marked
+# latest. Only release publishes here; pre-releases for testers don't get a
+# GitHub release. A re-run replaces the files until the release is promoted.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: "The tag to release, vX.Y.Z"
+        type: string
+        required: true
+      run-id:
+        description: "The run whose files to put on the release"
+        type: string
+        required: true
+
+jobs:
+  github-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download the Android APKs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          run-id: ${{ inputs.run-id }}
+          github-token: ${{ github.token }}
+          name: android-github
+          path: ${{ runner.temp }}/release-files/android
+
+      - name: Download the Windows files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          run-id: ${{ inputs.run-id }}
+          github-token: ${{ github.token }}
+          name: windows-release
+          path: ${{ runner.temp }}/release-files/windows
+
+      - name: Download the Linux files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          run-id: ${{ inputs.run-id }}
+          github-token: ${{ github.token }}
+          name: linux-release
+          path: ${{ runner.temp }}/release-files/linux
+
+      # The files are kept outside the checkout. They used to go to assets/,
+      # where the repository keeps the app's icons and fonts, and v6.1.1's
+      # draft got all of those until two facebook.svg files clashed.
+      - name: Create or update the pre-release
+        env:
+          FILES: ${{ runner.temp }}/release-files
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(find "$FILES" -type f | sort)
+          printf 'Release file: %s\n' "${files[@]}"
+
+          # Only app packages, each with its own name: an asset is named
+          # after its file, and two files with one name clash.
+          unexpected=$(printf '%s\n' "${files[@]}" | grep -vE '\.(apk|exe|zip|deb|rpm|AppImage)$' || true)
+          if [ -n "$unexpected" ]; then
+            echo "::error::Not an app package: $(echo $unexpected)"
+            exit 1
+          fi
+          clashing=$(printf '%s\n' "${files[@]##*/}" | sort | uniq -d)
+          if [ -n "$clashing" ]; then
+            echo "::error::Two files would get the same asset name: $(echo $clashing)"
+            exit 1
+          fi
+
+          # plan made the tag. The release goes up as a GitHub pre-release,
+          # never marked latest, once its files are up; someone promotes it to
+          # a full release by hand. A re-run replaces its files until then.
+          if ! state=$(gh release view "$TAG" --json isDraft,isPrerelease --jq '"\(.isDraft) \(.isPrerelease)"' 2>"$RUNNER_TEMP/view.log"); then
+            if ! grep -q 'release not found' "$RUNNER_TEMP/view.log"; then
+              cat "$RUNNER_TEMP/view.log" >&2
+              exit 1
+            fi
+            sed "s|RELEASE_TAG|$TAG|g" .github/release_message.md > "$RUNNER_TEMP/release.md"
+            gh release create "$TAG" --draft --prerelease --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/release.md"
+            state="true true"
+          fi
+          read -r draft prerelease <<<"$state"
+          if [ "$draft" != true ] && [ "$prerelease" != true ]; then
+            echo "::warning::$TAG is already a full release, so its files are left as they are."
+            exit 0
+          fi
+
+          # Replaces files of the same name, so a re-run is safe.
+          gh release upload "$TAG" "${files[@]}" --clobber
+          gh release edit "$TAG" --draft=false --prerelease --latest=false
+          echo "Pre-release $TAG has ${#files[@]} files." >> "$GITHUB_STEP_SUMMARY"

@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:defyx_vpn/modules/settings/providers/auth_provider.dart';
+import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A token shaped like the backend's customer JWTs. The signature is never

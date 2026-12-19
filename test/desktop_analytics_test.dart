@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/shared/services/desktop_analytics.dart';
+import 'package:defyx_vpn/core/telemetry/analytics/desktop_analytics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -51,9 +51,7 @@ void main() {
         clientId: 'c',
         sessionId: 1,
         name: 'n' * 50,
-        parameters: {
-          for (var i = 0; i < 30; i++) 'p$i': 'v' * 150,
-        },
+        parameters: {for (var i = 0; i < 30; i++) 'p$i': 'v' * 150},
         userProperties: {'asn': 'a' * 50},
       );
       final event = (body['events'] as List).single as Map;

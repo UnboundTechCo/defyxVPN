@@ -134,13 +134,13 @@ Ads were only showing on first app launch, not on subsequent launches. Investiga
 ### Phase 1: State Consolidation ✅ COMPLETED
 
 **1.1 Create AdReadinessState Model**
-- Location: `lib/shared/models/ad_readiness_state.dart`
+- Location: `lib/features/ads/domain/ad_readiness_state.dart`
 - Consolidates all flags into single immutable state
 - JSON serialization with versioning for migrations
 - Computed properties: `canShowPrivacyDialog`, `canInitializeAdMob`, `canLoadAds`
 
 **1.2 Create AdReadinessCoordinator**
-- Location: `lib/shared/providers/ad_readiness_coordinator.dart`
+- Location: `lib/features/ads/application/ad_readiness_coordinator.dart`
 - Single StateNotifier managing entire flow
 - Persists to: `ad_readiness_state_v1` (JSON blob)
 - Auto-migrates old keys on first launch:
@@ -297,12 +297,12 @@ if (!adReadiness.canLoadAds) {
 ## Files Changed
 
 ### New Files
-1. **lib/shared/models/ad_readiness_state.dart** (211 lines)
+1. **lib/features/ads/domain/ad_readiness_state.dart** (211 lines)
    - Immutable state model with all ad/consent flags
    - JSON serialization with versioning
    - Computed properties for flow control
 
-2. **lib/shared/providers/ad_readiness_coordinator.dart** (334 lines)
+2. **lib/features/ads/application/ad_readiness_coordinator.dart** (334 lines)
    - StateNotifier orchestrating entire flow
    - Persistence and migration logic
    - ATT/UMP/AdMob initialization sequence
@@ -314,32 +314,32 @@ if (!adReadiness.canLoadAds) {
    - Added: Single listener on coordinator
    - Lines changed: ~100 (major simplification)
 
-2. **lib/app/ad_director_provider.dart**
+2. **lib/features/ads/application/ad_director_provider.dart**
    - Changed: `Provider.autoDispose` → `Provider`
    - Updated: Documentation about lifecycle
    - Lines changed: ~10
 
-3. **lib/modules/main/presentation/screens/main_screen.dart**
+3. **lib/features/home/presentation/screens/main_screen.dart**
    - Changed: Import from `ad_personalization_provider` → `ad_readiness_coordinator`
    - Updated: Privacy check logic
    - Simplified: Privacy dialog callback
    - Lines changed: ~30
 
-4. **lib/modules/main/presentation/widgets/ump_service.dart**
+4. **lib/features/ads/data/ump_service.dart**
    - Removed: ATT status checking
    - Removed: `shouldRequestUMP` logic
    - Simplified: Just executes UMP flow
    - Lines changed: ~40 (major simplification)
 
-5. **lib/modules/main/presentation/widgets/ads/strategy/google_ad_strategy.dart**
+5. **lib/features/ads/strategies/google/google_ad_strategy.dart**
    - Changed: Import from `ad_personalization_provider` → `ad_readiness_coordinator`
    - Simplified: Load guards using `canLoadAds`
    - Lines changed: ~20
 
 ### Files To Delete (Future)
 Once verified working in production:
-- **lib/shared/providers/ad_personalization_provider.dart** - Fully replaced
-- Methods in **lib/modules/main/application/main_screen_provider.dart**:
+- **lib/features/ads/application/ad_personalization_provider.dart** - Fully replaced
+- Methods in **lib/features/home/application/main_screen_provider.dart**:
   - `checkAndShowPrivacyNotice()`
   - `markPrivacyNoticeShown()`
 
@@ -567,7 +567,7 @@ void _logStateTransition(AdReadinessState old, AdReadinessState new) {
 
 ### Priority 4: Clean Up Old Code
 Once verified in production for 2+ weeks:
-1. Delete `lib/shared/providers/ad_personalization_provider.dart`
+1. Delete `lib/features/ads/application/ad_personalization_provider.dart`
 2. Remove unused methods from `MainScreenLogic`
 3. Remove old migration code (keep for 1-2 releases)
 
@@ -636,7 +636,7 @@ Increase ad monetization revenue by **60-100%** through ad rotation/carousel (25
 
 #### 1.1 Reduce Ad Display Time
 - **Change:** Update `countdownDuration` constant from 60s to 25s (industry standard)
-- **File:** `lib/modules/main/presentation/widgets/ads/ads_state.dart` (line 16)
+- **File:** `lib/features/ads/application/ads_notifier.dart` (line 16)
 - **Impact:** Allows 2-3 ads per minute instead of 1
 
 #### 1.2 Implement Ad Pre-loading Queue (Carousel Pattern)
@@ -646,7 +646,7 @@ Increase ad monetization revenue by **60-100%** through ad rotation/carousel (25
   - Start loading next ad immediately
   - Maximum 3 ads per connection cycle (conservative UX)
 - **Files:**
-  - `lib/modules/main/presentation/widgets/ads/strategy/google_ad_strategy.dart`
+  - `lib/features/ads/strategies/google/google_ad_strategy.dart`
   - Add `_nextAd` field to hold pre-loaded NativeAd
   - Add pre-load trigger in `onConnectionStateChanged`
   
@@ -712,7 +712,7 @@ onPaidEvent: (ad, value, precision, currency) {
 }
 ```
 
-**File:** `lib/modules/main/presentation/widgets/ads/strategy/google_ad_strategy.dart` (around line 275)
+**File:** `lib/features/ads/strategies/google/google_ad_strategy.dart` (around line 275)
 
 **Benefits:**
 - Track actual revenue per impression
@@ -786,7 +786,7 @@ Future<void> logAdRotation({
 **Current state:** Scaffolded but commented out
 
 **Task:** Uncomment and activate `SpeedTestAdsOverlay`
-- **File:** `lib/modules/speed_test/presentation/screens/speed_test_screen.dart` (lines 201-209)
+- **File:** `lib/features/speed_test/presentation/screens/speed_test_screen.dart` (lines 201-209)
 - **Trigger:** Show ad after speed test completes (natural pause moment)
 - **Behavior:** Same 25s countdown + carousel rotation logic
 - **Analytics:** Add `placement: 'speed_test'` to distinguish from main screen
@@ -926,13 +926,13 @@ if (adLoadResult.failure) {
 ### Primary Changes
 
 **1. Ad State Management**
-- `lib/modules/main/presentation/widgets/ads/ads_state.dart`
+- `lib/features/ads/application/ads_notifier.dart`
   - Change `countdownDuration` from 60 to 25
   - Add rotation tracking fields
   - Add carousel swap logic
 
 **2. Google Ad Strategy**
-- `lib/modules/main/presentation/widgets/ads/strategy/google_ad_strategy.dart`
+- `lib/features/ads/strategies/google/google_ad_strategy.dart`
   - Add `_nextAd` field for pre-loading
   - Implement pre-load logic
   - Add `onPaidEvent` callback
@@ -941,27 +941,27 @@ if (adLoadResult.failure) {
   - Enhance ad request parameters
 
 **3. Internal Ad Strategy**
-- `lib/modules/main/presentation/widgets/ads/strategy/internal_ad_strategy.dart`
+- `lib/features/ads/strategies/internal/internal_ad_strategy.dart`
   - **No changes** (keep as-is per requirement)
 
 **4. Analytics Service**
-- `lib/shared/services/firebase_analytics_service.dart`
+- `lib/core/telemetry/analytics/firebase_analytics_service.dart`
   - Add `logAdRevenue()` method
   - Add `logAdClick()` method
   - Add `logAdRotation()` method
   - Standardize event parameters
 
 **5. Speed Test Screen**
-- `lib/modules/speed_test/presentation/screens/speed_test_screen.dart`
+- `lib/features/speed_test/presentation/screens/speed_test_screen.dart`
   - Uncomment lines 201-209 to enable `SpeedTestAdsOverlay`
 
 **6. Ad Manager**
-- `lib/app/ad_director_provider.dart`
+- `lib/features/ads/application/ad_director_provider.dart`
   - Add `scheduleAdRotation()` method
   - Add placement coordination logic
 
 **7. Ads Widget**
-- `lib/modules/main/presentation/widgets/ads_widget.dart`
+- `lib/features/ads/presentation/ads_widget.dart`
   - Add `AnimatedSwitcher` for fade transitions
   - Handle rotation state changes
 
@@ -1174,7 +1174,7 @@ if (adLoadResult.failure) {
 **Changes Implemented:**
 
 1. **Countdown Duration Reduced** (25s)
-   - File: `lib/modules/main/presentation/widgets/ads/ads_state.dart`
+   - File: `lib/features/ads/application/ads_notifier.dart`
    - Changed `countdownDuration` constant from 60 to 25 seconds
    - Updated documentation to reflect industry-standard timing
 
@@ -1187,7 +1187,7 @@ if (adLoadResult.failure) {
    - Implemented countdown timer logic to check rotation vs disposal
 
 3. **Ad Pre-loading Logic Implemented**
-   - File: `lib/modules/main/presentation/widgets/ads/strategy/google_ad_strategy.dart`
+   - File: `lib/features/ads/strategies/google/google_ad_strategy.dart`
    - Added `_nextAd` static field for pre-loaded ad instance
    - Split `loadAd()` into wrapper + `_loadAdInstance()` for reuse
    - Implemented `_preloadNextAd()` for background loading
@@ -1206,7 +1206,7 @@ if (adLoadResult.failure) {
      - `resetRotationCount()` - Clear on new connection cycle
 
 5. **Fade Transition Animations**
-   - File: `lib/modules/main/presentation/widgets/ads_widget.dart`
+   - File: `lib/features/ads/presentation/ads_widget.dart`
    - Wrapped ad display in `AnimatedSwitcher` widget
    - 300ms fade transitions (easeIn/easeOut curves)
    - Keyed by rotation count for smooth swaps

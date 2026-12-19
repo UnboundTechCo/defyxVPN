@@ -80,7 +80,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,7 +89,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -248,6 +251,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Marketplace'**
   String get marketplace;
+
+  /// Quick menu item that opens the Defyx Assistant chat (on TV: the support ticket form on the market website)
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get support;
 
   /// Telegram bot menu item
   ///
@@ -1574,6 +1583,456 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{action} CONFIG'**
   String nextConfig(String action);
+
+  /// Name of the in-app support chat; the label of its round button on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'Defyx Assistant'**
+  String get assistantTitle;
+
+  /// The assistant's first message, over every chat
+  ///
+  /// In en, this message translates to:
+  /// **'You can describe the issue you\'re experiencing so we can guide you.'**
+  String get assistantGreeting;
+
+  /// Hint in the chat's text field
+  ///
+  /// In en, this message translates to:
+  /// **'Write something…'**
+  String get assistantInputHint;
+
+  /// Label of the chat's send button
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get assistantSend;
+
+  /// Shown under the assistant's name while it writes its answer
+  ///
+  /// In en, this message translates to:
+  /// **'Typing…'**
+  String get assistantTyping;
+
+  /// In place of a reply the assistant held back because a person has to answer
+  ///
+  /// In en, this message translates to:
+  /// **'This needs a person from our team. Open a ticket and they\'ll answer you here.'**
+  String get assistantHeld;
+
+  /// Confirms that a question was handed off to support for an asynchronous reply.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent your message to support. Check back here for a reply. It may take some time.'**
+  String get assistantForwarded;
+
+  /// In place of a reply when the assistant was too busy
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m busy right now. Try again in a minute, or open a ticket.'**
+  String get assistantBusy;
+
+  /// In place of a reply when the assistant failed
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t answer right now. Try again later, or open a ticket.'**
+  String get assistantFailed;
+
+  /// Button under an answer: it solved the problem
+  ///
+  /// In en, this message translates to:
+  /// **'Solved'**
+  String get assistantSolved;
+
+  /// Button under an answer: it did not help, so open a support ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Not solved, open a ticket'**
+  String get assistantNotSolved;
+
+  /// Button that opens a support ticket from the chat
+  ///
+  /// In en, this message translates to:
+  /// **'Open a ticket'**
+  String get assistantOpenTicket;
+
+  /// Shown after the user marked an answer as solved
+  ///
+  /// In en, this message translates to:
+  /// **'Glad it helped!'**
+  String get assistantThanks;
+
+  /// Note in the chat that a support ticket was opened
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket #{id} opened: {title}'**
+  String assistantTicketOpened(int id, String title);
+
+  /// Note in the chat that the support ticket is closed
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket #{id} is closed.'**
+  String assistantTicketClosed(int id);
+
+  /// Banner above the text field while a ticket from the chat is open
+  ///
+  /// In en, this message translates to:
+  /// **'Our support team has your ticket. Messages you send now go to them, and their answers show up here.'**
+  String get assistantTicketBanner;
+
+  /// Name over messages written by the support team
+  ///
+  /// In en, this message translates to:
+  /// **'Support team'**
+  String get assistantSupportTeam;
+
+  /// Shown while the chat signs in and loads
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the chat ready…'**
+  String get assistantPreparing;
+
+  /// Shown when the chat could not sign in or load
+  ///
+  /// In en, this message translates to:
+  /// **'The chat couldn\'t start. Check your connection and try again.'**
+  String get assistantStartFailed;
+
+  /// Button to try loading the chat again
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get assistantRetry;
+
+  /// Shown when the chat is switched off on the server
+  ///
+  /// In en, this message translates to:
+  /// **'The chat isn\'t available right now. You can still write to us with the ticket form.'**
+  String get assistantOff;
+
+  /// Button that opens the support ticket form on the website
+  ///
+  /// In en, this message translates to:
+  /// **'Open the ticket form'**
+  String get assistantOpenForm;
+
+  /// Toast when a chat message could not be sent
+  ///
+  /// In en, this message translates to:
+  /// **'Your message wasn\'t sent. Try again.'**
+  String get assistantSendFailed;
+
+  /// Toast when the user asked too many questions in an hour
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve asked a lot this hour. Wait a little, or open a ticket.'**
+  String get assistantTooMany;
+
+  /// Who the assistant's messages are from, over each of them in the chat
+  ///
+  /// In en, this message translates to:
+  /// **'DEFYX'**
+  String get assistantName;
+
+  /// Hint beside the assistant's round button on the home screen; tapping it opens the chat
+  ///
+  /// In en, this message translates to:
+  /// **'Do you need any help?'**
+  String get assistantHint;
+
+  /// Small line under the chat's text field: the answers come from AI and we can't take responsibility for them
+  ///
+  /// In en, this message translates to:
+  /// **'Answers are written by AI and can be wrong. We can\'t take responsibility for them. We may send your question to our support team.'**
+  String get assistantAiNotice;
+
+  /// Chip in the chat for users without Premium, in place of opening a ticket (tickets are for Premium users); opens the Premium screen
+  ///
+  /// In en, this message translates to:
+  /// **'Get Premium'**
+  String get assistantGetPremium;
+
+  /// Under a shown answer, for users without Premium, in place of 'Not solved, open a ticket'; opens the Premium screen
+  ///
+  /// In en, this message translates to:
+  /// **'Not solved, get Premium'**
+  String get assistantNotSolvedPremium;
+
+  /// In place of a reply that needs a person, for users without Premium
+  ///
+  /// In en, this message translates to:
+  /// **'This needs a person from our team. With Premium, you can open a ticket and they\'ll answer you here.'**
+  String get assistantHeldFree;
+
+  /// In place of a reply when the assistant is busy, for users without Premium
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m busy right now. Try again in a minute.'**
+  String get assistantBusyFree;
+
+  /// In place of a reply that failed, for users without Premium
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t answer right now. Try again later.'**
+  String get assistantFailedFree;
+
+  /// Toast when a user without Premium asked too many questions in an hour
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve asked a lot this hour. Wait a little.'**
+  String get assistantTooManyFree;
+
+  /// Shown to users without Premium when the chat is switched off on the server (the ticket form is for Premium users)
+  ///
+  /// In en, this message translates to:
+  /// **'The chat isn\'t available right now. Try again later. With Premium, you can write to us with the ticket form.'**
+  String get assistantOffFree;
+
+  /// Toast when the server refused a ticket from the chat because the user has no Premium
+  ///
+  /// In en, this message translates to:
+  /// **'Tickets are for Premium users.'**
+  String get assistantTicketPremium;
+
+  /// Label of the nav bar's VPN tab (the home screen)
+  ///
+  /// In en, this message translates to:
+  /// **'VPN'**
+  String get navVpn;
+
+  /// Name of the full-screen stories (tips shown one after another); the info button's label while one waits
+  ///
+  /// In en, this message translates to:
+  /// **'Stories'**
+  String get stories;
+
+  /// Button on a story that opens its link
+  ///
+  /// In en, this message translates to:
+  /// **'Read more'**
+  String get storyReadMore;
+
+  /// Screen-reader label of a story's heart button
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get storyLike;
+
+  /// Screen-reader label of a story's bell button
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t show similar stories'**
+  String get storyMute;
+
+  /// Toast after tapping the bell of a story without a topic: it hides the story and tells the Growth Center to show it less
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t show similar stories?'**
+  String get storyMuteQuestion;
+
+  /// Toast button: stop showing the story
+  ///
+  /// In en, this message translates to:
+  /// **'Yes!'**
+  String get storyMuteYes;
+
+  /// Toast button: keep showing the story
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get storyMuteCancel;
+
+  /// Toast after tapping the bell of a story that belongs to a topic (Figma Story#2)
+  ///
+  /// In en, this message translates to:
+  /// **'Would you like to stop receiving stories from the {topic} topic?'**
+  String storyMuteTopicQuestion(String topic);
+
+  /// Title of the first-run setup wizard shown after the privacy notice
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get setupWizardTitle;
+
+  /// Text under the setup wizard's title
+  ///
+  /// In en, this message translates to:
+  /// **'For your first time using Defyx, these steps will guide you through the setup step by step.'**
+  String get setupWizardIntro;
+
+  /// Small label above each setup wizard step
+  ///
+  /// In en, this message translates to:
+  /// **'STEP {number}'**
+  String setupWizardStepLabel(int number);
+
+  /// Setup wizard step: the VPN profile is created
+  ///
+  /// In en, this message translates to:
+  /// **'Create Profile'**
+  String get setupWizardStepProfile;
+
+  /// Setup wizard step: connection settings (Flowline) are fetched
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch Flowline'**
+  String get setupWizardStepFlowline;
+
+  /// Setup wizard step: preferences are updated
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration'**
+  String get setupWizardStepConfiguration;
+
+  /// Button in a notification from the Defyx team that opens its link
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get notificationOpenLink;
+
+  /// Nav bar tab and title of the Insights screen (connection security and usage)
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get insightsTitle;
+
+  /// Insights headline while connected, after the Defyx logo text (empty where the language needs none)
+  ///
+  /// In en, this message translates to:
+  /// **'is'**
+  String get insightsHeadlineIs;
+
+  /// Insights headline while connected, second line
+  ///
+  /// In en, this message translates to:
+  /// **'yours to trust'**
+  String get insightsHeadlineTrust;
+
+  /// Insights checklist item
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to VPN'**
+  String get insightsCheckConnected;
+
+  /// Insights checklist item: the exit country differs from the device's own
+  ///
+  /// In en, this message translates to:
+  /// **'Location is hidden'**
+  String get insightsCheckLocation;
+
+  /// Insights checklist item: lookups go through the VPN's DNS
+  ///
+  /// In en, this message translates to:
+  /// **'DNS is active'**
+  String get insightsCheckDnsActive;
+
+  /// Insights checklist item: no lookups leave outside the VPN
+  ///
+  /// In en, this message translates to:
+  /// **'No DNS leaks'**
+  String get insightsCheckNoDnsLeaks;
+
+  /// Insights checklist item: sites see the VPN's address, not the device's
+  ///
+  /// In en, this message translates to:
+  /// **'IP is hidden'**
+  String get insightsCheckIpHidden;
+
+  /// Screen-reader state of an Insights check that passed
+  ///
+  /// In en, this message translates to:
+  /// **'passed'**
+  String get insightsCheckPassed;
+
+  /// Screen-reader state of an Insights check that failed
+  ///
+  /// In en, this message translates to:
+  /// **'not protected'**
+  String get insightsCheckFailed;
+
+  /// Screen-reader state of an Insights check nothing measured yet
+  ///
+  /// In en, this message translates to:
+  /// **'not checked yet'**
+  String get insightsCheckUnknown;
+
+  /// Insights: label above the bar chart of time protected each day
+  ///
+  /// In en, this message translates to:
+  /// **'Last {days} days activity'**
+  String insightsActivityDays(int days);
+
+  /// Insights: label of the card listing the methods used most
+  ///
+  /// In en, this message translates to:
+  /// **'Top protocols'**
+  String get insightsTopProtocols;
+
+  /// Insights: label of the card listing the exit countries used most
+  ///
+  /// In en, this message translates to:
+  /// **'Top locations'**
+  String get insightsTopLocations;
+
+  /// Insights: the last row of a top list, all the rest together
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get insightsOther;
+
+  /// A duration in hours and minutes
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String insightsDuration(int hours, int minutes);
+
+  /// A duration under an hour, in minutes
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m'**
+  String insightsMinutes(int minutes);
+
+  /// Insights: shown instead of the chart before anything was recorded
+  ///
+  /// In en, this message translates to:
+  /// **'No activity yet. Connect and it shows up here.'**
+  String get insightsNoActivity;
+
+  /// Insights: where the history is kept
+  ///
+  /// In en, this message translates to:
+  /// **'Kept on this device only, for 14 days. Never sent anywhere.'**
+  String get insightsPrivacyNote;
+
+  /// Insights: button that deletes the history
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get insightsClearHistory;
+
+  /// Insights: question before deleting the history
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the Defyx history on this device? You can\'t undo this.'**
+  String get insightsClearConfirm;
+
+  /// Insights: confirms deleting the history
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get insightsClearYes;
+
+  /// Screen-reader label of the Insights shield while connected
+  ///
+  /// In en, this message translates to:
+  /// **'Your connection is secure'**
+  String get insightsSecure;
+
+  /// Screen-reader label of the Insights shield while not connected
+  ///
+  /// In en, this message translates to:
+  /// **'Your connection isn\'t secure'**
+  String get insightsNotSecure;
 }
 
 class _AppLocalizationsDelegate

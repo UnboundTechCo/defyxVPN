@@ -1,0 +1,88 @@
+import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
+import 'package:defyx_vpn/features/support/application/assistant_chat_provider.dart';
+import 'package:defyx_vpn/features/support/application/assistant_tickets.dart';
+import 'package:defyx_vpn/features/support/data/assistant_chat_api.dart';
+import 'package:defyx_vpn/features/support/presentation/assistant_chat_panel.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:toastification/toastification.dart';
+
+// Shared by the Defyx Assistant chat card tests.
+
+class _FakeAuth extends AuthNotifier {
+  _FakeAuth(this.loggedIn);
+
+  final bool loggedIn;
+
+  @override
+  Future<AuthData> build() async => AuthData(email: '', isLoggedIn: loggedIn);
+}
+
+/// The assistant's greeting, over every chat.
+const assistantGreeting =
+    "You can describe the issue you're experiencing so we can guide you.";
+
+/// The chat card alone, over a coloured page, in [locale] (English by
+/// default), for a user with [premium] (who may open tickets) by default.
+/// Under a router, the Premium screen is a page reading "Premium screen".
+Future<void> pumpAssistantPanel(
+  WidgetTester tester, {
+  required AssistantChatApi? api,
+  bool loggedIn = true,
+  GuestSignIn? signInGuest,
+  Locale? locale,
+  bool premium = true,
+}) async {
+  final page = Scaffold(
+    backgroundColor: Colors.indigo,
+    body: Align(
+      alignment: Alignment.bottomCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 600),
+        child: AssistantChatPanel(
+          signInGuest: signInGuest ?? (_) async => true,
+        ),
+      ),
+    ),
+  );
+  final router = GoRouter(
+    initialLocation: '/main',
+    routes: [
+      GoRoute(path: '/main', builder: (_, _) => page),
+      GoRoute(
+        path: '/premium',
+        builder: (_, _) => const Text('Premium screen'),
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  tester.view.physicalSize = const Size(393, 852);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        authProvider.overrideWith(() => _FakeAuth(loggedIn)),
+        assistantChatApiProvider.overrideWith((ref) async => api),
+        assistantTicketsAllowedProvider.overrideWithValue(premium),
+      ],
+      child: ToastificationWrapper(
+        child: ScreenUtilInit(
+          designSize: const Size(393, 852),
+          builder: (_, _) => MaterialApp.router(
+            routerConfig: router,
+            locale: locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.pump();
+}

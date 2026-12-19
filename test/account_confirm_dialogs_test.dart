@@ -1,6 +1,6 @@
-import 'package:defyx_vpn/common/components/button.dart';
+import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/modules/premium/presentation/widgets/account_confirm_dialogs.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/account_confirm_dialogs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
