@@ -68,13 +68,18 @@ class LowFrameRateTicker extends Ticker {
 /// the controller of an endless decorative animation.
 ///
 /// Like the tickers of [SingleTickerProviderStateMixin], it is muted while
-/// [TickerMode] is off (e.g. another page covers this one). It can be mixed in
-/// next to [TickerProviderStateMixin] for the State's other animations, which
-/// keep the display's rate.
+/// [TickerMode] is off (e.g. another page covers this one). It also rests
+/// while the app is not in front ([AppLifecycleState.resumed]): on a desktop
+/// that is while another window has the focus, when the app's own window can
+/// still show, and with nobody watching it the animation kept the GPU drawing
+/// (on macOS a third of the app's memory and nearly all its idle CPU). It can
+/// be mixed in next to [TickerProviderStateMixin] for the State's other
+/// animations, which keep the display's rate.
 mixin LowFrameRateTickerProviderStateMixin<T extends StatefulWidget>
     on State<T> {
   LowFrameRateTicker? _lowFrameRateTicker;
   ValueListenable<TickerModeData>? _lowFrameRateTickerMode;
+  AppLifecycleListener? _lowFrameRateLifecycle;
 
   /// The vsync for the State's one decorative [AnimationController].
   TickerProvider get lowFrameRateVsync => _LowFrameRateVsync(this);
@@ -88,6 +93,9 @@ mixin LowFrameRateTickerProviderStateMixin<T extends StatefulWidget>
     final ticker = _lowFrameRateTicker = LowFrameRateTicker(
       onTick,
       debugLabel: kDebugMode ? 'created by ${describeIdentity(this)}' : null,
+    );
+    _lowFrameRateLifecycle = AppLifecycleListener(
+      onStateChange: (_) => _updateLowFrameRateTicker(),
     );
     _updateLowFrameRateTickerMode();
     _updateLowFrameRateTicker();
@@ -106,6 +114,8 @@ mixin LowFrameRateTickerProviderStateMixin<T extends StatefulWidget>
   void dispose() {
     _lowFrameRateTickerMode?.removeListener(_updateLowFrameRateTicker);
     _lowFrameRateTickerMode = null;
+    _lowFrameRateLifecycle?.dispose();
+    _lowFrameRateLifecycle = null;
     super.dispose();
   }
 
@@ -114,9 +124,16 @@ mixin LowFrameRateTickerProviderStateMixin<T extends StatefulWidget>
     final mode = _lowFrameRateTickerMode?.value;
     if (ticker == null || mode == null) return;
     ticker
-      ..muted = !mode.enabled
+      ..muted = !mode.enabled || !_appInFront
       ..forceFrames = mode.forceFrames;
   }
+
+  /// Unknown counts as in front: the platform may not have told yet.
+  static bool get _appInFront =>
+      switch (WidgetsBinding.instance.lifecycleState) {
+        null || AppLifecycleState.resumed => true,
+        _ => false,
+      };
 
   void _updateLowFrameRateTickerMode() {
     final notifier = TickerMode.getValuesNotifier(context);

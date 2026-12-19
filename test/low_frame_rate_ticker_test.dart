@@ -112,6 +112,31 @@ void main() {
     // Disposing the controller with the widget leaves no timer behind.
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('the mixin rests while the app is not in front', (tester) async {
+    final binding = tester.binding;
+    addTearDown(
+      () => binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed),
+    );
+    var ticks = 0;
+
+    await tester.pumpWidget(_Pulse(onTick: () => ticks++));
+    await _pumpFrames(tester, 30);
+    expect(ticks, greaterThan(0));
+
+    // Another window has the focus: frames still come, the pulse waits.
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    final whenAway = ticks;
+    await _pumpFrames(tester, 30);
+    expect(ticks, whenAway);
+
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await _pumpFrames(tester, 30);
+    expect(ticks, greaterThan(whenAway));
+
+    await tester.pumpWidget(const SizedBox());
+  });
 }
 
 class _Pulse extends StatefulWidget {
