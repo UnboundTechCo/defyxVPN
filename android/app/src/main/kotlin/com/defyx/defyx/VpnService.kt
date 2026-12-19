@@ -244,7 +244,7 @@ class DefyxVpnService : VpnService() {
                             .addRoute("0.0.0.0", 0)
                             .addRoute("::", 0)
                             .addDnsServer("172.18.0.2")
-                            .setMtu(1500)
+                            .setMtu(Android.tunnelMTU().toInt())
                             .setBlocking(false)
 
             applySplitApps(builder, context.packageName, splitMode, splitApps)
