@@ -2,6 +2,7 @@ import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/activity_chart.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/history_footer.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_entrance.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/insights_explainer.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_style.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/top_shares_card.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
@@ -31,6 +32,11 @@ class InsightsUsage extends StatelessWidget {
             children: [
               InsightsLabel(
                 l10n.insightsActivityDays(InsightsSummary.dayCount),
+                onInfo: () => InsightsExplainer.show(
+                  context,
+                  title: l10n.insightsActivityDays(InsightsSummary.dayCount),
+                  body: l10n.insightsActivityInfo(InsightsSummary.dayCount),
+                ),
               ),
               SizedBox(height: 11.h),
               ActivityChart(summary: summary),
@@ -48,6 +54,7 @@ class InsightsUsage extends StatelessWidget {
               Expanded(
                 child: TopSharesCard(
                   title: l10n.insightsTopProtocols,
+                  info: l10n.insightsTopProtocolsInfo,
                   shares: summary.protocols,
                 ),
               ),
@@ -55,6 +62,7 @@ class InsightsUsage extends StatelessWidget {
               Expanded(
                 child: TopSharesCard(
                   title: l10n.insightsTopLocations,
+                  info: l10n.insightsTopLocationsInfo,
                   shares: summary.locations,
                 ),
               ),

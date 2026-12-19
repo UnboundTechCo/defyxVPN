@@ -322,5 +322,21 @@
   "insightsClearConfirm": "Удалить историю Defyx на этом устройстве? Это нельзя отменить.",
   "insightsClearYes": "Удалить",
   "insightsSecure": "Соединение защищено",
-  "insightsNotSecure": "Соединение не защищено"
+  "insightsNotSecure": "Соединение не защищено",
+  "insightsTapToConnect": "Нажмите на замок, чтобы подключиться",
+  "insightsShieldTitle": "Ваш щит",
+  "insightsShieldInfo": "Он зелёный, когда вы подключены и все проверки, которые удалось выполнить, пройдены, и жёлтый, когда вы не подключены или проверка не пройдена. Нажмите на проверку, чтобы узнать, что она значит.",
+  "insightsCheckInfoConnected": "Ваш трафик идёт через зашифрованный туннель Defyx, поэтому ваша сеть не может его прочитать или изменить.",
+  "insightsCheckInfoDnsActive": "Имена сайтов определяются через туннель, а не вашим провайдером, поэтому он не видит, какие сайты вы открываете.",
+  "insightsCheckInfoNoDnsLeaks": "Проверяет, что ни один запрос не уходит мимо туннеля. Эта проверка скоро появится, поэтому пока не выполняется.",
+  "insightsCheckInfoLocation": "Сайты видят другую страну, а не ту, где вы находитесь.",
+  "insightsCheckInfoIpHidden": "Сайты видят адрес VPN, а не ваш.",
+  "insightsCheckNow": "Сейчас: {state}",
+  "insightsActivityInfo": "Сколько Defyx защищал вас в каждый из последних {days} дней. Нажмите на столбец, чтобы увидеть этот день.",
+  "insightsTopProtocolsInfo": "Способы подключения, которые защищали вас дольше всего. Defyx сам выбирает лучший для вашей сети.",
+  "insightsTopLocationsInfo": "Страны, из которых выходил ваш трафик, — по убыванию времени.",
+  "insightsAboutPart": "О разделе «{part}»",
+  "insightsPremiumFreeNow": "Функция Premium, пока бесплатно",
+  "premiumFeatureInsights": "СТАТИСТИКА ПОДКЛЮЧЕНИЯ",
+  "premiumFeatureFreeNow": "ПОКА БЕСПЛАТНО"
 }

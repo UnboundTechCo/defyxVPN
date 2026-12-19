@@ -2033,6 +2033,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your connection isn\'t secure'**
   String get insightsNotSecure;
+
+  /// Insights: caption under the shield while not connected; tapping the shield connects
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the lock to connect'**
+  String get insightsTapToConnect;
+
+  /// Insights: title of the sheet explaining the shield
+  ///
+  /// In en, this message translates to:
+  /// **'Your shield'**
+  String get insightsShieldTitle;
+
+  /// Insights: sheet explaining what the shield's colors mean
+  ///
+  /// In en, this message translates to:
+  /// **'It turns green when you\'re connected and every check that could be measured passed, and amber when you\'re not connected or a check failed. Tap a check to see what it means.'**
+  String get insightsShieldInfo;
+
+  /// Insights: sheet explaining the 'Connected to VPN' check
+  ///
+  /// In en, this message translates to:
+  /// **'Your traffic goes through Defyx\'s encrypted tunnel, so your network can\'t read or change it.'**
+  String get insightsCheckInfoConnected;
+
+  /// Insights: sheet explaining the 'DNS is active' check
+  ///
+  /// In en, this message translates to:
+  /// **'Website names are looked up through the tunnel, not by your internet provider, so it can\'t see which sites you open.'**
+  String get insightsCheckInfoDnsActive;
+
+  /// Insights: sheet explaining the 'No DNS leaks' check, which is not measured yet
+  ///
+  /// In en, this message translates to:
+  /// **'Makes sure no lookup slips out past the tunnel. This test is coming soon, so it isn\'t checked yet.'**
+  String get insightsCheckInfoNoDnsLeaks;
+
+  /// Insights: sheet explaining the 'Location is hidden' check
+  ///
+  /// In en, this message translates to:
+  /// **'Websites see a different country than the one you\'re in.'**
+  String get insightsCheckInfoLocation;
+
+  /// Insights: sheet explaining the 'IP is hidden' check
+  ///
+  /// In en, this message translates to:
+  /// **'Websites see the VPN\'s address, not your own.'**
+  String get insightsCheckInfoIpHidden;
+
+  /// Insights: in a check's sheet, where the check stands now; state is insightsCheckPassed, insightsCheckFailed or insightsCheckUnknown
+  ///
+  /// In en, this message translates to:
+  /// **'Right now: {state}'**
+  String insightsCheckNow(String state);
+
+  /// Insights: sheet explaining the daily activity chart
+  ///
+  /// In en, this message translates to:
+  /// **'How long Defyx protected you on each of the last {days} days. Tap a bar to see that day.'**
+  String insightsActivityInfo(int days);
+
+  /// Insights: sheet explaining the top protocols card
+  ///
+  /// In en, this message translates to:
+  /// **'The connection methods that protected you the longest. Defyx picks the one that works best on your network.'**
+  String get insightsTopProtocolsInfo;
+
+  /// Insights: sheet explaining the top locations card
+  ///
+  /// In en, this message translates to:
+  /// **'The countries your traffic left from, longest first.'**
+  String get insightsTopLocationsInfo;
+
+  /// Insights: screen-reader label of a section heading that opens its explanation
+  ///
+  /// In en, this message translates to:
+  /// **'About {part}'**
+  String insightsAboutPart(String part);
+
+  /// Insights: note under the headline that Insights is a Premium feature, free for everyone for a while; opens the Premium tab
+  ///
+  /// In en, this message translates to:
+  /// **'Premium feature, free for now'**
+  String get insightsPremiumFreeNow;
+
+  /// Premium tab: feature badge for the Insights screen
+  ///
+  /// In en, this message translates to:
+  /// **'CONNECTION INSIGHTS'**
+  String get premiumFeatureInsights;
+
+  /// Premium tab: small note on the Insights badge, free for everyone for a while
+  ///
+  /// In en, this message translates to:
+  /// **'FREE FOR NOW'**
+  String get premiumFeatureFreeNow;
 }
 
 class _AppLocalizationsDelegate

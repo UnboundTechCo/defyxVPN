@@ -4,6 +4,7 @@ import 'package:defyx_vpn/features/insights/presentation/widgets/insights_style.
 import 'package:defyx_vpn/features/insights/presentation/widgets/locale_text_direction.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/pulse.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
+import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -16,6 +17,7 @@ class CheckRow extends StatelessWidget {
     this.measuring = false,
     required this.delay,
     required this.still,
+    this.onTap,
   });
 
   final String text;
@@ -26,6 +28,17 @@ class CheckRow extends StatelessWidget {
   final double delay;
   final bool still;
 
+  /// Explains the check.
+  final VoidCallback? onTap;
+
+  /// How a check came out, in words.
+  static String stateText(AppLocalizations l10n, CheckResult result) =>
+      switch (result) {
+        CheckResult.passed => l10n.insightsCheckPassed,
+        CheckResult.failed => l10n.insightsCheckFailed,
+        CheckResult.unknown => l10n.insightsCheckUnknown,
+      };
+
   /// The distance from one check to the next.
   static const double pitch = 26;
 
@@ -34,13 +47,10 @@ class CheckRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final known = result != CheckResult.unknown;
     final color = known ? Colors.white : Colors.white.withValues(alpha: 0.4);
-    final state = switch (result) {
-      CheckResult.passed => l10n.insightsCheckPassed,
-      CheckResult.failed => l10n.insightsCheckFailed,
-      CheckResult.unknown => l10n.insightsCheckUnknown,
-    };
-    return Semantics(
+    final state = stateText(l10n, result);
+    final row = Semantics(
       label: '$text: $state',
+      button: onTap != null,
       excludeSemantics: true,
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: pitch.w),
@@ -72,6 +82,12 @@ class CheckRow extends StatelessWidget {
           ],
         ),
       ),
+    );
+    if (onTap == null) return row;
+    return TvFocusable(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(6.r),
+      child: row,
     );
   }
 }

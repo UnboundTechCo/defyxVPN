@@ -1015,4 +1015,60 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get insightsNotSecure => '连接不安全';
+
+  @override
+  String get insightsTapToConnect => '点击锁即可连接';
+
+  @override
+  String get insightsShieldTitle => '你的护盾';
+
+  @override
+  String get insightsShieldInfo =>
+      '当你已连接且所有能检测的项目都通过时，它是绿色的；未连接或有检查未通过时，它是琥珀色的。点击某项检查即可了解它的含义。';
+
+  @override
+  String get insightsCheckInfoConnected => '你的流量经过 Defyx 的加密隧道，你所在的网络无法读取或篡改它。';
+
+  @override
+  String get insightsCheckInfoDnsActive =>
+      '网站域名通过隧道解析，而不是由你的网络服务商解析，所以它看不到你打开了哪些网站。';
+
+  @override
+  String get insightsCheckInfoNoDnsLeaks => '确保没有任何查询绕过隧道。此项检测即将推出，所以暂未检查。';
+
+  @override
+  String get insightsCheckInfoLocation => '网站看到的是另一个国家，而不是你所在的国家。';
+
+  @override
+  String get insightsCheckInfoIpHidden => '网站看到的是 VPN 的地址，而不是你自己的。';
+
+  @override
+  String insightsCheckNow(String state) {
+    return '当前：$state';
+  }
+
+  @override
+  String insightsActivityInfo(int days) {
+    return '过去 $days 天里 Defyx 每天保护你的时长。点击柱状条查看当天。';
+  }
+
+  @override
+  String get insightsTopProtocolsInfo => '保护你时间最长的连接方式。Defyx 会为你的网络选择效果最好的方式。';
+
+  @override
+  String get insightsTopLocationsInfo => '你的流量出口所在的国家，按时长排序。';
+
+  @override
+  String insightsAboutPart(String part) {
+    return '关于$part';
+  }
+
+  @override
+  String get insightsPremiumFreeNow => 'Premium 功能，暂时免费';
+
+  @override
+  String get premiumFeatureInsights => '连接洞察';
+
+  @override
+  String get premiumFeatureFreeNow => '暂时免费';
 }
