@@ -28,6 +28,11 @@ build_at() {
 latest_release() { tags_matching 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | tail -n 1; }
 latest_prerelease() { tags_matching 'v*-pre.*' | tail -n 1; }
 
+# Whether version $1 (X.Y.Z) is above version $2.
+version_gt() {
+  [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n 1)" = "$1" ]
+}
+
 # The pre-release tag of this version at a commit, if it has one.
 prerelease_tag_at() {
   local t
