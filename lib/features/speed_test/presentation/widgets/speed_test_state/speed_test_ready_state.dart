@@ -1,6 +1,7 @@
 import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/speed_test/application/speed_test_provider.dart';
+import 'package:defyx_vpn/features/speed_test/application/speed_test_run.dart';
 import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_progress/speed_test_progress_indicator.dart';
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_start_button.dart';
@@ -23,8 +24,7 @@ class SpeedTestReadyState extends ConsumerWidget {
     void handleStartTest() {
       final status = connectionState.status;
 
-      if (status == ConnectionStatus.disconnected ||
-          status == ConnectionStatus.connected) {
+      if (connectionValidForSpeedTest(status)) {
         ref.read(speedTestProvider.notifier).startTest();
       } else {
         AppLog.debug(

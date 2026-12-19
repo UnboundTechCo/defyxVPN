@@ -88,27 +88,37 @@ void main() {
     },
   );
 
-  test(
-    'a connection change other than connected/disconnected stops it',
-    () async {
-      final n = notifier();
-      final run = n.startTest();
-      container.read(connectionStateProvider.notifier).setAnalyzing();
-      expect(state().step, SpeedTestStep.ready);
-      expect(state().hadError, isFalse);
-      await run;
-      expect(state().step, SpeedTestStep.ready);
-    },
-  );
+  test('the VPN starting to change state stops it', () async {
+    final n = notifier();
+    final run = n.startTest();
+    container.read(connectionStateProvider.notifier).setAnalyzing();
+    expect(state().step, SpeedTestStep.ready);
+    expect(state().hadError, isFalse);
+    await run;
+    expect(state().step, SpeedTestStep.ready);
+  });
 
-  test('connected or disconnected during the test keeps it running', () {
+  test('not connected for any reason keeps a direct test running', () {
     final n = notifier();
     n.startTest().ignore();
-    container.read(connectionStateProvider.notifier).setConnected();
+    final connection = container.read(connectionStateProvider.notifier);
+    connection.setError();
     expect(state().step, SpeedTestStep.loading);
-    container.read(connectionStateProvider.notifier).setDisconnected();
+    connection.setNoInternet();
+    expect(state().step, SpeedTestStep.loading);
+    connection.setDisconnected();
     expect(state().step, SpeedTestStep.loading);
     n.stopAndResetTest();
+  });
+
+  test('a test that started connected stops when the VPN drops', () {
+    final connection = container.read(connectionStateProvider.notifier);
+    connection.setConnected();
+    final n = notifier();
+    n.startTest().ignore();
+    expect(state().step, SpeedTestStep.loading);
+    connection.setError();
+    expect(state().step, SpeedTestStep.ready);
   });
 
   test('when every request fails the test ends ready, with an error', () async {

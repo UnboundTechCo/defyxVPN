@@ -517,6 +517,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Похоже, ваше соединение медленное или нестабильное.';
 
   @override
+  String get speedTestStop => 'Остановить';
+
+  @override
   String get tvHoldOkToReorder => 'Удерживайте OK, чтобы изменить порядок';
 
   @override
