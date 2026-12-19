@@ -1,8 +1,9 @@
-import 'package:defyx_vpn/features/settings/presentation/widgets/diagnostics_experiments_dialog.dart';
+import 'package:defyx_vpn/features/settings/application/settings_ui_port.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_colors.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/web_view/custom_webview_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// The privacy policy's section on the assistant.
@@ -13,11 +14,11 @@ const assistantPrivacyUrl =
 /// and can be wrong, what to keep out of the chat, what we keep and for how
 /// long, a link to the privacy policy, and one to the switches for what the
 /// chat may use (Settings › Diagnostics & Experiments).
-class ChatAiNotice extends StatelessWidget {
+class ChatAiNotice extends ConsumerWidget {
   const ChatAiNotice({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final style = TextStyle(
       color: ChatColors.inkMuted,
@@ -55,7 +56,8 @@ class ChatAiNotice extends StatelessWidget {
                 key: const ValueKey('chat-sharing-settings'),
                 label: l10n.assistantSharingSettings,
                 style: style,
-                onTap: () => DiagnosticsExperimentsDialog.show(context),
+                onTap: () =>
+                    ref.read(settingsUiPortProvider).showDiagnostics(context),
               ),
             ],
           ),

@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/app/ports/app_feature_ui.dart';
 import 'package:defyx_vpn/core/l10n/language_provider.dart';
 import 'package:defyx_vpn/core/platform/haptics_provider.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
@@ -77,6 +78,7 @@ Future<void> pumpAssistantPanel(
         // For Settings › Diagnostics & Experiments, which the chat links to.
         hapticsProvider.overrideWith(() => HapticsNotifier(prefs)),
         languageProvider.overrideWith(() => LanguageNotifier(prefs)),
+        ...appFeatureUiOverrides,
       ],
       child: ToastificationWrapper(
         child: ScreenUtilInit(
