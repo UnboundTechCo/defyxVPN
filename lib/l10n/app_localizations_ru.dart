@@ -789,7 +789,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get premiumLandingDescription =>
-      'Получите эксклюзивный доступ к выделенным серверам, выбору локации и работе без рекламы';
+      'Получите эксклюзивный доступ к выделенным серверам, выбору локации, работе без рекламы и поддержке от нашего ИИ-ассистента и команды';
 
   @override
   String get premiumFeatureDedicatedServers => 'ВЫДЕЛЕННЫЕ СЕРВЕРЫ';
