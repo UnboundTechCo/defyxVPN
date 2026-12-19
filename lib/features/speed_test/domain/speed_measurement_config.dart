@@ -38,11 +38,11 @@ class SpeedMeasurementConfig {
     MeasurementStep.latency(20),
     MeasurementStep.download(100000, 2),
     MeasurementStep.download(1000000, 3),
-    MeasurementStep.download(10000000, 3),
+    MeasurementStep.download(5000000, 3),
     MeasurementStep.download(25000000, 2),
     MeasurementStep.upload(100000, 2),
     MeasurementStep.upload(1000000, 3),
-    MeasurementStep.upload(10000000, 3),
+    MeasurementStep.upload(5000000, 3),
   ];
 
   /// Connections each bandwidth transfer uses at once. One TCP connection
@@ -93,7 +93,7 @@ class SpeedMeasurementConfig {
 
   /// Once [finishMinSamples] transfers of a step all took longer than this,
   /// the link is saturated and larger steps in that direction are skipped.
-  static const Duration finishRequestDuration = Duration(seconds: 2);
+  static const Duration finishRequestDuration = Duration(seconds: 3);
   static const int finishMinSamples = 3;
 
   /// No new transfer starts after a direction has run this long.
