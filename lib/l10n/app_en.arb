@@ -1229,7 +1229,7 @@
     "description": "Premium tab - second line of the headline, under premiumLandingHeadline"
   },
 
-  "premiumLandingDescription": "Get exclusive access to dedicated servers, preferred locations, and an ad-free experience",
+  "premiumLandingDescription": "Get exclusive access to dedicated servers, preferred locations, an ad-free experience, and support from our AI assistant and team",
   "@premiumLandingDescription": {
     "description": "Premium tab - text under the headline"
   },

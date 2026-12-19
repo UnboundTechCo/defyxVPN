@@ -748,7 +748,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get premiumLandingSubheadline => '更多可能';
 
   @override
-  String get premiumLandingDescription => '专享独立服务器、自选位置以及无广告体验';
+  String get premiumLandingDescription => '专享独立服务器、自选位置、无广告体验，以及 AI 助手和团队的支持';
 
   @override
   String get premiumFeatureDedicatedServers => '独立服务器';

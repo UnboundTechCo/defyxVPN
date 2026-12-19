@@ -1533,7 +1533,7 @@ abstract class AppLocalizations {
   /// Premium tab - text under the headline
   ///
   /// In en, this message translates to:
-  /// **'Get exclusive access to dedicated servers, preferred locations, and an ad-free experience'**
+  /// **'Get exclusive access to dedicated servers, preferred locations, an ad-free experience, and support from our AI assistant and team'**
   String get premiumLandingDescription;
 
   /// Premium tab - feature badge

@@ -775,7 +775,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get premiumLandingDescription =>
-      'به سرورهای اختصاصی، لوکیشن‌های دلخواه و تجربه‌ای بدون تبلیغات، دسترسی ویژه داشته باش';
+      'به سرورهای اختصاصی، لوکیشن‌های دلخواه، تجربه‌ای بدون تبلیغات و پشتیبانی دستیار هوشمند و تیممون دسترسی ویژه داشته باش';
 
   @override
   String get premiumFeatureDedicatedServers => 'سرورهای اختصاصی';
