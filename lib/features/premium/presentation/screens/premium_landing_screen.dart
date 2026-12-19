@@ -45,10 +45,10 @@ class _PremiumLandingScreenState extends ConsumerState<PremiumLandingScreen> {
     super.dispose();
   }
 
-  void _openMarketplace({required bool isLoggedIn}) {
-    ref.read(premiumTabProvider.notifier).state = isLoggedIn
-        ? PremiumTab.plans
-        : PremiumTab.account;
+  /// The plans, signed in or not: the list is public, and paying for one
+  /// signs a signed-out user in as a guest first.
+  void _openPlans() {
+    ref.read(premiumTabProvider.notifier).state = PremiumTab.plans;
     context.go(DefyxVPNRoutes.premiumMarketplace.route);
   }
 
@@ -104,7 +104,7 @@ class _PremiumLandingScreenState extends ConsumerState<PremiumLandingScreen> {
                   label: isLoggedIn
                       ? l10n.premiumLetsExplore
                       : l10n.premiumUnlockAccess,
-                  onTap: () => _openMarketplace(isLoggedIn: isLoggedIn),
+                  onTap: _openPlans,
                 ),
               ),
             ],
