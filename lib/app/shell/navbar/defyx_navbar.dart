@@ -1,5 +1,5 @@
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
-import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
+import 'package:defyx_vpn/features/connection_methods/application/flowline_loading.dart';
 import 'package:defyx_vpn/app/router/app_screen_provider.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/defyx_nav_item.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/nav_bar_tabs.dart';
@@ -57,7 +57,7 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
     }
 
     final currentScreen = _getCurrentScreenFromLocation(location);
-    final settingsLoading = ref.watch(settingsLoadingProvider);
+    final settingsLoading = ref.watch(flowlineLoadingProvider);
     // The quick menu sets the screen to `share` while it is open.
     final menuOpen = ref.watch(currentScreenProvider) == AppScreen.share;
 
