@@ -52,6 +52,7 @@ void main() {
     await pumpAssistantPanel(tester, api: api);
 
     await tester.tap(find.text('NOT SOLVED, OPEN A TICKET'));
+    await confirmTicket(tester);
     // The request, then the toast's entrance.
     for (var i = 0; i < 3; i++) {
       await tester.pump(const Duration(milliseconds: 200));

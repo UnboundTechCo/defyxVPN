@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
 import 'package:defyx_vpn/features/support/data/assistant_chat_api.dart';
+import 'package:defyx_vpn/features/support/domain/assistant_preferences.dart';
 import 'package:defyx_vpn/features/support/domain/assistant_chat.dart';
 
 // Shared by the Defyx Assistant chat tests.
@@ -46,6 +47,10 @@ class FakeAssistantChatApi implements AssistantChatApi {
   final sent = <String>[];
   final requestIds = <String>[];
   final tickets = <int?>[];
+
+  /// What each send carried, and the logs each ticket got.
+  final preferences = <AssistantPreferences>[];
+  final ticketLogs = <String?>[];
   final solved = <int>[];
   int loads = 0;
 
@@ -72,8 +77,13 @@ class FakeAssistantChatApi implements AssistantChatApi {
   }
 
   @override
-  Future<AssistantChat> send(String requestId, String message) async {
+  Future<AssistantChat> send(
+    String requestId,
+    String message, {
+    AssistantPreferences preferences = const AssistantPreferences(),
+  }) async {
     if (sendError != null) throw sendError!;
+    this.preferences.add(preferences);
     requestIds.add(requestId);
     sent.add(message);
     chat = afterSend?.call(message) ?? chat;
@@ -87,7 +97,8 @@ class FakeAssistantChatApi implements AssistantChatApi {
   }
 
   @override
-  Future<AssistantChat> openTicket(int? messageId) async {
+  Future<AssistantChat> openTicket(int? messageId, {String? logs}) async {
+    ticketLogs.add(logs);
     if (ticketError != null) throw ticketError!;
     tickets.add(messageId);
     chat = afterTicket?.call(messageId) ?? chat;

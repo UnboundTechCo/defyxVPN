@@ -1,6 +1,7 @@
 import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
 import 'package:defyx_vpn/features/support/domain/assistant_chat.dart';
+import 'package:defyx_vpn/features/support/domain/assistant_preferences.dart';
 import 'package:defyx_vpn/features/support/domain/chat_device.dart';
 import 'package:dio/dio.dart';
 
@@ -10,12 +11,17 @@ abstract interface class AssistantChatApi {
   Future<AssistantChat> load();
 
   /// Sending the same [requestId] again changes nothing on the server.
-  Future<AssistantChat> send(String requestId, String message);
+  Future<AssistantChat> send(
+    String requestId,
+    String message, {
+    AssistantPreferences preferences = const AssistantPreferences(),
+  });
 
   Future<AssistantChat> feedback(int messageId, {required bool solved});
 
-  /// "Not solved, open a ticket" under the reply to [messageId].
-  Future<AssistantChat> openTicket(int? messageId);
+  /// "Not solved, open a ticket" under the reply to [messageId], with app
+  /// [logs] the user chose to attach (already cleaned).
+  Future<AssistantChat> openTicket(int? messageId, {String? logs});
 }
 
 /// [AssistantChatApi] over HTTP, signed in as the app's customer (a guest
@@ -48,10 +54,14 @@ class HttpAssistantChatApi implements AssistantChatApi {
   Future<AssistantChat> load() => _chat(() => _dio.get(_path));
 
   @override
-  Future<AssistantChat> send(String requestId, String message) => _chat(
+  Future<AssistantChat> send(
+    String requestId,
+    String message, {
+    AssistantPreferences preferences = const AssistantPreferences(),
+  }) => _chat(
     () => _dio.post(
       '$_path/messages',
-      data: messageBody(requestId, message, device),
+      data: messageBody(requestId, message, device, preferences),
     ),
   );
 
@@ -65,10 +75,13 @@ class HttpAssistantChatApi implements AssistantChatApi {
       );
 
   @override
-  Future<AssistantChat> openTicket(int? messageId) => _chat(
+  Future<AssistantChat> openTicket(int? messageId, {String? logs}) => _chat(
     () => _dio.post(
       '$_path/tickets',
-      data: {if (messageId != null) 'messageId': messageId},
+      data: {
+        'messageId': ?messageId,
+        if (logs?.isNotEmpty == true) 'logs': logs,
+      },
     ),
   );
 
@@ -92,17 +105,23 @@ class HttpAssistantChatApi implements AssistantChatApi {
   }
 }
 
-/// A message as `POST /support/assistant/messages` takes it.
+/// A message as `POST /support/assistant/messages` takes it: the device only
+/// when the user shares their details.
 Map<String, Object> messageBody(
   String requestId,
   String message,
-  ChatDevice? device,
-) {
-  final known = device?.toJson() ?? const {};
+  ChatDevice? device, [
+  AssistantPreferences preferences = const AssistantPreferences(),
+]) {
+  final known = preferences.shareDetails
+      ? device?.toJson() ?? const {}
+      : const {};
   return {
     'requestId': requestId,
     'message': message,
     if (known.isNotEmpty) 'device': known,
+    'shareDetails': preferences.shareDetails,
+    'training': preferences.training,
   };
 }
 

@@ -904,7 +904,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantAiNotice =>
-      'Answers are written by AI and can be wrong. We can\'t take responsibility for them. We may send your question to our support team.';
+      'AI answers can be wrong; we can\'t take responsibility for them, and our team may read your chat. Don\'t send passwords or config links. We remove personal details, anonymize chats for training and delete them after 90 days.';
 
   @override
   String get assistantGetPremium => 'Get Premium';
@@ -1129,4 +1129,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumFeatureFreeNow => 'FREE FOR NOW';
+
+  @override
+  String get assistantPremiumOnly =>
+      'Defyx Assistant is part of Premium: quick answers from our AI, and a support ticket to our team when you need a person.';
+
+  @override
+  String get assistantShareDetails => 'Share my account and device details';
+
+  @override
+  String get assistantHelpImprove => 'Help improve the assistant';
+
+  @override
+  String get assistantTicketTitle => 'Open a ticket?';
+
+  @override
+  String get assistantTicketBody =>
+      'Our support team will read this chat and answer you here.';
+
+  @override
+  String get assistantAttachLogs =>
+      'Attach app logs (IPs, servers and keys are removed)';
+
+  @override
+  String get assistantTicketConfirm => 'Open ticket';
+
+  @override
+  String get premiumFeatureAiAssistant => 'AI SUPPORT ASSISTANT';
+
+  @override
+  String get premiumFeatureSupportTickets => 'SUPPORT TICKETS';
+
+  @override
+  String get assistantTeaserExample => 'Example';
+
+  @override
+  String get assistantTeaserQuestion => 'My VPN connects but no sites open.';
+
+  @override
+  String get assistantTeaserAnswer =>
+      'Try another connection method in Settings, then connect again. If it still doesn\'t work, our team can take a look.';
 }

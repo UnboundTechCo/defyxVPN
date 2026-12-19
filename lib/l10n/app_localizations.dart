@@ -1740,10 +1740,10 @@ abstract class AppLocalizations {
   /// **'Do you need any help?'**
   String get assistantHint;
 
-  /// Small line under the chat's text field: the answers come from AI and we can't take responsibility for them
+  /// Small text under the chat: AI on our own server, can be wrong, what not to send, what we keep and for how long
   ///
   /// In en, this message translates to:
-  /// **'Answers are written by AI and can be wrong. We can\'t take responsibility for them. We may send your question to our support team.'**
+  /// **'AI answers can be wrong; we can\'t take responsibility for them, and our team may read your chat. Don\'t send passwords or config links. We remove personal details, anonymize chats for training and delete them after 90 days.'**
   String get assistantAiNotice;
 
   /// Chip in the chat for users without Premium, in place of opening a ticket (tickets are for Premium users); opens the Premium screen
@@ -2129,6 +2129,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'FREE FOR NOW'**
   String get premiumFeatureFreeNow;
+
+  /// In place of the chat for users without Premium, with a Get Premium button
+  ///
+  /// In en, this message translates to:
+  /// **'Defyx Assistant is part of Premium: quick answers from our AI, and a support ticket to our team when you need a person.'**
+  String get assistantPremiumOnly;
+
+  /// Switch under the chat: send the account (orders, payments, tickets) and device with each question
+  ///
+  /// In en, this message translates to:
+  /// **'Share my account and device details'**
+  String get assistantShareDetails;
+
+  /// Switch under the chat: allow anonymized chats to improve the assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Help improve the assistant'**
+  String get assistantHelpImprove;
+
+  /// Title of the dialog before a ticket is opened from the chat
+  ///
+  /// In en, this message translates to:
+  /// **'Open a ticket?'**
+  String get assistantTicketTitle;
+
+  /// Text of the dialog before a ticket is opened from the chat
+  ///
+  /// In en, this message translates to:
+  /// **'Our support team will read this chat and answer you here.'**
+  String get assistantTicketBody;
+
+  /// Checkbox in the ticket dialog: attach the app's logs, cleaned on the device
+  ///
+  /// In en, this message translates to:
+  /// **'Attach app logs (IPs, servers and keys are removed)'**
+  String get assistantAttachLogs;
+
+  /// Button that opens the ticket in the ticket dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Open ticket'**
+  String get assistantTicketConfirm;
+
+  /// Premium tab - feature badge
+  ///
+  /// In en, this message translates to:
+  /// **'AI SUPPORT ASSISTANT'**
+  String get premiumFeatureAiAssistant;
+
+  /// Premium tab - feature badge
+  ///
+  /// In en, this message translates to:
+  /// **'SUPPORT TICKETS'**
+  String get premiumFeatureSupportTickets;
+
+  /// Over the faded example chat shown to users without Premium
+  ///
+  /// In en, this message translates to:
+  /// **'Example'**
+  String get assistantTeaserExample;
+
+  /// The user's question in the example chat shown to users without Premium
+  ///
+  /// In en, this message translates to:
+  /// **'My VPN connects but no sites open.'**
+  String get assistantTeaserQuestion;
+
+  /// The assistant's answer in the example chat shown to users without Premium
+  ///
+  /// In en, this message translates to:
+  /// **'Try another connection method in Settings, then connect again. If it still doesn\'t work, our team can take a look.'**
+  String get assistantTeaserAnswer;
 }
 
 class _AppLocalizationsDelegate

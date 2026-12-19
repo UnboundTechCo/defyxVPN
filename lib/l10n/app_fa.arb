@@ -274,7 +274,7 @@
   "assistantTooMany": "این ساعت زیاد سؤال پرسیدی. یه کم صبر کن، یا تیکت باز کن.",
   "assistantName": "دیفیکس",
   "assistantHint": "کمک لازم داری؟",
-  "assistantAiNotice": "جواب‌ها رو هوش مصنوعی می‌نویسه و ممکنه اشتباه باشن. ما مسئولیتشون رو قبول نمی‌کنیم. ممکنه سؤالت رو برای تیم پشتیبانی بفرستیم.",
+  "assistantAiNotice": "جواب‌های هوش مصنوعی ممکنه اشتباه باشن و ما مسئولیتشون رو قبول نمی‌کنیم؛ ممکنه تیم پشتیبانی هم گفتگوت رو بخونه. رمز یا لینک کانفیگ نفرست. اطلاعات شخصیت رو پاک می‌کنیم، گفتگوها رو برای آموزش بی‌نام می‌کنیم و بعد از ۹۰ روز پاکشون می‌کنیم.",
   "assistantGetPremium": "پریمیوم بگیر",
   "assistantNotSolvedPremium": "حل نشد، پریمیوم بگیر",
   "assistantHeldFree": "این مورد رو باید یکی از همکارای تیم پشتیبانی بررسی کنه. با پریمیوم می‌تونی تیکت باز کنی تا همین‌جا جوابت رو بدن.",
@@ -338,5 +338,17 @@
   "insightsAboutPart": "درباره‌ی {part}",
   "insightsPremiumFreeNow": "قابلیت پریمیوم، فعلاً رایگان",
   "premiumFeatureInsights": "آمار اتصال",
-  "premiumFeatureFreeNow": "فعلاً رایگان"
+  "premiumFeatureFreeNow": "فعلاً رایگان",
+  "assistantPremiumOnly": "دستیار دیفیکس جزو پریمیومه: جواب سریع از هوش مصنوعی‌مون، و هر وقت لازم شد تیکت به تیم پشتیبانی.",
+  "assistantShareDetails": "اطلاعات حساب و دستگاهم رو بفرست",
+  "assistantHelpImprove": "به بهتر شدن دستیار کمک کن",
+  "assistantTicketTitle": "تیکت باز کنیم؟",
+  "assistantTicketBody": "تیم پشتیبانی این گفتگو رو می‌خونه و همین‌جا جوابت رو می‌ده.",
+  "assistantAttachLogs": "لاگ‌های اپ رو هم بفرست (آی‌پی، سرورها و کلیدها پاک می‌شن)",
+  "assistantTicketConfirm": "باز کن",
+  "premiumFeatureAiAssistant": "دستیار هوشمند پشتیبانی",
+  "premiumFeatureSupportTickets": "تیکت پشتیبانی",
+  "assistantTeaserExample": "نمونه",
+  "assistantTeaserQuestion": "وی‌پی‌ان وصل می‌شه ولی هیچ سایتی باز نمی‌شه.",
+  "assistantTeaserAnswer": "از تنظیمات یه روش اتصال دیگه رو امتحان کن و دوباره وصل شو. اگه باز درست نشد، تیم پشتیبانی بررسیش می‌کنه."
 }
