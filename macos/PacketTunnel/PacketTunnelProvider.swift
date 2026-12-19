@@ -138,8 +138,8 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         case "MEASURE_PING":
             reply(String(describing: MacosMeasurePing()))
 
-        case "GET_FLAG":
-            reply(MacosGetFlag())
+        case "GET_FLAG", "GET_SECURITY_REPORT":
+            CoreReplies.reply(to: command, reply)
 
         case "START_VPN":
             MacosStartVPN(

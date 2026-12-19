@@ -79,6 +79,8 @@ class VpnPlugin: VpnStatusDelegate {
             measurePing(result)
         case "getFlag":
             getFlag(result)
+        case "getSecurityReport":
+            getSecurityReport(result)
         case "startVPN":
             startVPN(call.arguments as? [String: Any], result)
         case "stopVPN":
@@ -312,25 +314,7 @@ class VpnPlugin: VpnStatusDelegate {
     }
 
     private func isTunnelRunning(_ result: @escaping FlutterResult) {
-        if VpnService.shared.manager == nil {
-            result(false)
-        } else {
-            if let status = VpnService.shared.manager?.connection.status {
-                var statusBool = false
-                switch status {
-                case .connected: statusBool = true
-                case .connecting: statusBool = true
-                case .disconnected: statusBool = false
-                case .disconnecting: statusBool = true
-                case .invalid: statusBool = false
-                case .reasserting: statusBool = true
-                @unknown default: statusBool = false
-                }
-                result(statusBool)
-            } else {
-                result(false)
-            }
-        }
+        result(getIsTunnelRunning())
     }
 
     private func getIsTunnelRunning() -> Bool {
@@ -459,6 +443,14 @@ class VpnPlugin: VpnStatusDelegate {
         goQueue.async {
             let flag = IosGetFlag()
             DispatchQueue.main.async { result(flag) }
+        }
+    }
+    // MARK: - Security Report
+    // The core that connected runs in the tunnel extension, so it is asked
+    // there. No answer (an older extension) reads as nothing measured.
+    private func getSecurityReport(_ result: @escaping FlutterResult) {
+        VpnService.shared.sendTunnelMessage(["command": "GET_SECURITY_REPORT"]) { response in
+            DispatchQueue.main.async { result(response) }
         }
     }
     private func setAsnName(_ result: @escaping FlutterResult) {
