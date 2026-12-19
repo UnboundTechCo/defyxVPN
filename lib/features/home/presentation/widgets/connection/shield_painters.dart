@@ -2,6 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:path_drawing/path_drawing.dart';
 import 'dart:math' as math;
 
+/// The shield's inner edge (the mask in assets/icons/Shield.svg). Parsed once:
+/// [ShieldLoadingPainter] used to parse it again every frame while
+/// connecting.
+final Path _shieldPath = parseSvgPathData(
+  "M51.39 1.16517L100.313 21.8855C100.72 22.0581 100.966 22.4781 100.917 22.918L94.1288 83.2901C93.9546 84.8395 93.1841 86.2602 91.9806 87.2513L51.6357 120.476C51.2665 120.781 50.7336 120.781 50.3643 120.476L10.0194 87.2513C8.8159 86.2602 8.04544 84.8395 7.87124 83.2901L1.08337 22.918C1.03392 22.4781 1.27953 22.0581 1.68712 21.8855L50.61 1.16517C50.8593 1.0596 51.1407 1.0596 51.39 1.16517Z",
+);
+
 class SvgShieldClipper extends CustomClipper<Path> {
   final double size;
 
@@ -9,10 +16,7 @@ class SvgShieldClipper extends CustomClipper<Path> {
 
   @override
   Path getClip(Size clipSize) {
-    const String svgPathData =
-        "M51.39 1.16517L100.313 21.8855C100.72 22.0581 100.966 22.4781 100.917 22.918L94.1288 83.2901C93.9546 84.8395 93.1841 86.2602 91.9806 87.2513L51.6357 120.476C51.2665 120.781 50.7336 120.781 50.3643 120.476L10.0194 87.2513C8.8159 86.2602 8.04544 84.8395 7.87124 83.2901L1.08337 22.918C1.03392 22.4781 1.27953 22.0581 1.68712 21.8855L50.61 1.16517C50.8593 1.0596 51.1407 1.0596 51.39 1.16517Z";
-
-    final path = parseSvgPathData(svgPathData);
+    final path = _shieldPath;
 
     // Get the exact bounds of the SVG path
     final bounds = path.getBounds();
@@ -58,10 +62,7 @@ class ShieldLoadingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size canvasSize) {
-    const String svgPathData =
-        "M51.39 1.16517L100.313 21.8855C100.72 22.0581 100.966 22.4781 100.917 22.918L94.1288 83.2901C93.9546 84.8395 93.1841 86.2602 91.9806 87.2513L51.6357 120.476C51.2665 120.781 50.7336 120.781 50.3643 120.476L10.0194 87.2513C8.8159 86.2602 8.04544 84.8395 7.87124 83.2901L1.08337 22.918C1.03392 22.4781 1.27953 22.0581 1.68712 21.8855L50.61 1.16517C50.8593 1.0596 51.1407 1.0596 51.39 1.16517Z";
-
-    final path = parseSvgPathData(svgPathData);
+    final path = _shieldPath;
     final bounds = path.getBounds();
 
     // Scale and center the path - exactly match the ClipPath calculation

@@ -17,6 +17,12 @@ abstract interface class VpnPermissionPort {
   Future<bool> verifyGateway();
 }
 
+/// The desktop window around the app (the Windows runner).
+abstract interface class AppWindowPort {
+  /// Start-up is over: from now on a window hidden in the tray stops drawing.
+  Future<void> startupDone();
+}
+
 /// Signing in through the VPN core. Each returns the account's token;
 /// [device] is this device as JSON (id, OS, name). A refusal throws.
 abstract interface class AccountLoginPort {

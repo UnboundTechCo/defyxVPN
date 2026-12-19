@@ -9,6 +9,7 @@ abstract final class VpnPorts {
 
   static VpnStatusPort get status => _bridge;
   static VpnPermissionPort get permission => _bridge;
+  static AppWindowPort get window => _bridge;
   static AccountLoginPort get login => _bridge;
   static FlowlineSourcePort get flowline => _bridge;
   static InstalledAppsPort get installedApps => _bridge;

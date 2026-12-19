@@ -9,6 +9,7 @@ class VpnBridgePorts
     implements
         VpnStatusPort,
         VpnPermissionPort,
+        AppWindowPort,
         AccountLoginPort,
         FlowlineSourcePort,
         InstalledAppsPort {
@@ -24,6 +25,9 @@ class VpnBridgePorts
 
   @override
   Future<bool> verifyGateway() => _bridge.verifyGateway();
+
+  @override
+  Future<void> startupDone() => _bridge.startupDone();
 
   @override
   Future<String> login(String email, String password, String device) =>
