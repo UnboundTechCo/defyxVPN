@@ -1,21 +1,25 @@
 import 'package:defyx_vpn/core/theme/app_icons.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/fade_on_scroll.dart';
 import 'package:defyx_vpn/shared/widgets/buttons/round_close_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// The Premium page's top row: the close button on the left and the title
 /// in the middle. The button stays on the left in RTL locales too, as menus
-/// never change sides.
+/// never change sides. On touch screens it fades out as the page scrolls
+/// ([scroll]); on TV, where focus starts on it, it stays.
 class PremiumLandingHeader extends StatelessWidget {
   const PremiumLandingHeader({
     super.key,
     required this.title,
     required this.onClose,
+    this.scroll,
   });
 
   final String title;
   final VoidCallback onClose;
+  final ScrollController? scroll;
 
   @override
   Widget build(BuildContext context) {
@@ -26,11 +30,16 @@ class PremiumLandingHeader extends StatelessWidget {
           textDirection: TextDirection.ltr,
           child: Align(
             alignment: Alignment.centerLeft,
-            // The nav bar is covered here, so on TV focus starts on it.
-            child: RoundCloseButton(
-              key: const ValueKey('premium-close'),
-              onTap: onClose,
-              autofocus: TvSupport.isTv,
+            child: FadeOnScroll(
+              scroll: scroll,
+              distance: 32.h,
+              enabled: !TvSupport.isTv,
+              // The nav bar is covered here, so on TV focus starts on it.
+              child: RoundCloseButton(
+                key: const ValueKey('premium-close'),
+                onTap: onClose,
+                autofocus: TvSupport.isTv,
+              ),
             ),
           ),
         ),
