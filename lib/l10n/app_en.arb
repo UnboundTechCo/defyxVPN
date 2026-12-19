@@ -131,6 +131,10 @@
     "description": "Marketplace menu item"
   },
 
+  "support": "Support",
+  "@support": {
+    "description": "Quick menu item that opens the Defyx Assistant chat (on TV: the support ticket form on the market website)"
+  },
   "telegramBot": "Telegram Bot",
   "@telegramBot": {
     "description": "Telegram bot menu item"
@@ -1274,5 +1278,352 @@
         "example": "NEXT"
       }
     }
+  },
+  "assistantTitle": "Defyx Assistant",
+  "@assistantTitle": {
+    "description": "Name of the in-app support chat; the label of its round button on the home screen"
+  },
+  "assistantGreeting": "You can describe the issue you're experiencing so we can guide you.",
+  "@assistantGreeting": {
+    "description": "The assistant's first message, over every chat"
+  },
+  "assistantInputHint": "Write something…",
+  "@assistantInputHint": {
+    "description": "Hint in the chat's text field"
+  },
+  "assistantSend": "Send",
+  "@assistantSend": {
+    "description": "Label of the chat's send button"
+  },
+  "assistantTyping": "Typing…",
+  "@assistantTyping": {
+    "description": "Shown under the assistant's name while it writes its answer"
+  },
+  "assistantHeld": "This needs a person from our team. Open a ticket and they'll answer you here.",
+  "assistantForwarded": "We sent your message to support. Check back here for a reply. It may take some time.",
+  "@assistantForwarded": {
+    "description": "Confirms that a question was handed off to support for an asynchronous reply."
+  },
+  "@assistantHeld": {
+    "description": "In place of a reply the assistant held back because a person has to answer"
+  },
+  "assistantBusy": "I'm busy right now. Try again in a minute, or open a ticket.",
+  "@assistantBusy": {
+    "description": "In place of a reply when the assistant was too busy"
+  },
+  "assistantFailed": "I couldn't answer right now. Try again later, or open a ticket.",
+  "@assistantFailed": {
+    "description": "In place of a reply when the assistant failed"
+  },
+  "assistantSolved": "Solved",
+  "@assistantSolved": {
+    "description": "Button under an answer: it solved the problem"
+  },
+  "assistantNotSolved": "Not solved, open a ticket",
+  "@assistantNotSolved": {
+    "description": "Button under an answer: it did not help, so open a support ticket"
+  },
+  "assistantOpenTicket": "Open a ticket",
+  "@assistantOpenTicket": {
+    "description": "Button that opens a support ticket from the chat"
+  },
+  "assistantThanks": "Glad it helped!",
+  "@assistantThanks": {
+    "description": "Shown after the user marked an answer as solved"
+  },
+  "assistantTicketOpened": "Ticket #{id} opened: {title}",
+  "@assistantTicketOpened": {
+    "description": "Note in the chat that a support ticket was opened",
+    "placeholders": {
+      "id": {
+        "type": "int",
+        "example": "42"
+      },
+      "title": {
+        "type": "String",
+        "example": "Payment did not arrive"
+      }
+    }
+  },
+  "assistantTicketClosed": "Ticket #{id} is closed.",
+  "@assistantTicketClosed": {
+    "description": "Note in the chat that the support ticket is closed",
+    "placeholders": {
+      "id": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "assistantTicketBanner": "Our support team has your ticket. Messages you send now go to them, and their answers show up here.",
+  "@assistantTicketBanner": {
+    "description": "Banner above the text field while a ticket from the chat is open"
+  },
+  "assistantSupportTeam": "Support team",
+  "@assistantSupportTeam": {
+    "description": "Name over messages written by the support team"
+  },
+  "assistantPreparing": "Getting the chat ready…",
+  "@assistantPreparing": {
+    "description": "Shown while the chat signs in and loads"
+  },
+  "assistantStartFailed": "The chat couldn't start. Check your connection and try again.",
+  "@assistantStartFailed": {
+    "description": "Shown when the chat could not sign in or load"
+  },
+  "assistantRetry": "Try again",
+  "@assistantRetry": {
+    "description": "Button to try loading the chat again"
+  },
+  "assistantOff": "The chat isn't available right now. You can still write to us with the ticket form.",
+  "@assistantOff": {
+    "description": "Shown when the chat is switched off on the server"
+  },
+  "assistantOpenForm": "Open the ticket form",
+  "@assistantOpenForm": {
+    "description": "Button that opens the support ticket form on the website"
+  },
+  "assistantSendFailed": "Your message wasn't sent. Try again.",
+  "@assistantSendFailed": {
+    "description": "Toast when a chat message could not be sent"
+  },
+  "assistantTooMany": "You've asked a lot this hour. Wait a little, or open a ticket.",
+  "@assistantTooMany": {
+    "description": "Toast when the user asked too many questions in an hour"
+  },
+  "assistantName": "DEFYX",
+  "@assistantName": {
+    "description": "Who the assistant's messages are from, over each of them in the chat"
+  },
+  "assistantHint": "Do you need any help?",
+  "@assistantHint": {
+    "description": "Hint beside the assistant's round button on the home screen; tapping it opens the chat"
+  },
+  "assistantAiNotice": "Answers are written by AI and can be wrong. We can't take responsibility for them. We may send your question to our support team.",
+  "@assistantAiNotice": {
+    "description": "Small line under the chat's text field: the answers come from AI and we can't take responsibility for them"
+  },
+  "assistantGetPremium": "Get Premium",
+  "@assistantGetPremium": {
+    "description": "Chip in the chat for users without Premium, in place of opening a ticket (tickets are for Premium users); opens the Premium screen"
+  },
+  "assistantNotSolvedPremium": "Not solved, get Premium",
+  "@assistantNotSolvedPremium": {
+    "description": "Under a shown answer, for users without Premium, in place of 'Not solved, open a ticket'; opens the Premium screen"
+  },
+  "assistantHeldFree": "This needs a person from our team. With Premium, you can open a ticket and they'll answer you here.",
+  "@assistantHeldFree": {
+    "description": "In place of a reply that needs a person, for users without Premium"
+  },
+  "assistantBusyFree": "I'm busy right now. Try again in a minute.",
+  "@assistantBusyFree": {
+    "description": "In place of a reply when the assistant is busy, for users without Premium"
+  },
+  "assistantFailedFree": "I couldn't answer right now. Try again later.",
+  "@assistantFailedFree": {
+    "description": "In place of a reply that failed, for users without Premium"
+  },
+  "assistantTooManyFree": "You've asked a lot this hour. Wait a little.",
+  "@assistantTooManyFree": {
+    "description": "Toast when a user without Premium asked too many questions in an hour"
+  },
+  "assistantOffFree": "The chat isn't available right now. Try again later. With Premium, you can write to us with the ticket form.",
+  "@assistantOffFree": {
+    "description": "Shown to users without Premium when the chat is switched off on the server (the ticket form is for Premium users)"
+  },
+  "assistantTicketPremium": "Tickets are for Premium users.",
+  "@assistantTicketPremium": {
+    "description": "Toast when the server refused a ticket from the chat because the user has no Premium"
+  },
+  "navVpn": "VPN",
+  "@navVpn": {
+    "description": "Label of the nav bar's VPN tab (the home screen)"
+  },
+  "stories": "Stories",
+  "@stories": {
+    "description": "Name of the full-screen stories (tips shown one after another); the info button's label while one waits"
+  },
+  "storyReadMore": "Read more",
+  "@storyReadMore": {
+    "description": "Button on a story that opens its link"
+  },
+  "storyLike": "Like",
+  "@storyLike": {
+    "description": "Screen-reader label of a story's heart button"
+  },
+  "storyMute": "Don't show similar stories",
+  "@storyMute": {
+    "description": "Screen-reader label of a story's bell button"
+  },
+  "storyMuteQuestion": "Don't show similar stories?",
+  "@storyMuteQuestion": {
+    "description": "Toast after tapping the bell of a story without a topic: it hides the story and tells the Growth Center to show it less"
+  },
+  "storyMuteYes": "Yes!",
+  "@storyMuteYes": {
+    "description": "Toast button: stop showing the story"
+  },
+  "storyMuteCancel": "Cancel",
+  "@storyMuteCancel": {
+    "description": "Toast button: keep showing the story"
+  },
+  "storyMuteTopicQuestion": "Would you like to stop receiving stories from the {topic} topic?",
+  "@storyMuteTopicQuestion": {
+    "description": "Toast after tapping the bell of a story that belongs to a topic (Figma Story#2)",
+    "placeholders": {
+      "topic": {
+        "type": "String",
+        "example": "Tutorials"
+      }
+    }
+  },
+  "setupWizardTitle": "Get Started",
+  "@setupWizardTitle": {
+    "description": "Title of the first-run setup wizard shown after the privacy notice"
+  },
+  "setupWizardIntro": "For your first time using Defyx, these steps will guide you through the setup step by step.",
+  "@setupWizardIntro": {
+    "description": "Text under the setup wizard's title"
+  },
+  "setupWizardStepLabel": "STEP {number}",
+  "@setupWizardStepLabel": {
+    "description": "Small label above each setup wizard step",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "setupWizardStepProfile": "Create Profile",
+  "@setupWizardStepProfile": {
+    "description": "Setup wizard step: the VPN profile is created"
+  },
+  "setupWizardStepFlowline": "Fetch Flowline",
+  "@setupWizardStepFlowline": {
+    "description": "Setup wizard step: connection settings (Flowline) are fetched"
+  },
+  "setupWizardStepConfiguration": "Configuration",
+  "@setupWizardStepConfiguration": {
+    "description": "Setup wizard step: preferences are updated"
+  },
+  "notificationOpenLink": "Open",
+  "@notificationOpenLink": {
+    "description": "Button in a notification from the Defyx team that opens its link"
+  },
+  "insightsTitle": "Insights",
+  "@insightsTitle": {
+    "description": "Nav bar tab and title of the Insights screen (connection security and usage)"
+  },
+  "insightsHeadlineIs": "is",
+  "@insightsHeadlineIs": {
+    "description": "Insights headline while connected, after the Defyx logo text (empty where the language needs none)"
+  },
+  "insightsHeadlineTrust": "yours to trust",
+  "@insightsHeadlineTrust": {
+    "description": "Insights headline while connected, second line"
+  },
+  "insightsCheckConnected": "Connected to VPN",
+  "@insightsCheckConnected": {
+    "description": "Insights checklist item"
+  },
+  "insightsCheckLocation": "Location is hidden",
+  "@insightsCheckLocation": {
+    "description": "Insights checklist item: the exit country differs from the device's own"
+  },
+  "insightsCheckDnsActive": "DNS is active",
+  "@insightsCheckDnsActive": {
+    "description": "Insights checklist item: lookups go through the VPN's DNS"
+  },
+  "insightsCheckNoDnsLeaks": "No DNS leaks",
+  "@insightsCheckNoDnsLeaks": {
+    "description": "Insights checklist item: no lookups leave outside the VPN"
+  },
+  "insightsCheckIpHidden": "IP is hidden",
+  "@insightsCheckIpHidden": {
+    "description": "Insights checklist item: sites see the VPN's address, not the device's"
+  },
+  "insightsCheckPassed": "passed",
+  "@insightsCheckPassed": {
+    "description": "Screen-reader state of an Insights check that passed"
+  },
+  "insightsCheckFailed": "not protected",
+  "@insightsCheckFailed": {
+    "description": "Screen-reader state of an Insights check that failed"
+  },
+  "insightsCheckUnknown": "not checked yet",
+  "@insightsCheckUnknown": {
+    "description": "Screen-reader state of an Insights check nothing measured yet"
+  },
+  "insightsActivityDays": "Last {days} days activity",
+  "@insightsActivityDays": {
+    "description": "Insights: label above the bar chart of time protected each day",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
+  "insightsTopProtocols": "Top protocols",
+  "@insightsTopProtocols": {
+    "description": "Insights: label of the card listing the methods used most"
+  },
+  "insightsTopLocations": "Top locations",
+  "@insightsTopLocations": {
+    "description": "Insights: label of the card listing the exit countries used most"
+  },
+  "insightsOther": "Other",
+  "@insightsOther": {
+    "description": "Insights: the last row of a top list, all the rest together"
+  },
+  "insightsDuration": "{hours}h {minutes}m",
+  "@insightsDuration": {
+    "description": "A duration in hours and minutes",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsMinutes": "{minutes}m",
+  "@insightsMinutes": {
+    "description": "A duration under an hour, in minutes",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsNoActivity": "No activity yet. Connect and it shows up here.",
+  "@insightsNoActivity": {
+    "description": "Insights: shown instead of the chart before anything was recorded"
+  },
+  "insightsPrivacyNote": "Kept on this device only, for 14 days. Never sent anywhere.",
+  "@insightsPrivacyNote": {
+    "description": "Insights: where the history is kept"
+  },
+  "insightsClearHistory": "Clear history",
+  "@insightsClearHistory": {
+    "description": "Insights: button that deletes the history"
+  },
+  "insightsClearConfirm": "Delete the Defyx history on this device? You can't undo this.",
+  "@insightsClearConfirm": {
+    "description": "Insights: question before deleting the history"
+  },
+  "insightsClearYes": "Delete",
+  "@insightsClearYes": {
+    "description": "Insights: confirms deleting the history"
+  },
+  "insightsSecure": "Your connection is secure",
+  "@insightsSecure": {
+    "description": "Screen-reader label of the Insights shield while connected"
+  },
+  "insightsNotSecure": "Your connection isn't secure",
+  "@insightsNotSecure": {
+    "description": "Screen-reader label of the Insights shield while not connected"
   }
 }

@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/shared/services/app_integrity.dart';
+import 'package:defyx_vpn/core/security/app_integrity.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

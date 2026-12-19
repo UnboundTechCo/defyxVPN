@@ -87,6 +87,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marketplace => 'Marketplace';
 
   @override
+  String get support => 'Support';
+
+  @override
   String get telegramBot => 'Telegram Bot';
 
   @override
@@ -807,4 +810,261 @@ class AppLocalizationsEn extends AppLocalizations {
   String nextConfig(String action) {
     return '$action CONFIG';
   }
+
+  @override
+  String get assistantTitle => 'Defyx Assistant';
+
+  @override
+  String get assistantGreeting =>
+      'You can describe the issue you\'re experiencing so we can guide you.';
+
+  @override
+  String get assistantInputHint => 'Write something…';
+
+  @override
+  String get assistantSend => 'Send';
+
+  @override
+  String get assistantTyping => 'Typing…';
+
+  @override
+  String get assistantHeld =>
+      'This needs a person from our team. Open a ticket and they\'ll answer you here.';
+
+  @override
+  String get assistantForwarded =>
+      'We sent your message to support. Check back here for a reply. It may take some time.';
+
+  @override
+  String get assistantBusy =>
+      'I\'m busy right now. Try again in a minute, or open a ticket.';
+
+  @override
+  String get assistantFailed =>
+      'I couldn\'t answer right now. Try again later, or open a ticket.';
+
+  @override
+  String get assistantSolved => 'Solved';
+
+  @override
+  String get assistantNotSolved => 'Not solved, open a ticket';
+
+  @override
+  String get assistantOpenTicket => 'Open a ticket';
+
+  @override
+  String get assistantThanks => 'Glad it helped!';
+
+  @override
+  String assistantTicketOpened(int id, String title) {
+    return 'Ticket #$id opened: $title';
+  }
+
+  @override
+  String assistantTicketClosed(int id) {
+    return 'Ticket #$id is closed.';
+  }
+
+  @override
+  String get assistantTicketBanner =>
+      'Our support team has your ticket. Messages you send now go to them, and their answers show up here.';
+
+  @override
+  String get assistantSupportTeam => 'Support team';
+
+  @override
+  String get assistantPreparing => 'Getting the chat ready…';
+
+  @override
+  String get assistantStartFailed =>
+      'The chat couldn\'t start. Check your connection and try again.';
+
+  @override
+  String get assistantRetry => 'Try again';
+
+  @override
+  String get assistantOff =>
+      'The chat isn\'t available right now. You can still write to us with the ticket form.';
+
+  @override
+  String get assistantOpenForm => 'Open the ticket form';
+
+  @override
+  String get assistantSendFailed => 'Your message wasn\'t sent. Try again.';
+
+  @override
+  String get assistantTooMany =>
+      'You\'ve asked a lot this hour. Wait a little, or open a ticket.';
+
+  @override
+  String get assistantName => 'DEFYX';
+
+  @override
+  String get assistantHint => 'Do you need any help?';
+
+  @override
+  String get assistantAiNotice =>
+      'Answers are written by AI and can be wrong. We can\'t take responsibility for them. We may send your question to our support team.';
+
+  @override
+  String get assistantGetPremium => 'Get Premium';
+
+  @override
+  String get assistantNotSolvedPremium => 'Not solved, get Premium';
+
+  @override
+  String get assistantHeldFree =>
+      'This needs a person from our team. With Premium, you can open a ticket and they\'ll answer you here.';
+
+  @override
+  String get assistantBusyFree => 'I\'m busy right now. Try again in a minute.';
+
+  @override
+  String get assistantFailedFree =>
+      'I couldn\'t answer right now. Try again later.';
+
+  @override
+  String get assistantTooManyFree =>
+      'You\'ve asked a lot this hour. Wait a little.';
+
+  @override
+  String get assistantOffFree =>
+      'The chat isn\'t available right now. Try again later. With Premium, you can write to us with the ticket form.';
+
+  @override
+  String get assistantTicketPremium => 'Tickets are for Premium users.';
+
+  @override
+  String get navVpn => 'VPN';
+
+  @override
+  String get stories => 'Stories';
+
+  @override
+  String get storyReadMore => 'Read more';
+
+  @override
+  String get storyLike => 'Like';
+
+  @override
+  String get storyMute => 'Don\'t show similar stories';
+
+  @override
+  String get storyMuteQuestion => 'Don\'t show similar stories?';
+
+  @override
+  String get storyMuteYes => 'Yes!';
+
+  @override
+  String get storyMuteCancel => 'Cancel';
+
+  @override
+  String storyMuteTopicQuestion(String topic) {
+    return 'Would you like to stop receiving stories from the $topic topic?';
+  }
+
+  @override
+  String get setupWizardTitle => 'Get Started';
+
+  @override
+  String get setupWizardIntro =>
+      'For your first time using Defyx, these steps will guide you through the setup step by step.';
+
+  @override
+  String setupWizardStepLabel(int number) {
+    return 'STEP $number';
+  }
+
+  @override
+  String get setupWizardStepProfile => 'Create Profile';
+
+  @override
+  String get setupWizardStepFlowline => 'Fetch Flowline';
+
+  @override
+  String get setupWizardStepConfiguration => 'Configuration';
+
+  @override
+  String get notificationOpenLink => 'Open';
+
+  @override
+  String get insightsTitle => 'Insights';
+
+  @override
+  String get insightsHeadlineIs => 'is';
+
+  @override
+  String get insightsHeadlineTrust => 'yours to trust';
+
+  @override
+  String get insightsCheckConnected => 'Connected to VPN';
+
+  @override
+  String get insightsCheckLocation => 'Location is hidden';
+
+  @override
+  String get insightsCheckDnsActive => 'DNS is active';
+
+  @override
+  String get insightsCheckNoDnsLeaks => 'No DNS leaks';
+
+  @override
+  String get insightsCheckIpHidden => 'IP is hidden';
+
+  @override
+  String get insightsCheckPassed => 'passed';
+
+  @override
+  String get insightsCheckFailed => 'not protected';
+
+  @override
+  String get insightsCheckUnknown => 'not checked yet';
+
+  @override
+  String insightsActivityDays(int days) {
+    return 'Last $days days activity';
+  }
+
+  @override
+  String get insightsTopProtocols => 'Top protocols';
+
+  @override
+  String get insightsTopLocations => 'Top locations';
+
+  @override
+  String get insightsOther => 'Other';
+
+  @override
+  String insightsDuration(int hours, int minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String insightsMinutes(int minutes) {
+    return '${minutes}m';
+  }
+
+  @override
+  String get insightsNoActivity =>
+      'No activity yet. Connect and it shows up here.';
+
+  @override
+  String get insightsPrivacyNote =>
+      'Kept on this device only, for 14 days. Never sent anywhere.';
+
+  @override
+  String get insightsClearHistory => 'Clear history';
+
+  @override
+  String get insightsClearConfirm =>
+      'Delete the Defyx history on this device? You can\'t undo this.';
+
+  @override
+  String get insightsClearYes => 'Delete';
+
+  @override
+  String get insightsSecure => 'Your connection is secure';
+
+  @override
+  String get insightsNotSecure => 'Your connection isn\'t secure';
 }

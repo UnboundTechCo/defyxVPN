@@ -409,7 +409,7 @@ class ProgressStreamHandler: NSObject, IosProgressListenerProtocol {
 /// Crashes inside the tunnel extension that nothing else sees: there is no
 /// Crashlytics in the extension. Written to the app group's directory; the
 /// app reports them on its next start (TunnelCrashLog in
-/// lib/shared/services/go_crash.dart). Go crashes have their own log.
+/// lib/core/telemetry/crash/go_crash.dart). Go crashes have their own log.
 ///
 /// - Uncaught Objective-C exceptions (a NetworkExtension or Foundation call
 ///   refusing what it was given).

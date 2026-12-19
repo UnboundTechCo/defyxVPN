@@ -1,0 +1,1 @@
+enum UpdateType { optional, required }

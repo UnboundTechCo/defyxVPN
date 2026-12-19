@@ -35,12 +35,8 @@ update_ad_id() {
 }
 
 validate_ad_id() {
-    # Cleaned as update_ad_id cleans them: a quoted .env value was looked
-    # for with its quotes, which the files never have.
-    local android_ad_app_id
-    local ios_ad_app_id
-    android_ad_app_id=$(printf '%s' "$1" | tr -d "\"'\r")
-    ios_ad_app_id=$(printf '%s' "$2" | tr -d "\"'\r")
+    local android_ad_app_id="$1"
+    local ios_ad_app_id="$2"
     local android_manifest="$PROJECT_ROOT/android/app/src/main/AndroidManifest.xml"
     local ios_info_plist="$PROJECT_ROOT/ios/Runner/Info.plist"
     local valid=true

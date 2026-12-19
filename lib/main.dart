@@ -1,21 +1,21 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:flutter/foundation.dart';
 import 'package:defyx_vpn/firebase_options.dart';
-import 'package:defyx_vpn/modules/core/desktop_tunnel/tunnel_process.dart';
-import 'package:defyx_vpn/modules/core/vpn_bridge.dart';
-import 'package:defyx_vpn/shared/providers/language_provider.dart';
-import 'package:defyx_vpn/shared/providers/haptics_provider.dart';
-import 'package:defyx_vpn/shared/services/app_traffic.dart';
-import 'package:defyx_vpn/shared/services/app_integrity.dart';
-import 'package:defyx_vpn/shared/services/consent_region.dart';
-import 'package:defyx_vpn/shared/services/crash_reporting_service.dart';
-import 'package:defyx_vpn/shared/services/desktop_error_logger.dart';
-import 'package:defyx_vpn/shared/services/go_crash.dart';
-import 'package:defyx_vpn/shared/services/telemetry_consent.dart';
-import 'package:defyx_vpn/shared/services/usage_count.dart';
-import 'package:defyx_vpn/shared/tv/tv_support.dart';
+import 'package:defyx_vpn/features/vpn/data/desktop/tunnel/tunnel_process.dart';
+import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
+import 'package:defyx_vpn/core/l10n/language_provider.dart';
+import 'package:defyx_vpn/core/platform/haptics_provider.dart';
+import 'package:defyx_vpn/features/vpn/data/app_traffic.dart';
+import 'package:defyx_vpn/core/security/app_integrity.dart';
+import 'package:defyx_vpn/core/telemetry/consent/consent_region.dart';
+import 'package:defyx_vpn/core/telemetry/crash/crash_reporting_service.dart';
+import 'package:defyx_vpn/core/telemetry/crash/desktop_error_logger.dart';
+import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
+import 'package:defyx_vpn/core/telemetry/analytics/usage_count.dart';
+import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
@@ -24,8 +24,11 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import 'app/app.dart';
+import 'package:defyx_vpn/app/app.dart';
+import 'package:defyx_vpn/app/ports/app_feature_ui.dart';
+import 'package:defyx_vpn/app/ports/app_vpn_ui.dart';
+import 'package:defyx_vpn/app/router/app_router.dart';
+import 'package:defyx_vpn/core/telemetry/crash/previous_crash_reports.dart';
 
 void main(List<String> arguments) async {
   const lastAppVersionKey = 'last_app_version';
@@ -64,7 +67,7 @@ void main(List<String> arguments) async {
   try {
     prefs = await SharedPreferences.getInstance();
   } catch (e) {
-    debugPrint('Failed to load SharedPreferences: $e');
+    AppLog.error('Failed to load SharedPreferences: $e');
     await DesktopErrorLogger().logError('SharedPreferences.getInstance', e);
   }
 
@@ -84,7 +87,7 @@ void main(List<String> arguments) async {
       }
       await prefs.setString(lastAppVersionKey, currentVersion);
     } catch (e) {
-      debugPrint('Failed to run version-gated cache clear: $e');
+      AppLog.error('Failed to run version-gated cache clear: $e');
       await DesktopErrorLogger().logError('VersionGatedCacheClear', e);
     }
   }
@@ -97,12 +100,14 @@ void main(List<String> arguments) async {
     vpnCacheDir = await VpnBridge().getSharedDirectory();
     await VpnBridge().setCacheDir(vpnCacheDir);
   } catch (e) {
-    debugPrint('Failed to set cache directory: $e');
+    AppLog.error('Failed to set cache directory: $e');
     await DesktopErrorLogger().logError('setCacheDir', e);
   }
 
   // Repackaged copies of the app don't report (AppIntegrity).
-  await AppIntegrity.check();
+  await AppIntegrity.check(
+    signers: Platform.isAndroid ? VpnBridge().getSigningCertificates : null,
+  );
 
   // Analytics and crash reports are on unless the user turned them off in
   // Settings, or, in the EU, EEA, UK and Switzerland, until the user agrees.
@@ -125,20 +130,20 @@ void main(List<String> arguments) async {
         DeviceOrientation.landscapeRight,
       ]);
     } catch (e) {
-      debugPrint('Could not set orientations: $e');
+      AppLog.error('Could not set orientations: $e');
     }
   }
 
-  prefs ??= await SharedPreferences.getInstance();
-  final languageNotifier = LanguageNotifier(prefs);
-  final hapticsNotifier = HapticsNotifier(prefs);
-
+  final appPrefs = prefs ?? await SharedPreferences.getInstance();
   // Run app in same zone as ensureInitialized
   runApp(
     ProviderScope(
       overrides: [
-        languageProvider.overrideWith((ref) => languageNotifier),
-        hapticsProvider.overrideWith((ref) => hapticsNotifier),
+        languageProvider.overrideWith(() => LanguageNotifier(appPrefs)),
+        hapticsProvider.overrideWith(() => HapticsNotifier(appPrefs)),
+        currentRouteOverride,
+        appVpnUiOverride,
+        ...appFeatureUiOverrides,
       ],
       child: const App(),
     ),

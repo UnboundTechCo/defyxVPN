@@ -1,6 +1,6 @@
-import 'package:defyx_vpn/core/utils/update_version.dart';
+import 'package:defyx_vpn/features/app_update/domain/update_version.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/modules/main/presentation/widgets/update_dialog_handler.dart';
+import 'package:defyx_vpn/features/app_update/presentation/update_dialog_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -138,7 +138,9 @@ void main() {
   testWidgets('a newer version is not repeated within the interval', (
     tester,
   ) async {
-    final lastShown = DateTime.now().subtract(const Duration(days: 3));
+    final lastShown = DateTime.now().subtract(
+      updateReminderInterval - const Duration(hours: 1),
+    );
     SharedPreferences.setMockInitialValues({
       'update_reminder_shown_at': lastShown.millisecondsSinceEpoch,
     });

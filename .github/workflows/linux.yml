@@ -90,8 +90,8 @@ jobs:
         # default (appStore): the update button opens the App Store link and
         # the usage count reports the channel as other.
         run: |
-          sed -i "s/appBuildType = '[^']*'/appBuildType = 'github'/" lib/shared/global_vars.dart
-          grep -q "appBuildType = 'github'" lib/shared/global_vars.dart
+          sed -i "s/appBuildType = '[^']*'/appBuildType = 'github'/" lib/core/config/global_vars.dart
+          grep -q "appBuildType = 'github'" lib/core/config/global_vars.dart
 
       - name: Activate and Run FastForge Bundle Build
         shell: bash

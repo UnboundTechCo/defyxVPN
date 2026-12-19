@@ -1,0 +1,76 @@
+import 'package:defyx_vpn/features/insights/domain/insights_history.dart';
+import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/activity_bar.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'helpers/insights_harness.dart';
+
+void main() {
+  final now = DateTime.now();
+  final weeks = InsightsSummary.from(sampleHistory(now), now);
+  final empty = InsightsSummary.from(const InsightsHistory(), now);
+
+  Finder check(String name, String state) =>
+      find.bySemanticsLabel('$name: $state');
+
+  testWidgets('connected abroad: measured checks pass, the rest unknown', (
+    tester,
+  ) async {
+    await pumpInsights(
+      tester,
+      status: ConnectionStatus.connected,
+      summary: weeks,
+    );
+    expect(find.text('yours to trust'), findsOneWidget);
+    expect(find.bySemanticsLabel('Your connection is secure'), findsOneWidget);
+    expect(check('Connected to VPN', 'passed'), findsOneWidget);
+    expect(check('Location is hidden', 'passed'), findsOneWidget);
+    for (final name in ['DNS is active', 'No DNS leaks', 'IP is hidden']) {
+      expect(check(name, 'not checked yet'), findsOneWidget);
+    }
+    expect(find.text('LAST 14 DAYS ACTIVITY'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^XRAY: ')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^US: ')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^OTHER: ')), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('disconnected: every check fails; no activity yet', (
+    tester,
+  ) async {
+    await pumpInsights(
+      tester,
+      status: ConnectionStatus.disconnected,
+      summary: empty,
+    );
+    expect(
+      find.bySemanticsLabel("Your connection isn't secure"),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel(RegExp(': not protected\$')),
+      findsNWidgets(5),
+    );
+    expect(
+      find.text('No activity yet. Connect and it shows up here.'),
+      findsOneWidget,
+    );
+    expect(find.text('—'), findsNWidgets(2));
+  });
+
+  testWidgets('the pill shows today, then the day tapped', (tester) async {
+    await pumpInsights(
+      tester,
+      status: ConnectionStatus.connected,
+      summary: weeks,
+    );
+    expect(find.text('2:35'), findsOneWidget);
+    await tester.tap(find.byType(ActivityBar).at(12));
+    await tester.pumpAndSettle();
+    expect(find.text('1:13'), findsOneWidget);
+    expect(find.text('2:35'), findsNothing);
+    final bars = tester.widgetList<ActivityBar>(find.byType(ActivityBar));
+    expect([for (final b in bars) b.selected].indexOf(true), 12);
+  });
+}

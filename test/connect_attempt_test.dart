@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/modules/core/connect_attempt.dart';
+import 'package:defyx_vpn/features/vpn/application/connect_attempt.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

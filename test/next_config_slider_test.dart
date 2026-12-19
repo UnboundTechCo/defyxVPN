@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/modules/main/presentation/widgets/next_config_slider.dart';
+import 'package:defyx_vpn/features/home/presentation/widgets/next_config/next_config_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

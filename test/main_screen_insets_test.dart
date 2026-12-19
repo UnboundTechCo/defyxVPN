@@ -1,5 +1,5 @@
 import 'package:defyx_vpn/shared/layout/main_screen_background.dart';
-import 'package:defyx_vpn/shared/providers/connection_state_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,7 +20,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: MainScreenBackground(
-            connectionStatus: status,
+            tone: status.backgroundTone,
             child: const SafeArea(child: SizedBox.expand(key: contentKey)),
           ),
         ),

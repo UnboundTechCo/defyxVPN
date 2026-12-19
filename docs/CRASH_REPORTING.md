@@ -31,7 +31,7 @@ when the user's choice, or the default for their region, allows it.
   travels inside reports, so the same rule applies to it.
 
 Separate from crash reporting, and not covered by this choice: the
-anonymous daily user count (`lib/shared/services/usage_count.dart`). Once a
+anonymous daily user count (`lib/core/telemetry/analytics/usage_count.dart`). Once a
 UTC day while connected, each official install tells DefyxVPN's servers its
 platform, TV or not, version, channel and whether sharing is on, with no
 identifier. It goes out at most once a day: the day is marked before it's
@@ -53,7 +53,7 @@ sent, so a count the server took but whose answer was lost isn't sent again. The
 | iOS/macOS native crashes in the app | Crashlytics Apple SDK; dSYMs uploaded | fatal |
 
 Go tracebacks are turned into real frames (`GoTrace` in
-`lib/shared/services/go_crash.dart`, `GoPanic` in `CrashReports.kt`), so
+`lib/core/telemetry/crash/go_crash.dart`, `GoPanic` in `CrashReports.kt`), so
 each Go crash site becomes its own Crashlytics issue.
 
 What a core crash file holds, and how it is read:
@@ -119,7 +119,7 @@ What a core crash file holds, and how it is read:
 
 ## What a report contains
 
-Custom keys, kept current by `CrashContext` (`lib/shared/services/crash_context.dart`):
+Custom keys, kept current by `CrashContext` (`lib/app/bootstrap/crash_context.dart`):
 
 | Key | Value |
 |---|---|
@@ -175,7 +175,7 @@ Every call needs the Firebase app ID (`FIREBASE_*_APP_ID` in `.env`).
 ## Repackaged copies
 
 Repackaged copies carry our Firebase settings, so their crashes land in our
-project. `AppIntegrity` (`lib/shared/services/app_integrity.dart`) compares
+project. `AppIntegrity` (`lib/core/security/app_integrity.dart`) compares
 the Android install's signing certificate with `officialSigners`. For any
 other signer, `TelemetryConsent` keeps Crashlytics and Analytics off,
 deletes stored reports, and neither the notice nor Settings offers the

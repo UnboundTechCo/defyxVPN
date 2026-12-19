@@ -1,9 +1,12 @@
-import 'dart:async';
-
-import 'package:defyx_vpn/shared/utils/tv_keyboard_helper.dart';
+import 'package:defyx_vpn/core/tv/tv_keyboard_helper.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:defyx_vpn/shared/widgets/focus_ring_overlay.dart';
+import 'package:defyx_vpn/shared/widgets/select_press_tracker.dart';
+
+// TvFocusRing was declared here; files that still get it from here keep
+// working.
 
 /// A control that works with a TV remote (D-pad), a keyboard and touch.
 ///
@@ -76,9 +79,10 @@ class TvFocusable extends StatefulWidget {
 class _TvFocusableState extends State<TvFocusable> {
   bool _focused = false;
   late FocusHighlightMode _highlightMode;
-  Timer? _longPressTimer;
-  bool _selectDown = false;
-  bool _longPressFired = false;
+  late final _press = SelectPressTracker(
+    onLongPress: () => widget.onSelectLongPress?.call(),
+    isActive: () => mounted,
+  );
 
   @override
   void initState() {
@@ -95,7 +99,7 @@ class _TvFocusableState extends State<TvFocusable> {
     FocusManager.instance.removeHighlightModeListener(
       _handleHighlightModeChange,
     );
-    _longPressTimer?.cancel();
+    _press.dispose();
     super.dispose();
   }
 
@@ -105,24 +109,9 @@ class _TvFocusableState extends State<TvFocusable> {
   }
 
   void _handleFocusChange(bool focused) {
-    if (!focused) _resetLongPress();
+    if (!focused) _press.reset();
     if (mounted) setState(() => _focused = focused);
     widget.onFocusChange?.call(focused);
-  }
-
-  void _resetLongPress() {
-    _longPressTimer?.cancel();
-    _longPressTimer = null;
-    _selectDown = false;
-    _longPressFired = false;
-  }
-
-  void _fireLongPress() {
-    _longPressTimer?.cancel();
-    _longPressTimer = null;
-    if (!mounted || _longPressFired) return;
-    _longPressFired = true;
-    widget.onSelectLongPress?.call();
   }
 
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
@@ -144,18 +133,11 @@ class _TvFocusableState extends State<TvFocusable> {
     }
 
     if (event is KeyDownEvent) {
-      _resetLongPress();
-      _selectDown = true;
-      // Fallback for keys that don't auto-repeat while held.
-      _longPressTimer = Timer(kLongPressTimeout, _fireLongPress);
+      _press.keyDown();
     } else if (event is KeyRepeatEvent) {
-      // Android starts repeating a held key after its long-press timeout
-      // (the first repeat carries FLAG_LONG_PRESS), so that is the signal.
-      if (_selectDown && !_longPressFired) _fireLongPress();
+      _press.keyRepeat();
     } else if (event is KeyUpEvent) {
-      final isShortPress = _selectDown && !_longPressFired;
-      _resetLongPress();
-      if (isShortPress) widget.onTap?.call();
+      if (_press.keyUp()) widget.onTap?.call();
     }
     return KeyEventResult.handled;
   }
@@ -167,7 +149,7 @@ class _TvFocusableState extends State<TvFocusable> {
         widget.enabled &&
         _highlightMode == FocusHighlightMode.traditional;
 
-    Widget result = _FocusRingOverlay(
+    Widget result = FocusRingOverlay(
       visible: showRing,
       shape: widget.shape,
       borderRadius: widget.borderRadius,
@@ -198,150 +180,6 @@ class _TvFocusableState extends State<TvFocusable> {
             : MouseCursor.defer,
         child: result,
       ),
-    );
-  }
-}
-
-/// Draws the app's focus ring around [child] while a focusable widget inside
-/// it (an [InkWell], [IconButton], [PopupMenuButton], …) has remote/keyboard
-/// focus.
-///
-/// Material controls show focus as ink, which is painted on the nearest
-/// [Material] underneath the content. The app's dark screens paint their
-/// background above the Scaffold's Material, so that ink is never visible;
-/// this ring is drawn on top instead. The child keeps handling focus and keys.
-class TvFocusRing extends StatefulWidget {
-  const TvFocusRing({
-    super.key,
-    required this.child,
-    this.enabled = true,
-    this.shape = BoxShape.rectangle,
-    this.borderRadius,
-    this.ringOutset = 0,
-    this.fillWhenFocused = true,
-  });
-
-  final Widget child;
-
-  /// When false no ring is drawn, e.g. while the wrapped control is inactive
-  /// but contains another focusable control with its own ring.
-  final bool enabled;
-  final BoxShape shape;
-  final BorderRadius? borderRadius;
-  final double ringOutset;
-  final bool fillWhenFocused;
-
-  @override
-  State<TvFocusRing> createState() => _TvFocusRingState();
-}
-
-class _TvFocusRingState extends State<TvFocusRing> {
-  bool _hasFocus = false;
-  late FocusHighlightMode _highlightMode;
-
-  @override
-  void initState() {
-    super.initState();
-    _highlightMode = FocusManager.instance.highlightMode;
-    FocusManager.instance.addHighlightModeListener(_handleHighlightModeChange);
-  }
-
-  @override
-  void dispose() {
-    FocusManager.instance.removeHighlightModeListener(
-      _handleHighlightModeChange,
-    );
-    super.dispose();
-  }
-
-  void _handleHighlightModeChange(FocusHighlightMode mode) {
-    if (!mounted || mode == _highlightMode) return;
-    setState(() => _highlightMode = mode);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      includeSemantics: false,
-      onFocusChange: (hasFocus) {
-        if (mounted && hasFocus != _hasFocus) {
-          setState(() => _hasFocus = hasFocus);
-        }
-      },
-      child: _FocusRingOverlay(
-        visible:
-            widget.enabled &&
-            _hasFocus &&
-            _highlightMode == FocusHighlightMode.traditional,
-        shape: widget.shape,
-        borderRadius: widget.borderRadius,
-        color: TvFocusable.focusRingColor,
-        width: 2,
-        outset: widget.ringOutset,
-        fill: widget.fillWhenFocused,
-        child: widget.child,
-      ),
-    );
-  }
-}
-
-/// The ring itself: drawn over [child] (outside its bounds by [outset])
-/// without affecting layout or hit testing.
-class _FocusRingOverlay extends StatelessWidget {
-  const _FocusRingOverlay({
-    required this.visible,
-    required this.shape,
-    required this.borderRadius,
-    required this.color,
-    required this.width,
-    required this.outset,
-    required this.fill,
-    required this.child,
-  });
-
-  final bool visible;
-  final BoxShape shape;
-  final BorderRadius? borderRadius;
-  final Color color;
-  final double width;
-  final double outset;
-  final bool fill;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final ringRadius = shape == BoxShape.circle || borderRadius == null
-        ? null
-        : borderRadius! + BorderRadius.circular(outset);
-
-    return Stack(
-      clipBehavior: Clip.none,
-      fit: StackFit.passthrough,
-      children: [
-        child,
-        Positioned(
-          left: -outset,
-          top: -outset,
-          right: -outset,
-          bottom: -outset,
-          child: IgnorePointer(
-            child: AnimatedOpacity(
-              opacity: visible ? 1 : 0,
-              duration: const Duration(milliseconds: 120),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: shape,
-                  borderRadius: ringRadius,
-                  color: fill ? color.withValues(alpha: 0.12) : null,
-                  border: Border.all(color: color, width: width),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

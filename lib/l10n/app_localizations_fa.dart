@@ -87,6 +87,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get marketplace => 'مارکت‌پلیس';
 
   @override
+  String get support => 'پشتیبانی';
+
+  @override
   String get telegramBot => 'ربات تلگرام';
 
   @override
@@ -799,4 +802,260 @@ class AppLocalizationsFa extends AppLocalizations {
   String nextConfig(String action) {
     return 'کانفیگ $action';
   }
+
+  @override
+  String get assistantTitle => 'دستیار دیفیکس';
+
+  @override
+  String get assistantGreeting =>
+      'مشکلی که داری رو توضیح بده تا راهنماییت کنیم.';
+
+  @override
+  String get assistantInputHint => 'یه چیزی بنویس…';
+
+  @override
+  String get assistantSend => 'ارسال';
+
+  @override
+  String get assistantTyping => 'داره می‌نویسه…';
+
+  @override
+  String get assistantHeld =>
+      'این مورد رو باید یکی از همکارای تیم پشتیبانی بررسی کنه. تیکت باز کن تا همین‌جا جوابت رو بدن.';
+
+  @override
+  String get assistantForwarded =>
+      'پیامت رو برای تیم پشتیبانی فرستادیم. ممکنه جوابشون یه کم طول بکشه. بعداً همین‌جا سر بزن.';
+
+  @override
+  String get assistantBusy =>
+      'الان سرم شلوغه. یه دقیقه دیگه دوباره امتحان کن، یا تیکت باز کن.';
+
+  @override
+  String get assistantFailed =>
+      'الان نتونستم جواب بدم. بعداً دوباره امتحان کن، یا تیکت باز کن.';
+
+  @override
+  String get assistantSolved => 'حل شد';
+
+  @override
+  String get assistantNotSolved => 'حل نشد، تیکت باز کن';
+
+  @override
+  String get assistantOpenTicket => 'باز کردن تیکت';
+
+  @override
+  String get assistantThanks => 'خوشحالم که کمک کرد!';
+
+  @override
+  String assistantTicketOpened(int id, String title) {
+    return 'تیکت #$id باز شد: $title';
+  }
+
+  @override
+  String assistantTicketClosed(int id) {
+    return 'تیکت #$id بسته شد.';
+  }
+
+  @override
+  String get assistantTicketBanner =>
+      'تیکتت دست تیم پشتیبانیه. پیام‌هایی که الان می‌فرستی به اون‌ها می‌رسه و جوابشون همین‌جا نشون داده می‌شه.';
+
+  @override
+  String get assistantSupportTeam => 'تیم پشتیبانی';
+
+  @override
+  String get assistantPreparing => 'در حال آماده کردن گفتگو…';
+
+  @override
+  String get assistantStartFailed =>
+      'گفتگو شروع نشد. اتصالت رو چک کن و دوباره امتحان کن.';
+
+  @override
+  String get assistantRetry => 'دوباره امتحان کن';
+
+  @override
+  String get assistantOff =>
+      'گفتگو الان در دسترس نیست. هنوز می‌تونی با فرم تیکت بهمون پیام بدی.';
+
+  @override
+  String get assistantOpenForm => 'باز کردن فرم تیکت';
+
+  @override
+  String get assistantSendFailed => 'پیامت ارسال نشد. دوباره امتحان کن.';
+
+  @override
+  String get assistantTooMany =>
+      'این ساعت زیاد سؤال پرسیدی. یه کم صبر کن، یا تیکت باز کن.';
+
+  @override
+  String get assistantName => 'دیفیکس';
+
+  @override
+  String get assistantHint => 'کمک لازم داری؟';
+
+  @override
+  String get assistantAiNotice =>
+      'جواب‌ها رو هوش مصنوعی می‌نویسه و ممکنه اشتباه باشن. ما مسئولیتشون رو قبول نمی‌کنیم. ممکنه سؤالت رو برای تیم پشتیبانی بفرستیم.';
+
+  @override
+  String get assistantGetPremium => 'پریمیوم بگیر';
+
+  @override
+  String get assistantNotSolvedPremium => 'حل نشد، پریمیوم بگیر';
+
+  @override
+  String get assistantHeldFree =>
+      'این مورد رو باید یکی از همکارای تیم پشتیبانی بررسی کنه. با پریمیوم می‌تونی تیکت باز کنی تا همین‌جا جوابت رو بدن.';
+
+  @override
+  String get assistantBusyFree =>
+      'الان سرم شلوغه. یه دقیقه دیگه دوباره امتحان کن.';
+
+  @override
+  String get assistantFailedFree =>
+      'الان نتونستم جواب بدم. بعداً دوباره امتحان کن.';
+
+  @override
+  String get assistantTooManyFree => 'این ساعت زیاد سؤال پرسیدی. یه کم صبر کن.';
+
+  @override
+  String get assistantOffFree =>
+      'گفتگو الان در دسترس نیست. بعداً دوباره امتحان کن. با پریمیوم می‌تونی با فرم تیکت بهمون پیام بدی.';
+
+  @override
+  String get assistantTicketPremium => 'تیکت فقط برای کاربرای پریمیومه.';
+
+  @override
+  String get navVpn => 'VPN';
+
+  @override
+  String get stories => 'استوری‌ها';
+
+  @override
+  String get storyReadMore => 'بیشتر بخون';
+
+  @override
+  String get storyLike => 'دوستش دارم';
+
+  @override
+  String get storyMute => 'دیگه استوری‌های مشابه رو نشونم نده';
+
+  @override
+  String get storyMuteQuestion => 'دیگه استوری‌های مشابه رو نشونت ندیم؟';
+
+  @override
+  String get storyMuteYes => 'آره!';
+
+  @override
+  String get storyMuteCancel => 'بی‌خیال';
+
+  @override
+  String storyMuteTopicQuestion(String topic) {
+    return 'دیگه استوری‌های موضوع «$topic» رو نشونت ندیم؟';
+  }
+
+  @override
+  String get setupWizardTitle => 'شروع کنیم';
+
+  @override
+  String get setupWizardIntro =>
+      'اولین باره که دیفیکس رو باز کردی؛ این چند مرحله قدم به قدم همه‌چی رو برات آماده می‌کنه.';
+
+  @override
+  String setupWizardStepLabel(int number) {
+    return 'مرحله $number';
+  }
+
+  @override
+  String get setupWizardStepProfile => 'ساختن پروفایل';
+
+  @override
+  String get setupWizardStepFlowline => 'گرفتن فلولاین';
+
+  @override
+  String get setupWizardStepConfiguration => 'به‌روز کردن تنظیمات';
+
+  @override
+  String get notificationOpenLink => 'بازش کن';
+
+  @override
+  String get insightsTitle => 'آمار من';
+
+  @override
+  String get insightsHeadlineIs => '';
+
+  @override
+  String get insightsHeadlineTrust => 'رفیق مطمئنته';
+
+  @override
+  String get insightsCheckConnected => 'به VPN وصلی';
+
+  @override
+  String get insightsCheckLocation => 'موقعیتت مخفیه';
+
+  @override
+  String get insightsCheckDnsActive => 'DNS فعاله';
+
+  @override
+  String get insightsCheckNoDnsLeaks => 'DNS نشت نمی‌کنه';
+
+  @override
+  String get insightsCheckIpHidden => 'IPت مخفیه';
+
+  @override
+  String get insightsCheckPassed => 'اوکیه';
+
+  @override
+  String get insightsCheckFailed => 'محافظت نمی‌شه';
+
+  @override
+  String get insightsCheckUnknown => 'هنوز چک نشده';
+
+  @override
+  String insightsActivityDays(int days) {
+    return 'فعالیت $days روز گذشته';
+  }
+
+  @override
+  String get insightsTopProtocols => 'پروتکل‌های برتر';
+
+  @override
+  String get insightsTopLocations => 'لوکیشن‌های برتر';
+
+  @override
+  String get insightsOther => 'بقیه';
+
+  @override
+  String insightsDuration(int hours, int minutes) {
+    return '$hours ساعت و $minutes دقیقه';
+  }
+
+  @override
+  String insightsMinutes(int minutes) {
+    return '$minutes دقیقه';
+  }
+
+  @override
+  String get insightsNoActivity => 'هنوز چیزی نیست. وصل شو تا اینجا ببینیش.';
+
+  @override
+  String get insightsPrivacyNote =>
+      'فقط ۱۴ روز روی همین دستگاه می‌مونه و هیچ‌جا فرستاده نمی‌شه.';
+
+  @override
+  String get insightsClearHistory => 'پاک کردن تاریخچه';
+
+  @override
+  String get insightsClearConfirm =>
+      'تاریخچه‌ی دیفیکس رو از این دستگاه پاک کنیم؟ دیگه برنمی‌گرده.';
+
+  @override
+  String get insightsClearYes => 'پاک کن';
+
+  @override
+  String get insightsSecure => 'اتصالت امنه';
+
+  @override
+  String get insightsNotSecure => 'اتصالت امن نیست';
 }

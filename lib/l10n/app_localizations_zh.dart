@@ -86,6 +86,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marketplace => '商店';
 
   @override
+  String get support => '客服支持';
+
+  @override
   String get telegramBot => 'Telegram 机器人';
 
   @override
@@ -772,4 +775,244 @@ class AppLocalizationsZh extends AppLocalizations {
   String nextConfig(String action) {
     return '$action配置';
   }
+
+  @override
+  String get assistantTitle => 'Defyx 助手';
+
+  @override
+  String get assistantGreeting => '描述您遇到的问题，我们会为您提供指导。';
+
+  @override
+  String get assistantInputHint => '写点什么…';
+
+  @override
+  String get assistantSend => '发送';
+
+  @override
+  String get assistantTyping => '正在输入…';
+
+  @override
+  String get assistantHeld => '这个问题需要我们团队的人员处理。请提交工单，他们会在这里回复您。';
+
+  @override
+  String get assistantForwarded => '我们已将您的消息转给支持团队。回复可能需要一些时间，请稍后回来查看。';
+
+  @override
+  String get assistantBusy => '我现在有点忙。请一分钟后再试，或提交工单。';
+
+  @override
+  String get assistantFailed => '我暂时无法回答。请稍后再试，或提交工单。';
+
+  @override
+  String get assistantSolved => '已解决';
+
+  @override
+  String get assistantNotSolved => '未解决，提交工单';
+
+  @override
+  String get assistantOpenTicket => '提交工单';
+
+  @override
+  String get assistantThanks => '很高兴能帮到您！';
+
+  @override
+  String assistantTicketOpened(int id, String title) {
+    return '工单 #$id 已创建：$title';
+  }
+
+  @override
+  String assistantTicketClosed(int id) {
+    return '工单 #$id 已关闭。';
+  }
+
+  @override
+  String get assistantTicketBanner => '支持团队正在处理您的工单。您现在发送的消息会转给他们，他们的回复会显示在这里。';
+
+  @override
+  String get assistantSupportTeam => '支持团队';
+
+  @override
+  String get assistantPreparing => '正在准备聊天…';
+
+  @override
+  String get assistantStartFailed => '无法打开聊天。请检查网络连接后重试。';
+
+  @override
+  String get assistantRetry => '重试';
+
+  @override
+  String get assistantOff => '聊天暂时不可用。您仍然可以通过工单表单联系我们。';
+
+  @override
+  String get assistantOpenForm => '打开工单表单';
+
+  @override
+  String get assistantSendFailed => '消息未发送，请重试。';
+
+  @override
+  String get assistantTooMany => '您这一小时提问太多了。请稍等片刻，或提交工单。';
+
+  @override
+  String get assistantName => 'DEFYX';
+
+  @override
+  String get assistantHint => '需要帮助吗？';
+
+  @override
+  String get assistantAiNotice =>
+      '回答由 AI 生成，可能有误。我们不对回答内容承担责任。我们可能会将您的问题转给支持团队。';
+
+  @override
+  String get assistantGetPremium => '开通高级版';
+
+  @override
+  String get assistantNotSolvedPremium => '未解决，开通高级版';
+
+  @override
+  String get assistantHeldFree => '这个问题需要我们团队的人员处理。开通高级版后，您可以提交工单，他们会在这里回复您。';
+
+  @override
+  String get assistantBusyFree => '我现在有点忙。请一分钟后再试。';
+
+  @override
+  String get assistantFailedFree => '我暂时无法回答。请稍后再试。';
+
+  @override
+  String get assistantTooManyFree => '您这一小时提问太多了。请稍等片刻。';
+
+  @override
+  String get assistantOffFree => '聊天暂时不可用，请稍后再试。开通高级版后，您可以通过工单表单联系我们。';
+
+  @override
+  String get assistantTicketPremium => '工单仅限高级版用户使用。';
+
+  @override
+  String get navVpn => 'VPN';
+
+  @override
+  String get stories => '故事';
+
+  @override
+  String get storyReadMore => '了解更多';
+
+  @override
+  String get storyLike => '喜欢';
+
+  @override
+  String get storyMute => '不再显示类似的故事';
+
+  @override
+  String get storyMuteQuestion => '不再显示类似的故事？';
+
+  @override
+  String get storyMuteYes => '是的！';
+
+  @override
+  String get storyMuteCancel => '取消';
+
+  @override
+  String storyMuteTopicQuestion(String topic) {
+    return '不再显示“$topic”主题的故事？';
+  }
+
+  @override
+  String get setupWizardTitle => '开始使用';
+
+  @override
+  String get setupWizardIntro => '这是你第一次使用 Defyx，以下步骤将逐步完成设置。';
+
+  @override
+  String setupWizardStepLabel(int number) {
+    return '第 $number 步';
+  }
+
+  @override
+  String get setupWizardStepProfile => '创建配置文件';
+
+  @override
+  String get setupWizardStepFlowline => '获取 Flowline';
+
+  @override
+  String get setupWizardStepConfiguration => '配置';
+
+  @override
+  String get notificationOpenLink => '打开';
+
+  @override
+  String get insightsTitle => '洞察';
+
+  @override
+  String get insightsHeadlineIs => '';
+
+  @override
+  String get insightsHeadlineTrust => '值得你信赖';
+
+  @override
+  String get insightsCheckConnected => '已连接 VPN';
+
+  @override
+  String get insightsCheckLocation => '位置已隐藏';
+
+  @override
+  String get insightsCheckDnsActive => 'DNS 已生效';
+
+  @override
+  String get insightsCheckNoDnsLeaks => '无 DNS 泄漏';
+
+  @override
+  String get insightsCheckIpHidden => 'IP 已隐藏';
+
+  @override
+  String get insightsCheckPassed => '已通过';
+
+  @override
+  String get insightsCheckFailed => '未受保护';
+
+  @override
+  String get insightsCheckUnknown => '尚未检查';
+
+  @override
+  String insightsActivityDays(int days) {
+    return '最近 $days 天的活动';
+  }
+
+  @override
+  String get insightsTopProtocols => '常用协议';
+
+  @override
+  String get insightsTopLocations => '常用位置';
+
+  @override
+  String get insightsOther => '其他';
+
+  @override
+  String insightsDuration(int hours, int minutes) {
+    return '$hours 小时 $minutes 分钟';
+  }
+
+  @override
+  String insightsMinutes(int minutes) {
+    return '$minutes 分钟';
+  }
+
+  @override
+  String get insightsNoActivity => '暂无活动。连接后会显示在这里。';
+
+  @override
+  String get insightsPrivacyNote => '仅在本设备保存 14 天，不会发送到任何地方。';
+
+  @override
+  String get insightsClearHistory => '清除记录';
+
+  @override
+  String get insightsClearConfirm => '删除本设备上的 Defyx 记录？此操作无法撤销。';
+
+  @override
+  String get insightsClearYes => '删除';
+
+  @override
+  String get insightsSecure => '连接安全';
+
+  @override
+  String get insightsNotSecure => '连接不安全';
 }
