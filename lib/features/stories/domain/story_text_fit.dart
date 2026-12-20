@@ -11,6 +11,31 @@ double storyLineHeightFor(double size) {
   return 1.3 - (size - 30) / 20 * 0.25;
 }
 
+/// The size [text] is meant to have, in design points, by how long it is:
+/// a short slogan 50 (Figma Story#3), a tip of a sentence or two 30 (#4,
+/// #5), longer text smaller still, down to 22. Between those lengths the
+/// size eases on a straight line, so two tips of nearly the same length
+/// look alike. Letters are counted without spaces, so line breaks and
+/// spacing don't change it.
+double storyTextSizeFor(String text) {
+  final letters = text.replaceAll(RegExp(r'\s+'), '').runes.length;
+  return _ease(letters, const [(30, 50), (90, 30), (240, 22)]);
+}
+
+/// [x] on the line through [points], level before the first and after the
+/// last.
+double _ease(int x, List<(int, double)> points) {
+  if (x <= points.first.$1) return points.first.$2;
+  for (var i = 1; i < points.length; i++) {
+    final (x1, y1) = points[i];
+    if (x <= x1) {
+      final (x0, y0) = points[i - 1];
+      return y0 + (y1 - y0) * (x - x0) / (x1 - x0);
+    }
+  }
+  return points.last.$2;
+}
+
 /// The biggest size, between [min] and [max], at which [text] fits [box]
 /// in [style] without breaking a word, with its line height.
 ///

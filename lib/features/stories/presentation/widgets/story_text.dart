@@ -1,27 +1,40 @@
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/stories/domain/story.dart';
 import 'package:defyx_vpn/features/stories/domain/story_text_fit.dart';
+import 'package:defyx_vpn/features/stories/presentation/widgets/story_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// A text story's text on its color, in the space between the bars and the
-/// buttons (Figma Story#3–#5), as big as it fits.
+/// A text story's text on its color, inside its safe area between the bars
+/// and the buttons (Figma Story#3–#5): at the size its length asks for
+/// (storyTextSizeFor), smaller when that doesn't fit.
 class StoryTextLayer extends StatelessWidget {
   const StoryTextLayer({super.key, required this.story});
 
   final Story story;
 
-  /// The biggest and smallest sizes, in design points (Story#3 and below #5).
-  static const maxSize = 50.0;
+  /// The smallest size, in design points (below Story#5).
   static const minSize = 14.0;
+
+  /// Where the text may go: below the bars and ✕, above the buttons (they
+  /// sit 55 above the bottom inset and are 66 tall) with 30 to spare, and
+  /// 24 from the sides.
+  static EdgeInsets safeArea(BuildContext context) {
+    final padding = MediaQuery.paddingOf(context);
+    return EdgeInsets.fromLTRB(
+      24.w,
+      padding.top + 78.h,
+      24.w,
+      padding.bottom + 55.h + StoryCircleButton.size.w + 30.h,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final top = MediaQuery.paddingOf(context).top + 8.h;
     return ColoredBox(
       color: story.look.background,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(24.w, top + 70.h, 24.w, 151.h),
+        padding: safeArea(context),
         child: LayoutBuilder(
           builder: (context, box) => _fitted(context, box.biggest),
         ),
@@ -41,7 +54,7 @@ class StoryTextLayer extends StatelessWidget {
       box: box,
       direction: Directionality.of(context),
       min: minSize.sp,
-      max: maxSize.sp,
+      max: storyTextSizeFor(story.text).sp,
     );
     // Shrinks as a whole only when even the smallest size is too big.
     return Align(
