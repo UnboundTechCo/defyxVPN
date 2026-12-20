@@ -3,6 +3,9 @@ import 'package:defyx_vpn/features/home/application/tip_events.dart';
 import 'package:defyx_vpn/features/stories/application/story_marks.dart';
 import 'package:defyx_vpn/features/stories/domain/story.dart';
 import 'package:defyx_vpn/features/stories/presentation/story_keys.dart';
+import 'package:defyx_vpn/features/stories/presentation/story_pause.dart';
+import 'package:defyx_vpn/features/stories/presentation/when_route_shown.dart';
+import 'package:defyx_vpn/features/stories/presentation/widgets/story_hold_hint.dart';
 import 'package:defyx_vpn/features/stories/presentation/widgets/story_media.dart';
 import 'package:defyx_vpn/features/stories/presentation/widgets/story_page.dart';
 import 'package:defyx_vpn/features/stories/presentation/widgets/story_page_actions.dart';
@@ -11,8 +14,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Plays [stories] one after another from [initialIndex] and closes after
-/// the last. A text story stays for its [Story.duration]; a picture or
-/// video waits until it is on screen, then stays for its own length.
+/// the last, once the page has come in. A text story stays for its
+/// [Story.duration]; a picture or video waits until it is on screen, then
+/// stays for its own length.
 ///
 /// Every story shown is marked seen, so it is not shown again. Likes,
 /// mutes, skips and opened links go to [TipEvents] for the Growth Center's
@@ -47,25 +51,25 @@ class _StoryViewerState extends ConsumerState<StoryViewer>
   final FocusNode _likeFocus = FocusNode(debugLabel: 'story like');
   late final List<Story> _stories = [...widget.stories];
   late int _index = widget.initialIndex.clamp(0, _stories.length - 1);
-  bool _held = false;
-  bool _asking = false;
-  bool _away = false;
-  bool _waiting = false;
+  late final StoryPause _pause = StoryPause(_progress);
   bool _closed = false;
+  VoidCallback _stopWaiting = () {};
 
   TipEvents get _events => widget.tipEvents ?? StoryViewer._appTipEvents;
   Story get _story => _stories[_index];
   String get _language => Localizations.localeOf(context).languageCode;
-  bool get _running => !_held && !_asking && !_away && !_waiting;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _start());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _stopWaiting = whenRouteShown(context, _start),
+    );
   }
 
   @override
   void dispose() {
+    _stopWaiting();
     _events.hidden();
     _progress.dispose();
     _pageFocus.dispose();
@@ -81,14 +85,14 @@ class _StoryViewerState extends ConsumerState<StoryViewer>
     _progress
       ..duration = _story.duration
       ..value = 0;
-    _setPaused(waiting: _story.kind != StoryKind.text);
+    _setPaused((p) => p.waiting = _story.kind != StoryKind.text);
   }
 
   /// A picture or video is on screen: it stays for [length].
   void _mediaReady(Duration length) {
     if (_closed) return;
     _progress.duration = length;
-    _setPaused(waiting: false);
+    _setPaused((p) => p.waiting = false);
   }
 
   void _go(int index) {
@@ -96,7 +100,7 @@ class _StoryViewerState extends ConsumerState<StoryViewer>
     if (index >= _stories.length) return _close();
     setState(() {
       _index = index < 0 ? 0 : index;
-      _asking = false;
+      _pause.asking = false;
     });
     _start();
   }
@@ -113,20 +117,13 @@ class _StoryViewerState extends ConsumerState<StoryViewer>
     Navigator.of(context).maybePop();
   }
 
-  /// Runs the bar unless the user holds the story, answers the toast or
-  /// reads the link, or the story's picture or video is still loading.
-  void _setPaused({bool? held, bool? asking, bool? away, bool? waiting}) {
-    setState(() {
-      _held = held ?? _held;
-      _asking = asking ?? _asking;
-      _away = away ?? _away;
-      _waiting = waiting ?? _waiting;
-    });
-    if (!_running) {
-      _progress.stop();
-    } else if (!_progress.isCompleted) {
-      _progress.forward();
-    }
+  /// Applies [change] to what holds the bar ([StoryPause]).
+  void _setPaused(void Function(StoryPause pause) change) =>
+      setState(() => _pause.change(change));
+
+  void _hold(bool held) {
+    if (held) ref.read(storyMarksProvider.notifier).learnPause();
+    _setPaused((p) => p.held = held);
   }
 
   void _like() {
@@ -152,9 +149,9 @@ class _StoryViewerState extends ConsumerState<StoryViewer>
 
   Future<void> _readMore(String link) async {
     logTipLinkOpened(_story.hint, link, language: _language);
-    _setPaused(away: true);
+    _setPaused((p) => p.away = true);
     await (widget.onOpenLink ?? openLink)(link);
-    if (mounted) _setPaused(away: false);
+    if (mounted) _setPaused((p) => p.away = false);
   }
 
   @override
@@ -177,19 +174,23 @@ class _StoryViewerState extends ConsumerState<StoryViewer>
         count: _stories.length,
         progress: _progress,
         liked: marks?.liked.contains(_story.id) ?? false,
-        asking: _asking,
-        playing: _running,
+        asking: _pause.asking,
+        playing: _pause.running,
         onMediaReady: _mediaReady,
         likeFocus: _likeFocus,
+        showHoldHint: showStoryHoldHint(
+          marks,
+          first: _index == widget.initialIndex,
+        ),
         actions: StoryPageActions(
           previous: () => _go(_index - 1),
           next: _skip,
-          hold: (held) => _setPaused(held: held),
+          hold: _hold,
           close: _close,
           like: _like,
-          mute: () => _setPaused(asking: true),
+          mute: () => _setPaused((p) => p.asking = true),
           confirmMute: _confirmMute,
-          cancelMute: () => _setPaused(asking: false),
+          cancelMute: () => _setPaused((p) => p.asking = false),
           readMore: link == null ? null : () => _readMore(link),
         ),
       ),

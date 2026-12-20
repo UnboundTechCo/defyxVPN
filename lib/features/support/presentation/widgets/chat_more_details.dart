@@ -9,9 +9,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 const assistantPrivacyUrl =
     'https://defyxvpn.com/privacy-policy#defyx-assistant';
 
-/// "More details" under the chat's text field. Closed it is one quiet line,
-/// so the chat keeps the room; opened it shows that the answers come from AI
-/// and can be wrong, and the privacy policy. What the chat may use is set in
+/// "AI Answers can be wrong!" and an underlined "More details" under the
+/// chat's text field. Closed it is one quiet line, so the chat keeps the
+/// room; opened it shows that the answers come from AI and can be wrong,
+/// and the privacy policy. What the chat may use is set in
 /// Settings › Diagnostics & Experiments.
 class ChatMoreDetails extends StatefulWidget {
   const ChatMoreDetails({super.key});
@@ -37,32 +38,39 @@ class _ChatMoreDetailsState extends State<ChatMoreDetails> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: TvFocusable(
-              key: const ValueKey('chat-more-details'),
-              onTap: () => setState(() => _open = !_open),
-              borderRadius: BorderRadius.circular(8.r),
-              child: Semantics(
-                button: true,
-                expanded: _open,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(l10n.assistantMoreDetails, style: style),
-                      Icon(
-                        _open
-                            ? Icons.keyboard_arrow_up_rounded
-                            : Icons.keyboard_arrow_down_rounded,
-                        size: 14.sp,
-                        color: ChatColors.inkMuted,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  l10n.assistantAiShortNotice,
+                  key: const ValueKey('chat-ai-short-notice'),
+                  style: style,
+                ),
+              ),
+              TvFocusable(
+                key: const ValueKey('chat-more-details'),
+                onTap: () => setState(() => _open = !_open),
+                borderRadius: BorderRadius.circular(8.r),
+                child: Semantics(
+                  button: true,
+                  expanded: _open,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 4.w,
+                      vertical: 4.h,
+                    ),
+                    child: Text(
+                      l10n.assistantMoreDetails,
+                      style: style.copyWith(
+                        decoration: TextDecoration.underline,
+                        decorationColor: ChatColors.inkMuted,
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
           AnimatedSize(
             duration: const Duration(milliseconds: 200),

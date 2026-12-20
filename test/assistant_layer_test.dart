@@ -39,7 +39,7 @@ void main() {
     expect(assistantButton, findsOneWidget);
   });
 
-  testWidgets('the chevron pinned at the top of the chat closes it', (
+  testWidgets('the chevron pinned at the top start of the chat closes it', (
     tester,
   ) async {
     final container = await pumpAssistantLayer(
@@ -51,12 +51,13 @@ void main() {
 
     final close = find.byKey(const ValueKey('assistant-close'));
     expect(close, findsOneWidget);
-    // Inside the card, at its top.
+    // Inside the card, at its top start corner (left in English).
     final panel = tester.getRect(assistantPanel);
     final chevron = tester.getRect(close);
     expect(chevron.top, greaterThanOrEqualTo(panel.top));
     expect(chevron.top - panel.top, lessThan(20));
-    expect(chevron.center.dx, closeTo(panel.center.dx, 1));
+    expect(chevron.left, greaterThanOrEqualTo(panel.left));
+    expect(chevron.left - panel.left, lessThan(20));
 
     await tester.tap(close);
     await tester.pumpAndSettle();

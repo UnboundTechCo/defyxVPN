@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:defyx_vpn/features/premium/domain/sign_in_tokens.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/installed_app.dart';
 import 'package:defyx_vpn/features/vpn/domain/security_report.dart';
 
@@ -24,11 +25,12 @@ abstract interface class AppWindowPort {
   Future<void> startupDone();
 }
 
-/// Signing in through the VPN core. Each returns the account's token;
-/// [device] is this device as JSON (id, OS, name). A refusal throws.
+/// Signing in through the VPN core. Each returns the account's tokens;
+/// [device] is this device as JSON (id, OS, name, token mode). A refusal
+/// throws.
 abstract interface class AccountLoginPort {
-  Future<String> login(String email, String password, String device);
-  Future<String> loginByCode(String code, String device);
+  Future<SignInTokens> login(String email, String password, String device);
+  Future<SignInTokens> loginByCode(String code, String device);
 }
 
 /// The flowline as the VPN core fetches, caches and verifies it.

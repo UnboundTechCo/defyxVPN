@@ -13,27 +13,42 @@ Matcher _apiError(String message) => throwsA(
 );
 
 void main() {
-  group('coreLoginToken', () {
+  group('coreLoginTokens', () {
     test('returns the token from the core result', () {
-      expect(coreLoginToken('{"access_token":"jwt"}'), 'jwt');
+      final tokens = coreLoginTokens('{"access_token":"jwt"}');
+      expect(tokens.accessToken, 'jwt');
+      expect(tokens.refreshToken, isNull);
+      expect(tokens.expiresIn, isNull);
+    });
+
+    test('returns the refresh token and lifetime of a refresh-mode login', () {
+      final tokens = coreLoginTokens(
+        '{"access_token":"jwt","refresh_token":"r.1.sig",'
+        '"expires_in":900,"refresh_expires_in":5184000}',
+      );
+      expect(tokens.accessToken, 'jwt');
+      expect(tokens.refreshToken, 'r.1.sig');
+      expect(tokens.expiresIn, 900);
     });
 
     test('throws the exact error the core reports', () {
       expect(
-        () => coreLoginToken('{"error":"Invalid login code"}'),
+        () => coreLoginTokens('{"error":"Invalid login code"}'),
         _apiError('Invalid login code'),
       );
     });
 
     test('keeps working with a core that returns a bare token', () {
-      expect(coreLoginToken('eyJhbGciOiJIUzI1NiJ9.e30.sig'), isNotEmpty);
+      final tokens = coreLoginTokens('eyJhbGciOiJIUzI1NiJ9.e30.sig');
+      expect(tokens.accessToken, 'eyJhbGciOiJIUzI1NiJ9.e30.sig');
+      expect(tokens.refreshToken, isNull);
     });
 
     test('returns no token when the core gives nothing usable', () {
-      expect(coreLoginToken(null), '');
-      expect(coreLoginToken(''), '');
-      expect(coreLoginToken('{not json'), '');
-      expect(coreLoginToken('{"error":"  "}'), '');
+      expect(coreLoginTokens(null).accessToken, '');
+      expect(coreLoginTokens('').accessToken, '');
+      expect(coreLoginTokens('{not json').accessToken, '');
+      expect(coreLoginTokens('{"error":"  "}').accessToken, '');
     });
   });
 

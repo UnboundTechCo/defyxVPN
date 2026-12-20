@@ -956,6 +956,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get storyReadMore => 'Подробнее';
 
   @override
+  String get storyHoldToPause => 'Удерживай, чтобы остановить';
+
+  @override
   String get storyLike => 'Нравится';
 
   @override
@@ -1100,7 +1103,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get insightsCheckInfoNoDnsLeaks =>
-      'Проверяет, что ни один запрос не уходит мимо туннеля. Эта проверка скоро появится, поэтому пока не выполняется.';
+      'Проверяет, что ни один запрос адреса сайта не уходит мимо туннеля к вашему провайдеру. Пока вы подключены, Defyx проверяет это собственным сервисом; до завершения проверки отметки нет.';
 
   @override
   String get insightsCheckInfoLocation =>
@@ -1146,16 +1149,19 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ассистент Defyx входит в премиум: быстрые ответы от нашего ИИ и тикет в поддержку, когда нужен человек.';
 
   @override
-  String get assistantShareDetails => 'Передавать данные аккаунта и устройства';
+  String get assistantShareDetails => 'Передавать данные устройства';
 
   @override
-  String get assistantHelpImprove => 'Помогать улучшать ассистента';
+  String get assistantHelpImprove => 'Помогать улучшать ИИ';
 
   @override
   String get settingsAssistantSection => 'Ассистент';
 
   @override
   String get assistantSharingSettings => 'Настройки передачи данных';
+
+  @override
+  String get assistantAiShortNotice => 'Ответы ИИ могут быть ошибочными!';
 
   @override
   String get assistantMoreDetails => 'Подробнее';
@@ -1190,4 +1196,37 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get assistantTeaserAnswer =>
       'Попробуйте другой способ подключения в настройках и подключитесь снова. Если не поможет, наша команда разберётся.';
+
+  @override
+  String get insightsTitleConnectedPassed => 'Вы подключены к VPN';
+
+  @override
+  String get insightsTitleConnectedFailed => 'Вы не подключены к VPN';
+
+  @override
+  String get insightsTitleDnsActivePassed => 'DNS включён';
+
+  @override
+  String get insightsTitleDnsActiveFailed => 'DNS выключен';
+
+  @override
+  String get insightsTitleNoDnsLeaksPassed => 'Утечек DNS нет';
+
+  @override
+  String get insightsTitleNoDnsLeaksFailed => 'Есть утечка DNS';
+
+  @override
+  String get insightsTitleLocationPassed => 'Ваше местоположение скрыто';
+
+  @override
+  String get insightsTitleLocationFailed => 'Ваше местоположение видно';
+
+  @override
+  String get insightsTitleIpHiddenPassed => 'Ваш IP скрыт';
+
+  @override
+  String get insightsTitleIpHiddenFailed => 'Ваш IP виден';
+
+  @override
+  String get confirm => 'Подтвердить';
 }

@@ -5,6 +5,8 @@
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_explore_button.dart';
+import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -51,6 +53,22 @@ void main() {
 
     await _scrollBy(tester, 120);
     expect(tester.getRect(_button), before);
+  });
+
+  testWidgets('the nav bar\'s height, corners and bottom gap, so it covers '
+      'the bar', (tester) async {
+    final router = premiumRouter(DefyxVPNRoutes.premium.route);
+    await pumpPremium(tester, router, loggedIn: true);
+    final pill = tester.widget<Container>(
+      find.descendant(of: _button, matching: find.byType(Container)).first,
+    );
+    final corners = (pill.decoration! as BoxDecoration).borderRadius;
+    expect(corners, BorderRadius.circular(100));
+    expect(
+      tester.getSize(_button).height,
+      NavBarMetrics.barHeight(defaultTargetPlatform),
+    );
+    expect(PremiumExploreButton.bottomGap, NavBarMetrics.bottomPadding);
   });
 
   testWidgets('the × fades out as the page scrolls, and back at the top', (

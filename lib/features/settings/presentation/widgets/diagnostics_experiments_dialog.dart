@@ -4,6 +4,8 @@ import 'package:defyx_vpn/core/config/app_features.dart';
 import 'package:defyx_vpn/core/platform/haptics_provider.dart';
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
+import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/diagnostics/diagnostics_assistant_rows.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/diagnostics/diagnostics_language_row.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/diagnostics/diagnostics_rows.dart';
@@ -43,6 +45,10 @@ class _DiagnosticsExperimentsDialogState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final hapticsEnabled = ref.watch(hapticsProvider);
+    ref.watch(settingsProvider);
+    final autoReconnectEnabled = ref
+        .read(settingsProvider.notifier)
+        .isHealthCheckEnabled();
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
@@ -85,6 +91,17 @@ class _DiagnosticsExperimentsDialogState
                             .setEnabled(value),
                       ),
                     ],
+                    SizedBox(height: 12.h),
+                    DiagnosticsSwitchRow(
+                      label: l10n.settingsAutoReconnect,
+                      value: autoReconnectEnabled,
+                      onChanged: (_) => ref
+                          .read(settingsProvider.notifier)
+                          .toggleSetting(
+                            SettingsGroupId.trafficControl,
+                            SettingsItemId.healthCheck,
+                          ),
+                    ),
                     if (TelemetryConsent.isSupported) ...[
                       SizedBox(height: 12.h),
                       DiagnosticsSwitchRow(

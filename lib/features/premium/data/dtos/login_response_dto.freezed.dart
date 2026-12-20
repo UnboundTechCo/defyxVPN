@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$LoginResponse {
 
-@JsonKey(name: 'access_token') String get accessToken;
+@JsonKey(name: 'access_token') String get accessToken;@JsonKey(name: 'refresh_token', includeIfNull: false) String? get refreshToken;@JsonKey(name: 'expires_in', includeIfNull: false) int? get expiresIn;
 /// Create a copy of LoginResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $LoginResponseCopyWith<LoginResponse> get copyWith => _$LoginResponseCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as LoginResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginResponse&&(identical(other.accessToken, _this.accessToken) || other.accessToken == _this.accessToken));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginResponse&&(identical(other.accessToken, _this.accessToken) || other.accessToken == _this.accessToken)&&(identical(other.refreshToken, _this.refreshToken) || other.refreshToken == _this.refreshToken)&&(identical(other.expiresIn, _this.expiresIn) || other.expiresIn == _this.expiresIn));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as LoginResponse;
-  return Object.hash(runtimeType,_this.accessToken);
+  return Object.hash(runtimeType,_this.accessToken,_this.refreshToken,_this.expiresIn);
 }
 
 @override
 String toString() {
   final _this = this as LoginResponse;
-  return 'LoginResponse(accessToken: ${_this.accessToken})';
+  return 'LoginResponse(accessToken: ${_this.accessToken}, refreshToken: ${_this.refreshToken}, expiresIn: ${_this.expiresIn})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $LoginResponseCopyWith<$Res>  {
   factory $LoginResponseCopyWith(LoginResponse value, $Res Function(LoginResponse) _then) = _$LoginResponseCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'access_token') String accessToken
+@JsonKey(name: 'access_token') String accessToken,@JsonKey(name: 'refresh_token', includeIfNull: false) String? refreshToken,@JsonKey(name: 'expires_in', includeIfNull: false) int? expiresIn
 });
 
 
@@ -71,10 +71,12 @@ class _$LoginResponseCopyWithImpl<$Res>
 
 /// Create a copy of LoginResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? accessToken = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? accessToken = null,Object? refreshToken = freezed,Object? expiresIn = freezed,}) {
   return _then(LoginResponse(
 accessToken: null == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
-as String,
+as String,refreshToken: freezed == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
+as String?,expiresIn: freezed == expiresIn ? _self.expiresIn : expiresIn // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
@@ -159,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'access_token')  String accessToken)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'access_token')  String accessToken, @JsonKey(name: 'refresh_token', includeIfNull: false)  String? refreshToken, @JsonKey(name: 'expires_in', includeIfNull: false)  int? expiresIn)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LoginResponse() when $default != null:
-return $default(_that.accessToken);case _:
+return $default(_that.accessToken,_that.refreshToken,_that.expiresIn);case _:
   return orElse();
 
 }
@@ -180,10 +182,10 @@ return $default(_that.accessToken);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'access_token')  String accessToken)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'access_token')  String accessToken, @JsonKey(name: 'refresh_token', includeIfNull: false)  String? refreshToken, @JsonKey(name: 'expires_in', includeIfNull: false)  int? expiresIn)  $default,) {final _that = this;
 switch (_that) {
 case _LoginResponse():
-return $default(_that.accessToken);case _:
+return $default(_that.accessToken,_that.refreshToken,_that.expiresIn);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +202,10 @@ return $default(_that.accessToken);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'access_token')  String accessToken)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'access_token')  String accessToken, @JsonKey(name: 'refresh_token', includeIfNull: false)  String? refreshToken, @JsonKey(name: 'expires_in', includeIfNull: false)  int? expiresIn)?  $default,) {final _that = this;
 switch (_that) {
 case _LoginResponse() when $default != null:
-return $default(_that.accessToken);case _:
+return $default(_that.accessToken,_that.refreshToken,_that.expiresIn);case _:
   return null;
 
 }
@@ -214,11 +216,13 @@ return $default(_that.accessToken);case _:
 /// @nodoc
 @JsonSerializable()
 
-class _LoginResponse implements LoginResponse {
-  const _LoginResponse({@JsonKey(name: 'access_token') required this.accessToken});
+class _LoginResponse extends LoginResponse {
+  const _LoginResponse({@JsonKey(name: 'access_token') required this.accessToken, @JsonKey(name: 'refresh_token', includeIfNull: false) this.refreshToken, @JsonKey(name: 'expires_in', includeIfNull: false) this.expiresIn}): super._();
   factory _LoginResponse.fromJson(Map<String, dynamic> json) => _$LoginResponseFromJson(json);
 
 @override@JsonKey(name: 'access_token') final  String accessToken;
+@override@JsonKey(name: 'refresh_token', includeIfNull: false) final  String? refreshToken;
+@override@JsonKey(name: 'expires_in', includeIfNull: false) final  int? expiresIn;
 
 /// Create a copy of LoginResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -233,18 +237,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoginResponse&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoginResponse&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken)&&(identical(other.expiresIn, expiresIn) || other.expiresIn == expiresIn));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,accessToken);
+    return Object.hash(runtimeType,accessToken,refreshToken,expiresIn);
 }
 
 @override
 String toString() {
-    return 'LoginResponse(accessToken: $accessToken)';
+    return 'LoginResponse(accessToken: $accessToken, refreshToken: $refreshToken, expiresIn: $expiresIn)';
 }
 
 
@@ -255,7 +259,7 @@ abstract mixin class _$LoginResponseCopyWith<$Res> implements $LoginResponseCopy
   factory _$LoginResponseCopyWith(_LoginResponse value, $Res Function(_LoginResponse) _then) = __$LoginResponseCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'access_token') String accessToken
+@JsonKey(name: 'access_token') String accessToken,@JsonKey(name: 'refresh_token', includeIfNull: false) String? refreshToken,@JsonKey(name: 'expires_in', includeIfNull: false) int? expiresIn
 });
 
 
@@ -272,10 +276,12 @@ class __$LoginResponseCopyWithImpl<$Res>
 
 /// Create a copy of LoginResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? accessToken = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? accessToken = null,Object? refreshToken = freezed,Object? expiresIn = freezed,}) {
   return _then(_LoginResponse(
 accessToken: null == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
-as String,
+as String,refreshToken: freezed == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
+as String?,expiresIn: freezed == expiresIn ? _self.expiresIn : expiresIn // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 

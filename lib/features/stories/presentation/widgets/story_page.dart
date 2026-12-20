@@ -1,5 +1,6 @@
 import 'package:defyx_vpn/features/stories/domain/story.dart';
 import 'package:defyx_vpn/features/stories/presentation/widgets/story_bottom_bar.dart';
+import 'package:defyx_vpn/features/stories/presentation/widgets/story_hold_hint.dart';
 import 'package:defyx_vpn/features/stories/presentation/widgets/story_media.dart';
 import 'package:defyx_vpn/features/stories/presentation/widgets/story_mute_toast.dart';
 import 'package:defyx_vpn/features/stories/presentation/widgets/story_page_actions.dart';
@@ -13,7 +14,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 /// One story full screen (Figma "Story#1–#5"): its video, picture or text,
 /// the bars and ✕ at the top, read more, bell and heart at the bottom, and
-/// the "don't show again?" toast while [asking].
+/// the "don't show again?" toast while [asking], and "Hold to pause" under
+/// the bars while [showHoldHint].
 ///
 /// A video plays while [playing]; a picture or video story reports through
 /// [onMediaReady] how long to stay once it is on screen.
@@ -33,6 +35,7 @@ class StoryPage extends StatelessWidget {
     this.playing = true,
     this.onMediaReady,
     this.likeFocus,
+    this.showHoldHint = false,
   });
 
   final Story story;
@@ -45,6 +48,7 @@ class StoryPage extends StatelessWidget {
   final bool playing;
   final ValueChanged<Duration>? onMediaReady;
   final FocusNode? likeFocus;
+  final bool showHoldHint;
 
   @override
   Widget build(BuildContext context) {
@@ -125,6 +129,16 @@ class StoryPage extends StatelessWidget {
                 likeFocus: likeFocus,
               ),
             ),
+            if (showHoldHint && !asking)
+              Positioned(
+                top: top + 36.h,
+                left: 24.w,
+                right: 24.w,
+                child: Directionality(
+                  textDirection: textDirection,
+                  child: const StoryHoldHint(),
+                ),
+              ),
             if (asking)
               Positioned(
                 top: top - 1.h,

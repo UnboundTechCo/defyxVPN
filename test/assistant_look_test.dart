@@ -50,10 +50,17 @@ void main() {
     final send = tester.getRect(find.byKey(const ValueKey('chat-send')));
     expect(send.height, closeTo(field.height, 0.5));
     expect(send.center.dy, closeTo(field.center.dy, 0.5));
+    // The field draws its border around its content: a minimum height on
+    // the decoration would make its box taller than the border it draws.
+    final decoration = tester
+        .widget<TextField>(find.byKey(const ValueKey('chat-input')))
+        .decoration!;
+    expect(decoration.constraints, isNull);
   });
 
-  testWidgets('in Persian the Settings assistant rows are mirrored; the '
-      'other switches stay on the right', (tester) async {
+  testWidgets('in Persian all of the dialog\'s switch rows are mirrored', (
+    tester,
+  ) async {
     await _pumpSettingsRows(tester, const Locale('fa'));
     Rect toggleOf(String key) => tester.getRect(
       find.descendant(
@@ -63,8 +70,9 @@ void main() {
     );
     expect(toggleOf('settings-share-details').center.dx, lessThan(100));
     expect(toggleOf('settings-help-improve').center.dx, lessThan(100));
-    expect(toggleOf('haptics').center.dx, greaterThan(293));
+    expect(toggleOf('haptics').center.dx, lessThan(100));
     expect(find.text('دستیار'), findsOneWidget);
+    expect(find.textContaining('اطلاعات دستگاه'), findsOneWidget);
   });
 
   testWidgets('the Settings assistant rows sit under "ASSISTANT"', (

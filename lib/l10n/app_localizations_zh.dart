@@ -900,6 +900,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyReadMore => '了解更多';
 
   @override
+  String get storyHoldToPause => '长按暂停';
+
+  @override
   String get storyLike => '喜欢';
 
   @override
@@ -1038,7 +1041,8 @@ class AppLocalizationsZh extends AppLocalizations {
       '网站域名通过隧道解析，而不是由你的网络服务商解析，所以它看不到你打开了哪些网站。';
 
   @override
-  String get insightsCheckInfoNoDnsLeaks => '确保没有任何查询绕过隧道。此项检测即将推出，所以暂未检查。';
+  String get insightsCheckInfoNoDnsLeaks =>
+      '确保查询网站地址时不会绕过隧道发给你的网络服务商。连接后，Defyx 会用自己的服务检测；检测完成前不会打勾。';
 
   @override
   String get insightsCheckInfoLocation => '网站看到的是另一个国家，而不是你所在的国家。';
@@ -1081,16 +1085,19 @@ class AppLocalizationsZh extends AppLocalizations {
       'Defyx 助手是高级版功能：由我们的 AI 快速解答，需要人工时还可以向支持团队提交工单。';
 
   @override
-  String get assistantShareDetails => '共享我的账户和设备信息';
+  String get assistantShareDetails => '共享设备信息';
 
   @override
-  String get assistantHelpImprove => '帮助改进助手';
+  String get assistantHelpImprove => '帮助改进 AI';
 
   @override
   String get settingsAssistantSection => '助手';
 
   @override
   String get assistantSharingSettings => '共享设置';
+
+  @override
+  String get assistantAiShortNotice => 'AI 回答可能有误！';
 
   @override
   String get assistantMoreDetails => '更多详情';
@@ -1121,4 +1128,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get assistantTeaserAnswer => '在设置里换一种连接方式，然后重新连接。如果还是不行，我们的团队会帮您查看。';
+
+  @override
+  String get insightsTitleConnectedPassed => '已连接 VPN';
+
+  @override
+  String get insightsTitleConnectedFailed => '未连接 VPN';
+
+  @override
+  String get insightsTitleDnsActivePassed => 'DNS 已启用';
+
+  @override
+  String get insightsTitleDnsActiveFailed => 'DNS 已停用';
+
+  @override
+  String get insightsTitleNoDnsLeaksPassed => '无 DNS 泄漏';
+
+  @override
+  String get insightsTitleNoDnsLeaksFailed => 'DNS 正在泄漏';
+
+  @override
+  String get insightsTitleLocationPassed => '你的位置已隐藏';
+
+  @override
+  String get insightsTitleLocationFailed => '你的位置已暴露';
+
+  @override
+  String get insightsTitleIpHiddenPassed => '你的 IP 已隐藏';
+
+  @override
+  String get insightsTitleIpHiddenFailed => '你的 IP 已暴露';
+
+  @override
+  String get confirm => '确认';
 }

@@ -76,5 +76,13 @@ void main() {
     expect(find.byType(InsightsExplainer), findsOneWidget);
     expect(find.byType(InfoSheetFrame), findsOneWidget);
     expect(find.byType(InfoSheetDoneButton), findsOneWidget);
+    // Off TV the button isn't focused, so it isn't drawn raised, like the
+    // subscription usage sheet's.
+    expect(
+      tester
+          .widget<InfoSheetDoneButton>(find.byType(InfoSheetDoneButton))
+          .autofocus,
+      isFalse,
+    );
   });
 }

@@ -948,6 +948,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyReadMore => 'Read more';
 
   @override
+  String get storyHoldToPause => 'Hold to pause';
+
+  @override
   String get storyLike => 'Like';
 
   @override
@@ -1092,7 +1095,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insightsCheckInfoNoDnsLeaks =>
-      'Makes sure no lookup slips out past the tunnel. This test is coming soon, so it isn\'t checked yet.';
+      'Makes sure no website lookup slips out past the tunnel to your internet provider. While you\'re connected, Defyx tests this with its own service; until the test has run, the check stays unticked.';
 
   @override
   String get insightsCheckInfoLocation =>
@@ -1139,16 +1142,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Defyx Assistant is part of Premium: quick answers from our AI, and a support ticket to our team when you need a person.';
 
   @override
-  String get assistantShareDetails => 'Share my account and device details';
+  String get assistantShareDetails => 'Share device info';
 
   @override
-  String get assistantHelpImprove => 'Help improve the assistant';
+  String get assistantHelpImprove => 'Help improve AI';
 
   @override
   String get settingsAssistantSection => 'Assistant';
 
   @override
   String get assistantSharingSettings => 'Sharing settings';
+
+  @override
+  String get assistantAiShortNotice => 'AI Answers can be wrong!';
 
   @override
   String get assistantMoreDetails => 'More details';
@@ -1182,4 +1188,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get assistantTeaserAnswer =>
       'Try another connection method in Settings, then connect again. If it still doesn\'t work, our team can take a look.';
+
+  @override
+  String get insightsTitleConnectedPassed => 'You\'re connected to a VPN';
+
+  @override
+  String get insightsTitleConnectedFailed => 'You\'re not connected to a VPN';
+
+  @override
+  String get insightsTitleDnsActivePassed => 'DNS is enabled';
+
+  @override
+  String get insightsTitleDnsActiveFailed => 'DNS is disabled';
+
+  @override
+  String get insightsTitleNoDnsLeaksPassed => 'No DNS leaks';
+
+  @override
+  String get insightsTitleNoDnsLeaksFailed => 'Your DNS is leaking';
+
+  @override
+  String get insightsTitleLocationPassed => 'Your location is hidden';
+
+  @override
+  String get insightsTitleLocationFailed => 'Your location is exposed';
+
+  @override
+  String get insightsTitleIpHiddenPassed => 'Your IP is hidden';
+
+  @override
+  String get insightsTitleIpHiddenFailed => 'Your IP is exposed';
+
+  @override
+  String get confirm => 'Confirm';
 }

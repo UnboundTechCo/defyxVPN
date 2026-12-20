@@ -940,6 +940,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get storyReadMore => 'بیشتر بخون';
 
   @override
+  String get storyHoldToPause => 'نگه دار تا وایسه';
+
+  @override
   String get storyLike => 'دوستش دارم';
 
   @override
@@ -1083,7 +1086,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get insightsCheckInfoNoDnsLeaks =>
-      'چک می‌کنه هیچ درخواستی از کنار تونل بیرون نره. این تست به‌زودی میاد، واسه همین هنوز چک نشده.';
+      'چک می‌کنه هیچ درخواستی برای پیدا کردن سایت‌ها از کنار تونل به اینترنت‌دهنده‌ت نرسه. وقتی وصلی، دیفیکس اینو با سرویس خودش تست می‌کنه؛ تا تست انجام نشده، تیک نمی‌خوره.';
 
   @override
   String get insightsCheckInfoLocation =>
@@ -1130,16 +1133,19 @@ class AppLocalizationsFa extends AppLocalizations {
       'دستیار دیفیکس جزو پریمیومه: جواب سریع از هوش مصنوعی‌مون، و هر وقت لازم شد تیکت به تیم پشتیبانی.';
 
   @override
-  String get assistantShareDetails => 'اطلاعات حساب و دستگاهم رو بفرست';
+  String get assistantShareDetails => 'اطلاعات دستگاه رو بفرست';
 
   @override
-  String get assistantHelpImprove => 'به بهتر شدن دستیار کمک کن';
+  String get assistantHelpImprove => 'به بهتر شدن هوش مصنوعی کمک کن';
 
   @override
   String get settingsAssistantSection => 'دستیار';
 
   @override
   String get assistantSharingSettings => 'تنظیمات اشتراک‌گذاری';
+
+  @override
+  String get assistantAiShortNotice => 'جواب‌های هوش مصنوعی ممکنه اشتباه باشن!';
 
   @override
   String get assistantMoreDetails => 'جزئیات بیشتر';
@@ -1174,4 +1180,37 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get assistantTeaserAnswer =>
       'از تنظیمات یه روش اتصال دیگه رو امتحان کن و دوباره وصل شو. اگه باز درست نشد، تیم پشتیبانی بررسیش می‌کنه.';
+
+  @override
+  String get insightsTitleConnectedPassed => 'به VPN وصلی';
+
+  @override
+  String get insightsTitleConnectedFailed => 'به VPN وصل نیستی';
+
+  @override
+  String get insightsTitleDnsActivePassed => 'DNS فعاله';
+
+  @override
+  String get insightsTitleDnsActiveFailed => 'DNS غیرفعاله';
+
+  @override
+  String get insightsTitleNoDnsLeaksPassed => 'DNS نشت نمی‌کنه';
+
+  @override
+  String get insightsTitleNoDnsLeaksFailed => 'DNS داره نشت می‌کنه';
+
+  @override
+  String get insightsTitleLocationPassed => 'موقعیتت مخفیه';
+
+  @override
+  String get insightsTitleLocationFailed => 'موقعیتت معلومه';
+
+  @override
+  String get insightsTitleIpHiddenPassed => 'IPت مخفیه';
+
+  @override
+  String get insightsTitleIpHiddenFailed => 'IPت معلومه';
+
+  @override
+  String get confirm => 'تأیید';
 }

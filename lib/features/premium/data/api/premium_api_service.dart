@@ -1,9 +1,12 @@
 import 'dart:io';
 
+import 'package:defyx_vpn/features/premium/data/api/fresh_token_interceptor.dart';
 import 'package:defyx_vpn/features/premium/data/api/premium_api_errors.dart';
 import 'package:defyx_vpn/features/premium/data/dtos/balance_dto.dart';
 import 'package:defyx_vpn/features/premium/data/dtos/plans_dto.dart';
 import 'package:defyx_vpn/features/premium/data/dtos/login_response_dto.dart';
+import 'package:defyx_vpn/features/premium/domain/access_token_source.dart';
+import 'package:defyx_vpn/features/premium/domain/sign_in_tokens.dart';
 import 'package:defyx_vpn/features/premium/domain/subscription_usage_dto.dart';
 import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
 import 'package:dio/dio.dart';
@@ -15,7 +18,12 @@ class PremiumApiService {
   final String baseUrl;
   final String? token;
 
-  PremiumApiService({required this.baseUrl, this.token}) {
+  /// Signs requests with [tokens] when given (the app), else with [token].
+  PremiumApiService({
+    required this.baseUrl,
+    this.token,
+    AccessTokenSource? tokens,
+  }) {
     _dio = Dio(
       BaseOptions(
         baseUrl: baseUrl,
@@ -30,6 +38,9 @@ class PremiumApiService {
         sendTimeout: const Duration(seconds: 30),
       ),
     );
+    if (tokens != null) {
+      _dio.interceptors.add(FreshTokenInterceptor(_dio, tokens));
+    }
   }
 
   /// Runs [request], turning a Dio failure into the [ApiException] the
@@ -95,7 +106,9 @@ class PremiumApiService {
         'device_id': ?deviceId,
         'os': Platform.operatingSystem,
         'device_name': ?deviceName,
+        ...refreshTokenMode,
       },
+      options: FreshTokenInterceptor.withoutToken,
     );
     if (response.statusCode != 201) {
       throw const ApiException('Failed to login by Apple.');
@@ -132,7 +145,9 @@ class PremiumApiService {
         'unique_identifier': uniqueIdentifier,
         'os': Platform.operatingSystem,
         'device_name': ?deviceName,
+        ...refreshTokenMode,
       },
+      options: FreshTokenInterceptor.withoutToken,
     );
     if (response.statusCode != 201) {
       throw const ApiException('Failed to login in guest mode.');

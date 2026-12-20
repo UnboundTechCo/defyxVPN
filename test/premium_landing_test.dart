@@ -86,14 +86,22 @@ void main() {
     expect(find.text('home'), findsOneWidget);
   });
 
-  for (final (loggedIn, label) in [
-    (false, 'UNLOCK ACCESS'),
-    (true, "LET'S EXPLORE"),
+  // With Premium too, as designed.
+  for (final (loggedIn, premium, label) in [
+    (false, null, 'UNLOCK ACCESS'),
+    (true, null, "LET'S EXPLORE"),
+    (true, true, "LET'S EXPLORE"),
   ]) {
-    testWidgets('signed ${loggedIn ? 'in' : 'out'}: $label opens the '
+    testWidgets('signed ${loggedIn ? 'in' : 'out'}'
+        '${premium == true ? ', with Premium' : ''}: $label opens the '
         'plans in the marketplace, without the nav bar', (tester) async {
       final router = premiumRouter(DefyxVPNRoutes.premium.route);
-      final container = await pumpPremium(tester, router, loggedIn: loggedIn);
+      final container = await pumpPremium(
+        tester,
+        router,
+        loggedIn: loggedIn,
+        premium: premium,
+      );
       container.read(premiumTabProvider.notifier).state = PremiumTab.wallet;
 
       await tester.drag(
@@ -112,13 +120,4 @@ void main() {
       expect(find.byType(DefyxNavItem), findsNothing);
     });
   }
-
-  testWidgets('with Premium there is no button into the plans', (tester) async {
-    final router = premiumRouter(DefyxVPNRoutes.premium.route);
-    await pumpPremium(tester, router, loggedIn: true, premium: true);
-
-    expect(find.text("LET'S EXPLORE"), findsNothing);
-    expect(find.text('UNLOCK ACCESS'), findsNothing);
-    expect(_close, findsOneWidget);
-  });
 }
