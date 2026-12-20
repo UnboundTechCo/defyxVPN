@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/config/app_features.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/premium/presentation/screens/premium_landing_screen.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_landing_content.dart';
@@ -16,6 +17,9 @@ Finder _navItem(AppScreen screen) => find.byWidgetPredicate(
 );
 
 void main() {
+  // Written for the features this build hides.
+  setUp(AppFeatures.debugEnableAll);
+  tearDown(AppFeatures.debugReset);
   testWidgets('the crown opens Premium over the screen and its nav bar; '
       'the × closes it back there', (tester) async {
     final router = premiumRouter(DefyxVPNRoutes.main.route);

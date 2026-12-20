@@ -8,6 +8,7 @@ import 'package:defyx_vpn/app/app_frame.dart';
 import 'package:defyx_vpn/app/router/app_screen_provider.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/defyx_nav_item.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/nav_info_button.dart';
+import 'package:defyx_vpn/core/config/app_features.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
@@ -46,6 +47,9 @@ Finder _tab(AppScreen screen) => find.byWidgetPredicate(
 );
 
 void main() {
+  // Written for the features this build hides.
+  setUp(AppFeatures.debugEnableAll);
+  tearDown(AppFeatures.debugReset);
   for (final (name, size, insets) in _screens) {
     for (final language in ['en', 'fa']) {
       for (final (selected, route) in _selected) {

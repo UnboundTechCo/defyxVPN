@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/config/app_features.dart';
 import 'package:defyx_vpn/core/logging/log.dart';
 import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
 import 'package:defyx_vpn/features/support/data/assistant_chat_api.dart';
@@ -33,6 +34,9 @@ Future<void> _ask(WidgetTester tester, String text) async {
 }
 
 void main() {
+  // Written for the features this build hides.
+  setUp(AppFeatures.debugEnableAll);
+  tearDown(AppFeatures.debugReset);
   group('cleanLogs', () {
     test('removes what could point to a person or a server', () {
       const raw =

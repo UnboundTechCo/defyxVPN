@@ -3,6 +3,7 @@
 // where the bar keeps its left-to-right order.
 import 'package:defyx_vpn/app/router/app_screen_provider.dart';
 import 'package:defyx_vpn/app/shell/navbar/defyx_navbar.dart';
+import 'package:defyx_vpn/core/config/app_features.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/stories/application/stories_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,9 @@ import '../helpers/nav_bar_harness.dart';
 import 'golden_harness.dart';
 
 void main() {
+  // Written for the features this build hides.
+  setUp(AppFeatures.debugEnableAll);
+  tearDown(AppFeatures.debugReset);
   for (final (name, route, language, overrides)
       in <(String, DefyxVPNRoutes, String, List<Override>)>[
         ('vpn', DefyxVPNRoutes.main, 'en', const []),

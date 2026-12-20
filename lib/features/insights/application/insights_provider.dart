@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/config/app_features.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/features/insights/data/usage_history_store.dart';
 import 'package:defyx_vpn/features/insights/domain/home_region.dart';
@@ -10,8 +11,10 @@ final usageHistoryStoreProvider = Provider<UsageHistoryStore>(
 );
 
 /// Whether this device keeps an Insights history. Not on TV, which is often
-/// shared.
-final insightsHistoryEnabledProvider = Provider<bool>((ref) => !TvSupport.isTv);
+/// shared, nor while Insights is hidden.
+final insightsHistoryEnabledProvider = Provider<bool>(
+  (ref) => AppFeatures.insights && !TvSupport.isTv,
+);
 
 /// The last two weeks, for the Insights screen.
 final insightsSummaryProvider = FutureProvider.autoDispose<InsightsSummary>((

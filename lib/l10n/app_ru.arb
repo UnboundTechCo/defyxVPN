@@ -240,6 +240,7 @@
   "premiumLandingHeadline": "ОТКРОЙТЕ",
   "premiumLandingSubheadline": "Больше возможностей",
   "premiumLandingDescription": "Получите эксклюзивный доступ к выделенным серверам, выбору локации, работе без рекламы и поддержке от нашего ИИ-ассистента и команды",
+  "premiumLandingDescriptionNoAssistant": "Получите эксклюзивный доступ к выделенным серверам, выбору локации, работе без рекламы и поддержке от нашей команды",
   "premiumFeatureDedicatedServers": "ВЫДЕЛЕННЫЕ СЕРВЕРЫ",
   "premiumFeatureAdFree": "БЕЗ РЕКЛАМЫ",
   "premiumFeatureChooseLocation": "ВЫБОР ЛОКАЦИИ",
