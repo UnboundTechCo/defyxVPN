@@ -49,10 +49,11 @@ class ShieldControl extends ConsumerWidget {
             context,
             title: l10n.insightsShieldTitle,
             body: l10n.insightsShieldInfo,
-            now: secure ? l10n.insightsSecure : l10n.insightsNotSecure,
           );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+    // The caption hangs under the shield and takes no room, so the shield
+    // is centered on the checks beside it.
+    return Stack(
+      clipBehavior: Clip.none,
       children: [
         TvFocusable(
           onTap: onTap,
@@ -63,7 +64,9 @@ class ShieldControl extends ConsumerWidget {
             child: SecurityShield(secure: secure),
           ),
         ),
-        SizedBox(
+        PositionedDirectional(
+          top: SecurityShield.height.w,
+          start: 0,
           width: SecurityShield.width.w,
           height: 36.h,
           child: AnimatedSwitcher(
@@ -79,7 +82,8 @@ class ShieldControl extends ConsumerWidget {
                       child: Text(
                         caption,
                         textAlign: TextAlign.center,
-                        maxLines: 2,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: InsightsStyle.item(
                           color: InsightsStyle.label,
                           size: 11,

@@ -71,7 +71,8 @@ void main() {
     expect(connects(), 0);
     expect(find.text('home'), findsNothing);
     expect(find.text('Your shield'), findsOneWidget);
-    expect(find.text("Your connection isn't secure"), findsOneWidget);
+    // One title: no second line saying where it stands.
+    expect(find.text("Your connection isn't secure"), findsNothing);
     await close(tester);
     expect(find.text('Your shield'), findsNothing);
   });
@@ -88,7 +89,32 @@ void main() {
       find.text('Websites see a different country than the one you\'re in.'),
       findsOneWidget,
     );
-    expect(find.text('Right now: passed'), findsOneWidget);
+    // One title, saying where the check stands, above the explanation.
+    final title = find.text('Your location is hidden');
+    expect(title, findsOneWidget);
+    expect(
+      tester.getTopLeft(title).dy,
+      lessThan(
+        tester
+            .getTopLeft(
+              find.text(
+                'Websites see a different country than the one you\'re in.',
+              ),
+            )
+            .dy,
+      ),
+    );
+    expect(find.textContaining('Right now'), findsNothing);
+  });
+
+  testWidgets('disconnected: a check\'s sheet says it is exposed', (
+    tester,
+  ) async {
+    await pump(tester, ConnectionStatus.disconnected);
+    await tester.tap(find.bySemanticsLabel('IP is hidden: not protected'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your IP is exposed'), findsOneWidget);
+    expect(find.text('IP is hidden'), findsNothing);
   });
 
   testWidgets('section headings explain their parts', (tester) async {

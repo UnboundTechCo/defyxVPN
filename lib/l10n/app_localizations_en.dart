@@ -1185,4 +1185,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get assistantTeaserAnswer =>
       'Try another connection method in Settings, then connect again. If it still doesn\'t work, our team can take a look.';
+
+  @override
+  String get insightsTitleConnectedPassed => 'You\'re connected to a VPN';
+
+  @override
+  String get insightsTitleConnectedFailed => 'You\'re not connected to a VPN';
+
+  @override
+  String get insightsTitleDnsActivePassed => 'DNS is enabled';
+
+  @override
+  String get insightsTitleDnsActiveFailed => 'DNS is disabled';
+
+  @override
+  String get insightsTitleNoDnsLeaksPassed => 'No DNS leaks';
+
+  @override
+  String get insightsTitleNoDnsLeaksFailed => 'Your DNS is leaking';
+
+  @override
+  String get insightsTitleLocationPassed => 'Your location is hidden';
+
+  @override
+  String get insightsTitleLocationFailed => 'Your location is exposed';
+
+  @override
+  String get insightsTitleIpHiddenPassed => 'Your IP is hidden';
+
+  @override
+  String get insightsTitleIpHiddenFailed => 'Your IP is exposed';
+
+  @override
+  String get confirm => 'Confirm';
 }

@@ -1124,4 +1124,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get assistantTeaserAnswer => '在设置里换一种连接方式，然后重新连接。如果还是不行，我们的团队会帮您查看。';
+
+  @override
+  String get insightsTitleConnectedPassed => '已连接 VPN';
+
+  @override
+  String get insightsTitleConnectedFailed => '未连接 VPN';
+
+  @override
+  String get insightsTitleDnsActivePassed => 'DNS 已启用';
+
+  @override
+  String get insightsTitleDnsActiveFailed => 'DNS 已停用';
+
+  @override
+  String get insightsTitleNoDnsLeaksPassed => '无 DNS 泄漏';
+
+  @override
+  String get insightsTitleNoDnsLeaksFailed => 'DNS 正在泄漏';
+
+  @override
+  String get insightsTitleLocationPassed => '你的位置已隐藏';
+
+  @override
+  String get insightsTitleLocationFailed => '你的位置已暴露';
+
+  @override
+  String get insightsTitleIpHiddenPassed => '你的 IP 已隐藏';
+
+  @override
+  String get insightsTitleIpHiddenFailed => '你的 IP 已暴露';
+
+  @override
+  String get confirm => '确认';
 }

@@ -355,5 +355,16 @@
   "premiumFeatureSupportTickets": "ТИКЕТЫ В ПОДДЕРЖКУ",
   "assistantTeaserExample": "Пример",
   "assistantTeaserQuestion": "VPN подключается, но сайты не открываются.",
-  "assistantTeaserAnswer": "Попробуйте другой способ подключения в настройках и подключитесь снова. Если не поможет, наша команда разберётся."
+  "assistantTeaserAnswer": "Попробуйте другой способ подключения в настройках и подключитесь снова. Если не поможет, наша команда разберётся.",
+  "insightsTitleConnectedPassed": "Вы подключены к VPN",
+  "insightsTitleConnectedFailed": "Вы не подключены к VPN",
+  "insightsTitleDnsActivePassed": "DNS включён",
+  "insightsTitleDnsActiveFailed": "DNS выключен",
+  "insightsTitleNoDnsLeaksPassed": "Утечек DNS нет",
+  "insightsTitleNoDnsLeaksFailed": "Есть утечка DNS",
+  "insightsTitleLocationPassed": "Ваше местоположение скрыто",
+  "insightsTitleLocationFailed": "Ваше местоположение видно",
+  "insightsTitleIpHiddenPassed": "Ваш IP скрыт",
+  "insightsTitleIpHiddenFailed": "Ваш IP виден",
+  "confirm": "Подтвердить"
 }

@@ -5,6 +5,7 @@ import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/activity_chart.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/check_mark.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/check_row.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/security_checklist.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/security_shield.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/top_shares_card.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
@@ -50,6 +51,21 @@ void main() {
         }
       });
     }
+  }
+
+  for (final status in [
+    ConnectionStatus.disconnected,
+    ConnectionStatus.loading,
+    ConnectionStatus.connected,
+  ]) {
+    testWidgets('the shield is centered on the checks (${status.name})', (
+      tester,
+    ) async {
+      await pumpInsights(tester, status: status, summary: weeks, settle: false);
+      final shield = tester.getCenter(find.byType(SecurityShield)).dy;
+      final checks = tester.getCenter(find.byType(SecurityChecklist)).dy;
+      expect(shield, closeTo(checks, 1));
+    });
   }
 
   testWidgets('in Persian the shield is on the right, the checks left', (
