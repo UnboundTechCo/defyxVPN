@@ -1141,6 +1141,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantHelpImprove => 'Help improve the assistant';
 
   @override
+  String get assistantSharingSettings => 'Sharing settings';
+
+  @override
   String get assistantTicketTitle => 'Open a ticket?';
 
   @override

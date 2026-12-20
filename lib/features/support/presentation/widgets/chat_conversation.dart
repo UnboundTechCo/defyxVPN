@@ -4,7 +4,6 @@ import 'package:defyx_vpn/features/support/presentation/widgets/chat_ai_notice.d
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_bubble.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_entry_view.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_input_bar.dart';
-import 'package:defyx_vpn/features/support/presentation/widgets/chat_privacy_switches.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_reply_actions.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_sender_message.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_ticket_banner.dart';
@@ -109,7 +108,6 @@ class ChatConversation extends StatelessWidget {
             onSend: onSend,
           ),
         ),
-        const ChatPrivacySwitches(),
         const ChatAiNotice(),
       ],
     );
