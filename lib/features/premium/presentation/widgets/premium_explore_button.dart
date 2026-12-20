@@ -1,4 +1,6 @@
+import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -20,9 +22,14 @@ class PremiumExploreButton extends StatefulWidget {
 
   static const arrowIcon = 'assets/icons/arrow_down_right.svg';
 
-  /// The pill's height, and its distance from the safe area's bottom.
-  static double get height => 64.h;
-  static double get bottomGap => 20.h;
+  /// The pill's height and its distance from the safe area's bottom: the
+  /// nav bar's, so it covers the bar it opens over (Figma "NavMenu v2 -
+  /// Premium").
+  static double get height => NavBarMetrics.barHeight(defaultTargetPlatform);
+  static double get bottomGap => NavBarMetrics.bottomPadding.h;
+
+  /// The nav bar's corners.
+  static BorderRadius get radius => BorderRadius.circular(100.r);
 
   /// The space the content above leaves so its end clears the button.
   static double get clearance => bottomGap + height + 24.h;
@@ -45,7 +52,7 @@ class _PremiumExploreButtonState extends State<PremiumExploreButton> {
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final textDirection = Directionality.of(context);
     final height = PremiumExploreButton.height;
-    final radius = BorderRadius.circular(height / 2);
+    final radius = PremiumExploreButton.radius;
     return Semantics(
       button: true,
       label: widget.label,
