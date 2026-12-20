@@ -7,7 +7,6 @@ import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_st
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_state/speed_test_loading_state.dart';
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_state/speed_test_ready_state.dart';
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_state/speed_test_upload_state.dart';
-import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_stop_button.dart';
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_toast_message.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart'
     as conn;
@@ -29,19 +28,10 @@ class SpeedTestContent extends ConsumerWidget {
   final conn.ConnectionStatus connectionStatus;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final content = _buildContent(context, ref, state, connectionStatus);
-    if (!speedTestRunning(state.step)) return content;
-    // Right under the gauge: the page's bottom lies behind the nav bar.
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Flexible(child: content),
-        SpeedTestStopButton(onStop: () => _stop(ref)),
-      ],
-    );
-  }
+  Widget build(BuildContext context, WidgetRef ref) =>
+      _buildContent(context, ref, state, connectionStatus);
 
+  /// A tap on the gauge, where the test was started, stops a running test.
   void _stop(WidgetRef ref) =>
       ref.read(speedTestProvider.notifier).stopAndResetTest();
 

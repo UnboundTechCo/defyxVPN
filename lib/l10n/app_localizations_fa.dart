@@ -513,9 +513,6 @@ class AppLocalizationsFa extends AppLocalizations {
       'اتصالت کند یا ناپایدار به نظر می‌رسه.';
 
   @override
-  String get speedTestStop => 'توقف';
-
-  @override
   String get tvHoldOkToReorder => 'برای جابه‌جایی، دکمه OK رو نگه‌دار';
 
   @override

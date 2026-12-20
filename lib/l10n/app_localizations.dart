@@ -1062,12 +1062,6 @@ abstract class AppLocalizations {
   /// **'Your connection seems slow or unstable.'**
   String get speedTestConnectionUnstable;
 
-  /// Button under the speed test gauge while a test runs; stops the test
-  ///
-  /// In en, this message translates to:
-  /// **'Stop'**
-  String get speedTestStop;
-
   /// TV remote hint under the connection method list: hold the remote's OK button on a method to start moving it
   ///
   /// In en, this message translates to:

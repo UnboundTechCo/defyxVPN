@@ -11,21 +11,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Holds a fixed step and counts the stops.
+/// Holds a fixed step and counts the starts and stops.
 class _FakeSpeedTest extends SpeedTestNotifier {
   _FakeSpeedTest(this.initial);
 
   final SpeedTestState initial;
   int stops = 0;
+  int starts = 0;
 
   @override
   SpeedTestState build() => initial;
 
   @override
   void stopAndResetTest() => stops++;
-}
 
-const _stop = ValueKey('speed-test-stop');
+  @override
+  Future<void> startTest() async => starts++;
+}
 
 Future<_FakeSpeedTest> _pump(WidgetTester tester, SpeedTestStep step) async {
   tester.view.physicalSize = const Size(393, 852);
@@ -73,21 +75,6 @@ void main() {
     }
   });
 
-  for (final step in [
-    SpeedTestStep.loading,
-    SpeedTestStep.download,
-    SpeedTestStep.upload,
-  ]) {
-    testWidgets('Stop shows and stops the test while ${step.name} runs', (
-      tester,
-    ) async {
-      final fake = await _pump(tester, step);
-      expect(find.byKey(_stop), findsOneWidget);
-      await tester.tap(find.byKey(_stop));
-      expect(fake.stops, 1);
-    });
-  }
-
   testWidgets('tapping where the test was started stops it, in every step', (
     tester,
   ) async {
@@ -114,8 +101,11 @@ void main() {
     expect(fake.stops, 1);
   });
 
-  testWidgets('no Stop before a test runs', (tester) async {
-    await _pump(tester, SpeedTestStep.ready);
-    expect(find.byKey(_stop), findsNothing);
+  testWidgets('before a test runs, the same spot starts one', (tester) async {
+    final fake = await _pump(tester, SpeedTestStep.ready);
+    await tester.tap(find.byType(SpeedTestStartButton));
+    await tester.pump();
+    expect(fake.starts, 1);
+    expect(fake.stops, 0);
   });
 }
