@@ -14,3 +14,6 @@ const String walletCurrencyKey = 'wallet_currency';
 const String flowlineSettingsKey = 'flowline_settings';
 const String apiNotificationsKey = 'api_notifications';
 const String notificationsSeenKey = 'notifications_seen';
+const String premiumRefreshTokenKey = 'premium_refresh_token';
+const String premiumTokenExpiresAtKey = 'premium_token_expires_at';
+const String premiumNoExchangeKey = 'premium_no_exchange';

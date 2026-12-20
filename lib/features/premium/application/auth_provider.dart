@@ -1,10 +1,11 @@
-import 'dart:convert';
-
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
 import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/features/premium/application/premium_wallet_provider.dart';
+import 'package:defyx_vpn/features/premium/application/session_tokens_provider.dart';
+import 'package:defyx_vpn/features/premium/data/token_claims.dart';
+import 'package:defyx_vpn/features/premium/domain/sign_in_tokens.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -32,7 +33,7 @@ const _guestEmailSuffix = '@guest.apple.com';
 /// covers code login and Apple, which sends the email on the first login only.
 @visibleForTesting
 AuthData signedInAuthData(String token, {String storedEmail = ''}) {
-  final claims = _tokenClaims(token);
+  final claims = tokenClaims(token);
   final claimEmail = claims?['email'];
   final email = claimEmail is String && claimEmail.isNotEmpty
       ? claimEmail
@@ -47,23 +48,6 @@ AuthData signedInAuthData(String token, {String storedEmail = ''}) {
     isLoggedIn: true,
     isGuest: email.isEmpty && claims != null,
   );
-}
-
-/// The payload of a JWT, without checking its signature: it only decides what
-/// to display, and the backend verifies the token on every request.
-Map<String, dynamic>? _tokenClaims(String token) {
-  final parts = token.split('.');
-  if (parts.length != 3) return null;
-
-  try {
-    final payload = utf8.decode(
-      base64Url.decode(base64Url.normalize(parts[1])),
-    );
-    final claims = jsonDecode(payload);
-    return claims is Map<String, dynamic> ? claims : null;
-  } catch (_) {
-    return null;
-  }
 }
 
 final authProvider = AsyncNotifierProvider<AuthNotifier, AuthData>(
@@ -83,29 +67,39 @@ class AuthNotifier extends AsyncNotifier<AuthData> {
     return signedInAuthData(token, storedEmail: email);
   }
 
-  Future<void> login(String email, String token) async {
+  Future<void> login(String email, SignInTokens tokens) async {
     final storage = ref.read(secureStorageProvider);
 
-    await storage.write(premiumTokenKey, token);
+    await ref.read(sessionTokensProvider).save(tokens);
     await storage.write(premiumEmailKey, email);
 
-    state = AsyncData(signedInAuthData(token, storedEmail: email));
+    state = AsyncData(signedInAuthData(tokens.accessToken, storedEmail: email));
     clear();
   }
 
-  Future<void> loginByCode(String token) async {
-    final storage = ref.read(secureStorageProvider);
+  Future<void> loginByCode(SignInTokens tokens) async {
+    await ref.read(sessionTokensProvider).save(tokens);
 
-    await storage.write(premiumTokenKey, token);
-
-    state = AsyncData(signedInAuthData(token));
+    state = AsyncData(signedInAuthData(tokens.accessToken));
     clear();
+  }
+
+  /// The core says the server refused the token. A sign-in with a refresh
+  /// token gets a new one, and signs out only once its session has ended; an
+  /// older sign-in signs out.
+  Future<void> tokenRejected() async {
+    final sessions = ref.read(sessionTokensProvider);
+    if (await sessions.canRefresh()) {
+      await sessions.refreshNow();
+      return;
+    }
+    await logout();
   }
 
   Future<void> logout() async {
     final storage = ref.read(secureStorageProvider);
 
-    await storage.delete(premiumTokenKey);
+    await ref.read(sessionTokensProvider).forget();
     await storage.delete(premiumEmailKey);
     clear();
     state = AsyncData(AuthData(email: '', isLoggedIn: false));
@@ -115,11 +109,9 @@ class AuthNotifier extends AsyncNotifier<AuthData> {
     await ref.read(flowlineServiceProvider).dropAccountMethods();
   }
 
-  Future<String> getToken() async {
-    final storage = ref.read(secureStorageProvider);
-
-    return await storage.read(premiumTokenKey) ?? '';
-  }
+  /// The access token to send now, refreshed first when it is about to run
+  /// out. Empty when signed out.
+  Future<String> getToken() => ref.read(sessionTokensProvider).accessToken();
 
   void clear() {
     ref.invalidate(premiumApiServiceProvider);

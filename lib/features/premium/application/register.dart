@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
 import 'package:defyx_vpn/features/premium/data/device_identity.dart' as device;
 import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
+import 'package:defyx_vpn/features/premium/domain/sign_in_tokens.dart';
 import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,7 +47,7 @@ class Register {
       );
       await ref
           .read(authProvider.notifier)
-          .login(credential.email ?? "", result.accessToken);
+          .login(credential.email ?? "", result.tokens);
       return true;
     } on SignInWithAppleAuthorizationException catch (error) {
       ToastUtil.showToast(
@@ -59,8 +60,10 @@ class Register {
     }
   }
 
-  /// This device as the premium API's login JSON: id, OS and name.
-  Future<String> describeDevice() => device.describeThisDevice();
+  /// This device as the core's login JSON: id, OS and name, and the ask for
+  /// refresh tokens (which an older core leaves out of its request).
+  Future<String> describeDevice() =>
+      device.describeThisDevice(plus: refreshTokenMode);
 
   /// Signs in to the guest account tied to this device, creating it on first
   /// use.
@@ -94,7 +97,7 @@ class Register {
         .then((result) async {
           final authService = ref.read(authProvider.notifier);
 
-          await authService.login("", result.accessToken);
+          await authService.login("", result.tokens);
           return true;
         })
         .catchError((Object error) {
