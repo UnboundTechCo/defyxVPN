@@ -343,6 +343,7 @@
   "assistantPremiumOnly": "دستیار دیفیکس جزو پریمیومه: جواب سریع از هوش مصنوعی‌مون، و هر وقت لازم شد تیکت به تیم پشتیبانی.",
   "assistantShareDetails": "اطلاعات حساب و دستگاهم رو بفرست",
   "assistantHelpImprove": "به بهتر شدن دستیار کمک کن",
+  "settingsAssistantSection": "دستیار",
   "assistantSharingSettings": "تنظیمات اشتراک‌گذاری",
   "assistantMoreDetails": "جزئیات بیشتر",
   "assistantTicketTitle": "تیکت باز کنیم؟",

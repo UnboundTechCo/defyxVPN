@@ -1152,6 +1152,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get assistantHelpImprove => 'Помогать улучшать ассистента';
 
   @override
+  String get settingsAssistantSection => 'Ассистент';
+
+  @override
   String get assistantSharingSettings => 'Настройки передачи данных';
 
   @override
