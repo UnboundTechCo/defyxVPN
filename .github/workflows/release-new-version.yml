@@ -74,6 +74,19 @@ jobs:
           MINOR=$((10#${BASH_REMATCH[2]}))
           PATCH=$((10#${BASH_REMATCH[3]}))
           BUILD=$((10#${BASH_REMATCH[4]}))
+          tags() { git ls-remote --tags --refs origin "refs/tags/$1" | sed 's|.*refs/tags/||' | sort -V; }
+          # pre-release may lag a release made on release: raise from the
+          # newest release when it is not below this branch's version.
+          NEWEST=$(tags 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | tail -n 1 || true)
+          OWN="$MAJOR.$MINOR.$PATCH"
+          if [ -n "$NEWEST" ] && [ "$(printf '%s\n%s\n' "$OWN" "${NEWEST#v}" | sort -V | tail -n 1)" = "${NEWEST#v}" ]; then
+            if [ "$BUMP" = build ]; then
+              echo "::error::$OWN is not above $NEWEST, the newest release: pick patch, minor or major."
+              exit 1
+            fi
+            IFS=. read -r MAJOR MINOR PATCH <<< "${NEWEST#v}"
+            [ "$OWN" = "${NEWEST#v}" ] || echo "$NEWEST is newer than $OWN; raising from $NEWEST."
+          fi
           case "$BUMP" in
             major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
             minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
@@ -85,8 +98,7 @@ jobs:
           # Play and TestFlight need a build number (versionCode) above any
           # they have seen, and releases and pre-releases (vX.Y.Z-pre.N)
           # share them: count on from the newest published build.
-          tags() { git ls-remote --tags --refs origin "refs/tags/$1" | sed 's|.*refs/tags/||' | sort -V; }
-          for t in $(tags 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | tail -n 1) $(tags 'v*-pre.*' | tail -n 1); do
+          for t in $NEWEST $(tags 'v*-pre.*' | tail -n 1); do
             b=$(gh api "repos/$GITHUB_REPOSITORY/contents/pubspec.yaml?ref=$t" --jq .content | base64 -d |
               sed -n 's/^version: *[0-9.]*+\([0-9][0-9]*\).*/\1/p')
             if [ -n "$b" ] && [ "$b" -gt "$BUILD" ]; then
