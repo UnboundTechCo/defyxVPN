@@ -499,6 +499,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speedTestConnectionUnstable => '您的网络连接似乎较慢或不稳定。';
 
   @override
+  String get speedTestStop => '停止';
+
+  @override
   String get tvHoldOkToReorder => '长按 OK 键调整顺序';
 
   @override

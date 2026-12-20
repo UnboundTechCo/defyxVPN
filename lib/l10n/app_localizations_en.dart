@@ -514,6 +514,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your connection seems slow or unstable.';
 
   @override
+  String get speedTestStop => 'Stop';
+
+  @override
   String get tvHoldOkToReorder => 'Hold OK to reorder';
 
   @override

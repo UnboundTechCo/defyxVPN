@@ -161,6 +161,7 @@
   "connectionRequiredDescription": "برای اینکه ورود یا ثبت‌نام به‌صورت امن انجام بشه، اول باید با یکی از متدهای اتصال موجود وصل بشی.",
   "speedTestFailed": "تست سرعت ناموفق بود؛ لطفاً دوباره تلاش کن.",
   "speedTestConnectionUnstable": "اتصالت کند یا ناپایدار به نظر می‌رسه.",
+  "speedTestStop": "توقف",
   "tvHoldOkToReorder": "برای جابه‌جایی، دکمه OK رو نگه‌دار",
   "tvMoveModeHint": "با ▲ ▼ جابه‌جا کن· OK برای پایان",
   "privateDnsTitle": "DNS خصوصی روشنه",

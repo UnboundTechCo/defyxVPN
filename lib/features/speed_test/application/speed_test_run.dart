@@ -35,10 +35,21 @@ SpeedTestStep speedTestStepFor(MeasurementType type) {
   }
 }
 
-/// A test may keep running only while the VPN is settled, up or down.
+/// A test may start or keep running unless the VPN is changing state.
+/// Not connected for any reason (off, failed, no internet, core down), it
+/// measures the direct connection.
 bool connectionValidForSpeedTest(ConnectionStatus status) =>
-    status == ConnectionStatus.disconnected ||
-    status == ConnectionStatus.connected;
+    status != ConnectionStatus.loading &&
+    status != ConnectionStatus.analyzing &&
+    status != ConnectionStatus.disconnecting;
+
+/// Whether a running test must stop on going from [previous] to [next]: the
+/// VPN started changing state, or the test's route (through the VPN or
+/// direct) is gone.
+bool speedTestInterrupted(ConnectionStatus? previous, ConnectionStatus next) =>
+    !connectionValidForSpeedTest(next) ||
+    (previous == ConnectionStatus.connected) !=
+        (next == ConnectionStatus.connected);
 
 /// Whether [step] is one of a running test.
 bool speedTestRunning(SpeedTestStep step) =>
