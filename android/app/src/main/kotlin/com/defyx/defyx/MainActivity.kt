@@ -286,7 +286,7 @@ class MainActivity : FlutterActivity() {
                 "getCachedFlowLine" -> getCachedFlowLine(result)
                 "decodeAndVerifyFlowline" -> decodeAndVerifyFlowline(call.arguments as? Map<String, Any>, result)
                 "setCacheDir" -> setCacheDir(call.arguments as? Map<String, Any>, result)
-                "getSharedDirectory" -> result.success("${cacheDir.absolutePath}/defyx")
+                "getSharedDirectory" -> result.success(CoreFiles.directory(this@MainActivity).absolutePath)
                 "setConnectionMethod" ->
                         setConnectionMethod(call.arguments as? Map<String, Any>, result)
                 "login" -> login(call.arguments as? Map<String, Any>, result)
@@ -464,11 +464,7 @@ class MainActivity : FlutterActivity() {
                     }
                     return@launch
                 }
-                val vpnCacheDir = "${cacheDir.absolutePath}/defyx"
-                val cacheDirectory = File(vpnCacheDir)
-                if (!cacheDirectory.exists()) {
-                    cacheDirectory.mkdirs()
-                }
+                val vpnCacheDir = CoreFiles.directory(this@MainActivity).absolutePath
                 DefyxVpnService.getInstance()
                         .connectVPN(vpnCacheDir, flowLine, pattern, boolDeepScan, boolHealthCheck)
                 result.success(true)
