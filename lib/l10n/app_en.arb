@@ -1655,9 +1655,9 @@
   "@insightsCheckInfoDnsActive": {
     "description": "Insights: sheet explaining the 'DNS is active' check"
   },
-  "insightsCheckInfoNoDnsLeaks": "Makes sure no lookup slips out past the tunnel. This test is coming soon, so it isn't checked yet.",
+  "insightsCheckInfoNoDnsLeaks": "Makes sure no website lookup slips out past the tunnel to your internet provider. While you're connected, Defyx tests this with its own service; until the test has run, the check stays unticked.",
   "@insightsCheckInfoNoDnsLeaks": {
-    "description": "Insights: sheet explaining the 'No DNS leaks' check, which is not measured yet"
+    "description": "Insights: sheet explaining the 'No DNS leaks' check, measured by the core with Defyx's own leak-test service; unticked until it has run"
   },
   "insightsCheckInfoLocation": "Websites see a different country than the one you're in.",
   "@insightsCheckInfoLocation": {

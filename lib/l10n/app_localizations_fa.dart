@@ -1086,7 +1086,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get insightsCheckInfoNoDnsLeaks =>
-      'چک می‌کنه هیچ درخواستی از کنار تونل بیرون نره. این تست به‌زودی میاد، واسه همین هنوز چک نشده.';
+      'چک می‌کنه هیچ درخواستی برای پیدا کردن سایت‌ها از کنار تونل به اینترنت‌دهنده‌ت نرسه. وقتی وصلی، دیفیکس اینو با سرویس خودش تست می‌کنه؛ تا تست انجام نشده، تیک نمی‌خوره.';
 
   @override
   String get insightsCheckInfoLocation =>

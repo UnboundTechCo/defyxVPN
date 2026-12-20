@@ -1095,7 +1095,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insightsCheckInfoNoDnsLeaks =>
-      'Makes sure no lookup slips out past the tunnel. This test is coming soon, so it isn\'t checked yet.';
+      'Makes sure no website lookup slips out past the tunnel to your internet provider. While you\'re connected, Defyx tests this with its own service; until the test has run, the check stays unticked.';
 
   @override
   String get insightsCheckInfoLocation =>

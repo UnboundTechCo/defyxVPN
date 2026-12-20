@@ -1041,7 +1041,8 @@ class AppLocalizationsZh extends AppLocalizations {
       '网站域名通过隧道解析，而不是由你的网络服务商解析，所以它看不到你打开了哪些网站。';
 
   @override
-  String get insightsCheckInfoNoDnsLeaks => '确保没有任何查询绕过隧道。此项检测即将推出，所以暂未检查。';
+  String get insightsCheckInfoNoDnsLeaks =>
+      '确保查询网站地址时不会绕过隧道发给你的网络服务商。连接后，Defyx 会用自己的服务检测；检测完成前不会打勾。';
 
   @override
   String get insightsCheckInfoLocation => '网站看到的是另一个国家，而不是你所在的国家。';
