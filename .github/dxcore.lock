@@ -1,9 +1,9 @@
 # The DXcore release every build uses, and the SHA-256 of each asset.
 # CI refuses an asset whose hash differs. Change it with the Update DXcore
 # lock workflow or scripts/update_dxcore_lock.sh, never by hand.
-tag=r7.1.1-pre.3
-DXcore-android.zip=df730a7d96a5a95555e19ae3c0f39ba8439c3bcfc11fef4dcb3452d674e916b4
-DXcore-ios.zip=fd18f7b85d008c1422ce5b11c1a08b50b1e1c43133c6af39fc7b3631614b5dca
-DXcore-linux.zip=21e39d0e3f894ede41eecaf75ad12eccaa3e3f3eddf103c191ca5cad0bc8e9b5
-DXcore-windows.zip=dc80a1234e7091a92d059b9bbd2d80007639240c224eaa0221fc5c17fc725925
-DXcore-macos.zip=8b398d04fe8d6526848d9d92dfadd484885cc05a5f16875f120cae242700f751
+tag=r7.1.1-pre.4
+DXcore-android.zip=db337bd5cf8fa7ab5aab9925e1bec3b6e36291525b5668d42f584d65890fb6b6
+DXcore-ios.zip=f35c6b6eaf7adb8f427b5dbc606cd71b7637f35f4f2bdadc99eddfc0aa01e25a
+DXcore-linux.zip=63b4ae2fc0878a8bd8cbdcfad89f2fee2264ca0a4793664c0f5cac3d2af37910
+DXcore-windows.zip=74d82ced46a3e2dd4a34a788fa7bec4c010e38c39360e11b25d4f86f9737b3c4
+DXcore-macos.zip=15fdbeee1b90860473bf11539d35ba8f1d75501b61c107e9fb0b470232543b4f
