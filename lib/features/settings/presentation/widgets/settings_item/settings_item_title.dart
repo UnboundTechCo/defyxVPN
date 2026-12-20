@@ -4,7 +4,7 @@ import 'package:defyx_vpn/features/connection_methods/domain/method_section_mode
 import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/marketplace/marketplace_info_sheet.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_item/method_title.dart';
-import 'package:defyx_vpn/features/settings/presentation/widgets/settings_toast_message.dart';
+import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -63,7 +63,7 @@ class SettingsItemTitle extends StatelessWidget {
             InkWell(
               canRequestFocus: false,
               child: AppIcons.market(height: 18, width: 18),
-              onTap: () => SettingsToastMessage.show(item.description ?? ""),
+              onTap: () => ToastUtil.showToast(item.description ?? ""),
             ),
           Flexible(
             fit: showsUsage ? FlexFit.tight : FlexFit.loose,
@@ -89,9 +89,7 @@ class SettingsItemTitle extends StatelessWidget {
           else if (!compact &&
               item.description != null &&
               item.description!.isNotEmpty)
-            _infoIcon(
-              onTap: () => SettingsToastMessage.show(item.description ?? ""),
-            ),
+            _infoIcon(onTap: () => ToastUtil.showToast(item.description ?? "")),
         ],
       ),
     );

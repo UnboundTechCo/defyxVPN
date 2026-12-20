@@ -7,6 +7,7 @@ import 'package:defyx_vpn/features/logs/presentation/log_popup_header.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
 import 'package:defyx_vpn/shared/widgets/buttons/app_button_enums.dart';
+import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -103,11 +104,8 @@ class _LogPopupContentState extends ConsumerState<LogPopupContent> {
                       // The whole kept log, not only the lines shown.
                       ClipboardData(text: Log().getLogs()),
                     );
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(AppLocalizations.of(context).logsCopied),
-                        backgroundColor: const Color(0xFF2A2A2A),
-                      ),
+                    ToastUtil.showToast(
+                      AppLocalizations.of(context).logsCopied,
                     );
                   },
                   size: AppButtonSize.small,

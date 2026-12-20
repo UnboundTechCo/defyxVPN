@@ -19,7 +19,8 @@ class DefyxToastAction {
 
 /// The app's toast (Figma "NavMenu v2 - Toast" and "Toast with Action"): a
 /// dark card at the top with a yellow info icon, the message and, if any,
-/// [actions] stacked at the end.
+/// [actions] stacked at the end. All of it follows the language: in
+/// right-to-left ones the icon is on the right and the actions on the left.
 class DefyxToast extends StatelessWidget {
   const DefyxToast({super.key, required this.message, this.actions = const []});
 
@@ -34,10 +35,7 @@ class DefyxToast extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Icon and buttons keep their places in right-to-left languages; only
-    // the message follows the language.
-    final textDirection = Directionality.of(context);
-    final toast = Container(
+    return Container(
       constraints: BoxConstraints(maxWidth: 345.w),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
@@ -46,8 +44,8 @@ class DefyxToast extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          Positioned(
-            left: -74.w,
+          PositionedDirectional(
+            start: -74.w,
             top: -65.w,
             child: SvgPicture.asset(
               'assets/icons/story_toast_glow.svg',
@@ -75,7 +73,6 @@ class DefyxToast extends StatelessWidget {
                 Expanded(
                   child: Text(
                     message,
-                    textDirection: textDirection,
                     style: TextStyle(
                       fontFamily: AppTheme.fontFamily,
                       color: _textColor,
@@ -88,9 +85,7 @@ class DefyxToast extends StatelessWidget {
                   SizedBox(width: 16.w),
                   Column(
                     mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final a in actions) _ActionButton(a, textDirection),
-                    ],
+                    children: [for (final a in actions) _ActionButton(a)],
                   ),
                 ],
               ],
@@ -99,15 +94,13 @@ class DefyxToast extends StatelessWidget {
         ],
       ),
     );
-    return Directionality(textDirection: TextDirection.ltr, child: toast);
   }
 }
 
 class _ActionButton extends StatelessWidget {
-  const _ActionButton(this.action, this.textDirection);
+  const _ActionButton(this.action);
 
   final DefyxToastAction action;
-  final TextDirection textDirection;
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +111,6 @@ class _ActionButton extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
         child: Text(
           action.label.toUpperCase(),
-          textDirection: textDirection,
           style: TextStyle(
             fontFamily: AppTheme.fontFamily,
             color: action.color,
