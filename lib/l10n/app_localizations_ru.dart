@@ -1103,7 +1103,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get insightsCheckInfoNoDnsLeaks =>
-      'Проверяет, что ни один запрос не уходит мимо туннеля. Эта проверка скоро появится, поэтому пока не выполняется.';
+      'Проверяет, что ни один запрос адреса сайта не уходит мимо туннеля к вашему провайдеру. Пока вы подключены, Defyx проверяет это собственным сервисом; до завершения проверки отметки нет.';
 
   @override
   String get insightsCheckInfoLocation =>

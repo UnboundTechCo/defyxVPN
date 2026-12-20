@@ -2076,10 +2076,10 @@ abstract class AppLocalizations {
   /// **'Website names are looked up through the tunnel, not by your internet provider, so it can\'t see which sites you open.'**
   String get insightsCheckInfoDnsActive;
 
-  /// Insights: sheet explaining the 'No DNS leaks' check, which is not measured yet
+  /// Insights: sheet explaining the 'No DNS leaks' check, measured by the core with Defyx's own leak-test service; unticked until it has run
   ///
   /// In en, this message translates to:
-  /// **'Makes sure no lookup slips out past the tunnel. This test is coming soon, so it isn\'t checked yet.'**
+  /// **'Makes sure no website lookup slips out past the tunnel to your internet provider. While you\'re connected, Defyx tests this with its own service; until the test has run, the check stays unticked.'**
   String get insightsCheckInfoNoDnsLeaks;
 
   /// Insights: sheet explaining the 'Location is hidden' check
