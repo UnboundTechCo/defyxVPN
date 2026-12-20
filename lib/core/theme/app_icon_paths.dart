@@ -29,7 +29,6 @@ abstract final class AppIconPaths {
   static const String telegramBotPath = 'assets/icons/telegram_bot.svg';
   static const String youtubePath = 'assets/icons/youtube.svg';
 
-  static const String importConfigPath = 'assets/icons/Icon_Import_API.svg';
   static const String vpnCloudPath = 'assets/icons/vpn_cloud.svg';
   static const String premiumPath = 'assets/icons/premium.svg';
   static const String marketPath = 'assets/icons/market.svg';
