@@ -26,6 +26,9 @@
 		<string>$(FLUTTER_BUILD_NUMBER)</string>
 		<key>GADApplicationIdentifier</key>
 		<string>ca-app-pub-6029472941300558~5225768298</string>
+		<!-- No native ad validator overlay on test devices: it is a web page, and while the tunnel is up it fails and shows its error page. -->
+		<key>GADNativeAdValidatorEnabled</key>
+		<false />
 		<key>LSRequiresIPhoneOS</key>
 		<true />
 		<key>NSDocumentsFolderUsageDescription</key>
