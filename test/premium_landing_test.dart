@@ -108,4 +108,13 @@ void main() {
       expect(find.byType(DefyxNavItem), findsNothing);
     });
   }
+
+  testWidgets('with Premium there is no button into the plans', (tester) async {
+    final router = premiumRouter(DefyxVPNRoutes.premium.route);
+    await pumpPremium(tester, router, loggedIn: true, premium: true);
+
+    expect(find.text("LET'S EXPLORE"), findsNothing);
+    expect(find.text('UNLOCK ACCESS'), findsNothing);
+    expect(_close, findsOneWidget);
+  });
 }
