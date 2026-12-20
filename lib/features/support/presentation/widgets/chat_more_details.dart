@@ -84,7 +84,6 @@ class _ChatMoreDetailsState extends State<ChatMoreDetails> {
           fontSize: 11.sp,
           fontWeight: FontWeight.w600,
         ),
-        keyPrefix: 'chat',
       ),
       SizedBox(height: 6.h),
       Text(
