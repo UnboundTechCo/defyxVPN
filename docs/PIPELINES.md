@@ -81,8 +81,9 @@ publishes only when, checked in this order and before anything is tagged:
 2. its build number (`+N`) is above the build of the newest release tag and
    of the newest pre-release tag. Google Play and TestFlight refuse a build
    number they have seen, and the two tracks share them;
-3. `.github/dxcore.lock` pins the newest DXcore release. If it doesn't, the
-   `dxcore-lock` job opens a pull request pinning it into that branch (see
+3. `.github/dxcore.lock` pins the newest DXcore build of the track. If it
+   doesn't, the `dxcore-lock` job opens a pull request pinning it into that
+   branch (see
    [DXcore lock](#dxcore-lock)).
 
 A push that fails one builds nothing, and the run's summary says which. A
@@ -156,10 +157,15 @@ Never edit it by hand. Two ways to change it:
 
 - **Update DXcore lock** (`update-dxcore-lock.yml`). It pins into one
   branch, `into`: `pre-release` (the default) or `release`. It checks out
-  that branch and compares its lock with the latest DXcore release:
+  that branch and compares its lock with the newest DXcore build of that
+  track: on `release`, the latest DXcore release (`rX.Y.Z`); on
+  `pre-release`, the newest DXcore pre-release (`rX.Y.Z-pre.N`) when its
+  version is above that release, otherwise the release. Testers so get the
+  core that `release` gets next, and `release` never pins a DXcore
+  pre-release.
   - same tag and all four required hashes present → `build=true`, nothing
     to do;
-  - a newer release → runs `scripts/update_dxcore_lock.sh`, pushes branch
+  - a newer build → runs `scripts/update_dxcore_lock.sh`, pushes branch
     `dxcore-lock/<tag>-into-<into>`, opens (or updates) a PR into that
     branch with a compare link, and returns `build=false`;
   - any error → the run fails.

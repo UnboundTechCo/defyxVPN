@@ -1,7 +1,10 @@
 name: Update DXcore lock
 
-# Keeps .github/dxcore.lock on the newest DXcore release, through a pull
+# Keeps .github/dxcore.lock on the newest DXcore build, through a pull
 # request, so that a new core is still a reviewed change (audit APP-04).
+# release takes only DXcore releases; pre-release also takes a DXcore
+# pre-release (rX.Y.Z-pre.N) that is newer than the newest release
+# (dxcore_lock_status.sh).
 #
 # It pins into one branch, "into": pre-release (the default) or release. It
 # checks out that branch, and when a newer DXcore is out it writes the new
@@ -81,7 +84,7 @@ jobs:
         run: |
           set -euo pipefail
           source .ci/.github/scripts/dxcore_lock_status.sh
-          dxcore_lock_status .github/dxcore.lock
+          dxcore_lock_status .github/dxcore.lock "$INTO"
           echo "tag=$dxcore_latest" >> "$GITHUB_OUTPUT"
           echo "current=$dxcore_pinned" >> "$GITHUB_OUTPUT"
           echo "build=$dxcore_current" >> "$GITHUB_OUTPUT"
