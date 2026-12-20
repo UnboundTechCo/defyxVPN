@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
+import 'package:defyx_vpn/core/config/app_features.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -20,19 +21,20 @@ abstract final class NavBarMetrics {
   /// Inside the bar while VPN is selected, left to right: [barPadding], the
   /// VPN pill, [pillGap], one slot per icon tab (preferences, Insights,
   /// speed test, Premium) and [barPadding] again. While another tab is
-  /// selected, the VPN tab folds into an icon tab and all five share the
-  /// inside equally.
+  /// selected, the VPN tab folds into an icon tab and all of them share the
+  /// inside equally. Without Insights the other tabs share its slot.
   static const double barPadding = 9;
   static const double pillWidth = 85;
   static const double pillGap = 9;
   static const double iconSlotWidth = 38;
-  static const int iconTabs = 4;
+  static const int designIconTabs = 4;
+  static int get iconTabs => AppFeatures.insights ? 4 : 3;
 
   /// How long the VPN pill takes to open or fold into an icon tab.
   static const Duration pillMotion = Duration(milliseconds: 250);
 
   /// The VPN tab's width in a bar whose inside is [inner] wide: the pill
-  /// while VPN is selected ([expansion] 1), one of five equal slots while
+  /// while VPN is selected ([expansion] 1), one of the equal slots while
   /// another tab is ([expansion] 0), and in between as it changes.
   static double vpnTabWidth(double inner, double expansion) =>
       lerpDouble(inner / (iconTabs + 1), pillWidth.w, expansion)!;
@@ -44,10 +46,14 @@ abstract final class NavBarMetrics {
   /// As designed: 264, which with both margins, the gap and the info button
   /// fills a 393-wide phone.
   static const double barWidth =
-      barPadding + pillWidth + pillGap + iconSlotWidth * iconTabs + barPadding;
+      barPadding +
+      pillWidth +
+      pillGap +
+      iconSlotWidth * designIconTabs +
+      barPadding;
 
   /// Whether the app offers the Defyx Assistant entry point.
-  static const bool assistantEnabled = true;
+  static bool get assistantEnabled => AppFeatures.assistant;
 
   /// The Defyx Assistant's round button, over the info button on the home
   /// screen. Not on TV, where support is the ticket form on the website.

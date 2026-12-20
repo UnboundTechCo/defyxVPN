@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:defyx_vpn/core/config/app_features.dart';
 import 'package:defyx_vpn/core/platform/haptics_provider.dart';
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
@@ -95,8 +96,10 @@ class _DiagnosticsExperimentsDialogState
                         },
                       ),
                     ],
-                    SizedBox(height: 16.h),
-                    const DiagnosticsAssistantRows(),
+                    if (AppFeatures.assistant) ...[
+                      SizedBox(height: 16.h),
+                      const DiagnosticsAssistantRows(),
+                    ],
                     SizedBox(height: 12.h),
                     const DiagnosticsAppLogsRow(),
                   ],

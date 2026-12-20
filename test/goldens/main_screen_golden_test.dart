@@ -4,6 +4,7 @@
 import 'dart:convert';
 
 import 'package:defyx_vpn/app/ports/app_feature_ui.dart';
+import 'package:defyx_vpn/core/config/app_features.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/features/home/presentation/screens/main_screen.dart';
@@ -37,6 +38,9 @@ class _FixedStatus extends ConnectionStateNotifier {
 }
 
 void main() {
+  // Written for the features this build hides.
+  setUp(AppFeatures.debugEnableAll);
+  tearDown(AppFeatures.debugReset);
   for (final device in GoldenDevice.values) {
     for (final status in [
       ConnectionStatus.disconnected,
