@@ -11,7 +11,7 @@ CI.
 | --- | --- | --- | --- |
 | Release a New Version | `release-new-version.yml` | Manual, on `release` or `pre-release` | Bumps `pubspec.yaml`; on `release` opens a pull request, on `pre-release` pushes and starts `build.yml` with publish on |
 | Build (orchestrator) | `build.yml` | Push to `release` or `pre-release`, or manual | Checks the DXcore lock, builds every platform, publishes (pre-releases to testers only) |
-| Update DXcore lock | `update-dxcore-lock.yml` | Called by `build.yml`, or manual (pick `into`: `pre-release` or `release`) | Pins the newest DXcore release through a pull request into that branch |
+| Update DXcore lock | `update-dxcore-lock.yml` | Called by `build.yml`, or manual (pick `into`: `pre-release` or `release`) | Pins the newest DXcore that branch takes (on `pre-release` pre-releases too) through a pull request into it |
 | Android | `android.yml` | Called by `build.yml` | Play AABs (phone + TV) and GitHub APKs |
 | iOS | `ios.yml` | Called by `build.yml` | Signed IPA, optional TestFlight upload |
 | macOS | `macos.yml` | Called by `build.yml` | Signed `.pkg`, optional TestFlight upload |
@@ -81,7 +81,8 @@ publishes only when, checked in this order and before anything is tagged:
 2. its build number (`+N`) is above the build of the newest release tag and
    of the newest pre-release tag. Google Play and TestFlight refuse a build
    number they have seen, and the two tracks share them;
-3. `.github/dxcore.lock` pins the newest DXcore release. If it doesn't, the
+3. `.github/dxcore.lock` pins the newest DXcore that branch takes (see
+   [DXcore lock](#dxcore-lock)). If it doesn't, the
    `dxcore-lock` job opens a pull request pinning it into that branch (see
    [DXcore lock](#dxcore-lock)).
 
@@ -149,11 +150,25 @@ DXcore-windows.zip=<sha256>
 DXcore-macos.zip=<sha256>   # optional
 ```
 
+Each branch takes its own DXcore:
+
+- `pre-release` takes the newest DXcore release or pre-release. DXcore
+  publishes a pre-release, `rX.Y.Z-pre.N`, for every push to its own
+  `pre-release` branch, so testers get a new core first. A release counts as
+  newer than the pre-releases of its own version: `r7.1.1` after
+  `r7.1.1-pre.3`.
+- `release` takes the newest DXcore release (`rX.Y.Z`) only, never a
+  pre-release. When a pre-release is promoted with a DXcore pre-release in
+  its lock, release opens a pull request pinning that version's DXcore
+  release; if DXcore hasn't released it yet, the run fails and says so,
+  rather than pin an older core than testers had.
+
 Never edit it by hand. Two ways to change it:
 
 - **Update DXcore lock** (`update-dxcore-lock.yml`). It pins into one
   branch, `into`: `pre-release` (the default) or `release`. It checks out
-  that branch and compares its lock with the latest DXcore release:
+  that branch and compares its lock with the newest DXcore that branch
+  takes:
   - same tag and all four required hashes present → `build=true`, nothing
     to do;
   - a newer release → runs `scripts/update_dxcore_lock.sh`, pushes branch
