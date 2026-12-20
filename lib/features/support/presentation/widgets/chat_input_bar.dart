@@ -8,8 +8,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 /// The server's limit on one message.
 const maxChatMessage = 1000;
 
-/// The text field and send button. [onSend] returns whether the text went:
-/// the field is cleared at once and filled again when it did not.
+/// The text field and send button, as tall as each other on one line; the
+/// field grows upward and the button stays at its foot. [onSend] returns
+/// whether the text went: the field is cleared at once and filled again
+/// when it did not.
 class ChatInputBar extends StatefulWidget {
   const ChatInputBar({super.key, required this.canSend, required this.onSend});
 
@@ -57,6 +59,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
             minLines: 1,
             maxLines: 4,
             textInputAction: TextInputAction.newline,
+            textAlignVertical: TextAlignVertical.center,
             inputFormatters: [LengthLimitingTextInputFormatter(maxChatMessage)],
             style: TextStyle(color: ChatColors.ink, fontSize: 13.sp),
             cursorColor: ChatColors.ink,
@@ -66,9 +69,10 @@ class _ChatInputBarState extends State<ChatInputBar> {
               filled: true,
               fillColor: ChatColors.field,
               isDense: true,
+              constraints: BoxConstraints(minHeight: ChatSendButton.size),
               contentPadding: EdgeInsets.symmetric(
                 horizontal: 16.w,
-                vertical: 13.h,
+                vertical: 10.h,
               ),
               enabledBorder: _edge(ChatColors.line),
               focusedBorder: _edge(ChatColors.ink.withValues(alpha: 0.7)),

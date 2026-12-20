@@ -1139,6 +1139,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get assistantSharingSettings => 'تنظیمات اشتراک‌گذاری';
 
   @override
+  String get assistantMoreDetails => 'جزئیات بیشتر';
+
+  @override
   String get assistantTicketTitle => 'تیکت باز کنیم؟';
 
   @override

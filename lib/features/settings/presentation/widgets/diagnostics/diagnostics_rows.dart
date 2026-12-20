@@ -1,7 +1,7 @@
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/settings/application/settings_ui_port.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/shared/widgets/defyx_switch.dart';
+import 'package:defyx_vpn/shared/widgets/labeled_switch.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focus_ring.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,29 +31,12 @@ class DiagnosticsSwitchRow extends StatelessWidget {
   final ValueChanged<bool> onChanged;
 
   @override
-  Widget build(BuildContext context) {
-    final textDirection = Directionality.of(context);
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 6.h),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Flexible(
-              child: Text(
-                label.toUpperCase(),
-                textDirection: textDirection,
-                style: diagnosticsLabelStyle(),
-              ),
-            ),
-            SizedBox(width: 12.w),
-            DefyxSwitch(value: value, onChanged: onChanged),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => LabeledSwitch(
+    label: label,
+    value: value,
+    onChanged: onChanged,
+    style: diagnosticsLabelStyle(),
+  );
 }
 
 /// Opens the app logs.

@@ -2160,6 +2160,12 @@ abstract class AppLocalizations {
   /// **'Sharing settings'**
   String get assistantSharingSettings;
 
+  /// Under the assistant chat's text field: opens the share and help-improve switches, the note that answers come from AI, and the privacy policy link
+  ///
+  /// In en, this message translates to:
+  /// **'More details'**
+  String get assistantMoreDetails;
+
   /// Title of the dialog before a ticket is opened from the chat
   ///
   /// In en, this message translates to:

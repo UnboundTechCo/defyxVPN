@@ -1731,6 +1731,10 @@
   "@assistantSharingSettings": {
     "description": "Link under the assistant chat; opens Settings > Diagnostics & Experiments, where the assistant's share and help-improve switches are"
   },
+  "assistantMoreDetails": "More details",
+  "@assistantMoreDetails": {
+    "description": "Under the assistant chat's text field: opens the share and help-improve switches, the note that answers come from AI, and the privacy policy link"
+  },
 
   "assistantTicketTitle": "Open a ticket?",
   "@assistantTicketTitle": {
