@@ -1452,6 +1452,10 @@
   "@storyReadMore": {
     "description": "Button on a story that opens its link"
   },
+  "storyHoldToPause": "Hold to pause",
+  "@storyHoldToPause": {
+    "description": "Hint on a story until the user first holds it to pause"
+  },
   "storyLike": "Like",
   "@storyLike": {
     "description": "Screen-reader label of a story's heart button"

@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'package:defyx_vpn/features/home/domain/hint.dart';
 import 'package:defyx_vpn/features/home/domain/hint_story.dart';
 import 'package:defyx_vpn/features/stories/domain/story_look.dart';
+import 'package:defyx_vpn/features/stories/domain/story_reading_time.dart';
 
 export 'package:defyx_vpn/features/stories/domain/story_look.dart';
+export 'package:defyx_vpn/features/stories/domain/story_reading_time.dart';
 
 /// What a story shows: a video (Figma Story#1–#2 with a moving picture), a
 /// picture (Story#1–#2), or its text on its colors (Story#3–#5).
@@ -38,25 +40,11 @@ class Story {
       ? StoryKind.image
       : StoryKind.text;
 
-  /// How long a text stays: a few seconds plus reading time, between
-  /// [minStoryDuration] and [maxStoryDuration].
-  Duration get duration {
-    final words = text.trim().split(RegExp(r'\s+')).length;
-    final ms = 3000 + 300 * words;
-    return Duration(
-      milliseconds: ms.clamp(
-        minStoryDuration.inMilliseconds,
-        maxStoryDuration.inMilliseconds,
-      ),
-    );
-  }
+  /// How long the story stays: the time to read its text (storyReadingTime).
+  /// A picture stays as long, as it carries the same tip; a video stays for
+  /// its own length.
+  Duration get duration => storyReadingTime(text);
 }
-
-const minStoryDuration = Duration(seconds: 5);
-const maxStoryDuration = Duration(seconds: 20);
-
-/// How long a picture stays.
-const imageStoryDuration = Duration(seconds: 6);
 
 /// The longest a video plays before the next story.
 const maxVideoStoryDuration = Duration(seconds: 60);

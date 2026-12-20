@@ -948,6 +948,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyReadMore => 'Read more';
 
   @override
+  String get storyHoldToPause => 'Hold to pause';
+
+  @override
   String get storyLike => 'Like';
 
   @override

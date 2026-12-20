@@ -15,18 +15,21 @@ final storyVideoSupportedProvider = Provider<bool>(
 );
 
 /// A story's video from [file], filling the screen, running while
-/// [playing]. Reports its length once it can play, or that it can't.
+/// [playing]. Reports its length once it can play ([lengthIfUnknown] when
+/// the file doesn't say), or that it can't.
 class StoryVideo extends StatefulWidget {
   const StoryVideo({
     super.key,
     required this.file,
     required this.playing,
+    required this.lengthIfUnknown,
     required this.onReady,
     required this.onFailed,
   });
 
   final File file;
   final bool playing;
+  final Duration lengthIfUnknown;
   final ValueChanged<Duration> onReady;
   final VoidCallback onFailed;
 
@@ -59,7 +62,7 @@ class _StoryVideoState extends State<StoryVideo> {
     final length = _controller.value.duration;
     widget.onReady(
       length <= Duration.zero
-          ? imageStoryDuration
+          ? widget.lengthIfUnknown
           : length > maxVideoStoryDuration
           ? maxVideoStoryDuration
           : length,
