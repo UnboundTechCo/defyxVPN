@@ -940,6 +940,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get storyReadMore => 'بیشتر بخون';
 
   @override
+  String get storyHoldToPause => 'نگه دار تا وایسه';
+
+  @override
   String get storyLike => 'دوستش دارم';
 
   @override

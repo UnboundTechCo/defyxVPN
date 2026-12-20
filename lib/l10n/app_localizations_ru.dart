@@ -956,6 +956,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get storyReadMore => 'Подробнее';
 
   @override
+  String get storyHoldToPause => 'Удерживай, чтобы остановить';
+
+  @override
   String get storyLike => 'Нравится';
 
   @override
