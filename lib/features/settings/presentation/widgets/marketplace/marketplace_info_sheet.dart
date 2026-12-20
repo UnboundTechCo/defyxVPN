@@ -1,7 +1,5 @@
-import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
-import 'package:defyx_vpn/shared/widgets/buttons/app_button_enums.dart';
 import 'package:defyx_vpn/core/theme/app_icons.dart';
-import 'package:defyx_vpn/core/theme/app_theme.dart';
+import 'package:defyx_vpn/shared/widgets/info_sheet.dart';
 import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn.dart';
@@ -21,14 +19,9 @@ class MarketplaceInfoSheet extends ConsumerStatefulWidget {
   const MarketplaceInfoSheet({super.key, required this.item});
 
   static Future<void> show(BuildContext context, SettingsItem item) {
-    return showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      useSafeArea: true,
-      isScrollControlled: true,
+    return InfoSheet.show<void>(
+      context,
       enableDrag: false,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.75),
       builder: (_) => MarketplaceInfoSheet(item: item),
     );
   }
@@ -86,72 +79,25 @@ class _MarketplaceInfoSheetState extends ConsumerState<MarketplaceInfoSheet> {
 
     return PopScope(
       canPop: !_isJumping,
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(38.w, 29.h, 38.w, 38.h),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildHeader(),
-                SizedBox(height: 20.h),
-                Text(
-                  l10n.marketplaceInfoDescription,
-                  style: TextStyle(
-                    fontSize: 16.5.sp,
-                    fontFamily: AppTheme.fontFamily,
-                    fontWeight: FontWeight.w400,
-                    color: const Color(0xFF8A8A8A),
-                    height: 1.3,
-                  ),
-                ),
-                SizedBox(height: 26.h),
-                MarketplaceUsageView(
-                  usage: usage,
-                  onRetry: () =>
-                      ref.invalidate(subscriptionUsageProvider(_label)),
-                ),
-                SizedBox(height: 25.h),
-                MarketplaceJumpCard(isJumping: _isJumping, onJump: _handleJump),
-                SizedBox(height: 20.h),
-                AppButton(
-                  label: l10n.gotIt,
-                  variant: AppButtonVariant.secondary,
-                  onPressed: () => Navigator.of(context).maybePop(),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Row(
-      children: [
-        AppIcons.premiumVerified(width: 20.w, height: 20.w),
-        SizedBox(width: 13.w),
-        Expanded(
-          child: Text(
+      child: InfoSheetFrame(
+        children: [
+          InfoSheetTitle(
             _label,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 18.sp,
-              fontFamily: AppTheme.fontFamily,
-              fontWeight: FontWeight.w700,
-              color: Colors.black,
-            ),
+            leading: AppIcons.premiumVerified(width: 20.w, height: 20.w),
           ),
-        ),
-      ],
+          SizedBox(height: 20.h),
+          InfoSheetText(l10n.marketplaceInfoDescription),
+          SizedBox(height: 26.h),
+          MarketplaceUsageView(
+            usage: usage,
+            onRetry: () => ref.invalidate(subscriptionUsageProvider(_label)),
+          ),
+          SizedBox(height: 25.h),
+          MarketplaceJumpCard(isJumping: _isJumping, onJump: _handleJump),
+          SizedBox(height: 20.h),
+          const InfoSheetDoneButton(),
+        ],
+      ),
     );
   }
 }

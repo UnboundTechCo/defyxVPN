@@ -12,9 +12,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 /// The shield as a control. While the VPN is off a tap opens the VPN page
-/// and connects there, and the caption under it says so; while it connects
-/// the caption says that. Any other time a tap explains what the shield
-/// shows.
+/// and connects there; while it connects the caption under it says so.
+/// Any other time a tap explains what the shield shows.
 class ShieldControl extends ConsumerWidget {
   const ShieldControl({super.key, required this.secure});
 
@@ -33,10 +32,9 @@ class ShieldControl extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final status = ref.watch(connectionStateProvider.select((s) => s.status));
     final connect = canConnect(status);
-    final caption = connect
-        ? l10n.insightsTapToConnect
-        : status == ConnectionStatus.loading ||
-              status == ConnectionStatus.analyzing
+    final caption =
+        status == ConnectionStatus.loading ||
+            status == ConnectionStatus.analyzing
         ? l10n.connecting
         : null;
     void connectOnHome() {

@@ -42,7 +42,8 @@ void main() {
     tester,
   ) async {
     final connects = await pump(tester, ConnectionStatus.disconnected);
-    expect(find.text('Tap the lock to connect'), findsOneWidget);
+    // No caption says so (Figma has none).
+    expect(find.text('Tap the lock to connect'), findsNothing);
     await tester.tap(find.byType(SecurityShield));
     await tester.pumpAndSettle();
     expect(connects(), 1);
