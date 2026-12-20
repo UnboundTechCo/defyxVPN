@@ -104,7 +104,7 @@ class SettingsNotifier extends Notifier<SettingsState> {
   void togglePlan(String groupId, String planId, [BuildContext? context]) {
     final group = state.groups[groupId];
     if (group == null) return;
-    final updated = withPlanToggled(group, planId);
+    final updated = withPlanToggled(group, planId, DateTime.now());
     if (updated != null) _commitIfAMethodStaysOn(updated, context);
   }
 
