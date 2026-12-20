@@ -11,8 +11,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'helpers/assistant_panel_harness.dart';
 import 'helpers/fake_assistant_chat.dart';
 
-final _share = find.byKey(const ValueKey('chat-share-details'));
-final _improve = find.byKey(const ValueKey('chat-help-improve'));
+final _share = find.byKey(const ValueKey('settings-share-details'));
+final _improve = find.byKey(const ValueKey('settings-help-improve'));
+
+/// Opens the switches from the chat's "Sharing settings" link.
+Future<void> _openSharingSettings(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('chat-sharing-settings')));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _closeDialog(WidgetTester tester) async {
+  await tester.tap(find.text('Got it'));
+  await tester.pumpAndSettle();
+}
 
 Future<void> _ask(WidgetTester tester, String text) async {
   await tester.enterText(find.byKey(const ValueKey('chat-input')), text);
@@ -68,28 +79,32 @@ void main() {
     });
   });
 
-  testWidgets('both switches are on, and what is turned off is sent', (
-    tester,
-  ) async {
+  testWidgets('the chat links to the switches, both on; what is turned off '
+      'there is sent', (tester) async {
     final api = FakeAssistantChatApi(chatOf([]));
     await pumpAssistantPanel(tester, api: api);
-    expect(find.text('Share my account and device details'), findsOneWidget);
-    expect(find.text('Help improve the assistant'), findsOneWidget);
+    expect(_share, findsNothing);
 
+    await _openSharingSettings(tester);
+    expect(find.text('SHARE MY ACCOUNT AND DEVICE DETAILS'), findsOneWidget);
+    expect(find.text('HELP IMPROVE THE ASSISTANT'), findsOneWidget);
     await tester.tap(
       find.descendant(of: _share, matching: find.byType(DefyxSwitch)),
     );
     await tester.pump();
+    await _closeDialog(tester);
     await _ask(tester, 'VPN?');
     expect(
       api.preferences.single,
       const AssistantPreferences(shareDetails: false),
     );
 
+    await _openSharingSettings(tester);
     await tester.tap(
       find.descendant(of: _improve, matching: find.byType(DefyxSwitch)),
     );
     await tester.pump();
+    await _closeDialog(tester);
     await _ask(tester, 'Still?');
     expect(
       api.preferences.last,
@@ -103,6 +118,7 @@ void main() {
       api: FakeAssistantChatApi(chatOf([])),
       locale: const Locale('fa'),
     );
+    await _openSharingSettings(tester);
     final row = tester.getRect(_share);
     final toggle = tester.getRect(
       find.descendant(of: _share, matching: find.byType(DefyxSwitch)),

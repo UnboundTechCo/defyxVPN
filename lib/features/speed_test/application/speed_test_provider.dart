@@ -126,11 +126,9 @@ class SpeedTestNotifier extends Notifier<SpeedTestState> {
         final status = next.status;
         AppLog.debug('Connection status during test: $status');
 
-        if (!connectionValidForSpeedTest(status) &&
+        if (speedTestInterrupted(previous?.status, status) &&
             speedTestRunning(state.step)) {
-          AppLog.warning(
-            'Connection became invalid during speed test, stopping...',
-          );
+          AppLog.warning('Connection changed during speed test, stopping...');
           stopAndResetTest();
         }
       },

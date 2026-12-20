@@ -56,13 +56,14 @@ void main() {
         'flowLine': '{"methods":$methods,"reports":false,"link":"wifi"}',
         'pattern': 'A,B',
         'deepScan': 'false',
-        'healthCheck': 'false',
+        // Auto Reconnect is on by default.
+        'healthCheck': 'true',
       });
       expect(Log().getLogs(), contains('[INFO] Auto-connect triggered'));
     },
   );
 
-  test('deep scan and auto reconnect reach startVPN', () async {
+  test('deep scan and auto reconnect switched off reach startVPN', () async {
     h.answers['connect'] = true;
     h.answers['grantVpnPermission'] = true;
     final settings = h.container.read(settingsProvider.notifier);
@@ -76,7 +77,7 @@ void main() {
     await h.run(() => h.vpn.handleConnectionButton(h.ref));
     final arguments = h.lastCall('startVPN').arguments as Map;
     expect(arguments['deepScan'], 'true');
-    expect(arguments['healthCheck'], 'true');
+    expect(arguments['healthCheck'], 'false');
   });
 
   test('auto-connect does nothing unless disconnected', () async {

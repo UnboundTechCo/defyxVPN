@@ -3,8 +3,7 @@ import 'dart:io';
 import 'package:defyx_vpn/core/platform/haptics_provider.dart';
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
-import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
-import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/diagnostics/diagnostics_assistant_rows.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/diagnostics/diagnostics_language_row.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/diagnostics/diagnostics_rows.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
@@ -43,10 +42,6 @@ class _DiagnosticsExperimentsDialogState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final hapticsEnabled = ref.watch(hapticsProvider);
-    ref.watch(settingsProvider);
-    final autoReconnectEnabled = ref
-        .read(settingsProvider.notifier)
-        .isHealthCheckEnabled();
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
@@ -72,40 +67,42 @@ class _DiagnosticsExperimentsDialogState
               ),
             ),
             SizedBox(height: 16.h),
-            const DiagnosticsLanguageRow(),
-            if (_isMobilePlatform) ...[
-              SizedBox(height: 12.h),
-              DiagnosticsSwitchRow(
-                label: l10n.settingsHapticFeedback,
-                value: hapticsEnabled,
-                onChanged: (value) =>
-                    ref.read(hapticsProvider.notifier).setEnabled(value),
+            // Scrolls when the rows outgrow the screen (small phones, TV).
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const DiagnosticsLanguageRow(),
+                    if (_isMobilePlatform) ...[
+                      SizedBox(height: 12.h),
+                      DiagnosticsSwitchRow(
+                        label: l10n.settingsHapticFeedback,
+                        value: hapticsEnabled,
+                        onChanged: (value) => ref
+                            .read(hapticsProvider.notifier)
+                            .setEnabled(value),
+                      ),
+                    ],
+                    if (TelemetryConsent.isSupported) ...[
+                      SizedBox(height: 12.h),
+                      DiagnosticsSwitchRow(
+                        label: l10n.settingsShareDiagnostics,
+                        value: _shareDiagnostics,
+                        onChanged: (value) {
+                          setState(() => _shareDiagnostics = value);
+                          TelemetryConsent.set(value);
+                        },
+                      ),
+                    ],
+                    SizedBox(height: 16.h),
+                    const DiagnosticsAssistantRows(),
+                    SizedBox(height: 12.h),
+                    const DiagnosticsAppLogsRow(),
+                  ],
+                ),
               ),
-            ],
-            SizedBox(height: 12.h),
-            DiagnosticsSwitchRow(
-              label: l10n.settingsAutoReconnect,
-              value: autoReconnectEnabled,
-              onChanged: (_) => ref
-                  .read(settingsProvider.notifier)
-                  .toggleSetting(
-                    SettingsGroupId.trafficControl,
-                    SettingsItemId.healthCheck,
-                  ),
             ),
-            if (TelemetryConsent.isSupported) ...[
-              SizedBox(height: 12.h),
-              DiagnosticsSwitchRow(
-                label: l10n.settingsShareDiagnostics,
-                value: _shareDiagnostics,
-                onChanged: (value) {
-                  setState(() => _shareDiagnostics = value);
-                  TelemetryConsent.set(value);
-                },
-              ),
-            ],
-            SizedBox(height: 12.h),
-            const DiagnosticsAppLogsRow(),
             SizedBox(height: 20.h),
             AppButton(
               label: l10n.gotIt,

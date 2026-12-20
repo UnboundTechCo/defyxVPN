@@ -87,13 +87,13 @@ void main() {
       expect(notifier.getConnectionMethodPattern(), 'A,B,C');
       expect(notifier.isPremiumCustomer(), isFalse);
       expect(notifier.isDeepScanEnabled(), isFalse);
-      expect(notifier.isHealthCheckEnabled(), isFalse);
+      expect(notifier.isHealthCheckEnabled(), isTrue);
       expect(notifier.isKillSwitchEnabled(), isFalse);
       expect(savedTitles('connection_method'), ['A:true', 'B:true', 'C:true']);
       expect(savedTitles('traffic_control'), [
         'SPLIT TUNNEL:false',
         'DEEP SCAN:false',
-        'AUTO RECONNECT:false',
+        'AUTO RECONNECT:true',
         'KILL SWITCH:false',
       ]);
     },
@@ -114,7 +114,8 @@ void main() {
     (_, notifier) = await start();
     expect(notifier.isDeepScanEnabled(), isTrue);
     expect(notifier.isKillSwitchEnabled(), isTrue);
-    expect(notifier.isHealthCheckEnabled(), isTrue);
+    // On by default, so the switch turned it off.
+    expect(notifier.isHealthCheckEnabled(), isFalse);
     expect(notifier.getPattern(), 'A,C');
   });
 

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:flutter/foundation.dart';
 
@@ -106,7 +108,7 @@ class BandwidthMeasurementService {
           'in ${sample.duration.inMilliseconds} ms',
         );
 
-        if (_isSaturated(durations)) {
+        if (isSaturated(durations, step.count)) {
           AppLog.warning(
             '$_label: transfers take over '
             '${SpeedMeasurementConfig.finishRequestDuration.inMilliseconds} ms, '
@@ -145,11 +147,12 @@ class BandwidthMeasurementService {
     _onBytes(bytes);
   }
 
-  /// True when the last few transfers of a step each took over
-  /// [SpeedMeasurementConfig.finishRequestDuration]: larger sizes would only
-  /// take longer without measuring anything new.
-  static bool _isSaturated(List<Duration> durations) {
-    const needed = SpeedMeasurementConfig.finishMinSamples;
+  /// True when the last few transfers of a step, or all of a shorter step,
+  /// each took over [SpeedMeasurementConfig.finishRequestDuration]: larger
+  /// sizes would only take longer without measuring anything new.
+  @visibleForTesting
+  static bool isSaturated(List<Duration> durations, int stepCount) {
+    final needed = min(SpeedMeasurementConfig.finishMinSamples, stepCount);
     if (durations.length < needed) return false;
     return durations
         .skip(durations.length - needed)

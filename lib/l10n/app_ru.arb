@@ -342,6 +342,7 @@
   "assistantPremiumOnly": "Ассистент Defyx входит в премиум: быстрые ответы от нашего ИИ и тикет в поддержку, когда нужен человек.",
   "assistantShareDetails": "Передавать данные аккаунта и устройства",
   "assistantHelpImprove": "Помогать улучшать ассистента",
+  "assistantSharingSettings": "Настройки передачи данных",
   "assistantTicketTitle": "Открыть тикет?",
   "assistantTicketBody": "Служба поддержки прочитает этот чат и ответит вам здесь.",
   "assistantAttachLogs": "Приложить логи приложения (IP, серверы и ключи удаляются)",

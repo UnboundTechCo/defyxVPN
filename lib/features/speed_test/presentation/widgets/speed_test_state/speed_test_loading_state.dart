@@ -5,8 +5,12 @@ import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dar
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// The gauge while the test measures latency, or waits for the VPN to
+/// settle. With [onStop], tapping the gauge stops the running test.
 class SpeedTestLoadingState extends ConsumerWidget {
-  const SpeedTestLoadingState({super.key});
+  const SpeedTestLoadingState({super.key, this.onStop});
+
+  final VoidCallback? onStop;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -26,6 +30,7 @@ class SpeedTestLoadingState extends ConsumerWidget {
             result: state.result,
             connectionStatus: connectionState.status,
             currentStep: SpeedTestStep.loading,
+            onStop: onStop,
           ),
         ),
       ],

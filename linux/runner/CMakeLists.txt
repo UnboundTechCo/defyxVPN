@@ -9,6 +9,7 @@ project(runner LANGUAGES CXX)
 add_executable(${BINARY_NAME}
   "main.cc"
   "my_application.cc"
+  "core_data_dir.cpp"
   "defyx_core.cpp"
   "proxy_manager.cpp"
   "settings_manager.cpp"

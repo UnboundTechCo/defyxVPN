@@ -2148,6 +2148,12 @@ abstract class AppLocalizations {
   /// **'Help improve the assistant'**
   String get assistantHelpImprove;
 
+  /// Link under the assistant chat; opens Settings > Diagnostics & Experiments, where the assistant's share and help-improve switches are
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing settings'**
+  String get assistantSharingSettings;
+
   /// Title of the dialog before a ticket is opened from the chat
   ///
   /// In en, this message translates to:

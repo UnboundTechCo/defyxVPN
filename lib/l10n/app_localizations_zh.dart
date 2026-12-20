@@ -1083,6 +1083,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get assistantHelpImprove => '帮助改进助手';
 
   @override
+  String get assistantSharingSettings => '共享设置';
+
+  @override
   String get assistantTicketTitle => '提交工单？';
 
   @override
