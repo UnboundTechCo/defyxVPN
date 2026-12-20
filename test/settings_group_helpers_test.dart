@@ -52,6 +52,48 @@ void main() {
     expect(synced.items.sublist(parts.methods.length), parts.navigation);
   });
 
+  test('signed out with every free method off, the defaults are on again', () {
+    final flowline = [
+      ..._flowline,
+      {'label': 'C', 'enabled': false},
+      {'label': 'Gold', 'enabled': true, 'kind': 'premium', 'isPremium': true},
+    ];
+    final signedIn = _methods([
+      for (final item in defaultConnectionMethods(flowline))
+        item.copyWith(isEnabled: item.title == 'Gold'),
+    ]);
+    expect(_titles(activeConnectionMethods(signedIn)), ['Gold:true']);
+
+    final signedOut = syncedConnectionMethodGroup(signedIn, _flowline, text);
+    expect(_titles(splitNavigation(signedOut.items).methods), [
+      'A:true',
+      'B:true',
+    ]);
+
+    final withC = syncedConnectionMethodGroup(
+      signedIn,
+      flowline.sublist(0, 3),
+      text,
+    );
+    expect(_titles(splitNavigation(withC.items).methods), [
+      'A:true',
+      'B:true',
+      'C:false',
+    ]);
+  });
+
+  test('switches that leave a method to try stay as the user set them', () {
+    final saved = _methods([
+      for (final item in defaultConnectionMethods(_flowline))
+        item.copyWith(isEnabled: item.title == 'B'),
+    ]);
+    final synced = syncedConnectionMethodGroup(saved, _flowline, text);
+    expect(_titles(splitNavigation(synced.items).methods), [
+      'A:false',
+      'B:true',
+    ]);
+  });
+
   test('the default group keeps which sections were open', () {
     final saved = _methods(const []).copyWith(expanded: {'free': false});
     expect(defaultConnectionMethodGroup([], text, saved).expanded, {
