@@ -2151,13 +2151,13 @@ abstract class AppLocalizations {
   /// Switch under the chat: send the account (orders, payments, tickets) and device with each question
   ///
   /// In en, this message translates to:
-  /// **'Share my account and device details'**
+  /// **'Share device info'**
   String get assistantShareDetails;
 
   /// Switch under the chat: allow anonymized chats to improve the assistant
   ///
   /// In en, this message translates to:
-  /// **'Help improve the assistant'**
+  /// **'Help improve AI'**
   String get assistantHelpImprove;
 
   /// Link under the assistant chat; opens Settings > Diagnostics & Experiments, where the assistant's share and help-improve switches are
@@ -2166,7 +2166,13 @@ abstract class AppLocalizations {
   /// **'Sharing settings'**
   String get assistantSharingSettings;
 
-  /// Under the assistant chat's text field: opens the share and help-improve switches, the note that answers come from AI, and the privacy policy link
+  /// Before More details under the assistant chat's text field
+  ///
+  /// In en, this message translates to:
+  /// **'AI Answers can be wrong!'**
+  String get assistantAiShortNotice;
+
+  /// Under the assistant chat's text field, underlined after the short AI note: opens the share and help-improve switches, the note that answers come from AI, and the privacy policy link
   ///
   /// In en, this message translates to:
   /// **'More details'**

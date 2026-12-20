@@ -1133,13 +1133,16 @@ class AppLocalizationsFa extends AppLocalizations {
       'دستیار دیفیکس جزو پریمیومه: جواب سریع از هوش مصنوعی‌مون، و هر وقت لازم شد تیکت به تیم پشتیبانی.';
 
   @override
-  String get assistantShareDetails => 'اطلاعات حساب و دستگاهم رو بفرست';
+  String get assistantShareDetails => 'اطلاعات دستگاه رو بفرست';
 
   @override
-  String get assistantHelpImprove => 'به بهتر شدن دستیار کمک کن';
+  String get assistantHelpImprove => 'به بهتر شدن هوش مصنوعی کمک کن';
 
   @override
   String get assistantSharingSettings => 'تنظیمات اشتراک‌گذاری';
+
+  @override
+  String get assistantAiShortNotice => 'جواب‌های هوش مصنوعی ممکنه اشتباه باشن!';
 
   @override
   String get assistantMoreDetails => 'جزئیات بیشتر';

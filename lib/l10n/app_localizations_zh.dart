@@ -1084,13 +1084,16 @@ class AppLocalizationsZh extends AppLocalizations {
       'Defyx 助手是高级版功能：由我们的 AI 快速解答，需要人工时还可以向支持团队提交工单。';
 
   @override
-  String get assistantShareDetails => '共享我的账户和设备信息';
+  String get assistantShareDetails => '共享设备信息';
 
   @override
-  String get assistantHelpImprove => '帮助改进助手';
+  String get assistantHelpImprove => '帮助改进 AI';
 
   @override
   String get assistantSharingSettings => '共享设置';
+
+  @override
+  String get assistantAiShortNotice => 'AI 回答可能有误！';
 
   @override
   String get assistantMoreDetails => '更多详情';

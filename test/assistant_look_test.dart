@@ -50,6 +50,12 @@ void main() {
     final send = tester.getRect(find.byKey(const ValueKey('chat-send')));
     expect(send.height, closeTo(field.height, 0.5));
     expect(send.center.dy, closeTo(field.center.dy, 0.5));
+    // The field draws its border around its content: a minimum height on
+    // the decoration would make its box taller than the border it draws.
+    final decoration = tester
+        .widget<TextField>(find.byKey(const ValueKey('chat-input')))
+        .decoration!;
+    expect(decoration.constraints, isNull);
   });
 
   testWidgets('in Persian the Settings assistant rows are mirrored; the '
