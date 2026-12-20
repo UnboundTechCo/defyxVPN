@@ -7,16 +7,15 @@ import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_st
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_state/speed_test_loading_state.dart';
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_state/speed_test_ready_state.dart';
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_state/speed_test_upload_state.dart';
-import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_toast_message.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart'
     as conn;
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 
-/// The speed test page under its header: the view for the current step,
-/// with the error toast over the ready view after a failed test.
+/// The speed test page under its header: the view for the current step.
+/// A failed or unstable test is told in the app's toast.
 class SpeedTestContent extends ConsumerWidget {
   const SpeedTestContent({
     super.key,
@@ -28,31 +27,22 @@ class SpeedTestContent extends ConsumerWidget {
   final conn.ConnectionStatus connectionStatus;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      _buildContent(context, ref, state, connectionStatus);
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(speedTestProvider.select(_shownError), (previous, next) {
+      if (next != null && next != previous) {
+        ToastUtil.showToast(_errorMessage(context, next));
+      }
+    });
+    return _buildMainContent(ref, state, connectionStatus);
+  }
+
+  /// The error to tell once a test ends with one.
+  static SpeedTestErrorType? _shownError(SpeedTestState state) =>
+      state.step == SpeedTestStep.ready ? state.errorType : null;
 
   /// A tap on the gauge, where the test was started, stops a running test.
   void _stop(WidgetRef ref) =>
       ref.read(speedTestProvider.notifier).stopAndResetTest();
-
-  Widget _buildContent(
-    BuildContext context,
-    WidgetRef ref,
-    SpeedTestState state,
-    conn.ConnectionStatus connectionStatus,
-  ) {
-    final mainContent = _buildMainContent(ref, state, connectionStatus);
-    final shouldShowToast = _shouldShowToastOverlay(state);
-
-    if (!shouldShowToast) {
-      return mainContent;
-    }
-
-    return _buildContentWithToast(
-      mainContent,
-      _errorMessage(context, state.errorType!),
-    );
-  }
 
   Widget _buildMainContent(
     WidgetRef ref,
@@ -83,10 +73,6 @@ class SpeedTestContent extends ConsumerWidget {
     }
   }
 
-  bool _shouldShowToastOverlay(SpeedTestState state) {
-    return state.errorType != null && (state.step == SpeedTestStep.ready);
-  }
-
   String _errorMessage(BuildContext context, SpeedTestErrorType errorType) {
     final l10n = AppLocalizations.of(context);
     switch (errorType) {
@@ -95,29 +81,5 @@ class SpeedTestContent extends ConsumerWidget {
       case SpeedTestErrorType.connectionUnstable:
         return l10n.speedTestConnectionUnstable;
     }
-  }
-
-  Widget _buildContentWithToast(Widget mainContent, String errorMessage) {
-    return Stack(
-      children: [
-        mainContent,
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 100.h,
-          child: SpeedTestToastMessage(message: errorMessage),
-        ),
-        // TODO: After fixing ads issue, enable this code to show ads overlay
-        /*
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 100.h,
-          child: SpeedTestAdsOverlay(
-              adsWidget: _adsWidget,
-        ),
-        */
-      ],
-    );
   }
 }

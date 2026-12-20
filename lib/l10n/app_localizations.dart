@@ -1536,6 +1536,12 @@ abstract class AppLocalizations {
   /// **'Get exclusive access to dedicated servers, preferred locations, an ad-free experience, and support from our AI assistant and team'**
   String get premiumLandingDescription;
 
+  /// Premium tab - text under the headline, in builds without the AI assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Get exclusive access to dedicated servers, preferred locations, an ad-free experience, and support from our team'**
+  String get premiumLandingDescriptionNoAssistant;
+
   /// Premium tab - feature badge
   ///
   /// In en, this message translates to:
@@ -2153,6 +2159,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sharing settings'**
   String get assistantSharingSettings;
+
+  /// Under the assistant chat's text field: opens the share and help-improve switches, the note that answers come from AI, and the privacy policy link
+  ///
+  /// In en, this message translates to:
+  /// **'More details'**
+  String get assistantMoreDetails;
 
   /// Title of the dialog before a ticket is opened from the chat
   ///

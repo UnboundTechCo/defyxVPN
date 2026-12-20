@@ -5,6 +5,7 @@
 import 'package:defyx_vpn/app/app_frame.dart';
 import 'package:defyx_vpn/app/router/app_screen_provider.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/defyx_nav_item.dart';
+import 'package:defyx_vpn/core/config/app_features.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
@@ -28,6 +29,9 @@ Opacity _labelOpacity(WidgetTester tester) => tester.widget<Opacity>(
 );
 
 void main() {
+  // Written for the features this build hides.
+  setUp(AppFeatures.debugEnableAll);
+  tearDown(AppFeatures.debugReset);
   const inner = NavBarMetrics.barWidth - 2 * NavBarMetrics.barPadding;
   const slot = inner / 5;
 

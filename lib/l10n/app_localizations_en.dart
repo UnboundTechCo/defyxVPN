@@ -786,6 +786,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Get exclusive access to dedicated servers, preferred locations, an ad-free experience, and support from our AI assistant and team';
 
   @override
+  String get premiumLandingDescriptionNoAssistant =>
+      'Get exclusive access to dedicated servers, preferred locations, an ad-free experience, and support from our team';
+
+  @override
   String get premiumFeatureDedicatedServers => 'DEDICATED SERVERS';
 
   @override
@@ -1142,6 +1146,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantSharingSettings => 'Sharing settings';
+
+  @override
+  String get assistantMoreDetails => 'More details';
 
   @override
   String get assistantTicketTitle => 'Open a ticket?';

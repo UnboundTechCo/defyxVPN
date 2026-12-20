@@ -10,6 +10,7 @@ import 'package:defyx_vpn/features/premium/presentation/widgets/premium_tab_bar.
 import 'package:defyx_vpn/features/premium/application/premium_tab_provider.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
+import 'package:defyx_vpn/features/premium/presentation/screens/premium_landing_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,7 +31,13 @@ class PremiumScreen extends ConsumerWidget {
           children: [
             // Header with back button
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+              // Where the other pages' headers are.
+              padding: EdgeInsets.fromLTRB(
+                24.w,
+                PremiumLandingScreen.headerTop,
+                24.w,
+                16.h,
+              ),
               child: SizedBox(
                 child: Stack(
                   alignment: Alignment.center,

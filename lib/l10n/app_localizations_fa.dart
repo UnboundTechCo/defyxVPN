@@ -778,6 +778,10 @@ class AppLocalizationsFa extends AppLocalizations {
       'به سرورهای اختصاصی، لوکیشن‌های دلخواه، تجربه‌ای بدون تبلیغات و پشتیبانی دستیار هوشمند و تیممون دسترسی ویژه داشته باش';
 
   @override
+  String get premiumLandingDescriptionNoAssistant =>
+      'به سرورهای اختصاصی، لوکیشن‌های دلخواه، تجربه‌ای بدون تبلیغات و پشتیبانی تیممون دسترسی ویژه داشته باش';
+
+  @override
   String get premiumFeatureDedicatedServers => 'سرورهای اختصاصی';
 
   @override
@@ -1133,6 +1137,9 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get assistantSharingSettings => 'تنظیمات اشتراک‌گذاری';
+
+  @override
+  String get assistantMoreDetails => 'جزئیات بیشتر';
 
   @override
   String get assistantTicketTitle => 'تیکت باز کنیم؟';

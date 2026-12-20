@@ -116,11 +116,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: DefyxVPNRoutes.premiumMarketplace.route,
-            pageBuilder: (context, state) => createPageAnimation(
-              const PremiumScreen(),
-              state.pageKey,
-              SlideDirection.rightToLeft,
-            ),
+            // Into and out of the Premium page without sliding.
+            pageBuilder: (context, state) =>
+                createInstantPage(const PremiumScreen(), state.pageKey),
           ),
         ],
       ),

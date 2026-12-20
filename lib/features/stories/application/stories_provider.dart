@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/config/app_features.dart';
 import 'package:defyx_vpn/features/home/application/hints_provider.dart';
 import 'package:defyx_vpn/features/stories/application/story_marks.dart';
 import 'package:defyx_vpn/features/stories/domain/story.dart';
@@ -27,7 +28,10 @@ List<Story> storiesFrom(Iterable<Story> stories, StoryMarks marks) {
 }
 
 /// True while a story waits to be seen: the info button then wears the
-/// story ring and opens the stories.
+/// story ring and opens the stories. Never while stories are hidden, so
+/// none is loaded.
 final hasUnseenStoryProvider = Provider<bool>(
-  (ref) => ref.watch(storiesProvider).valueOrNull?.isNotEmpty ?? false,
+  (ref) =>
+      AppFeatures.stories &&
+      (ref.watch(storiesProvider).valueOrNull?.isNotEmpty ?? false),
 );

@@ -6,6 +6,7 @@ import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_explore_button.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_landing_content.dart';
+import 'package:defyx_vpn/shared/widgets/pull_down_to_close.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -14,14 +15,19 @@ import 'package:go_router/go_router.dart';
 /// The Premium page before the marketplace: what Premium offers, and a
 /// button pinned to the bottom into the marketplace (its plans when signed
 /// in, else sign-in), left out once the user has Premium. It opens full
-/// screen over the current screen and its nav bar; the × and Back return to
-/// that screen.
+/// screen over the current screen and its nav bar; the ×, Back and pulling
+/// it down from its top return to that screen. Its title sits where the
+/// other pages' headers do ([headerTop] under the status bar).
 class PremiumLandingScreen extends ConsumerStatefulWidget {
   const PremiumLandingScreen({super.key});
 
   static const lockImagePath = PremiumLandingContent.lockImagePath;
 
   static const _gradientTop = Color(0xFF5E8F82);
+
+  /// Under the status bar, where the Home, Preferences and Speed Test
+  /// headers start.
+  static double get headerTop => 45.h;
 
   /// Back to the screen it was opened over, or Home when it was reached on
   /// its own (e.g. back from the marketplace).
@@ -85,18 +91,22 @@ class _PremiumLandingScreenState extends ConsumerState<PremiumLandingScreen> {
           child: Stack(
             children: [
               Positioned.fill(
-                child: SingleChildScrollView(
-                  controller: _scroll,
-                  padding: EdgeInsets.fromLTRB(
-                    side + insets.left,
-                    insets.top + 14.h,
-                    side + insets.right,
-                    insets.bottom +
-                        (hasPremium ? side : PremiumExploreButton.clearance),
-                  ),
-                  child: PremiumLandingContent(
-                    scroll: _scroll,
-                    onClose: () => PremiumLandingScreen.close(context),
+                child: PullDownToClose(
+                  onClose: () => PremiumLandingScreen.close(context),
+                  child: SingleChildScrollView(
+                    controller: _scroll,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(
+                      side + insets.left,
+                      insets.top + PremiumLandingScreen.headerTop,
+                      side + insets.right,
+                      insets.bottom +
+                          (hasPremium ? side : PremiumExploreButton.clearance),
+                    ),
+                    child: PremiumLandingContent(
+                      scroll: _scroll,
+                      onClose: () => PremiumLandingScreen.close(context),
+                    ),
                   ),
                 ),
               ),

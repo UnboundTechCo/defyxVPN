@@ -35,7 +35,7 @@ class InsightsScreen extends ConsumerWidget {
         : null;
     final side = InsightsStyle.sidePadding;
     return MainScreenBackground(
-      tone: BackgroundTone.insights,
+      tone: status.backgroundTone,
       child: SafeArea(
         bottom: false,
         child: Align(
@@ -45,7 +45,7 @@ class InsightsScreen extends ConsumerWidget {
             child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(
                 side,
-                20.h,
+                InsightsStyle.headerTop,
                 side,
                 NavBarMetrics.coveredHeight(context) + 16.h,
               ),
@@ -62,21 +62,18 @@ class InsightsScreen extends ConsumerWidget {
                   SizedBox(height: 40.h),
                   InsightsEntrance(
                     order: 1,
-                    // The shield and the checks keep their sides in every
-                    // locale, as menus do.
-                    child: Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: Row(
-                        children: [
-                          ShieldControl(secure: inputs.isSecure),
-                          Expanded(
-                            child: Align(
-                              alignment: const Alignment(0.7, 0),
-                              child: SecurityChecklist(inputs: inputs),
-                            ),
+                    // The shield first, then the checks: mirrored in
+                    // right-to-left languages.
+                    child: Row(
+                      children: [
+                        ShieldControl(secure: inputs.isSecure),
+                        Expanded(
+                          child: Align(
+                            alignment: const AlignmentDirectional(0.7, 0),
+                            child: SecurityChecklist(inputs: inputs),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                   if (summary != null) ...[

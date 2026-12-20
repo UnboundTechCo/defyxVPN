@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/config/app_features.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_loading.dart';
 import 'package:defyx_vpn/app/router/app_screen_provider.dart';
@@ -108,14 +109,15 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
                             onTap: () => _go(DefyxVPNRoutes.settings),
                             focusNode: _settingsFocusNode,
                           ),
-                          DefyxNavItem(
-                            screen: AppScreen.insights,
-                            icon: "nav_insights",
-                            current: currentScreen,
-                            outlined: menuOpen,
-                            onTap: () => _go(DefyxVPNRoutes.insights),
-                            focusNode: _insightsFocusNode,
-                          ),
+                          if (AppFeatures.insights)
+                            DefyxNavItem(
+                              screen: AppScreen.insights,
+                              icon: "nav_insights",
+                              current: currentScreen,
+                              outlined: menuOpen,
+                              onTap: () => _go(DefyxVPNRoutes.insights),
+                              focusNode: _insightsFocusNode,
+                            ),
                           DefyxNavItem(
                             screen: AppScreen.speedTest,
                             icon: "nav_speed",

@@ -1,9 +1,9 @@
 import 'package:defyx_vpn/features/support/application/assistant_chat_provider.dart';
 import 'package:defyx_vpn/features/support/domain/assistant_chat.dart';
-import 'package:defyx_vpn/features/support/presentation/widgets/chat_ai_notice.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_bubble.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_entry_view.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_input_bar.dart';
+import 'package:defyx_vpn/features/support/presentation/widgets/chat_more_details.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_reply_actions.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_sender_message.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_ticket_banner.dart';
@@ -13,8 +13,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// The greeting and the messages, newest at the bottom, then a way to a
-/// person (a ticket, or Premium without it), the field to write in and the
-/// note that the answers come from AI. As tall as the messages, up to the
+/// person (a ticket, or Premium without it), the field to write in and
+/// "More details" (what the chat may use, that the answers come from AI). As tall as the messages, up to the
 /// height the card is given.
 class ChatConversation extends StatelessWidget {
   const ChatConversation({
@@ -108,7 +108,7 @@ class ChatConversation extends StatelessWidget {
             onSend: onSend,
           ),
         ),
-        const ChatAiNotice(),
+        const ChatMoreDetails(),
       ],
     );
   }

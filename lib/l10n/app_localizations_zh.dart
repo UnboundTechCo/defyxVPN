@@ -751,6 +751,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get premiumLandingDescription => '专享独立服务器、自选位置、无广告体验，以及 AI 助手和团队的支持';
 
   @override
+  String get premiumLandingDescriptionNoAssistant =>
+      '专享独立服务器、自选位置、无广告体验，以及团队的支持';
+
+  @override
   String get premiumFeatureDedicatedServers => '独立服务器';
 
   @override
@@ -1084,6 +1088,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get assistantSharingSettings => '共享设置';
+
+  @override
+  String get assistantMoreDetails => '更多详情';
 
   @override
   String get assistantTicketTitle => '提交工单？';

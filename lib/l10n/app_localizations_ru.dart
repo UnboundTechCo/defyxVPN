@@ -792,6 +792,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Получите эксклюзивный доступ к выделенным серверам, выбору локации, работе без рекламы и поддержке от нашего ИИ-ассистента и команды';
 
   @override
+  String get premiumLandingDescriptionNoAssistant =>
+      'Получите эксклюзивный доступ к выделенным серверам, выбору локации, работе без рекламы и поддержке от нашей команды';
+
+  @override
   String get premiumFeatureDedicatedServers => 'ВЫДЕЛЕННЫЕ СЕРВЕРЫ';
 
   @override
@@ -1149,6 +1153,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get assistantSharingSettings => 'Настройки передачи данных';
+
+  @override
+  String get assistantMoreDetails => 'Подробнее';
 
   @override
   String get assistantTicketTitle => 'Открыть тикет?';

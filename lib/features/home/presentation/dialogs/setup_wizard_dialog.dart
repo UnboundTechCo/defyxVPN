@@ -6,18 +6,23 @@ import 'package:defyx_vpn/features/home/presentation/dialogs/setup_wizard/setup_
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-/// The first-run setup, shown once the privacy notice is accepted: the
-/// slow start-up work (fetching the Flowline, updating the settings) runs
-/// step by step in view, so the wait has a reason. It closes by itself
-/// once every step is done; taps outside it and Back do nothing.
+/// The first-run setup, shown before the privacy notice: the slow
+/// start-up work (fetching the Flowline, updating the settings) runs step
+/// by step in view, [stepGap] apart so each tick is seen, and the wait has
+/// a reason. It closes by itself once every step is done; taps outside it
+/// and Back do nothing.
 class SetupWizardDialog extends StatefulWidget {
   const SetupWizardDialog({
     super.key,
     required this.steps,
+    this.stepGap = const Duration(seconds: 1),
     this.closeDelay = const Duration(milliseconds: 700),
   });
 
   final List<SetupWizardStep> steps;
+
+  /// The pause after a step that ran is ticked, before the next starts.
+  final Duration stepGap;
 
   /// How long the finished list stays up, so the last tick is seen.
   final Duration closeDelay;
@@ -53,9 +58,15 @@ class _SetupWizardDialogState extends State<SetupWizardDialog> {
   }
 
   Future<void> _runSteps() async {
+    var ranOne = false;
     for (var i = 0; i < widget.steps.length; i++) {
       final run = widget.steps[i].run;
       if (run == null) continue;
+      if (ranOne) {
+        await Future<void>.delayed(widget.stepGap);
+        if (!mounted) return;
+      }
+      ranOne = true;
       setState(() => _statuses[i] = SetupWizardStepStatus.running);
       try {
         await run();

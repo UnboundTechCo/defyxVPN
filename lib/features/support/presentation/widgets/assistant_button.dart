@@ -1,12 +1,13 @@
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:defyx_vpn/shared/widgets/glass_box.dart';
+import 'package:defyx_vpn/shared/widgets/liquid_glass.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-/// The round see-through glass button with the sparkle.
+/// The round liquid-glass button with the sparkle.
 class AssistantButton extends StatelessWidget {
   const AssistantButton({super.key, required this.onTap});
 
@@ -22,20 +23,12 @@ class AssistantButton extends StatelessWidget {
         key: const ValueKey('assistant-button'),
         onTap: onTap,
         shape: BoxShape.circle,
-        child: GlassBox(
-          circle: true,
-          tint: 0.05,
-          blur: 14,
-          child: SizedBox(
-            width: size,
-            height: size,
-            child: Center(
-              child: SvgPicture.asset(
-                'assets/icons/sparkle.svg',
-                width: 22.w,
-                height: 22.w,
-              ),
-            ),
+        child: LiquidGlassCircle(
+          size: size,
+          child: SvgPicture.asset(
+            'assets/icons/sparkle.svg',
+            width: 22.w,
+            height: 22.w,
           ),
         ),
       ),
@@ -43,7 +36,7 @@ class AssistantButton extends StatelessWidget {
   }
 }
 
-/// "Do you need any help?" beside the button; a tap opens the chat.
+/// "Do you need any help?" above the button; a tap opens the chat.
 class AssistantHint extends StatelessWidget {
   const AssistantHint({super.key, required this.onTap});
 
@@ -62,7 +55,7 @@ class AssistantHint extends StatelessWidget {
           shade: 0.3,
           blur: 16,
           child: Padding(
-            padding: EdgeInsets.fromLTRB(14.w, 10.h, 22.w, 10.h),
+            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
             child: Text(
               AppLocalizations.of(context).assistantHint,
               style: TextStyle(color: Colors.white, fontSize: 13.sp),

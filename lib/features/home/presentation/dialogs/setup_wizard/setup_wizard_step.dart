@@ -11,7 +11,7 @@ class SetupWizardStep {
   final String Function(AppLocalizations l10n) title;
 
   /// The work this step stands for; null when it finished before the
-  /// wizard opened (the VPN profile, created behind the privacy notice).
+  /// wizard opened.
   final Future<void> Function()? run;
 
   bool get isDoneUpFront => run == null;

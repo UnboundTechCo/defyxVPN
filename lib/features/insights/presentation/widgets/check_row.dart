@@ -8,7 +8,9 @@ import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// One check: its mark and its name, read out with its state.
+/// One check: its mark and its name, read out with its state. A check
+/// that isn't ticked is drawn at half opacity. In right-to-left languages
+/// the mark is on the right.
 class CheckRow extends StatelessWidget {
   const CheckRow({
     super.key,
@@ -45,8 +47,8 @@ class CheckRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final known = result != CheckResult.unknown;
-    final color = known ? Colors.white : Colors.white.withValues(alpha: 0.4);
+    final ticked = result == CheckResult.passed;
+    final color = ticked ? Colors.white : Colors.white.withValues(alpha: 0.5);
     final state = stateText(l10n, result);
     final row = Semantics(
       label: '$text: $state',
@@ -60,7 +62,7 @@ class CheckRow extends StatelessWidget {
             Pulse(
               active: measuring,
               child: CheckMark(
-                ticked: result == CheckResult.passed,
+                ticked: ticked,
                 color: color,
                 delay: delay,
                 still: still,
