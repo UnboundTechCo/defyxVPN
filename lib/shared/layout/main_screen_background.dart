@@ -11,9 +11,6 @@ enum BackgroundTone {
   error,
   connecting,
   coreDown,
-
-  /// The Insights screen's own, whatever the connection's state.
-  insights,
 }
 
 class MainScreenBackground extends StatelessWidget {
@@ -103,17 +100,6 @@ class MainScreenBackground extends StatelessWidget {
             AppColors.bottomGradientCoreDown,
           ],
           stops: const [0.2, 0.7, 1.0],
-        );
-      case BackgroundTone.insights:
-        return const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            AppColors.topGradient,
-            AppColors.topGradient,
-            AppColors.bottomGradientInsights,
-          ],
-          stops: [0.0, 0.3, 1.0],
         );
       case BackgroundTone.readyToConnect:
         return LinearGradient(

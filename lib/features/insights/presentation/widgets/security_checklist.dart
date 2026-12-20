@@ -5,9 +5,9 @@ import 'package:defyx_vpn/features/insights/presentation/widgets/insights_style.
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-/// Each [SecurityCheck] with what it came to: ticked when it passed, an
-/// empty circle when it failed, dimmed while nothing measured it, pulsing
-/// while its answer is on the way. A tap on a check explains it.
+/// Each [SecurityCheck] with what it came to: ticked when it passed, else
+/// an empty circle at half opacity, pulsing while its answer is on the way.
+/// A tap on a check explains it.
 class SecurityChecklist extends StatelessWidget {
   const SecurityChecklist({super.key, required this.inputs});
 
