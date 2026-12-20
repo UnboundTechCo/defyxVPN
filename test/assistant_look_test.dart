@@ -52,8 +52,9 @@ void main() {
     expect(send.center.dy, closeTo(field.center.dy, 0.5));
   });
 
-  testWidgets('in Persian the Settings assistant rows are mirrored; the '
-      'other switches stay on the right', (tester) async {
+  testWidgets('in Persian all of the dialog\'s switch rows are mirrored', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(393, 852);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -91,6 +92,6 @@ void main() {
     );
     expect(toggleOf('settings-share-details').center.dx, lessThan(100));
     expect(toggleOf('settings-help-improve').center.dx, lessThan(100));
-    expect(toggleOf('haptics').center.dx, greaterThan(293));
+    expect(toggleOf('haptics').center.dx, lessThan(100));
   });
 }

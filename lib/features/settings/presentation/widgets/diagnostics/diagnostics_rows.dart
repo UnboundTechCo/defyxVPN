@@ -16,8 +16,8 @@ TextStyle diagnosticsLabelStyle() => TextStyle(
   letterSpacing: 0.3,
 );
 
-/// A labelled switch. The switch stays on the right in every language, as
-/// switches do across the app; the label follows the locale.
+/// A labelled switch, mirrored in right-to-left languages like the rest of
+/// the dialog: the label on the right, the switch on the left.
 class DiagnosticsSwitchRow extends StatelessWidget {
   const DiagnosticsSwitchRow({
     super.key,
@@ -36,6 +36,7 @@ class DiagnosticsSwitchRow extends StatelessWidget {
     value: value,
     onChanged: onChanged,
     style: diagnosticsLabelStyle(),
+    followLocale: true,
   );
 }
 
