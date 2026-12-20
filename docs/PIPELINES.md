@@ -112,7 +112,10 @@ builds nothing and publishes nothing; the run's summary says which rule
 held it back. Run workflow on `pre-release` still builds such a commit, so
 a build can be had on demand. To publish the next pre-release, run
 **Release a New Version** on `pre-release` with bump `build` (or `patch`,
-`minor`, `major` once the version has been released). It raises the `+N`
+`minor`, `major` once the version has been released). When a release made
+on `release` is newer than `pre-release`'s version, it raises from that
+release instead (6.6.1 with `patch` after v6.6.2 gives 6.6.3), and `build`
+asks for a bigger bump. It raises the `+N`
 past every published build, pushes to `pre-release` and starts `build.yml`
 with `publish` ticked. Raising it by hand and pushing works too.
 
