@@ -6,7 +6,10 @@ import 'dart:convert';
 import 'package:defyx_vpn/app/ports/app_feature_ui.dart';
 import 'package:defyx_vpn/core/config/app_features.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
+import 'package:defyx_vpn/core/l10n/language_provider.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
+import 'package:defyx_vpn/features/ads/application/ad_readiness_coordinator.dart';
+import 'package:defyx_vpn/features/ads/domain/ad_readiness_state.dart';
 import 'package:defyx_vpn/features/home/presentation/screens/main_screen.dart';
 import 'package:defyx_vpn/features/home/presentation/dialogs/privacy_notice_dialog.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
@@ -37,6 +40,15 @@ class _FixedStatus extends ConnectionStateNotifier {
   }
 }
 
+/// A user who accepted the privacy notice, so no first-run setup starts.
+class _PrivacyAccepted extends AdReadinessCoordinator {
+  _PrivacyAccepted() : super(initializeSdk: () async {});
+
+  @override
+  AdReadinessState build() =>
+      AdReadinessState.initial().copyWith(privacyAccepted: true);
+}
+
 void main() {
   // Written for the features this build hides.
   setUp(AppFeatures.debugEnableAll);
@@ -65,6 +77,7 @@ void main() {
             _ => null,
           },
         );
+        final prefs = await SharedPreferences.getInstance();
         final storage = FakeSecureStorage()
           ..values['flowLine'] = jsonEncode([
             {'label': 'A', 'enabled': true},
@@ -78,6 +91,9 @@ void main() {
             secureStorageProvider.overrideWithValue(storage),
             flowlineServiceProvider.overrideWithValue(FakeFlowlineService()),
             connectionStateProvider.overrideWith(() => _FixedStatus(status)),
+            adReadinessCoordinatorProvider.overrideWith(_PrivacyAccepted.new),
+            // For the team notifications, which start once it is accepted.
+            languageProvider.overrideWith(() => LanguageNotifier(prefs)),
             ...appFeatureUiOverrides,
           ],
         );
