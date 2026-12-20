@@ -81,9 +81,6 @@ class AppIcons {
   static SvgPicture checkCircle({double? width, double? height}) =>
       _svg(AppIconPaths.checkCirclePath, width, height);
 
-  static SvgPicture importConfig({double? width, double? height}) =>
-      _svg(AppIconPaths.importConfigPath, width, height);
-
   static SvgPicture vpnCloud({double? width, double? height}) =>
       _svg(AppIconPaths.vpnCloudPath, width, height);
 

@@ -58,10 +58,31 @@ SettingsGroup syncedConnectionMethodGroup(
     );
   }
 
-  return saved.copyWith(
+  final synced = saved.copyWith(
     title: text.connectionMethodTitle,
     items: [...methods, ...navigationItems],
     disabledPlans: MethodLayout.liveDisabledPlans(methods, saved.disabledPlans),
+  );
+  return withMethodsToTry(synced, flowline);
+}
+
+/// [group] as it is while it leaves DXcore a method to try. When it leaves
+/// none, the methods [flowline] switches on by default are on again: say
+/// every free method was off and Premium's are gone after signing out.
+SettingsGroup withMethodsToTry(SettingsGroup group, List<dynamic> flowline) {
+  if (activeConnectionMethods(group).isNotEmpty) return group;
+  final onByDefault = {
+    for (final item in defaultConnectionMethods(flowline))
+      if (item.isEnabled) item.title,
+  };
+  return group.copyWith(
+    items: [
+      for (final item in group.items)
+        item.itemType != SettingsItemType.navigation &&
+                onByDefault.contains(item.title)
+            ? item.copyWith(isEnabled: true)
+            : item,
+    ],
   );
 }
 

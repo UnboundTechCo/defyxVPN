@@ -3,6 +3,8 @@ import 'dart:math';
 
 import 'package:defyx_vpn/core/logging/log.dart';
 import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
+import 'package:defyx_vpn/features/premium/application/session_dio.dart';
+import 'package:defyx_vpn/features/premium/application/session_tokens_provider.dart';
 import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
 import 'package:defyx_vpn/features/support/application/assistant_preferences_provider.dart';
 import 'package:defyx_vpn/features/support/data/assistant_chat_api.dart';
@@ -17,16 +19,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 final chatDeviceProvider = FutureProvider<ChatDevice>((_) => readChatDevice());
 
 /// The chat API for the signed-in customer; null while nobody is signed in.
+/// Rebuilt with the premium service, which signing in or out renews; its
+/// requests take the session's access token, kept fresh, as the service's do.
 final assistantChatApiProvider = FutureProvider.autoDispose<AssistantChatApi?>((
   ref,
 ) async {
   final service = await ref.watch(premiumApiServiceProvider.future);
-  final token = service.token;
-  if (token == null || token.isEmpty) return null;
+  final tokens = ref.read(sessionTokensProvider);
+  if ((await tokens.accessToken()).isEmpty) return null;
   final device = await ref.watch(chatDeviceProvider.future);
   return HttpAssistantChatApi(
-    baseUrl: service.baseUrl,
-    token: token,
+    sessionDio(HttpAssistantChatApi.options(service.baseUrl), tokens),
     device: device,
   );
 });
