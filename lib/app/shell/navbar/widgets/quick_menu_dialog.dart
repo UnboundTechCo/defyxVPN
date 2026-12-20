@@ -10,6 +10,7 @@ import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/features/support/application/assistant_panel.dart';
 import 'package:defyx_vpn/features/support/application/open_support.dart';
+import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:defyx_vpn/shared/web_view/open_link.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -123,9 +124,9 @@ class _QuickMenuDialogState extends State<QuickMenuDialog> {
                           size: 18.w,
                           color: Colors.black,
                         ),
-                        // The chat over the home screen on phones and
-                        // computers; TV keeps the web form, as typing there
-                        // is hard.
+                        // The assistant's chat over the home screen where it
+                        // has its button; otherwise, and on TV (where typing
+                        // is hard), the web form.
                         onTap: () async {
                           final router = GoRouter.of(context);
                           final providers = ProviderScope.containerOf(
@@ -133,7 +134,7 @@ class _QuickMenuDialogState extends State<QuickMenuDialog> {
                             listen: false,
                           );
                           Navigator.of(context).pop();
-                          if (TvSupport.isTv) {
+                          if (!NavBarMetrics.hasAssistantButton) {
                             await SupportEntry.openForm(title: l10n.support);
                           } else {
                             router.go(DefyxVPNRoutes.main.route);

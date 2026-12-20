@@ -178,10 +178,4 @@ void main() {
     final (_, notifier) = await start();
     expect(notifier.getPattern(), 'A,B,C');
   });
-
-  test('settingsLoadingProvider starts false', () {
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    expect(container.read(settingsLoadingProvider), isFalse);
-  });
 }

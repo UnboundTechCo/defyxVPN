@@ -20,6 +20,8 @@ class DXCoreBridge {
   int Stop();
   int MeasurePing();
   std::string GetFlag();
+  // The core's security report as JSON; empty when the DLL is too old.
+  std::string GetSecurityReport();
   void StartVPN(const std::string& cache_dir, const std::string& flow_line,
                 const std::string& pattern, const bool deepScan, const bool health_check);
   int StopVPN();
@@ -44,8 +46,8 @@ class DXCoreBridge {
   std::string Login(const std::string& email, const std::string& password, const std::string& device);
   std::string LoginByCode(const std::string& code, const std::string& device);
 
-  // Gateway handshake — verifies the loaded DXcore.dll is authentic.
-  // Returns true only when the full HMAC challenge-response succeeds.
+  // Verifies the loaded DXcore.dll when a gateway key is configured.
+  // Returns true if verification is disabled or the HMAC handshake succeeds.
   bool PerformGatewayHandshake();
 
   bool IsLoaded() const { return lib_ != nullptr; }
@@ -58,6 +60,7 @@ class DXCoreBridge {
   using WinStop_t = int (*)();
   using WinMeasurePing_t = int (*)();
   using WinGetFlag_t = const char* (*)();
+  using WinSecurityReport_t = const char* (*)();
   using WinStartVPN_t = void (*)(const char*, const char*, const char*, int, int);
   using WinStopVPN_t = int (*)();
   using WinNextStep_t = int (*)();
@@ -85,6 +88,7 @@ class DXCoreBridge {
   WinStop_t pStop_ = nullptr;
   WinMeasurePing_t pMeasurePing_ = nullptr;
   WinGetFlag_t pGetFlag_ = nullptr;
+  WinSecurityReport_t pSecurityReport_ = nullptr;
   WinStartVPN_t pStartVPN_ = nullptr;
   WinStopVPN_t pStopVPN_ = nullptr;
   WinNextStep_t pNextStep_ = nullptr;
@@ -107,6 +111,8 @@ class DXCoreBridge {
   WinCompleteHandshake_t pCompleteHandshake_ = nullptr;
   WinLogin_t pLogin_ = nullptr;
   WinLoginByCode_t pLoginByCode_ = nullptr;
+  // Copies a string the DLL returned and hands it back to be freed.
+  std::string Take(const char* s) const;
   static void __stdcall ProgressTrampoline(const char* msg);
   static DXCoreBridge* s_instance_;
   std::function<void(const std::string&)> progress_cb_;

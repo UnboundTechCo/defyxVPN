@@ -18,6 +18,8 @@ class SystemTray;
 #define WM_PING_RESULT (WM_USER + 2)
 #define WM_PROGRESS_RESULT (WM_USER + 3)
 #define WM_STATUS_RESULT (WM_USER + 4)
+// The app has started (see "startupDone"): FlutterWindow handles it.
+#define WM_STARTUP_DONE (WM_USER + 5)
 
 class VPNChannelHandler {
  public:
@@ -47,6 +49,7 @@ class VPNChannelHandler {
   void SetupStatusChannel();
   void SetupProgressChannel();
   void SetupMethodChannel();
+  bool UpdateTrayState(const std::string& status);
 
   void SendStatus();
 

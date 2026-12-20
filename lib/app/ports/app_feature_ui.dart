@@ -3,7 +3,10 @@ import 'package:defyx_vpn/features/app_update/domain/update_version.dart';
 import 'package:defyx_vpn/features/app_update/presentation/update_dialog_handler.dart';
 import 'package:defyx_vpn/features/home/application/home_ui_port.dart';
 import 'package:defyx_vpn/features/logs/presentation/log_screen.dart';
+import 'package:defyx_vpn/features/notifications/domain/app_notification.dart';
+import 'package:defyx_vpn/features/notifications/presentation/notification_dialog.dart';
 import 'package:defyx_vpn/features/settings/application/settings_ui_port.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/diagnostics_experiments_dialog.dart';
 import 'package:flutter/widgets.dart';
 
 /// The pieces of other features that Home and Settings show.
@@ -23,7 +26,17 @@ class AppFeatureUi implements HomeUiPort, SettingsUiPort {
   ) => UpdateDialogHandler.checkAndShowUpdates(context, checkForUpdate);
 
   @override
+  Future<void> showNotification(
+    BuildContext context,
+    AppNotification notification,
+  ) => NotificationDialog.show(context, notification);
+
+  @override
   void showAppLogs(BuildContext context) => showAppLogsOverlay(context);
+
+  @override
+  void showDiagnostics(BuildContext context) =>
+      DiagnosticsExperimentsDialog.show(context);
 }
 
 /// For main.dart's ProviderScope.

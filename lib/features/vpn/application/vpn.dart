@@ -8,7 +8,6 @@ import 'package:defyx_vpn/core/platform/alert_service.dart';
 import 'package:defyx_vpn/core/telemetry/analytics/firebase_analytics_service.dart';
 import 'package:defyx_vpn/core/telemetry/crash/crash_reporting_service.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
-import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_connection_flow.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_context.dart';
@@ -182,7 +181,6 @@ class VPN {
   }
 
   Future<void> initVPN() async {
-    _vpn.read(settingsLoadingProvider.notifier).state = true;
     try {
       await _vpn.read(flowlineServiceProvider).saveFlowline(offlineMode: true);
       _vpn.bridge.setAsnName();
@@ -192,8 +190,6 @@ class VPN {
     } catch (e) {
       // A saveFlowline failure must not block splash navigation to the main screen.
       AppLog.error('initVPN failed: $e');
-    } finally {
-      _vpn.read(settingsLoadingProvider.notifier).state = false;
     }
   }
 }

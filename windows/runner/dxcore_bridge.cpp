@@ -69,6 +69,7 @@ bool DXCoreBridge::Load() {
   load(pGetTunnelDNS_, "WinGetTunnelDNS");
   load(pSetTunnelDNS_, "WinSetTunnelDNS");
   load(pNextStep_, "WinNextStep");
+  load(pSecurityReport_, "WinSecurityReport");
   ok &= load(pLogin_, "WinLogin");
   ok &= load(pLoginByCode_, "WinLoginByCode");
 
@@ -100,8 +101,14 @@ int DXCoreBridge::Stop() { return pStop_ ? pStop_() : 0; }
 int DXCoreBridge::MeasurePing() { return pMeasurePing_ ? pMeasurePing_() : 0; }
 
 std::string DXCoreBridge::GetFlag() {
-  if (!pGetFlag_) return {};
-  const char* s = pGetFlag_();
+  return pGetFlag_ ? Take(pGetFlag_()) : std::string();
+}
+
+std::string DXCoreBridge::GetSecurityReport() {
+  return pSecurityReport_ ? Take(pSecurityReport_()) : std::string();
+}
+
+std::string DXCoreBridge::Take(const char* s) const {
   std::string out = s ? std::string(s) : std::string();
   if (s && pFreeString_) pFreeString_(const_cast<char*>(s));
   return out;
@@ -133,11 +140,7 @@ void DXCoreBridge::StopTunnel() {
 }
 
 std::string DXCoreBridge::GetTunnelDNS() {
-  if (!pGetTunnelDNS_) return {};
-  const char* s = pGetTunnelDNS_();
-  std::string out = s ? std::string(s) : std::string();
-  if (s && pFreeString_) pFreeString_(const_cast<char*>(s));
-  return out;
+  return pGetTunnelDNS_ ? Take(pGetTunnelDNS_()) : std::string();
 }
 
 void DXCoreBridge::SetTunnelDNS(const std::string& address) {
@@ -153,27 +156,15 @@ int DXCoreBridge::SetTimeZone(float tz) {
 }
 
 std::string DXCoreBridge::GetFlowLine(bool is_test, const std::string& token) {
-  if (!pGetFlowLine_) return {};
-  const char* s = pGetFlowLine_(is_test ? 1 : 0, token.c_str());
-  std::string out = s ? std::string(s) : std::string();
-  if (s && pFreeString_) pFreeString_(const_cast<char*>(s));
-  return out;
+  return pGetFlowLine_ ? Take(pGetFlowLine_(is_test ? 1 : 0, token.c_str())) : std::string();
 }
 
 std::string DXCoreBridge::GetCachedFlowLine() {
-  if (!pGetCachedFlowLine_) return {};
-  const char* s = pGetCachedFlowLine_();
-  std::string out = s ? std::string(s) : std::string();
-  if (s && pFreeString_) pFreeString_(const_cast<char*>(s));
-  return out;
+  return pGetCachedFlowLine_ ? Take(pGetCachedFlowLine_()) : std::string();
 }
 
 std::string DXCoreBridge::DecodeAndVerifyFlowline(const std::string& flow_line) {
-  if (!pDecodeAndVerifyFlowline_) return {};
-  const char* s = pDecodeAndVerifyFlowline_(flow_line.c_str());
-  std::string out = s ? std::string(s) : std::string();
-  if (s && pFreeString_) pFreeString_(const_cast<char*>(s));
-  return out;
+  return pDecodeAndVerifyFlowline_ ? Take(pDecodeAndVerifyFlowline_(flow_line.c_str())) : std::string();
 }
 
 void DXCoreBridge::SetCacheDir(const std::string& cache_dir) {
@@ -292,14 +283,13 @@ std::string GatewayGenRandom32() {
 }  // namespace
 
 bool DXCoreBridge::PerformGatewayHandshake() {
-  if (!pRequestHandshake_ || !pCompleteHandshake_) return false;
-
   // Embedded key: raw ASCII bytes of the (whitespace-stripped) base64 string.
   // Matches Go's []byte(GATEWAY_KEY) — the string itself, not base64-decoded.
   const std::vector<uint8_t> embedded_key(
       reinterpret_cast<const uint8_t*>(kWindowsGatewayKey),
       reinterpret_cast<const uint8_t*>(kWindowsGatewayKey) + strlen(kWindowsGatewayKey));
-  if (embedded_key.empty()) return false;
+  if (embedded_key.empty()) return true;
+  if (!pRequestHandshake_ || !pCompleteHandshake_) return false;
 
   // Step 1 — 32-char alphanumeric app random (32 ASCII bytes, no nulls).
   const std::string app_random_str = GatewayGenRandom32();
@@ -352,19 +342,11 @@ bool DXCoreBridge::PerformGatewayHandshake() {
 }
 
 std::string DXCoreBridge::Login(const std::string& email, const std::string& password, const std::string& device) {
-  if (!pLogin_) return {};
-  const char* s = pLogin_(email.c_str(), password.c_str(), device.c_str());
-  std::string out = s ? std::string(s) : std::string();
-  if (s && pFreeString_) pFreeString_(const_cast<char*>(s));
-  return out;
+  return pLogin_ ? Take(pLogin_(email.c_str(), password.c_str(), device.c_str())) : std::string();
 }
 
 std::string DXCoreBridge::LoginByCode(const std::string& code, const std::string& device) {
-  if (!pLoginByCode_) return {};
-  const char* s = pLoginByCode_(code.c_str(), device.c_str());
-  std::string out = s ? std::string(s) : std::string();
-  if (s && pFreeString_) pFreeString_(const_cast<char*>(s));
-  return out;
+  return pLoginByCode_ ? Take(pLoginByCode_(code.c_str(), device.c_str())) : std::string();
 }
 
 

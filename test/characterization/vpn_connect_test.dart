@@ -162,24 +162,19 @@ void main() {
     expect(Log().getLogs(), contains('VPN status: disconnected'));
   });
 
-  test(
-    'initVPN: offline flowline, ASN, then online; loading flag reset',
-    () async {
-      await h.vpn.initVPN();
-      await h.settle();
-      expect(h.flowline.saves, [
-        (offlineMode: true, forceUpdate: false),
-        (offlineMode: false, forceUpdate: false),
-      ]);
-      expect(h.methods, contains('setAsnName'));
-      expect(h.container.read(settingsLoadingProvider), isFalse);
-    },
-  );
+  test('initVPN: offline flowline, ASN, then online', () async {
+    await h.vpn.initVPN();
+    await h.settle();
+    expect(h.flowline.saves, [
+      (offlineMode: true, forceUpdate: false),
+      (offlineMode: false, forceUpdate: false),
+    ]);
+    expect(h.methods, contains('setAsnName'));
+  });
 
-  test('initVPN failing still clears the loading flag', () async {
+  test('initVPN failing skips the ASN and does not throw', () async {
     h.flowline.failSaves = true;
     await h.vpn.initVPN();
-    expect(h.container.read(settingsLoadingProvider), isFalse);
     expect(h.methods, isNot(contains('setAsnName')));
   });
 }

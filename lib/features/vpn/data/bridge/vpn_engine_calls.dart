@@ -21,6 +21,9 @@ mixin VpnEngineCalls {
   Future<void> disconnectVpn() async =>
       await vpnChannel.invokeMethod('disconnect');
 
+  Future<void> updateTrayState(String status) async =>
+      await vpnChannel.invokeMethod('updateTrayState', {'status': status});
+
   Future<void> stopVPN() async => await vpnChannel.invokeMethod('stopVPN');
 
   /// Asks the core to move on to its next config; false when it can't.
@@ -80,5 +83,15 @@ mixin VpnEngineCalls {
     } catch (_) {
       return false;
     }
+  }
+
+  /// Windows: start-up is over (the main screen's first run, auto-connect
+  /// included). From then on the runner reports a window hidden in the tray
+  /// as hidden, which stops the app drawing frames for it; start-up needs
+  /// them.
+  Future<void> startupDone() async {
+    try {
+      await vpnChannel.invokeMethod('startupDone');
+    } catch (_) {}
   }
 }

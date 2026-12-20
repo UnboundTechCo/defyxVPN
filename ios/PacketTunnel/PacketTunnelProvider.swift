@@ -148,22 +148,8 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                 completionHandler?(nil)
             }
 
-        case "GET_FLAG":
-            do {
-                let flag = IosGetFlag()
-                let response: String = flag
-
-                if let data = response.data(using: .utf8) {
-                    completionHandler?(data)
-                } else {
-                    throw NSError(
-                        domain: "EncodingError", code: -1,
-                        userInfo: [NSLocalizedDescriptionKey: "Failed to encode response to UTF-8"])
-                }
-            } catch {
-                print("Error: \(error.localizedDescription)")
-                completionHandler?(nil)
-            }
+        case "GET_FLAG", "GET_SECURITY_REPORT":
+            CoreReplies.reply(to: command, completionHandler)
 
         case "START_VPN":
             do {

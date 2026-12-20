@@ -748,7 +748,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get premiumLandingSubheadline => '更多可能';
 
   @override
-  String get premiumLandingDescription => '专享独立服务器、自选位置以及无广告体验';
+  String get premiumLandingDescription => '专享独立服务器、自选位置、无广告体验，以及 AI 助手和团队的支持';
 
   @override
   String get premiumFeatureDedicatedServers => '独立服务器';
@@ -793,6 +793,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get assistantHeld => '这个问题需要我们团队的人员处理。请提交工单，他们会在这里回复您。';
+
+  @override
+  String get assistantForwarded => '我们已将您的消息转给支持团队。回复可能需要一些时间，请稍后回来查看。';
 
   @override
   String get assistantBusy => '我现在有点忙。请一分钟后再试，或提交工单。';
@@ -856,7 +859,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get assistantHint => '需要帮助吗？';
 
   @override
-  String get assistantAiNotice => '回答由 AI 生成，可能有误。我们不对回答内容承担责任。';
+  String get assistantAiNotice =>
+      'AI 回答可能有误，我们不对其承担责任；支持团队可能会阅读您的聊天。请勿发送密码或配置链接。我们会删除个人信息，用于训练的聊天会先匿名化，聊天记录 90 天后删除。';
 
   @override
   String get assistantGetPremium => '开通高级版';
@@ -910,4 +914,201 @@ class AppLocalizationsZh extends AppLocalizations {
   String storyMuteTopicQuestion(String topic) {
     return '不再显示“$topic”主题的故事？';
   }
+
+  @override
+  String get setupWizardTitle => '开始使用';
+
+  @override
+  String get setupWizardIntro => '这是你第一次使用 Defyx，以下步骤将逐步完成设置。';
+
+  @override
+  String setupWizardStepLabel(int number) {
+    return '第 $number 步';
+  }
+
+  @override
+  String get setupWizardStepProfile => '创建配置文件';
+
+  @override
+  String get setupWizardStepFlowline => '获取 Flowline';
+
+  @override
+  String get setupWizardStepConfiguration => '配置';
+
+  @override
+  String get notificationOpenLink => '打开';
+
+  @override
+  String get insightsTitle => '洞察';
+
+  @override
+  String get insightsHeadlineIs => '';
+
+  @override
+  String get insightsHeadlineTrust => '值得你信赖';
+
+  @override
+  String get insightsCheckConnected => '已连接 VPN';
+
+  @override
+  String get insightsCheckLocation => '位置已隐藏';
+
+  @override
+  String get insightsCheckDnsActive => 'DNS 已生效';
+
+  @override
+  String get insightsCheckNoDnsLeaks => '无 DNS 泄漏';
+
+  @override
+  String get insightsCheckIpHidden => 'IP 已隐藏';
+
+  @override
+  String get insightsCheckPassed => '已通过';
+
+  @override
+  String get insightsCheckFailed => '未受保护';
+
+  @override
+  String get insightsCheckUnknown => '尚未检查';
+
+  @override
+  String insightsActivityDays(int days) {
+    return '最近 $days 天的活动';
+  }
+
+  @override
+  String get insightsTopProtocols => '常用协议';
+
+  @override
+  String get insightsTopLocations => '常用位置';
+
+  @override
+  String get insightsOther => '其他';
+
+  @override
+  String insightsDuration(int hours, int minutes) {
+    return '$hours 小时 $minutes 分钟';
+  }
+
+  @override
+  String insightsMinutes(int minutes) {
+    return '$minutes 分钟';
+  }
+
+  @override
+  String get insightsNoActivity => '暂无活动。连接后会显示在这里。';
+
+  @override
+  String get insightsPrivacyNote => '仅在本设备保存 14 天，不会发送到任何地方。';
+
+  @override
+  String get insightsClearHistory => '清除记录';
+
+  @override
+  String get insightsClearConfirm => '删除本设备上的 Defyx 记录？此操作无法撤销。';
+
+  @override
+  String get insightsClearYes => '删除';
+
+  @override
+  String get insightsSecure => '连接安全';
+
+  @override
+  String get insightsNotSecure => '连接不安全';
+
+  @override
+  String get insightsTapToConnect => '点击锁即可连接';
+
+  @override
+  String get insightsShieldTitle => '你的护盾';
+
+  @override
+  String get insightsShieldInfo =>
+      '当你已连接且所有能检测的项目都通过时，它是绿色的；未连接或有检查未通过时，它是琥珀色的。点击某项检查即可了解它的含义。';
+
+  @override
+  String get insightsCheckInfoConnected => '你的流量经过 Defyx 的加密隧道，你所在的网络无法读取或篡改它。';
+
+  @override
+  String get insightsCheckInfoDnsActive =>
+      '网站域名通过隧道解析，而不是由你的网络服务商解析，所以它看不到你打开了哪些网站。';
+
+  @override
+  String get insightsCheckInfoNoDnsLeaks => '确保没有任何查询绕过隧道。此项检测即将推出，所以暂未检查。';
+
+  @override
+  String get insightsCheckInfoLocation => '网站看到的是另一个国家，而不是你所在的国家。';
+
+  @override
+  String get insightsCheckInfoIpHidden => '网站看到的是 VPN 的地址，而不是你自己的。';
+
+  @override
+  String insightsCheckNow(String state) {
+    return '当前：$state';
+  }
+
+  @override
+  String insightsActivityInfo(int days) {
+    return '过去 $days 天里 Defyx 每天保护你的时长。点击柱状条查看当天。';
+  }
+
+  @override
+  String get insightsTopProtocolsInfo => '保护你时间最长的连接方式。Defyx 会为你的网络选择效果最好的方式。';
+
+  @override
+  String get insightsTopLocationsInfo => '你的流量出口所在的国家，按时长排序。';
+
+  @override
+  String insightsAboutPart(String part) {
+    return '关于$part';
+  }
+
+  @override
+  String get insightsPremiumFreeNow => 'Premium 功能，暂时免费';
+
+  @override
+  String get premiumFeatureInsights => '连接洞察';
+
+  @override
+  String get premiumFeatureFreeNow => '暂时免费';
+
+  @override
+  String get assistantPremiumOnly =>
+      'Defyx 助手是高级版功能：由我们的 AI 快速解答，需要人工时还可以向支持团队提交工单。';
+
+  @override
+  String get assistantShareDetails => '共享我的账户和设备信息';
+
+  @override
+  String get assistantHelpImprove => '帮助改进助手';
+
+  @override
+  String get assistantSharingSettings => '共享设置';
+
+  @override
+  String get assistantTicketTitle => '提交工单？';
+
+  @override
+  String get assistantTicketBody => '支持团队会阅读此聊天，并在这里回复您。';
+
+  @override
+  String get assistantAttachLogs => '附上应用日志（IP、服务器和密钥会被删除）';
+
+  @override
+  String get assistantTicketConfirm => '提交';
+
+  @override
+  String get premiumFeatureAiAssistant => 'AI 支持助手';
+
+  @override
+  String get premiumFeatureSupportTickets => '支持工单';
+
+  @override
+  String get assistantTeaserExample => '示例';
+
+  @override
+  String get assistantTeaserQuestion => 'VPN 已连接，但网站都打不开。';
+
+  @override
+  String get assistantTeaserAnswer => '在设置里换一种连接方式，然后重新连接。如果还是不行，我们的团队会帮您查看。';
 }

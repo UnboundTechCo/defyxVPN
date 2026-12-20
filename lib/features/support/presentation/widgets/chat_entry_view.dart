@@ -21,10 +21,13 @@ class ChatEntryView extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return switch (entry) {
       UserEntry(:final text) => UserBubble(text: text),
-      AssistantEntry(:final status, :final text) => AssistantMessage(
-        text: text ?? replyNote(l10n, status, tickets: tickets),
-        muted: status != ReplyStatus.answered || text == null,
-      ),
+      AssistantEntry(:final status, :final text, :final supportForwarded) =>
+        AssistantMessage(
+          text: supportForwarded
+              ? l10n.assistantForwarded
+              : text ?? replyNote(l10n, status, tickets: tickets),
+          muted: status != ReplyStatus.answered || text == null,
+        ),
       StaffEntry(:final text) => SenderMessage(
         name: l10n.assistantSupportTeam,
         avatar: const StaffAvatar(),

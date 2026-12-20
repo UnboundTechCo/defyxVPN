@@ -783,7 +783,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumLandingDescription =>
-      'Get exclusive access to dedicated servers, preferred locations, and an ad-free experience';
+      'Get exclusive access to dedicated servers, preferred locations, an ad-free experience, and support from our AI assistant and team';
 
   @override
   String get premiumFeatureDedicatedServers => 'DEDICATED SERVERS';
@@ -830,6 +830,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get assistantHeld =>
       'This needs a person from our team. Open a ticket and they\'ll answer you here.';
+
+  @override
+  String get assistantForwarded =>
+      'We sent your message to support. Check back here for a reply. It may take some time.';
 
   @override
   String get assistantBusy =>
@@ -900,7 +904,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantAiNotice =>
-      'Answers are written by AI and can be wrong. We can\'t take responsibility for them.';
+      'AI answers can be wrong; we can\'t take responsibility for them, and our team may read your chat. Don\'t send passwords or config links. We remove personal details, anonymize chats for training and delete them after 90 days.';
 
   @override
   String get assistantGetPremium => 'Get Premium';
@@ -958,4 +962,214 @@ class AppLocalizationsEn extends AppLocalizations {
   String storyMuteTopicQuestion(String topic) {
     return 'Would you like to stop receiving stories from the $topic topic?';
   }
+
+  @override
+  String get setupWizardTitle => 'Get Started';
+
+  @override
+  String get setupWizardIntro =>
+      'For your first time using Defyx, these steps will guide you through the setup step by step.';
+
+  @override
+  String setupWizardStepLabel(int number) {
+    return 'STEP $number';
+  }
+
+  @override
+  String get setupWizardStepProfile => 'Create Profile';
+
+  @override
+  String get setupWizardStepFlowline => 'Fetch Flowline';
+
+  @override
+  String get setupWizardStepConfiguration => 'Configuration';
+
+  @override
+  String get notificationOpenLink => 'Open';
+
+  @override
+  String get insightsTitle => 'Insights';
+
+  @override
+  String get insightsHeadlineIs => 'is';
+
+  @override
+  String get insightsHeadlineTrust => 'yours to trust';
+
+  @override
+  String get insightsCheckConnected => 'Connected to VPN';
+
+  @override
+  String get insightsCheckLocation => 'Location is hidden';
+
+  @override
+  String get insightsCheckDnsActive => 'DNS is active';
+
+  @override
+  String get insightsCheckNoDnsLeaks => 'No DNS leaks';
+
+  @override
+  String get insightsCheckIpHidden => 'IP is hidden';
+
+  @override
+  String get insightsCheckPassed => 'passed';
+
+  @override
+  String get insightsCheckFailed => 'not protected';
+
+  @override
+  String get insightsCheckUnknown => 'not checked yet';
+
+  @override
+  String insightsActivityDays(int days) {
+    return 'Last $days days activity';
+  }
+
+  @override
+  String get insightsTopProtocols => 'Top protocols';
+
+  @override
+  String get insightsTopLocations => 'Top locations';
+
+  @override
+  String get insightsOther => 'Other';
+
+  @override
+  String insightsDuration(int hours, int minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String insightsMinutes(int minutes) {
+    return '${minutes}m';
+  }
+
+  @override
+  String get insightsNoActivity =>
+      'No activity yet. Connect and it shows up here.';
+
+  @override
+  String get insightsPrivacyNote =>
+      'Kept on this device only, for 14 days. Never sent anywhere.';
+
+  @override
+  String get insightsClearHistory => 'Clear history';
+
+  @override
+  String get insightsClearConfirm =>
+      'Delete the Defyx history on this device? You can\'t undo this.';
+
+  @override
+  String get insightsClearYes => 'Delete';
+
+  @override
+  String get insightsSecure => 'Your connection is secure';
+
+  @override
+  String get insightsNotSecure => 'Your connection isn\'t secure';
+
+  @override
+  String get insightsTapToConnect => 'Tap the lock to connect';
+
+  @override
+  String get insightsShieldTitle => 'Your shield';
+
+  @override
+  String get insightsShieldInfo =>
+      'It turns green when you\'re connected and every check that could be measured passed, and amber when you\'re not connected or a check failed. Tap a check to see what it means.';
+
+  @override
+  String get insightsCheckInfoConnected =>
+      'Your traffic goes through Defyx\'s encrypted tunnel, so your network can\'t read or change it.';
+
+  @override
+  String get insightsCheckInfoDnsActive =>
+      'Website names are looked up through the tunnel, not by your internet provider, so it can\'t see which sites you open.';
+
+  @override
+  String get insightsCheckInfoNoDnsLeaks =>
+      'Makes sure no lookup slips out past the tunnel. This test is coming soon, so it isn\'t checked yet.';
+
+  @override
+  String get insightsCheckInfoLocation =>
+      'Websites see a different country than the one you\'re in.';
+
+  @override
+  String get insightsCheckInfoIpHidden =>
+      'Websites see the VPN\'s address, not your own.';
+
+  @override
+  String insightsCheckNow(String state) {
+    return 'Right now: $state';
+  }
+
+  @override
+  String insightsActivityInfo(int days) {
+    return 'How long Defyx protected you on each of the last $days days. Tap a bar to see that day.';
+  }
+
+  @override
+  String get insightsTopProtocolsInfo =>
+      'The connection methods that protected you the longest. Defyx picks the one that works best on your network.';
+
+  @override
+  String get insightsTopLocationsInfo =>
+      'The countries your traffic left from, longest first.';
+
+  @override
+  String insightsAboutPart(String part) {
+    return 'About $part';
+  }
+
+  @override
+  String get insightsPremiumFreeNow => 'Premium feature, free for now';
+
+  @override
+  String get premiumFeatureInsights => 'CONNECTION INSIGHTS';
+
+  @override
+  String get premiumFeatureFreeNow => 'FREE FOR NOW';
+
+  @override
+  String get assistantPremiumOnly =>
+      'Defyx Assistant is part of Premium: quick answers from our AI, and a support ticket to our team when you need a person.';
+
+  @override
+  String get assistantShareDetails => 'Share my account and device details';
+
+  @override
+  String get assistantHelpImprove => 'Help improve the assistant';
+
+  @override
+  String get assistantSharingSettings => 'Sharing settings';
+
+  @override
+  String get assistantTicketTitle => 'Open a ticket?';
+
+  @override
+  String get assistantTicketBody =>
+      'Our support team will read this chat and answer you here.';
+
+  @override
+  String get assistantAttachLogs =>
+      'Attach app logs (IPs, servers and keys are removed)';
+
+  @override
+  String get assistantTicketConfirm => 'Open ticket';
+
+  @override
+  String get premiumFeatureAiAssistant => 'AI SUPPORT ASSISTANT';
+
+  @override
+  String get premiumFeatureSupportTickets => 'SUPPORT TICKETS';
+
+  @override
+  String get assistantTeaserExample => 'Example';
+
+  @override
+  String get assistantTeaserQuestion => 'My VPN connects but no sites open.';
+
+  @override
+  String get assistantTeaserAnswer =>
+      'Try another connection method in Settings, then connect again. If it still doesn\'t work, our team can take a look.';
 }

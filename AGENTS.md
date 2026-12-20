@@ -11,7 +11,8 @@ The open-source Defyx VPN client (public repository). These instructions apply t
   `lib/shared`, `lib/common`; routes in `lib/app/router`.
 - Strings: `lib/l10n/app_{en,fa,ru,zh}.arb` (template `app_en.arb`).
 - DXcore arrives as prebuilt assets from `DXcore-private`, pinned in `.github/dxcore.lock`.
-- Read `docs/PIPELINES.md` (CI/CD), `docs/CRASH_REPORTING.md`, `CHANGELOG.md`.
+- Read `docs/PIPELINES.md` (CI/CD), `docs/ENV_AND_SECRETS.md`, `docs/CRASH_REPORTING.md`,
+  `CHANGELOG.md`.
 
 ## Commands
 
@@ -71,6 +72,9 @@ dart format . && flutter analyze && flutter test
 4. Never push or merge into `main` or `release`: pushing `release` builds and publishes
    releases. Maintainers promote `dev` themselves.
 5. If a check fails or cannot run, do not merge: push the branch, open a PR into `dev`, report.
+6. Feature branches you create are yours to finish: when the work is done, merge them into
+   `dev`, delete them locally and on origin, and clean up the environment (worktrees, temp
+   files, processes you started, debug code). Never leave a branch of yours behind.
 
 ## Product and mission
 

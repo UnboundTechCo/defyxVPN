@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
@@ -5,9 +6,9 @@ import 'package:defyx_vpn/features/ads/application/ad_readiness_coordinator.dart
 import 'package:defyx_vpn/features/home/application/home_ui_port.dart';
 import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
 import 'package:defyx_vpn/features/home/presentation/dialogs/privacy_notice_dialog.dart';
-import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
+import 'package:defyx_vpn/features/home/presentation/notification_presenter.dart';
+import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/first_run_setup.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
-import 'package:defyx_vpn/features/vpn/application/vpn.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ports.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_tile_action.dart';
 import 'package:flutter/material.dart';
@@ -15,14 +16,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// What the main screen does once it is first shown: check the desktop
 /// gateway, reconnect, ask for privacy consent, run a pending tile tap,
-/// auto-connect on desktop and look for updates.
+/// auto-connect on desktop, show team notifications and look for updates.
 class MainScreenStartup {
-  MainScreenStartup(this._ref, this._logic);
+  MainScreenStartup(this._ref, this._logic, this._notifications);
 
   static bool _gatewayVerified = false;
 
   final WidgetRef _ref;
   final MainScreenLogic _logic;
+  final NotificationPresenter _notifications;
 
   /// Set once the start-up checks ran: tile taps wait for them.
   bool tileActionsReady = false;
@@ -30,6 +32,16 @@ class MainScreenStartup {
   /// Runs the start-up steps; [onChecksDone] runs once tile taps are
   /// allowed, before auto-connect and the update check.
   Future<void> run({required VoidCallback onChecksDone}) async {
+    try {
+      await _run(onChecksDone);
+    } finally {
+      // Windows: a window hidden in the tray stops drawing only from now
+      // on, since start-up (auto-connect included) needs frames.
+      if (Platform.isWindows) unawaited(VpnPorts.window.startupDone());
+    }
+  }
+
+  Future<void> _run(VoidCallback onChecksDone) async {
     final context = _ref.context;
     // On Windows, verify the DXcore gateway before doing anything else.
     if ((Platform.isWindows || Platform.isLinux) && !_gatewayVerified) {
@@ -49,7 +61,7 @@ class MainScreenStartup {
     var askedPrivacy = false;
     if (adReadiness.canShowPrivacyDialog) {
       askedPrivacy = true;
-      _showPrivacyNoticeDialog();
+      unawaited(FirstRunSetup(_ref, _logic).run());
     } else if ((TelemetryConsent.asksConsent && !TelemetryConsent.isDecided) ||
         !await PrivacyNoticeDialog.hasAcceptedCurrent()) {
       // Users who accepted an earlier notice: in the EU, EEA, UK and
@@ -74,6 +86,9 @@ class MainScreenStartup {
     }
 
     onChecksDone();
+
+    // Not over the privacy notice: they then wait for the next start.
+    if (!askedPrivacy && context.mounted) _notifications.start(context);
 
     if (!(Platform.isAndroid || Platform.isIOS)) {
       await _logic.triggerAutoConnectIfEnabled();
@@ -104,35 +119,5 @@ class MainScreenStartup {
             status == ConnectionStatus.analyzing,
     };
     if (stillAsSeen) _logic.connectOrDisconnect();
-  }
-
-  void _showPrivacyNoticeDialog() {
-    PrivacyNoticeDialog.show(_ref.context, () async {
-      if (_ref.context.mounted) {
-        // 1. Prepare VPN profile
-        final vpnBridge = VpnPorts.permission;
-        final result = await vpnBridge.prepareVpn();
-
-        if (result && _ref.context.mounted) {
-          // 2. Initialize VPN
-          final vpn = VPN(ProviderScope.containerOf(_ref.context));
-          await vpn.initVPN();
-
-          // 3. Save settings
-          await _ref.read(settingsProvider.notifier).saveState();
-
-          // 4. Mark privacy accepted in coordinator (replaces old scattered state)
-          await _ref
-              .read(adReadinessCoordinatorProvider.notifier)
-              .markPrivacyAccepted();
-
-          if (!(Platform.isAndroid || Platform.isIOS)) {
-            await _logic.triggerAutoConnectIfEnabled();
-          }
-          return true;
-        }
-      }
-      return false;
-    });
   }
 }

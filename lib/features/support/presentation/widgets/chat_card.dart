@@ -13,6 +13,9 @@ class ChatCard extends StatelessWidget {
   final double room;
   final Widget child;
 
+  /// The widest the card gets.
+  static const double maxWidth = 420;
+
   @override
   Widget build(BuildContext context) {
     final maxHeight = math.max(0.0, math.min(room, 560.h));
@@ -20,7 +23,7 @@ class ChatCard extends StatelessWidget {
     final minHeight = 200.h;
     return ConstrainedBox(
       constraints: BoxConstraints(
-        maxWidth: 420,
+        maxWidth: maxWidth,
         minHeight: math.min(minHeight, maxHeight),
         maxHeight: maxHeight,
       ),

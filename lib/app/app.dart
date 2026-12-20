@@ -3,8 +3,10 @@ import 'dart:io';
 import 'package:defyx_vpn/app/app_frame.dart';
 import 'package:defyx_vpn/app/bootstrap/app_ad_flow.dart';
 import 'package:defyx_vpn/app/router/app_router.dart';
+import 'package:defyx_vpn/app/shell/desktop/desktop_platform_handler.dart';
 import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
+import 'package:defyx_vpn/features/insights/application/usage_recorder.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
 import 'package:defyx_vpn/core/l10n/language_provider.dart';
@@ -35,16 +37,29 @@ class _AppState extends ConsumerState<App> {
   bool _hasCheckedInitialization = false;
   late final AppAdFlow _adFlow = AppAdFlow(ref);
 
+  // Started once, at the first build. It used to be started in build, so it
+  // ran again whenever App rebuilt: App depends on MediaQuery, so on every
+  // window resize, DPI change and minimize/restore on desktop. Each run made
+  // another audio player (a Media Foundation engine on Windows) that was
+  // never disposed, and more battery listeners.
+  late final Future<void> _initialization = _initializeApp();
+
   bool get _isMobilePlatform =>
       !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
   @override
   void initState() {
     super.initState();
+    // Native tray actions call back into Flutter over the VPN method channel.
+    if (!kIsWeb && (Platform.isWindows || Platform.isLinux)) {
+      DesktopPlatformHandler.initialize();
+    }
     // Keeps crash reports' custom keys and log lines current.
     CrashContext.attach(ref);
     // The anonymous once-a-day user count, on connect.
     UsageCountTrigger.attach(ref);
+    // Each connection, kept on the device for the Insights screen.
+    UsageRecorder.attach(ref);
     // Android's Quick Settings tile and the iOS and macOS Control Center
     // control: who is premium, and what they asked for.
     VpnTile.attach(ref);
@@ -62,7 +77,7 @@ class _AppState extends ConsumerState<App> {
     });
 
     return FutureBuilder<void>(
-      future: _initializeApp(),
+      future: _initialization,
       builder: (context, snapshot) {
         // Check ONCE if we need to initialize ads after app startup (e.g., after migration)
         if (snapshot.connectionState == ConnectionState.done &&

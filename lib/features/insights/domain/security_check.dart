@@ -1,0 +1,102 @@
+import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/vpn/domain/security_report.dart';
+
+/// The protections the Insights screen lists, in its order.
+enum SecurityCheck {
+  connectedToVpn,
+  dnsActive,
+  noDnsLeaks,
+  locationHidden,
+  ipHidden,
+}
+
+/// What a check came to. [unknown] when nothing measured it, so it is
+/// neither ticked nor called failed.
+enum CheckResult { passed, failed, unknown }
+
+/// What the checks are worked out from. Nothing here is guessed: a check
+/// passes only on something the app or the core measured.
+class SecurityInputs {
+  const SecurityInputs({
+    required this.status,
+    this.report = SecurityReport.unmeasured,
+    this.reportPending = false,
+    this.exitCountry,
+    this.homeCountry,
+    this.exitPending = false,
+  });
+
+  final ConnectionStatus status;
+
+  /// What the core measured about the connection.
+  final SecurityReport report;
+
+  /// The core's report is being asked for.
+  final bool reportPending;
+
+  /// The country traffic leaves from, as the core reports it.
+  final String? exitCountry;
+
+  /// The device's own country, from its time zone; null when unknown.
+  final String? homeCountry;
+
+  /// The exit country is being asked for.
+  final bool exitPending;
+
+  bool get isConnected => status == ConnectionStatus.connected;
+
+  /// Whether [check] is unknown only because its answer is on the way.
+  bool isMeasuring(SecurityCheck check) {
+    if (!isConnected || resultOf(check) != CheckResult.unknown) return false;
+    return switch (check) {
+      SecurityCheck.connectedToVpn => false,
+      SecurityCheck.locationHidden => reportPending || exitPending,
+      SecurityCheck.dnsActive ||
+      SecurityCheck.noDnsLeaks ||
+      SecurityCheck.ipHidden => reportPending,
+    };
+  }
+
+  /// The exit country, when the core knows it.
+  String? get knownExit {
+    final exit = exitCountry?.toLowerCase();
+    return exit == null || exit.isEmpty || exit == 'xx' ? null : exit;
+  }
+
+  /// Off the VPN nothing protects the device, so every check fails.
+  CheckResult resultOf(SecurityCheck check) {
+    if (!isConnected) return CheckResult.failed;
+    return switch (check) {
+      SecurityCheck.connectedToVpn => CheckResult.passed,
+      SecurityCheck.dnsActive => _measured(report.dnsActive),
+      SecurityCheck.noDnsLeaks => _measured(report.noDnsLeaks),
+      SecurityCheck.ipHidden => _measured(report.ipHidden),
+      // An older core doesn't report it: then the exit country and the
+      // device's time zone tell.
+      SecurityCheck.locationHidden =>
+        report.locationHidden == null
+            ? _location()
+            : _measured(report.locationHidden),
+    };
+  }
+
+  static CheckResult _measured(bool? measured) => switch (measured) {
+    true => CheckResult.passed,
+    false => CheckResult.failed,
+    null => CheckResult.unknown,
+  };
+
+  /// Secure while connected and no check failed.
+  bool get isSecure =>
+      isConnected &&
+      SecurityCheck.values.every((c) => resultOf(c) != CheckResult.failed);
+
+  CheckResult _location() {
+    final exit = knownExit;
+    final home = homeCountry?.toLowerCase();
+    if (exit == null || home == null || home.isEmpty) {
+      return CheckResult.unknown;
+    }
+    return exit == home ? CheckResult.failed : CheckResult.passed;
+  }
+}

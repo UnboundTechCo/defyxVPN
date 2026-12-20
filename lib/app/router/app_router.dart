@@ -4,15 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:defyx_vpn/features/home/presentation/screens/main_screen.dart';
+import 'package:defyx_vpn/features/insights/presentation/insights_screen.dart';
 import 'package:defyx_vpn/features/splash/presentation/splash_screen.dart';
 import 'package:defyx_vpn/features/settings/presentation/screens/settings_screen.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/split_tunnel_screen.dart';
 import 'package:defyx_vpn/features/speed_test/presentation/screens/speed_test_screen.dart';
-import 'package:defyx_vpn/features/premium/presentation/screens/premium_landing_screen.dart';
 import 'package:defyx_vpn/features/premium/presentation/screens/premium_screen.dart';
 import 'package:defyx_vpn/features/support/presentation/assistant_layer.dart';
 import 'package:defyx_vpn/app/shell/navbar/defyx_navbar.dart';
 import 'package:defyx_vpn/app/router/page_transitions.dart';
+import 'package:defyx_vpn/app/router/premium_route.dart';
 import 'package:defyx_vpn/app/router/shell_back_handler.dart';
 import 'package:defyx_vpn/app/router/safe_back_button_dispatcher.dart';
 import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
@@ -106,9 +107,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
           GoRoute(
-            path: DefyxVPNRoutes.premium.route,
+            path: DefyxVPNRoutes.insights.route,
             pageBuilder: (context, state) => createPageAnimation(
-              const PremiumLandingScreen(),
+              const InsightsScreen(),
               state.pageKey,
               SlideDirection.rightToLeft,
             ),
@@ -123,6 +124,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      // Full screen over the shell, nav bar included.
+      premiumRoute(),
     ],
   );
 });

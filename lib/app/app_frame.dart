@@ -29,12 +29,6 @@ Size appDesignSize(Size size) {
 /// Wraps every route: fixed text scale, dark system bar icons and D-pad
 /// traversal.
 Widget appFrameBuilder(BuildContext context, Widget? child) {
-  // DISABLED: DesktopPlatformHandler overrides VPN channel handler in native code
-  // Desktop features (tray menu, etc.) are handled directly in native Linux/Windows code
-  // if (Platform.isWindows || Platform.isLinux) {
-  //   DesktopPlatformHandler.initialize();
-  // }
-
   return MediaQuery(
     data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(1.0)),
     child: AnnotatedRegion<SystemUiOverlayStyle>(

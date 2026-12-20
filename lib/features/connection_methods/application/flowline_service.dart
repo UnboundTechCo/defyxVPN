@@ -3,10 +3,12 @@ import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/flowline_service_interface.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/flowline_settings.dart';
 import 'package:defyx_vpn/features/connection_methods/application/account_methods_filter.dart';
+import 'package:defyx_vpn/features/connection_methods/application/account_methods_policy.dart';
+import 'package:defyx_vpn/features/connection_methods/application/flowline_loading.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/changed_only_storage.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_saver.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_settings_reader.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
-import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_interface.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ports.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
@@ -36,13 +38,15 @@ class FlowlineService implements IFlowlineService {
       int.parse(dotenv.env['UPDATE_FLOWLINE_PERIOD'] ?? "60") * 1000;
 
   late final _saver = FlowlineSaver(
-    _secureStorage,
+    ChangedOnlyStorage(_secureStorage),
     onSettingsSaved: () {
       // The premium API's base URL can come from the flowline settings.
       _container.invalidate(premiumApiServiceProvider);
       _container.read(flowlineSettingsRevisionProvider.notifier).state++;
     },
   );
+
+  late final _accountMethods = AccountMethodsPolicy(_secureStorage, _container);
 
   FlowlineService(this._secureStorage, this._container);
 
@@ -56,48 +60,8 @@ class FlowlineService implements IFlowlineService {
   @override
   Future<String> getCachedFlowLine() => _vpnBridge.getCachedFlowLine();
 
-  /// Whether account methods must be kept out of the saved methods: nobody is
-  /// signed in, and the methods don't come from an imported file (which works
-  /// signed out, so its premium methods stay).
-  Future<bool> _keepsOutAccountMethods(SharedPreferences prefs) async {
-    final token = await _container.read(authProvider.notifier).getToken();
-    if (token.isNotEmpty) return false;
-
-    final imported =
-        prefs.getString(FlowLineNotifier.modeKey) ==
-            FlowLineNotifier.importedMode ||
-        _container.read(flowLineProvider).mode == FlowLineNotifier.importedMode;
-    return !imported;
-  }
-
   @override
-  Future<void> dropAccountMethods() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      if (!await _keepsOutAccountMethods(prefs)) return;
-
-      final saved = await _secureStorage.read(flowLineKey);
-      if (saved == null || saved.isEmpty) return;
-
-      final methods = json.decode(saved);
-      if (methods is! List) return;
-
-      final kept = withoutAccountMethods(methods);
-      if (kept.length == methods.length) return;
-
-      await _secureStorage.write(flowLineKey, json.encode(kept));
-      await _container
-          .read(settingsProvider.notifier)
-          .updateSettingsBasedOnFlowLine();
-    } catch (e, stack) {
-      AppLog.error('Failed to drop account methods: $e');
-      await DesktopErrorLogger().logError(
-        'FlowlineService.dropAccountMethods',
-        e,
-        stack,
-      );
-    }
-  }
+  Future<void> dropAccountMethods() => _accountMethods.drop();
 
   @override
   Future<String> decodeAndVerifyFlowline(String flowLine) =>
@@ -118,6 +82,17 @@ class FlowlineService implements IFlowlineService {
     if (!shouldUpdate && !offlineMode && !forceUpdate) {
       return;
     }
+    await _container
+        .read(flowlineLoadingProvider.notifier)
+        .track(() => _load(prefs, offlineMode, flowLine, isImport));
+  }
+
+  Future<void> _load(
+    SharedPreferences prefs,
+    bool offlineMode,
+    String? flowLine,
+    bool isImport,
+  ) async {
     final flowlineMode = _container.read(flowLineProvider).mode;
 
     if (offlineMode) {
@@ -161,7 +136,7 @@ class FlowlineService implements IFlowlineService {
         var methods = decoded['flowLine'];
         if (!isImport &&
             methods is List &&
-            await _keepsOutAccountMethods(prefs)) {
+            await _accountMethods.keepsOut(prefs)) {
           methods = withoutAccountMethods(methods);
         }
 

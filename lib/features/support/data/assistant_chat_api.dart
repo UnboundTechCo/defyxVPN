@@ -1,6 +1,8 @@
 import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
 import 'package:defyx_vpn/features/support/domain/assistant_chat.dart';
+import 'package:defyx_vpn/features/support/domain/assistant_preferences.dart';
+import 'package:defyx_vpn/features/support/domain/chat_device.dart';
 import 'package:dio/dio.dart';
 
 /// What the chat asks of the market backend. Every call answers with the
@@ -9,33 +11,42 @@ abstract interface class AssistantChatApi {
   Future<AssistantChat> load();
 
   /// Sending the same [requestId] again changes nothing on the server.
-  Future<AssistantChat> send(String requestId, String message);
+  Future<AssistantChat> send(
+    String requestId,
+    String message, {
+    AssistantPreferences preferences = const AssistantPreferences(),
+  });
 
   Future<AssistantChat> feedback(int messageId, {required bool solved});
 
-  /// "Not solved, open a ticket" under the reply to [messageId].
-  Future<AssistantChat> openTicket(int? messageId);
+  /// "Not solved, open a ticket" under the reply to [messageId], with app
+  /// [logs] the user chose to attach (already cleaned).
+  Future<AssistantChat> openTicket(int? messageId, {String? logs});
 }
 
 /// [AssistantChatApi] over HTTP, signed in as the app's customer (a guest
-/// account included).
+/// account included). Every message carries [device].
 class HttpAssistantChatApi implements AssistantChatApi {
-  HttpAssistantChatApi({required String baseUrl, required String token})
-    : _dio = Dio(
-        BaseOptions(
-          baseUrl: baseUrl,
-          headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token',
-          },
-          connectTimeout: const Duration(seconds: 20),
-          receiveTimeout: const Duration(seconds: 20),
-          sendTimeout: const Duration(seconds: 20),
-        ),
-      );
+  HttpAssistantChatApi({
+    required String baseUrl,
+    required String token,
+    this.device,
+  }) : _dio = Dio(
+         BaseOptions(
+           baseUrl: baseUrl,
+           headers: {
+             'Accept': 'application/json',
+             'Content-Type': 'application/json',
+             'Authorization': 'Bearer $token',
+           },
+           connectTimeout: const Duration(seconds: 20),
+           receiveTimeout: const Duration(seconds: 20),
+           sendTimeout: const Duration(seconds: 20),
+         ),
+       );
 
   final Dio _dio;
+  final ChatDevice? device;
 
   static const _path = '/support/assistant';
 
@@ -43,10 +54,14 @@ class HttpAssistantChatApi implements AssistantChatApi {
   Future<AssistantChat> load() => _chat(() => _dio.get(_path));
 
   @override
-  Future<AssistantChat> send(String requestId, String message) => _chat(
+  Future<AssistantChat> send(
+    String requestId,
+    String message, {
+    AssistantPreferences preferences = const AssistantPreferences(),
+  }) => _chat(
     () => _dio.post(
       '$_path/messages',
-      data: {'requestId': requestId, 'message': message},
+      data: messageBody(requestId, message, device, preferences),
     ),
   );
 
@@ -60,10 +75,13 @@ class HttpAssistantChatApi implements AssistantChatApi {
       );
 
   @override
-  Future<AssistantChat> openTicket(int? messageId) => _chat(
+  Future<AssistantChat> openTicket(int? messageId, {String? logs}) => _chat(
     () => _dio.post(
       '$_path/tickets',
-      data: {if (messageId != null) 'messageId': messageId},
+      data: {
+        'messageId': ?messageId,
+        if (logs?.isNotEmpty == true) 'logs': logs,
+      },
     ),
   );
 
@@ -85,6 +103,26 @@ class HttpAssistantChatApi implements AssistantChatApi {
       throw chatApiError(error);
     }
   }
+}
+
+/// A message as `POST /support/assistant/messages` takes it: the device only
+/// when the user shares their details.
+Map<String, Object> messageBody(
+  String requestId,
+  String message,
+  ChatDevice? device, [
+  AssistantPreferences preferences = const AssistantPreferences(),
+]) {
+  final known = preferences.shareDetails
+      ? device?.toJson() ?? const {}
+      : const {};
+  return {
+    'requestId': requestId,
+    'message': message,
+    if (known.isNotEmpty) 'device': known,
+    'shareDetails': preferences.shareDetails,
+    'training': preferences.training,
+  };
 }
 
 /// The server's message when it sent one, with the status for the caller.

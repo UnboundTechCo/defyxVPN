@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:defyx_vpn/features/split_tunnel/domain/installed_app.dart';
+import 'package:defyx_vpn/features/vpn/domain/security_report.dart';
 
 // Narrow views of the platform bridge (VpnBridge) and the network checks
 // (NetworkStatus) for other features: each sees only what it calls. Get
@@ -15,6 +16,12 @@ abstract interface class VpnStatusPort {
 abstract interface class VpnPermissionPort {
   Future<bool> prepareVpn();
   Future<bool> verifyGateway();
+}
+
+/// The desktop window around the app (the Windows runner).
+abstract interface class AppWindowPort {
+  /// Start-up is over: from now on a window hidden in the tray stops drawing.
+  Future<void> startupDone();
 }
 
 /// Signing in through the VPN core. Each returns the account's token;
@@ -42,4 +49,9 @@ abstract interface class InstalledAppsPort {
 abstract interface class NetworkProbePort {
   Future<bool> checkConnectivity();
   Future<String> getFlag();
+}
+
+/// What the VPN core measured about the connection.
+abstract interface class SecurityReportPort {
+  Future<SecurityReport> getSecurityReport();
 }

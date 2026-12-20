@@ -14,8 +14,13 @@ import 'helpers/fake_assistant_chat.dart';
 final _openTicket = find.byKey(const ValueKey('chat-open-ticket'));
 final _getPremium = find.byKey(const ValueKey('chat-get-premium'));
 const _aiNotice =
-    "Answers are written by AI and can be wrong. We can't take "
-    'responsibility for them.';
+    "AI answers can be wrong; we can't take responsibility for them, and our "
+    "team may read your chat. Don't send passwords or config links. We "
+    'remove personal details, anonymize chats for training and delete them '
+    'after 90 days.';
+const _premiumOnly =
+    'Defyx Assistant is part of Premium: quick answers from our AI, and a '
+    'support ticket to our team when you need a person.';
 
 void main() {
   test('only Premium users are told to open a ticket', () {
@@ -50,7 +55,9 @@ void main() {
     expect(supportPremiumOf(const []), isFalse);
   });
 
-  testWidgets('the chat says its answers come from AI', (tester) async {
+  testWidgets('the chat discloses AI answers and possible handoff', (
+    tester,
+  ) async {
     await pumpAssistantPanel(tester, api: FakeAssistantChatApi(chatOf([])));
     expect(find.text(_aiNotice), findsOneWidget);
   });
@@ -70,49 +77,51 @@ void main() {
     expect(find.text('Glad it helped!'), findsOneWidget);
 
     await tester.tap(_openTicket);
-    await tester.pump();
+    await confirmTicket(tester);
     expect(api.tickets, [null]);
   });
 
-  testWidgets('without Premium, a held reply offers Premium, not a ticket', (
+  testWidgets('a ticket is not opened when its dialog is cancelled', (
     tester,
   ) async {
-    await pumpAssistantPanel(
-      tester,
-      premium: false,
-      api: FakeAssistantChatApi(
-        chatOf([
-          question(1, 'Refund?'),
-          reply(1, status: ReplyStatus.held, text: null),
-        ]),
-      ),
+    final api = FakeAssistantChatApi(
+      chatOf([question(1, 'VPN?'), reply(1, solved: true)]),
     );
-    expect(
-      find.text(
-        'This needs a person from our team. With Premium, you can open a '
-        "ticket and they'll answer you here.",
-      ),
-      findsOneWidget,
-    );
-    expect(_openTicket, findsNothing);
-
-    await tester.tap(find.text('GET PREMIUM'));
+    await pumpAssistantPanel(tester, api: api);
+    await tester.tap(_openTicket);
     await tester.pumpAndSettle();
-    expect(find.text('Premium screen'), findsOneWidget);
+    expect(find.text('Open a ticket?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(api.tickets, isEmpty);
   });
 
-  testWidgets('without Premium, an answer offers "Solved" or Premium', (
-    tester,
-  ) async {
-    await pumpAssistantPanel(
+  for (final (what, messages) in [
+    ('an empty chat', <ChatEntry>[]),
+    ('an answered chat', [question(1, 'VPN?'), reply(1, text: 'Tap connect.')]),
+    (
+      'a held reply',
+      [question(1, 'Refund?'), reply(1, status: ReplyStatus.held, text: null)],
+    ),
+  ]) {
+    testWidgets('without Premium, $what offers Premium instead of the chat', (
       tester,
-      premium: false,
-      api: FakeAssistantChatApi(
-        chatOf([question(1, 'VPN?'), reply(1, text: 'Tap connect.')]),
-      ),
-    );
-    expect(find.text('SOLVED'), findsOneWidget);
-    expect(find.text('NOT SOLVED, GET PREMIUM'), findsOneWidget);
-    expect(_openTicket, findsNothing);
-  });
+    ) async {
+      await pumpAssistantPanel(
+        tester,
+        premium: false,
+        api: FakeAssistantChatApi(chatOf(messages)),
+      );
+      expect(find.text(_premiumOnly), findsOneWidget);
+      expect(find.text('EXAMPLE'), findsOneWidget);
+      expect(find.text('My VPN connects but no sites open.'), findsOneWidget);
+      expect(find.text('VPN?'), findsNothing);
+      expect(find.byKey(const ValueKey('chat-input')), findsNothing);
+      expect(_openTicket, findsNothing);
+
+      await tester.tap(find.text('Get Premium'));
+      await tester.pumpAndSettle();
+      expect(find.text('Premium screen'), findsOneWidget);
+    });
+  }
 }

@@ -45,8 +45,9 @@ void main() {
       ),
     ], ticket: const ChatTicket(id: 9, title: 'VPN?', status: 'in_progress'));
     await tester.tap(find.text('NOT SOLVED, OPEN A TICKET'));
-    await tester.pump();
+    await confirmTicket(tester);
     expect(api.tickets, [1]);
+    expect(api.ticketLogs, [null]);
     expect(find.text('Ticket #9 opened: VPN?'), findsOneWidget);
     expect(find.byKey(const ValueKey('chat-ticket-banner')), findsOneWidget);
     expect(find.text('SOLVED'), findsNothing);
@@ -81,6 +82,40 @@ void main() {
 
     expect(find.text('Open the ticket form'), findsOneWidget);
     expect(find.byKey(const ValueKey('chat-input')), findsNothing);
+  });
+
+  testWidgets('a forwarded question gets a staff reply in the app', (
+    tester,
+  ) async {
+    final message = question(1, 'VPN?');
+    final forwarded = ChatEntry.fromJson({
+      'id': 'a1',
+      'at': at.toIso8601String(),
+      'role': 'assistant',
+      'messageId': 1,
+      'status': 'held',
+      'supportForwarded': true,
+    })!;
+    final api = FakeAssistantChatApi(chatOf([message, forwarded]));
+    await pumpAssistantPanel(tester, api: api, premium: false);
+
+    expect(
+      find.text(
+        'We sent your message to support. Check back here for a reply. It may take some time.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Get Premium'), findsNothing);
+    expect(find.byKey(const ValueKey('chat-typing')), findsNothing);
+
+    api.chat = chatOf([
+      message,
+      forwarded,
+      StaffEntry(id: 's1', at: at, text: 'Try updating your configs.'),
+    ]);
+    await tester.pump(idlePoll);
+    await tester.pump();
+    expect(find.text('Try updating your configs.'), findsOneWidget);
   });
 
   testWidgets('signed out: signs in the guest, and offers a retry', (

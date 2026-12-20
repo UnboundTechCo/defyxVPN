@@ -32,6 +32,34 @@ void DeleteDirectoryContentsRecursive(const std::wstring& dir) {
   FindClose(find_handle);
 }
 
+std::wstring Utf8ToWide(std::string_view utf8) {
+  if (utf8.empty()) {
+    return {};
+  }
+
+  const int input_size = static_cast<int>(utf8.size());
+  const int required = MultiByteToWideChar(
+      CP_UTF8, MB_ERR_INVALID_CHARS,
+      utf8.data(), input_size,
+      nullptr, 0);
+
+  if (required == 0) {
+    return {};
+  }
+
+  std::wstring wide(required, L'\0');
+  const int converted = MultiByteToWideChar(
+      CP_UTF8, MB_ERR_INVALID_CHARS,
+      utf8.data(), input_size,
+      wide.data(), required);
+
+  if (converted == 0) {
+    return {};
+  }
+
+  return wide;
+}
+
 }  // namespace
 
 VPNChannelHandler::VPNChannelHandler(flutter::BinaryMessenger* messenger,
@@ -114,12 +142,6 @@ void VPNChannelHandler::SetupProgressChannel() {
           PostMessage(parent->window_handle_, WM_STATUS_RESULT, 0,
                       reinterpret_cast<LPARAM>(new std::string(parent->vpn_status_)));
 
-          if (parent->system_tray_) {
-            parent->system_tray_->UpdateIcon(SystemTray::TrayIconStatus::Connected);
-            parent->system_tray_->UpdateTooltip(L"DefyxVPN - Connected");
-            parent->system_tray_->UpdateConnectionStatus(SystemTray::ConnectionStatus::Disconnect);
-          }
-
           std::thread([parent]() {
             if (!parent->is_active_) return;
             if (parent->system_tray_ && parent->system_tray_->GetSystemProxy()) {
@@ -130,12 +152,6 @@ void VPNChannelHandler::SetupProgressChannel() {
           {
             std::lock_guard<std::mutex> lock(parent->status_mutex_);
             parent->vpn_status_ = "disconnected";
-          }
-
-          if (parent->system_tray_) {
-            parent->system_tray_->UpdateIcon(SystemTray::TrayIconStatus::Failed);
-            parent->system_tray_->UpdateTooltip(L"DefyxVPN - Error");
-            parent->system_tray_->UpdateConnectionStatus(SystemTray::ConnectionStatus::Error);
           }
 
           std::thread([parent]() {
@@ -152,12 +168,6 @@ void VPNChannelHandler::SetupProgressChannel() {
           {
             std::lock_guard<std::mutex> lock(parent->status_mutex_);
             parent->vpn_status_ = "disconnected";
-          }
-
-          if (parent->system_tray_) {
-            parent->system_tray_->UpdateIcon(SystemTray::TrayIconStatus::Standby);
-            parent->system_tray_->UpdateTooltip(L"DefyxVPN - Disconnected");
-            parent->system_tray_->UpdateConnectionStatus(SystemTray::ConnectionStatus::Connect);
           }
 
           std::thread([parent]() {
@@ -210,6 +220,18 @@ void VPNChannelHandler::SetupMethodChannel() {
           return {};
         };
 
+        if (method == "updateTrayState") {
+          if (!call.arguments() ||
+              !std::holds_alternative<flutter::EncodableMap>(*call.arguments()) ||
+              !UpdateTrayState(get_string_arg(
+                  std::get<flutter::EncodableMap>(*call.arguments()), "status"))) {
+            result->Error("INVALID_ARGUMENT", "Invalid tray status.");
+            return;
+          }
+          result->Success(flutter::EncodableValue(true));
+          return;
+        }
+
         if (method == "connect") {
           vpn_status_ = "connected";
           SendStatus();
@@ -223,12 +245,6 @@ void VPNChannelHandler::SetupMethodChannel() {
             vpn_status_ = "disconnecting";
           }
 
-          if (system_tray_) {
-            system_tray_->UpdateConnectionStatus(SystemTray::ConnectionStatus::Disconnecting);
-            system_tray_->UpdateIcon(SystemTray::TrayIconStatus::Connecting);
-            system_tray_->UpdateTooltip(L"DefyxVPN - Disconnecting ...");
-          }
-
           SendStatus();
 
           dxcore_->StopVPN();
@@ -238,12 +254,6 @@ void VPNChannelHandler::SetupMethodChannel() {
           {
             std::lock_guard<std::mutex> lock(status_mutex_);
             vpn_status_ = "disconnected";
-          }
-
-          if (system_tray_) {
-            system_tray_->UpdateIcon(SystemTray::TrayIconStatus::Standby);
-            system_tray_->UpdateTooltip(L"DefyxVPN - Disconnected");
-            system_tray_->UpdateConnectionStatus(SystemTray::ConnectionStatus::Connect);
           }
 
           std::thread([this]() {
@@ -271,6 +281,34 @@ void VPNChannelHandler::SetupMethodChannel() {
         if (method == "isVpnModeEnabled") {
           result->Success(flutter::EncodableValue(
               system_tray_ ? system_tray_->GetVPNMode() : false));
+          return;
+        }
+
+        if (method == "RunAsAdmin") {
+          if (!call.arguments() ||
+              !std::holds_alternative<flutter::EncodableMap>(*call.arguments())) {
+            result->Error("invalid_arguments", "Expected path and arguments.");
+            return;
+          }
+          const auto& m = std::get<flutter::EncodableMap>(*call.arguments());
+          const std::wstring path = Utf8ToWide(get_string_arg(m, "path"));
+          const std::wstring arguments =
+              Utf8ToWide(get_string_arg(m, "arguments"));
+          if (path.empty()) {
+            result->Error("invalid_arguments", "Executable path is empty.");
+            return;
+          }
+          HINSTANCE exe_result = ShellExecuteW(
+            nullptr,
+            L"runas",
+            path.c_str(),
+            arguments.c_str(),
+            nullptr,
+            SW_SHOWNORMAL
+          );
+          result->Success(flutter::EncodableValue(
+              static_cast<std::int64_t>(
+                  reinterpret_cast<std::intptr_t>(exe_result))));
           return;
         }
 
@@ -330,19 +368,17 @@ void VPNChannelHandler::SetupMethodChannel() {
           return;
         }
 
-        if (method == "getFlag") {
-          std::thread([this, result = std::move(result)]() {
-            std::string flag = "xx";
-
-            if (vpn_status_ == "connected") {
-              flag = dxcore_->GetFlag();
-
-              if (flag.empty()) {
-                flag = "xx";
-              }
-            }
-
-            result->Success(flutter::EncodableValue(flag));
+        // The exit country ("xx" when unknown) and the security report (null
+        // when not measured, as with an older DLL), only while connected.
+        if (method == "getFlag" || method == "getSecurityReport") {
+          const bool flag = method == "getFlag";
+          const bool connected = vpn_status_ == "connected";
+          std::thread([this, flag, connected, result = std::move(result)]() {
+            std::string answer;
+            if (connected) answer = flag ? dxcore_->GetFlag() : dxcore_->GetSecurityReport();
+            if (flag && answer.empty()) answer = "xx";
+            result->Success(answer.empty() ? flutter::EncodableValue()
+                                           : flutter::EncodableValue(answer));
           }).detach();
           return;
         }
@@ -539,12 +575,6 @@ void VPNChannelHandler::SetupMethodChannel() {
               vpn_status_ = "connecting";
             }
 
-            if (system_tray_) {
-              system_tray_->UpdateIcon(SystemTray::TrayIconStatus::Connecting);
-              system_tray_->UpdateTooltip(L"DefyxVPN - Connecting ...");
-              system_tray_->UpdateConnectionStatus(SystemTray::ConnectionStatus::Connecting);
-            }
-
             result->Success(flutter::EncodableValue(true));
           } else {
             result->Error("INVALID_ARGUMENT", "missing args");
@@ -559,12 +589,6 @@ void VPNChannelHandler::SetupMethodChannel() {
               std::lock_guard<std::mutex> lock(status_mutex_);
               vpn_status_ = "connecting";
             }
-
-            if (system_tray_) {
-              system_tray_->UpdateIcon(SystemTray::TrayIconStatus::Connecting);
-              system_tray_->UpdateTooltip(L"DefyxVPN - Connecting ...");
-              system_tray_->UpdateConnectionStatus(SystemTray::ConnectionStatus::Connecting);
-            }
           }
           result->Success(flutter::EncodableValue(switching));
           return;
@@ -574,12 +598,6 @@ void VPNChannelHandler::SetupMethodChannel() {
           {
             std::lock_guard<std::mutex> lock(status_mutex_);
             vpn_status_ = "disconnecting";
-          }
-
-          if (system_tray_) {
-            system_tray_->UpdateConnectionStatus(SystemTray::ConnectionStatus::Disconnecting);
-            system_tray_->UpdateIcon(SystemTray::TrayIconStatus::Connecting);
-            system_tray_->UpdateTooltip(L"DefyxVPN - Disconnecting ...");
           }
 
           SendStatus();
@@ -592,14 +610,14 @@ void VPNChannelHandler::SetupMethodChannel() {
             vpn_status_ = "disconnected";
           }
 
-          if (system_tray_) {
-            system_tray_->UpdateConnectionStatus(SystemTray::ConnectionStatus::Connect);
-            system_tray_->UpdateIcon(SystemTray::TrayIconStatus::Standby);
-            system_tray_->UpdateTooltip(L"DefyxVPN - Disconnected");
-          }
-
           SendStatus();
           result->Success(flutter::EncodableValue(true));
+          return;
+        }
+
+        if (method == "startupDone") {
+          PostMessage(window_handle_, WM_STARTUP_DONE, 0, 0);
+          result->Success();
           return;
         }
 

@@ -43,11 +43,15 @@ class ChatConversation extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final chat = view.chat;
     final reply = chat.lastReply;
-    final replyActions = reply != null && view.canSend ? reply : null;
+    final supportHasLatest =
+        reply?.supportForwarded == true ||
+        (chat.messages.isNotEmpty && chat.messages.last is StaffEntry);
+    final replyActions = view.canSend && !supportHasLatest ? reply : null;
     // Once there is a question to open it about (the server needs one), not
     // beside the reply's own ticket chip, and not once a person has it.
     final ticketRow =
         chat.ticket == null &&
+        !supportHasLatest &&
         chat.messages.any((entry) => entry is UserEntry) &&
         (replyActions == null || !ChatReplyActions.asks(replyActions));
     final items = <Widget>[

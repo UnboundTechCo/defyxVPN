@@ -19,16 +19,21 @@ name: Android & iOS & macOS & Linux & Windows Build with Store Uploads
 # .github/scripts/plan_release.sh decides what a run does. A push to release
 # builds and publishes only a new version: one without a tag yet. The run
 # tags v<version> at its commit before anything is built, so no other commit
-# can publish that version. Other pushes (merging dev, DXcore pins) build
-# nothing. Run workflow builds any branch; with publish ticked it also
-# publishes from release, under the same rule.
+# can publish that version. Other pushes (merging dev) build nothing. Run
+# workflow builds any branch; with publish ticked it also publishes from
+# release, under the same rule.
 #
-# The pre-release branch is the testers' track. A push whose build number is
-# above every build published so far, of a version not yet released, is
-# tagged v<version>-pre.<n> and goes out to Google Play's internal tracks
-# (rolled out live), to TestFlight and to Telegram; never to a GitHub release
-# or the Microsoft Store. Other pushes there build nothing, and the plan says
-# why.
+# The pre-release branch is the testers' track. A push is tagged
+# v<version>-pre.<n> and goes out to Google Play's internal tracks (rolled
+# out live), to TestFlight and to Telegram; never to a GitHub release or the
+# Microsoft Store.
+#
+# On both branches something new publishes only when its version is above
+# the newest release, its build number is above every build published so
+# far, and .github/dxcore.lock pins the newest DXcore release. Otherwise
+# nothing is built and the plan says why. For an old lock, the dxcore-lock
+# job then opens a pull request pinning the new core into that branch;
+# merging it pushes the same version again, which then publishes.
 #
 # Release's GitHub release (github-release.yml) is published as a GitHub
 # pre-release, not marked latest; someone promotes it to a full release.
@@ -68,22 +73,7 @@ on:
         default: all
 
 jobs:
-  dxcore-lock:
-    # Not needed to publish the files of an earlier run.
-    if: github.ref == 'refs/heads/release' && !inputs.from-run
-    uses: ./.github/workflows/update-dxcore-lock.yml
-    secrets:
-      DXCORE_PRIVATE_ACCESS_TOKEN: ${{ secrets.DXCORE_PRIVATE_ACCESS_TOKEN }}
-    permissions:
-      contents: write
-      pull-requests: write
-
   plan:
-    needs: dxcore-lock
-    # On release only when the lock pins the newest DXcore; otherwise the lock
-    # job has opened a pull request and nothing is built. Other branches build
-    # with the lock they have.
-    if: ${{ !cancelled() && (needs.dxcore-lock.result == 'skipped' || needs.dxcore-lock.outputs.build == 'true') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -97,6 +87,7 @@ jobs:
       prerelease: ${{ steps.decide.outputs.prerelease }}
       from-run: ${{ steps.decide.outputs.from-run }}
       destinations: ${{ steps.decide.outputs.destinations }}
+      pin: ${{ steps.decide.outputs.pin }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -110,16 +101,28 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          DXCORE_TOKEN: ${{ secrets.DXCORE_PRIVATE_ACCESS_TOKEN }}
           VERSION: ${{ steps.version.outputs.version }}
           PUBLISH_INPUT: ${{ inputs.publish }}
           FROM_RUN: ${{ inputs.from-run }}
           ONLY: ${{ inputs.only }}
         run: .github/scripts/plan_release.sh
 
+  # A new version held only by an old DXcore lock: opens (or updates) the
+  # pull request pinning the newest DXcore into this branch.
+  dxcore-lock:
+    needs: plan
+    if: needs.plan.outputs.pin == 'true'
+    uses: ./.github/workflows/update-dxcore-lock.yml
+    with:
+      into: ${{ github.ref_name }}
+    secrets:
+      DXCORE_PRIVATE_ACCESS_TOKEN: ${{ secrets.DXCORE_PRIVATE_ACCESS_TOKEN }}
+    permissions:
+      contents: write
+      pull-requests: write
+
   # Builds. Each keeps its files as artifacts of this run; none publishes.
-  # The if: needs !cancelled(): off release dxcore-lock is skipped, and
-  # GitHub skips every job after a skipped one unless its condition says
-  # otherwise.
 
   android:
     needs: plan

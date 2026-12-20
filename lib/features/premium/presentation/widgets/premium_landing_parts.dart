@@ -1,6 +1,53 @@
 import 'package:defyx_vpn/core/theme/app_icons.dart';
+import 'package:defyx_vpn/core/tv/tv_support.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/fade_on_scroll.dart';
+import 'package:defyx_vpn/shared/widgets/buttons/round_close_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+/// The Premium page's top row: the close button on the left and the title
+/// in the middle. The button stays on the left in RTL locales too, as menus
+/// never change sides. On touch screens it fades out as the page scrolls
+/// ([scroll]); on TV, where focus starts on it, it stays.
+class PremiumLandingHeader extends StatelessWidget {
+  const PremiumLandingHeader({
+    super.key,
+    required this.title,
+    required this.onClose,
+    this.scroll,
+  });
+
+  final String title;
+  final VoidCallback onClose;
+  final ScrollController? scroll;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: FadeOnScroll(
+              scroll: scroll,
+              distance: 32.h,
+              enabled: !TvSupport.isTv,
+              // The nav bar is covered here, so on TV focus starts on it.
+              child: RoundCloseButton(
+                key: const ValueKey('premium-close'),
+                onTap: onClose,
+                autofocus: TvSupport.isTv,
+              ),
+            ),
+          ),
+        ),
+        PremiumHeading(title: title),
+      ],
+    );
+  }
+}
 
 /// The "Premium" title with the crown over its first letter.
 class PremiumHeading extends StatelessWidget {
@@ -32,11 +79,13 @@ class PremiumHeading extends StatelessWidget {
   }
 }
 
-/// A ticked pill naming one premium feature.
+/// A ticked pill naming one premium feature, with an optional small [note]
+/// after the name (e.g. that everyone gets it for now).
 class PremiumFeatureBadge extends StatelessWidget {
-  const PremiumFeatureBadge({super.key, required this.label});
+  const PremiumFeatureBadge({super.key, required this.label, this.note});
 
   final String label;
+  final String? note;
 
   static const _background = Color(0xFF354B49);
   static const _checkColor = Color(0xFF9EDDA0);
@@ -64,6 +113,25 @@ class PremiumFeatureBadge extends StatelessWidget {
               ),
             ),
           ),
+          if (note != null) ...[
+            SizedBox(width: 6.w),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+              decoration: BoxDecoration(
+                color: _checkColor.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(100.r),
+              ),
+              child: Text(
+                note!,
+                style: TextStyle(
+                  color: _checkColor,
+                  fontSize: 10.sp,
+                  fontWeight: FontWeight.w600,
+                  height: 1.2,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

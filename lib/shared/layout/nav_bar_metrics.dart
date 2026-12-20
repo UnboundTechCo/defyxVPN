@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:flutter/foundation.dart';
@@ -10,23 +11,70 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 abstract final class NavBarMetrics {
   static const double bottomPadding = 20;
   static const double infoButtonSize = 66;
-  static const double infoButtonMargin = 25;
-  static const double barWidth = 254;
-  static const double barToInfoButtonGap = 25;
+
+  /// The info button's distance from the right edge, and the bar's least
+  /// distance from the left edge.
+  static const double infoButtonMargin = 24;
+  static const double barToInfoButtonGap = 15;
+
+  /// Inside the bar while VPN is selected, left to right: [barPadding], the
+  /// VPN pill, [pillGap], one slot per icon tab (preferences, Insights,
+  /// speed test, Premium) and [barPadding] again. While another tab is
+  /// selected, the VPN tab folds into an icon tab and all five share the
+  /// inside equally.
+  static const double barPadding = 9;
+  static const double pillWidth = 85;
+  static const double pillGap = 9;
+  static const double iconSlotWidth = 38;
+  static const int iconTabs = 4;
+
+  /// How long the VPN pill takes to open or fold into an icon tab.
+  static const Duration pillMotion = Duration(milliseconds: 250);
+
+  /// The VPN tab's width in a bar whose inside is [inner] wide: the pill
+  /// while VPN is selected ([expansion] 1), one of five equal slots while
+  /// another tab is ([expansion] 0), and in between as it changes.
+  static double vpnTabWidth(double inner, double expansion) =>
+      lerpDouble(inner / (iconTabs + 1), pillWidth.w, expansion)!;
+
+  /// The space after the VPN tab: [pillGap] beside the pill, none when the
+  /// VPN tab is an icon tab like the others.
+  static double vpnTabGap(double expansion) => pillGap.w * expansion;
+
+  /// As designed: 264, which with both margins, the gap and the info button
+  /// fills a 393-wide phone.
+  static const double barWidth =
+      barPadding + pillWidth + pillGap + iconSlotWidth * iconTabs + barPadding;
+
+  /// Whether the app offers the Defyx Assistant entry point.
+  static const bool assistantEnabled = true;
 
   /// The Defyx Assistant's round button, over the info button on the home
   /// screen. Not on TV, where support is the ticket form on the website.
-  static bool get hasAssistantButton => !TvSupport.isTv;
+  static bool get hasAssistantButton => assistantEnabled && !TvSupport.isTv;
   static const double assistantButtonSize = infoButtonSize;
   static const double assistantButtonGap = 16;
 
   /// The space between the assistant button and what sits beside it.
   static const double assistantButtonClearance = 12;
 
+  /// The bar's width in a row [width] wide: as designed, but narrower where
+  /// the row is narrower than the screen it was scaled for (side insets in
+  /// landscape), so it keeps its margins and never meets the info button.
+  /// Its icon slots share what the pill leaves.
+  static double barWidthIn(double width) {
+    final room =
+        width -
+        2 * infoButtonMargin.w -
+        infoButtonSize.w -
+        barToInfoButtonGap.w;
+    return math.max(0.0, math.min(barWidth.w, room));
+  }
+
   /// Where the bar starts in a row [width] wide: centred, unless that would
   /// bring it closer than [barToInfoButtonGap] to the info button.
   static double barLeft(double width) {
-    final bar = barWidth.w;
+    final bar = barWidthIn(width);
     final centered = (width - bar) / 2;
     final besideInfoButton =
         width -

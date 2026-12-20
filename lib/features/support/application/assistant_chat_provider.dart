@@ -1,12 +1,20 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:defyx_vpn/core/logging/log.dart';
 import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
 import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
+import 'package:defyx_vpn/features/support/application/assistant_preferences_provider.dart';
 import 'package:defyx_vpn/features/support/data/assistant_chat_api.dart';
+import 'package:defyx_vpn/features/support/data/chat_device_reader.dart';
 import 'package:defyx_vpn/features/support/domain/assistant_chat.dart';
+import 'package:defyx_vpn/features/support/domain/chat_device.dart';
+import 'package:defyx_vpn/features/support/domain/log_cleaner.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// This device as the chat tells the assistant, read once per run.
+final chatDeviceProvider = FutureProvider<ChatDevice>((_) => readChatDevice());
 
 /// The chat API for the signed-in customer; null while nobody is signed in.
 final assistantChatApiProvider = FutureProvider.autoDispose<AssistantChatApi?>((
@@ -15,7 +23,12 @@ final assistantChatApiProvider = FutureProvider.autoDispose<AssistantChatApi?>((
   final service = await ref.watch(premiumApiServiceProvider.future);
   final token = service.token;
   if (token == null || token.isEmpty) return null;
-  return HttpAssistantChatApi(baseUrl: service.baseUrl, token: token);
+  final device = await ref.watch(chatDeviceProvider.future);
+  return HttpAssistantChatApi(
+    baseUrl: service.baseUrl,
+    token: token,
+    device: device,
+  );
 });
 
 /// How often the open chat asks for news: soon while the assistant answers,
@@ -85,7 +98,11 @@ class AssistantChatNotifier extends AutoDisposeAsyncNotifier<ChatView?> {
     if (api == null || view == null || message.isEmpty) return null;
     _update((v) => v.copyWith(outbox: [...v.outbox, message]));
     try {
-      final chat = await api.send(newRequestId(), message);
+      final chat = await api.send(
+        newRequestId(),
+        message,
+        preferences: ref.read(assistantPreferencesProvider),
+      );
       _update(
         (v) => v.copyWith(chat: chat, outbox: _without(v.outbox, message)),
       );
@@ -105,8 +122,11 @@ class AssistantChatNotifier extends AutoDisposeAsyncNotifier<ChatView?> {
   Future<ApiException?> markSolved(int messageId) =>
       _act((api) => api.feedback(messageId, solved: true));
 
-  Future<ApiException?> openTicket(int? messageId) =>
-      _act((api) => api.openTicket(messageId));
+  /// With [attachLogs], the app's logs go along, cleaned on the device.
+  Future<ApiException?> openTicket(int? messageId, {bool attachLogs = false}) {
+    final logs = attachLogs ? cleanLogs(Log().getLogs()) : null;
+    return _act((api) => api.openTicket(messageId, logs: logs));
+  }
 
   Future<ApiException?> _act(
     Future<AssistantChat> Function(AssistantChatApi api) request,

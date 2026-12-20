@@ -36,6 +36,15 @@ class AssistantChat {
     return last is AssistantEntry ? last : null;
   }
 
+  /// A person from the support team is in this chat: a ticket is open, a
+  /// question was forwarded to them, or they wrote. Without Premium the chat
+  /// still shows, so their answer is not lost.
+  bool get withSupport =>
+      ticket != null ||
+      messages.any(
+        (m) => m is StaffEntry || (m is AssistantEntry && m.supportForwarded),
+      );
+
   factory AssistantChat.fromJson(Map<String, dynamic> json) {
     final ticket = json['ticket'];
     final messages = json['messages'];
@@ -106,6 +115,7 @@ sealed class ChatEntry {
           _ => null,
         },
         ticketOffered: json['ticketOffered'] == true,
+        supportForwarded: json['supportForwarded'] == true,
       ),
       'support' => StaffEntry(id: id, at: at, text: _text(json['text'])),
       'ticket' => TicketEntry(
@@ -133,6 +143,7 @@ class AssistantEntry extends ChatEntry {
     required this.text,
     required this.solved,
     required this.ticketOffered,
+    this.supportForwarded = false,
   });
 
   final int messageId;
@@ -144,6 +155,9 @@ class AssistantEntry extends ChatEntry {
 
   /// The assistant thinks the team has to act: the ticket button stands out.
   final bool ticketOffered;
+
+  /// The support team has this question and can reply in the app.
+  final bool supportForwarded;
 }
 
 /// A message from the support team on a ticket opened from the chat.

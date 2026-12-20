@@ -1533,7 +1533,7 @@ abstract class AppLocalizations {
   /// Premium tab - text under the headline
   ///
   /// In en, this message translates to:
-  /// **'Get exclusive access to dedicated servers, preferred locations, and an ad-free experience'**
+  /// **'Get exclusive access to dedicated servers, preferred locations, an ad-free experience, and support from our AI assistant and team'**
   String get premiumLandingDescription;
 
   /// Premium tab - feature badge
@@ -1619,6 +1619,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This needs a person from our team. Open a ticket and they\'ll answer you here.'**
   String get assistantHeld;
+
+  /// Confirms that a question was handed off to support for an asynchronous reply.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent your message to support. Check back here for a reply. It may take some time.'**
+  String get assistantForwarded;
 
   /// In place of a reply when the assistant was too busy
   ///
@@ -1734,10 +1740,10 @@ abstract class AppLocalizations {
   /// **'Do you need any help?'**
   String get assistantHint;
 
-  /// Small line under the chat's text field: the answers come from AI and we can't take responsibility for them
+  /// Small text under the chat: AI on our own server, can be wrong, what not to send, what we keep and for how long
   ///
   /// In en, this message translates to:
-  /// **'Answers are written by AI and can be wrong. We can\'t take responsibility for them.'**
+  /// **'AI answers can be wrong; we can\'t take responsibility for them, and our team may read your chat. Don\'t send passwords or config links. We remove personal details, anonymize chats for training and delete them after 90 days.'**
   String get assistantAiNotice;
 
   /// Chip in the chat for users without Premium, in place of opening a ticket (tickets are for Premium users); opens the Premium screen
@@ -1841,6 +1847,366 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Would you like to stop receiving stories from the {topic} topic?'**
   String storyMuteTopicQuestion(String topic);
+
+  /// Title of the first-run setup wizard shown after the privacy notice
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get setupWizardTitle;
+
+  /// Text under the setup wizard's title
+  ///
+  /// In en, this message translates to:
+  /// **'For your first time using Defyx, these steps will guide you through the setup step by step.'**
+  String get setupWizardIntro;
+
+  /// Small label above each setup wizard step
+  ///
+  /// In en, this message translates to:
+  /// **'STEP {number}'**
+  String setupWizardStepLabel(int number);
+
+  /// Setup wizard step: the VPN profile is created
+  ///
+  /// In en, this message translates to:
+  /// **'Create Profile'**
+  String get setupWizardStepProfile;
+
+  /// Setup wizard step: connection settings (Flowline) are fetched
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch Flowline'**
+  String get setupWizardStepFlowline;
+
+  /// Setup wizard step: preferences are updated
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration'**
+  String get setupWizardStepConfiguration;
+
+  /// Button in a notification from the Defyx team that opens its link
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get notificationOpenLink;
+
+  /// Nav bar tab and title of the Insights screen (connection security and usage)
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get insightsTitle;
+
+  /// Insights headline while connected, after the Defyx logo text (empty where the language needs none)
+  ///
+  /// In en, this message translates to:
+  /// **'is'**
+  String get insightsHeadlineIs;
+
+  /// Insights headline while connected, second line
+  ///
+  /// In en, this message translates to:
+  /// **'yours to trust'**
+  String get insightsHeadlineTrust;
+
+  /// Insights checklist item
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to VPN'**
+  String get insightsCheckConnected;
+
+  /// Insights checklist item: the exit country differs from the device's own
+  ///
+  /// In en, this message translates to:
+  /// **'Location is hidden'**
+  String get insightsCheckLocation;
+
+  /// Insights checklist item: lookups go through the VPN's DNS
+  ///
+  /// In en, this message translates to:
+  /// **'DNS is active'**
+  String get insightsCheckDnsActive;
+
+  /// Insights checklist item: no lookups leave outside the VPN
+  ///
+  /// In en, this message translates to:
+  /// **'No DNS leaks'**
+  String get insightsCheckNoDnsLeaks;
+
+  /// Insights checklist item: sites see the VPN's address, not the device's
+  ///
+  /// In en, this message translates to:
+  /// **'IP is hidden'**
+  String get insightsCheckIpHidden;
+
+  /// Screen-reader state of an Insights check that passed
+  ///
+  /// In en, this message translates to:
+  /// **'passed'**
+  String get insightsCheckPassed;
+
+  /// Screen-reader state of an Insights check that failed
+  ///
+  /// In en, this message translates to:
+  /// **'not protected'**
+  String get insightsCheckFailed;
+
+  /// Screen-reader state of an Insights check nothing measured yet
+  ///
+  /// In en, this message translates to:
+  /// **'not checked yet'**
+  String get insightsCheckUnknown;
+
+  /// Insights: label above the bar chart of time protected each day
+  ///
+  /// In en, this message translates to:
+  /// **'Last {days} days activity'**
+  String insightsActivityDays(int days);
+
+  /// Insights: label of the card listing the methods used most
+  ///
+  /// In en, this message translates to:
+  /// **'Top protocols'**
+  String get insightsTopProtocols;
+
+  /// Insights: label of the card listing the exit countries used most
+  ///
+  /// In en, this message translates to:
+  /// **'Top locations'**
+  String get insightsTopLocations;
+
+  /// Insights: the last row of a top list, all the rest together
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get insightsOther;
+
+  /// A duration in hours and minutes
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String insightsDuration(int hours, int minutes);
+
+  /// A duration under an hour, in minutes
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m'**
+  String insightsMinutes(int minutes);
+
+  /// Insights: shown instead of the chart before anything was recorded
+  ///
+  /// In en, this message translates to:
+  /// **'No activity yet. Connect and it shows up here.'**
+  String get insightsNoActivity;
+
+  /// Insights: where the history is kept
+  ///
+  /// In en, this message translates to:
+  /// **'Kept on this device only, for 14 days. Never sent anywhere.'**
+  String get insightsPrivacyNote;
+
+  /// Insights: button that deletes the history
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get insightsClearHistory;
+
+  /// Insights: question before deleting the history
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the Defyx history on this device? You can\'t undo this.'**
+  String get insightsClearConfirm;
+
+  /// Insights: confirms deleting the history
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get insightsClearYes;
+
+  /// Screen-reader label of the Insights shield while connected
+  ///
+  /// In en, this message translates to:
+  /// **'Your connection is secure'**
+  String get insightsSecure;
+
+  /// Screen-reader label of the Insights shield while not connected
+  ///
+  /// In en, this message translates to:
+  /// **'Your connection isn\'t secure'**
+  String get insightsNotSecure;
+
+  /// Insights: caption under the shield while not connected; tapping the shield connects
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the lock to connect'**
+  String get insightsTapToConnect;
+
+  /// Insights: title of the sheet explaining the shield
+  ///
+  /// In en, this message translates to:
+  /// **'Your shield'**
+  String get insightsShieldTitle;
+
+  /// Insights: sheet explaining what the shield's colors mean
+  ///
+  /// In en, this message translates to:
+  /// **'It turns green when you\'re connected and every check that could be measured passed, and amber when you\'re not connected or a check failed. Tap a check to see what it means.'**
+  String get insightsShieldInfo;
+
+  /// Insights: sheet explaining the 'Connected to VPN' check
+  ///
+  /// In en, this message translates to:
+  /// **'Your traffic goes through Defyx\'s encrypted tunnel, so your network can\'t read or change it.'**
+  String get insightsCheckInfoConnected;
+
+  /// Insights: sheet explaining the 'DNS is active' check
+  ///
+  /// In en, this message translates to:
+  /// **'Website names are looked up through the tunnel, not by your internet provider, so it can\'t see which sites you open.'**
+  String get insightsCheckInfoDnsActive;
+
+  /// Insights: sheet explaining the 'No DNS leaks' check, which is not measured yet
+  ///
+  /// In en, this message translates to:
+  /// **'Makes sure no lookup slips out past the tunnel. This test is coming soon, so it isn\'t checked yet.'**
+  String get insightsCheckInfoNoDnsLeaks;
+
+  /// Insights: sheet explaining the 'Location is hidden' check
+  ///
+  /// In en, this message translates to:
+  /// **'Websites see a different country than the one you\'re in.'**
+  String get insightsCheckInfoLocation;
+
+  /// Insights: sheet explaining the 'IP is hidden' check
+  ///
+  /// In en, this message translates to:
+  /// **'Websites see the VPN\'s address, not your own.'**
+  String get insightsCheckInfoIpHidden;
+
+  /// Insights: in a check's sheet, where the check stands now; state is insightsCheckPassed, insightsCheckFailed or insightsCheckUnknown
+  ///
+  /// In en, this message translates to:
+  /// **'Right now: {state}'**
+  String insightsCheckNow(String state);
+
+  /// Insights: sheet explaining the daily activity chart
+  ///
+  /// In en, this message translates to:
+  /// **'How long Defyx protected you on each of the last {days} days. Tap a bar to see that day.'**
+  String insightsActivityInfo(int days);
+
+  /// Insights: sheet explaining the top protocols card
+  ///
+  /// In en, this message translates to:
+  /// **'The connection methods that protected you the longest. Defyx picks the one that works best on your network.'**
+  String get insightsTopProtocolsInfo;
+
+  /// Insights: sheet explaining the top locations card
+  ///
+  /// In en, this message translates to:
+  /// **'The countries your traffic left from, longest first.'**
+  String get insightsTopLocationsInfo;
+
+  /// Insights: screen-reader label of a section heading that opens its explanation
+  ///
+  /// In en, this message translates to:
+  /// **'About {part}'**
+  String insightsAboutPart(String part);
+
+  /// Insights: note under the headline that Insights is a Premium feature, free for everyone for a while; opens the Premium tab
+  ///
+  /// In en, this message translates to:
+  /// **'Premium feature, free for now'**
+  String get insightsPremiumFreeNow;
+
+  /// Premium tab: feature badge for the Insights screen
+  ///
+  /// In en, this message translates to:
+  /// **'CONNECTION INSIGHTS'**
+  String get premiumFeatureInsights;
+
+  /// Premium tab: small note on the Insights badge, free for everyone for a while
+  ///
+  /// In en, this message translates to:
+  /// **'FREE FOR NOW'**
+  String get premiumFeatureFreeNow;
+
+  /// In place of the chat for users without Premium, with a Get Premium button
+  ///
+  /// In en, this message translates to:
+  /// **'Defyx Assistant is part of Premium: quick answers from our AI, and a support ticket to our team when you need a person.'**
+  String get assistantPremiumOnly;
+
+  /// Switch under the chat: send the account (orders, payments, tickets) and device with each question
+  ///
+  /// In en, this message translates to:
+  /// **'Share my account and device details'**
+  String get assistantShareDetails;
+
+  /// Switch under the chat: allow anonymized chats to improve the assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Help improve the assistant'**
+  String get assistantHelpImprove;
+
+  /// Link under the assistant chat; opens Settings > Diagnostics & Experiments, where the assistant's share and help-improve switches are
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing settings'**
+  String get assistantSharingSettings;
+
+  /// Title of the dialog before a ticket is opened from the chat
+  ///
+  /// In en, this message translates to:
+  /// **'Open a ticket?'**
+  String get assistantTicketTitle;
+
+  /// Text of the dialog before a ticket is opened from the chat
+  ///
+  /// In en, this message translates to:
+  /// **'Our support team will read this chat and answer you here.'**
+  String get assistantTicketBody;
+
+  /// Checkbox in the ticket dialog: attach the app's logs, cleaned on the device
+  ///
+  /// In en, this message translates to:
+  /// **'Attach app logs (IPs, servers and keys are removed)'**
+  String get assistantAttachLogs;
+
+  /// Button that opens the ticket in the ticket dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Open ticket'**
+  String get assistantTicketConfirm;
+
+  /// Premium tab - feature badge
+  ///
+  /// In en, this message translates to:
+  /// **'AI SUPPORT ASSISTANT'**
+  String get premiumFeatureAiAssistant;
+
+  /// Premium tab - feature badge
+  ///
+  /// In en, this message translates to:
+  /// **'SUPPORT TICKETS'**
+  String get premiumFeatureSupportTickets;
+
+  /// Over the faded example chat shown to users without Premium
+  ///
+  /// In en, this message translates to:
+  /// **'Example'**
+  String get assistantTeaserExample;
+
+  /// The user's question in the example chat shown to users without Premium
+  ///
+  /// In en, this message translates to:
+  /// **'My VPN connects but no sites open.'**
+  String get assistantTeaserQuestion;
+
+  /// The assistant's answer in the example chat shown to users without Premium
+  ///
+  /// In en, this message translates to:
+  /// **'Try another connection method in Settings, then connect again. If it still doesn\'t work, our team can take a look.'**
+  String get assistantTeaserAnswer;
 }
 
 class _AppLocalizationsDelegate
