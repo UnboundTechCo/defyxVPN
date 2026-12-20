@@ -344,6 +344,7 @@
   "assistantPremiumOnly": "Defyx 助手是高级版功能：由我们的 AI 快速解答，需要人工时还可以向支持团队提交工单。",
   "assistantShareDetails": "共享设备信息",
   "assistantHelpImprove": "帮助改进 AI",
+  "settingsAssistantSection": "助手",
   "assistantSharingSettings": "共享设置",
   "assistantAiShortNotice": "AI 回答可能有误！",
   "assistantMoreDetails": "更多详情",

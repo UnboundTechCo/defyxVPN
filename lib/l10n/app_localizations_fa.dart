@@ -1139,6 +1139,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get assistantHelpImprove => 'به بهتر شدن هوش مصنوعی کمک کن';
 
   @override
+  String get settingsAssistantSection => 'دستیار';
+
+  @override
   String get assistantSharingSettings => 'تنظیمات اشتراک‌گذاری';
 
   @override

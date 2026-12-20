@@ -1,4 +1,3 @@
-import 'package:defyx_vpn/features/support/presentation/widgets/assistant_preference_switches.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_colors.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/web_view/custom_webview_screen.dart';
@@ -12,9 +11,9 @@ const assistantPrivacyUrl =
 
 /// "AI Answers can be wrong!" and an underlined "More details" under the
 /// chat's text field. Closed it is one quiet line, so the chat keeps the
-/// room; opened it shows what the chat may use (the
-/// share and help-improve switches), that the answers come from AI and can
-/// be wrong, and the privacy policy.
+/// room; opened it shows that the answers come from AI and can be wrong,
+/// and the privacy policy. What the chat may use is set in
+/// Settings › Diagnostics & Experiments.
 class ChatMoreDetails extends StatefulWidget {
   const ChatMoreDetails({super.key});
 
@@ -86,14 +85,7 @@ class _ChatMoreDetailsState extends State<ChatMoreDetails> {
   Widget _details(AppLocalizations l10n, TextStyle style) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      AssistantPreferenceSwitches(
-        style: style.copyWith(
-          color: ChatColors.ink,
-          fontSize: 11.sp,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      SizedBox(height: 6.h),
+      SizedBox(height: 4.h),
       Text(
         l10n.assistantAiNotice,
         key: const ValueKey('chat-ai-notice'),

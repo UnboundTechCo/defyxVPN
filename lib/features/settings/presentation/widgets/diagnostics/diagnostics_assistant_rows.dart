@@ -6,9 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// The Defyx Assistant's section of Diagnostics & Experiments: what the
-/// chat may use, the user's account and device details and their chats to
-/// improve the assistant (also under the chat's "More details"). Mirrored
+/// The Defyx Assistant's section of Diagnostics & Experiments, the only
+/// place to set what the chat may use: the user's account and device
+/// details and their chats to improve the assistant. Mirrored
 /// in right-to-left languages: the labels on the right, the switches on
 /// the left.
 class DiagnosticsAssistantRows extends ConsumerWidget {
@@ -25,7 +25,7 @@ class DiagnosticsAssistantRows extends ConsumerWidget {
         Padding(
           padding: EdgeInsets.only(bottom: 2.h),
           child: Text(
-            l10n.assistantTitle,
+            l10n.settingsAssistantSection.toUpperCase(),
             textAlign: TextAlign.start,
             style: diagnosticsLabelStyle().copyWith(
               fontSize: 12.sp,

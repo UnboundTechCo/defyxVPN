@@ -61,35 +61,7 @@ void main() {
   testWidgets('in Persian all of the dialog\'s switch rows are mirrored', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(393, 852);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      ProviderScope(
-        child: ScreenUtilInit(
-          designSize: const Size(393, 852),
-          builder: (_, _) => MaterialApp(
-            locale: const Locale('fa'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(
-              body: Column(
-                children: [
-                  DiagnosticsSwitchRow(
-                    key: const ValueKey('haptics'),
-                    label: 'Haptics',
-                    value: true,
-                    onChanged: (_) {},
-                  ),
-                  const DiagnosticsAssistantRows(),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await _pumpSettingsRows(tester, const Locale('fa'));
     Rect toggleOf(String key) => tester.getRect(
       find.descendant(
         of: find.byKey(ValueKey(key)),
@@ -99,5 +71,47 @@ void main() {
     expect(toggleOf('settings-share-details').center.dx, lessThan(100));
     expect(toggleOf('settings-help-improve').center.dx, lessThan(100));
     expect(toggleOf('haptics').center.dx, lessThan(100));
+    expect(find.text('دستیار'), findsOneWidget);
+    expect(find.textContaining('اطلاعات دستگاه'), findsOneWidget);
   });
+
+  testWidgets('the Settings assistant rows sit under "ASSISTANT"', (
+    tester,
+  ) async {
+    await _pumpSettingsRows(tester, const Locale('en'));
+    expect(find.text('ASSISTANT'), findsOneWidget);
+  });
+}
+
+/// The assistant rows of Diagnostics & Experiments under another switch row.
+Future<void> _pumpSettingsRows(WidgetTester tester, Locale locale) async {
+  tester.view.physicalSize = const Size(393, 852);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      child: ScreenUtilInit(
+        designSize: const Size(393, 852),
+        builder: (_, _) => MaterialApp(
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Column(
+              children: [
+                DiagnosticsSwitchRow(
+                  key: const ValueKey('haptics'),
+                  label: 'Haptics',
+                  value: true,
+                  onChanged: (_) {},
+                ),
+                const DiagnosticsAssistantRows(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
 }

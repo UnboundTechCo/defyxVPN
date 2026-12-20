@@ -2,7 +2,8 @@ import 'package:defyx_vpn/features/support/domain/assistant_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The chat's two switches, kept on the device.
+/// What the chat may use, set in Settings › Diagnostics & Experiments and
+/// kept on the device.
 final assistantPreferencesProvider =
     NotifierProvider<AssistantPreferencesNotifier, AssistantPreferences>(
       AssistantPreferencesNotifier.new,
