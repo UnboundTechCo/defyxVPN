@@ -1190,4 +1190,37 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get assistantTeaserAnswer =>
       'Попробуйте другой способ подключения в настройках и подключитесь снова. Если не поможет, наша команда разберётся.';
+
+  @override
+  String get insightsTitleConnectedPassed => 'Вы подключены к VPN';
+
+  @override
+  String get insightsTitleConnectedFailed => 'Вы не подключены к VPN';
+
+  @override
+  String get insightsTitleDnsActivePassed => 'DNS включён';
+
+  @override
+  String get insightsTitleDnsActiveFailed => 'DNS выключен';
+
+  @override
+  String get insightsTitleNoDnsLeaksPassed => 'Утечек DNS нет';
+
+  @override
+  String get insightsTitleNoDnsLeaksFailed => 'Есть утечка DNS';
+
+  @override
+  String get insightsTitleLocationPassed => 'Ваше местоположение скрыто';
+
+  @override
+  String get insightsTitleLocationFailed => 'Ваше местоположение видно';
+
+  @override
+  String get insightsTitleIpHiddenPassed => 'Ваш IP скрыт';
+
+  @override
+  String get insightsTitleIpHiddenFailed => 'Ваш IP виден';
+
+  @override
+  String get confirm => 'Подтвердить';
 }

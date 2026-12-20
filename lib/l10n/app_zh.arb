@@ -354,5 +354,16 @@
   "premiumFeatureSupportTickets": "支持工单",
   "assistantTeaserExample": "示例",
   "assistantTeaserQuestion": "VPN 已连接，但网站都打不开。",
-  "assistantTeaserAnswer": "在设置里换一种连接方式，然后重新连接。如果还是不行，我们的团队会帮您查看。"
+  "assistantTeaserAnswer": "在设置里换一种连接方式，然后重新连接。如果还是不行，我们的团队会帮您查看。",
+  "insightsTitleConnectedPassed": "已连接 VPN",
+  "insightsTitleConnectedFailed": "未连接 VPN",
+  "insightsTitleDnsActivePassed": "DNS 已启用",
+  "insightsTitleDnsActiveFailed": "DNS 已停用",
+  "insightsTitleNoDnsLeaksPassed": "无 DNS 泄漏",
+  "insightsTitleNoDnsLeaksFailed": "DNS 正在泄漏",
+  "insightsTitleLocationPassed": "你的位置已隐藏",
+  "insightsTitleLocationFailed": "你的位置已暴露",
+  "insightsTitleIpHiddenPassed": "你的 IP 已隐藏",
+  "insightsTitleIpHiddenFailed": "你的 IP 已暴露",
+  "confirm": "确认"
 }

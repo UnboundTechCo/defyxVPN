@@ -1783,5 +1783,49 @@
   "assistantTeaserAnswer": "Try another connection method in Settings, then connect again. If it still doesn't work, our team can take a look.",
   "@assistantTeaserAnswer": {
     "description": "The assistant's answer in the example chat shown to users without Premium"
+  },
+  "insightsTitleConnectedPassed": "You're connected to a VPN",
+  "@insightsTitleConnectedPassed": {
+    "description": "Insights: title of the sheet explaining the Connected check when it passed"
+  },
+  "insightsTitleConnectedFailed": "You're not connected to a VPN",
+  "@insightsTitleConnectedFailed": {
+    "description": "Insights: title of the sheet explaining the Connected check when it failed"
+  },
+  "insightsTitleDnsActivePassed": "DNS is enabled",
+  "@insightsTitleDnsActivePassed": {
+    "description": "Insights: title of the sheet explaining the DnsActive check when it passed"
+  },
+  "insightsTitleDnsActiveFailed": "DNS is disabled",
+  "@insightsTitleDnsActiveFailed": {
+    "description": "Insights: title of the sheet explaining the DnsActive check when it failed"
+  },
+  "insightsTitleNoDnsLeaksPassed": "No DNS leaks",
+  "@insightsTitleNoDnsLeaksPassed": {
+    "description": "Insights: title of the sheet explaining the NoDnsLeaks check when it passed"
+  },
+  "insightsTitleNoDnsLeaksFailed": "Your DNS is leaking",
+  "@insightsTitleNoDnsLeaksFailed": {
+    "description": "Insights: title of the sheet explaining the NoDnsLeaks check when it failed"
+  },
+  "insightsTitleLocationPassed": "Your location is hidden",
+  "@insightsTitleLocationPassed": {
+    "description": "Insights: title of the sheet explaining the Location check when it passed"
+  },
+  "insightsTitleLocationFailed": "Your location is exposed",
+  "@insightsTitleLocationFailed": {
+    "description": "Insights: title of the sheet explaining the Location check when it failed"
+  },
+  "insightsTitleIpHiddenPassed": "Your IP is hidden",
+  "@insightsTitleIpHiddenPassed": {
+    "description": "Insights: title of the sheet explaining the IpHidden check when it passed"
+  },
+  "insightsTitleIpHiddenFailed": "Your IP is exposed",
+  "@insightsTitleIpHiddenFailed": {
+    "description": "Insights: title of the sheet explaining the IpHidden check when it failed"
+  },
+  "confirm": "Confirm",
+  "@confirm": {
+    "description": "Button that goes ahead with what a toast asks, such as clearing the Insights history"
   }
 }

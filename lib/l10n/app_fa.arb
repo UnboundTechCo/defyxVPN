@@ -354,5 +354,16 @@
   "premiumFeatureSupportTickets": "تیکت پشتیبانی",
   "assistantTeaserExample": "نمونه",
   "assistantTeaserQuestion": "وی‌پی‌ان وصل می‌شه ولی هیچ سایتی باز نمی‌شه.",
-  "assistantTeaserAnswer": "از تنظیمات یه روش اتصال دیگه رو امتحان کن و دوباره وصل شو. اگه باز درست نشد، تیم پشتیبانی بررسیش می‌کنه."
+  "assistantTeaserAnswer": "از تنظیمات یه روش اتصال دیگه رو امتحان کن و دوباره وصل شو. اگه باز درست نشد، تیم پشتیبانی بررسیش می‌کنه.",
+  "insightsTitleConnectedPassed": "به VPN وصلی",
+  "insightsTitleConnectedFailed": "به VPN وصل نیستی",
+  "insightsTitleDnsActivePassed": "DNS فعاله",
+  "insightsTitleDnsActiveFailed": "DNS غیرفعاله",
+  "insightsTitleNoDnsLeaksPassed": "DNS نشت نمی‌کنه",
+  "insightsTitleNoDnsLeaksFailed": "DNS داره نشت می‌کنه",
+  "insightsTitleLocationPassed": "موقعیتت مخفیه",
+  "insightsTitleLocationFailed": "موقعیتت معلومه",
+  "insightsTitleIpHiddenPassed": "IPت مخفیه",
+  "insightsTitleIpHiddenFailed": "IPت معلومه",
+  "confirm": "تأیید"
 }

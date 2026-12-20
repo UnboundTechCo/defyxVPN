@@ -1174,4 +1174,37 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get assistantTeaserAnswer =>
       'از تنظیمات یه روش اتصال دیگه رو امتحان کن و دوباره وصل شو. اگه باز درست نشد، تیم پشتیبانی بررسیش می‌کنه.';
+
+  @override
+  String get insightsTitleConnectedPassed => 'به VPN وصلی';
+
+  @override
+  String get insightsTitleConnectedFailed => 'به VPN وصل نیستی';
+
+  @override
+  String get insightsTitleDnsActivePassed => 'DNS فعاله';
+
+  @override
+  String get insightsTitleDnsActiveFailed => 'DNS غیرفعاله';
+
+  @override
+  String get insightsTitleNoDnsLeaksPassed => 'DNS نشت نمی‌کنه';
+
+  @override
+  String get insightsTitleNoDnsLeaksFailed => 'DNS داره نشت می‌کنه';
+
+  @override
+  String get insightsTitleLocationPassed => 'موقعیتت مخفیه';
+
+  @override
+  String get insightsTitleLocationFailed => 'موقعیتت معلومه';
+
+  @override
+  String get insightsTitleIpHiddenPassed => 'IPت مخفیه';
+
+  @override
+  String get insightsTitleIpHiddenFailed => 'IPت معلومه';
+
+  @override
+  String get confirm => 'تأیید';
 }

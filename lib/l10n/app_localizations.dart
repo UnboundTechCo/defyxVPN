@@ -2225,6 +2225,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try another connection method in Settings, then connect again. If it still doesn\'t work, our team can take a look.'**
   String get assistantTeaserAnswer;
+
+  /// Insights: title of the sheet explaining the Connected check when it passed
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re connected to a VPN'**
+  String get insightsTitleConnectedPassed;
+
+  /// Insights: title of the sheet explaining the Connected check when it failed
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not connected to a VPN'**
+  String get insightsTitleConnectedFailed;
+
+  /// Insights: title of the sheet explaining the DnsActive check when it passed
+  ///
+  /// In en, this message translates to:
+  /// **'DNS is enabled'**
+  String get insightsTitleDnsActivePassed;
+
+  /// Insights: title of the sheet explaining the DnsActive check when it failed
+  ///
+  /// In en, this message translates to:
+  /// **'DNS is disabled'**
+  String get insightsTitleDnsActiveFailed;
+
+  /// Insights: title of the sheet explaining the NoDnsLeaks check when it passed
+  ///
+  /// In en, this message translates to:
+  /// **'No DNS leaks'**
+  String get insightsTitleNoDnsLeaksPassed;
+
+  /// Insights: title of the sheet explaining the NoDnsLeaks check when it failed
+  ///
+  /// In en, this message translates to:
+  /// **'Your DNS is leaking'**
+  String get insightsTitleNoDnsLeaksFailed;
+
+  /// Insights: title of the sheet explaining the Location check when it passed
+  ///
+  /// In en, this message translates to:
+  /// **'Your location is hidden'**
+  String get insightsTitleLocationPassed;
+
+  /// Insights: title of the sheet explaining the Location check when it failed
+  ///
+  /// In en, this message translates to:
+  /// **'Your location is exposed'**
+  String get insightsTitleLocationFailed;
+
+  /// Insights: title of the sheet explaining the IpHidden check when it passed
+  ///
+  /// In en, this message translates to:
+  /// **'Your IP is hidden'**
+  String get insightsTitleIpHiddenPassed;
+
+  /// Insights: title of the sheet explaining the IpHidden check when it failed
+  ///
+  /// In en, this message translates to:
+  /// **'Your IP is exposed'**
+  String get insightsTitleIpHiddenFailed;
+
+  /// Button that goes ahead with what a toast asks, such as clearing the Insights history
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
 }
 
 class _AppLocalizationsDelegate
