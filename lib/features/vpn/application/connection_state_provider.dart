@@ -1,5 +1,6 @@
 import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/vpn/data/app_traffic.dart';
+import 'package:defyx_vpn/features/vpn/data/desktop/tray_state_sync.dart';
 import 'package:defyx_vpn/shared/layout/main_screen_background.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -63,6 +64,7 @@ class ConnectionStateNotifier extends Notifier<ConnectionState> {
   set state(ConnectionState value) {
     AppTraffic.setConnected(value.status == ConnectionStatus.connected);
     super.state = value;
+    DesktopTrayStateSync.sync(value.status.name);
   }
 
   @override

@@ -1,5 +1,6 @@
 import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/speed_test/application/speed_test_provider.dart';
+import 'package:defyx_vpn/features/speed_test/application/speed_test_run.dart';
 import 'package:defyx_vpn/features/speed_test/application/speed_test_state.dart';
 import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_state/speed_test_download_state.dart';
@@ -30,10 +31,9 @@ class SpeedTestContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) =>
       _buildContent(context, ref, state, connectionStatus);
 
-  bool _isConnectionValid(conn.ConnectionStatus status) {
-    return status == conn.ConnectionStatus.disconnected ||
-        status == conn.ConnectionStatus.connected;
-  }
+  /// A tap on the gauge, where the test was started, stops a running test.
+  void _stop(WidgetRef ref) =>
+      ref.read(speedTestProvider.notifier).stopAndResetTest();
 
   Widget _buildContent(
     BuildContext context,
@@ -60,7 +60,7 @@ class SpeedTestContent extends ConsumerWidget {
     conn.ConnectionStatus connectionStatus,
   ) {
     if (state.step == SpeedTestStep.ready &&
-        !_isConnectionValid(connectionStatus)) {
+        !connectionValidForSpeedTest(connectionStatus)) {
       AppLog.debug(
         'Connection not valid, showing loading state. Status: $connectionStatus',
       );
@@ -75,21 +75,11 @@ class SpeedTestContent extends ConsumerWidget {
           },
         );
       case SpeedTestStep.loading:
-        return const SpeedTestLoadingState();
+        return SpeedTestLoadingState(onStop: () => _stop(ref));
       case SpeedTestStep.download:
-        return SpeedTestDownloadState(
-          state: state,
-          onStop: () {
-            ref.read(speedTestProvider.notifier).stopAndResetTest();
-          },
-        );
+        return SpeedTestDownloadState(state: state, onStop: () => _stop(ref));
       case SpeedTestStep.upload:
-        return SpeedTestUploadState(
-          state: state,
-          onStop: () {
-            ref.read(speedTestProvider.notifier).stopAndResetTest();
-          },
-        );
+        return SpeedTestUploadState(state: state, onStop: () => _stop(ref));
     }
   }
 

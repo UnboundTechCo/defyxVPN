@@ -1,3 +1,6 @@
+import 'package:defyx_vpn/app/ports/app_feature_ui.dart';
+import 'package:defyx_vpn/core/l10n/language_provider.dart';
+import 'package:defyx_vpn/core/platform/haptics_provider.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/features/support/application/assistant_chat_provider.dart';
 import 'package:defyx_vpn/features/support/application/assistant_tickets.dart';
@@ -9,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toastification/toastification.dart';
 
 // Shared by the Defyx Assistant chat card tests.
@@ -37,6 +41,8 @@ Future<void> pumpAssistantPanel(
   Locale? locale,
   bool premium = true,
 }) async {
+  SharedPreferences.setMockInitialValues({});
+  final prefs = await SharedPreferences.getInstance();
   final page = Scaffold(
     backgroundColor: Colors.indigo,
     body: Align(
@@ -69,6 +75,10 @@ Future<void> pumpAssistantPanel(
         authProvider.overrideWith(() => _FakeAuth(loggedIn)),
         assistantChatApiProvider.overrideWith((ref) async => api),
         assistantTicketsAllowedProvider.overrideWithValue(premium),
+        // For Settings › Diagnostics & Experiments, which the chat links to.
+        hapticsProvider.overrideWith(() => HapticsNotifier(prefs)),
+        languageProvider.overrideWith(() => LanguageNotifier(prefs)),
+        ...appFeatureUiOverrides,
       ],
       child: ToastificationWrapper(
         child: ScreenUtilInit(
@@ -84,5 +94,19 @@ Future<void> pumpAssistantPanel(
     ),
   );
   await tester.pump();
+  await tester.pump();
+}
+
+/// Answers the dialog a ticket asks first, with app logs or without.
+Future<void> confirmTicket(
+  WidgetTester tester, {
+  bool attachLogs = false,
+}) async {
+  await tester.pumpAndSettle();
+  if (attachLogs) {
+    await tester.tap(find.byKey(const ValueKey('chat-attach-logs')));
+    await tester.pump();
+  }
+  await tester.tap(find.byKey(const ValueKey('chat-ticket-confirm')));
   await tester.pump();
 }

@@ -775,7 +775,11 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get premiumLandingDescription =>
-      'به سرورهای اختصاصی، لوکیشن‌های دلخواه و تجربه‌ای بدون تبلیغات، دسترسی ویژه داشته باش';
+      'به سرورهای اختصاصی، لوکیشن‌های دلخواه، تجربه‌ای بدون تبلیغات و پشتیبانی دستیار هوشمند و تیممون دسترسی ویژه داشته باش';
+
+  @override
+  String get premiumLandingDescriptionNoAssistant =>
+      'به سرورهای اختصاصی، لوکیشن‌های دلخواه، تجربه‌ای بدون تبلیغات و پشتیبانی تیممون دسترسی ویژه داشته باش';
 
   @override
   String get premiumFeatureDedicatedServers => 'سرورهای اختصاصی';
@@ -896,7 +900,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get assistantAiNotice =>
-      'جواب‌ها رو هوش مصنوعی می‌نویسه و ممکنه اشتباه باشن. ما مسئولیتشون رو قبول نمی‌کنیم. ممکنه سؤالت رو برای تیم پشتیبانی بفرستیم.';
+      'جواب‌های هوش مصنوعی ممکنه اشتباه باشن و ما مسئولیتشون رو قبول نمی‌کنیم؛ ممکنه تیم پشتیبانی هم گفتگوت رو بخونه. رمز یا لینک کانفیگ نفرست. اطلاعات شخصیت رو پاک می‌کنیم، گفتگوها رو برای آموزش بی‌نام می‌کنیم و بعد از ۹۰ روز پاکشون می‌کنیم.';
 
   @override
   String get assistantGetPremium => 'پریمیوم بگیر';
@@ -1058,4 +1062,110 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get insightsNotSecure => 'اتصالت امن نیست';
+
+  @override
+  String get insightsTapToConnect => 'بزن تا وصل شی';
+
+  @override
+  String get insightsShieldTitle => 'سپرت';
+
+  @override
+  String get insightsShieldInfo =>
+      'وقتی وصلی و همه‌ی چک‌هایی که می‌شد انجام داد اوکی باشن، سبز می‌شه؛ وقتی وصل نیستی یا یه چک رد بشه، نارنجی می‌شه. روی هر چک بزن تا ببینی یعنی چی.';
+
+  @override
+  String get insightsCheckInfoConnected =>
+      'ترافیکت از تونل رمزنگاری‌شده‌ی دیفیکس رد می‌شه، پس شبکه‌ت نمی‌تونه بخونه‌ش یا دستکاریش کنه.';
+
+  @override
+  String get insightsCheckInfoDnsActive =>
+      'اسم سایت‌ها از توی تونل پیدا می‌شن، نه از طرف اینترنتت، پس نمی‌فهمه کدوم سایت‌ها رو باز می‌کنی.';
+
+  @override
+  String get insightsCheckInfoNoDnsLeaks =>
+      'چک می‌کنه هیچ درخواستی از کنار تونل بیرون نره. این تست به‌زودی میاد، واسه همین هنوز چک نشده.';
+
+  @override
+  String get insightsCheckInfoLocation =>
+      'سایت‌ها یه کشور دیگه می‌بینن، نه کشوری که توشی.';
+
+  @override
+  String get insightsCheckInfoIpHidden =>
+      'سایت‌ها آدرس VPN رو می‌بینن، نه آدرس خودت رو.';
+
+  @override
+  String insightsCheckNow(String state) {
+    return 'الان: $state';
+  }
+
+  @override
+  String insightsActivityInfo(int days) {
+    return 'اینکه توی هر کدوم از $days روز گذشته دیفیکس چقدر ازت محافظت کرده. روی هر ستون بزن تا اون روز رو ببینی.';
+  }
+
+  @override
+  String get insightsTopProtocolsInfo =>
+      'روش‌های اتصالی که بیشتر از همه ازت محافظت کردن. دیفیکس خودش بهترین روش رو برای شبکه‌ت انتخاب می‌کنه.';
+
+  @override
+  String get insightsTopLocationsInfo =>
+      'کشورهایی که ترافیکت ازشون بیرون رفته، از بیشترین به کمترین.';
+
+  @override
+  String insightsAboutPart(String part) {
+    return 'درباره‌ی $part';
+  }
+
+  @override
+  String get insightsPremiumFreeNow => 'قابلیت پریمیوم، فعلاً رایگان';
+
+  @override
+  String get premiumFeatureInsights => 'آمار اتصال';
+
+  @override
+  String get premiumFeatureFreeNow => 'فعلاً رایگان';
+
+  @override
+  String get assistantPremiumOnly =>
+      'دستیار دیفیکس جزو پریمیومه: جواب سریع از هوش مصنوعی‌مون، و هر وقت لازم شد تیکت به تیم پشتیبانی.';
+
+  @override
+  String get assistantShareDetails => 'اطلاعات حساب و دستگاهم رو بفرست';
+
+  @override
+  String get assistantHelpImprove => 'به بهتر شدن دستیار کمک کن';
+
+  @override
+  String get assistantSharingSettings => 'تنظیمات اشتراک‌گذاری';
+
+  @override
+  String get assistantTicketTitle => 'تیکت باز کنیم؟';
+
+  @override
+  String get assistantTicketBody =>
+      'تیم پشتیبانی این گفتگو رو می‌خونه و همین‌جا جوابت رو می‌ده.';
+
+  @override
+  String get assistantAttachLogs =>
+      'لاگ‌های اپ رو هم بفرست (آی‌پی، سرورها و کلیدها پاک می‌شن)';
+
+  @override
+  String get assistantTicketConfirm => 'باز کن';
+
+  @override
+  String get premiumFeatureAiAssistant => 'دستیار هوشمند پشتیبانی';
+
+  @override
+  String get premiumFeatureSupportTickets => 'تیکت پشتیبانی';
+
+  @override
+  String get assistantTeaserExample => 'نمونه';
+
+  @override
+  String get assistantTeaserQuestion =>
+      'وی‌پی‌ان وصل می‌شه ولی هیچ سایتی باز نمی‌شه.';
+
+  @override
+  String get assistantTeaserAnswer =>
+      'از تنظیمات یه روش اتصال دیگه رو امتحان کن و دوباره وصل شو. اگه باز درست نشد، تیم پشتیبانی بررسیش می‌کنه.';
 }

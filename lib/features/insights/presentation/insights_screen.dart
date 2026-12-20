@@ -3,10 +3,11 @@ import 'package:defyx_vpn/features/insights/application/insights_provider.dart';
 import 'package:defyx_vpn/features/insights/domain/security_check.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_entrance.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_header.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/insights_premium_note.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_style.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_usage.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/security_checklist.dart';
-import 'package:defyx_vpn/features/insights/presentation/widgets/security_shield.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/shield_control.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart'
     as conn;
 import 'package:defyx_vpn/features/vpn/application/security_report_provider.dart';
@@ -18,7 +19,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// How safe the connection is now, and how the VPN did on this device in
-/// the last two weeks (Figma "Insights").
+/// the last two weeks (Figma "Insights"). The shield connects while the VPN
+/// is off; every part explains itself when tapped.
 class InsightsScreen extends ConsumerWidget {
   const InsightsScreen({super.key});
 
@@ -50,7 +52,13 @@ class InsightsScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const InsightsEntrance(order: 0, child: InsightsHeader()),
+                  const InsightsEntrance(
+                    order: 0,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [InsightsHeader(), InsightsPremiumNote()],
+                    ),
+                  ),
                   SizedBox(height: 40.h),
                   InsightsEntrance(
                     order: 1,
@@ -60,7 +68,7 @@ class InsightsScreen extends ConsumerWidget {
                       textDirection: TextDirection.ltr,
                       child: Row(
                         children: [
-                          SecurityShield(secure: inputs.isSecure),
+                          ShieldControl(secure: inputs.isSecure),
                           Expanded(
                             child: Align(
                               alignment: const Alignment(0.7, 0),

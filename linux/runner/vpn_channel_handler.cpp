@@ -10,6 +10,7 @@
 #include <string>
 #include <system_error>
 
+#include "core_data_dir.h"
 #include "defyx_core.h"
 #include "proxy_manager.h"
 #include "system_tray.h"
@@ -525,13 +526,6 @@ void VPNChannelHandler::HandleProgressMessage(const std::string &msg)
         }
         SendStatus(vpn_status_);
 
-        if (system_tray_)
-        {
-            system_tray_->UpdateIcon(SystemTray::TrayIconStatus::Connected);
-            system_tray_->UpdateTooltip("DefyxVPN - Connected");
-            system_tray_->UpdateConnectionStatus(SystemTray::ConnectionStatus::Disconnect);
-        }
-
         if (system_tray_ && system_tray_->GetSystemProxy())
         {
             proxy::ProxyConfig config;
@@ -548,13 +542,6 @@ void VPNChannelHandler::HandleProgressMessage(const std::string &msg)
             vpn_status_ = "disconnected";
         }
 
-        if (system_tray_)
-        {
-            system_tray_->UpdateIcon(SystemTray::TrayIconStatus::Failed);
-            system_tray_->UpdateTooltip("DefyxVPN - Error");
-            system_tray_->UpdateConnectionStatus(SystemTray::ConnectionStatus::Error);
-        }
-
         if (system_tray_ && system_tray_->GetSystemProxy())
         {
             proxy::ResetSystemProxyAsync();
@@ -568,13 +555,6 @@ void VPNChannelHandler::HandleProgressMessage(const std::string &msg)
         {
             std::lock_guard<std::mutex> lock(status_mutex_);
             vpn_status_ = "disconnected";
-        }
-
-        if (system_tray_)
-        {
-            system_tray_->UpdateIcon(SystemTray::TrayIconStatus::Standby);
-            system_tray_->UpdateTooltip("DefyxVPN - Disconnected");
-            system_tray_->UpdateConnectionStatus(SystemTray::ConnectionStatus::Connect);
         }
 
         if (system_tray_ && system_tray_->GetSystemProxy())
@@ -599,7 +579,19 @@ void VPNChannelHandler::HandleMethodCall(FlMethodChannel *channel,
 
     try
     {
-        if (strcmp(method, "connect") == 0)
+        if (strcmp(method, "updateTrayState") == 0)
+        {
+            FlValue *args = fl_method_call_get_args(method_call);
+            if (!self->UpdateTrayState(LookupString(args, "status")))
+            {
+                FinishWithError(method_call, "INVALID_ARGUMENT", "Invalid tray status.");
+            }
+            else
+            {
+                FinishWithBool(method_call, true);
+            }
+        }
+        else if (strcmp(method, "connect") == 0)
         {
             self->SetVPNStatus("connected");
             self->SendStatus("connected");
@@ -612,13 +604,6 @@ void VPNChannelHandler::HandleMethodCall(FlMethodChannel *channel,
                 self->vpn_status_ = "disconnecting";
             }
 
-            if (self->system_tray_)
-            {
-                self->system_tray_->UpdateConnectionStatus(SystemTray::ConnectionStatus::Disconnecting);
-                self->system_tray_->UpdateIcon(SystemTray::TrayIconStatus::Connecting);
-                self->system_tray_->UpdateTooltip("DefyxVPN - Disconnecting ...");
-            }
-
             self->SendStatus("disconnecting");
 
             defyx_core::StopVPN();
@@ -628,13 +613,6 @@ void VPNChannelHandler::HandleMethodCall(FlMethodChannel *channel,
             {
                 std::lock_guard<std::mutex> lock(self->status_mutex_);
                 self->vpn_status_ = "disconnected";
-            }
-
-            if (self->system_tray_)
-            {
-                self->system_tray_->UpdateIcon(SystemTray::TrayIconStatus::Standby);
-                self->system_tray_->UpdateTooltip("DefyxVPN - Disconnected");
-                self->system_tray_->UpdateConnectionStatus(SystemTray::ConnectionStatus::Connect);
             }
 
             if (self->system_tray_ && self->system_tray_->GetSystemProxy())
@@ -790,7 +768,7 @@ void VPNChannelHandler::HandleMethodCall(FlMethodChannel *channel,
         }
         else if (strcmp(method, "getSharedDirectory") == 0)
         {
-            FinishWithString(method_call, "/tmp/defyx");
+            FinishWithString(method_call, CoreDataDir());
         }
         else if (strcmp(method, "startVPN") == 0)
         {
@@ -802,22 +780,13 @@ void VPNChannelHandler::HandleMethodCall(FlMethodChannel *channel,
             bool deepScan = (deepScanStr == "true" || deepScanStr == "1");
             bool healthCheck = (healthCheckStr == "true" || healthCheckStr == "1");
 
-            std::string cache_dir = "/tmp/defyx";
-            std::error_code ec;
-            std::filesystem::create_directories(cache_dir, ec);
+            const std::string cache_dir = CoreDataDir();
 
             defyx_core::StartVPN(cache_dir, flow, pattern, deepScan, healthCheck);
 
             {
                 std::lock_guard<std::mutex> lock(self->status_mutex_);
                 self->vpn_status_ = "connecting";
-            }
-
-            if (self->system_tray_)
-            {
-                self->system_tray_->UpdateIcon(SystemTray::TrayIconStatus::Connecting);
-                self->system_tray_->UpdateTooltip("DefyxVPN - Connecting ...");
-                self->system_tray_->UpdateConnectionStatus(SystemTray::ConnectionStatus::Connecting);
             }
 
             FinishWithBool(method_call, true);
@@ -832,12 +801,6 @@ void VPNChannelHandler::HandleMethodCall(FlMethodChannel *channel,
                     self->vpn_status_ = "connecting";
                 }
 
-                if (self->system_tray_)
-                {
-                    self->system_tray_->UpdateIcon(SystemTray::TrayIconStatus::Connecting);
-                    self->system_tray_->UpdateTooltip("DefyxVPN - Connecting ...");
-                    self->system_tray_->UpdateConnectionStatus(SystemTray::ConnectionStatus::Connecting);
-                }
             }
             FinishWithBool(method_call, switching);
         }
@@ -848,13 +811,6 @@ void VPNChannelHandler::HandleMethodCall(FlMethodChannel *channel,
                 self->vpn_status_ = "disconnecting";
             }
 
-            if (self->system_tray_)
-            {
-                self->system_tray_->UpdateConnectionStatus(SystemTray::ConnectionStatus::Disconnecting);
-                self->system_tray_->UpdateIcon(SystemTray::TrayIconStatus::Connecting);
-                self->system_tray_->UpdateTooltip("DefyxVPN - Disconnecting ...");
-            }
-
             self->SendStatus("disconnecting");
 
             defyx_core::StopVPN();
@@ -863,13 +819,6 @@ void VPNChannelHandler::HandleMethodCall(FlMethodChannel *channel,
             {
                 std::lock_guard<std::mutex> lock(self->status_mutex_);
                 self->vpn_status_ = "disconnected";
-            }
-
-            if (self->system_tray_)
-            {
-                self->system_tray_->UpdateConnectionStatus(SystemTray::ConnectionStatus::Connect);
-                self->system_tray_->UpdateIcon(SystemTray::TrayIconStatus::Standby);
-                self->system_tray_->UpdateTooltip("DefyxVPN - Disconnected");
             }
 
             self->SendStatus("disconnected");

@@ -4,6 +4,7 @@ import 'package:defyx_vpn/app/router/premium_route.dart';
 import 'package:defyx_vpn/app/shell/navbar/defyx_navbar.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
+import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
 import 'package:defyx_vpn/features/premium/presentation/screens/premium_landing_screen.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -69,12 +70,14 @@ GoRouter premiumRouter(String initialLocation) => GoRouter(
   ],
 );
 
-/// Pumps [router] on a [size] phone, signed in or not, with the lock
-/// picture as a single pixel.
+/// Pumps [router] on a [size] phone, signed in or not, with or without
+/// Premium as [premium] says (null: not known yet), and the lock picture as
+/// a single pixel.
 Future<ProviderContainer> pumpPremium(
   WidgetTester tester,
   GoRouter router, {
   required bool loggedIn,
+  bool? premium,
   Size size = const Size(393, 852),
   Locale? locale,
 }) async {
@@ -83,7 +86,10 @@ Future<ProviderContainer> pumpPremium(
   addTearDown(tester.view.reset);
 
   final container = ProviderContainer(
-    overrides: [authProvider.overrideWith(() => FakeAuth(loggedIn))],
+    overrides: [
+      authProvider.overrideWith(() => FakeAuth(loggedIn)),
+      premiumStatusProvider.overrideWithValue(premium),
+    ],
   );
   addTearDown(container.dispose);
   addTearDown(router.dispose);

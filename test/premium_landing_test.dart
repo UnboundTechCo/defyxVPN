@@ -1,5 +1,7 @@
+import 'package:defyx_vpn/core/config/app_features.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/premium/presentation/screens/premium_landing_screen.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/premium_landing_content.dart';
 import 'package:defyx_vpn/features/premium/application/premium_tab_provider.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/defyx_nav_item.dart';
 import 'package:defyx_vpn/app/router/app_screen_provider.dart';
@@ -15,6 +17,9 @@ Finder _navItem(AppScreen screen) => find.byWidgetPredicate(
 );
 
 void main() {
+  // Written for the features this build hides.
+  setUp(AppFeatures.debugEnableAll);
+  tearDown(AppFeatures.debugReset);
   testWidgets('the crown opens Premium over the screen and its nav bar; '
       'the × closes it back there', (tester) async {
     final router = premiumRouter(DefyxVPNRoutes.main.route);
@@ -37,6 +42,36 @@ void main() {
     expect(find.byType(DefyxNavItem), findsNWidgets(5));
   });
 
+  testWidgets('Insights is listed as Premium, free for now', (tester) async {
+    await pumpPremium(
+      tester,
+      premiumRouter(DefyxVPNRoutes.premium.route),
+      loggedIn: false,
+    );
+    expect(find.text('CONNECTION INSIGHTS'), findsOneWidget);
+    expect(find.text('FREE FOR NOW'), findsOneWidget);
+  });
+
+  testWidgets('the lock is decoded at the size it shows, not 1024 px', (
+    tester,
+  ) async {
+    await pumpPremium(
+      tester,
+      premiumRouter(DefyxVPNRoutes.premium.route),
+      loggedIn: false,
+    );
+    final lock = tester.widget<Image>(find.byType(Image)).image;
+    expect(lock, isA<ResizeImage>());
+    expect((lock as ResizeImage).height, lessThan(1024));
+  });
+
+  test('the decoded lock height steps by 128 px, up to the picture\'s', () {
+    expect(PremiumLandingContent.decodeHeight(1), 128);
+    expect(PremiumLandingContent.decodeHeight(256), 256);
+    expect(PremiumLandingContent.decodeHeight(300.5), 384);
+    expect(PremiumLandingContent.decodeHeight(4000), 1024);
+  });
+
   testWidgets('opened on its own, the × goes Home', (tester) async {
     final router = premiumRouter(DefyxVPNRoutes.premium.route);
     await pumpPremium(tester, router, loggedIn: false);
@@ -51,14 +86,12 @@ void main() {
     expect(find.text('home'), findsOneWidget);
   });
 
-  for (final (loggedIn, label, tab) in [
-    (false, 'UNLOCK ACCESS', PremiumTab.account),
-    (true, "LET'S EXPLORE", PremiumTab.plans),
+  for (final (loggedIn, label) in [
+    (false, 'UNLOCK ACCESS'),
+    (true, "LET'S EXPLORE"),
   ]) {
     testWidgets('signed ${loggedIn ? 'in' : 'out'}: $label opens the '
-        '${tab.name} tab of the marketplace, without the nav bar', (
-      tester,
-    ) async {
+        'plans in the marketplace, without the nav bar', (tester) async {
       final router = premiumRouter(DefyxVPNRoutes.premium.route);
       final container = await pumpPremium(tester, router, loggedIn: loggedIn);
       container.read(premiumTabProvider.notifier).state = PremiumTab.wallet;
@@ -75,8 +108,17 @@ void main() {
         router.routerDelegate.currentConfiguration.uri.path,
         DefyxVPNRoutes.premiumMarketplace.route,
       );
-      expect(container.read(premiumTabProvider), tab);
+      expect(container.read(premiumTabProvider), PremiumTab.plans);
       expect(find.byType(DefyxNavItem), findsNothing);
     });
   }
+
+  testWidgets('with Premium there is no button into the plans', (tester) async {
+    final router = premiumRouter(DefyxVPNRoutes.premium.route);
+    await pumpPremium(tester, router, loggedIn: true, premium: true);
+
+    expect(find.text("LET'S EXPLORE"), findsNothing);
+    expect(find.text('UNLOCK ACCESS'), findsNothing);
+    expect(_close, findsOneWidget);
+  });
 }

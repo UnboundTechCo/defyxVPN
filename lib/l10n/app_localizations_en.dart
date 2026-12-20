@@ -783,7 +783,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumLandingDescription =>
-      'Get exclusive access to dedicated servers, preferred locations, and an ad-free experience';
+      'Get exclusive access to dedicated servers, preferred locations, an ad-free experience, and support from our AI assistant and team';
+
+  @override
+  String get premiumLandingDescriptionNoAssistant =>
+      'Get exclusive access to dedicated servers, preferred locations, an ad-free experience, and support from our team';
 
   @override
   String get premiumFeatureDedicatedServers => 'DEDICATED SERVERS';
@@ -904,7 +908,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantAiNotice =>
-      'Answers are written by AI and can be wrong. We can\'t take responsibility for them. We may send your question to our support team.';
+      'AI answers can be wrong; we can\'t take responsibility for them, and our team may read your chat. Don\'t send passwords or config links. We remove personal details, anonymize chats for training and delete them after 90 days.';
 
   @override
   String get assistantGetPremium => 'Get Premium';
@@ -1067,4 +1071,109 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insightsNotSecure => 'Your connection isn\'t secure';
+
+  @override
+  String get insightsTapToConnect => 'Tap the lock to connect';
+
+  @override
+  String get insightsShieldTitle => 'Your shield';
+
+  @override
+  String get insightsShieldInfo =>
+      'It turns green when you\'re connected and every check that could be measured passed, and amber when you\'re not connected or a check failed. Tap a check to see what it means.';
+
+  @override
+  String get insightsCheckInfoConnected =>
+      'Your traffic goes through Defyx\'s encrypted tunnel, so your network can\'t read or change it.';
+
+  @override
+  String get insightsCheckInfoDnsActive =>
+      'Website names are looked up through the tunnel, not by your internet provider, so it can\'t see which sites you open.';
+
+  @override
+  String get insightsCheckInfoNoDnsLeaks =>
+      'Makes sure no lookup slips out past the tunnel. This test is coming soon, so it isn\'t checked yet.';
+
+  @override
+  String get insightsCheckInfoLocation =>
+      'Websites see a different country than the one you\'re in.';
+
+  @override
+  String get insightsCheckInfoIpHidden =>
+      'Websites see the VPN\'s address, not your own.';
+
+  @override
+  String insightsCheckNow(String state) {
+    return 'Right now: $state';
+  }
+
+  @override
+  String insightsActivityInfo(int days) {
+    return 'How long Defyx protected you on each of the last $days days. Tap a bar to see that day.';
+  }
+
+  @override
+  String get insightsTopProtocolsInfo =>
+      'The connection methods that protected you the longest. Defyx picks the one that works best on your network.';
+
+  @override
+  String get insightsTopLocationsInfo =>
+      'The countries your traffic left from, longest first.';
+
+  @override
+  String insightsAboutPart(String part) {
+    return 'About $part';
+  }
+
+  @override
+  String get insightsPremiumFreeNow => 'Premium feature, free for now';
+
+  @override
+  String get premiumFeatureInsights => 'CONNECTION INSIGHTS';
+
+  @override
+  String get premiumFeatureFreeNow => 'FREE FOR NOW';
+
+  @override
+  String get assistantPremiumOnly =>
+      'Defyx Assistant is part of Premium: quick answers from our AI, and a support ticket to our team when you need a person.';
+
+  @override
+  String get assistantShareDetails => 'Share my account and device details';
+
+  @override
+  String get assistantHelpImprove => 'Help improve the assistant';
+
+  @override
+  String get assistantSharingSettings => 'Sharing settings';
+
+  @override
+  String get assistantTicketTitle => 'Open a ticket?';
+
+  @override
+  String get assistantTicketBody =>
+      'Our support team will read this chat and answer you here.';
+
+  @override
+  String get assistantAttachLogs =>
+      'Attach app logs (IPs, servers and keys are removed)';
+
+  @override
+  String get assistantTicketConfirm => 'Open ticket';
+
+  @override
+  String get premiumFeatureAiAssistant => 'AI SUPPORT ASSISTANT';
+
+  @override
+  String get premiumFeatureSupportTickets => 'SUPPORT TICKETS';
+
+  @override
+  String get assistantTeaserExample => 'Example';
+
+  @override
+  String get assistantTeaserQuestion => 'My VPN connects but no sites open.';
+
+  @override
+  String get assistantTeaserAnswer =>
+      'Try another connection method in Settings, then connect again. If it still doesn\'t work, our team can take a look.';
 }

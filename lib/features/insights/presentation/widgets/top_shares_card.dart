@@ -1,4 +1,5 @@
 import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/insights_explainer.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_style.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/share_row.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
@@ -8,9 +9,17 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 /// A labelled card listing [shares] most first: a bar as long as each
 /// one's time against the first, and its name. The bars grow in.
 class TopSharesCard extends StatelessWidget {
-  const TopSharesCard({super.key, required this.title, required this.shares});
+  const TopSharesCard({
+    super.key,
+    required this.title,
+    required this.info,
+    required this.shares,
+  });
 
   final String title;
+
+  /// What the card shows, opened from its title.
+  final String info;
   final List<UsageShare> shares;
 
   static const double _padding = 14;
@@ -27,7 +36,11 @@ class TopSharesCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        InsightsLabel(title),
+        InsightsLabel(
+          title,
+          onInfo: () =>
+              InsightsExplainer.show(context, title: title, body: info),
+        ),
         SizedBox(height: 8.h),
         Container(
           constraints: BoxConstraints(minHeight: minHeight.h),

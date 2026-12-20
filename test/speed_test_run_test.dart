@@ -11,14 +11,32 @@ void main() {
     expect(speedTestStepFor(MeasurementType.upload), SpeedTestStep.upload);
   });
 
-  test('a test runs only while the VPN is settled', () {
+  test('a test runs unless the VPN is changing state', () {
+    const changing = {
+      ConnectionStatus.loading,
+      ConnectionStatus.analyzing,
+      ConnectionStatus.disconnecting,
+    };
     for (final status in ConnectionStatus.values) {
-      expect(
-        connectionValidForSpeedTest(status),
-        status == ConnectionStatus.disconnected ||
-            status == ConnectionStatus.connected,
-      );
+      expect(connectionValidForSpeedTest(status), !changing.contains(status));
     }
+  });
+
+  test('not connected after a failed connect still runs the test', () {
+    expect(connectionValidForSpeedTest(ConnectionStatus.error), isTrue);
+    expect(connectionValidForSpeedTest(ConnectionStatus.noInternet), isTrue);
+    expect(connectionValidForSpeedTest(ConnectionStatus.coreDown), isTrue);
+  });
+
+  test('a running test stops when its route changes', () {
+    const c = ConnectionStatus.connected;
+    const d = ConnectionStatus.disconnected;
+    const e = ConnectionStatus.error;
+    expect(speedTestInterrupted(c, e), isTrue);
+    expect(speedTestInterrupted(d, c), isTrue);
+    expect(speedTestInterrupted(d, ConnectionStatus.loading), isTrue);
+    expect(speedTestInterrupted(d, e), isFalse);
+    expect(speedTestInterrupted(c, c), isFalse);
   });
 
   test('running steps', () {

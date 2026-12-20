@@ -9,11 +9,13 @@ project(runner LANGUAGES CXX)
 add_executable(${BINARY_NAME}
   "main.cc"
   "my_application.cc"
+  "core_data_dir.cpp"
   "defyx_core.cpp"
   "proxy_manager.cpp"
   "settings_manager.cpp"
   "system_tray.cpp"
   "vpn_channel_handler.cpp"
+  "vpn_channel_handler_tray.cpp"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
 )
 

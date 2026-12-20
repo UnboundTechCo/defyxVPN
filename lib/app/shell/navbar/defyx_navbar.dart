@@ -1,5 +1,6 @@
+import 'package:defyx_vpn/core/config/app_features.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
-import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
+import 'package:defyx_vpn/features/connection_methods/application/flowline_loading.dart';
 import 'package:defyx_vpn/app/router/app_screen_provider.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/defyx_nav_item.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/nav_bar_tabs.dart';
@@ -57,7 +58,7 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
     }
 
     final currentScreen = _getCurrentScreenFromLocation(location);
-    final settingsLoading = ref.watch(settingsLoadingProvider);
+    final settingsLoading = ref.watch(flowlineLoadingProvider);
     // The quick menu sets the screen to `share` while it is open.
     final menuOpen = ref.watch(currentScreenProvider) == AppScreen.share;
 
@@ -108,14 +109,15 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
                             onTap: () => _go(DefyxVPNRoutes.settings),
                             focusNode: _settingsFocusNode,
                           ),
-                          DefyxNavItem(
-                            screen: AppScreen.insights,
-                            icon: "nav_insights",
-                            current: currentScreen,
-                            outlined: menuOpen,
-                            onTap: () => _go(DefyxVPNRoutes.insights),
-                            focusNode: _insightsFocusNode,
-                          ),
+                          if (AppFeatures.insights)
+                            DefyxNavItem(
+                              screen: AppScreen.insights,
+                              icon: "nav_insights",
+                              current: currentScreen,
+                              outlined: menuOpen,
+                              onTap: () => _go(DefyxVPNRoutes.insights),
+                              focusNode: _insightsFocusNode,
+                            ),
                           DefyxNavItem(
                             screen: AppScreen.speedTest,
                             icon: "nav_speed",

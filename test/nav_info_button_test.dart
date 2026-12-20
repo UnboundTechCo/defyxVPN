@@ -3,6 +3,7 @@
 
 import 'package:defyx_vpn/app/shell/navbar/widgets/nav_info_button.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/story_ring.dart';
+import 'package:defyx_vpn/core/config/app_features.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/features/home/application/hints_provider.dart';
 import 'package:defyx_vpn/features/home/domain/hint.dart';
@@ -18,6 +19,9 @@ import 'helpers/fake_secure_storage.dart';
 const _tip = Hint(message: 'Use split tunnel for one app.', campaign: 'c1');
 
 void main() {
+  // Written for the features this build hides.
+  setUp(AppFeatures.debugEnableAll);
+  tearDown(AppFeatures.debugReset);
   late int menuOpened;
   late FocusNode focus;
 

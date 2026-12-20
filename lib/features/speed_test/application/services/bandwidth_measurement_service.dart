@@ -1,8 +1,11 @@
+import 'dart:math';
+
 import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:defyx_vpn/features/speed_test/data/speed_test_client.dart';
 import 'package:defyx_vpn/features/speed_test/application/services/live_speed_meter.dart';
+import 'package:defyx_vpn/features/speed_test/application/services/parallel_transfer.dart';
 import 'package:defyx_vpn/features/speed_test/domain/speed_measurement_config.dart';
 import 'package:defyx_vpn/features/speed_test/application/services/speed_test_samples.dart';
 import 'package:defyx_vpn/features/speed_test/data/transfer_sample.dart';
@@ -51,7 +54,9 @@ class BandwidthMeasurementService {
     assert(step.type == type);
     if (_finished) return;
 
-    final sizeLabel = SpeedMeasurementConfig.formatBytes(step.bytes);
+    final sizeLabel =
+        '${SpeedMeasurementConfig.parallelStreams} x '
+        '${SpeedMeasurementConfig.formatBytes(step.bytes)}';
     final payload = _isDownload
         ? null
         : SpeedTestClient.createPayload(step.bytes);
@@ -73,17 +78,16 @@ class BandwidthMeasurementService {
       _meter.beginRequest();
 
       try {
-        final sample = _isDownload
-            ? await client.download(
-                step.bytes,
-                measurementId,
-                onChunk: _onBytes,
-              )
-            : await client.upload(
-                payload!,
-                measurementId,
-                onSent: _onUploadProgress,
-              );
+        final sample = await runParallel(
+          SpeedMeasurementConfig.parallelStreams,
+          () => _isDownload
+              ? client.download(step.bytes, measurementId, onChunk: _onBytes)
+              : client.upload(
+                  payload!,
+                  measurementId,
+                  onSent: _onUploadProgress,
+                ),
+        );
         if (isCancelled()) return;
 
         consecutiveFailures = 0;
@@ -104,7 +108,7 @@ class BandwidthMeasurementService {
           'in ${sample.duration.inMilliseconds} ms',
         );
 
-        if (_isSaturated(durations)) {
+        if (isSaturated(durations, step.count)) {
           AppLog.warning(
             '$_label: transfers take over '
             '${SpeedMeasurementConfig.finishRequestDuration.inMilliseconds} ms, '
@@ -143,11 +147,12 @@ class BandwidthMeasurementService {
     _onBytes(bytes);
   }
 
-  /// True when the last few transfers of a step each took over
-  /// [SpeedMeasurementConfig.finishRequestDuration]: larger sizes would only
-  /// take longer without measuring anything new.
-  static bool _isSaturated(List<Duration> durations) {
-    const needed = SpeedMeasurementConfig.finishMinSamples;
+  /// True when the last few transfers of a step, or all of a shorter step,
+  /// each took over [SpeedMeasurementConfig.finishRequestDuration]: larger
+  /// sizes would only take longer without measuring anything new.
+  @visibleForTesting
+  static bool isSaturated(List<Duration> durations, int stepCount) {
+    final needed = min(SpeedMeasurementConfig.finishMinSamples, stepCount);
     if (durations.length < needed) return false;
     return durations
         .skip(durations.length - needed)
