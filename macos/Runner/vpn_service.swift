@@ -79,7 +79,6 @@ class VpnService {
         let configData: [String: Any] = [
             "address": "127.0.0.1",
             "port": 5000,
-            "mtu": 1280
         ]
         
         if let data = try? JSONSerialization.data(withJSONObject: configData) {
@@ -115,7 +114,6 @@ class VpnService {
                 let options: [String: NSObject] = [
                     "port": NSNumber(value: port),
                     "address": "127.0.0.1" as NSString,
-                    "mtu": NSNumber(value: 1280),
                 ]
                 
                 try manager.connection.startVPNTunnel(options: options)

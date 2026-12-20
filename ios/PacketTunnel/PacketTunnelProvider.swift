@@ -10,7 +10,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     private let tunnelAddress6 = "fdfe:dcba:9876::1"
     private let tunnelPrefix6: NSNumber = 126
     private let tunnelDns = "172.18.0.2"
-    private let tunnelMtu = 1500
+    private lazy var tunnelMtu = TunnelMtu.agree()
 
     private var appliedSettings: NEPacketTunnelNetworkSettings?
     private var logTimer: Timer?
