@@ -1142,13 +1142,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Defyx Assistant is part of Premium: quick answers from our AI, and a support ticket to our team when you need a person.';
 
   @override
-  String get assistantShareDetails => 'Share my account and device details';
+  String get assistantShareDetails => 'Share device info';
 
   @override
-  String get assistantHelpImprove => 'Help improve the assistant';
+  String get assistantHelpImprove => 'Help improve AI';
 
   @override
   String get assistantSharingSettings => 'Sharing settings';
+
+  @override
+  String get assistantAiShortNotice => 'AI Answers can be wrong!';
 
   @override
   String get assistantMoreDetails => 'More details';

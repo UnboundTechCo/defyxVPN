@@ -1149,13 +1149,16 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ассистент Defyx входит в премиум: быстрые ответы от нашего ИИ и тикет в поддержку, когда нужен человек.';
 
   @override
-  String get assistantShareDetails => 'Передавать данные аккаунта и устройства';
+  String get assistantShareDetails => 'Передавать данные устройства';
 
   @override
-  String get assistantHelpImprove => 'Помогать улучшать ассистента';
+  String get assistantHelpImprove => 'Помогать улучшать ИИ';
 
   @override
   String get assistantSharingSettings => 'Настройки передачи данных';
+
+  @override
+  String get assistantAiShortNotice => 'Ответы ИИ могут быть ошибочными!';
 
   @override
   String get assistantMoreDetails => 'Подробнее';

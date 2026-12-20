@@ -85,8 +85,8 @@ void main() {
     expect(_share, findsNothing);
 
     await _openMoreDetails(tester);
-    expect(find.text('SHARE MY ACCOUNT AND DEVICE DETAILS'), findsOneWidget);
-    expect(find.text('HELP IMPROVE THE ASSISTANT'), findsOneWidget);
+    expect(find.text('SHARE DEVICE INFO'), findsOneWidget);
+    expect(find.text('HELP IMPROVE AI'), findsOneWidget);
     await tester.tap(
       find.descendant(of: _share, matching: find.byType(DefyxSwitch)),
     );
@@ -126,7 +126,7 @@ void main() {
     );
     expect(toggle.center.dx, lessThan(row.left + 30));
     expect(label.left, greaterThan(toggle.right));
-    expect(find.textContaining('حساب و دستگاهم'), findsOneWidget);
+    expect(find.textContaining('اطلاعات دستگاه'), findsOneWidget);
   });
 
   testWidgets('a ticket carries the app logs, cleaned, only when asked', (
