@@ -4,11 +4,13 @@ The open-source Defyx VPN client (public repository). These instructions apply t
 
 ## This repo
 
+- **`dev` is the current code; `main` is old.** Read, check and answer from an up-to-date `dev`
+  (`git fetch origin dev`), never from `main`, unless the task names another branch.
 - Flutter/Dart (SDK ^3.8), Riverpod, go_router, freezed. Platforms: android, ios, macos,
   windows, linux (+ Android TV with D-pad navigation).
-- Features in `lib/modules/<feature>/` (main, settings, premium, speed_test, splash, core) split
-  into `presentation/ application/ data/ providers/ models/`; shared code in `lib/core`,
-  `lib/shared`, `lib/common`; routes in `lib/app/router`.
+- Features in `lib/features/<feature>/` (home, settings, vpn, premium, support, …) split into
+  `presentation/ application/ data/ domain/`; shared code in `lib/core` and `lib/shared`;
+  app wiring and routes in `lib/app` (`lib/app/router`).
 - Strings: `lib/l10n/app_{en,fa,ru,zh}.arb` (template `app_en.arb`).
 - DXcore arrives as prebuilt assets from `DXcore-private`, pinned in `.github/dxcore.lock`.
 - Read `docs/PIPELINES.md` (CI/CD), `docs/ENV_AND_SECRETS.md`, `docs/CRASH_REPORTING.md`,
