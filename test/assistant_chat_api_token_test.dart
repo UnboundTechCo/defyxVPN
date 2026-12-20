@@ -3,6 +3,7 @@
 // chat and not "Preparing…" for ever.
 
 import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
+import 'package:defyx_vpn/features/premium/application/session_dio.dart';
 import 'package:defyx_vpn/features/premium/application/session_tokens.dart';
 import 'package:defyx_vpn/features/premium/application/session_tokens_provider.dart';
 import 'package:defyx_vpn/features/premium/data/api/premium_api_service.dart';
@@ -58,7 +59,9 @@ void main() {
       server = ScriptedServer();
       await server.start();
       tokens = _Tokens();
-      api = HttpAssistantChatApi(baseUrl: server.baseUrl, tokens: tokens);
+      api = HttpAssistantChatApi(
+        sessionDio(HttpAssistantChatApi.options(server.baseUrl), tokens),
+      );
     });
 
     tearDown(() => server.close());

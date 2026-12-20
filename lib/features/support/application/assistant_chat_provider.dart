@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:defyx_vpn/core/logging/log.dart';
 import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
+import 'package:defyx_vpn/features/premium/application/session_dio.dart';
 import 'package:defyx_vpn/features/premium/application/session_tokens_provider.dart';
 import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
 import 'package:defyx_vpn/features/support/application/assistant_preferences_provider.dart';
@@ -28,8 +29,7 @@ final assistantChatApiProvider = FutureProvider.autoDispose<AssistantChatApi?>((
   if ((await tokens.accessToken()).isEmpty) return null;
   final device = await ref.watch(chatDeviceProvider.future);
   return HttpAssistantChatApi(
-    baseUrl: service.baseUrl,
-    tokens: tokens,
+    sessionDio(HttpAssistantChatApi.options(service.baseUrl), tokens),
     device: device,
   );
 });
