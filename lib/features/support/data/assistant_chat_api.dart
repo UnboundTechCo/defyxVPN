@@ -1,4 +1,6 @@
 import 'package:defyx_vpn/core/logging/app_log.dart';
+import 'package:defyx_vpn/features/premium/data/api/fresh_token_interceptor.dart';
+import 'package:defyx_vpn/features/premium/domain/access_token_source.dart';
 import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
 import 'package:defyx_vpn/features/support/domain/assistant_chat.dart';
 import 'package:defyx_vpn/features/support/domain/assistant_preferences.dart';
@@ -25,11 +27,12 @@ abstract interface class AssistantChatApi {
 }
 
 /// [AssistantChatApi] over HTTP, signed in as the app's customer (a guest
-/// account included). Every message carries [device].
+/// account included) with the access token [tokens] keeps fresh. Every
+/// message carries [device].
 class HttpAssistantChatApi implements AssistantChatApi {
   HttpAssistantChatApi({
     required String baseUrl,
-    required String token,
+    required AccessTokenSource tokens,
     this.device,
   }) : _dio = Dio(
          BaseOptions(
@@ -37,13 +40,14 @@ class HttpAssistantChatApi implements AssistantChatApi {
            headers: {
              'Accept': 'application/json',
              'Content-Type': 'application/json',
-             'Authorization': 'Bearer $token',
            },
            connectTimeout: const Duration(seconds: 20),
            receiveTimeout: const Duration(seconds: 20),
            sendTimeout: const Duration(seconds: 20),
          ),
-       );
+       ) {
+    _dio.interceptors.add(FreshTokenInterceptor(_dio, tokens));
+  }
 
   final Dio _dio;
   final ChatDevice? device;
