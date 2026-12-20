@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
 import 'package:defyx_vpn/features/connection_methods/application/group_provider.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
@@ -72,7 +74,7 @@ class VpnEventHandler {
     }
 
     if (msg.startsWith("Data: Token expired")) {
-      _onTokenExpired();
+      await _onTokenExpired();
     }
 
     if (msg.contains("VPN Service Destroyed")) {
@@ -80,16 +82,19 @@ class VpnEventHandler {
     }
   }
 
-  void _onTokenExpired() {
+  Future<void> _onTokenExpired() async {
     if (!_tokenExpiry.shouldHandle(DateTime.now())) return;
     _vpn.crashReportingService.recordError(
       'Token expired signal received from native VPN engine',
       null,
       reason: 'TokenExpiredSignal',
     );
-    _vpn.read(authProvider.notifier).logout();
-    _vpn
-        .read(flowlineServiceProvider)
-        .saveFlowline(offlineMode: false, forceUpdate: true);
+    // A short-lived token is refreshed; only an older one signs out here.
+    await _vpn.read(authProvider.notifier).tokenRejected();
+    unawaited(
+      _vpn
+          .read(flowlineServiceProvider)
+          .saveFlowline(offlineMode: false, forceUpdate: true),
+    );
   }
 }

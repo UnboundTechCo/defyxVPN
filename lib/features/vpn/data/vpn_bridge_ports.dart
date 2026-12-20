@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:defyx_vpn/features/premium/domain/sign_in_tokens.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/installed_app.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
 import 'package:defyx_vpn/features/vpn/domain/security_report.dart';
@@ -32,11 +33,11 @@ class VpnBridgePorts
   Future<void> startupDone() => _bridge.startupDone();
 
   @override
-  Future<String> login(String email, String password, String device) =>
+  Future<SignInTokens> login(String email, String password, String device) =>
       _bridge.login(email, password, device);
 
   @override
-  Future<String> loginByCode(String code, String device) =>
+  Future<SignInTokens> loginByCode(String code, String device) =>
       _bridge.loginByCode(code, device);
 
   @override

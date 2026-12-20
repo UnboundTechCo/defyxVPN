@@ -100,10 +100,17 @@ class _SwipeToDismissState extends State<SwipeToDismiss>
     final fade = _size.width == 0
         ? 1.0
         : (1 - _offset.dx.abs() / _size.width).clamp(0.0, 1.0);
+    // One recognizer per axis, not a pan: toastification holds its toasts
+    // in a vertically scrolling list, whose drag would win the upward swipe
+    // over a pan (a pan waits for twice the movement). This vertical drag
+    // sits deeper, so it is asked first and wins.
     return GestureDetector(
-      onPanStart: _onStart,
-      onPanUpdate: _onUpdate,
-      onPanEnd: _onEnd,
+      onHorizontalDragStart: _onStart,
+      onHorizontalDragUpdate: _onUpdate,
+      onHorizontalDragEnd: _onEnd,
+      onVerticalDragStart: _onStart,
+      onVerticalDragUpdate: _onUpdate,
+      onVerticalDragEnd: _onEnd,
       child: Transform.translate(
         offset: _offset,
         child: Opacity(opacity: fade, child: widget.child),

@@ -1,7 +1,6 @@
 import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
 import 'package:defyx_vpn/features/insights/application/insights_provider.dart';
 import 'package:defyx_vpn/features/insights/domain/security_check.dart';
-import 'package:defyx_vpn/features/insights/presentation/widgets/insights_entrance.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_header.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_premium_note.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_style.dart';
@@ -52,33 +51,26 @@ class InsightsScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const InsightsEntrance(
-                    order: 0,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [InsightsHeader(), InsightsPremiumNote()],
-                    ),
-                  ),
+                  const InsightsHeader(),
+                  const InsightsPremiumNote(),
                   SizedBox(height: 40.h),
-                  InsightsEntrance(
-                    order: 1,
-                    // The shield first, then the checks: mirrored in
-                    // right-to-left languages.
-                    child: Row(
-                      children: [
-                        ShieldControl(secure: inputs.isSecure),
-                        Expanded(
-                          child: Align(
-                            alignment: const AlignmentDirectional(0.7, 0),
-                            child: SecurityChecklist(inputs: inputs),
-                          ),
+                  // The shield first, then the checks: mirrored in
+                  // right-to-left languages. No entrance animation: it
+                  // lagged switching between the main pages.
+                  Row(
+                    children: [
+                      ShieldControl(secure: inputs.isSecure),
+                      Expanded(
+                        child: Align(
+                          alignment: const AlignmentDirectional(0.7, 0),
+                          child: SecurityChecklist(inputs: inputs),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                   if (summary != null) ...[
                     SizedBox(height: 30.h),
-                    InsightsUsage(summary: summary, order: 2),
+                    InsightsUsage(summary: summary),
                   ],
                 ],
               ),

@@ -60,14 +60,14 @@ class _PremiumLoginState extends State<PremiumLogin> {
       final password = _passwordController.text;
 
       final device = await Register(ref: widget.ref).describeDevice();
-      final token = await VpnPorts.login.login(email, password, device);
+      final tokens = await VpnPorts.login.login(email, password, device);
 
-      if (token.isEmpty) {
+      if (tokens.accessToken.isEmpty) {
         ToastUtil.showToast(l10n.loginFailed);
         return;
       }
 
-      await widget.ref.read(authProvider.notifier).login(email, token);
+      await widget.ref.read(authProvider.notifier).login(email, tokens);
 
       await widget.ref
           .read(flowlineServiceProvider)

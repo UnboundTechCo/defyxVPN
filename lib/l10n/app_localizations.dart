@@ -1818,6 +1818,12 @@ abstract class AppLocalizations {
   /// **'Read more'**
   String get storyReadMore;
 
+  /// Hint on a story until the user first holds it to pause
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to pause'**
+  String get storyHoldToPause;
+
   /// Screen-reader label of a story's heart button
   ///
   /// In en, this message translates to:
@@ -2070,10 +2076,10 @@ abstract class AppLocalizations {
   /// **'Website names are looked up through the tunnel, not by your internet provider, so it can\'t see which sites you open.'**
   String get insightsCheckInfoDnsActive;
 
-  /// Insights: sheet explaining the 'No DNS leaks' check, which is not measured yet
+  /// Insights: sheet explaining the 'No DNS leaks' check, measured by the core with Defyx's own leak-test service; unticked until it has run
   ///
   /// In en, this message translates to:
-  /// **'Makes sure no lookup slips out past the tunnel. This test is coming soon, so it isn\'t checked yet.'**
+  /// **'Makes sure no website lookup slips out past the tunnel to your internet provider. While you\'re connected, Defyx tests this with its own service; until the test has run, the check stays unticked.'**
   String get insightsCheckInfoNoDnsLeaks;
 
   /// Insights: sheet explaining the 'Location is hidden' check
@@ -2145,14 +2151,20 @@ abstract class AppLocalizations {
   /// Switch under the chat: send the account (orders, payments, tickets) and device with each question
   ///
   /// In en, this message translates to:
-  /// **'Share my account and device details'**
+  /// **'Share device info'**
   String get assistantShareDetails;
 
   /// Switch under the chat: allow anonymized chats to improve the assistant
   ///
   /// In en, this message translates to:
-  /// **'Help improve the assistant'**
+  /// **'Help improve AI'**
   String get assistantHelpImprove;
+
+  /// Diagnostics & Experiments: heading over the assistant's share and help-improve switches, shown in capitals
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant'**
+  String get settingsAssistantSection;
 
   /// Link under the assistant chat; opens Settings > Diagnostics & Experiments, where the assistant's share and help-improve switches are
   ///
@@ -2160,7 +2172,13 @@ abstract class AppLocalizations {
   /// **'Sharing settings'**
   String get assistantSharingSettings;
 
-  /// Under the assistant chat's text field: opens the share and help-improve switches, the note that answers come from AI, and the privacy policy link
+  /// Before More details under the assistant chat's text field
+  ///
+  /// In en, this message translates to:
+  /// **'AI Answers can be wrong!'**
+  String get assistantAiShortNotice;
+
+  /// Under the assistant chat's text field, underlined after the short AI note: opens the share and help-improve switches, the note that answers come from AI, and the privacy policy link
   ///
   /// In en, this message translates to:
   /// **'More details'**
@@ -2219,6 +2237,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try another connection method in Settings, then connect again. If it still doesn\'t work, our team can take a look.'**
   String get assistantTeaserAnswer;
+
+  /// Insights: title of the sheet explaining the Connected check when it passed
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re connected to a VPN'**
+  String get insightsTitleConnectedPassed;
+
+  /// Insights: title of the sheet explaining the Connected check when it failed
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not connected to a VPN'**
+  String get insightsTitleConnectedFailed;
+
+  /// Insights: title of the sheet explaining the DnsActive check when it passed
+  ///
+  /// In en, this message translates to:
+  /// **'DNS is enabled'**
+  String get insightsTitleDnsActivePassed;
+
+  /// Insights: title of the sheet explaining the DnsActive check when it failed
+  ///
+  /// In en, this message translates to:
+  /// **'DNS is disabled'**
+  String get insightsTitleDnsActiveFailed;
+
+  /// Insights: title of the sheet explaining the NoDnsLeaks check when it passed
+  ///
+  /// In en, this message translates to:
+  /// **'No DNS leaks'**
+  String get insightsTitleNoDnsLeaksPassed;
+
+  /// Insights: title of the sheet explaining the NoDnsLeaks check when it failed
+  ///
+  /// In en, this message translates to:
+  /// **'Your DNS is leaking'**
+  String get insightsTitleNoDnsLeaksFailed;
+
+  /// Insights: title of the sheet explaining the Location check when it passed
+  ///
+  /// In en, this message translates to:
+  /// **'Your location is hidden'**
+  String get insightsTitleLocationPassed;
+
+  /// Insights: title of the sheet explaining the Location check when it failed
+  ///
+  /// In en, this message translates to:
+  /// **'Your location is exposed'**
+  String get insightsTitleLocationFailed;
+
+  /// Insights: title of the sheet explaining the IpHidden check when it passed
+  ///
+  /// In en, this message translates to:
+  /// **'Your IP is hidden'**
+  String get insightsTitleIpHiddenPassed;
+
+  /// Insights: title of the sheet explaining the IpHidden check when it failed
+  ///
+  /// In en, this message translates to:
+  /// **'Your IP is exposed'**
+  String get insightsTitleIpHiddenFailed;
+
+  /// Button that goes ahead with what a toast asks, such as clearing the Insights history
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
 }
 
 class _AppLocalizationsDelegate

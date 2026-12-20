@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:toastification/toastification.dart';
 
 export 'insights_fixtures.dart';
 
@@ -95,14 +96,17 @@ Future<void> pumpInsights(
         ),
         ...overrides,
       ],
-      child: ScreenUtilInit(
-        designSize: appDesignSize(size),
-        builder: (_, _) => MaterialApp.router(
-          debugShowCheckedModeBanner: false,
-          routerConfig: router,
-          locale: locale,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+      // As the app does: toasts, such as Clear history's, show above it.
+      child: ToastificationWrapper(
+        child: ScreenUtilInit(
+          designSize: appDesignSize(size),
+          builder: (_, _) => MaterialApp.router(
+            debugShowCheckedModeBanner: false,
+            routerConfig: router,
+            locale: locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
         ),
       ),
     ),

@@ -34,8 +34,9 @@ final homeCountryProvider = FutureProvider<String?>((ref) async {
   }
 });
 
-/// Deletes the whole Insights history.
-Future<void> clearInsightsHistory(WidgetRef ref) async {
-  await ref.read(usageHistoryStoreProvider).clear();
-  ref.invalidate(insightsSummaryProvider);
+/// Deletes the whole Insights history. Takes the container, not a widget's
+/// ref, as it may run after the screen that asked has gone.
+Future<void> clearInsightsHistory(ProviderContainer container) async {
+  await container.read(usageHistoryStoreProvider).clear();
+  container.invalidate(insightsSummaryProvider);
 }

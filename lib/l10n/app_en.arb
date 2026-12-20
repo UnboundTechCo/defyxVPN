@@ -1452,6 +1452,10 @@
   "@storyReadMore": {
     "description": "Button on a story that opens its link"
   },
+  "storyHoldToPause": "Hold to pause",
+  "@storyHoldToPause": {
+    "description": "Hint on a story until the user first holds it to pause"
+  },
   "storyLike": "Like",
   "@storyLike": {
     "description": "Screen-reader label of a story's heart button"
@@ -1651,9 +1655,9 @@
   "@insightsCheckInfoDnsActive": {
     "description": "Insights: sheet explaining the 'DNS is active' check"
   },
-  "insightsCheckInfoNoDnsLeaks": "Makes sure no lookup slips out past the tunnel. This test is coming soon, so it isn't checked yet.",
+  "insightsCheckInfoNoDnsLeaks": "Makes sure no website lookup slips out past the tunnel to your internet provider. While you're connected, Defyx tests this with its own service; until the test has run, the check stays unticked.",
   "@insightsCheckInfoNoDnsLeaks": {
-    "description": "Insights: sheet explaining the 'No DNS leaks' check, which is not measured yet"
+    "description": "Insights: sheet explaining the 'No DNS leaks' check, measured by the core with Defyx's own leak-test service; unticked until it has run"
   },
   "insightsCheckInfoLocation": "Websites see a different country than the one you're in.",
   "@insightsCheckInfoLocation": {
@@ -1718,22 +1722,30 @@
     "description": "In place of the chat for users without Premium, with a Get Premium button"
   },
 
-  "assistantShareDetails": "Share my account and device details",
+  "assistantShareDetails": "Share device info",
   "@assistantShareDetails": {
     "description": "Switch under the chat: send the account (orders, payments, tickets) and device with each question"
   },
 
-  "assistantHelpImprove": "Help improve the assistant",
+  "assistantHelpImprove": "Help improve AI",
   "@assistantHelpImprove": {
     "description": "Switch under the chat: allow anonymized chats to improve the assistant"
+  },
+  "settingsAssistantSection": "Assistant",
+  "@settingsAssistantSection": {
+    "description": "Diagnostics & Experiments: heading over the assistant's share and help-improve switches, shown in capitals"
   },
   "assistantSharingSettings": "Sharing settings",
   "@assistantSharingSettings": {
     "description": "Link under the assistant chat; opens Settings > Diagnostics & Experiments, where the assistant's share and help-improve switches are"
   },
+  "assistantAiShortNotice": "AI Answers can be wrong!",
+  "@assistantAiShortNotice": {
+    "description": "Before More details under the assistant chat's text field"
+  },
   "assistantMoreDetails": "More details",
   "@assistantMoreDetails": {
-    "description": "Under the assistant chat's text field: opens the share and help-improve switches, the note that answers come from AI, and the privacy policy link"
+    "description": "Under the assistant chat's text field, underlined after the short AI note: opens the share and help-improve switches, the note that answers come from AI, and the privacy policy link"
   },
 
   "assistantTicketTitle": "Open a ticket?",
@@ -1779,5 +1791,49 @@
   "assistantTeaserAnswer": "Try another connection method in Settings, then connect again. If it still doesn't work, our team can take a look.",
   "@assistantTeaserAnswer": {
     "description": "The assistant's answer in the example chat shown to users without Premium"
+  },
+  "insightsTitleConnectedPassed": "You're connected to a VPN",
+  "@insightsTitleConnectedPassed": {
+    "description": "Insights: title of the sheet explaining the Connected check when it passed"
+  },
+  "insightsTitleConnectedFailed": "You're not connected to a VPN",
+  "@insightsTitleConnectedFailed": {
+    "description": "Insights: title of the sheet explaining the Connected check when it failed"
+  },
+  "insightsTitleDnsActivePassed": "DNS is enabled",
+  "@insightsTitleDnsActivePassed": {
+    "description": "Insights: title of the sheet explaining the DnsActive check when it passed"
+  },
+  "insightsTitleDnsActiveFailed": "DNS is disabled",
+  "@insightsTitleDnsActiveFailed": {
+    "description": "Insights: title of the sheet explaining the DnsActive check when it failed"
+  },
+  "insightsTitleNoDnsLeaksPassed": "No DNS leaks",
+  "@insightsTitleNoDnsLeaksPassed": {
+    "description": "Insights: title of the sheet explaining the NoDnsLeaks check when it passed"
+  },
+  "insightsTitleNoDnsLeaksFailed": "Your DNS is leaking",
+  "@insightsTitleNoDnsLeaksFailed": {
+    "description": "Insights: title of the sheet explaining the NoDnsLeaks check when it failed"
+  },
+  "insightsTitleLocationPassed": "Your location is hidden",
+  "@insightsTitleLocationPassed": {
+    "description": "Insights: title of the sheet explaining the Location check when it passed"
+  },
+  "insightsTitleLocationFailed": "Your location is exposed",
+  "@insightsTitleLocationFailed": {
+    "description": "Insights: title of the sheet explaining the Location check when it failed"
+  },
+  "insightsTitleIpHiddenPassed": "Your IP is hidden",
+  "@insightsTitleIpHiddenPassed": {
+    "description": "Insights: title of the sheet explaining the IpHidden check when it passed"
+  },
+  "insightsTitleIpHiddenFailed": "Your IP is exposed",
+  "@insightsTitleIpHiddenFailed": {
+    "description": "Insights: title of the sheet explaining the IpHidden check when it failed"
+  },
+  "confirm": "Confirm",
+  "@confirm": {
+    "description": "Button that goes ahead with what a toast asks, such as clearing the Insights history"
   }
 }

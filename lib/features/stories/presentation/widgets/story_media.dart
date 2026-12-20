@@ -90,6 +90,7 @@ class _StoryMediaState extends ConsumerState<StoryMedia> {
       StoryKind.video when file != null => StoryVideo(
         file: file,
         playing: widget.playing,
+        lengthIfUnknown: _story.duration,
         onReady: _ready,
         onFailed: () => unawaited(_loadImage()),
       ),
@@ -99,7 +100,7 @@ class _StoryMediaState extends ConsumerState<StoryMedia> {
         width: double.infinity,
         height: double.infinity,
         frameBuilder: (context, child, frame, _) {
-          if (frame != null) _readyAfterFrame(imageStoryDuration);
+          if (frame != null) _readyAfterFrame(_story.duration);
           return child;
         },
         errorBuilder: (context, error, stack) {
