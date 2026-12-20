@@ -151,16 +151,6 @@ class _AssistantLayerState extends ConsumerState<AssistantLayer> {
               ),
             ),
           Positioned(
-            right: buttonRight + buttonSize - 12.w,
-            bottom: buttonBottom + buttonSize * 0.62,
-            child: AnimatedSwitcher(
-              duration: duration,
-              child: _hint && !open
-                  ? AssistantHint(onTap: () => _setOpen(true))
-                  : const SizedBox.shrink(),
-            ),
-          ),
-          Positioned(
             right: buttonRight,
             bottom: buttonBottom,
             child: AnimatedSwitcher(
@@ -169,6 +159,17 @@ class _AssistantLayerState extends ConsumerState<AssistantLayer> {
               child: open
                   ? const SizedBox.shrink()
                   : AssistantButton(onTap: () => _setOpen(true)),
+            ),
+          ),
+          // Above the button, clear of it, and drawn over everything else.
+          Positioned(
+            right: buttonRight,
+            bottom: buttonBottom + buttonSize + 8.h,
+            child: AnimatedSwitcher(
+              duration: duration,
+              child: _hint && !open
+                  ? AssistantHint(onTap: () => _setOpen(true))
+                  : const SizedBox.shrink(),
             ),
           ),
           Positioned(

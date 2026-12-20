@@ -1148,6 +1148,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantSharingSettings => 'Sharing settings';
 
   @override
+  String get assistantMoreDetails => 'More details';
+
+  @override
   String get assistantTicketTitle => 'Open a ticket?';
 
   @override

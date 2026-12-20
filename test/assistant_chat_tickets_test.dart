@@ -59,6 +59,10 @@ void main() {
     tester,
   ) async {
     await pumpAssistantPanel(tester, api: FakeAssistantChatApi(chatOf([])));
+    // Behind "More details", so it doesn't crowd the chat.
+    expect(find.text(_aiNotice), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('chat-more-details')));
+    await tester.pumpAndSettle();
     expect(find.text(_aiNotice), findsOneWidget);
   });
 

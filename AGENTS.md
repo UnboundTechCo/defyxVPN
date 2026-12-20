@@ -25,11 +25,15 @@ dart format . && flutter analyze && flutter test
 
 ## Repo rules
 
-- **RTL: menus never change sides.** Persian switches the app to RTL, but menus, navbar,
-  drawers, settings rows, headers, switches and their icons stay exactly where they are in
-  English. Wrap such layout in `Directionality(textDirection: TextDirection.ltr, …)` as the
-  existing widgets do (`header_section.dart`, `settings_screen.dart`, switch thumbs); only the
-  text inside follows the locale. Check every UI change in `fa` and `en`.
+- **RTL: menus never change sides; content follows the language.** Persian switches the app
+  to RTL. Menus, navbar, drawers, page headers and the main settings rows (with their switches
+  and icons) stay exactly where they are in English: wrap such layout in
+  `Directionality(textDirection: TextDirection.ltr, …)` as the existing widgets do
+  (`header_section.dart`, `settings_screen.dart`, switch thumbs); only the text inside follows
+  the locale. Content mirrors: the toast (icon right, actions left), the Insights shield and
+  checks, and the Assistant's switch rows (label right, switch left, via
+  `LabeledSwitch(followLocale: true)`). When a design card asks for RTL in content, follow it.
+  Check every UI change in `fa` and `en`.
 - Every user-facing string goes through `AppLocalizations`, added to all four `.arb` files.
 - Public repo: no secrets, internal hosts, server lists or DXcore internals in code or commits.
 - Don't edit `.github/dxcore.lock` or the `pubspec.yaml` version by hand; workflows own them.
