@@ -55,6 +55,18 @@ Widget _buildSlideTransition(
   );
 }
 
+/// A page in the shell that appears at once, without sliding.
+CustomTransitionPage<void> createInstantPage(Widget child, LocalKey key) {
+  return DpadShellPage<void>(
+    key: key,
+    child: child,
+    transitionDuration: Duration.zero,
+    reverseTransitionDuration: Duration.zero,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+        child,
+  );
+}
+
 CustomTransitionPage<void> createPageAnimation(
   Widget child,
   LocalKey key,
