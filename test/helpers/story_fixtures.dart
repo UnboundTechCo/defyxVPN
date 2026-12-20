@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/features/home/domain/hint.dart';
 import 'package:defyx_vpn/features/home/application/tip_events.dart';
 import 'package:defyx_vpn/features/stories/application/story_media_loader.dart';
@@ -28,6 +30,12 @@ Story storyWithLook(StoryLook look, String text, {String? url}) {
 const splitTunnelTip =
     'If a site works better without the VPN, choose Exclude selected in '
     'Split tunnel and add its domain in the Addresses tab.';
+
+/// Storage of a user who has held a story once, so no "Hold to pause"
+/// hint shows (as in the goldens, taken before the hint existed).
+FakeSecureStorage storageWithPauseLearned() =>
+    FakeSecureStorage()
+      ..values[storyMarksKey] = jsonEncode({'pauseLearned': true});
 
 /// The events a viewer sends, by name, for tests to read.
 class RecordedTipEvents {

@@ -1818,6 +1818,12 @@ abstract class AppLocalizations {
   /// **'Read more'**
   String get storyReadMore;
 
+  /// Hint on a story until the user first holds it to pause
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to pause'**
+  String get storyHoldToPause;
+
   /// Screen-reader label of a story's heart button
   ///
   /// In en, this message translates to:

@@ -900,6 +900,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyReadMore => '了解更多';
 
   @override
+  String get storyHoldToPause => '长按暂停';
+
+  @override
   String get storyLike => '喜欢';
 
   @override
