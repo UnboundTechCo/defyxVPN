@@ -1,4 +1,5 @@
 import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_launcher.dart';
+import 'package:defyx_vpn/core/config/app_features.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
@@ -18,6 +19,9 @@ import 'helpers/app_fonts.dart';
 const _urlLauncher = MethodChannel('plugins.flutter.io/url_launcher');
 
 void main() {
+  // Written for the features this build hides.
+  setUp(AppFeatures.debugEnableAll);
+  tearDown(AppFeatures.debugReset);
   // Real letters: the test font's boxes are too wide for the menu's rows.
   setUpAll(loadAppFonts);
 

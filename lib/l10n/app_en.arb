@@ -1234,6 +1234,11 @@
     "description": "Premium tab - text under the headline"
   },
 
+  "premiumLandingDescriptionNoAssistant": "Get exclusive access to dedicated servers, preferred locations, an ad-free experience, and support from our team",
+  "@premiumLandingDescriptionNoAssistant": {
+    "description": "Premium tab - text under the headline, in builds without the AI assistant"
+  },
+
   "premiumFeatureDedicatedServers": "DEDICATED SERVERS",
   "@premiumFeatureDedicatedServers": {
     "description": "Premium tab - feature badge"

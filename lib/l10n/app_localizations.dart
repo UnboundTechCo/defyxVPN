@@ -1536,6 +1536,12 @@ abstract class AppLocalizations {
   /// **'Get exclusive access to dedicated servers, preferred locations, an ad-free experience, and support from our AI assistant and team'**
   String get premiumLandingDescription;
 
+  /// Premium tab - text under the headline, in builds without the AI assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Get exclusive access to dedicated servers, preferred locations, an ad-free experience, and support from our team'**
+  String get premiumLandingDescriptionNoAssistant;
+
   /// Premium tab - feature badge
   ///
   /// In en, this message translates to:

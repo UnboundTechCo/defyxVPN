@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/config/app_features.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_landing_parts.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -35,8 +36,10 @@ class PremiumLandingContent extends StatelessWidget {
       l10n.premiumFeatureAdFree,
       l10n.premiumFeatureChooseLocation,
       l10n.premiumFeatureHigherSpeeds,
-      l10n.premiumFeatureAiAssistant,
-      l10n.premiumFeatureSupportTickets,
+      if (AppFeatures.assistant) ...[
+        l10n.premiumFeatureAiAssistant,
+        l10n.premiumFeatureSupportTickets,
+      ],
     ];
     TextStyle headline(Color color, FontWeight weight) => TextStyle(
       color: color,
@@ -77,7 +80,9 @@ class PremiumLandingContent extends StatelessWidget {
         ),
         SizedBox(height: 14.h),
         Text(
-          l10n.premiumLandingDescription,
+          AppFeatures.assistant
+              ? l10n.premiumLandingDescription
+              : l10n.premiumLandingDescriptionNoAssistant,
           style: TextStyle(
             color: _descriptionColor,
             fontSize: 16.sp,
@@ -91,10 +96,11 @@ class PremiumLandingContent extends StatelessWidget {
           children: [
             for (final feature in features) PremiumFeatureBadge(label: feature),
             // Insights is Premium; everyone gets it for now.
-            PremiumFeatureBadge(
-              label: l10n.premiumFeatureInsights,
-              note: l10n.premiumFeatureFreeNow,
-            ),
+            if (AppFeatures.insights)
+              PremiumFeatureBadge(
+                label: l10n.premiumFeatureInsights,
+                note: l10n.premiumFeatureFreeNow,
+              ),
           ],
         ),
       ],
