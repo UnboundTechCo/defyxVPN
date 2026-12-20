@@ -9,6 +9,18 @@ void main() {
     final login = LoginResponse.fromJson({'access_token': 'abc'});
     expect(login.accessToken, 'abc');
     expect(login.toJson(), {'access_token': 'abc'});
+    expect(login.tokens.refreshToken, isNull);
+  });
+
+  test('LoginResponse reads the refresh-mode tokens', () {
+    final login = LoginResponse.fromJson({
+      'access_token': 'abc',
+      'refresh_token': 'r.1.sig',
+      'expires_in': 900,
+    });
+    expect(login.tokens.accessToken, 'abc');
+    expect(login.tokens.refreshToken, 'r.1.sig');
+    expect(login.tokens.expiresIn, 900);
   });
 
   test('PlansResponse keeps the server keys', () {
