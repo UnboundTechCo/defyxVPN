@@ -2,6 +2,7 @@ import 'package:defyx_vpn/features/speed_test/application/speed_test_provider.da
 import 'package:defyx_vpn/features/speed_test/application/speed_test_state.dart';
 import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_content.dart';
+import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_start_button.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -33,6 +34,8 @@ Future<_FakeSpeedTest> _pump(WidgetTester tester, SpeedTestStep step) async {
 
   final state = SpeedTestState(step: step);
   final fake = _FakeSpeedTest(state);
+  // A fresh scope each time: overrides don't change in a mounted one.
+  await tester.pumpWidget(const SizedBox());
   await tester.pumpWidget(
     ProviderScope(
       overrides: [speedTestProvider.overrideWith(() => fake)],
@@ -84,6 +87,32 @@ void main() {
       expect(fake.stops, 1);
     });
   }
+
+  testWidgets('tapping where the test was started stops it, in every step', (
+    tester,
+  ) async {
+    await _pump(tester, SpeedTestStep.ready);
+    final startSpot = tester.getCenter(find.byType(SpeedTestStartButton));
+    for (final step in [
+      SpeedTestStep.loading,
+      SpeedTestStep.download,
+      SpeedTestStep.upload,
+    ]) {
+      final fake = await _pump(tester, step);
+      await tester.tapAt(startSpot);
+      await tester.pump();
+      expect(fake.stops, 1, reason: step.name);
+    }
+  });
+
+  testWidgets('a tap on an empty part of the gauge stops it too', (
+    tester,
+  ) async {
+    final fake = await _pump(tester, SpeedTestStep.download);
+    await tester.tapAt(const Offset(40, 60));
+    await tester.pump();
+    expect(fake.stops, 1);
+  });
 
   testWidgets('no Stop before a test runs', (tester) async {
     await _pump(tester, SpeedTestStep.ready);
