@@ -1,4 +1,5 @@
 #include "defyx_core.h"
+#include "core_moves.h"
 #include <chrono>
 #include <cstring>
 #include <mutex>
@@ -17,7 +18,6 @@
 extern "C" {
 typedef int (*dx_start_vpn_fn)(const char* cacheDir, const char* flowLine, const char* pattern, int deepScan, int healthCheck);
 typedef int (*dx_stop_vpn_fn)();
-typedef int (*dx_next_step_fn)();
 typedef void (*dx_start_t2s_fn)(long long fd, const char* addr);
 typedef void (*dx_stop_t2s_fn)();
 typedef int (*dx_start_tunnel_fn)();
@@ -51,7 +51,6 @@ static void* g_dx_dll = nullptr;
 static std::mutex g_dx_mutex;
 static dx_start_vpn_fn g_start_vpn = nullptr;
 static dx_stop_vpn_fn g_stop_vpn = nullptr;
-static dx_next_step_fn g_next_step = nullptr;
 static dx_start_t2s_fn g_start_t2s = nullptr;
 static dx_stop_t2s_fn g_stop_t2s = nullptr;
 static dx_start_tunnel_fn g_start_tunnel = nullptr;
@@ -176,7 +175,7 @@ bool LoadCoreDll(const std::string& dllPath) {
 
   g_start_vpn = (dx_start_vpn_fn)dlsym(g_dx_dll, "StartVPN");
   g_stop_vpn = (dx_stop_vpn_fn)dlsym(g_dx_dll, "StopVPN");
-  g_next_step = (dx_next_step_fn)dlsym(g_dx_dll, "NextStep");
+  defyx_core::LoadMoves(g_dx_dll);
   g_start_t2s = (dx_start_t2s_fn)dlsym(g_dx_dll, "StartTun2Socks");
   g_stop_t2s = (dx_stop_t2s_fn)dlsym(g_dx_dll, "StopTun2Socks");
   g_start_tunnel = (dx_start_tunnel_fn)dlsym(g_dx_dll, "StartTunnel");
@@ -218,7 +217,6 @@ bool LoadCoreDll(const std::string& dllPath) {
   check("FreeString", g_free_string);
   check("StartVPN", g_start_vpn);
   check("StopVPN", g_stop_vpn);
-  check("NextStep", g_next_step);
   check("StartTun2Socks", g_start_t2s);
   check("StopTun2Socks", g_stop_t2s);
   check("StartTunnel", g_start_tunnel);
@@ -251,7 +249,7 @@ void UnloadCoreDll() {
     defyx_core::LogMessage("Unloading libdxcore_amd64.so");
     g_start_vpn = nullptr;
     g_stop_vpn = nullptr;
-    g_next_step = nullptr;
+    defyx_core::LoadMoves(nullptr);
     g_start_t2s = nullptr;
     g_stop_t2s = nullptr;
     g_start_tunnel = nullptr;
@@ -359,19 +357,6 @@ bool StopVPN() {
     }
   } catch (...) {}
   return true;
-}
-
-bool NextStep() {
-  try {
-    defyx_core::LogMessage("NextStep called");
-    if (!g_dx_dll) LoadCoreDll("");
-    if (g_next_step) {
-      auto r = g_next_step() != 0;
-      defyx_core::LogMessage(std::string("NextStep returned ") + (r ? "true" : "false"));
-      return r;
-    }
-  } catch (...) {}
-  return false;
 }
 
 void StopTun2Socks() {

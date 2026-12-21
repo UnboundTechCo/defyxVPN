@@ -582,8 +582,8 @@ void VPNChannelHandler::SetupMethodChannel() {
           return;
         }
 
-        if (method == "nextStep") {
-          const bool switching = dxcore_->NextStep() != 0;
+        if (CoreMoves::IsMove(method)) {
+          const bool switching = dxcore_->Move(method);
           if (switching) {
             {
               std::lock_guard<std::mutex> lock(status_mutex_);

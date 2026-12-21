@@ -133,6 +133,9 @@ class VpnUpdatesRig {
         case 'connect':
         case 'grantVpnPermission':
         case 'nextStep':
+        case 'previousStep':
+        case 'nextConfig':
+        case 'previousConfig':
           return true;
         case 'calculatePing':
           await pingGate?.future;

@@ -110,6 +110,16 @@ abstract final class NavBarMetrics {
     return (media?.padding.bottom ?? 0) + bottomPadding.h + barHeight;
   }
 
+  /// From the bottom of the screen to the middle of the bar, where what
+  /// tucks under the bar (the config navigator) ends.
+  static double barMiddle(BuildContext context) =>
+      coveredHeight(context) -
+      math.max(barHeight(defaultTargetPlatform), infoButtonSize.w) / 2;
+
+  /// From the bottom of the screen to the bar's top edge.
+  static double barTop(BuildContext context) =>
+      barMiddle(context) + barHeight(defaultTargetPlatform) / 2;
+
   /// From the bottom of the screen to the assistant button's lower edge.
   static double assistantButtonBottom(BuildContext context) =>
       coveredHeight(context) + assistantButtonGap.h;

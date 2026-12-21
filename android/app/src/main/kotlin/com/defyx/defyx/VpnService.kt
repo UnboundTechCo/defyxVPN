@@ -453,15 +453,6 @@ class DefyxVpnService : VpnService() {
         }
     }
 
-    fun nextStep(): Boolean {
-        return try {
-            Android.nextStep()
-        } catch (e: Exception) {
-            log("Next step failed: ${e.message}")
-            false
-        }
-    }
-
     fun getFlag(): String {
         return try {
             Android.getFlag()

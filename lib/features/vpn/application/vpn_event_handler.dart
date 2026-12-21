@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
 import 'package:defyx_vpn/features/connection_methods/application/group_provider.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/config_position_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_connection_flow.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_context.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_telemetry.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_tunnel_manager.dart';
+import 'package:defyx_vpn/features/vpn/domain/config_position.dart';
 
 /// Acts on each line of the core's progress events ("Data: ...").
 class VpnEventHandler {
@@ -66,6 +68,11 @@ class VpnEventHandler {
       final configLabel = msg.replaceAll("Data: Config label: ", "");
       _vpn.bridge.setConnectionMethod(configLabel);
       groupNotifier.setGroupName(configLabel);
+    }
+
+    final position = ConfigPosition.parse(msg);
+    if (position != null) {
+      _vpn.read(configPositionProvider.notifier).state = position;
     }
 
     if (msg.startsWith("Data: Config Numbers: ")) {

@@ -197,9 +197,8 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                 completionHandler?(nil)
             }
 
-        case "NEXT_STEP":
-            let response = IosNextStep() ? "NEXT_STEP_STARTED" : "NEXT_STEP_REFUSED"
-            completionHandler?(response.data(using: .utf8))
+        case "MOVE":
+            CoreMoves.reply(to: dict["move"] ?? "", completionHandler)
 
         case "SET_ASN_NAME":
             do {

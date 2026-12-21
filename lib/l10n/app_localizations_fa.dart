@@ -808,6 +808,27 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
+  String get configNavOr => 'یا';
+
+  @override
+  String get configNavGroup => 'گروه';
+
+  @override
+  String get configNavPrevious => 'قبلی';
+
+  @override
+  String get configNavNextConfig => 'کانفیگ بعدی';
+
+  @override
+  String get configNavPreviousConfig => 'کانفیگ قبلی';
+
+  @override
+  String get configNavNextGroup => 'گروه بعدی';
+
+  @override
+  String get configNavPreviousGroup => 'گروه قبلی';
+
+  @override
   String get assistantTitle => 'دستیار دیفیکس';
 
   @override

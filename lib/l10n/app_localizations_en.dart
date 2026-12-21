@@ -816,6 +816,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get configNavOr => 'OR';
+
+  @override
+  String get configNavGroup => 'GROUP';
+
+  @override
+  String get configNavPrevious => 'PRV';
+
+  @override
+  String get configNavNextConfig => 'Next config';
+
+  @override
+  String get configNavPreviousConfig => 'Previous config';
+
+  @override
+  String get configNavNextGroup => 'Next group';
+
+  @override
+  String get configNavPreviousGroup => 'Previous group';
+
+  @override
   String get assistantTitle => 'Defyx Assistant';
 
   @override

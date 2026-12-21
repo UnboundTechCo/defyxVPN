@@ -154,8 +154,8 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             _ = MacosStopVPN()
             reply("VPN_STOPPED")
 
-        case "NEXT_STEP":
-            reply(MacosNextStep() ? "NEXT_STEP_STARTED" : "NEXT_STEP_REFUSED")
+        case "MOVE":
+            CoreMoves.reply(to: dict["move"] ?? "", reply)
 
         case "SET_ASN_NAME":
             MacosSetAsnName()

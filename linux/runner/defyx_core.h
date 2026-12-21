@@ -10,7 +10,10 @@ void LogMessage(const std::string& msg);
 
 bool StartVPN(const std::string& cacheDir, const std::string& flowLine, const std::string& pattern, bool deepScan = false, bool healthCheck = false);
 bool StopVPN();
-bool NextStep();
+// The user's moves through the core's steps and configs (core_moves.cpp):
+// whether method names one, and starting it; true when the core started it.
+bool IsMove(const std::string& method);
+bool Move(const std::string& method);
 void StartTun2Socks(long long fd, const std::string& addr);
 void StopTun2Socks();
 

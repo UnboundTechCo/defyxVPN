@@ -53,8 +53,10 @@ class FirebaseAnalyticsService {
   Future<void> logVpnConnectAttempt(String connectionMethod) =>
       _log('vpn_connect_attempt', {'connection_method': connectionMethod});
 
-  /// [trigger]: `attempt` (ends a `vpn_connect_attempt`), `next_config` or
-  /// `reconnect` (no attempt pending). See ConnectAttempt.
+  /// [trigger]: `attempt` (ends a `vpn_connect_attempt`), a move while
+  /// connected (`next_config`, `previous_config`, `next_group`,
+  /// `previous_group`) or `reconnect` (no attempt pending). See
+  /// ConnectAttempt.
   Future<void> logVpnConnected(
     String connectionMethod,
     String? server,
