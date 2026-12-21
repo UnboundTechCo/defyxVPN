@@ -54,7 +54,23 @@ void main() {
   });
 
   test('somewhere it was connected before can be gone back to', () async {
-    // Next config wrapped round to the first config of the first group.
+    await connect([
+      'Data: Config Numbers: 3',
+      'Data: Config index: 1',
+      'Data: Config item: 0/5',
+      'Data: Config history: 1',
+    ]);
+
+    expect(position(), const ConfigPosition(item: 0, items: 5, back: 1));
+    expect(nav(), const ConfigNav(visible: true, canGoBack: true));
+
+    rig.core.success('Data: Config item: 2/5');
+    await rig.settle();
+    expect(position().back, 1, reason: 'the config kept the history');
+  });
+
+  test('the first config of the first group never goes back', () async {
+    // Next config wrapped round to it, so there is a history.
     await connect([
       'Data: Config Numbers: 3',
       'Data: Config index: 1',
@@ -62,12 +78,7 @@ void main() {
       'Data: Config history: 1',
     ]);
 
-    expect(position(), const ConfigPosition(item: 1, items: 5, back: 1));
-    expect(nav(), const ConfigNav(visible: true, canGoBack: true));
-
-    rig.core.success('Data: Config item: 2/5');
-    await rig.settle();
-    expect(position().back, 1, reason: 'the config kept the history');
+    expect(nav(), const ConfigNav(visible: true, canGoBack: false));
   });
 
   test('one group with several configs offers its configs', () async {

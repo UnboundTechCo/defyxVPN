@@ -9,6 +9,9 @@ abstract final class ConfigNavColors {
   static const thumb = Color(0xFF203332);
   static const action = Color(0xFFB2FFB9);
   static const quiet = Color(0x99FFFFFF);
+
+  /// A move that can't be made here: PRV at the first config.
+  static const off = Color(0x4DFFFFFF);
 }
 
 /// The thin track, lighter at each end where sliding makes a group move:

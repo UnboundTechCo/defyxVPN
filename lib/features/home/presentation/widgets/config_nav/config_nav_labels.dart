@@ -4,10 +4,10 @@ import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// The words over the track, each over the part it names: PRV at the start
-/// once there is somewhere to go back to, and NEXT CONFIG OR GROUP toward
-/// the end, GROUP over the end zone. They keep their places in every
-/// language; [textDirection], the locale's, is for the words alone.
+/// The words over the track, each over the part it names: PRV at the start,
+/// greyed out while there is nowhere to go back to, and NEXT CONFIG OR
+/// GROUP toward the end, GROUP over the end zone. They keep their places in
+/// every language; [textDirection], the locale's, is for the words alone.
 class ConfigNavLabels extends StatelessWidget {
   const ConfigNavLabels({
     super.key,
@@ -40,7 +40,14 @@ class ConfigNavLabels extends StatelessWidget {
 
     return Row(
       children: [
-        if (canGoBack) words(TextSpan(text: l10n.configNavPrevious)),
+        words(
+          TextSpan(
+            text: l10n.configNavPrevious,
+            style: canGoBack
+                ? null
+                : const TextStyle(color: ConfigNavColors.off),
+          ),
+        ),
         Expanded(
           child: Align(
             alignment: Alignment.centerRight,

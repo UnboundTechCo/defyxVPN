@@ -12,7 +12,8 @@ class ConfigNav {
   final bool visible;
 
   /// There is somewhere to go back to: where it was connected before a
-  /// move, or else a config or group before this one.
+  /// move, or else a config or group before this one. Never at the first
+  /// config of the first group, where PRV is greyed out.
   final bool canGoBack;
 
   @override
@@ -33,9 +34,12 @@ final configNavProvider = Provider<ConfigNav>((ref) {
   );
   final flowLine = ref.watch(flowLineProvider);
   final position = ref.watch(configPositionProvider);
+  final atTheStart = flowLine.step <= 1 && position.item == 1;
   return ConfigNav(
     // An unknown count (0) still offers the next group, as before.
     visible: connected && (flowLine.totalSteps != 1 || position.items > 1),
-    canGoBack: position.back > 0 || flowLine.step > 1 || position.item > 1,
+    canGoBack:
+        !atTheStart &&
+        (position.back > 0 || flowLine.step > 1 || position.item > 1),
   );
 });

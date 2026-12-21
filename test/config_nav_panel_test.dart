@@ -1,5 +1,6 @@
 // The config navigator by touch: where the thumb is let go picks the move.
 
+import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_parts.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_slider.dart';
 import 'package:defyx_vpn/features/vpn/domain/config_move.dart';
 import 'package:flutter/material.dart';
@@ -7,8 +8,18 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/config_nav_harness.dart';
 
+/// PRV's own colour; null when it takes the white of the other words.
+Color? _previousColor(WidgetTester tester) {
+  final previous = tester.widget<Text>(
+    find.byWidgetPredicate(
+      (widget) => widget is Text && widget.textSpan?.toPlainText() == 'PRV',
+    ),
+  );
+  return (previous.textSpan! as TextSpan).style?.color;
+}
+
 void main() {
-  testWidgets('names the moves, PRV once there is one to go back to', (
+  testWidgets('names the moves, PRV greyed out with nowhere to go back', (
     tester,
   ) async {
     configNavPhone(tester);
@@ -19,7 +30,8 @@ void main() {
     expect(find.text('NEXT CONFIG', findRichText: true), findsOneWidget);
     expect(find.text('OR', findRichText: true), findsOneWidget);
     expect(find.text('GROUP', findRichText: true), findsOneWidget);
-    expect(find.text('PRV', findRichText: true), findsNothing);
+    expect(find.text('PRV', findRichText: true), findsOneWidget);
+    expect(_previousColor(tester), ConfigNavColors.off);
     expect(configNavThumbAt(tester), closeTo(0, 1));
 
     await tester.pumpWidget(
@@ -27,8 +39,21 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('PRV', findRichText: true), findsOneWidget);
+    expect(_previousColor(tester), isNull, reason: 'white, as the others');
     expect(configNavThumbAt(tester), closeTo(configNavTravel / 2, 1));
+  });
+
+  testWidgets('a greyed out PRV goes nowhere', (tester) async {
+    configNavPhone(tester);
+    final moves = <ConfigMove>[];
+    await tester.pumpWidget(
+      configNavHost(canGoBack: false, onMove: recordingMoves(moves)),
+    );
+
+    await configNavSlide(tester, -0.5);
+
+    expect(moves, isEmpty);
+    expect(configNavThumbAt(tester), closeTo(0, 1));
   });
 
   for (final (canGoBack, share, expected) in [
