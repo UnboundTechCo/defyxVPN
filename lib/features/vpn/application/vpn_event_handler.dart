@@ -70,10 +70,7 @@ class VpnEventHandler {
       groupNotifier.setGroupName(configLabel);
     }
 
-    final position = ConfigPosition.parse(msg);
-    if (position != null) {
-      _vpn.read(configPositionProvider.notifier).state = position;
-    }
+    _notePosition(msg);
 
     if (msg.startsWith("Data: Config Numbers: ")) {
       final configIndex = msg.replaceAll("Data: Config Numbers: ", "");
@@ -87,6 +84,21 @@ class VpnEventHandler {
     if (msg.contains("VPN Service Destroyed")) {
       await _tunnels.onTunnelClosed();
     }
+  }
+
+  /// Keeps the core's "Config item" and "Config history" reports, each
+  /// leaving what the other said.
+  void _notePosition(String msg) {
+    final notifier = _vpn.read(configPositionProvider.notifier);
+    final position = ConfigPosition.parse(msg);
+    if (position != null) {
+      notifier.state = notifier.state.copyWith(
+        item: position.item,
+        items: position.items,
+      );
+    }
+    final back = ConfigPosition.parseBack(msg);
+    if (back != null) notifier.state = notifier.state.copyWith(back: back);
   }
 
   Future<void> _onTokenExpired() async {

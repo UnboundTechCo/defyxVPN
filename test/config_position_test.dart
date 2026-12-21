@@ -27,6 +27,18 @@ void main() {
     }
   });
 
+  test('reads how many places the core can go back to', () {
+    expect(ConfigPosition.parseBack('Data: Config history: 3'), 3);
+    expect(ConfigPosition.parseBack('Data: Config history: 0'), 0);
+    for (final message in [
+      'Data: Config item: 2/5',
+      'Data: Config history: -1',
+      'Data: Config history: x',
+    ]) {
+      expect(ConfigPosition.parseBack(message), isNull, reason: message);
+    }
+  });
+
   test('each move calls the core method of its name', () {
     expect(ConfigMove.nextConfig.method, 'nextConfig');
     expect(ConfigMove.previousConfig.method, 'previousConfig');

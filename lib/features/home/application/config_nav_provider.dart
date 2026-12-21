@@ -11,8 +11,8 @@ class ConfigNav {
   /// config in the connected one.
   final bool visible;
 
-  /// Past the first config of the first group, so there is one to go back
-  /// to.
+  /// There is somewhere to go back to: where it was connected before a
+  /// move, or else a config or group before this one.
   final bool canGoBack;
 
   @override
@@ -36,6 +36,6 @@ final configNavProvider = Provider<ConfigNav>((ref) {
   return ConfigNav(
     // An unknown count (0) still offers the next group, as before.
     visible: connected && (flowLine.totalSteps != 1 || position.items > 1),
-    canGoBack: flowLine.step > 1 || position.item > 1,
+    canGoBack: position.back > 0 || flowLine.step > 1 || position.item > 1,
   );
 });
