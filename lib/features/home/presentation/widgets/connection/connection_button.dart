@@ -58,16 +58,15 @@ class _ConnectionButtonState extends State<ConnectionButton>
   }
 
   void _setupAnimations() {
-    // The pulse runs as long as the main screen is open (on Windows for a
-    // while after each change of status): at a decorative frame rate. The
-    // shield's loading sweep below keeps the display's rate.
+    // The pulse runs as long as the main screen is open: at a decorative
+    // frame rate. The shield's loading sweep below keeps the display's rate.
     _animationController = AnimationController(
       vsync: lowFrameRateVsync,
       duration: _animationService.adjustDuration(
         const Duration(milliseconds: 2000),
       ),
     );
-    _animationService.repeatDecoration(_animationController);
+    _animationService.conditionalRepeat(_animationController, reverse: true);
 
     _pulseAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
@@ -99,10 +98,6 @@ class _ConnectionButtonState extends State<ConnectionButton>
         final connectionState = ref.watch(vpn.connectionStateProvider);
 
         _handleShieldAnimation(connectionState.status);
-        ref.listen(
-          vpn.connectionStateProvider.select((state) => state.status),
-          (_, _) => _animationService.repeatDecoration(_animationController),
-        );
 
         // The pulse repaints every frame, and the shield's loading animations
         // while connecting. Their own layers keep the rest of the page (the
