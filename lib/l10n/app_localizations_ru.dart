@@ -789,7 +789,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get premiumLandingDescription =>
-      'Получите эксклюзивный доступ к выделенным серверам, выбору локации, работе без рекламы и поддержке от нашего ИИ-ассистента и команды';
+      'Получите эксклюзивный доступ к выделенным серверам, выбору локации, работе без рекламы, приоритетным ответам нашего ИИ-ассистента и поддержке команды';
 
   @override
   String get premiumLandingDescriptionNoAssistant =>
@@ -840,10 +840,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get assistantGreeting =>
-      'Опишите проблему, и мы подскажем, что делать.';
+      'Опишите проблему одним сообщением: что случилось, что вы уже пробовали и какой способ подключения используете. Одно полное сообщение — самый быстрый путь к хорошему ответу.';
 
   @override
-  String get assistantInputHint => 'Напишите что-нибудь…';
+  String get assistantInputHint => 'Весь вопрос одним сообщением…';
 
   @override
   String get assistantSend => 'Отправить';
@@ -942,7 +942,8 @@ class AppLocalizationsRu extends AppLocalizations {
       'Здесь нужен сотрудник нашей команды. С премиумом вы можете открыть тикет, и вам ответят здесь.';
 
   @override
-  String get assistantBusyFree => 'Сейчас я занят. Попробуйте через минуту.';
+  String get assistantBusyFree =>
+      'Сейчас много вопросов. Попробуйте через минуту. На вопросы пользователей премиума отвечаем в первую очередь.';
 
   @override
   String get assistantFailedFree =>
@@ -1195,7 +1196,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get assistantTicketConfirm => 'Открыть';
 
   @override
-  String get premiumFeatureAiAssistant => 'ИИ-АССИСТЕНТ ПОДДЕРЖКИ';
+  String get premiumFeatureAiAssistant => 'ПРИОРИТЕТНЫЙ ИИ-АССИСТЕНТ';
 
   @override
   String get premiumFeatureSupportTickets => 'ТИКЕТЫ В ПОДДЕРЖКУ';
@@ -1243,4 +1244,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get confirm => 'Подтвердить';
+
+  @override
+  String assistantInLine(int position, num minutes) {
+    final intl.NumberFormat minutesNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return 'Сейчас много вопросов. Вы $position-й в очереди, осталось примерно $minutesString мин. Можно закрыть чат: ответ будет здесь.';
+  }
+
+  @override
+  String get assistantInLineFree =>
+      'На вопросы пользователей премиума отвечаем в первую очередь.';
 }

@@ -28,7 +28,9 @@ class _FakeAuth extends AuthNotifier {
 
 /// The assistant's greeting, over every chat.
 const assistantGreeting =
-    "You can describe the issue you're experiencing so we can guide you.";
+    "Describe your issue in one message: what's wrong, what you've tried, "
+    'and which connection method you use. One complete message gets you the '
+    'best answer, fastest.';
 
 /// The chat card alone, over a coloured page, in [locale] (English by
 /// default), for a user with [premium] (who may open tickets) by default.

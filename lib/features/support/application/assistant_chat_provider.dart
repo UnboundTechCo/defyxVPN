@@ -6,6 +6,7 @@ import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart
 import 'package:defyx_vpn/features/premium/application/session_dio.dart';
 import 'package:defyx_vpn/features/premium/application/session_tokens_provider.dart';
 import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
+import 'package:defyx_vpn/features/support/application/chat_poll.dart';
 import 'package:defyx_vpn/features/support/application/assistant_preferences_provider.dart';
 import 'package:defyx_vpn/features/support/data/assistant_chat_api.dart';
 import 'package:defyx_vpn/features/support/data/chat_device_reader.dart';
@@ -33,11 +34,6 @@ final assistantChatApiProvider = FutureProvider.autoDispose<AssistantChatApi?>((
     device: device,
   );
 });
-
-/// How often the open chat asks for news: soon while the assistant answers,
-/// slower otherwise (a support team reply on a ticket).
-const answerPoll = Duration(seconds: 3);
-const idlePoll = Duration(seconds: 10);
 
 /// The chat on screen, and the messages still on their way to the server.
 @immutable
@@ -152,7 +148,7 @@ class AssistantChatNotifier extends AutoDisposeAsyncNotifier<ChatView?> {
   void _schedule(AssistantChat chat) {
     _poll?.cancel();
     if (!chat.enabled) return;
-    _poll = Timer(chat.waiting ? answerPoll : idlePoll, () async {
+    _poll = Timer(chatPollAfter(chat), () async {
       final api = _api;
       if (api == null) return;
       try {

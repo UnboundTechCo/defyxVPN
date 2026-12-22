@@ -1,3 +1,5 @@
+import 'package:defyx_vpn/features/support/domain/chat_line.dart';
+
 /// The Defyx Assistant chat as the market backend returns it
 /// (GET /support/assistant, docs/SUPPORT_APP_CHAT.md in market-backend).
 class AssistantChat {
@@ -6,6 +8,7 @@ class AssistantChat {
     required this.waiting,
     required this.ticket,
     required this.messages,
+    this.line,
   });
 
   static const off = AssistantChat(
@@ -28,6 +31,9 @@ class AssistantChat {
   /// Oldest first.
   final List<ChatEntry> messages;
 
+  /// The question waits in line for the assistant: where it stands.
+  final ChatLine? line;
+
   /// The newest assistant reply, which carries the "Solved / Not solved"
   /// buttons while no ticket is open.
   AssistantEntry? get lastReply {
@@ -36,21 +42,13 @@ class AssistantChat {
     return last is AssistantEntry ? last : null;
   }
 
-  /// A person from the support team is in this chat: a ticket is open, a
-  /// question was forwarded to them, or they wrote. Without Premium the chat
-  /// still shows, so their answer is not lost.
-  bool get withSupport =>
-      ticket != null ||
-      messages.any(
-        (m) => m is StaffEntry || (m is AssistantEntry && m.supportForwarded),
-      );
-
   factory AssistantChat.fromJson(Map<String, dynamic> json) {
     final ticket = json['ticket'];
     final messages = json['messages'];
     return AssistantChat(
       enabled: json['enabled'] == true,
       waiting: json['waiting'] == true,
+      line: ChatLine.fromJson(json['line']),
       ticket: ticket is Map<String, dynamic>
           ? ChatTicket.fromJson(ticket)
           : null,
