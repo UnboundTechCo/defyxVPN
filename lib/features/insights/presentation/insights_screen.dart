@@ -2,7 +2,6 @@ import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
 import 'package:defyx_vpn/features/insights/application/insights_provider.dart';
 import 'package:defyx_vpn/features/insights/domain/security_check.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_header.dart';
-import 'package:defyx_vpn/features/insights/presentation/widgets/insights_premium_note.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_style.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_usage.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/security_checklist.dart';
@@ -52,7 +51,6 @@ class InsightsScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const InsightsHeader(),
-                  const InsightsPremiumNote(),
                   SizedBox(height: 40.h),
                   // The shield first, then the checks: mirrored in
                   // right-to-left languages. No entrance animation: it
@@ -70,7 +68,10 @@ class InsightsScreen extends ConsumerWidget {
                   ),
                   if (summary != null) ...[
                     SizedBox(height: 30.h),
-                    InsightsUsage(summary: summary),
+                    InsightsUsage(
+                      summary: summary,
+                      connected: status == conn.ConnectionStatus.connected,
+                    ),
                   ],
                 ],
               ),

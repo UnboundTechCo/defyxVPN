@@ -1,10 +1,12 @@
 // The Insights screen looks like the other pages: their headline, margins,
 // background and info sheet; unticked checks at half opacity.
 
+import 'package:defyx_vpn/core/theme/app_colors.dart';
 import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/check_row.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_explainer.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/security_shield.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/share_row.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/shared/layout/main_screen_background.dart';
 import 'package:defyx_vpn/shared/widgets/defyx_headline.dart';
@@ -60,6 +62,27 @@ void main() {
         tester.element(find.byWidget(text)),
       ).style;
       expect(style.color!.a, closeTo(0.5, 0.01));
+    }
+  });
+
+  testWidgets('connected, the top lists\' bars stand out from the '
+      'background wherever they are on the screen', (tester) async {
+    await pumpInsights(
+      tester,
+      status: ConnectionStatus.connected,
+      summary: weeks,
+    );
+    final rows = tester.widgetList<ShareRow>(find.byType(ShareRow));
+    expect(rows, isNotEmpty);
+    for (final row in rows) {
+      for (final background in [
+        AppColors.topGradient,
+        AppColors.bottomGradientConnected,
+      ]) {
+        final a = row.color.computeLuminance() + 0.05;
+        final b = background.computeLuminance() + 0.05;
+        expect(a / b, greaterThan(2));
+      }
     }
   });
 

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:defyx_vpn/features/home/presentation/widgets/connection/connection_button.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/dino/dino_game.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/header/header_section.dart';
@@ -14,8 +12,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// The main screen's page: header, shield, ad box or dino game, the
 /// header shadow and the next-config slider. Where the Defyx Assistant's
-/// button floats over the nav bar's info button (not on TV), they leave it
-/// room: the ad box ends above it, and the slider ends beside it.
+/// button floats over the nav bar's info button (not on TV), the slider ends
+/// beside it. The button hides while an ad shows, so the ad box takes its
+/// room.
 class MainScreenLayout extends StatelessWidget {
   const MainScreenLayout({
     super.key,
@@ -48,7 +47,7 @@ class MainScreenLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final connectionButtonTop = 130.h;
     final nextConfigGap = 12.h;
-    final assistant = NavBarMetrics.hasAssistantButton;
+    final assistant = NavBarMetrics.hasAssistantButton && !showAd;
     final besideAssistant = assistant
         ? NavBarMetrics.assistantButtonStrip
         : 0.0;
@@ -63,12 +62,9 @@ class MainScreenLayout extends StatelessWidget {
       gap: 8.h,
       fullHeight: 280.h,
       minHeight: 200.h,
-      // Room for the next-config slider over the nav bar, and for the
-      // assistant's button: nothing may cover an ad.
-      bottomGap: math.max(
-        NextConfigSlider.height + 2 * nextConfigGap,
-        assistant ? NavBarMetrics.assistantButtonReach + 8.h : 0.0,
-      ),
+      // Room for the next-config slider over the nav bar: nothing may
+      // cover an ad.
+      bottomGap: NextConfigSlider.height + 2 * nextConfigGap,
     );
     return Align(
       alignment: Alignment.topCenter,

@@ -1,10 +1,9 @@
 // The Insights shield opens the VPN page and connects there while the VPN
-// is off, and explains itself otherwise; checks and section headings explain what they show; a note
-// says Insights is Premium, free for now, to users who aren't Premium.
+// is off, and explains itself otherwise; checks and section headings explain
+// what they show.
 import 'package:defyx_vpn/features/insights/application/insights_connect.dart';
 import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/security_shield.dart';
-import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,9 +16,8 @@ void main() {
 
   Future<int Function()> pump(
     WidgetTester tester,
-    ConnectionStatus status, {
-    bool? premium,
-  }) async {
+    ConnectionStatus status,
+  ) async {
     var connects = 0;
     await pumpInsights(
       tester,
@@ -27,7 +25,6 @@ void main() {
       summary: weeks,
       overrides: [
         insightsConnectProvider.overrideWithValue((_) async => connects++),
-        premiumStatusProvider.overrideWithValue(premium),
       ],
     );
     return () => connects;
@@ -131,17 +128,5 @@ void main() {
       expect(find.textContaining(info), findsOneWidget);
       await close(tester);
     }
-  });
-
-  testWidgets('the Premium note shows only to users known not Premium', (
-    tester,
-  ) async {
-    const note = 'Premium feature, free for now';
-    await pump(tester, ConnectionStatus.connected, premium: false);
-    expect(find.text(note), findsOneWidget);
-    await pump(tester, ConnectionStatus.connected, premium: true);
-    expect(find.text(note), findsNothing);
-    await pump(tester, ConnectionStatus.connected);
-    expect(find.text(note), findsNothing);
   });
 }

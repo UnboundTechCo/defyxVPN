@@ -1,0 +1,66 @@
+// The account page: sign-out asked in a toast, and Delete account at the
+// foot.
+import 'package:defyx_vpn/core/tv/tv_support.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/account_confirm_dialogs.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/premium_logged_in.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'helpers/premium_page_harness.dart';
+
+void main() {
+  late SignedInAuth auth;
+
+  Future<AppLocalizations> open(WidgetTester tester) async {
+    auth = await pumpPremiumPage(
+      tester,
+      Consumer(
+        builder: (_, ref, _) =>
+            PremiumLoggedIn(ref: ref, email: 'user@example.com'),
+      ),
+    );
+    return AppLocalizations.of(tester.element(find.byType(PremiumLoggedIn)));
+  }
+
+  testWidgets('Delete account is grey, at the foot of the page', (
+    tester,
+  ) async {
+    final l10n = await open(tester);
+    final link = find.text(l10n.deleteAccount.toUpperCase());
+    expect(tester.getBottomLeft(link).dy, greaterThan(800));
+    expect(tester.widget<Text>(link).style!.color, const Color(0xFF8E8E93));
+  });
+
+  testWidgets('signing out asks in a toast, and says nothing after', (
+    tester,
+  ) async {
+    final l10n = await open(tester);
+    final signOut = find.text(l10n.signOut.toUpperCase());
+
+    await tester.tap(signOut);
+    await tester.pumpAndSettle();
+    expect(find.byType(SignOutDialog), findsNothing);
+    expect(find.textContaining(l10n.signOutTitle), findsOneWidget);
+    await tester.tap(find.text(l10n.cancel.toUpperCase()));
+    await tester.pumpAndSettle();
+    expect(auth.logouts, 0);
+
+    await tester.tap(signOut);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.confirm.toUpperCase()));
+    await tester.pumpAndSettle();
+    expect(auth.logouts, 1);
+    expect(find.text(l10n.signOutSuccess), findsNothing);
+  });
+
+  testWidgets('on TV signing out asks in a dialog', (tester) async {
+    TvSupport.debugIsTv = true;
+    addTearDown(() => TvSupport.debugIsTv = false);
+    final l10n = await open(tester);
+    await tester.tap(find.text(l10n.signOut.toUpperCase()));
+    await tester.pumpAndSettle();
+    expect(find.byType(SignOutDialog), findsOneWidget);
+  });
+}

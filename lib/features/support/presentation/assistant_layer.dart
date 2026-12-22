@@ -4,6 +4,7 @@ import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:defyx_vpn/features/support/application/assistant_panel.dart';
 import 'package:defyx_vpn/features/support/presentation/assistant_chat_panel.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/assistant_button.dart';
+import 'package:defyx_vpn/features/support/presentation/widgets/assistant_entry.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:flutter/material.dart';
@@ -23,6 +24,7 @@ class AssistantLayer extends ConsumerStatefulWidget {
     super.key,
     required this.visible,
     required this.keyboardOpen,
+    this.adShowing = false,
     this.signInGuest = guestSignIn,
   });
 
@@ -30,6 +32,10 @@ class AssistantLayer extends ConsumerStatefulWidget {
 
   /// The chat then sits just over the keyboard, the nav bar being hidden.
   final bool keyboardOpen;
+
+  /// The button and its hint then make room for the ad; the quick menu's
+  /// Support still opens the chat, and an open chat stays.
+  final bool adShowing;
   final GuestSignIn signInGuest;
 
   /// Lets a test see the first-run hint again.
@@ -99,7 +105,8 @@ class _AssistantLayerState extends ConsumerState<AssistantLayer> {
   }
 
   void _showHint() {
-    if (!mounted || !widget.visible || ref.read(assistantOpenProvider)) return;
+    if (!mounted || !widget.visible || widget.adShowing) return;
+    if (ref.read(assistantOpenProvider)) return;
     _hintTimer?.cancel();
     setState(() => _hint = true);
     _hintTimer = Timer(_hintTime, _hideHint);
@@ -132,10 +139,9 @@ class _AssistantLayerState extends ConsumerState<AssistantLayer> {
     final duration = AnimationService().adjustDuration(
       const Duration(milliseconds: 220),
     );
-    final buttonBottom = NavBarMetrics.assistantButtonBottom(context);
-    final buttonRight = NavBarMetrics.infoButtonMargin.w;
-    final buttonSize = NavBarMetrics.assistantButtonSize.w;
-    final panelBottom = widget.keyboardOpen ? 12.h : buttonBottom;
+    final panelBottom = widget.keyboardOpen
+        ? 12.h
+        : NavBarMetrics.assistantButtonBottom(context);
     final panelTop = MediaQuery.paddingOf(context).top + 16.h;
 
     return LayoutBuilder(
@@ -150,26 +156,12 @@ class _AssistantLayerState extends ConsumerState<AssistantLayer> {
                 onTap: () => _setOpen(false),
               ),
             ),
-          Positioned(
-            right: buttonRight,
-            bottom: buttonBottom,
-            child: AnimatedSwitcher(
+          Positioned.fill(
+            child: AssistantEntry(
+              showButton: !open && !widget.adShowing,
+              showHint: _hint && !open && !widget.adShowing,
               duration: duration,
-              transitionBuilder: assistantPop,
-              child: open
-                  ? const SizedBox.shrink()
-                  : AssistantButton(onTap: () => _setOpen(true)),
-            ),
-          ),
-          // Above the button, clear of it, and drawn over everything else.
-          Positioned(
-            right: buttonRight,
-            bottom: buttonBottom + buttonSize + 8.h,
-            child: AnimatedSwitcher(
-              duration: duration,
-              child: _hint && !open
-                  ? AssistantHint(onTap: () => _setOpen(true))
-                  : const SizedBox.shrink(),
+              onTap: () => _setOpen(true),
             ),
           ),
           Positioned(

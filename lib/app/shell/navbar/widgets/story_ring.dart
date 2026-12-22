@@ -84,14 +84,14 @@ class StoryRingPainter extends CustomPainter {
         end: Alignment.bottomCenter,
         colors: StoryRing.colors,
       ).createShader(rect);
+    // Inside the bounds, as Figma's inside stroke.
     final center = rect.center;
     if (!dashed) {
-      // Inside the bounds, as Figma's inside stroke.
       canvas.drawCircle(center, (size.width - stroke) / 2, paint);
       return;
     }
     paint.strokeCap = StrokeCap.round;
-    final radius = size.width / 2;
+    final radius = (size.width - stroke) / 2;
     final circle = Path()
       ..addOval(Rect.fromCircle(center: center, radius: radius));
     canvas.save();

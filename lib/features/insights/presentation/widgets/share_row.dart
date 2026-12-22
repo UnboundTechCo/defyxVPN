@@ -13,11 +13,15 @@ class ShareRow extends StatelessWidget {
     required this.name,
     required this.fraction,
     required this.time,
+    required this.color,
   });
 
   final String name;
   final double fraction;
   final String time;
+
+  /// The bar's color.
+  final Color color;
 
   /// The distance from one row to the next.
   static const double pitch = 19;
@@ -45,7 +49,7 @@ class ShareRow extends StatelessWidget {
                     ),
                     height: height,
                     decoration: BoxDecoration(
-                      color: InsightsStyle.bar,
+                      color: color,
                       borderRadius: BorderRadius.circular(height / 2),
                     ),
                   ),

@@ -808,6 +808,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get premiumLetsExplore => 'LET\'S EXPLORE';
 
   @override
+  String get premiumUserArea => 'USER AREA';
+
+  @override
+  String get premiumLandingHeadlineActive => 'UNLOCKED';
+
+  @override
+  String get premiumLandingDescriptionActive =>
+      'Your Premium subscription is active. Enjoy dedicated servers, preferred locations, an ad-free experience, and support from our AI assistant and team';
+
+  @override
+  String get premiumLandingDescriptionActiveNoAssistant =>
+      'Your Premium subscription is active. Enjoy dedicated servers, preferred locations, an ad-free experience, and support from our team';
+
+  @override
   String get nextConfigAction => 'NEXT';
 
   @override

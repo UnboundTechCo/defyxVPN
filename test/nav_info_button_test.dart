@@ -31,12 +31,16 @@ void main() {
     addTearDown(focus.dispose);
   });
 
-  Future<void> pump(WidgetTester tester, FakeSecureStorage storage) async {
+  Future<void> pump(
+    WidgetTester tester,
+    FakeSecureStorage storage, {
+    List<Hint> hints = const [_tip],
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           secureStorageProvider.overrideWithValue(storage),
-          selectedHintsProvider.overrideWith((ref) async => [_tip]),
+          selectedHintsProvider.overrideWith((ref) async => hints),
         ],
         child: ScreenUtilInit(
           designSize: const Size(393, 852),
@@ -91,5 +95,50 @@ void main() {
     await tester.pump();
     expect(menuOpened, 1);
     expect(find.byType(StoryViewer), findsNothing);
+  });
+
+  group('held for a few seconds', () {
+    Future<void> hold(WidgetTester tester, Duration time) async {
+      final finger = await tester.startGesture(
+        tester.getCenter(find.byType(NavInfoButton)),
+      );
+      await tester.pump(time);
+      await finger.up();
+      await tester.pump(NavInfoButton.openingTime);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump();
+    }
+
+    FakeSecureStorage marked(String marks) =>
+        FakeSecureStorage()..values['story_marks'] = marks;
+    const long = Duration(milliseconds: 2100);
+
+    testWidgets('it opens the stories already seen', (tester) async {
+      await pump(tester, marked('{"seen":["c1"]}'));
+      await hold(tester, long);
+      expect(find.byType(StoryViewer), findsOneWidget);
+      expect(find.text(_tip.message), findsOneWidget);
+      expect(menuOpened, 0);
+    });
+
+    testWidgets('a shorter press opens the menu', (tester) async {
+      await pump(tester, marked('{"seen":["c1"]}'));
+      await hold(tester, const Duration(seconds: 1));
+      expect(find.byType(StoryViewer), findsNothing);
+      expect(menuOpened, 1);
+    });
+
+    for (final (name, marks, hints) in [
+      ('none seen yet', '{}', const [_tip]),
+      ('the seen one is muted', '{"seen":["c1"],"muted":["c1"]}', const [_tip]),
+      ('the seen one is no longer listed', '{"seen":["c1"]}', const <Hint>[]),
+    ]) {
+      testWidgets('nothing opens: $name', (tester) async {
+        await pump(tester, marked(marks), hints: hints);
+        await hold(tester, long);
+        expect(find.byType(StoryViewer), findsNothing);
+        expect(menuOpened, 0);
+      });
+    }
   });
 }
