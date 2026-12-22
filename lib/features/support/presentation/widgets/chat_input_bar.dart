@@ -74,6 +74,8 @@ class _ChatInputBarState extends State<ChatInputBar> {
             cursorColor: ChatColors.ink,
             decoration: InputDecoration(
               hintText: l10n.assistantInputHint,
+              // One line, like the empty field: a long hint ends in "…".
+              hintMaxLines: 1,
               hintStyle: TextStyle(
                 color: ChatColors.inkMuted,
                 fontSize: fontSize,

@@ -1288,11 +1288,11 @@
   "@assistantTitle": {
     "description": "Name of the in-app support chat; the label of its round button on the home screen"
   },
-  "assistantGreeting": "You can describe the issue you're experiencing so we can guide you.",
+  "assistantGreeting": "Describe your issue in one message: what's wrong, what you've tried, and which connection method you use. One complete message gets you the best answer, fastest.",
   "@assistantGreeting": {
     "description": "The assistant's first message, over every chat"
   },
-  "assistantInputHint": "Write something…",
+  "assistantInputHint": "Your whole question, in one message…",
   "@assistantInputHint": {
     "description": "Hint in the chat's text field"
   },
@@ -1835,5 +1835,17 @@
   "confirm": "Confirm",
   "@confirm": {
     "description": "Button that goes ahead with what a toast asks, such as clearing the Insights history"
+  },
+  "assistantInLine": "Lots of questions right now. You're number {position} in line, {minutes, plural, =1{about a minute} other{about {minutes} minutes}} to go. You can close the chat: your answer will be here.",
+  "@assistantInLine": {
+    "description": "In place of the typing dots while the question waits in line for the assistant",
+    "placeholders": {
+      "position": {"type": "int"},
+      "minutes": {"type": "num", "format": "compact"}
+    }
+  },
+  "assistantInLineFree": "Premium users' questions are answered first.",
+  "@assistantInLineFree": {
+    "description": "Added under the place in line for users without Premium"
   }
 }

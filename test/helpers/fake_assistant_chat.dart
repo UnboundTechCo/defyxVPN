@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/features/support/domain/chat_line.dart';
 import 'dart:async';
 
 import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
@@ -14,11 +15,13 @@ AssistantChat chatOf(
   bool waiting = false,
   ChatTicket? ticket,
   bool enabled = true,
+  ChatLine? line,
 }) => AssistantChat(
   enabled: enabled,
   waiting: waiting,
   ticket: ticket,
   messages: messages,
+  line: line,
 );
 
 UserEntry question(int id, String text) =>

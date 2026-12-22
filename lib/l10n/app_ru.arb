@@ -250,8 +250,8 @@
   "nextConfigAction": "СЛЕДУЮЩИЙ",
   "nextConfig": "{action} КОНФИГ",
   "assistantTitle": "Ассистент Defyx",
-  "assistantGreeting": "Опишите проблему, и мы подскажем, что делать.",
-  "assistantInputHint": "Напишите что-нибудь…",
+  "assistantGreeting": "Опишите проблему одним сообщением: что случилось, что вы уже пробовали и какой способ подключения используете. Одно полное сообщение — самый быстрый путь к хорошему ответу.",
+  "assistantInputHint": "Весь вопрос одним сообщением…",
   "assistantSend": "Отправить",
   "assistantTyping": "Печатает…",
   "assistantHeld": "Здесь нужен сотрудник нашей команды. Откройте тикет, и вам ответят здесь.",
@@ -367,5 +367,7 @@
   "insightsTitleLocationFailed": "Ваше местоположение видно",
   "insightsTitleIpHiddenPassed": "Ваш IP скрыт",
   "insightsTitleIpHiddenFailed": "Ваш IP виден",
-  "confirm": "Подтвердить"
+  "confirm": "Подтвердить",
+  "assistantInLine": "Сейчас много вопросов. Вы {position}-й в очереди, осталось примерно {minutes} мин. Можно закрыть чат: ответ будет здесь.",
+  "assistantInLineFree": "На вопросы пользователей премиума отвечаем в первую очередь."
 }

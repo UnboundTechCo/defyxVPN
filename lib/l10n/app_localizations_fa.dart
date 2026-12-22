@@ -812,10 +812,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get assistantGreeting =>
-      'مشکلی که داری رو توضیح بده تا راهنماییت کنیم.';
+      'مشکلت رو تو یه پیام کامل بنویس: چی شده، چی امتحان کردی و از کدوم روش اتصال استفاده می‌کنی. یه پیام کامل یعنی جواب بهتر و سریع‌تر.';
 
   @override
-  String get assistantInputHint => 'یه چیزی بنویس…';
+  String get assistantInputHint => 'کل سؤالت رو تو یه پیام بنویس…';
 
   @override
   String get assistantSend => 'ارسال';
@@ -1213,4 +1213,18 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get confirm => 'تأیید';
+
+  @override
+  String assistantInLine(int position, num minutes) {
+    final intl.NumberFormat minutesNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return 'الان سؤال زیاده. نفر $position صفی، حدود $minutesString دقیقه دیگه نوبتت می‌شه. می‌تونی چت رو ببندی؛ جوابت همین‌جا می‌مونه.';
+  }
+
+  @override
+  String get assistantInLineFree =>
+      'سؤالای کاربرای پریمیوم زودتر جواب می‌گیرن.';
 }

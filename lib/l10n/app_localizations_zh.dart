@@ -785,10 +785,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get assistantTitle => 'Defyx 助手';
 
   @override
-  String get assistantGreeting => '描述您遇到的问题，我们会为您提供指导。';
+  String get assistantGreeting =>
+      '请用一条消息描述您的问题：出了什么问题、您尝试过什么、使用的是哪种连接方式。一条完整的消息能让您更快得到更好的回答。';
 
   @override
-  String get assistantInputHint => '写点什么…';
+  String get assistantInputHint => '用一条消息写下您的完整问题…';
 
   @override
   String get assistantSend => '发送';
@@ -1162,4 +1163,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get confirm => '确认';
+
+  @override
+  String assistantInLine(int position, num minutes) {
+    final intl.NumberFormat minutesNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return '现在提问的人很多。您排在第 $position 位，大约还需 $minutesString 分钟。可以先关闭聊天，回答会保存在这里。';
+  }
+
+  @override
+  String get assistantInLineFree => '高级版用户的问题会优先回答。';
 }

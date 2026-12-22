@@ -1599,13 +1599,13 @@ abstract class AppLocalizations {
   /// The assistant's first message, over every chat
   ///
   /// In en, this message translates to:
-  /// **'You can describe the issue you\'re experiencing so we can guide you.'**
+  /// **'Describe your issue in one message: what\'s wrong, what you\'ve tried, and which connection method you use. One complete message gets you the best answer, fastest.'**
   String get assistantGreeting;
 
   /// Hint in the chat's text field
   ///
   /// In en, this message translates to:
-  /// **'Write something…'**
+  /// **'Your whole question, in one message…'**
   String get assistantInputHint;
 
   /// Label of the chat's send button
@@ -2303,6 +2303,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm'**
   String get confirm;
+
+  /// In place of the typing dots while the question waits in line for the assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Lots of questions right now. You\'re number {position} in line, {minutes, plural, =1{about a minute} other{about {minutes} minutes}} to go. You can close the chat: your answer will be here.'**
+  String assistantInLine(int position, num minutes);
+
+  /// Added under the place in line for users without Premium
+  ///
+  /// In en, this message translates to:
+  /// **'Premium users\' questions are answered first.'**
+  String get assistantInLineFree;
 }
 
 class _AppLocalizationsDelegate

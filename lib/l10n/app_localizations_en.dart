@@ -820,10 +820,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantGreeting =>
-      'You can describe the issue you\'re experiencing so we can guide you.';
+      'Describe your issue in one message: what\'s wrong, what you\'ve tried, and which connection method you use. One complete message gets you the best answer, fastest.';
 
   @override
-  String get assistantInputHint => 'Write something…';
+  String get assistantInputHint => 'Your whole question, in one message…';
 
   @override
   String get assistantSend => 'Send';
@@ -1222,4 +1222,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirm => 'Confirm';
+
+  @override
+  String assistantInLine(int position, num minutes) {
+    final intl.NumberFormat minutesNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'about $minutesString minutes',
+      one: 'about a minute',
+    );
+    return 'Lots of questions right now. You\'re number $position in line, $_temp0 to go. You can close the chat: your answer will be here.';
+  }
+
+  @override
+  String get assistantInLineFree =>
+      'Premium users\' questions are answered first.';
 }

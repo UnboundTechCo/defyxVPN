@@ -250,8 +250,8 @@
   "nextConfigAction": "下一个",
   "nextConfig": "{action}配置",
   "assistantTitle": "Defyx 助手",
-  "assistantGreeting": "描述您遇到的问题，我们会为您提供指导。",
-  "assistantInputHint": "写点什么…",
+  "assistantGreeting": "请用一条消息描述您的问题：出了什么问题、您尝试过什么、使用的是哪种连接方式。一条完整的消息能让您更快得到更好的回答。",
+  "assistantInputHint": "用一条消息写下您的完整问题…",
   "assistantSend": "发送",
   "assistantTyping": "正在输入…",
   "assistantHeld": "这个问题需要我们团队的人员处理。请提交工单，他们会在这里回复您。",
@@ -367,5 +367,7 @@
   "insightsTitleLocationFailed": "你的位置已暴露",
   "insightsTitleIpHiddenPassed": "你的 IP 已隐藏",
   "insightsTitleIpHiddenFailed": "你的 IP 已暴露",
-  "confirm": "确认"
+  "confirm": "确认",
+  "assistantInLine": "现在提问的人很多。您排在第 {position} 位，大约还需 {minutes} 分钟。可以先关闭聊天，回答会保存在这里。",
+  "assistantInLineFree": "高级版用户的问题会优先回答。"
 }
