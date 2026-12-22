@@ -28,18 +28,27 @@ launch when recommended).
 An optional update only downloads after the user taps **Update now**, and
 the dialog shows the download size first. A required one starts at once;
 its button shows the progress. When anything in the app's own flow fails
-(no FlowLine entry, every mirror down, a hash that doesn't match, a file it
-can't write), the download page opens instead.
+(no FlowLine entry, GitHub unreachable, a hash that doesn't match, a file
+it can't write), the download page opens instead.
 
 The download goes through the tunnel while the VPN is connected (Dart HTTP
-uses the local proxy then), resumes after a cut, and tries the mirrors in
-order. Files are kept in the app's support folder under `updates/`; older
+uses the local proxy then) and resumes after a cut. Files are kept in the app's support folder under `updates/`; older
 ones are deleted.
 
 ## FlowLine: `downloads`
 
 Keyed by store like `version`. Only `github` is read today. Additive: older
 app versions ignore it.
+
+Nobody writes it by hand. Every run of defyxAPI's builder (every 30 minutes)
+reads GitHub's latest release, the same one `version.github` comes from,
+and writes `downloads.github` into the `test` and `v5` APIs
+(defyxAPI `helpers/selfUpdateDownloads.php`). There are no mirrors: every
+file comes from the GitHub release. So the files appear once a release is
+made latest, which the admin panel's "Promote to GitHub" does
+(`.github/workflows/promote.yml`, destination `github`). That step refuses a
+release that lacks any of the files below
+(`.github/scripts/stores/self_update_files.mjs`).
 
 ```json
 "downloads": {
@@ -48,7 +57,6 @@ app versions ignore it.
     "files": {
       "android-arm64-v8a": {
         "urls": [
-          "https://mirror-one.example/DefyxVPN-Android-arm64-v8a.apk",
           "https://github.com/UnboundTechCo/defyxVPN/releases/download/v6.7.0/DefyxVPN-Android-arm64-v8a.apk"
         ],
         "sha256": "<64 lower-case hex digits>",
@@ -59,13 +67,14 @@ app versions ignore it.
 }
 ```
 
-- `version` must be the same as `version.github`; the app installs only a
+- `version` is the same as `version.github`; the app installs only a
   version newer than its own.
-- `urls`: tried in order; only `https` is used. Put mirrors that work in
-  Iran first; GitHub downloads are slow and often blocked there.
-- `sha256` and `size` are of the exact file. FlowLine is signed and DXcore
-  checks it, so the hash can be trusted even when a mirror can't: a file
-  that doesn't match is thrown away.
+- `urls`: the file's GitHub release download. The app reads it as a list
+  and only uses `https`; the builder writes one URL.
+- `sha256` and `size` are GitHub's own digest and size of the file. FlowLine
+  is signed and DXcore checks it, so the hash can be trusted: a file that
+  doesn't match is thrown away. A release file without a digest is left
+  out.
 
 | Key | Release file |
 | --- | --- |
@@ -75,13 +84,6 @@ app versions ignore it.
 | `android-universal` | `DefyxVPN-Android-universal.apk` (used when no ABI matches) |
 | `windows-x64-installer` | `DefyxVPN-Windows-Installer-x64.exe` |
 | `linux-x64-appimage` | `DefyxVPN-Linux.AppImage` |
-
-Get the hash and size of each file with:
-
-```sh
-sha256sum DefyxVPN-Android-arm64-v8a.apk
-stat -c %s DefyxVPN-Android-arm64-v8a.apk   # macOS: stat -f %z
-```
 
 A missing key just means that platform opens the download page.
 
@@ -98,6 +100,6 @@ A missing key just means that platform opens the download page.
 
 - Play: only a build installed from Play runs the in-app flow; use internal
   app sharing or the internal track with a higher version available.
-- GitHub builds: point a test FlowLine's `downloads.github` at a newer build
-  and check required, optional, a bad hash (falls back to the page), a cut
+- GitHub builds: install a build older than the latest GitHub release
+  (its FlowLine then lists the newer files) and check required, optional, a bad hash (falls back to the page), a cut
   download (resumes), and on Android the "allow installs" round trip.
