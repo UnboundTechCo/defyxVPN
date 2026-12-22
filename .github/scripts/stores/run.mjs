@@ -1,0 +1,51 @@
+import { StoreError } from './http.mjs'
+
+const STORE_OF = {
+  play_phone: 'play', play_tv: 'play', ios: 'apple', macos: 'apple', microsoft: 'microsoft', github: 'github'
+}
+
+/** Destinations handled in one go: both Play apps share a submission. */
+export const groupsOf = (list) => {
+  const destinations = [...new Set((list ?? '').split(',').map((name) => name.trim()).filter(Boolean))]
+  if (destinations.length === 0) throw new Error('No destination given')
+  const groups = []
+  for (const destination of destinations) {
+    if (!Object.hasOwn(STORE_OF, destination)) throw new Error(`Unknown destination ${destination}`)
+    const store = STORE_OF[destination]
+    const play = store === 'play' && groups.find((group) => group.store === 'play')
+    if (play) play.destinations.push(destination)
+    else groups.push({ store, destinations: [destination] })
+  }
+  return groups
+}
+
+/** What may be said in public: our own messages, else only the kind of error. */
+const describe = (error) => (error instanceof StoreError ? error.message : `${error.name} while talking to the store`)
+
+/** Acts on each group, then reads every destination's state. One store's failure leaves the others alone. */
+export const run = async ({ groups, connect, act, status }) => {
+  const results = []
+  for (const { store, destinations } of groups) {
+    let client = null
+    let failure = null
+    try {
+      client = await connect[store]()
+      await act[store]?.(client, destinations)
+    } catch (error) {
+      failure = describe(error)
+    }
+    for (const destination of destinations) {
+      let state = { state: 'unknown' }
+      let problem = failure
+      if (client) {
+        try {
+          state = await status[store](client, destination)
+        } catch (error) {
+          problem ??= describe(error)
+        }
+      }
+      results.push({ destination, ...state, ...(problem && { error: problem }) })
+    }
+  }
+  return results
+}
