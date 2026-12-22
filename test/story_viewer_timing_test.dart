@@ -104,6 +104,19 @@ void main() {
     expect(_hint, findsOneWidget);
   });
 
+  testWidgets('a story keeps its time when the system turns animations off '
+      '(Android: Remove animations, animation scale off)', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await _pump(tester, storageWithPauseLearned());
+
+    await run(tester, _a.duration - const Duration(milliseconds: 500));
+    expect(find.text(splitTunnelTip), findsOneWidget);
+    await run(tester, const Duration(seconds: 1));
+    expect(find.text('Safer. More private.'), findsOneWidget);
+  });
+
   testWidgets('no time runs while the stories come in', (tester) async {
     tester.view.physicalSize = const Size(393, 852);
     tester.view.devicePixelRatio = 1;

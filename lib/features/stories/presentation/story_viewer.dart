@@ -43,10 +43,14 @@ class StoryViewer extends ConsumerStatefulWidget {
 
 class _StoryViewerState extends ConsumerState<StoryViewer>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _progress = AnimationController(vsync: this)
-    ..addStatusListener((status) {
-      if (status == AnimationStatus.completed) _go(_index + 1);
-    });
+  // Keeps its time when the system turns animations off (normal: 5%).
+  late final AnimationController _progress =
+      AnimationController(
+        vsync: this,
+        animationBehavior: AnimationBehavior.preserve,
+      )..addStatusListener((status) {
+        if (status == AnimationStatus.completed) _go(_index + 1);
+      });
   final FocusNode _pageFocus = FocusNode(debugLabel: 'story page');
   final FocusNode _likeFocus = FocusNode(debugLabel: 'story like');
   late final List<Story> _stories = [...widget.stories];
