@@ -53,7 +53,9 @@ jobs:
           fi
 
       - name: Release scripts
-        run: bash .github/scripts/dxcore_lock_status_test.sh
+        run: |
+          bash .github/scripts/dxcore_lock_status_test.sh
+          node --test .github/scripts/stores/tests/*.test.mjs
 
       - name: File length (max 200 lines)
         run: dart run tool/check_file_length.dart
