@@ -1,5 +1,6 @@
 import 'dart:collection';
 
+import 'package:defyx_vpn/core/logging/log_redactor.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 /// The app's log: the core's progress messages and the app's own lines, for
@@ -11,6 +12,9 @@ import 'package:package_info_plus/package_info_plus.dart';
 /// D-pad key events (which wait for Dart's answer) past the ANR limit. Lines
 /// now go into a bounded list, and readers ask for what is new since their
 /// last look ([linesSince]).
+///
+/// Users copy and share this log, so each line is stored redacted
+/// ([redactLog]): no home folder names, addresses, host names or keys.
 class Log {
   Log._internal();
   static final Log _instance = Log._internal();
@@ -46,7 +50,7 @@ class Log {
   void addLog(String log) {
     for (final line in log.split('\n')) {
       if (line.isEmpty) continue;
-      _lines.addLast(line);
+      _lines.addLast(redactLog(line));
       _added++;
     }
     while (_lines.length > maxLines) {
