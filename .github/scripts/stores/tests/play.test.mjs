@@ -34,6 +34,7 @@ test('phone and TV go in one submission that never cancels a review', async () =
   ])
   assert.equal(tv.track, 'tv:production')
   assert.deepEqual(tv.releases[0].versionCodes, ['1000367'])
+  assert.equal(tv.releases[0].status, 'completed')
   assert.deepEqual(store.sent('POST', '/edits/e1:commit').map((c) => c.path), [
     '/edits/e1:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW'
   ])
