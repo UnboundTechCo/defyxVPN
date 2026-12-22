@@ -12,10 +12,12 @@ abstract interface class HomeUiPort {
 
   /// Shows the update dialog [checkForUpdate] asks for: always when the
   /// update is required, else as often as its reminder rules allow.
+  /// [beforeInstall] runs before an installer replaces the app on desktop.
   Future<void> checkForUpdates(
     BuildContext context,
-    Future<UpdateCheck> Function() checkForUpdate,
-  );
+    Future<UpdateCheck> Function() checkForUpdate, {
+    Future<void> Function()? beforeInstall,
+  });
 
   /// Shows [notification] until the user closes it.
   Future<void> showNotification(

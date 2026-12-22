@@ -91,6 +91,11 @@ class MainScreenLogic {
     }
   }
 
+  /// Ends the VPN before an installer replaces the app (desktop): the
+  /// normal disconnect also resets the system proxy it set.
+  Future<void> disconnectBeforeUpdate() =>
+      VPN(ProviderScope.containerOf(ref.context)).disconnectIfRunning(ref);
+
   Future<UpdateCheck> checkForUpdate() async {
     final storage = ref.read(secureStorageProvider);
 

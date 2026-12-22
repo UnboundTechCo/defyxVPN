@@ -1,8 +1,9 @@
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/core/tv/tv_support.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:defyx_vpn/features/app_update/presentation/update_feature_item.dart';
+import 'package:defyx_vpn/features/app_update/presentation/update_now_button.dart';
 import 'package:defyx_vpn/features/app_update/domain/update_type.dart';
 
 class CustomUpdateDialog {
@@ -10,6 +11,8 @@ class CustomUpdateDialog {
     BuildContext context, {
     required UpdateType updateType,
     required VoidCallback onUpdate,
+    required ValueListenable<double?> progress,
+    int? downloadBytes,
     List<dynamic>? features,
     String? description,
   }) {
@@ -93,30 +96,17 @@ class CustomUpdateDialog {
                           ),
                         ),
                       ],
-                      SizedBox(height: 20.h),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 44.h,
-                        child: ElevatedButton(
-                          autofocus: TvSupport.isTv,
-                          onPressed: onUpdate,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF21AD86),
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8.r),
-                            ),
+                      if (downloadBytes != null) ...[
+                        SizedBox(height: 12.h),
+                        Text(
+                          AppLocalizations.of(context).updateDownloadSize(
+                            (downloadBytes / (1024 * 1024)).toStringAsFixed(1),
                           ),
-                          child: Text(
-                            AppLocalizations.of(context).updateNow,
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                          style: TextStyle(fontSize: 13.sp, color: Colors.grey),
                         ),
-                      ),
+                      ],
+                      SizedBox(height: 20.h),
+                      UpdateNowButton(onUpdate: onUpdate, progress: progress),
                       if (updateType == UpdateType.optional) ...[
                         SizedBox(height: 8.h),
                         SizedBox(

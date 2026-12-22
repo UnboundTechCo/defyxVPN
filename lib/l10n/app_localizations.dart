@@ -738,6 +738,24 @@ abstract class AppLocalizations {
   /// **'To continue using Defyx, please update to the latest version. This update includes critical improvements and is required for app functionality.'**
   String get updateRequiredMessage;
 
+  /// Update dialog: how much the update downloads, in megabytes
+  ///
+  /// In en, this message translates to:
+  /// **'Download size: {size} MB'**
+  String updateDownloadSize(String size);
+
+  /// Toast when the app starts downloading an optional update itself
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the update. We\'ll let you know when it\'s ready.'**
+  String get updateDownloading;
+
+  /// Update button label while the app downloads the update
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading… {percent}%'**
+  String updateDownloadProgress(int percent);
+
   /// Toast after an in-app update finished downloading in the background
   ///
   /// In en, this message translates to:

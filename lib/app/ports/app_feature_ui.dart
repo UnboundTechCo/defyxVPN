@@ -22,8 +22,13 @@ class AppFeatureUi implements HomeUiPort, SettingsUiPort {
   @override
   Future<void> checkForUpdates(
     BuildContext context,
-    Future<UpdateCheck> Function() checkForUpdate,
-  ) => UpdateDialogHandler.checkAndShowUpdates(context, checkForUpdate);
+    Future<UpdateCheck> Function() checkForUpdate, {
+    Future<void> Function()? beforeInstall,
+  }) => UpdateDialogHandler.checkAndShowUpdates(
+    context,
+    checkForUpdate,
+    beforeInstall: beforeInstall,
+  );
 
   @override
   Future<void> showNotification(

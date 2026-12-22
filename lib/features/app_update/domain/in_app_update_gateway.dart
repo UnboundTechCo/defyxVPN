@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// What the store says about installing an update from inside the app.
 enum InAppUpdateState {
   /// No in-app update: none is out, or the store can't run one here.
@@ -29,9 +31,17 @@ enum UpdateStep {
   openedStore,
 }
 
-/// A store's in-app update flow, such as Google Play's.
+/// An update flow inside the app: Google Play's, or the app's own for
+/// builds installed outside a store.
 abstract interface class InAppUpdateGateway {
   Future<InAppUpdateState> check();
+
+  /// The download's progress from 0 to 1 while the app itself downloads;
+  /// null otherwise (Play shows its own).
+  ValueListenable<double?> get progress;
+
+  /// The size in bytes the user will download, when the app knows it.
+  Future<int?> downloadSize();
 
   /// Installs now, blocking the app until done (Play "immediate").
   Future<UpdateStep> installNow();
@@ -40,5 +50,5 @@ abstract interface class InAppUpdateGateway {
   Future<UpdateStep> download();
 
   /// Restarts the app into the downloaded update.
-  Future<void> installDownloaded();
+  Future<UpdateStep> installDownloaded();
 }
