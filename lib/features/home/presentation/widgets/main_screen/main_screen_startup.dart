@@ -96,7 +96,11 @@ class MainScreenStartup {
     if (context.mounted) {
       _ref
           .read(homeUiPortProvider)
-          .checkForUpdates(context, _logic.checkForUpdate);
+          .checkForUpdates(
+            context,
+            _logic.checkForUpdate,
+            beforeInstall: _logic.disconnectBeforeUpdate,
+          );
     }
   }
 

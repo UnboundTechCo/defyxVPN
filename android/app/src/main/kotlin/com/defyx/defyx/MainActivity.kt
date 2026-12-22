@@ -106,7 +106,7 @@ class MainActivity : FlutterActivity() {
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "com.defyx.crash_events")
                 .setStreamHandler(CrashStreamHandler())
         
-        BatteryChannel.register(this, flutterEngine.dartExecutor.binaryMessenger)
+        AppChannels.register(this, flutterEngine.dartExecutor.binaryMessenger)
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, VIBRATION_CHANNEL).setMethodCallHandler {
                 call, result ->

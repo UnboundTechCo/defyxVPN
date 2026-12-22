@@ -53,6 +53,29 @@ void main() {
       expect(settingsSaved, 1);
     });
 
+    test('keeps only this store\'s update files', () async {
+      Map<String, Object> filesOf(String version) => {
+        'version': version,
+        'files': {'windows-x64-installer': <String, Object>{}},
+      };
+      await saver.savePayload({
+        'version': {'appleStore': '2.0.0', 'github': '6.7.0'},
+        'downloads': {
+          'github': filesOf('6.7.0'),
+          'appleStore': filesOf('2.0.0'),
+        },
+      });
+      // This build is an App Store one: its entry is under appleStore.
+      final version = jsonDecode(storage.values[apiVersionParametersKey]!);
+      expect(version['downloads'], filesOf('2.0.0'));
+
+      await saver.savePayload({
+        'version': {'appleStore': '2.0.0'},
+      });
+      final without = jsonDecode(storage.values[apiVersionParametersKey]!);
+      expect(without['downloads'], isNull);
+    });
+
     test('a payload without settings or tips saves empty settings', () async {
       await saver.savePayload({});
       expect(jsonDecode(storage.values[flowlineSettingsKey]!), isEmpty);

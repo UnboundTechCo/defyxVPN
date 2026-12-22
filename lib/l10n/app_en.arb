@@ -535,6 +535,38 @@
     "description": "Update dialog message - mandatory update"
   },
 
+  "updateDownloadSize": "Download size: {size} MB",
+  "@updateDownloadSize": {
+    "description": "Update dialog: how much the update downloads, in megabytes",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "42.5"
+      }
+    }
+  },
+  "updateDownloading": "Downloading the update. We'll let you know when it's ready.",
+  "@updateDownloading": {
+    "description": "Toast when the app starts downloading an optional update itself"
+  },
+  "updateDownloadProgress": "Downloading… {percent}%",
+  "@updateDownloadProgress": {
+    "description": "Update button label while the app downloads the update",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "updateReadyToInstall": "Update downloaded. Restart Defyx to install it.",
+  "@updateReadyToInstall": {
+    "description": "Toast after an in-app update finished downloading in the background"
+  },
+  "updateRestart": "Restart",
+  "@updateRestart": {
+    "description": "Toast action that restarts the app to install a downloaded update"
+  },
   "updateNow": "Update now",
   "@updateNow": {
     "description": "Update dialog button - update action"

@@ -63,7 +63,11 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     if (mounted) {
       ref
           .read(homeUiPortProvider)
-          .checkForUpdates(context, _logic.checkForUpdate);
+          .checkForUpdates(
+            context,
+            _logic.checkForUpdate,
+            beforeInstall: _logic.disconnectBeforeUpdate,
+          );
     }
   }
 
