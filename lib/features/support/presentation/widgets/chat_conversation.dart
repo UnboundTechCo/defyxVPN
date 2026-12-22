@@ -68,7 +68,16 @@ class ChatConversation extends StatelessWidget {
           onGetPremium: onGetPremium,
         ),
       for (final text in view.outbox) UserBubble(text: text, pending: true),
-      if (chat.waiting)
+      if (chat.line case final line?)
+        AssistantMessage(
+          key: const ValueKey('chat-line'),
+          text: [
+            l10n.assistantInLine(line.position, line.minutes),
+            if (!tickets) l10n.assistantInLineFree,
+          ].join(' '),
+          muted: true,
+        )
+      else if (chat.waiting)
         AssistantMessage(
           key: const ValueKey('chat-typing'),
           text: l10n.assistantTyping,

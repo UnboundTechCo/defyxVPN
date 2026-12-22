@@ -78,7 +78,7 @@ void main() {
       premiumRouter(DefyxVPNRoutes.premium.route),
       loggedIn: false,
     );
-    expect(find.text('AI SUPPORT ASSISTANT'), findsNothing);
+    expect(find.text('PRIORITY AI SUPPORT'), findsNothing);
     expect(find.text('SUPPORT TICKETS'), findsNothing);
     expect(find.text('CONNECTION INSIGHTS'), findsNothing);
     expect(find.textContaining('AI assistant'), findsNothing);
