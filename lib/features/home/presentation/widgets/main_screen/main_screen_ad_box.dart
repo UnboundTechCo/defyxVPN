@@ -1,4 +1,5 @@
 import 'package:defyx_vpn/core/platform/animation_service.dart';
+import 'package:defyx_vpn/shared/widgets/gradient_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -60,9 +61,9 @@ class HeaderShadow extends StatelessWidget {
           const Duration(milliseconds: 300),
         ),
         opacity: visible ? 1.0 : 0.0,
-        child: Container(
+        child: SizedBox(
           height: 150.h,
-          decoration: BoxDecoration(
+          child: GradientBox(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
