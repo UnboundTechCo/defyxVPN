@@ -57,7 +57,11 @@ export const withRelease = (releases, release, fraction) => {
   return [{ ...release, status: 'inProgress', userFraction: fraction }, ...full]
 }
 
-/** Puts the build on the track of every destination given, in one submission. */
+/**
+ * Puts the build on the track of every destination given, in one submission: a
+ * second one would have to wait for the first one's review. The share is the
+ * phone's; TV always goes to everyone.
+ */
 export const promotePlay = async (play, destinations, { version, build, track, fraction, notes }) => {
   await inEdit(play, async (edit) => {
     const { bundles = [] } = (await play('GET', `${edit}/bundles`)) ?? {}
@@ -71,7 +75,7 @@ export const promotePlay = async (play, destinations, { version, build, track, f
       const current = await play('GET', `${edit}${path(name)}`)
       const releaseNotes = listings.map(({ language }) => ({ language, text: notesFor(notes, language) }))
       const release = { name: version, versionCodes: [code], releaseNotes }
-      const releases = withRelease(current.releases ?? [], release, fraction)
+      const releases = withRelease(current.releases ?? [], release, isTv(destination) ? 1 : fraction)
       await play('PUT', `${edit}${path(name)}`, { track: name, releases })
     }
   })

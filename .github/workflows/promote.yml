@@ -32,7 +32,7 @@ on:
         type: string
         default: production
       fraction:
-        description: "Google Play: share of users, above 0 and at most 1"
+        description: "Google Play phone app: share of users, above 0 and at most 1. TV always goes to everyone."
         type: string
         default: "1"
       phased:
