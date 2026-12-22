@@ -5,10 +5,36 @@ import 'package:defyx_vpn/shared/widgets/buttons/round_close_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// The Premium page's top row: the close button on the left and the title
-/// in the middle. The button stays on the left in RTL locales too, as menus
-/// never change sides. On touch screens it fades out as the page scrolls
-/// ([scroll]); on TV, where focus starts on it, it stays.
+/// The top row of both Premium pages: [leading] on the left and the title in
+/// the middle, at the same height whatever [leading] is. [leading] stays on
+/// the left in RTL locales too, as menus never change sides.
+class PremiumHeader extends StatelessWidget {
+  const PremiumHeader({super.key, required this.title, required this.leading});
+
+  final String title;
+  final Widget leading;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        // Full width, so the title is centred on the page.
+        SizedBox(
+          width: double.infinity,
+          child: Center(heightFactor: 1, child: PremiumHeading(title: title)),
+        ),
+        Positioned.fill(
+          child: Align(alignment: Alignment.centerLeft, child: leading),
+        ),
+      ],
+    );
+  }
+}
+
+/// The landing page's top row, with the close button. On touch screens the
+/// button fades out as the page scrolls ([scroll]); on TV, where focus
+/// starts on it, it stays.
 class PremiumLandingHeader extends StatelessWidget {
   const PremiumLandingHeader({
     super.key,
@@ -23,28 +49,19 @@ class PremiumLandingHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: FadeOnScroll(
-              scroll: scroll,
-              distance: 32.h,
-              enabled: !TvSupport.isTv,
-              // The nav bar is covered here, so on TV focus starts on it.
-              child: RoundCloseButton(
-                key: const ValueKey('premium-close'),
-                onTap: onClose,
-                autofocus: TvSupport.isTv,
-              ),
-            ),
-          ),
+    return PremiumHeader(
+      title: title,
+      leading: FadeOnScroll(
+        scroll: scroll,
+        distance: 32.h,
+        enabled: !TvSupport.isTv,
+        // The nav bar is covered here, so on TV focus starts on it.
+        child: RoundCloseButton(
+          key: const ValueKey('premium-close'),
+          onTap: onClose,
+          autofocus: TvSupport.isTv,
         ),
-        PremiumHeading(title: title),
-      ],
+      ),
     );
   }
 }

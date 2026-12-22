@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/widgets/defyx_toast.dart';
 import 'package:defyx_vpn/shared/widgets/swipe_to_dismiss.dart';
 import 'package:flutter/material.dart';
@@ -5,6 +6,28 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:toastification/toastification.dart';
 
 class ToastUtil {
+  /// How long a question waits for its answer: long enough to read it.
+  static const Duration askFor = Duration(seconds: 10);
+
+  /// Asks [question] in a toast with Confirm and Cancel (Figma "Insights -
+  /// Toast"). [onConfirm] may run after the page that asked is gone.
+  static void confirm(
+    AppLocalizations l10n,
+    String question, {
+    required VoidCallback onConfirm,
+  }) => showToast(
+    question,
+    duration: askFor,
+    actions: [
+      DefyxToastAction(label: l10n.confirm, onTap: onConfirm),
+      DefyxToastAction(
+        label: l10n.cancel,
+        color: DefyxToast.secondaryActionColor,
+        onTap: () {},
+      ),
+    ],
+  );
+
   /// Shows [message] as the app's toast at the top of the screen; with
   /// [actions], such as "Retry", at its end. A tapped action closes it, and
   /// so does a swipe to the left, to the right or upward.

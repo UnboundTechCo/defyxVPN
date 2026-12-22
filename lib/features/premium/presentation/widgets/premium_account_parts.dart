@@ -1,5 +1,6 @@
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
+import 'package:defyx_vpn/shared/widgets/tv_focus_ring.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -36,4 +37,72 @@ Widget? premiumAccountLine(
   if (isGuest) return Text(l10n.signedInAsGuest, style: style);
 
   return null;
+}
+
+/// A small upper-case text button, such as "Sign out"; it does nothing while
+/// [onTap] is null.
+class AccountLink extends StatelessWidget {
+  const AccountLink({
+    super.key,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String label;
+  final Color color;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => TvFocusRing(
+    borderRadius: BorderRadius.circular(4.r),
+    ringOutset: 3,
+    child: InkWell(
+      onTap: onTap,
+      child: Text(
+        label.toUpperCase(),
+        style: TextStyle(
+          fontFamily: AppTheme.fontFamily,
+          fontSize: 12.sp,
+          height: 1.4,
+          color: color,
+        ),
+      ),
+    ),
+  );
+}
+
+/// "Delete account" at the foot of the account page: grey and small, as few
+/// ever need it. A spinner takes its place while [deleting].
+class DeleteAccountLink extends StatelessWidget {
+  const DeleteAccountLink({
+    super.key,
+    required this.deleting,
+    required this.onTap,
+  });
+
+  final bool deleting;
+  final VoidCallback? onTap;
+
+  static const _color = Color(0xFF8E8E93);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.symmetric(vertical: 20.h),
+    child: Center(
+      child: deleting
+          ? SizedBox.square(
+              dimension: 16.w,
+              child: const CircularProgressIndicator(
+                strokeWidth: 2,
+                color: _color,
+              ),
+            )
+          : AccountLink(
+              label: AppLocalizations.of(context).deleteAccount,
+              color: _color,
+              onTap: onTap,
+            ),
+    ),
+  );
 }

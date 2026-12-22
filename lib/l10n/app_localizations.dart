@@ -1578,6 +1578,30 @@ abstract class AppLocalizations {
   /// **'LET\'S EXPLORE'**
   String get premiumLetsExplore;
 
+  /// Premium tab - button shown to users who have Premium; opens their account
+  ///
+  /// In en, this message translates to:
+  /// **'USER AREA'**
+  String get premiumUserArea;
+
+  /// Premium tab - first line of the headline for users who have Premium, in place of premiumLandingHeadline
+  ///
+  /// In en, this message translates to:
+  /// **'UNLOCKED'**
+  String get premiumLandingHeadlineActive;
+
+  /// Premium tab - text under the headline for users who have Premium
+  ///
+  /// In en, this message translates to:
+  /// **'Your Premium subscription is active. Enjoy dedicated servers, preferred locations, an ad-free experience, and support from our AI assistant and team'**
+  String get premiumLandingDescriptionActive;
+
+  /// Premium tab - text under the headline for users who have Premium, in builds without the AI assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Your Premium subscription is active. Enjoy dedicated servers, preferred locations, an ad-free experience, and support from our team'**
+  String get premiumLandingDescriptionActiveNoAssistant;
+
   /// The word of nextConfig drawn in green: the action of the control
   ///
   /// In en, this message translates to:

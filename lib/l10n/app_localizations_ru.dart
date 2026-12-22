@@ -814,6 +814,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get premiumLetsExplore => 'ПОСМОТРЕТЬ';
 
   @override
+  String get premiumUserArea => 'ЛИЧНЫЙ КАБИНЕТ';
+
+  @override
+  String get premiumLandingHeadlineActive => 'ОТКРЫТО';
+
+  @override
+  String get premiumLandingDescriptionActive =>
+      'Ваша подписка Premium активна. Вам доступны выделенные серверы, выбор локации, работа без рекламы и поддержка нашего ИИ-ассистента и команды';
+
+  @override
+  String get premiumLandingDescriptionActiveNoAssistant =>
+      'Ваша подписка Premium активна. Вам доступны выделенные серверы, выбор локации, работа без рекламы и поддержка нашей команды';
+
+  @override
   String get nextConfigAction => 'СЛЕДУЮЩИЙ';
 
   @override

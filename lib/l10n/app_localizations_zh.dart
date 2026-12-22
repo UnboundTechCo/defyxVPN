@@ -773,6 +773,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get premiumLetsExplore => '开始探索';
 
   @override
+  String get premiumUserArea => '用户中心';
+
+  @override
+  String get premiumLandingHeadlineActive => '已解锁';
+
+  @override
+  String get premiumLandingDescriptionActive =>
+      '您的高级版订阅已生效。尽享独立服务器、自选位置、无广告体验，以及 AI 助手和团队的支持';
+
+  @override
+  String get premiumLandingDescriptionActiveNoAssistant =>
+      '您的高级版订阅已生效。尽享独立服务器、自选位置、无广告体验，以及团队的支持';
+
+  @override
   String get nextConfigAction => '下一个';
 
   @override

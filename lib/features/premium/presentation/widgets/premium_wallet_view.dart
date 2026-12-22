@@ -136,7 +136,8 @@ class _PremiumWalletViewState extends State<PremiumWalletView>
                             variant: AppButtonVariant.blue,
                             width: 150.w,
                             round: AppButtonRound.circle,
-                            isLoading: widget.isLoading,
+                            // The balance above shows the spinner.
+                            isDisabled: widget.isLoading,
                           ),
                           SizedBox(width: 12.w),
                           TvFocusable(

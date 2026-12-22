@@ -800,6 +800,20 @@ class AppLocalizationsFa extends AppLocalizations {
   String get premiumLetsExplore => 'بزن بریم';
 
   @override
+  String get premiumUserArea => 'پنل کاربری';
+
+  @override
+  String get premiumLandingHeadlineActive => 'دسترسی داری به';
+
+  @override
+  String get premiumLandingDescriptionActive =>
+      'اشتراک پریمیومت فعاله. از سرورهای اختصاصی، لوکیشن‌های دلخواه، تجربه‌ی بدون تبلیغات و پشتیبانی دستیار هوشمند و تیممون لذت ببر';
+
+  @override
+  String get premiumLandingDescriptionActiveNoAssistant =>
+      'اشتراک پریمیومت فعاله. از سرورهای اختصاصی، لوکیشن‌های دلخواه، تجربه‌ی بدون تبلیغات و پشتیبانی تیممون لذت ببر';
+
+  @override
   String get nextConfigAction => 'بعدی';
 
   @override

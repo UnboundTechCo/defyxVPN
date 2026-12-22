@@ -58,8 +58,6 @@ class _PremiumLoginByCodeState extends ConsumerState<PremiumLoginByCode> {
           .read(flowlineServiceProvider)
           .saveFlowline(offlineMode: false, forceUpdate: true);
 
-      ToastUtil.showToast(l10n.loginSuccess);
-
       if (mounted) Navigator.of(context).pop();
     } catch (e, stackTrace) {
       AppLog.error('Login by code failed: $e', stackTrace);
@@ -118,7 +116,7 @@ class _PremiumLoginByCodeState extends ConsumerState<PremiumLoginByCode> {
                   onPressed: widget.navigateToLogin,
                   size: AppButtonSize.small,
                   variant: AppButtonVariant.secondary,
-                  isLoading: isSubmitting,
+                  isDisabled: isSubmitting,
                 ),
               ],
             ),
