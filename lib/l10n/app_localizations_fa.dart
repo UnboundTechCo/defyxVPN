@@ -1227,4 +1227,11 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get assistantInLineFree =>
       'سؤالای کاربرای پریمیوم زودتر جواب می‌گیرن.';
+
+  @override
+  String get networkStatusCut => 'اینترنت خارج الان قطعه، مشکل از گوشیت نیست';
+
+  @override
+  String get networkStatusOffline =>
+      'اینترنتت وصل نیست، وای‌فای یا دیتات رو چک کن';
 }

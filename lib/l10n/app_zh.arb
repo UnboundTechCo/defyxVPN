@@ -369,5 +369,7 @@
   "insightsTitleIpHiddenFailed": "你的 IP 已暴露",
   "confirm": "确认",
   "assistantInLine": "现在提问的人很多。您排在第 {position} 位，大约还需 {minutes} 分钟。可以先关闭聊天，回答会保存在这里。",
-  "assistantInLineFree": "高级版用户的问题会优先回答。"
+  "assistantInLineFree": "高级版用户的问题会优先回答。",
+  "networkStatusCut": "目前境外网络已被切断，不是你设备的问题。",
+  "networkStatusOffline": "没有网络连接，请检查 Wi-Fi 或移动数据。"
 }

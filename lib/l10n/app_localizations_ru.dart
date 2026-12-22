@@ -1244,4 +1244,12 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get assistantInLineFree =>
       'На вопросы пользователей премиума отвечаем в первую очередь.';
+
+  @override
+  String get networkStatusCut =>
+      'Сейчас отключён зарубежный интернет. Дело не в вашем устройстве.';
+
+  @override
+  String get networkStatusOffline =>
+      'Нет интернета. Проверьте Wi-Fi или мобильные данные.';
 }

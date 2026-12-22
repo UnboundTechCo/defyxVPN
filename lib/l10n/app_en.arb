@@ -1847,5 +1847,13 @@
   "assistantInLineFree": "Premium users' questions are answered first.",
   "@assistantInLineFree": {
     "description": "Added under the place in line for users without Premium"
+  },
+  "networkStatusCut": "Internet abroad is cut right now. It's not your device.",
+  "@networkStatusCut": {
+    "description": "Under the status after a failed connect, when the core found that only connections abroad are cut"
+  },
+  "networkStatusOffline": "No internet. Check your Wi-Fi or mobile data.",
+  "@networkStatusOffline": {
+    "description": "Under the status after a failed connect, when the core found the device has no internet at all"
   }
 }

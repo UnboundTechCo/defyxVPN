@@ -4,6 +4,7 @@ import 'package:defyx_vpn/features/connection_methods/application/flowline_servi
 import 'package:defyx_vpn/features/connection_methods/application/group_provider.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/core_network_status.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_connection_flow.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_context.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_telemetry.dart';
@@ -34,6 +35,12 @@ class VpnEventHandler {
       if (step > 1) {
         _vpn.alertService.heartbeat();
       }
+    }
+
+    final networkStatus = CoreNetworkStatus.fromMessage(msg);
+    if (networkStatus != null) {
+      _vpn.read(coreNetworkStatusProvider.notifier).state = networkStatus;
+      return;
     }
 
     if (msg.startsWith("Data: Firebase ")) {

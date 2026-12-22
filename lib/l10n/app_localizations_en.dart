@@ -1242,4 +1242,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get assistantInLineFree =>
       'Premium users\' questions are answered first.';
+
+  @override
+  String get networkStatusCut =>
+      'Internet abroad is cut right now. It\'s not your device.';
+
+  @override
+  String get networkStatusOffline =>
+      'No internet. Check your Wi-Fi or mobile data.';
 }
