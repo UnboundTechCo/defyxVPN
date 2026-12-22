@@ -104,7 +104,7 @@ version) and the run publishes to:
 
 | Destination | As |
 | --- | --- |
-| Google Play | `internal` (phone) and `tv:internal`, rolled out live (`status: completed`), as on `release` |
+| Google Play | `internal` (phone) and `tv:internal`, rolled out live (`status: completed`), as on `release`, also while Play reviews a production release (a warning says Play may start that review again) |
 | TestFlight | iOS and macOS builds, for testers; nothing is submitted for review |
 | Telegram | the usual post, with the version as `vX.Y.Z-pre.<n> (pre-release for testers)` |
 
@@ -154,7 +154,10 @@ nothing:
 `action` is `status` (changes nothing), `promote`, `rollout` or `halt`. Every
 run leaves `store-status.json`. Repeating one is safe. Play changes are sent
 with `changesInReviewBehavior=ERROR_IF_IN_REVIEW`, so they never cancel a
-review, and `build.yml` checks for one before it uploads to the testers.
+review. `build.yml` checks for one before it uploads to the testers: a
+release then waits (re-run its Play jobs once the review is done), a
+pre-release goes to its testers anyway with a warning, since Play may start
+that review again (`review_guard.mjs`).
 
 The scripts and their tests are in `.github/scripts/stores`. Inputs, logs and
 results are public: versions, tracks, states and notes only.
