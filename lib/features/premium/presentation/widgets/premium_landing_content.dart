@@ -102,12 +102,6 @@ class PremiumLandingContent extends StatelessWidget {
           runSpacing: 10.h,
           children: [
             for (final feature in features) PremiumFeatureBadge(label: feature),
-            // Insights is Premium; everyone gets it for now.
-            if (AppFeatures.insights)
-              PremiumFeatureBadge(
-                label: l10n.premiumFeatureInsights,
-                note: l10n.premiumFeatureFreeNow,
-              ),
           ],
         ),
       ],

@@ -42,14 +42,14 @@ void main() {
     expect(find.byType(DefyxNavItem), findsNWidgets(5));
   });
 
-  testWidgets('Insights is listed as Premium, free for now', (tester) async {
+  testWidgets('Insights is not listed as a Premium feature', (tester) async {
     await pumpPremium(
       tester,
       premiumRouter(DefyxVPNRoutes.premium.route),
       loggedIn: false,
     );
-    expect(find.text('CONNECTION INSIGHTS'), findsOneWidget);
-    expect(find.text('FREE FOR NOW'), findsOneWidget);
+    expect(find.text('CONNECTION INSIGHTS'), findsNothing);
+    expect(find.text('FREE FOR NOW'), findsNothing);
   });
 
   testWidgets('the lock is decoded at the size it shows, not 1024 px', (
