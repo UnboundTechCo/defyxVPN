@@ -235,11 +235,11 @@ jobs:
           sparse-checkout: .github/scripts/stores
           persist-credentials: false
 
-      # An upload would cancel a production review in progress and submit it
-      # again. When this stops the job, re-run it once the review is done.
+      # A release waits for a review in progress (re-run once done); a pre-release only warns.
       - name: Leave a review in progress alone
         env:
           GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          PRERELEASE: ${{ needs.plan.outputs.prerelease }}
         run: node .github/scripts/stores/play_guard.mjs
 
       - name: Download the bundle
