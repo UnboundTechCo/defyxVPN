@@ -1,0 +1,98 @@
+name: Promote to stores
+
+# Moves a release that build.yml has built (vX.Y.Z) to the stores' users, or
+# says how far each store is. Started by hand or through the API. Nothing is
+# built here: Play and the App Store get the build they already have, and
+# Microsoft gets the package of the run that built the release (build.yml with
+# from-run).
+#
+# This repository is public, and so are the inputs, logs and results. They
+# hold versions, tracks, states and release notes, nothing else.
+
+run-name: "${{ inputs.action }} ${{ inputs.tag }}: ${{ inputs.destinations }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What to do. status changes nothing."
+        type: choice
+        options: [status, promote, rollout, halt]
+        default: status
+      tag:
+        description: "The release, vX.Y.Z"
+        type: string
+        required: true
+      destinations:
+        description: "play_phone, play_tv, ios, macos, microsoft, github (separated by commas)"
+        type: string
+        default: "play_phone,play_tv,ios,macos,microsoft,github"
+      track:
+        description: "Google Play track: production, beta (open testing) or the name of a closed one"
+        type: string
+        default: production
+      fraction:
+        description: "Google Play phone app: share of users, above 0 and at most 1. TV always goes to everyone."
+        type: string
+        default: "1"
+      phased:
+        description: "App Store: phased release over 7 days"
+        type: boolean
+        default: true
+      notes:
+        description: 'For promote: {"en":["First change","Second change"],"fa":["…"]}'
+        type: string
+        default: ""
+
+permissions: {}
+
+# Changes go one after the other; a status check doesn't wait for them.
+concurrency:
+  group: promote-${{ inputs.action == 'status' && github.run_id || 'change' }}
+  cancel-in-progress: false
+
+jobs:
+  stores:
+    name: ${{ inputs.action }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: store-production
+    permissions:
+      contents: write # make the GitHub release the latest one
+      actions: write # start build.yml for the Microsoft Store
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: ${{ inputs.action }}
+        env:
+          ACTION: ${{ inputs.action }}
+          TAG: ${{ inputs.tag }}
+          DESTINATIONS: ${{ inputs.destinations }}
+          TRACK: ${{ inputs.track }}
+          FRACTION: ${{ inputs.fraction }}
+          PHASED: ${{ inputs.phased }}
+          NOTES: ${{ inputs.notes }}
+          RESULT: ${{ runner.temp }}/store-status.json
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          APPSTORE_API_KEY_ISSUER: ${{ secrets.APPSTORE_API_KEY_ISSUER }}
+          APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+          PARTNER_CENTER_TENANT_ID: ${{ secrets.PARTNER_CENTER_TENANT_ID }}
+          PARTNER_CENTER_CLIENT_ID: ${{ secrets.PARTNER_CENTER_CLIENT_ID }}
+          PARTNER_CENTER_CLIENT_SECRET: ${{ secrets.PARTNER_CENTER_CLIENT_SECRET }}
+        run: node .github/scripts/stores/store_release.mjs
+
+      # Also after a failure: the panel shows which store failed.
+      - name: Keep the result
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ runner.temp }}/store-status.json
+          archive: false
+          retention-days: 14
+          if-no-files-found: ignore
