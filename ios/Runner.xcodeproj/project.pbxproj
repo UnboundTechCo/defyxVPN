@@ -33,6 +33,11 @@
 		E640D9F7888558C3BD23A668 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = AE9BD0D6942BB307941DBA0D /* GoogleService-Info.plist */; };
 		F1D23AC02E83A529002FF2F6 /* IosDXcore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F1D23ABF2E83A528002FF2F6 /* IosDXcore.xcframework */; };
 		F1D584A52E7B5D3B00076143 /* VPNPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1D584A42E7B5D3B00076143 /* VPNPlugin.swift */; };
+		B4509DC890C04FB139F47E0D /* VPNPlugin+Core.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5229BD449A05C19E4940ADDC /* VPNPlugin+Core.swift */; };
+		0DEE7F206A4F8C1D897B4863 /* VPNPlugin+Tunnel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00B1F0BBC637B398FD9D6F9F /* VPNPlugin+Tunnel.swift */; };
+		A8B2A78DF2228DE421BC01F8 /* VPNPluginListeners.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56FAA5305AC54D0245CCBAC4 /* VPNPluginListeners.swift */; };
+		1FCA690A33161061B56608B6 /* VpnService+Messages.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC3BA52604F3988CF162040E /* VpnService+Messages.swift */; };
+		0998E752F37942322F46AE4E /* VpnService+Status.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92C3C6CFA6A3A68AD546CF70 /* VpnService+Status.swift */; };
 		F1D8AE7E2FE0691400E368CF /* VibrationPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1D8AE7D2FE0691200E368CF /* VibrationPlugin.swift */; };
 /* End PBXBuildFile section */
 
@@ -125,6 +130,11 @@
 		F13D2C4956346484F40D8B46 /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
 		F1D23ABF2E83A528002FF2F6 /* IosDXcore.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = IosDXcore.xcframework; sourceTree = "<group>"; };
 		F1D584A42E7B5D3B00076143 /* VPNPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VPNPlugin.swift; sourceTree = "<group>"; };
+		5229BD449A05C19E4940ADDC /* VPNPlugin+Core.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VPNPlugin+Core.swift"; sourceTree = "<group>"; };
+		00B1F0BBC637B398FD9D6F9F /* VPNPlugin+Tunnel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VPNPlugin+Tunnel.swift"; sourceTree = "<group>"; };
+		56FAA5305AC54D0245CCBAC4 /* VPNPluginListeners.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VPNPluginListeners.swift; sourceTree = "<group>"; };
+		DC3BA52604F3988CF162040E /* VpnService+Messages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VpnService+Messages.swift"; sourceTree = "<group>"; };
+		92C3C6CFA6A3A68AD546CF70 /* VpnService+Status.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VpnService+Status.swift"; sourceTree = "<group>"; };
 		F1D8AE7D2FE0691200E368CF /* VibrationPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VibrationPlugin.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -269,6 +279,11 @@
 			children = (
 				F1D8AE7D2FE0691200E368CF /* VibrationPlugin.swift */,
 				F1D584A42E7B5D3B00076143 /* VPNPlugin.swift */,
+				5229BD449A05C19E4940ADDC /* VPNPlugin+Core.swift */,
+				00B1F0BBC637B398FD9D6F9F /* VPNPlugin+Tunnel.swift */,
+				56FAA5305AC54D0245CCBAC4 /* VPNPluginListeners.swift */,
+				DC3BA52604F3988CF162040E /* VpnService+Messages.swift */,
+				92C3C6CFA6A3A68AD546CF70 /* VpnService+Status.swift */,
 				A0CABC202DEF335D00154A44 /* AppDelegate.swift */,
 				A0CABC1C2DEF334C00154A44 /* vpn_service.swift */,
 				A0FE506B2DEF106E0019DB1D /* Runner.entitlements */,
@@ -607,6 +622,11 @@
 			files = (
 				A0CABC212DEF335D00154A44 /* AppDelegate.swift in Sources */,
 				F1D584A52E7B5D3B00076143 /* VPNPlugin.swift in Sources */,
+				B4509DC890C04FB139F47E0D /* VPNPlugin+Core.swift in Sources */,
+				0DEE7F206A4F8C1D897B4863 /* VPNPlugin+Tunnel.swift in Sources */,
+				A8B2A78DF2228DE421BC01F8 /* VPNPluginListeners.swift in Sources */,
+				1FCA690A33161061B56608B6 /* VpnService+Messages.swift in Sources */,
+				0998E752F37942322F46AE4E /* VpnService+Status.swift in Sources */,
 				F1D8AE7E2FE0691400E368CF /* VibrationPlugin.swift in Sources */,
 				A0CABC1D2DEF334C00154A44 /* vpn_service.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,

@@ -87,6 +87,7 @@ void main() {
     expect(await bridge.verifyGateway(), isFalse);
     expect(await bridge.getSigningCertificates(), isEmpty);
     expect(await bridge.getAppIcon('pkg'), isNull);
+    expect(await bridge.getLastTunnelError(), isNull);
     expect(bridge.getPing(), throwsA(isA<PlatformException>()));
   });
 }

@@ -7,7 +7,6 @@ class VpnService {
     static let shared = VpnService()  // Singleton instance
 
     private var vpnManager: NETunnelProviderManager?
-    private var cancellables = Set<AnyCancellable>()
     private var vpnStatusCancellable: AnyCancellable?
 
     weak var statusDelegate: VpnStatusDelegate?
@@ -106,8 +105,9 @@ class VpnService {
                 {
                     manager.connection.stopVPNTunnel()
                     print("🔄 VPN disconnected before reconnecting.")
-                    // Add a small delay to ensure the tunnel is fully stopped
-                    try await Task.sleep(nanoseconds: 500_000_000)  // 0.5 second delay
+                    // Starting while the old tunnel still stops fails, or
+                    // leaves the new one to be torn down with the old.
+                    await waitUntilStopped(manager.connection)
                 }
 
                 let options: [String: NSObject] = [
@@ -163,28 +163,9 @@ class VpnService {
         .sink { [weak self] _ in
             guard let self = self else { return }
             let status = manager.connection.status
-            self.updateVPNStatus(status)
+            self.logStatus(status)
             self.statusDelegate?.vpnStatusDidChange(status)
             VpnControl.reload()
-        }
-    }
-
-    private func updateVPNStatus(_ status: NEVPNStatus) {
-        switch status {
-        case .connected:
-            print("✅ VPN Connected")
-        case .disconnected:
-            print("🛑 VPN Disconnected")
-        case .connecting:
-            print("⏳ VPN Connecting...")
-        case .disconnecting:
-            print("🔄 VPN Disconnecting...")
-        case .reasserting:
-            print("🔄 VPN Reasserting...")
-        case .invalid:
-            print("⚠️ VPN Status Invalid")
-        @unknown default:
-            print("❓ VPN Unknown Status: \(status.rawValue)")
         }
     }
 
@@ -210,50 +191,4 @@ class VpnService {
             }
         }
     }
-
-    func sendTunnelMessage(_ messageDict: [String: String], completion: ((String?) -> Void)? = nil)
-    {
-        guard let manager = vpnManager else {
-            print("❌ VPN Manager is not initialized")
-            completion?(nil)
-            return
-        }
-
-        Task {
-            do {
-                try await manager.loadFromPreferences()
-
-                guard let session = manager.connection as? NETunnelProviderSession else {
-                    print("❌ Invalid VPN connection")
-                    completion?(nil)
-                    return
-                }
-
-                guard let data = try? JSONSerialization.data(withJSONObject: messageDict) else {
-                    print("❌ Failed to encode message")
-                    completion?(nil)
-                    return
-                }
-
-                try session.sendProviderMessage(data) { responseData in
-                    if let responseData = responseData,
-                        let responseString = String(data: responseData, encoding: .utf8)
-                    {
-                        completion?(responseString)
-                    } else {
-                        print("❌ No response or invalid response")
-                        completion?(nil)
-                    }
-                }
-            } catch {
-                print("❌ Error sending tunnel message: \(error)")
-                completion?(nil)
-            }
-        }
-    }
-}
-
-@available(iOS 14.2, *)
-protocol VpnStatusDelegate: AnyObject {
-    func vpnStatusDidChange(_ status: NEVPNStatus)
 }
