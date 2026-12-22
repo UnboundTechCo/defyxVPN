@@ -1,5 +1,6 @@
 import 'package:defyx_vpn/shared/layout/main_screen_background.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/shared/widgets/gradient_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,7 +29,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        tester.getRect(find.byType(AnimatedContainer)),
+        tester.getRect(find.byType(GradientBox)),
         Offset.zero & screenSize,
       );
       expect(

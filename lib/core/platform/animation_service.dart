@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:battery_plus/battery_plus.dart';
 import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -14,6 +15,9 @@ class AnimationService {
   final Battery _battery = Battery();
   int _batteryLevel = 100;
   static const int _lowBatteryThreshold = 10;
+
+  /// How long, at least, a placeholder shimmers on Windows before it rests.
+  static const Duration windowsDecorationTime = Duration(seconds: 6);
 
   // Android: read on a background thread (MainActivity). battery_plus asks
   // over binder on the main thread, which can block for seconds (ANR).
@@ -70,6 +74,18 @@ class AnimationService {
       controller.stop();
     }
   }
+
+  /// How many times a decoration taking [period] plays: 0, endlessly, but on
+  /// Windows only enough to fill [windowsDecorationTime].
+  ///
+  /// Flutter redraws the whole window for each frame on Windows: a decoration
+  /// that never stops costs a full frame many times a second for as long as
+  /// it shows. For a placeholder that waits on nothing, such as the one in
+  /// place of a ping that failed, that buys nothing.
+  int decorationLoops(Duration period) =>
+      defaultTargetPlatform == TargetPlatform.windows
+      ? (windowsDecorationTime.inMicroseconds / period.inMicroseconds).ceil()
+      : 0;
 
   void conditionalForward(AnimationController controller, {double? from}) {
     if (shouldAnimate()) {
