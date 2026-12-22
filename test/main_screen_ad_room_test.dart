@@ -1,5 +1,6 @@
 // While an ad shows, the assistant's button is hidden, so it takes no room
 // from the ad box and the next-config slider is centred again.
+import 'package:defyx_vpn/app/ports/app_feature_ui.dart';
 import 'package:defyx_vpn/core/config/app_features.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/main_screen_ad_box.dart';
@@ -43,7 +44,10 @@ void main() {
       ),
       device: GoldenDevice.phone,
       size: const Size(360, 640),
-      overrides: [secureStorageProvider.overrideWithValue(FakeSecureStorage())],
+      overrides: [
+        secureStorageProvider.overrideWithValue(FakeSecureStorage()),
+        ...appFeatureUiOverrides,
+      ],
     );
     return (
       tester.widget<MainScreenAdBox>(find.byType(MainScreenAdBox)).height,

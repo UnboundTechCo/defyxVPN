@@ -6,7 +6,7 @@ import 'package:defyx_vpn/features/home/presentation/widgets/header/connection_s
 import 'package:defyx_vpn/features/home/presentation/widgets/header/connection_state_widget.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/header/analyzing_status.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/header/network_status_note.dart';
-import 'package:defyx_vpn/features/vpn/presentation/config_feedback_host.dart';
+import 'package:defyx_vpn/features/home/application/home_ui_port.dart';
 
 class HeaderSection extends ConsumerWidget {
   final VoidCallback onSecretTap;
@@ -40,7 +40,7 @@ class HeaderSection extends ConsumerWidget {
             ),
             ConnectionStateWidget(onPingRefresh: onPingRefresh),
             const NetworkStatusNote(),
-            const ConfigFeedbackHost(),
+            ref.read(homeUiPortProvider).configFeedbackHost(),
             SizedBox(height: 8.h),
             AnalyzingStatus(),
           ],
