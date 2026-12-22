@@ -738,6 +738,18 @@ abstract class AppLocalizations {
   /// **'To continue using Defyx, please update to the latest version. This update includes critical improvements and is required for app functionality.'**
   String get updateRequiredMessage;
 
+  /// Toast after an in-app update finished downloading in the background
+  ///
+  /// In en, this message translates to:
+  /// **'Update downloaded. Restart Defyx to install it.'**
+  String get updateReadyToInstall;
+
+  /// Toast action that restarts the app to install a downloaded update
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get updateRestart;
+
   /// Update dialog button - update action
   ///
   /// In en, this message translates to:

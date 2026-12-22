@@ -338,6 +338,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Для продолжения использования Defyx, пожалуйста, обновитесь до последней версии. Это обновление включает критические улучшения и необходимо для работы приложения.';
 
   @override
+  String get updateReadyToInstall =>
+      'Обновление загружено. Перезапустите Defyx, чтобы установить его.';
+
+  @override
+  String get updateRestart => 'Перезапустить';
+
+  @override
   String get updateNow => 'Обновить сейчас';
 
   @override

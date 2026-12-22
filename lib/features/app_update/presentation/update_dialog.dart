@@ -1,10 +1,7 @@
-import 'package:defyx_vpn/core/config/global_vars.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:defyx_vpn/features/app_update/domain/update_store_url.dart';
 import 'package:defyx_vpn/features/app_update/presentation/update_feature_item.dart';
 import 'package:defyx_vpn/features/app_update/domain/update_type.dart';
 
@@ -12,6 +9,7 @@ class CustomUpdateDialog {
   static Future<bool?> showUpdateDialog(
     BuildContext context, {
     required UpdateType updateType,
+    required VoidCallback onUpdate,
     List<dynamic>? features,
     String? description,
   }) {
@@ -101,15 +99,7 @@ class CustomUpdateDialog {
                         height: 44.h,
                         child: ElevatedButton(
                           autofocus: TvSupport.isTv,
-                          onPressed: () async {
-                            final url = updateStoreUrl(GlobalVars.appBuildType);
-                            final uri = Uri.parse(url);
-                            if (await canLaunchUrl(uri)) {
-                              await launchUrl(uri);
-                            }
-                            // Implement the update logic here, e.g., open app store or download page
-                            // Navigator.of(context).pop(true),
-                          },
+                          onPressed: onUpdate,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF21AD86),
                             foregroundColor: Colors.white,
