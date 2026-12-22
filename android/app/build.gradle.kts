@@ -14,6 +14,10 @@ if (keystorePropertiesFile.exists()) {
 // Build that bundle with: flutter build appbundle -P tvBuild=true
 val tvBuild = (project.findProperty("tvBuild") as String?)?.toBoolean() == true
 val tvVersionCodeOffset = 1_000_000
+// The GitHub APKs update themselves: they add REQUEST_INSTALL_PACKAGES and a
+// FileProvider (src/sideload). Play bundles must never have them.
+// Build them with: flutter build apk -P sideload=true
+val sideloadBuild = (project.findProperty("sideload") as String?)?.toBoolean() == true
 val dxcoreVersion = rootProject.file("../.github/dxcore.lock")
     .useLines { lines -> lines.first { it.startsWith("tag=") }.substringAfter('=') }
 
@@ -45,6 +49,13 @@ android {
     }
 
     buildFeatures { buildConfig = true }
+
+    if (sideloadBuild) {
+        sourceSets.getByName("release") {
+            manifest.srcFile("src/sideload/AndroidManifest.xml")
+            res.srcDirs("src/sideload/res")
+        }
+    }
 
     signingConfigs {
         if (keystorePropertiesFile.exists()) {

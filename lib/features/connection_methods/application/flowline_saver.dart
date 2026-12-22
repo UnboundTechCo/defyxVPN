@@ -48,6 +48,8 @@ class FlowlineSaver {
         version,
       ),
       'changeLog': (decoded['changeLog'] as Map?)?[version],
+      // Files the app can install itself (docs/AUTO_UPDATE.md).
+      'downloads': forStore(decoded['downloads'], appBuildType),
     };
 
     await _storage.writeMap(apiVersionParametersKey, versionStorageMap);

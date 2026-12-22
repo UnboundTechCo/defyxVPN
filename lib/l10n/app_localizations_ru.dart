@@ -338,6 +338,20 @@ class AppLocalizationsRu extends AppLocalizations {
       'Для продолжения использования Defyx, пожалуйста, обновитесь до последней версии. Это обновление включает критические улучшения и необходимо для работы приложения.';
 
   @override
+  String updateDownloadSize(String size) {
+    return 'Размер загрузки: $size МБ';
+  }
+
+  @override
+  String get updateDownloading =>
+      'Загружаем обновление. Сообщим, когда оно будет готово.';
+
+  @override
+  String updateDownloadProgress(int percent) {
+    return 'Загрузка… $percent%';
+  }
+
+  @override
   String get updateReadyToInstall =>
       'Обновление загружено. Перезапустите Defyx, чтобы установить его.';
 

@@ -1,11 +1,19 @@
 import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/app_update/domain/in_app_update_gateway.dart';
+import 'package:flutter/foundation.dart';
 import 'package:in_app_update/in_app_update.dart';
 
 /// Google Play In-App Updates. Works only in a build installed from Play;
 /// anywhere else [check] answers [InAppUpdateState.none].
 class PlayInAppUpdateGateway implements InAppUpdateGateway {
   AppUpdateInfo? _info;
+
+  @override
+  final ValueListenable<double?> progress = ValueNotifier(null);
+
+  /// Play's own screen shows the size.
+  @override
+  Future<int?> downloadSize() async => null;
 
   @override
   Future<InAppUpdateState> check() async {
@@ -38,7 +46,15 @@ class PlayInAppUpdateGateway implements InAppUpdateGateway {
   );
 
   @override
-  Future<void> installDownloaded() => InAppUpdate.completeFlexibleUpdate();
+  Future<UpdateStep> installDownloaded() async {
+    try {
+      await InAppUpdate.completeFlexibleUpdate();
+      return UpdateStep.installing;
+    } catch (e) {
+      AppLog.warning('Play in-app update install failed: $e');
+      return UpdateStep.failed;
+    }
+  }
 
   Future<UpdateStep> _run({
     required bool allowed,
