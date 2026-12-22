@@ -26,12 +26,13 @@ class _AdClickCueState extends State<AdClickCue>
   @override
   void initState() {
     super.initState();
-    // Bobs for as long as the ad is shown: at a decorative frame rate.
+    // Bobs for as long as the ad is shown (on Windows for its first seconds):
+    // at a decorative frame rate.
     _bob = AnimationController(
       vsync: lowFrameRateVsync,
       duration: const Duration(milliseconds: 650),
     );
-    _animationService.conditionalRepeat(_bob, reverse: true);
+    _animationService.repeatDecoration(_bob);
   }
 
   @override

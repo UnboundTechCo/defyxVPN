@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:battery_plus/battery_plus.dart';
 import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -14,6 +15,9 @@ class AnimationService {
   final Battery _battery = Battery();
   int _batteryLevel = 100;
   static const int _lowBatteryThreshold = 10;
+
+  /// How long, at least, a decoration moves on Windows before it rests.
+  static const Duration windowsDecorationTime = Duration(seconds: 6);
 
   // Android: read on a background thread (MainActivity). battery_plus asks
   // over binder on the main thread, which can block for seconds (ANR).
@@ -69,6 +73,40 @@ class AnimationService {
     } else {
       controller.stop();
     }
+  }
+
+  /// How many times a decoration taking [period] plays: 0, endlessly, but on
+  /// Windows only enough to fill [windowsDecorationTime].
+  ///
+  /// Flutter cannot repaint a part of the window on Windows: each frame draws
+  /// all of it again, multisampled, and copies it to the screen. However
+  /// small the decoration, an endless one kept the GPU near full load for as
+  /// long as the page was open.
+  int decorationLoops(Duration period) =>
+      defaultTargetPlatform == TargetPlatform.windows
+      ? (windowsDecorationTime.inMicroseconds / period.inMicroseconds).ceil()
+      : 0;
+
+  /// Moves a decoration (the pulse around the connect button, the arrow on
+  /// in-house ads) back and forth for its [decorationLoops], after which it
+  /// rests where it began.
+  ///
+  /// Call it again when there is something new to draw the eye to: a
+  /// decoration that rests moves again, an endless one just goes on.
+  void repeatDecoration(AnimationController controller) {
+    final duration = controller.duration ?? Duration.zero;
+    final loops = duration > Duration.zero ? decorationLoops(duration * 2) : 0;
+    if (loops == 0) {
+      if (!controller.isAnimating) conditionalRepeat(controller, reverse: true);
+      return;
+    }
+    if (!shouldAnimate()) return;
+    // The last tick lands a little after the end, or long after it when the
+    // app was in the background meanwhile: back to where it began. Not run
+    // when stopped or repeated anew before that.
+    controller
+        .repeat(reverse: true, count: 2 * loops)
+        .then((_) => controller.value = controller.lowerBound);
   }
 
   void conditionalForward(AnimationController controller, {double? from}) {
