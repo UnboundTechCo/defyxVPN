@@ -1,6 +1,7 @@
 // The marketplace pages: one header with the landing page, and one spinner
 // at a time.
 import 'dart:async';
+import 'dart:io';
 
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/premium/application/premium_wallet_provider.dart';
@@ -96,30 +97,37 @@ void main() {
     expect(button(tester, 'Choose').isLoading, isFalse);
   });
 
-  testWidgets('signing in with Apple spins its button and disables the rest', (
-    tester,
-  ) async {
-    final asked = Completer<Object?>();
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('com.aboutyou.dart_packages.sign_in_with_apple'),
-      (_) => asked.future,
-    );
-    await pumpPremiumPage(
-      tester,
-      Consumer(
-        builder: (_, ref, _) =>
-            PremiumLogin(ref: ref, navigateToLoginByCode: () {}),
-      ),
-    );
-    final l10n = AppLocalizations.of(tester.element(find.byType(PremiumLogin)));
-    await tester.tap(find.text(l10n.continueWithApple));
-    await tester.pump(const Duration(milliseconds: 300));
+  testWidgets(
+    'signing in with Apple spins its button and disables the rest',
+    (tester) async {
+      final asked = Completer<Object?>();
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('com.aboutyou.dart_packages.sign_in_with_apple'),
+        (_) => asked.future,
+      );
+      await pumpPremiumPage(
+        tester,
+        Consumer(
+          builder: (_, ref, _) =>
+              PremiumLogin(ref: ref, navigateToLoginByCode: () {}),
+        ),
+      );
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(PremiumLogin)),
+      );
+      await tester.tap(find.text(l10n.continueWithApple));
+      await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(button(tester, l10n.continueWithApple).isLoading, isTrue);
-    for (final label in [l10n.login, l10n.easyLogin]) {
-      expect(button(tester, label).isDisabled, isTrue);
-      expect(button(tester, label).isLoading, isFalse);
-    }
-  }, variant: const TargetPlatformVariant({TargetPlatform.macOS}));
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(button(tester, l10n.continueWithApple).isLoading, isTrue);
+      for (final label in [l10n.login, l10n.easyLogin]) {
+        expect(button(tester, label).isDisabled, isTrue);
+        expect(button(tester, label).isLoading, isFalse);
+      }
+      // The login asks dart:io's Platform, which a test can't change: only an
+      // Apple host shows the button.
+    },
+    skip: !(Platform.isMacOS || Platform.isIOS),
+    variant: const TargetPlatformVariant({TargetPlatform.macOS}),
+  );
 }
