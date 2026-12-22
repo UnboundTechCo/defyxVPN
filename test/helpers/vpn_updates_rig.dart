@@ -77,6 +77,7 @@ class VpnUpdatesRig {
   Completer<void>? pingGate;
   var startVpnThrows = false;
   var tunnelFails = false;
+  String? tunnelError;
   final analytics = RecordedAnalytics();
 
   ConnectionStatus status() => container.read(connectionStateProvider).status;
@@ -130,6 +131,8 @@ class VpnUpdatesRig {
         case 'isVpnModeEnabled':
           await tunnelGate?.future;
           return call.method == 'startTunnel' && !tunnelFails;
+        case 'getLastTunnelError':
+          return tunnelError;
         case 'connect':
         case 'grantVpnPermission':
         case 'nextStep':
@@ -157,6 +160,7 @@ class VpnUpdatesRig {
     pingGate = null;
     startVpnThrows = false;
     tunnelFails = false;
+    tunnelError = null;
     container.read(connectionStateProvider.notifier).setDisconnected();
   }
 

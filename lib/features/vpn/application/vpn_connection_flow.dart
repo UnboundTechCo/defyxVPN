@@ -143,7 +143,7 @@ class VpnConnectionFlow {
     if (!_vpn.isReconnectMode) {
       final isTunnelReady = await _tunnels.createTunnel();
       if (!isTunnelReady) {
-        await _tunnels.onTunnelFailed(_tunnels.desktop.lastError);
+        await _tunnels.onTunnelFailed(await _tunnels.lastError());
         return;
       }
       _vpn.isReconnectMode = true;
