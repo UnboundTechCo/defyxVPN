@@ -1252,4 +1252,16 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get networkStatusOffline =>
       'Нет интернета. Проверьте Wi-Fi или мобильные данные.';
+
+  @override
+  String get configFeedbackQuestion => 'Как вам это подключение?';
+
+  @override
+  String get configFeedbackLike => 'Нравится';
+
+  @override
+  String get configFeedbackDislike => 'Не нравится';
+
+  @override
+  String get settingsConfigFeedback => 'Отзыв о подключении';
 }

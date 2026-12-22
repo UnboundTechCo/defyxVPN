@@ -1234,4 +1234,16 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get networkStatusOffline =>
       'اینترنتت وصل نیست، وای‌فای یا دیتات رو چک کن';
+
+  @override
+  String get configFeedbackQuestion => 'این اتصال برات چطوره؟';
+
+  @override
+  String get configFeedbackLike => 'خوبه';
+
+  @override
+  String get configFeedbackDislike => 'خوب نیست';
+
+  @override
+  String get settingsConfigFeedback => 'نظرسنجی اتصال';
 }

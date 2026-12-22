@@ -7,13 +7,14 @@ import 'package:toastification/toastification.dart';
 class ToastUtil {
   /// Shows [message] as the app's toast at the top of the screen; with
   /// [actions], such as "Retry", at its end. A tapped action closes it, and
-  /// so does a swipe to the left, to the right or upward.
-  static void showToast(
+  /// so does a swipe to the left, to the right or upward. The item returned
+  /// lets the caller close it too (`toastification.dismiss`).
+  static ToastificationItem showToast(
     String message, {
     Duration duration = const Duration(seconds: 5),
     List<DefyxToastAction> actions = const [],
   }) {
-    toastification.showCustom(
+    return toastification.showCustom(
       alignment: Alignment.topCenter,
       autoCloseDuration: duration,
       builder: (context, item) => Padding(

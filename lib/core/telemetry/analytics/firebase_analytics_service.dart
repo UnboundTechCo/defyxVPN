@@ -86,6 +86,16 @@ class FirebaseAnalyticsService {
 
   Future<void> logVpnDisconnected() => _log('vpn_disconnected');
 
+  /// The user's answer to "How's this connection?" for the configuration
+  /// labelled [connectionMethod].
+  Future<void> logConfigFeedback(
+    String connectionMethod, {
+    required bool liked,
+  }) => _log('config_feedback', {
+    'connection_method': connectionMethod,
+    'liked': liked ? 'yes' : 'no',
+  });
+
   Future<void> logConnectionMethodChanged(String newMethod) =>
       _log('connection_method_changed', {'method': newMethod});
 
