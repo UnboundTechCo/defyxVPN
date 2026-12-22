@@ -51,7 +51,8 @@
 # DXcore, which builds nothing either way.
 set -euo pipefail
 
-all='["github-release","google-play","testflight-ios","testflight-macos","microsoft-store","telegram"]'
+# Not the Microsoft Store: promote.yml submits a release there (ONLY).
+all='["github-release","google-play","testflight-ios","testflight-macos","telegram"]'
 testers='["google-play","testflight-ios","testflight-macos","telegram"]'
 build=true
 publish=false

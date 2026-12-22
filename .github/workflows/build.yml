@@ -36,7 +36,9 @@ name: Android & iOS & macOS & Linux & Windows Build with Store Uploads
 # merging it pushes the same version again, which then publishes.
 #
 # Release's GitHub release (github-release.yml) is published as a GitHub
-# pre-release, not marked latest; someone promotes it to a full release.
+# pre-release, not marked latest. promote.yml makes it the latest one, sends
+# the builds from the testers to everyone, and submits the MSIX to the
+# Microsoft Store: a release build doesn't, as not each one is promoted.
 #
 # A failed run on release or pre-release posts the failed jobs to Telegram.
 
@@ -227,6 +229,19 @@ jobs:
             bundle: app-tv-release.aab
             track: "tv:internal"
     steps:
+      - name: Checkout the store scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts/stores
+          persist-credentials: false
+
+      # An upload would cancel a production review in progress and submit it
+      # again. When this stops the job, re-run it once the review is done.
+      - name: Leave a review in progress alone
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: node .github/scripts/stores/play_guard.mjs
+
       - name: Download the bundle
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
