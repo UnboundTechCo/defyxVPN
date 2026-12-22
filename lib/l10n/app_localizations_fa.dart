@@ -338,6 +338,13 @@ class AppLocalizationsFa extends AppLocalizations {
       'برای ادامه استفاده از دیفیکس، لطفاً به آخرین نسخه به‌روزرسانی کن. این به‌روزرسانی شامل بهبودهای مهمیه، که برای عملکرد درست برنامه ضروریه.';
 
   @override
+  String get updateReadyToInstall =>
+      'به‌روزرسانی دانلود شد. برای نصبش، Defyx رو ری‌استارت کن.';
+
+  @override
+  String get updateRestart => 'ری‌استارت';
+
+  @override
   String get updateNow => 'به‌روزرسانی';
 
   @override

@@ -61,6 +61,7 @@ dependencies:
   android_id: ^1.0.0
   file_picker: ^13.1.0
   video_player: ^2.14.1
+  in_app_update: ^5.0.0
 
 dev_dependencies:
   flutter_test:

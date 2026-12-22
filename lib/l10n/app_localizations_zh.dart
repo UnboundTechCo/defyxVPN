@@ -331,6 +331,12 @@ class AppLocalizationsZh extends AppLocalizations {
       '要继续使用 Defyx，请更新到最新版本。此更新包含关键改进，对应用功能必不可少。';
 
   @override
+  String get updateReadyToInstall => '更新已下载。重启 Defyx 即可安装。';
+
+  @override
+  String get updateRestart => '重启';
+
+  @override
   String get updateNow => '立即更新';
 
   @override

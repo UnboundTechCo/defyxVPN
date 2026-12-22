@@ -535,6 +535,14 @@
     "description": "Update dialog message - mandatory update"
   },
 
+  "updateReadyToInstall": "Update downloaded. Restart Defyx to install it.",
+  "@updateReadyToInstall": {
+    "description": "Toast after an in-app update finished downloading in the background"
+  },
+  "updateRestart": "Restart",
+  "@updateRestart": {
+    "description": "Toast action that restarts the app to install a downloaded update"
+  },
   "updateNow": "Update now",
   "@updateNow": {
     "description": "Update dialog button - update action"
