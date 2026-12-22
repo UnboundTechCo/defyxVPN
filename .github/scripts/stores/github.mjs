@@ -1,4 +1,5 @@
 import { jsonClient, StoreError } from './http.mjs'
+import { missingSelfUpdateFiles } from './self_update_files.mjs'
 
 export const connectGitHub = (token, repo) =>
   jsonClient('GitHub', `https://api.github.com/repos/${repo}`, {
@@ -18,10 +19,15 @@ export const readRelease = async (github, tag) => {
   return { version, build: Number(build), sha }
 }
 
-/** Makes the pre-release the latest full release. */
+/**
+ * Makes the pre-release the latest full release, which defyxAPI then offers
+ * to every GitHub build as its update: only with all self-update files.
+ */
 export const promoteGitHub = async (github, tag) => {
   const { id, draft, assets } = await github('GET', `/releases/tags/${tag}`)
   if (draft || assets.length === 0) throw new StoreError(`GitHub: ${tag} is not published with its files`)
+  const missing = missingSelfUpdateFiles(assets)
+  if (missing.length > 0) throw new StoreError(`GitHub: ${tag} lacks ${missing.join(', ')}`)
   await github('PATCH', `/releases/${id}`, { prerelease: false, make_latest: 'true' })
 }
 

@@ -149,7 +149,7 @@ nothing:
 | `play_phone`, `play_tv` | Puts the build on a Play track, both in one submission. The share is the phone's; TV goes to everyone |
 | `ios`, `macos` | Creates the App Store version from the TestFlight build and submits it for review |
 | `microsoft` | Runs `build.yml` with `from-run` and `only: microsoft-store`. The run's artifacts must not have expired |
-| `github` | Makes the GitHub pre-release the latest release |
+| `github` | Makes the GitHub pre-release the latest release, only when every file the apps update themselves from is uploaded with its SHA-256 (`self_update_files.mjs`): defyxAPI offers the latest release to every GitHub build |
 
 `action` is `status` (changes nothing), `promote`, `rollout` or `halt`. Every
 run leaves `store-status.json`. Repeating one is safe. Play changes are sent
