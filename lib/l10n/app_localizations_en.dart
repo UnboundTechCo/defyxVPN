@@ -783,7 +783,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumLandingDescription =>
-      'Get exclusive access to dedicated servers, preferred locations, an ad-free experience, and support from our AI assistant and team';
+      'Get exclusive access to dedicated servers, preferred locations, an ad-free experience, priority answers from our AI assistant, and support from our team';
 
   @override
   String get premiumLandingDescriptionNoAssistant =>
@@ -921,7 +921,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'This needs a person from our team. With Premium, you can open a ticket and they\'ll answer you here.';
 
   @override
-  String get assistantBusyFree => 'I\'m busy right now. Try again in a minute.';
+  String get assistantBusyFree =>
+      'Lots of people are asking right now. Try again in a minute. Premium users\' questions are answered first.';
 
   @override
   String get assistantFailedFree =>
@@ -1174,7 +1175,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantTicketConfirm => 'Open ticket';
 
   @override
-  String get premiumFeatureAiAssistant => 'AI SUPPORT ASSISTANT';
+  String get premiumFeatureAiAssistant => 'PRIORITY AI SUPPORT';
 
   @override
   String get premiumFeatureSupportTickets => 'SUPPORT TICKETS';

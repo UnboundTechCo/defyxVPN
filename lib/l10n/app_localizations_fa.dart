@@ -775,7 +775,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get premiumLandingDescription =>
-      'به سرورهای اختصاصی، لوکیشن‌های دلخواه، تجربه‌ای بدون تبلیغات و پشتیبانی دستیار هوشمند و تیممون دسترسی ویژه داشته باش';
+      'به سرورهای اختصاصی، لوکیشن‌های دلخواه، تجربه‌ای بدون تبلیغات، جواب زودتر از دستیار هوشمند و پشتیبانی تیممون دسترسی ویژه داشته باش';
 
   @override
   String get premiumLandingDescriptionNoAssistant =>
@@ -914,7 +914,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get assistantBusyFree =>
-      'الان سرم شلوغه. یه دقیقه دیگه دوباره امتحان کن.';
+      'الان خیلیا دارن سؤال می‌پرسن. یه دقیقه دیگه دوباره امتحان کن. سؤالای کاربرای پریمیوم زودتر جواب می‌گیرن.';
 
   @override
   String get assistantFailedFree =>
@@ -1165,7 +1165,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get assistantTicketConfirm => 'باز کن';
 
   @override
-  String get premiumFeatureAiAssistant => 'دستیار هوشمند پشتیبانی';
+  String get premiumFeatureAiAssistant => 'دستیار هوشمند با اولویت';
 
   @override
   String get premiumFeatureSupportTickets => 'تیکت پشتیبانی';

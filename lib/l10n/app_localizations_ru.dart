@@ -789,7 +789,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get premiumLandingDescription =>
-      'Получите эксклюзивный доступ к выделенным серверам, выбору локации, работе без рекламы и поддержке от нашего ИИ-ассистента и команды';
+      'Получите эксклюзивный доступ к выделенным серверам, выбору локации, работе без рекламы, приоритетным ответам нашего ИИ-ассистента и поддержке команды';
 
   @override
   String get premiumLandingDescriptionNoAssistant =>
@@ -928,7 +928,8 @@ class AppLocalizationsRu extends AppLocalizations {
       'Здесь нужен сотрудник нашей команды. С премиумом вы можете открыть тикет, и вам ответят здесь.';
 
   @override
-  String get assistantBusyFree => 'Сейчас я занят. Попробуйте через минуту.';
+  String get assistantBusyFree =>
+      'Сейчас много вопросов. Попробуйте через минуту. На вопросы пользователей премиума отвечаем в первую очередь.';
 
   @override
   String get assistantFailedFree =>
@@ -1181,7 +1182,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get assistantTicketConfirm => 'Открыть';
 
   @override
-  String get premiumFeatureAiAssistant => 'ИИ-АССИСТЕНТ ПОДДЕРЖКИ';
+  String get premiumFeatureAiAssistant => 'ПРИОРИТЕТНЫЙ ИИ-АССИСТЕНТ';
 
   @override
   String get premiumFeatureSupportTickets => 'ТИКЕТЫ В ПОДДЕРЖКУ';

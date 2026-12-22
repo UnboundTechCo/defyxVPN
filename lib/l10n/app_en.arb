@@ -1229,7 +1229,7 @@
     "description": "Premium tab - second line of the headline, under premiumLandingHeadline"
   },
 
-  "premiumLandingDescription": "Get exclusive access to dedicated servers, preferred locations, an ad-free experience, and support from our AI assistant and team",
+  "premiumLandingDescription": "Get exclusive access to dedicated servers, preferred locations, an ad-free experience, priority answers from our AI assistant, and support from our team",
   "@premiumLandingDescription": {
     "description": "Premium tab - text under the headline"
   },
@@ -1420,9 +1420,9 @@
   "@assistantHeldFree": {
     "description": "In place of a reply that needs a person, for users without Premium"
   },
-  "assistantBusyFree": "I'm busy right now. Try again in a minute.",
+  "assistantBusyFree": "Lots of people are asking right now. Try again in a minute. Premium users' questions are answered first.",
   "@assistantBusyFree": {
-    "description": "In place of a reply when the assistant is busy, for users without Premium"
+    "description": "In place of a reply when the assistant is busy or its line is full, for users without Premium, whose questions wait behind Premium users'"
   },
   "assistantFailedFree": "I couldn't answer right now. Try again later.",
   "@assistantFailedFree": {
@@ -1768,7 +1768,7 @@
     "description": "Button that opens the ticket in the ticket dialog"
   },
 
-  "premiumFeatureAiAssistant": "AI SUPPORT ASSISTANT",
+  "premiumFeatureAiAssistant": "PRIORITY AI SUPPORT",
   "@premiumFeatureAiAssistant": {
     "description": "Premium tab - feature badge"
   },

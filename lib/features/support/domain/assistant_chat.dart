@@ -36,15 +36,6 @@ class AssistantChat {
     return last is AssistantEntry ? last : null;
   }
 
-  /// A person from the support team is in this chat: a ticket is open, a
-  /// question was forwarded to them, or they wrote. Without Premium the chat
-  /// still shows, so their answer is not lost.
-  bool get withSupport =>
-      ticket != null ||
-      messages.any(
-        (m) => m is StaffEntry || (m is AssistantEntry && m.supportForwarded),
-      );
-
   factory AssistantChat.fromJson(Map<String, dynamic> json) {
     final ticket = json['ticket'];
     final messages = json['messages'];
