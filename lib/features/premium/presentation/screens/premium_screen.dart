@@ -21,6 +21,12 @@ import 'package:go_router/go_router.dart';
 class PremiumScreen extends ConsumerWidget {
   const PremiumScreen({super.key});
 
+  /// Back to the screen it was opened over (Preferences), or to the Premium
+  /// page, which it is opened from otherwise.
+  static void _back(BuildContext context) => context.canPop()
+      ? context.pop()
+      : context.go(DefyxVPNRoutes.premium.route);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedTab = ref.watch(premiumTabProvider);
@@ -44,7 +50,7 @@ class PremiumScreen extends ConsumerWidget {
                 // The nav bar is hidden here, so on TV focus starts on
                 // the back button.
                 leading: TvFocusable(
-                  onTap: () => context.go(DefyxVPNRoutes.premium.route),
+                  onTap: () => _back(context),
                   autofocus: TvSupport.isTv,
                   behavior: HitTestBehavior.deferToChild,
                   borderRadius: BorderRadius.circular(12.r),

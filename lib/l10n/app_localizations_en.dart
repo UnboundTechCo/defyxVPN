@@ -943,7 +943,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantAiNotice =>
-      'AI answers can be wrong; we can\'t take responsibility for them, and our team may read your chat. Don\'t send passwords or config links. We remove personal details, anonymize chats for training and delete them after 90 days.';
+      'We can\'t take responsibility for AI answers, and our team may read your chat. Don\'t send passwords or config links. We remove personal details, anonymize chats for training and delete them after 90 days.';
 
   @override
   String get assistantGetPremium => 'Get Premium';

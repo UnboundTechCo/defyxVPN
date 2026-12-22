@@ -14,8 +14,8 @@ Future<bool> guestSignIn(WidgetRef ref) => Register(ref: ref).guestModeLogin();
 /// The Defyx Assistant chat, on a card of see-through glass over the home
 /// screen (AssistantLayer). As tall as the chat, up to the height it is given.
 /// Someone who is not signed in gets the device's guest account, so anyone
-/// can ask. With [onClose], a chevron pinned at the top of the card closes
-/// it.
+/// can ask. With [onClose], a chevron pinned at the top of the card, over
+/// the messages, closes it.
 class AssistantChatPanel extends ConsumerStatefulWidget {
   const AssistantChatPanel({
     super.key,
@@ -70,16 +70,17 @@ class _AssistantChatPanelState extends ConsumerState<AssistantChatPanel> {
     final body = ChatBody(
       signInFailed: _signInFailed,
       onRetrySignIn: _ensureSignedIn,
+      topInset: close == null ? 0 : ChatCollapseButton.extent,
     );
     final card = ChatCard(
       room: widget.room,
       child: close == null
           ? body
-          : Column(
-              mainAxisSize: MainAxisSize.min,
+          : Stack(
+              fit: StackFit.passthrough,
               children: [
-                ChatCollapseButton(onTap: close),
-                Flexible(child: body),
+                body,
+                Positioned.fill(child: ChatCollapseButton(onTap: close)),
               ],
             ),
     );

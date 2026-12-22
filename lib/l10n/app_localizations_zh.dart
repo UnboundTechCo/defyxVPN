@@ -899,7 +899,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get assistantAiNotice =>
-      'AI 回答可能有误，我们不对其承担责任；支持团队可能会阅读您的聊天。请勿发送密码或配置链接。我们会删除个人信息，用于训练的聊天会先匿名化，聊天记录 90 天后删除。';
+      '我们不对 AI 回答承担责任；支持团队可能会阅读您的聊天。请勿发送密码或配置链接。我们会删除个人信息，用于训练的聊天会先匿名化，聊天记录 90 天后删除。';
 
   @override
   String get assistantGetPremium => '开通高级版';

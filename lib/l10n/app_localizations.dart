@@ -1800,10 +1800,10 @@ abstract class AppLocalizations {
   /// **'Do you need any help?'**
   String get assistantHint;
 
-  /// Small text under the chat: AI on our own server, can be wrong, what not to send, what we keep and for how long
+  /// Small text under the chat: after 'More details': who answers for AI answers, who reads the chat, what not to send, what we keep and for how long. That answers can be wrong is said above it (assistantAiShortNotice)
   ///
   /// In en, this message translates to:
-  /// **'AI answers can be wrong; we can\'t take responsibility for them, and our team may read your chat. Don\'t send passwords or config links. We remove personal details, anonymize chats for training and delete them after 90 days.'**
+  /// **'We can\'t take responsibility for AI answers, and our team may read your chat. Don\'t send passwords or config links. We remove personal details, anonymize chats for training and delete them after 90 days.'**
   String get assistantAiNotice;
 
   /// Chip in the chat for users without Premium, in place of opening a ticket (tickets are for Premium users); opens the Premium screen

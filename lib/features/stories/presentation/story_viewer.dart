@@ -18,9 +18,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// [Story.duration]; a picture or video waits until it is on screen, then
 /// stays for its own length.
 ///
-/// Every story shown is marked seen, so it is not shown again. Likes,
-/// mutes, skips and opened links go to [TipEvents] for the Growth Center's
-/// tip weights. Muting stops the story's whole topic. D-pad: [storyKey].
+/// Every story shown is marked seen, so it is not shown again. What the user
+/// does goes to [TipEvents]; muting stops a whole topic. D-pad: [storyKey].
 class StoryViewer extends ConsumerStatefulWidget {
   const StoryViewer({
     super.key,
@@ -131,9 +130,10 @@ class _StoryViewerState extends ConsumerState<StoryViewer>
   }
 
   void _like() {
-    final liked = ref.read(storyMarksProvider).valueOrNull?.liked;
-    if (!(liked?.contains(_story.id) ?? false)) _events.liked();
-    ref.read(storyMarksProvider.notifier).toggleLiked(_story.id);
+    final marks = ref.read(storyMarksProvider).valueOrNull;
+    if (marks?.liked.contains(_story.id) ?? false) return;
+    ref.read(storyMarksProvider.notifier).like(_story.id);
+    _events.liked();
   }
 
   /// Stops this story's topic (or this story alone, without a topic) and

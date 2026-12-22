@@ -42,6 +42,7 @@ Future<void> pumpAssistantPanel(
   GuestSignIn? signInGuest,
   Locale? locale,
   bool premium = true,
+  VoidCallback? onClose,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
@@ -53,6 +54,7 @@ Future<void> pumpAssistantPanel(
         constraints: const BoxConstraints(maxHeight: 600),
         child: AssistantChatPanel(
           signInGuest: signInGuest ?? (_) async => true,
+          onClose: onClose,
         ),
       ),
     ),

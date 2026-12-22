@@ -86,4 +86,54 @@ void main() {
       findsNothing,
     );
   });
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('"More details" does not repeat that answers can be wrong, '
+        '$locale', (tester) async {
+      await pumpAssistantPanel(
+        tester,
+        api: FakeAssistantChatApi(chatOf([])),
+        locale: locale,
+      );
+      await tester.tap(_moreDetails);
+      await tester.pumpAndSettle();
+      final details = tester
+          .widget<Text>(find.byKey(const ValueKey('chat-ai-notice')))
+          .data!;
+      expect(details, isNot(matches('wrong|اشتباه|ошиб|有误')));
+    });
+  }
+
+  testWidgets('the messages scroll under the chevron; the first one stops '
+      'below it', (tester) async {
+    await pumpAssistantPanel(
+      tester,
+      api: FakeAssistantChatApi(
+        chatOf([
+          for (var i = 1; i <= 12; i++) ...[
+            question(i, 'Question $i'),
+            reply(i, text: 'Answer $i'),
+          ],
+        ]),
+      ),
+      onClose: () {},
+    );
+    final card = tester.getRect(find.byKey(const ValueKey('assistant-panel')));
+    final list = find.byType(ListView);
+    // No band kept free for the chevron.
+    expect(tester.getRect(list).top, card.top);
+    final chevron = tester.getRect(_close);
+    expect(chevron.top, greaterThan(card.top));
+
+    // Twice: the list only knows its length once its rows are built.
+    for (var i = 0; i < 2; i++) {
+      await tester.drag(list, const Offset(0, 3000));
+      await tester.pumpAndSettle();
+    }
+    expect(tester.getRect(_close), chevron);
+    expect(
+      tester.getRect(find.text(assistantGreeting)).top,
+      greaterThan(chevron.bottom),
+    );
+  });
 }

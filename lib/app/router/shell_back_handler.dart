@@ -12,7 +12,8 @@ import 'package:go_router/go_router.dart';
 
 /// Makes the system Back button step back through the app instead of closing
 /// it: Settings and Speed Test go Home, the Premium marketplace goes to
-/// Premium and Split Tunnel goes to Settings. (Premium itself sits over the
+/// Premium (or, opened over Settings, pops back there) and Split Tunnel goes
+/// to Settings. (Premium itself sits over the
 /// shell and closes by popping.) Home leaves the app only on a
 /// second Back press shortly after the first, which shows an exit hint
 /// instead. An open Defyx Assistant chat closes first.

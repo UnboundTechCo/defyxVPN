@@ -25,6 +25,7 @@ class ChatConversation extends StatelessWidget {
     required this.onTicket,
     required this.tickets,
     required this.onGetPremium,
+    this.topInset = 0,
   });
 
   final ChatView view;
@@ -37,6 +38,10 @@ class ChatConversation extends StatelessWidget {
   /// Whether the user may open tickets (Premium).
   final bool tickets;
   final VoidCallback onGetPremium;
+
+  /// The height at the top that a button lies over. The messages scroll
+  /// under it; only the first one, scrolled to, stops below it.
+  final double topInset;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +97,12 @@ class ChatConversation extends StatelessWidget {
           child: ListView(
             reverse: true,
             shrinkWrap: true,
-            padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 6.h),
+            padding: EdgeInsets.fromLTRB(
+              16.w,
+              topInset > 0 ? topInset : 12.h,
+              16.w,
+              6.h,
+            ),
             children: items.reversed.toList(),
           ),
         ),

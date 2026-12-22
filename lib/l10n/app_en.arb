@@ -1456,9 +1456,9 @@
   "@assistantHint": {
     "description": "Hint beside the assistant's round button on the home screen; tapping it opens the chat"
   },
-  "assistantAiNotice": "AI answers can be wrong; we can't take responsibility for them, and our team may read your chat. Don't send passwords or config links. We remove personal details, anonymize chats for training and delete them after 90 days.",
+  "assistantAiNotice": "We can't take responsibility for AI answers, and our team may read your chat. Don't send passwords or config links. We remove personal details, anonymize chats for training and delete them after 90 days.",
   "@assistantAiNotice": {
-    "description": "Small text under the chat: AI on our own server, can be wrong, what not to send, what we keep and for how long"
+    "description": "Small text under the chat: after 'More details': who answers for AI answers, who reads the chat, what not to send, what we keep and for how long. That answers can be wrong is said above it (assistantAiShortNotice)"
   },
   "assistantGetPremium": "Get Premium",
   "@assistantGetPremium": {

@@ -104,8 +104,12 @@ class MethodRows {
           isPremium: first.section == MethodSection.premium,
           isMarket: first.section == MethodSection.market,
           // Usage and server jump are per location, on the rows under the
-          // plan; the plan's own icon tells what the plan is.
-          onInfo: description != null && description.isNotEmpty
+          // plan; the plan's own icon tells what the plan is. Premium has
+          // its badge for that.
+          onInfo:
+              first.section != MethodSection.premium &&
+                  description != null &&
+                  description.isNotEmpty
               ? () => ToastUtil.showToast(description)
               : null,
           isOn: isOn,
