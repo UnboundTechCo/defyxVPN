@@ -12,6 +12,7 @@ class StoryMarks {
     this.muted = const {},
     this.mutedTopics = const {},
     this.pauseLearned = false,
+    this.pauseHintShown = false,
   });
 
   /// Stories shown once: they are not shown again.
@@ -27,6 +28,9 @@ class StoryMarks {
   /// The user has held a story to pause it, so the hint is no longer shown.
   final bool pauseLearned;
 
+  /// The "Hold to pause" hint has been shown: it shows once per install.
+  final bool pauseHintShown;
+
   /// Ids kept per set; the oldest go first. Tips come and go, so the sets
   /// would otherwise only grow.
   static const maxIds = 200;
@@ -37,6 +41,7 @@ class StoryMarks {
     muted: _ids(json['muted']),
     mutedTopics: _ids(json['mutedTopics']),
     pauseLearned: json['pauseLearned'] == true,
+    pauseHintShown: json['pauseHintShown'] == true,
   );
 
   Map<String, dynamic> toJson() => {
@@ -45,6 +50,7 @@ class StoryMarks {
     'muted': muted.toList(),
     'mutedTopics': mutedTopics.toList(),
     'pauseLearned': pauseLearned,
+    'pauseHintShown': pauseHintShown,
   };
 
   StoryMarks copyWith({
@@ -53,12 +59,14 @@ class StoryMarks {
     Set<String>? muted,
     Set<String>? mutedTopics,
     bool? pauseLearned,
+    bool? pauseHintShown,
   }) => StoryMarks(
     seen: seen ?? this.seen,
     liked: liked ?? this.liked,
     muted: muted ?? this.muted,
     mutedTopics: mutedTopics ?? this.mutedTopics,
     pauseLearned: pauseLearned ?? this.pauseLearned,
+    pauseHintShown: pauseHintShown ?? this.pauseHintShown,
   );
 
   static Set<String> _ids(Object? value) =>
@@ -112,6 +120,9 @@ class StoryMarksNotifier extends AsyncNotifier<StoryMarks> {
 
   Future<void> learnPause() =>
       _update((m) => m.pauseLearned ? m : m.copyWith(pauseLearned: true));
+
+  Future<void> markPauseHintShown() =>
+      _update((m) => m.pauseHintShown ? m : m.copyWith(pauseHintShown: true));
 
   /// Changes run one after another, so one never undoes another (a mute
   /// and the next story's "seen" come at once).

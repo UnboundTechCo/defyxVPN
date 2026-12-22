@@ -43,6 +43,11 @@
 		F13C993D2EAA1A170050B18B /* libresolv.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = F13C993B2EAA19F70050B18B /* libresolv.tbd */; };
 		F13C993E2EAA1A1C0050B18B /* libresolv.9.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = F13C993C2EAA19FD0050B18B /* libresolv.9.tbd */; };
 		F13C994E2EAA1BC50050B18B /* VPNPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = F13C994D2EAA1BC20050B18B /* VPNPlugin.swift */; };
+		6FD196F60002028E1885351B /* VPNPlugin+Core.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E67A2BF22A2A9AAEDB69F /* VPNPlugin+Core.swift */; };
+		2AFEF1D6DCE0288D4B5C822D /* VPNPlugin+Tunnel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D12A33C500142B2C764DDF2E /* VPNPlugin+Tunnel.swift */; };
+		A73F8109CABFC22CA16167D8 /* VPNPluginListeners.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A0CA97DB78E8C94FB9FD7E9 /* VPNPluginListeners.swift */; };
+		89155D1FAA91047D9DCAC477 /* VpnService+Messages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79D0D00E259BBB415144E9DA /* VpnService+Messages.swift */; };
+		06EA7146644395A43E319BF4 /* VpnService+Status.swift in Sources */ = {isa = PBXBuildFile; fileRef = E113C737787BDE2A1F28A558 /* VpnService+Status.swift */; };
 		F13C99512EAA1BF40050B18B /* vpn_service.swift in Sources */ = {isa = PBXBuildFile; fileRef = F13C99502EAA1BF20050B18B /* vpn_service.swift */; };
 		F16AC7292EA983D00026FB64 /* PacketTunnel.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F16AC71D2EA983D00026FB64 /* PacketTunnel.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F1D0AC012F00000000DEFA01 /* MacDXcore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F16AC7302EA984240026FB64 /* MacDXcore.xcframework */; };
@@ -143,6 +148,11 @@
 		F13C993B2EAA19F70050B18B /* libresolv.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libresolv.tbd; path = usr/lib/libresolv.tbd; sourceTree = SDKROOT; };
 		F13C993C2EAA19FD0050B18B /* libresolv.9.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libresolv.9.tbd; path = usr/lib/libresolv.9.tbd; sourceTree = SDKROOT; };
 		F13C994D2EAA1BC20050B18B /* VPNPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VPNPlugin.swift; sourceTree = "<group>"; };
+		B11E67A2BF22A2A9AAEDB69F /* VPNPlugin+Core.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VPNPlugin+Core.swift"; sourceTree = "<group>"; };
+		D12A33C500142B2C764DDF2E /* VPNPlugin+Tunnel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VPNPlugin+Tunnel.swift"; sourceTree = "<group>"; };
+		5A0CA97DB78E8C94FB9FD7E9 /* VPNPluginListeners.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VPNPluginListeners.swift; sourceTree = "<group>"; };
+		79D0D00E259BBB415144E9DA /* VpnService+Messages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VpnService+Messages.swift"; sourceTree = "<group>"; };
+		E113C737787BDE2A1F28A558 /* VpnService+Status.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VpnService+Status.swift"; sourceTree = "<group>"; };
 		F13C99502EAA1BF20050B18B /* vpn_service.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = vpn_service.swift; sourceTree = "<group>"; };
 		F16AC71D2EA983D00026FB64 /* PacketTunnel.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PacketTunnel.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		F16AC71E2EA983D00026FB64 /* NetworkExtension.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = NetworkExtension.framework; path = System/Library/Frameworks/NetworkExtension.framework; sourceTree = SDKROOT; };
@@ -290,6 +300,11 @@
 			children = (
 				F13C99502EAA1BF20050B18B /* vpn_service.swift */,
 				F13C994D2EAA1BC20050B18B /* VPNPlugin.swift */,
+				B11E67A2BF22A2A9AAEDB69F /* VPNPlugin+Core.swift */,
+				D12A33C500142B2C764DDF2E /* VPNPlugin+Tunnel.swift */,
+				5A0CA97DB78E8C94FB9FD7E9 /* VPNPluginListeners.swift */,
+				79D0D00E259BBB415144E9DA /* VpnService+Messages.swift */,
+				E113C737787BDE2A1F28A558 /* VpnService+Status.swift */,
 				33CC10F02044A3C60003C045 /* AppDelegate.swift */,
 				33CC11122044BFA00003C045 /* MainFlutterWindow.swift */,
 				33E51913231747F40026EE4D /* DebugProfile.entitlements */,
@@ -642,6 +657,11 @@
 				33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */,
 				F13C99512EAA1BF40050B18B /* vpn_service.swift in Sources */,
 				F13C994E2EAA1BC50050B18B /* VPNPlugin.swift in Sources */,
+				6FD196F60002028E1885351B /* VPNPlugin+Core.swift in Sources */,
+				2AFEF1D6DCE0288D4B5C822D /* VPNPlugin+Tunnel.swift in Sources */,
+				A73F8109CABFC22CA16167D8 /* VPNPluginListeners.swift in Sources */,
+				89155D1FAA91047D9DCAC477 /* VpnService+Messages.swift in Sources */,
+				06EA7146644395A43E319BF4 /* VpnService+Status.swift in Sources */,
 				33CC10F12044A3C60003C045 /* AppDelegate.swift in Sources */,
 				335BBD1B22A9A15E00E9071D /* GeneratedPluginRegistrant.swift in Sources */,
 				11729D669F8F1457D921B8D3 /* VpnControlShared.swift in Sources */,

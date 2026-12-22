@@ -1,5 +1,5 @@
-// When a story's clock starts, and the "Hold to pause" hint that shows until
-// the user has held a story once.
+// When a story's clock starts, and the "Hold to pause" hint that shows once
+// per install.
 
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
@@ -7,7 +7,6 @@ import 'package:defyx_vpn/features/stories/domain/story.dart';
 import 'package:defyx_vpn/features/stories/presentation/show_stories.dart';
 import 'package:defyx_vpn/features/stories/presentation/widgets/story_progress_bars.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -40,16 +39,46 @@ double _firstBarFilled(WidgetTester tester) => tester
     .widthFactor!;
 
 void main() {
-  testWidgets('the hint shows on the first story until the user holds one', (
+  /// Runs the clock in steps, as frames do.
+  Future<void> run(WidgetTester tester, Duration time) async {
+    const step = Duration(milliseconds: 100);
+    for (var t = Duration.zero; t < time; t += step) {
+      await tester.pump(step);
+    }
+  }
+
+  testWidgets('the hint comes 3 s into the story, goes a few seconds later '
+      'and never shows again', (tester) async {
+    final storage = FakeSecureStorage();
+    await _pump(tester, storage);
+    await run(tester, const Duration(milliseconds: 2800));
+    expect(_hint, findsNothing);
+    expect(storage.values[storyMarksKey], isNot(contains('pauseHintShown":t')));
+
+    await run(tester, const Duration(milliseconds: 600));
+    expect(_hint, findsOneWidget);
+    expect(storage.values[storyMarksKey], contains('"pauseHintShown":true'));
+
+    await run(tester, const Duration(milliseconds: 3400));
+    expect(_hint, findsNothing);
+
+    // The app is opened again.
+    await tester.pumpWidget(const SizedBox());
+    await _pump(tester, storage);
+    await run(tester, const Duration(seconds: 4));
+    expect(_hint, findsNothing);
+  });
+
+  testWidgets('holding the story while the hint shows takes it away', (
     tester,
   ) async {
     final storage = FakeSecureStorage();
     await _pump(tester, storage);
+    await run(tester, const Duration(milliseconds: 3400));
     expect(_hint, findsOneWidget);
 
     final hold = await tester.startGesture(const Offset(300, 400));
-    await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
-    await tester.pump();
+    await run(tester, const Duration(seconds: 1));
     expect(_hint, findsNothing);
     expect(storage.values[storyMarksKey], contains('"pauseLearned":true'));
     await hold.up();
@@ -58,16 +87,21 @@ void main() {
 
   testWidgets('no hint once the user has learned to hold', (tester) async {
     await _pump(tester, storageWithPauseLearned());
+    await run(tester, const Duration(seconds: 4));
     expect(_hint, findsNothing);
   });
 
-  testWidgets('the hint shows on the first story only', (tester) async {
+  testWidgets('a story left early keeps the hint for the next one', (
+    tester,
+  ) async {
     await _pump(tester, FakeSecureStorage());
-    expect(_hint, findsOneWidget);
+    await run(tester, const Duration(seconds: 2));
     await tester.tapAt(const Offset(300, 400));
-    await tester.pump();
+    await run(tester, const Duration(seconds: 2));
     expect(find.text('Safer. More private.'), findsOneWidget);
     expect(_hint, findsNothing);
+    await run(tester, const Duration(milliseconds: 1400));
+    expect(_hint, findsOneWidget);
   });
 
   testWidgets('no time runs while the stories come in', (tester) async {

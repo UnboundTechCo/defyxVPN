@@ -1533,7 +1533,7 @@ abstract class AppLocalizations {
   /// Premium tab - text under the headline
   ///
   /// In en, this message translates to:
-  /// **'Get exclusive access to dedicated servers, preferred locations, an ad-free experience, and support from our AI assistant and team'**
+  /// **'Get exclusive access to dedicated servers, preferred locations, an ad-free experience, priority answers from our AI assistant, and support from our team'**
   String get premiumLandingDescription;
 
   /// Premium tab - text under the headline, in builds without the AI assistant
@@ -1578,6 +1578,30 @@ abstract class AppLocalizations {
   /// **'LET\'S EXPLORE'**
   String get premiumLetsExplore;
 
+  /// Premium tab - button shown to users who have Premium; opens their account
+  ///
+  /// In en, this message translates to:
+  /// **'USER AREA'**
+  String get premiumUserArea;
+
+  /// Premium tab - first line of the headline for users who have Premium, in place of premiumLandingHeadline
+  ///
+  /// In en, this message translates to:
+  /// **'UNLOCKED'**
+  String get premiumLandingHeadlineActive;
+
+  /// Premium tab - text under the headline for users who have Premium
+  ///
+  /// In en, this message translates to:
+  /// **'Your Premium subscription is active. Enjoy dedicated servers, preferred locations, an ad-free experience, and support from our AI assistant and team'**
+  String get premiumLandingDescriptionActive;
+
+  /// Premium tab - text under the headline for users who have Premium, in builds without the AI assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Your Premium subscription is active. Enjoy dedicated servers, preferred locations, an ad-free experience, and support from our team'**
+  String get premiumLandingDescriptionActiveNoAssistant;
+
   /// The word of nextConfig drawn in green: the action of the control
   ///
   /// In en, this message translates to:
@@ -1599,13 +1623,13 @@ abstract class AppLocalizations {
   /// The assistant's first message, over every chat
   ///
   /// In en, this message translates to:
-  /// **'You can describe the issue you\'re experiencing so we can guide you.'**
+  /// **'Describe your issue in one message: what\'s wrong, what you\'ve tried, and which connection method you use. One complete message gets you the best answer, fastest.'**
   String get assistantGreeting;
 
   /// Hint in the chat's text field
   ///
   /// In en, this message translates to:
-  /// **'Write something…'**
+  /// **'Your whole question, in one message…'**
   String get assistantInputHint;
 
   /// Label of the chat's send button
@@ -1770,10 +1794,10 @@ abstract class AppLocalizations {
   /// **'This needs a person from our team. With Premium, you can open a ticket and they\'ll answer you here.'**
   String get assistantHeldFree;
 
-  /// In place of a reply when the assistant is busy, for users without Premium
+  /// In place of a reply when the assistant is busy or its line is full, for users without Premium, whose questions wait behind Premium users'
   ///
   /// In en, this message translates to:
-  /// **'I\'m busy right now. Try again in a minute.'**
+  /// **'Lots of people are asking right now. Try again in a minute. Premium users\' questions are answered first.'**
   String get assistantBusyFree;
 
   /// In place of a reply that failed, for users without Premium
@@ -2211,7 +2235,7 @@ abstract class AppLocalizations {
   /// Premium tab - feature badge
   ///
   /// In en, this message translates to:
-  /// **'AI SUPPORT ASSISTANT'**
+  /// **'PRIORITY AI SUPPORT'**
   String get premiumFeatureAiAssistant;
 
   /// Premium tab - feature badge
@@ -2303,6 +2327,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm'**
   String get confirm;
+
+  /// In place of the typing dots while the question waits in line for the assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Lots of questions right now. You\'re number {position} in line, {minutes, plural, =1{about a minute} other{about {minutes} minutes}} to go. You can close the chat: your answer will be here.'**
+  String assistantInLine(int position, num minutes);
+
+  /// Added under the place in line for users without Premium
+  ///
+  /// In en, this message translates to:
+  /// **'Premium users\' questions are answered first.'**
+  String get assistantInLineFree;
+
+  /// Under the status after a failed connect, when the core found that only connections abroad are cut
+  ///
+  /// In en, this message translates to:
+  /// **'Internet abroad is cut right now. It\'s not your device.'**
+  String get networkStatusCut;
+
+  /// Under the status after a failed connect, when the core found the device has no internet at all
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. Check your Wi-Fi or mobile data.'**
+  String get networkStatusOffline;
+
+  /// Toast 9 seconds after a connect, asking whether the configuration in use works well
+  ///
+  /// In en, this message translates to:
+  /// **'How\'s this connection working for you?'**
+  String get configFeedbackQuestion;
+
+  /// Toast button: the configuration works well
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get configFeedbackLike;
+
+  /// Toast button: the configuration doesn't work well
+  ///
+  /// In en, this message translates to:
+  /// **'Dislike'**
+  String get configFeedbackDislike;
+
+  /// Diagnostics & Experiments switch: ask for feedback on the configuration after a connect
+  ///
+  /// In en, this message translates to:
+  /// **'Connection feedback'**
+  String get settingsConfigFeedback;
 }
 
 class _AppLocalizationsDelegate

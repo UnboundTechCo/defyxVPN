@@ -1,0 +1,145 @@
+import { accessToken, jsonClient, StoreError } from './http.mjs'
+import { signJwt } from './jwt.mjs'
+import { notesFor } from './notes.mjs'
+
+const API = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications'
+const PACKAGE = 'de.unboundtech.defyxvpn'
+const TOKEN_URL = 'https://oauth2.googleapis.com/token'
+/** android/app/build.gradle.kts adds this to the TV bundle's version code. */
+export const TV_CODE_OFFSET = 1_000_000
+
+export const connectPlay = async (serviceAccountJson) => {
+  const account = JSON.parse(serviceAccountJson)
+  const now = Math.floor(Date.now() / 1000)
+  const assertion = signJwt('RS256', {}, {
+    iss: account.client_email,
+    scope: 'https://www.googleapis.com/auth/androidpublisher',
+    aud: TOKEN_URL,
+    iat: now,
+    exp: now + 1800
+  }, account.private_key)
+  const token = await accessToken('Google Play', TOKEN_URL, {
+    grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+    assertion
+  })
+  return jsonClient('Google Play', `${API}/${PACKAGE}`, { Authorization: `Bearer ${token}` })
+}
+
+export const isTv = (destination) => destination === 'play_tv'
+export const trackOf = (destination, track) => (isTv(destination) ? `tv:${track}` : track)
+export const versionCode = (destination, build) => String(isTv(destination) ? TV_CODE_OFFSET + build : build)
+
+const path = (track) => `/tracks/${encodeURIComponent(track)}`
+const has = (release, code) => (release.versionCodes ?? []).includes(code)
+
+/** Runs `change` in one edit and commits it, unless a review is in progress. */
+const inEdit = async (play, change) => {
+  const { id } = await play('POST', '/edits', {})
+  try {
+    await change(`/edits/${id}`)
+    // The default would cancel a review in progress and submit everything again.
+    await play('POST', `/edits/${id}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW`)
+  } catch (error) {
+    await play('DELETE', `/edits/${id}`).catch(() => undefined)
+    throw error
+  }
+}
+
+/** The track's releases once this build rolls out to `fraction` of its users. */
+export const withRelease = (releases, release, fraction) => {
+  const code = Number(release.versionCodes[0])
+  const newer = releases.some(
+    (other) => other.status !== 'draft' && (other.versionCodes ?? []).some((c) => Number(c) > code)
+  )
+  if (newer) throw new StoreError('Google Play: this track already has a newer build')
+  if (fraction >= 1) return [{ ...release, status: 'completed' }]
+  const full = releases.filter((other) => other.status === 'completed' && !has(other, release.versionCodes[0]))
+  return [{ ...release, status: 'inProgress', userFraction: fraction }, ...full]
+}
+
+/**
+ * Puts the build on the track of every destination given, in one submission: a
+ * second one would have to wait for the first one's review. The share is the
+ * phone's; TV always goes to everyone.
+ */
+export const promotePlay = async (play, destinations, { version, build, track, fraction, notes }) => {
+  await inEdit(play, async (edit) => {
+    const { bundles = [] } = (await play('GET', `${edit}/bundles`)) ?? {}
+    const { listings = [] } = (await play('GET', `${edit}/listings`)) ?? {}
+    for (const destination of destinations) {
+      const code = versionCode(destination, build)
+      if (!bundles.some((bundle) => String(bundle.versionCode) === code)) {
+        throw new StoreError(`Google Play has no build ${code}`)
+      }
+      const name = trackOf(destination, track)
+      const current = await play('GET', `${edit}${path(name)}`)
+      const releaseNotes = listings.map(({ language }) => ({ language, text: notesFor(notes, language) }))
+      const release = { name: version, versionCodes: [code], releaseNotes }
+      const releases = withRelease(current.releases ?? [], release, isTv(destination) ? 1 : fraction)
+      await play('PUT', `${edit}${path(name)}`, { track: name, releases })
+    }
+  })
+}
+
+/** Raises the share of a staged rollout, or stops it (`halt`). */
+export const changeRollout = async (play, destinations, { build, track, fraction, halt }) => {
+  await inEdit(play, async (edit) => {
+    for (const destination of destinations) {
+      const code = versionCode(destination, build)
+      const name = trackOf(destination, track)
+      const { releases = [] } = await play('GET', `${edit}${path(name)}`)
+      const release = releases.find((r) => has(r, code) && ['inProgress', 'halted'].includes(r.status))
+      if (!release) throw new StoreError(`Google Play: build ${code} is not in a staged rollout`)
+      const { userFraction, ...rest } = release
+      const changed = halt
+        ? { ...rest, userFraction, status: 'halted' }
+        : fraction >= 1 ? { ...rest, status: 'completed' } : { ...rest, status: 'inProgress', userFraction: fraction }
+      const others = !halt && fraction >= 1 ? [] : releases.filter((r) => r !== release)
+      await play('PUT', `${edit}${path(name)}`, { track: name, releases: [changed, ...others] })
+    }
+  })
+}
+
+const LIFECYCLE = {
+  DRAFT: 'draft', NOT_SENT_FOR_REVIEW: 'draft', IN_REVIEW: 'in_review', QUEUED: 'in_review',
+  APPROVED_NOT_PUBLISHED: 'approved', NOT_APPROVED: 'rejected', PUBLISHED: 'live'
+}
+
+const summaries = async (play, track) =>
+  ((await play('GET', `${path(track)}/releases`))?.releases ?? []).map((release) => ({
+    codes: (release.activeArtifacts ?? []).map((artifact) => String(artifact.versionCode)),
+    state: LIFECYCLE[release.releaseLifecycleState?.replace('RELEASE_LIFECYCLE_STATE_', '')] ?? 'unknown'
+  }))
+
+/** Staged and halted releases both read as published; only an edit tells the share. */
+const rollout = async (play, track, code) => {
+  const { id } = await play('POST', '/edits', {})
+  try {
+    const { releases = [] } = await play('GET', `/edits/${id}${path(track)}`)
+    return releases.find((release) => has(release, code))
+  } finally {
+    await play('DELETE', `/edits/${id}`).catch(() => undefined)
+  }
+}
+
+export const playStatus = async (play, destination, { build, track }) => {
+  const name = trackOf(destination, track)
+  const code = versionCode(destination, build)
+  const summary = (await summaries(play, name)).find((release) => release.codes.includes(code))
+  if (!summary) return { state: 'idle' }
+  // Google allows one open edit per app, so none is opened while it can be avoided.
+  if (summary.state !== 'live' || track !== 'production') return { state: summary.state }
+  const release = await rollout(play, name, code)
+  if (release?.status === 'halted') return { state: 'halted', fraction: release.userFraction }
+  if (release?.status === 'inProgress') return { state: 'rolling_out', fraction: release.userFraction }
+  return { state: 'live', fraction: 1 }
+}
+
+/** The tracks among `tracks` that have a release in review. */
+export const tracksInReview = async (play, tracks) => {
+  const found = []
+  for (const track of tracks) {
+    if ((await summaries(play, track)).some((release) => release.state === 'in_review')) found.push(track)
+  }
+  return found
+}

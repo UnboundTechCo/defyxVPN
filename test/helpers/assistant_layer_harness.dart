@@ -37,10 +37,12 @@ void setConnectionStatus(
   status,
 );
 
-/// The layer over a stand-in home screen; [home] says whether it is on it.
+/// The layer over a stand-in home screen; [home] says whether it is on it,
+/// and [ad] whether an ad shows there.
 Future<ProviderContainer> pumpAssistantLayer(
   WidgetTester tester, {
   required ValueNotifier<bool> home,
+  ValueNotifier<bool>? ad,
 }) async {
   tester.view.physicalSize = const Size(393, 852);
   tester.view.devicePixelRatio = 1;
@@ -66,14 +68,15 @@ Future<ProviderContainer> pumpAssistantLayer(
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             backgroundColor: Colors.indigo,
-            body: ValueListenableBuilder(
-              valueListenable: home,
-              builder: (_, onHome, _) => Stack(
+            body: ListenableBuilder(
+              listenable: Listenable.merge([home, ad]),
+              builder: (_, _) => Stack(
                 children: [
                   const SizedBox.expand(),
                   Positioned.fill(
                     child: AssistantLayer(
-                      visible: onHome,
+                      visible: home.value,
+                      adShowing: ad?.value ?? false,
                       keyboardOpen: false,
                       signInGuest: (_) async => true,
                     ),

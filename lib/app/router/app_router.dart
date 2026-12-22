@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:defyx_vpn/features/ads/application/ad_director_provider.dart';
 import 'package:defyx_vpn/features/home/presentation/screens/main_screen.dart';
 import 'package:defyx_vpn/features/insights/presentation/insights_screen.dart';
 import 'package:defyx_vpn/features/splash/presentation/splash_screen.dart';
@@ -51,11 +52,17 @@ final routerProvider = Provider<GoRouter>((ref) {
                   // The Defyx Assistant's button and chat, on the home
                   // screen only.
                   Positioned.fill(
-                    child: AssistantLayer(
-                      visible:
-                          NavBarMetrics.hasAssistantButton &&
-                          state.uri.path == DefyxVPNRoutes.main.route,
-                      keyboardOpen: isKeyboardOpen,
+                    child: Consumer(
+                      builder: (context, ref, _) {
+                        final visible =
+                            NavBarMetrics.hasAssistantButton &&
+                            state.uri.path == DefyxVPNRoutes.main.route;
+                        return AssistantLayer(
+                          visible: visible,
+                          keyboardOpen: isKeyboardOpen,
+                          adShowing: visible && ref.watch(hasActiveAdProvider),
+                        );
+                      },
                     ),
                   ),
                   Positioned(

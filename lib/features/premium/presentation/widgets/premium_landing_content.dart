@@ -6,14 +6,21 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// What the Premium page says, top to bottom (Figma "NavMenu v2 -
 /// Premium"): the × and the title, the lock, "UNLOCK / More Possibilities",
-/// the description and the features. It scrolls under the pinned button.
+/// the description and the features. With [hasPremium] it says that Premium
+/// is active instead. It scrolls under the pinned button.
 class PremiumLandingContent extends StatelessWidget {
-  const PremiumLandingContent({super.key, required this.onClose, this.scroll});
+  const PremiumLandingContent({
+    super.key,
+    required this.onClose,
+    this.scroll,
+    this.hasPremium = false,
+  });
 
   final VoidCallback onClose;
 
   /// The page's scroll position, which fades the × out.
   final ScrollController? scroll;
+  final bool hasPremium;
 
   static const lockImagePath = 'assets/images/premium_lock.png';
 
@@ -71,7 +78,9 @@ class PremiumLandingContent extends StatelessWidget {
         ),
         SizedBox(height: 45.h),
         Text(
-          l10n.premiumLandingHeadline,
+          hasPremium
+              ? l10n.premiumLandingHeadlineActive
+              : l10n.premiumLandingHeadline,
           style: headline(_headlineColor, FontWeight.w700),
         ),
         Text(
@@ -80,9 +89,7 @@ class PremiumLandingContent extends StatelessWidget {
         ),
         SizedBox(height: 14.h),
         Text(
-          AppFeatures.assistant
-              ? l10n.premiumLandingDescription
-              : l10n.premiumLandingDescriptionNoAssistant,
+          _description(l10n),
           style: TextStyle(
             color: _descriptionColor,
             fontSize: 16.sp,
@@ -95,15 +102,17 @@ class PremiumLandingContent extends StatelessWidget {
           runSpacing: 10.h,
           children: [
             for (final feature in features) PremiumFeatureBadge(label: feature),
-            // Insights is Premium; everyone gets it for now.
-            if (AppFeatures.insights)
-              PremiumFeatureBadge(
-                label: l10n.premiumFeatureInsights,
-                note: l10n.premiumFeatureFreeNow,
-              ),
           ],
         ),
       ],
     );
   }
+
+  String _description(AppLocalizations l10n) =>
+      switch ((hasPremium, AppFeatures.assistant)) {
+        (true, true) => l10n.premiumLandingDescriptionActive,
+        (true, false) => l10n.premiumLandingDescriptionActiveNoAssistant,
+        (false, true) => l10n.premiumLandingDescription,
+        (false, false) => l10n.premiumLandingDescriptionNoAssistant,
+      };
 }

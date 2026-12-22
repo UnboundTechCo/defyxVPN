@@ -783,7 +783,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumLandingDescription =>
-      'Get exclusive access to dedicated servers, preferred locations, an ad-free experience, and support from our AI assistant and team';
+      'Get exclusive access to dedicated servers, preferred locations, an ad-free experience, priority answers from our AI assistant, and support from our team';
 
   @override
   String get premiumLandingDescriptionNoAssistant =>
@@ -808,6 +808,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get premiumLetsExplore => 'LET\'S EXPLORE';
 
   @override
+  String get premiumUserArea => 'USER AREA';
+
+  @override
+  String get premiumLandingHeadlineActive => 'UNLOCKED';
+
+  @override
+  String get premiumLandingDescriptionActive =>
+      'Your Premium subscription is active. Enjoy dedicated servers, preferred locations, an ad-free experience, and support from our AI assistant and team';
+
+  @override
+  String get premiumLandingDescriptionActiveNoAssistant =>
+      'Your Premium subscription is active. Enjoy dedicated servers, preferred locations, an ad-free experience, and support from our team';
+
+  @override
   String get nextConfigAction => 'NEXT';
 
   @override
@@ -820,10 +834,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantGreeting =>
-      'You can describe the issue you\'re experiencing so we can guide you.';
+      'Describe your issue in one message: what\'s wrong, what you\'ve tried, and which connection method you use. One complete message gets you the best answer, fastest.';
 
   @override
-  String get assistantInputHint => 'Write something…';
+  String get assistantInputHint => 'Your whole question, in one message…';
 
   @override
   String get assistantSend => 'Send';
@@ -921,7 +935,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'This needs a person from our team. With Premium, you can open a ticket and they\'ll answer you here.';
 
   @override
-  String get assistantBusyFree => 'I\'m busy right now. Try again in a minute.';
+  String get assistantBusyFree =>
+      'Lots of people are asking right now. Try again in a minute. Premium users\' questions are answered first.';
 
   @override
   String get assistantFailedFree =>
@@ -1174,7 +1189,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantTicketConfirm => 'Open ticket';
 
   @override
-  String get premiumFeatureAiAssistant => 'AI SUPPORT ASSISTANT';
+  String get premiumFeatureAiAssistant => 'PRIORITY AI SUPPORT';
 
   @override
   String get premiumFeatureSupportTickets => 'SUPPORT TICKETS';
@@ -1221,4 +1236,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirm => 'Confirm';
+
+  @override
+  String assistantInLine(int position, num minutes) {
+    final intl.NumberFormat minutesNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'about $minutesString minutes',
+      one: 'about a minute',
+    );
+    return 'Lots of questions right now. You\'re number $position in line, $_temp0 to go. You can close the chat: your answer will be here.';
+  }
+
+  @override
+  String get assistantInLineFree =>
+      'Premium users\' questions are answered first.';
+
+  @override
+  String get networkStatusCut =>
+      'Internet abroad is cut right now. It\'s not your device.';
+
+  @override
+  String get networkStatusOffline =>
+      'No internet. Check your Wi-Fi or mobile data.';
+
+  @override
+  String get configFeedbackQuestion =>
+      'How\'s this connection working for you?';
+
+  @override
+  String get configFeedbackLike => 'Like';
+
+  @override
+  String get configFeedbackDislike => 'Dislike';
+
+  @override
+  String get settingsConfigFeedback => 'Connection feedback';
 }

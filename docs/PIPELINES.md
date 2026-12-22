@@ -66,7 +66,7 @@ it behaves as if `publish` were on.
 | --- | --- | --- |
 | android, windows, linux | lock is current | never themselves; they only produce artifacts |
 | ios, macos | lock is current | `publish` (or push) **and** the version tag is new → TestFlight |
-| windows-store | lock is current | `publish` (or push) **and** the version tag is new → Partner Center |
+| windows-store | lock is current | never itself; `promote.yml` sends its package to Partner Center |
 | release | `publish` (or push) | new tag → tag, GitHub release published as a pre-release (not latest), Play internal release (live). Existing tag → replaces the pre-release's assets until it is promoted |
 | release-to-telegram | `publish` (or push) **and** tag is new | always, when it runs |
 
@@ -137,6 +137,27 @@ Once testers are happy, a pre-release becomes a release:
    needs, for example `minor` for 6.2.1+354 → 6.3.0+356 after
    v6.3.0-pre.1 (build 355). Merging its pull request publishes the release.
 3. Merge `release` into `dev`.
+
+## Promoting a release to the stores
+
+`promote.yml` moves a release that `build.yml` has built to the stores' users.
+It is started from the admin panel or by hand, always on `main`, and builds
+nothing:
+
+| Destination | What it does |
+| --- | --- |
+| `play_phone`, `play_tv` | Puts the build on a Play track, both in one submission. The share is the phone's; TV goes to everyone |
+| `ios`, `macos` | Creates the App Store version from the TestFlight build and submits it for review |
+| `microsoft` | Runs `build.yml` with `from-run` and `only: microsoft-store`. The run's artifacts must not have expired |
+| `github` | Makes the GitHub pre-release the latest release |
+
+`action` is `status` (changes nothing), `promote`, `rollout` or `halt`. Every
+run leaves `store-status.json`. Repeating one is safe. Play changes are sent
+with `changesInReviewBehavior=ERROR_IF_IN_REVIEW`, so they never cancel a
+review, and `build.yml` checks for one before it uploads to the testers.
+
+The scripts and their tests are in `.github/scripts/stores`. Inputs, logs and
+results are public: versions, tracks, states and notes only.
 
 ## DXcore lock
 

@@ -120,4 +120,32 @@ void main() {
     expect(assistantButton, findsOneWidget);
     expect(assistantPanel, findsNothing);
   });
+
+  testWidgets('the button makes room for an ad and comes back after it', (
+    tester,
+  ) async {
+    final ad = ValueNotifier(true);
+    final container = await pumpAssistantLayer(
+      tester,
+      home: ValueNotifier(true),
+      ad: ad,
+    );
+    await tester.pumpAndSettle();
+    expect(assistantButton, findsNothing);
+
+    ad.value = false;
+    await tester.pumpAndSettle();
+    expect(assistantButton, findsOneWidget);
+
+    // A chat already open stays when an ad comes.
+    container.read(assistantOpenProvider.notifier).state = true;
+    await tester.pumpAndSettle();
+    ad.value = true;
+    await tester.pumpAndSettle();
+    expect(assistantPanel, findsOneWidget);
+
+    container.read(assistantOpenProvider.notifier).state = false;
+    await tester.pumpAndSettle();
+    expect(assistantButton, findsNothing);
+  });
 }

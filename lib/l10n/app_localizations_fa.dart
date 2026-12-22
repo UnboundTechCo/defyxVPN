@@ -775,7 +775,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get premiumLandingDescription =>
-      'به سرورهای اختصاصی، لوکیشن‌های دلخواه، تجربه‌ای بدون تبلیغات و پشتیبانی دستیار هوشمند و تیممون دسترسی ویژه داشته باش';
+      'به سرورهای اختصاصی، لوکیشن‌های دلخواه، تجربه‌ای بدون تبلیغات، جواب زودتر از دستیار هوشمند و پشتیبانی تیممون دسترسی ویژه داشته باش';
 
   @override
   String get premiumLandingDescriptionNoAssistant =>
@@ -800,6 +800,20 @@ class AppLocalizationsFa extends AppLocalizations {
   String get premiumLetsExplore => 'بزن بریم';
 
   @override
+  String get premiumUserArea => 'پنل کاربری';
+
+  @override
+  String get premiumLandingHeadlineActive => 'دسترسی داری به';
+
+  @override
+  String get premiumLandingDescriptionActive =>
+      'اشتراک پریمیومت فعاله. از سرورهای اختصاصی، لوکیشن‌های دلخواه، تجربه‌ی بدون تبلیغات و پشتیبانی دستیار هوشمند و تیممون لذت ببر';
+
+  @override
+  String get premiumLandingDescriptionActiveNoAssistant =>
+      'اشتراک پریمیومت فعاله. از سرورهای اختصاصی، لوکیشن‌های دلخواه، تجربه‌ی بدون تبلیغات و پشتیبانی تیممون لذت ببر';
+
+  @override
   String get nextConfigAction => 'بعدی';
 
   @override
@@ -812,10 +826,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get assistantGreeting =>
-      'مشکلی که داری رو توضیح بده تا راهنماییت کنیم.';
+      'مشکلت رو تو یه پیام کامل بنویس: چی شده، چی امتحان کردی و از کدوم روش اتصال استفاده می‌کنی. یه پیام کامل یعنی جواب بهتر و سریع‌تر.';
 
   @override
-  String get assistantInputHint => 'یه چیزی بنویس…';
+  String get assistantInputHint => 'کل سؤالت رو تو یه پیام بنویس…';
 
   @override
   String get assistantSend => 'ارسال';
@@ -914,7 +928,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get assistantBusyFree =>
-      'الان سرم شلوغه. یه دقیقه دیگه دوباره امتحان کن.';
+      'الان خیلیا دارن سؤال می‌پرسن. یه دقیقه دیگه دوباره امتحان کن. سؤالای کاربرای پریمیوم زودتر جواب می‌گیرن.';
 
   @override
   String get assistantFailedFree =>
@@ -1165,7 +1179,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get assistantTicketConfirm => 'باز کن';
 
   @override
-  String get premiumFeatureAiAssistant => 'دستیار هوشمند پشتیبانی';
+  String get premiumFeatureAiAssistant => 'دستیار هوشمند با اولویت';
 
   @override
   String get premiumFeatureSupportTickets => 'تیکت پشتیبانی';
@@ -1213,4 +1227,37 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get confirm => 'تأیید';
+
+  @override
+  String assistantInLine(int position, num minutes) {
+    final intl.NumberFormat minutesNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return 'الان سؤال زیاده. نفر $position صفی، حدود $minutesString دقیقه دیگه نوبتت می‌شه. می‌تونی چت رو ببندی؛ جوابت همین‌جا می‌مونه.';
+  }
+
+  @override
+  String get assistantInLineFree =>
+      'سؤالای کاربرای پریمیوم زودتر جواب می‌گیرن.';
+
+  @override
+  String get networkStatusCut => 'اینترنت خارج الان قطعه، مشکل از گوشیت نیست';
+
+  @override
+  String get networkStatusOffline =>
+      'اینترنتت وصل نیست، وای‌فای یا دیتات رو چک کن';
+
+  @override
+  String get configFeedbackQuestion => 'این اتصال برات چطوره؟';
+
+  @override
+  String get configFeedbackLike => 'خوبه';
+
+  @override
+  String get configFeedbackDislike => 'خوب نیست';
+
+  @override
+  String get settingsConfigFeedback => 'نظرسنجی اتصال';
 }

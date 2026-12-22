@@ -69,6 +69,20 @@ class VpnTunnelManager {
     }
   }
 
+  /// Why the last [createTunnel] failed, where the platform tells.
+  Future<String?> lastError() async {
+    switch (_os) {
+      case "ios":
+      case "macos":
+        return await _vpn.bridge.getLastTunnelError();
+      case "windows":
+      case "linux":
+        return desktop.lastError;
+      default:
+        return null;
+    }
+  }
+
   Future<void> onTunnelFailed(String? reason) async {
     _vpn.log.addLog(
       '[ERROR] Tunnel not created: ${reason ?? "unknown reason"}',

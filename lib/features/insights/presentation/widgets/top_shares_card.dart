@@ -14,6 +14,7 @@ class TopSharesCard extends StatelessWidget {
     required this.title,
     required this.info,
     required this.shares,
+    required this.barColor,
   });
 
   final String title;
@@ -21,6 +22,7 @@ class TopSharesCard extends StatelessWidget {
   /// What the card shows, opened from its title.
   final String info;
   final List<UsageShare> shares;
+  final Color barColor;
 
   static const double _padding = 14;
 
@@ -66,6 +68,7 @@ class TopSharesCard extends StatelessWidget {
                               ? 0
                               : share.time.inSeconds / most * grow,
                           time: InsightsStyle.duration(l10n, share.time),
+                          color: barColor,
                         ),
                     ],
                   ),

@@ -748,7 +748,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get premiumLandingSubheadline => '更多可能';
 
   @override
-  String get premiumLandingDescription => '专享独立服务器、自选位置、无广告体验，以及 AI 助手和团队的支持';
+  String get premiumLandingDescription =>
+      '专享独立服务器、自选位置、无广告体验、AI 助手优先解答，以及团队的支持';
 
   @override
   String get premiumLandingDescriptionNoAssistant =>
@@ -773,6 +774,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get premiumLetsExplore => '开始探索';
 
   @override
+  String get premiumUserArea => '用户中心';
+
+  @override
+  String get premiumLandingHeadlineActive => '已解锁';
+
+  @override
+  String get premiumLandingDescriptionActive =>
+      '您的高级版订阅已生效。尽享独立服务器、自选位置、无广告体验，以及 AI 助手和团队的支持';
+
+  @override
+  String get premiumLandingDescriptionActiveNoAssistant =>
+      '您的高级版订阅已生效。尽享独立服务器、自选位置、无广告体验，以及团队的支持';
+
+  @override
   String get nextConfigAction => '下一个';
 
   @override
@@ -784,10 +799,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get assistantTitle => 'Defyx 助手';
 
   @override
-  String get assistantGreeting => '描述您遇到的问题，我们会为您提供指导。';
+  String get assistantGreeting =>
+      '请用一条消息描述您的问题：出了什么问题、您尝试过什么、使用的是哪种连接方式。一条完整的消息能让您更快得到更好的回答。';
 
   @override
-  String get assistantInputHint => '写点什么…';
+  String get assistantInputHint => '用一条消息写下您的完整问题…';
 
   @override
   String get assistantSend => '发送';
@@ -876,7 +892,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get assistantHeldFree => '这个问题需要我们团队的人员处理。开通高级版后，您可以提交工单，他们会在这里回复您。';
 
   @override
-  String get assistantBusyFree => '我现在有点忙。请一分钟后再试。';
+  String get assistantBusyFree => '现在提问的人很多，请一分钟后再试。高级版用户的问题会优先回答。';
 
   @override
   String get assistantFailedFree => '我暂时无法回答。请稍后再试。';
@@ -1115,7 +1131,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get assistantTicketConfirm => '提交';
 
   @override
-  String get premiumFeatureAiAssistant => 'AI 支持助手';
+  String get premiumFeatureAiAssistant => '优先 AI 支持';
 
   @override
   String get premiumFeatureSupportTickets => '支持工单';
@@ -1161,4 +1177,35 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get confirm => '确认';
+
+  @override
+  String assistantInLine(int position, num minutes) {
+    final intl.NumberFormat minutesNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return '现在提问的人很多。您排在第 $position 位，大约还需 $minutesString 分钟。可以先关闭聊天，回答会保存在这里。';
+  }
+
+  @override
+  String get assistantInLineFree => '高级版用户的问题会优先回答。';
+
+  @override
+  String get networkStatusCut => '目前境外网络已被切断，不是你设备的问题。';
+
+  @override
+  String get networkStatusOffline => '没有网络连接，请检查 Wi-Fi 或移动数据。';
+
+  @override
+  String get configFeedbackQuestion => '这个连接用起来怎么样？';
+
+  @override
+  String get configFeedbackLike => '喜欢';
+
+  @override
+  String get configFeedbackDislike => '不喜欢';
+
+  @override
+  String get settingsConfigFeedback => '连接反馈';
 }

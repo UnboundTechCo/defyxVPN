@@ -12,6 +12,12 @@ abstract final class InsightsStyle {
   static const Color bar = Color(0xFF0A9396);
   static const Color barSelected = Color(0xFF20FAFF);
   static const Color barTrack = Color(0x0D0A9396);
+
+  /// The top lists' bars. They open low on the screen, where the connected
+  /// background is a green so close to [bar] that they all but vanish; the
+  /// brighter color stands out anywhere on it.
+  static Color shareBar({required bool connected}) =>
+      connected ? barSelected : bar;
   static const Color dayLabel = Color(0xFF9D9D9D);
   static const Color card = Color(0x10FFFFFF);
   static const Color tooltip = Color(0xFFE4E4E4);
