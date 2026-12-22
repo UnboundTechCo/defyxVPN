@@ -11,8 +11,8 @@ const assistantPrivacyUrl =
 
 /// "AI Answers can be wrong!" and an underlined "More details" under the
 /// chat's text field. Closed it is one quiet line, so the chat keeps the
-/// room; opened it shows that the answers come from AI and can be wrong,
-/// and the privacy policy. What the chat may use is set in
+/// room; opened it shows how the chat is handled, without saying again that
+/// answers can be wrong, and the privacy policy. What the chat may use is set in
 /// Settings › Diagnostics & Experiments.
 class ChatMoreDetails extends StatefulWidget {
   const ChatMoreDetails({super.key});

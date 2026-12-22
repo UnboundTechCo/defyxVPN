@@ -86,7 +86,9 @@ class SettingsItemTitle extends StatelessWidget {
                 onTap: () => MarketplaceInfoSheet.show(context, item),
               ),
             )
+          // Not for Premium, whose badge says what it is.
           else if (!compact &&
+              !isPremium &&
               item.description != null &&
               item.description!.isNotEmpty)
             _infoIcon(onTap: () => ToastUtil.showToast(item.description ?? "")),

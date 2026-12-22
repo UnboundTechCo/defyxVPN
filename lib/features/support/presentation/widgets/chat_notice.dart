@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// A message in place of the chat (loading, failed, switched off), with up
-/// to two buttons, in the middle of the chat's card.
+/// to two buttons, in the middle of the chat's card, clear of the chevron
+/// over its top.
 class ChatNotice extends StatelessWidget {
   const ChatNotice({
     super.key,
@@ -27,7 +28,7 @@ class ChatNotice extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 28.h),
+        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 40.h),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,

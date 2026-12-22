@@ -22,11 +22,15 @@ class ChatBody extends ConsumerWidget {
     super.key,
     required this.signInFailed,
     required this.onRetrySignIn,
+    this.topInset = 0,
   });
 
   /// The guest account could not be signed in to.
   final bool signInFailed;
   final VoidCallback onRetrySignIn;
+
+  /// The height at the top that a button lies over ([ChatConversation]).
+  final double topInset;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -62,6 +66,7 @@ class ChatBody extends ConsumerWidget {
     final notifier = ref.read(assistantChatProvider.notifier);
     return ChatConversation(
       view: view,
+      topInset: topInset,
       onSend: (text) => _send(context, notifier, text, tickets: tickets),
       onSolved: (id) => _act(context, notifier.markSolved(id)),
       onTicket: (id) async {

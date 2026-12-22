@@ -72,22 +72,23 @@ void main() {
     expect(find.text(splitTunnelTip), findsOneWidget);
   });
 
-  testWidgets('the heart likes once and is kept; a second tap unlikes', (
-    tester,
-  ) async {
-    final storage = FakeSecureStorage();
-    final events = RecordedTipEvents();
-    await _pump(tester, storage: storage, events: events);
-    await tester.tap(find.bySemanticsLabel('Like'));
-    await tester.pump();
-    expect(events.names, contains('tip_liked'));
-    expect(_stored(storage), contains('"liked":["${_a.id}"]'));
+  testWidgets(
+    'the heart likes once and for good; a second tap changes nothing',
+    (tester) async {
+      final storage = FakeSecureStorage();
+      final events = RecordedTipEvents();
+      await _pump(tester, storage: storage, events: events);
+      await tester.tap(find.bySemanticsLabel('Like'));
+      await tester.pump();
+      expect(events.names, contains('tip_liked'));
+      expect(_stored(storage), contains('"liked":["${_a.id}"]'));
 
-    await tester.tap(find.bySemanticsLabel('Like'));
-    await tester.pump();
-    expect(_stored(storage), contains('"liked":[]'));
-    expect(events.names.where((n) => n == 'tip_liked'), hasLength(1));
-  });
+      await tester.tap(find.bySemanticsLabel('Like'));
+      await tester.pump();
+      expect(_stored(storage), contains('"liked":["${_a.id}"]'));
+      expect(events.names.where((n) => n == 'tip_liked'), hasLength(1));
+    },
+  );
 
   testWidgets('the bell asks first; Yes mutes the story and moves on', (
     tester,

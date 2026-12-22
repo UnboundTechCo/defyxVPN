@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:defyx_vpn/core/platform/haptics_provider.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/features/home/domain/hint.dart';
@@ -48,6 +49,19 @@ class RecordedTipEvents {
   List<String> get names => [for (final (name, _) in sent) name];
 }
 
+/// Haptic Feedback switched [on] or off, without stored preferences.
+class FakeHaptics extends Notifier<bool> implements HapticsNotifier {
+  FakeHaptics({this.on = true});
+
+  final bool on;
+
+  @override
+  bool build() => on;
+
+  @override
+  Future<void> setEnabled(bool enabled) async => state = enabled;
+}
+
 /// [StoryViewer] on a 393×852 phone in [language], with [storage] as the
 /// device's storage and any provider [overrides] (story media, video).
 Widget storyViewerHost({
@@ -56,10 +70,15 @@ Widget storyViewerHost({
   TipEvents? events,
   String language = 'en',
   int start = 0,
+  bool haptics = true,
   Future<void> Function(String url)? onOpenLink,
   List<Override> overrides = const [],
 }) => ProviderScope(
-  overrides: [secureStorageProvider.overrideWithValue(storage), ...overrides],
+  overrides: [
+    secureStorageProvider.overrideWithValue(storage),
+    hapticsProvider.overrideWith(() => FakeHaptics(on: haptics)),
+    ...overrides,
+  ],
   child: ScreenUtilInit(
     designSize: const Size(393, 852),
     builder: (_, _) => MaterialApp(

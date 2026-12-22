@@ -99,7 +99,7 @@ void main() {
     test('seen, liked and muted are kept on the device', () async {
       await container.read(storyMarksProvider.future);
       await marks().markSeen('a');
-      await marks().toggleLiked('a');
+      await marks().like('a');
       await marks().mute('b');
       await marks().muteTopic('tutorials');
       final reloaded = ProviderContainer(
@@ -114,8 +114,9 @@ void main() {
       // Marks saved before the hold hint existed read as not learned.
       expect(loaded.pauseLearned, isFalse);
 
-      await marks().toggleLiked('a');
-      expect(container.read(storyMarksProvider).value!.liked, isEmpty);
+      // Liking again changes nothing.
+      await marks().like('a');
+      expect(container.read(storyMarksProvider).value!.liked, {'a'});
     });
 
     test('holding a story once is kept on the device', () async {

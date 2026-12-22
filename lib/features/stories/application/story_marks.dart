@@ -104,12 +104,9 @@ class StoryMarksNotifier extends AsyncNotifier<StoryMarks> {
     (m) => m.seen.contains(id) ? m : m.copyWith(seen: withId(m.seen, id)),
   );
 
-  Future<void> toggleLiked(String id) => _update(
-    (m) => m.copyWith(
-      liked: m.liked.contains(id)
-          ? ({...m.liked}..remove(id))
-          : withId(m.liked, id),
-    ),
+  /// A like stays: liking [id] again changes nothing.
+  Future<void> like(String id) => _update(
+    (m) => m.liked.contains(id) ? m : m.copyWith(liked: withId(m.liked, id)),
   );
 
   Future<void> mute(String id) =>

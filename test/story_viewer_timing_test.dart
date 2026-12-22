@@ -1,8 +1,7 @@
-// When a story's clock starts, and the "Hold to pause" hint that shows once
-// per install.
+// When a story's clock starts, and how long it runs.
 
+import 'package:defyx_vpn/core/platform/haptics_provider.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
-import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/features/stories/domain/story.dart';
 import 'package:defyx_vpn/features/stories/presentation/show_stories.dart';
 import 'package:defyx_vpn/features/stories/presentation/widgets/story_progress_bars.dart';
@@ -17,7 +16,6 @@ import 'helpers/story_fixtures.dart';
 
 final _a = storyWithLook(StoryLook.yellow, splitTunnelTip);
 final _b = storyWithLook(StoryLook.grey, 'Safer. More private.');
-final _hint = find.text('Hold to pause');
 
 Future<void> _pump(WidgetTester tester, FakeSecureStorage storage) async {
   tester.view.physicalSize = const Size(393, 852);
@@ -47,63 +45,6 @@ void main() {
     }
   }
 
-  testWidgets('the hint comes 3 s into the story, goes a few seconds later '
-      'and never shows again', (tester) async {
-    final storage = FakeSecureStorage();
-    await _pump(tester, storage);
-    await run(tester, const Duration(milliseconds: 2800));
-    expect(_hint, findsNothing);
-    expect(storage.values[storyMarksKey], isNot(contains('pauseHintShown":t')));
-
-    await run(tester, const Duration(milliseconds: 600));
-    expect(_hint, findsOneWidget);
-    expect(storage.values[storyMarksKey], contains('"pauseHintShown":true'));
-
-    await run(tester, const Duration(milliseconds: 3400));
-    expect(_hint, findsNothing);
-
-    // The app is opened again.
-    await tester.pumpWidget(const SizedBox());
-    await _pump(tester, storage);
-    await run(tester, const Duration(seconds: 4));
-    expect(_hint, findsNothing);
-  });
-
-  testWidgets('holding the story while the hint shows takes it away', (
-    tester,
-  ) async {
-    final storage = FakeSecureStorage();
-    await _pump(tester, storage);
-    await run(tester, const Duration(milliseconds: 3400));
-    expect(_hint, findsOneWidget);
-
-    final hold = await tester.startGesture(const Offset(300, 400));
-    await run(tester, const Duration(seconds: 1));
-    expect(_hint, findsNothing);
-    expect(storage.values[storyMarksKey], contains('"pauseLearned":true'));
-    await hold.up();
-    await tester.pump();
-  });
-
-  testWidgets('no hint once the user has learned to hold', (tester) async {
-    await _pump(tester, storageWithPauseLearned());
-    await run(tester, const Duration(seconds: 4));
-    expect(_hint, findsNothing);
-  });
-
-  testWidgets('a story left early keeps the hint for the next one', (
-    tester,
-  ) async {
-    await _pump(tester, FakeSecureStorage());
-    await run(tester, const Duration(seconds: 2));
-    await tester.tapAt(const Offset(300, 400));
-    await run(tester, const Duration(seconds: 2));
-    expect(find.text('Safer. More private.'), findsOneWidget);
-    expect(_hint, findsNothing);
-    await run(tester, const Duration(milliseconds: 1400));
-    expect(_hint, findsOneWidget);
-  });
-
   testWidgets('a story keeps its time when the system turns animations off '
       '(Android: Remove animations, animation scale off)', (tester) async {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
@@ -125,6 +66,7 @@ void main() {
       ProviderScope(
         overrides: [
           secureStorageProvider.overrideWithValue(FakeSecureStorage()),
+          hapticsProvider.overrideWith(FakeHaptics.new),
         ],
         child: ScreenUtilInit(
           designSize: const Size(393, 852),

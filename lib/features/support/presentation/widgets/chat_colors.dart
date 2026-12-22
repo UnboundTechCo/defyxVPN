@@ -16,6 +16,9 @@ abstract final class ChatColors {
   static const line = Color(0x59FFFFFF);
   static const faintLine = Color(0x24FFFFFF);
 
+  /// Behind what lies over the messages.
+  static const shade = Color(0x73000000);
+
   /// Inside of the text field.
   static const field = Color(0x1AFFFFFF);
 

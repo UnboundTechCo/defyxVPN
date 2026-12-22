@@ -1,16 +1,18 @@
 import 'dart:async';
 
-import 'package:defyx_vpn/core/platform/animation_service.dart';
+import 'package:defyx_vpn/core/platform/haptics_provider.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/stories/application/story_marks.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// "Hold to pause", under a story's bars: it comes [delay] after the story
-/// starts ([running]) and goes after [stay]. It shows once per install, and
-/// never to a user who has already held a story. Touches go through it to
+/// starts ([running]), at once and with a light tick (unless Haptic Feedback
+/// is off), and goes after [stay]. It shows once per install, and never to a
+/// user who has already held a story. Touches go through it to
 /// the story, so holding on it pauses too.
 class StoryHoldHint extends ConsumerStatefulWidget {
   const StoryHoldHint({super.key, required this.running});
@@ -18,7 +20,7 @@ class StoryHoldHint extends ConsumerStatefulWidget {
   /// The story plays: it is neither loading nor paused.
   final bool running;
 
-  static const delay = Duration(seconds: 3);
+  static const delay = Duration(milliseconds: 1500);
   static const stay = Duration(seconds: 3);
 
   @override
@@ -57,6 +59,7 @@ class _StoryHoldHintState extends ConsumerState<StoryHoldHint> {
     final marks = ref.read(storyMarksProvider).valueOrNull;
     if (marks == null || marks.pauseLearned || marks.pauseHintShown) return;
     ref.read(storyMarksProvider.notifier).markPauseHintShown();
+    if (ref.read(hapticsProvider)) HapticFeedback.selectionClick();
     setState(() => _visible = true);
     _timer = Timer(StoryHoldHint.stay, () => setState(() => _visible = false));
   }
@@ -68,14 +71,9 @@ class _StoryHoldHintState extends ConsumerState<StoryHoldHint> {
       storyMarksProvider.select((m) => m.valueOrNull?.pauseLearned ?? false),
     );
     return IgnorePointer(
-      child: AnimatedSwitcher(
-        duration: AnimationService().adjustDuration(
-          const Duration(milliseconds: 250),
-        ),
-        child: _visible && !learned
-            ? const Center(child: _HintPill())
-            : const SizedBox.shrink(),
-      ),
+      child: _visible && !learned
+          ? const Center(child: _HintPill())
+          : const SizedBox.shrink(),
     );
   }
 }
