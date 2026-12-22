@@ -1,3 +1,5 @@
+import { SELF_UPDATE_FILES } from '../self_update_files.mjs'
+
 /** A stand-in store client: answers from `routes` ("GET /path" → body) and records calls. */
 export const fakeStore = (routes) => {
   const calls = []
@@ -18,3 +20,7 @@ export const fakeStore = (routes) => {
   const sent = (method, start) => calls.filter((c) => c.method === method && c.path.startsWith(start))
   return { client, calls, sent }
 }
+
+/** A release's assets with every self-update file uploaded and hashed. */
+export const readyAssets = () =>
+  SELF_UPDATE_FILES.map((name) => ({ name, state: 'uploaded', size: 1000, digest: `sha256:${'ab'.repeat(32)}` }))

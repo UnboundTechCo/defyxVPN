@@ -7,7 +7,7 @@ import { signJwt } from '../jwt.mjs'
 import { microsoftStatus } from '../microsoft.mjs'
 import { notesFor, parseNotes } from '../notes.mjs'
 import { groupsOf, run } from '../run.mjs'
-import { fakeStore } from './fake_store.mjs'
+import { fakeStore, readyAssets } from './fake_store.mjs'
 
 const pubspec = (version) => ({ content: Buffer.from(`name: defyx\nversion: ${version}\n`).toString('base64') })
 
@@ -18,7 +18,7 @@ test('reads version and build at the tag, and refuses pre-releases', async () =>
 })
 
 test('makes the pre-release the latest release', async () => {
-  const store = fakeStore({ 'GET /releases/tags/v6.6.2': { id: 5, draft: false, assets: [{}] } })
+  const store = fakeStore({ 'GET /releases/tags/v6.6.2': { id: 5, draft: false, assets: readyAssets() } })
   await promoteGitHub(store.client, 'v6.6.2')
   assert.deepEqual(store.sent('PATCH', '/releases/5')[0].body, { prerelease: false, make_latest: 'true' })
 })
