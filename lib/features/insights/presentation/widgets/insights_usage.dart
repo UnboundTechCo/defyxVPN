@@ -11,13 +11,21 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 /// The days on this device: time protected each day, the methods and the
 /// countries it went through, then where it is kept and how to clear it.
 class InsightsUsage extends StatelessWidget {
-  const InsightsUsage({super.key, required this.summary});
+  const InsightsUsage({
+    super.key,
+    required this.summary,
+    required this.connected,
+  });
 
   final InsightsSummary summary;
+
+  /// Whether the page has its connected (green) background.
+  final bool connected;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final barColor = InsightsStyle.shareBar(connected: connected);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -47,6 +55,7 @@ class InsightsUsage extends StatelessWidget {
                 title: l10n.insightsTopProtocols,
                 info: l10n.insightsTopProtocolsInfo,
                 shares: summary.protocols,
+                barColor: barColor,
               ),
             ),
             SizedBox(width: 19.w),
@@ -55,6 +64,7 @@ class InsightsUsage extends StatelessWidget {
                 title: l10n.insightsTopLocations,
                 info: l10n.insightsTopLocationsInfo,
                 shares: summary.locations,
+                barColor: barColor,
               ),
             ),
           ],
