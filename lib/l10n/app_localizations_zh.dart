@@ -1161,4 +1161,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get confirm => '确认';
+
+  @override
+  String get networkStatusCut => '目前境外网络已被切断，不是你设备的问题。';
+
+  @override
+  String get networkStatusOffline => '没有网络连接，请检查 Wi-Fi 或移动数据。';
 }

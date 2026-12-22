@@ -367,5 +367,7 @@
   "insightsTitleLocationFailed": "موقعیتت معلومه",
   "insightsTitleIpHiddenPassed": "IPت مخفیه",
   "insightsTitleIpHiddenFailed": "IPت معلومه",
-  "confirm": "تأیید"
+  "confirm": "تأیید",
+  "networkStatusCut": "اینترنت خارج الان قطعه، مشکل از گوشیت نیست",
+  "networkStatusOffline": "اینترنتت وصل نیست، وای‌فای یا دیتات رو چک کن"
 }

@@ -367,5 +367,7 @@
   "insightsTitleLocationFailed": "Ваше местоположение видно",
   "insightsTitleIpHiddenPassed": "Ваш IP скрыт",
   "insightsTitleIpHiddenFailed": "Ваш IP виден",
-  "confirm": "Подтвердить"
+  "confirm": "Подтвердить",
+  "networkStatusCut": "Сейчас отключён зарубежный интернет. Дело не в вашем устройстве.",
+  "networkStatusOffline": "Нет интернета. Проверьте Wi-Fi или мобильные данные."
 }

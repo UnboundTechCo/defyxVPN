@@ -2303,6 +2303,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm'**
   String get confirm;
+
+  /// Under the status after a failed connect, when the core found that only connections abroad are cut
+  ///
+  /// In en, this message translates to:
+  /// **'Internet abroad is cut right now. It\'s not your device.'**
+  String get networkStatusCut;
+
+  /// Under the status after a failed connect, when the core found the device has no internet at all
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. Check your Wi-Fi or mobile data.'**
+  String get networkStatusOffline;
 }
 
 class _AppLocalizationsDelegate

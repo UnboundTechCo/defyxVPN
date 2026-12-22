@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/header/connection_status_text.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/header/connection_state_widget.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/header/analyzing_status.dart';
+import 'package:defyx_vpn/features/home/presentation/widgets/header/network_status_note.dart';
 
 class HeaderSection extends ConsumerWidget {
   final VoidCallback onSecretTap;
@@ -37,6 +38,7 @@ class HeaderSection extends ConsumerWidget {
               ],
             ),
             ConnectionStateWidget(onPingRefresh: onPingRefresh),
+            const NetworkStatusNote(),
             SizedBox(height: 8.h),
             AnalyzingStatus(),
           ],

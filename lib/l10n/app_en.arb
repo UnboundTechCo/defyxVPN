@@ -1835,5 +1835,13 @@
   "confirm": "Confirm",
   "@confirm": {
     "description": "Button that goes ahead with what a toast asks, such as clearing the Insights history"
+  },
+  "networkStatusCut": "Internet abroad is cut right now. It's not your device.",
+  "@networkStatusCut": {
+    "description": "Under the status after a failed connect, when the core found that only connections abroad are cut"
+  },
+  "networkStatusOffline": "No internet. Check your Wi-Fi or mobile data.",
+  "@networkStatusOffline": {
+    "description": "Under the status after a failed connect, when the core found the device has no internet at all"
   }
 }
