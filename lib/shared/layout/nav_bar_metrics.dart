@@ -114,10 +114,6 @@ abstract final class NavBarMetrics {
   static double assistantButtonBottom(BuildContext context) =>
       coveredHeight(context) + assistantButtonGap.h;
 
-  /// How far over the nav bar the assistant button reaches.
-  static double get assistantButtonReach =>
-      assistantButtonGap.h + assistantButtonSize.w;
-
   /// The strip at the right of the screen that the assistant button keeps
   /// for itself: what sits beside it ends this far from the right edge.
   static double get assistantButtonStrip =>
