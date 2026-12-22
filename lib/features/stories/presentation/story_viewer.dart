@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/features/home/application/hints_provider.dart';
 import 'package:defyx_vpn/features/home/application/tip_events.dart';
 import 'package:defyx_vpn/features/stories/application/story_marks.dart';
@@ -5,7 +6,6 @@ import 'package:defyx_vpn/features/stories/domain/story.dart';
 import 'package:defyx_vpn/features/stories/presentation/story_keys.dart';
 import 'package:defyx_vpn/features/stories/presentation/story_pause.dart';
 import 'package:defyx_vpn/features/stories/presentation/when_route_shown.dart';
-import 'package:defyx_vpn/features/stories/presentation/widgets/story_hold_hint.dart';
 import 'package:defyx_vpn/features/stories/presentation/widgets/story_media.dart';
 import 'package:defyx_vpn/features/stories/presentation/widgets/story_page.dart';
 import 'package:defyx_vpn/features/stories/presentation/widgets/story_page_actions.dart';
@@ -178,10 +178,7 @@ class _StoryViewerState extends ConsumerState<StoryViewer>
         playing: _pause.running,
         onMediaReady: _mediaReady,
         likeFocus: _likeFocus,
-        showHoldHint: showStoryHoldHint(
-          marks,
-          first: _index == widget.initialIndex,
-        ),
+        showHoldHint: !TvSupport.isTv,
         actions: StoryPageActions(
           previous: () => _go(_index - 1),
           next: _skip,

@@ -13,13 +13,25 @@ final storiesProvider = FutureProvider<List<Story>>((ref) async {
   return storiesFrom(hints.map(Story.new), marks);
 });
 
-/// [stories] without repeats and without those [marks] rule out: seen,
-/// muted, or of a muted topic.
-List<Story> storiesFrom(Iterable<Story> stories, StoryMarks marks) {
+/// The stories the user has seen that can still be shown: api.json still
+/// lists them, and they aren't muted. Holding the info button plays them.
+final seenStoriesProvider = FutureProvider<List<Story>>((ref) async {
+  final hints = await ref.watch(selectedHintsProvider.future);
+  final marks = await ref.watch(storyMarksProvider.future);
+  return storiesFrom(hints.map(Story.new), marks, seen: true);
+});
+
+/// The [stories] not seen yet, or with [seen] those already seen, without
+/// repeats and without those [marks] rule out: muted, or of a muted topic.
+List<Story> storiesFrom(
+  Iterable<Story> stories,
+  StoryMarks marks, {
+  bool seen = false,
+}) {
   final ids = <String>{};
   return [
     for (final story in stories)
-      if (!marks.seen.contains(story.id) &&
+      if (marks.seen.contains(story.id) == seen &&
           !marks.muted.contains(story.id) &&
           !marks.mutedTopics.contains(story.topic?.id) &&
           ids.add(story.id))

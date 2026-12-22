@@ -14,8 +14,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 /// One story full screen (Figma "Story#1–#5"): its video, picture or text,
 /// the bars and ✕ at the top, read more, bell and heart at the bottom, and
-/// the "don't show again?" toast while [asking], and "Hold to pause" under
-/// the bars while [showHoldHint].
+/// the "don't show again?" toast while [asking], and with [showHoldHint] the
+/// one-time "Hold to pause" under the bars ([StoryHoldHint]).
 ///
 /// A video plays while [playing]; a picture or video story reports through
 /// [onMediaReady] how long to stay once it is on screen.
@@ -136,7 +136,10 @@ class StoryPage extends StatelessWidget {
                 right: 24.w,
                 child: Directionality(
                   textDirection: textDirection,
-                  child: const StoryHoldHint(),
+                  child: StoryHoldHint(
+                    key: ValueKey('hint:$index:${story.id}'),
+                    running: playing,
+                  ),
                 ),
               ),
             if (asking)
