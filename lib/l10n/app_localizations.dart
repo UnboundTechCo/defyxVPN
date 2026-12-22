@@ -2351,6 +2351,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No internet. Check your Wi-Fi or mobile data.'**
   String get networkStatusOffline;
+
+  /// Toast 9 seconds after a connect, asking whether the configuration in use works well
+  ///
+  /// In en, this message translates to:
+  /// **'How\'s this connection working for you?'**
+  String get configFeedbackQuestion;
+
+  /// Toast button: the configuration works well
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get configFeedbackLike;
+
+  /// Toast button: the configuration doesn't work well
+  ///
+  /// In en, this message translates to:
+  /// **'Dislike'**
+  String get configFeedbackDislike;
+
+  /// Diagnostics & Experiments switch: ask for feedback on the configuration after a connect
+  ///
+  /// In en, this message translates to:
+  /// **'Connection feedback'**
+  String get settingsConfigFeedback;
 }
 
 class _AppLocalizationsDelegate

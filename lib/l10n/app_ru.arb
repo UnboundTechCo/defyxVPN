@@ -375,5 +375,9 @@
   "assistantInLine": "Сейчас много вопросов. Вы {position}-й в очереди, осталось примерно {minutes} мин. Можно закрыть чат: ответ будет здесь.",
   "assistantInLineFree": "На вопросы пользователей премиума отвечаем в первую очередь.",
   "networkStatusCut": "Сейчас отключён зарубежный интернет. Дело не в вашем устройстве.",
-  "networkStatusOffline": "Нет интернета. Проверьте Wi-Fi или мобильные данные."
+  "networkStatusOffline": "Нет интернета. Проверьте Wi-Fi или мобильные данные.",
+  "configFeedbackQuestion": "Как вам это подключение?",
+  "configFeedbackLike": "Нравится",
+  "configFeedbackDislike": "Не нравится",
+  "settingsConfigFeedback": "Отзыв о подключении"
 }

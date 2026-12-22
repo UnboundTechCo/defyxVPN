@@ -375,5 +375,9 @@
   "assistantInLine": "الان سؤال زیاده. نفر {position} صفی، حدود {minutes} دقیقه دیگه نوبتت می‌شه. می‌تونی چت رو ببندی؛ جوابت همین‌جا می‌مونه.",
   "assistantInLineFree": "سؤالای کاربرای پریمیوم زودتر جواب می‌گیرن.",
   "networkStatusCut": "اینترنت خارج الان قطعه، مشکل از گوشیت نیست",
-  "networkStatusOffline": "اینترنتت وصل نیست، وای‌فای یا دیتات رو چک کن"
+  "networkStatusOffline": "اینترنتت وصل نیست، وای‌فای یا دیتات رو چک کن",
+  "configFeedbackQuestion": "این اتصال برات چطوره؟",
+  "configFeedbackLike": "خوبه",
+  "configFeedbackDislike": "خوب نیست",
+  "settingsConfigFeedback": "نظرسنجی اتصال"
 }

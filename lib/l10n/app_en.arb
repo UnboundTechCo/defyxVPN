@@ -1875,5 +1875,21 @@
   "networkStatusOffline": "No internet. Check your Wi-Fi or mobile data.",
   "@networkStatusOffline": {
     "description": "Under the status after a failed connect, when the core found the device has no internet at all"
+  },
+  "configFeedbackQuestion": "How's this connection working for you?",
+  "@configFeedbackQuestion": {
+    "description": "Toast 9 seconds after a connect, asking whether the configuration in use works well"
+  },
+  "configFeedbackLike": "Like",
+  "@configFeedbackLike": {
+    "description": "Toast button: the configuration works well"
+  },
+  "configFeedbackDislike": "Dislike",
+  "@configFeedbackDislike": {
+    "description": "Toast button: the configuration doesn't work well"
+  },
+  "settingsConfigFeedback": "Connection feedback",
+  "@settingsConfigFeedback": {
+    "description": "Diagnostics & Experiments switch: ask for feedback on the configuration after a connect"
   }
 }

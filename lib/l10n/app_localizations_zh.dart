@@ -1196,4 +1196,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get networkStatusOffline => '没有网络连接，请检查 Wi-Fi 或移动数据。';
+
+  @override
+  String get configFeedbackQuestion => '这个连接用起来怎么样？';
+
+  @override
+  String get configFeedbackLike => '喜欢';
+
+  @override
+  String get configFeedbackDislike => '不喜欢';
+
+  @override
+  String get settingsConfigFeedback => '连接反馈';
 }

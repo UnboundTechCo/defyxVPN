@@ -1264,4 +1264,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get networkStatusOffline =>
       'No internet. Check your Wi-Fi or mobile data.';
+
+  @override
+  String get configFeedbackQuestion =>
+      'How\'s this connection working for you?';
+
+  @override
+  String get configFeedbackLike => 'Like';
+
+  @override
+  String get configFeedbackDislike => 'Dislike';
+
+  @override
+  String get settingsConfigFeedback => 'Connection feedback';
 }
