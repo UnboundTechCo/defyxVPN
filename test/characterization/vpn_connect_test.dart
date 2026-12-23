@@ -43,7 +43,7 @@ void main() {
     () async {
       h.answers['connect'] = true;
       h.answers['grantVpnPermission'] = true;
-      await h.run(h.vpn.autoConnect);
+      await h.run(() => h.vpn.handleConnectionButton(h.ref));
 
       expect(h.status, ConnectionStatus.analyzing);
       expect(h.container.read(flowLineProvider).step, 1);
@@ -59,7 +59,6 @@ void main() {
         // Auto Reconnect is on by default.
         'healthCheck': 'true',
       });
-      expect(Log().getLogs(), contains('[INFO] Auto-connect triggered'));
     },
   );
 
@@ -80,19 +79,9 @@ void main() {
     expect(arguments['healthCheck'], 'false');
   });
 
-  test('auto-connect does nothing unless disconnected', () async {
-    h.setStatus(ConnectionStatus.connected);
-    await h.vpn.autoConnect();
-    expect(h.methods, isEmpty);
-    expect(
-      Log().getLogs(),
-      contains('[INFO] Auto-connect skipped - already connected or connecting'),
-    );
-  });
-
   test('no network: noInternet, and nothing is started', () async {
     h.connectivity = ['none'];
-    await h.run(h.vpn.autoConnect);
+    await h.run(() => h.vpn.handleConnectionButton(h.ref));
     expect(h.status, ConnectionStatus.noInternet);
     expect(h.methods, isNot(contains('startVPN')));
   });
@@ -100,7 +89,7 @@ void main() {
   test('permission refused: disconnected, nothing started', () async {
     h.answers['connect'] = false;
     h.answers['grantVpnPermission'] = false;
-    await h.run(h.vpn.autoConnect);
+    await h.run(() => h.vpn.handleConnectionButton(h.ref));
     expect(h.status, ConnectionStatus.disconnected);
     expect(h.methods, isNot(contains('startVPN')));
   });
@@ -109,7 +98,7 @@ void main() {
     h.answers['connect'] = true;
     h.answers['grantVpnPermission'] = true;
     h.answers['startVPN'] = Exception('engine down');
-    await h.run(h.vpn.autoConnect);
+    await h.run(() => h.vpn.handleConnectionButton(h.ref));
     expect(h.status, ConnectionStatus.error);
     expect(Log().getLogs(), contains('[ERROR] Failed to start VPN:'));
   });

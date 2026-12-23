@@ -110,17 +110,6 @@ class VPN {
     _crashSub = null;
   }
 
-  Future<void> autoConnect() async {
-    if (_vpn.status == ConnectionStatus.disconnected) {
-      log.addLog('[INFO] Auto-connect triggered');
-      await _flow.connect();
-    } else {
-      log.addLog(
-        '[INFO] Auto-connect skipped - already connected or connecting',
-      );
-    }
-  }
-
   void _loadChangeRootListener() {
     final ui = _vpn.read(vpnUiPortProvider);
     ui.routeChanges.addListener(() {

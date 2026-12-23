@@ -75,7 +75,6 @@ app ──► features ──► core        shared ──► core
 
 `VPN` (`features/vpn/application/vpn.dart`) is a singleton facade. Its public methods are:
 - `handleConnectionButton`
-- `autoConnect`
 - `disconnectIfRunning`
 - `getVPNStatus`
 - `initVPN`

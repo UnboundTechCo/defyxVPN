@@ -16,7 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// What the main screen does once it is first shown: check the desktop
 /// gateway, reconnect, ask for privacy consent, run a pending tile tap,
-/// auto-connect on desktop, show team notifications and look for updates.
+/// show team notifications and look for updates.
 class MainScreenStartup {
   MainScreenStartup(this._ref, this._logic, this._notifications);
 
@@ -30,13 +30,13 @@ class MainScreenStartup {
   bool tileActionsReady = false;
 
   /// Runs the start-up steps; [onChecksDone] runs once tile taps are
-  /// allowed, before auto-connect and the update check.
+  /// allowed, before the update check.
   Future<void> run({required VoidCallback onChecksDone}) async {
     try {
       await _run(onChecksDone);
     } finally {
       // Windows: a window hidden in the tray stops drawing only from now
-      // on, since start-up (auto-connect included) needs frames.
+      // on, since start-up needs frames.
       if (Platform.isWindows) unawaited(VpnPorts.window.startupDone());
     }
   }
@@ -61,7 +61,7 @@ class MainScreenStartup {
     var askedPrivacy = false;
     if (adReadiness.canShowPrivacyDialog) {
       askedPrivacy = true;
-      unawaited(FirstRunSetup(_ref, _logic).run());
+      unawaited(FirstRunSetup(_ref).run());
     } else if ((TelemetryConsent.asksConsent && !TelemetryConsent.isDecided) ||
         !await PrivacyNoticeDialog.hasAcceptedCurrent()) {
       // Users who accepted an earlier notice: in the EU, EEA, UK and
@@ -90,9 +90,6 @@ class MainScreenStartup {
     // Not over the privacy notice: they then wait for the next start.
     if (!askedPrivacy && context.mounted) _notifications.start(context);
 
-    if (!(Platform.isAndroid || Platform.isIOS)) {
-      await _logic.triggerAutoConnectIfEnabled();
-    }
     if (context.mounted) {
       _ref
           .read(homeUiPortProvider)

@@ -78,20 +78,6 @@ class MainScreenLogic {
     await prefs.setBool('privacy_notice_shown', true);
   }
 
-  Future<void> triggerAutoConnectIfEnabled() async {
-    final container = ProviderScope.containerOf(ref.context);
-    final prefs = await SharedPreferences.getInstance();
-    final autoConnectEnabled = prefs.getBool('auto_connect_enabled') ?? false;
-
-    if (autoConnectEnabled) {
-      final connectionState = ref.read(connectionStateProvider);
-      if (connectionState.status == ConnectionStatus.disconnected) {
-        final vpn = VPN(container);
-        await vpn.autoConnect();
-      }
-    }
-  }
-
   /// Ends the VPN before an installer replaces the app (desktop): the
   /// normal disconnect also resets the system proxy it set.
   Future<void> disconnectBeforeUpdate() =>
