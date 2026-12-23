@@ -80,8 +80,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -89,9 +88,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -665,6 +662,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No apps found'**
   String get splitTunnelNoApps;
+
+  /// Split tunnel tab - pick a country whose sites skip the VPN
+  ///
+  /// In en, this message translates to:
+  /// **'COUNTRY'**
+  String get splitTunnelTabCountry;
+
+  /// Split tunnel country tab - what picking a country does
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your country and its sites will open without the VPN.'**
+  String get splitTunnelGeoSitesNote;
+
+  /// Split tunnel country tab - shown when the mode is not exclude; names the mode as splitTunnelModeExclude does
+  ///
+  /// In en, this message translates to:
+  /// **'This works only in EXCLUDE SELECTED mode.'**
+  String get splitTunnelGeoSitesExcludeOnly;
+
+  /// Split tunnel country tab - how many addresses a country's list has
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 site} other{{count} sites}}'**
+  String splitTunnelGeoSitesCount(int count);
+
+  /// Split tunnel country tab - empty list message
+  ///
+  /// In en, this message translates to:
+  /// **'No countries found'**
+  String get splitTunnelGeoSitesEmpty;
+
+  /// Split tunnel country tab - the list could not be fetched and none is saved
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the countries. Check your internet and try again.'**
+  String get splitTunnelGeoSitesLoadFailed;
+
+  /// Split tunnel country tab - button that fetches the list again
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get splitTunnelGeoSitesRetry;
 
   /// Settings label - excluded items
   ///

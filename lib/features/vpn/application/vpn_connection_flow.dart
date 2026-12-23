@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
+import 'package:defyx_vpn/features/split_tunnel/application/split_tunnel_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/config_position_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connect_attempt.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
@@ -167,6 +168,7 @@ class VpnConnectionFlow {
     );
 
     await _vpn.read(flowlineServiceProvider).saveFlowline(offlineMode: false);
+    unawaited(_vpn.read(splitTunnelProvider.notifier).refreshGeoSites());
   }
 
   Future<void> onLoading() async {

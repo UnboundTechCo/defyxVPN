@@ -294,6 +294,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get splitTunnelNoApps => '未找到应用';
 
   @override
+  String get splitTunnelTabCountry => '国家';
+
+  @override
+  String get splitTunnelGeoSitesNote => '选择你的国家，该国的网站将不经过 VPN 打开。';
+
+  @override
+  String get splitTunnelGeoSitesExcludeOnly => '仅在“排除所选”模式下生效。';
+
+  @override
+  String splitTunnelGeoSitesCount(int count) {
+    return '$count 个网站';
+  }
+
+  @override
+  String get splitTunnelGeoSitesEmpty => '未找到国家';
+
+  @override
+  String get splitTunnelGeoSitesLoadFailed => '无法加载国家列表。请检查网络后重试。';
+
+  @override
+  String get splitTunnelGeoSitesRetry => '重试';
+
+  @override
   String get settingsExcluded => '已排除';
 
   @override

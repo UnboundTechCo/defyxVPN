@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focus_ring.dart';
 
-enum SplitTunnelTab { addresses, apps }
+enum SplitTunnelTab { addresses, apps, country }
 
 class SplitTunnelTabBar extends StatelessWidget {
   final SplitTunnelTab selected;
@@ -36,6 +36,11 @@ class SplitTunnelTabBar extends StatelessWidget {
             label: l10n.splitTunnelTabApps,
             isSelected: selected == SplitTunnelTab.apps,
             onTap: () => onChanged(SplitTunnelTab.apps),
+          ),
+          _TabSegment(
+            label: l10n.splitTunnelTabCountry,
+            isSelected: selected == SplitTunnelTab.country,
+            onTap: () => onChanged(SplitTunnelTab.country),
           ),
         ],
       ),
@@ -70,13 +75,17 @@ class _TabSegment extends StatelessWidget {
               color: isSelected ? const Color(0xFF1D1D1D) : Colors.transparent,
               borderRadius: BorderRadius.circular(100.r),
             ),
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 15.sp,
-                fontFamily: AppTheme.fontFamily,
-                fontWeight: FontWeight.w400,
-                color: Colors.white,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 15.sp,
+                  fontFamily: AppTheme.fontFamily,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.white,
+                ),
               ),
             ),
           ),

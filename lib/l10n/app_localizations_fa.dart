@@ -298,6 +298,32 @@ class AppLocalizationsFa extends AppLocalizations {
   String get splitTunnelNoApps => 'برنامه‌ای پیدا نشد';
 
   @override
+  String get splitTunnelTabCountry => 'کشور';
+
+  @override
+  String get splitTunnelGeoSitesNote =>
+      'کشورت رو انتخاب کن تا سایت‌هاش بدون VPN باز بشن.';
+
+  @override
+  String get splitTunnelGeoSitesExcludeOnly =>
+      'این فقط توی حالت «به‌جز موارد انتخاب‌شده» کار می‌کنه.';
+
+  @override
+  String splitTunnelGeoSitesCount(int count) {
+    return '$count سایت';
+  }
+
+  @override
+  String get splitTunnelGeoSitesEmpty => 'کشوری پیدا نشد';
+
+  @override
+  String get splitTunnelGeoSitesLoadFailed =>
+      'لیست کشورها لود نشد. اینترنتت رو چک کن و دوباره امتحان کن.';
+
+  @override
+  String get splitTunnelGeoSitesRetry => 'دوباره امتحان کن';
+
+  @override
   String get settingsExcluded => 'به‌جز انتخاب‌شده‌ها';
 
   @override

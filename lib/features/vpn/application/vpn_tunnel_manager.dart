@@ -42,7 +42,7 @@ class VpnTunnelManager {
   Future<bool> createTunnel() async {
     final splitTunnel = await _vpn
         .read(splitTunnelProvider.notifier)
-        .loadedConfig();
+        .tunnelConfig();
 
     switch (_os) {
       case 'android':
