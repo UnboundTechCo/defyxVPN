@@ -4,17 +4,18 @@ import 'package:defyx_vpn/features/home/presentation/widgets/header/header_secti
 import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/ad_box_geometry.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/dino_game_box.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/main_screen_ad_box.dart';
-import 'package:defyx_vpn/features/home/presentation/widgets/next_config/next_config_slider.dart';
-import 'package:defyx_vpn/core/platform/animation_service.dart';
+import 'package:defyx_vpn/features/home/application/config_nav_provider.dart';
+import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_layer.dart';
+import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_panel.dart';
+import 'package:defyx_vpn/features/vpn/domain/config_move.dart';
 import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// The main screen's page: header, shield, ad box or dino game, the
-/// header shadow and the next-config slider. Where the Defyx Assistant's
-/// button floats over the nav bar's info button (not on TV), the slider ends
-/// beside it. The button hides while an ad shows, so the ad box takes its
-/// room.
+/// header shadow and the config navigator over the nav bar. The Defyx
+/// Assistant's button hides while an ad shows, so the ad box needs no room
+/// for it.
 class MainScreenLayout extends StatelessWidget {
   const MainScreenLayout({
     super.key,
@@ -25,8 +26,8 @@ class MainScreenLayout extends StatelessWidget {
     required this.showAd,
     required this.adsWidget,
     required this.showHeaderShadow,
-    required this.showNextConfig,
-    required this.onNextConfig,
+    required this.configNav,
+    required this.onMove,
   });
 
   final VoidCallback onConnect;
@@ -39,18 +40,13 @@ class MainScreenLayout extends StatelessWidget {
   final Widget adsWidget;
   final bool showHeaderShadow;
 
-  /// Whether to offer the next config (connected, with more than one).
-  final bool showNextConfig;
-  final Future<bool> Function() onNextConfig;
+  /// What the config navigator offers, and how it moves.
+  final ConfigNav configNav;
+  final Future<bool> Function(ConfigMove move) onMove;
 
   @override
   Widget build(BuildContext context) {
     final connectionButtonTop = 130.h;
-    final nextConfigGap = 12.h;
-    final assistant = NavBarMetrics.hasAssistantButton && !showAd;
-    final besideAssistant = assistant
-        ? NavBarMetrics.assistantButtonStrip
-        : 0.0;
     final adBox = adBoxGeometry(
       shieldTip: connectionButtonTop + ConnectionButton.shieldBottom,
       shieldSize: ConnectionButton.shieldSize,
@@ -62,14 +58,13 @@ class MainScreenLayout extends StatelessWidget {
       gap: 8.h,
       fullHeight: 280.h,
       minHeight: 200.h,
-      // Room for the next-config slider over the nav bar: nothing may
-      // cover an ad.
-      bottomGap: NextConfigSlider.height + 2 * nextConfigGap,
+      // Room for the config navigator over the nav bar: nothing may cover
+      // an ad.
+      bottomGap: ConfigNavPanel.visibleHeight + 8.h,
     );
-    return Align(
+    final page = Align(
       alignment: Alignment.topCenter,
-      // Full height, so the next-config slider below is placed from the
-      // bottom of the screen rather than from the end of the page content.
+      // Full height, so the page reaches the bottom of the screen.
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: 393.w,
@@ -134,27 +129,20 @@ class MainScreenLayout extends StatelessWidget {
               right: 0,
               child: HeaderShadow(visible: showHeaderShadow),
             ),
-            Positioned(
-              left: assistant ? 24.w : 0,
-              right: besideAssistant,
-              bottom: NavBarMetrics.coveredHeight(context) + nextConfigGap,
-              child: Center(
-                child: AnimatedSwitcher(
-                  duration: AnimationService().adjustDuration(
-                    const Duration(milliseconds: 300),
-                  ),
-                  child: showNextConfig
-                      ? NextConfigSlider(
-                          key: const ValueKey('nextConfig'),
-                          onNext: onNextConfig,
-                        )
-                      : const SizedBox.shrink(),
-                ),
-              ),
-            ),
           ],
         ),
       ),
+    );
+    // The navigator lines up with the nav bar, which spans the whole width
+    // rather than the page's.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        page,
+        Positioned.fill(
+          child: ConfigNavLayer(nav: configNav, onMove: onMove),
+        ),
+      ],
     );
   }
 }

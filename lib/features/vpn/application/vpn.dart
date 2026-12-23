@@ -9,6 +9,7 @@ import 'package:defyx_vpn/core/telemetry/analytics/firebase_analytics_service.da
 import 'package:defyx_vpn/core/telemetry/crash/crash_reporting_service.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/vpn_config_mover.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_connection_flow.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_context.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_event_handler.dart';
@@ -18,6 +19,7 @@ import 'package:defyx_vpn/features/vpn/application/vpn_tunnel_manager.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ui_port.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_update_queue.dart';
 import 'package:defyx_vpn/features/vpn/data/desktop/tunnel/desktop_tunnel.dart';
+import 'package:defyx_vpn/features/vpn/domain/config_move.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,6 +40,7 @@ class VPN {
   final _vpn = VpnContext();
   late final _tunnels = VpnTunnelManager(_vpn);
   late final _flow = VpnConnectionFlow(_vpn, _tunnels);
+  late final _mover = VpnConfigMover(_vpn);
   late final _telemetry = VpnTelemetry(_vpn);
   late final _events = VpnEventHandler(_vpn, _flow, _tunnels, _telemetry);
   late final _stop = VpnStopFlow(_vpn, _tunnels);
@@ -107,17 +110,6 @@ class VPN {
     _crashSub = null;
   }
 
-  Future<void> autoConnect() async {
-    if (_vpn.status == ConnectionStatus.disconnected) {
-      log.addLog('[INFO] Auto-connect triggered');
-      await _flow.connect();
-    } else {
-      log.addLog(
-        '[INFO] Auto-connect skipped - already connected or connecting',
-      );
-    }
-  }
-
   void _loadChangeRootListener() {
     final ui = _vpn.read(vpnUiPortProvider);
     ui.routeChanges.addListener(() {
@@ -152,8 +144,8 @@ class VPN {
     }
   }
 
-  /// See [VpnConnectionFlow.nextConfig].
-  Future<bool> nextConfig() => _flow.nextConfig();
+  /// See [VpnConfigMover.move].
+  Future<bool> move(ConfigMove move) => _mover.move(move);
 
   Future<void> disconnectIfRunning(WidgetRef ref) async {
     switch (ref.read(connectionStateProvider).status) {

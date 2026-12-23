@@ -38,30 +38,6 @@ bool RegistryManager::SetLaunchOnStartup(bool enable) {
   return false;
 }
 
-bool RegistryManager::GetAutoConnect() const {
-  HKEY hKey;
-  if (RegOpenKeyExW(HKEY_CURRENT_USER, kPreferencesRegPath, 0, KEY_QUERY_VALUE, &hKey) == ERROR_SUCCESS) {
-    DWORD value = 0;
-    DWORD bufSize = sizeof(DWORD);
-    LONG result = RegQueryValueExW(hKey, L"AutoConnect", nullptr, nullptr, (LPBYTE)&value, &bufSize);
-    RegCloseKey(hKey);
-    return result == ERROR_SUCCESS && value != 0;
-  }
-  return false;
-}
-
-bool RegistryManager::SetAutoConnect(bool value) {
-  HKEY hKey;
-  if (RegCreateKeyExW(HKEY_CURRENT_USER, kPreferencesRegPath, 0, nullptr, 0,
-                      KEY_SET_VALUE, nullptr, &hKey, nullptr) == ERROR_SUCCESS) {
-    DWORD dwValue = value ? 1 : 0;
-    RegSetValueExW(hKey, L"AutoConnect", 0, REG_DWORD, (const BYTE*)&dwValue, sizeof(DWORD));
-    RegCloseKey(hKey);
-    return true;
-  }
-  return false;
-}
-
 bool RegistryManager::GetStartMinimized() const {
   HKEY hKey;
   if (RegOpenKeyExW(HKEY_CURRENT_USER, kPreferencesRegPath, 0, KEY_QUERY_VALUE, &hKey) == ERROR_SUCCESS) {

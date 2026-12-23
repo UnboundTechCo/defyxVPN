@@ -5,6 +5,8 @@
 #include <string>
 #include <windows.h>
 
+#include "core_moves.h"
+
 class DXCoreBridge {
  public:
   DXCoreBridge();
@@ -25,7 +27,8 @@ class DXCoreBridge {
   void StartVPN(const std::string& cache_dir, const std::string& flow_line,
                 const std::string& pattern, const bool deepScan, const bool health_check);
   int StopVPN();
-  int NextStep();
+  // Starts one of the user's moves (CoreMoves); true when the core started it.
+  bool Move(const std::string& method) const;
   int StartTunnel();
   void SetSplitTunnel(const std::string& mode, const std::string& rules,
                       const std::string& apps);
@@ -63,7 +66,6 @@ class DXCoreBridge {
   using WinSecurityReport_t = const char* (*)();
   using WinStartVPN_t = void (*)(const char*, const char*, const char*, int, int);
   using WinStopVPN_t = int (*)();
-  using WinNextStep_t = int (*)();
   using WinStartTunnel_t = int (*)();
   using WinSetSplitTunnel_t = void (*)(const char*, const char*, const char*);
   using WinStopTunnel_t = void (*)();
@@ -91,7 +93,7 @@ class DXCoreBridge {
   WinSecurityReport_t pSecurityReport_ = nullptr;
   WinStartVPN_t pStartVPN_ = nullptr;
   WinStopVPN_t pStopVPN_ = nullptr;
-  WinNextStep_t pNextStep_ = nullptr;
+  CoreMoves moves_;
   WinStartTunnel_t pStartTunnel_ = nullptr;
   WinSetSplitTunnel_t pSetSplitTunnel_ = nullptr;
   WinStopTunnel_t pStopTunnel_ = nullptr;

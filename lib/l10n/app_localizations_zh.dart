@@ -815,6 +815,27 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get configNavOr => '或';
+
+  @override
+  String get configNavGroup => '分组';
+
+  @override
+  String get configNavPrevious => '上一个';
+
+  @override
+  String get configNavNextConfig => '下一个配置';
+
+  @override
+  String get configNavPreviousConfig => '上一个配置';
+
+  @override
+  String get configNavNextGroup => '下一个分组';
+
+  @override
+  String get configNavPreviousGroup => '上一个分组';
+
+  @override
   String get assistantTitle => 'Defyx 助手';
 
   @override
@@ -899,7 +920,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get assistantAiNotice =>
-      'AI 回答可能有误，我们不对其承担责任；支持团队可能会阅读您的聊天。请勿发送密码或配置链接。我们会删除个人信息，用于训练的聊天会先匿名化，聊天记录 90 天后删除。';
+      '我们不对 AI 回答承担责任；支持团队可能会阅读您的聊天。请勿发送密码或配置链接。我们会删除个人信息，用于训练的聊天会先匿名化，聊天记录 90 天后删除。';
 
   @override
   String get assistantGetPremium => '开通高级版';

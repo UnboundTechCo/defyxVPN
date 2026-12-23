@@ -61,9 +61,6 @@ abstract final class NavBarMetrics {
   static const double assistantButtonSize = infoButtonSize;
   static const double assistantButtonGap = 16;
 
-  /// The space between the assistant button and what sits beside it.
-  static const double assistantButtonClearance = 12;
-
   /// The bar's width in a row [width] wide: as designed, but narrower where
   /// the row is narrower than the screen it was scaled for (side insets in
   /// landscape), so it keeps its margins and never meets the info button.
@@ -110,12 +107,17 @@ abstract final class NavBarMetrics {
     return (media?.padding.bottom ?? 0) + bottomPadding.h + barHeight;
   }
 
+  /// From the bottom of the screen to the middle of the bar, where what
+  /// tucks under the bar (the config navigator) ends.
+  static double barMiddle(BuildContext context) =>
+      coveredHeight(context) -
+      math.max(barHeight(defaultTargetPlatform), infoButtonSize.w) / 2;
+
+  /// From the bottom of the screen to the bar's top edge.
+  static double barTop(BuildContext context) =>
+      barMiddle(context) + barHeight(defaultTargetPlatform) / 2;
+
   /// From the bottom of the screen to the assistant button's lower edge.
   static double assistantButtonBottom(BuildContext context) =>
       coveredHeight(context) + assistantButtonGap.h;
-
-  /// The strip at the right of the screen that the assistant button keeps
-  /// for itself: what sits beside it ends this far from the right edge.
-  static double get assistantButtonStrip =>
-      infoButtonMargin.w + assistantButtonSize.w + assistantButtonClearance.w;
 }

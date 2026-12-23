@@ -86,9 +86,9 @@ extension VpnPlugin {
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) { disconnect() }
     }
 
-    func nextStep(_ result: @escaping FlutterResult) {
-        VpnService.shared.sendTunnelMessage(["command": "NEXT_STEP"]) { response in
-            result(response == "NEXT_STEP_STARTED")
+    func move(_ method: String, _ result: @escaping FlutterResult) {
+        VpnService.shared.sendTunnelMessage(["command": "MOVE", "move": method]) { response in
+            result(response == "MOVE_STARTED")
         }
     }
 

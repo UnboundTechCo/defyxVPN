@@ -4,6 +4,7 @@
 import 'package:defyx_vpn/app/shell/navbar/widgets/nav_info_button.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/story_ring.dart';
 import 'package:defyx_vpn/core/config/app_features.dart';
+import 'package:defyx_vpn/core/platform/haptics_provider.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/features/home/application/hints_provider.dart';
 import 'package:defyx_vpn/features/home/domain/hint.dart';
@@ -15,6 +16,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/fake_secure_storage.dart';
+import 'helpers/story_fixtures.dart';
 
 const _tip = Hint(message: 'Use split tunnel for one app.', campaign: 'c1');
 
@@ -40,6 +42,7 @@ void main() {
       ProviderScope(
         overrides: [
           secureStorageProvider.overrideWithValue(storage),
+          hapticsProvider.overrideWith(FakeHaptics.new),
           selectedHintsProvider.overrideWith((ref) async => hints),
         ],
         child: ScreenUtilInit(

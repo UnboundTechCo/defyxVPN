@@ -23,7 +23,6 @@ SystemTray::SystemTray()
       callback_(nullptr),
       initialized_(false),
       launch_on_startup_(false),
-      auto_connect_(false),
       start_minimized_(false),
       force_close_(false),
       sound_effect_(true),
@@ -156,12 +155,10 @@ void SystemTray::ShowContextMenu(HWND window) {
   // Section 3: Startup Options
   AppendMenu(menu, MF_STRING | MF_GRAYED, 0, L"Startup Options");
   UINT launch_flags = MF_STRING | (launch_on_startup_ ? MF_CHECKED : MF_UNCHECKED);
-  UINT auto_connect_flags = MF_STRING | (auto_connect_ ? MF_CHECKED : MF_UNCHECKED);
   UINT start_min_flags = MF_STRING | (start_minimized_ ? MF_CHECKED : MF_UNCHECKED);
   UINT force_close_flags = MF_STRING | (force_close_ ? MF_CHECKED : MF_UNCHECKED);
   UINT sound_effect_flags = MF_STRING | (sound_effect_ ? MF_CHECKED : MF_UNCHECKED);
   AppendMenu(menu, launch_flags, IDM_LAUNCH_ON_STARTUP, L"    Launch on startup");
-  AppendMenu(menu, auto_connect_flags, IDM_AUTO_CONNECT, L"    Auto-connect");
   AppendMenu(menu, sound_effect_flags, IDM_SOUND_EFFECT, L"    Sound Effect");
   AppendMenu(menu, start_min_flags, IDM_START_MINIMIZED, L"    Start minimized");
   AppendMenu(menu, force_close_flags, IDM_FORCE_CLOSE, L"    Force close");
@@ -215,10 +212,6 @@ void SystemTray::ShowContextMenu(HWND window) {
     case IDM_LAUNCH_ON_STARTUP:
       launch_on_startup_ = !launch_on_startup_;
       ExecuteAction(TrayAction::LaunchOnStartup);
-      break;
-    case IDM_AUTO_CONNECT:
-      auto_connect_ = !auto_connect_;
-      ExecuteAction(TrayAction::AutoConnect);
       break;
     case IDM_SOUND_EFFECT:
       sound_effect_ = !sound_effect_;
@@ -418,10 +411,6 @@ void SystemTray::UpdateConnectionStatus(ConnectionStatus status) {
 
 void SystemTray::SetLaunchOnStartup(bool value) {
   launch_on_startup_ = value;
-}
-
-void SystemTray::SetAutoConnect(bool value) {
-  auto_connect_ = value;
 }
 
 void SystemTray::SetStartMinimized(bool value) {

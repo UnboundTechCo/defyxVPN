@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:defyx_vpn/features/ads/application/ad_director_provider.dart';
-import 'package:defyx_vpn/features/connection_methods/application/flow_line_provider.dart';
+import 'package:defyx_vpn/features/home/application/config_nav_provider.dart';
 import 'package:defyx_vpn/features/home/application/home_ui_port.dart';
 import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
 import 'package:defyx_vpn/features/home/presentation/secret_tap_handler.dart';
@@ -133,9 +133,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   @override
   Widget build(BuildContext context) {
     final connectionState = ref.watch(connectionStateProvider);
-    final totalSteps = ref.watch(
-      flowLineProvider.select((state) => state.totalSteps),
-    );
+    final configNav = ref.watch(configNavProvider);
 
     final shouldShowAd = _shouldShowAd;
 
@@ -186,10 +184,8 @@ class _MainScreenState extends ConsumerState<MainScreen> {
           showAd: shouldShowAd,
           adsWidget: _adsWidget,
           showHeaderShadow: _showHeaderShadow,
-          showNextConfig:
-              connectionState.status == ConnectionStatus.connected &&
-              totalSteps != 1,
-          onNextConfig: _logic.nextConfig,
+          configNav: configNav,
+          onMove: _logic.move,
         ),
       ),
     );

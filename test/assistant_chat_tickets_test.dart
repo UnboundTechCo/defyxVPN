@@ -15,7 +15,7 @@ import 'helpers/fake_assistant_chat.dart';
 final _openTicket = find.byKey(const ValueKey('chat-open-ticket'));
 final _getPremium = find.byKey(const ValueKey('chat-get-premium'));
 const _aiNotice =
-    "AI answers can be wrong; we can't take responsibility for them, and our "
+    "We can't take responsibility for AI answers, and our "
     "team may read your chat. Don't send passwords or config links. We "
     'remove personal details, anonymize chats for training and delete them '
     'after 90 days.';

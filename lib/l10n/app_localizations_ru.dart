@@ -857,6 +857,27 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get configNavOr => 'ИЛИ';
+
+  @override
+  String get configNavGroup => 'ГРУППА';
+
+  @override
+  String get configNavPrevious => 'НАЗАД';
+
+  @override
+  String get configNavNextConfig => 'Следующий конфиг';
+
+  @override
+  String get configNavPreviousConfig => 'Предыдущий конфиг';
+
+  @override
+  String get configNavNextGroup => 'Следующая группа';
+
+  @override
+  String get configNavPreviousGroup => 'Предыдущая группа';
+
+  @override
   String get assistantTitle => 'Ассистент Defyx';
 
   @override
@@ -950,7 +971,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get assistantAiNotice =>
-      'Ответы ИИ могут быть ошибочными, и мы не несём за них ответственности; служба поддержки может прочитать ваш чат. Не отправляйте пароли и ссылки на конфиги. Мы удаляем личные данные, обезличиваем чаты для обучения и удаляем их через 90 дней.';
+      'Мы не несём ответственности за ответы ИИ; служба поддержки может прочитать ваш чат. Не отправляйте пароли и ссылки на конфиги. Мы удаляем личные данные, обезличиваем чаты для обучения и удаляем их через 90 дней.';
 
   @override
   String get assistantGetPremium => 'Оформить премиум';

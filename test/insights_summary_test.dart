@@ -77,6 +77,26 @@ void main() {
     expect(summary.protectedTotal, const Duration(minutes: 180));
   });
 
+  test('all Premium plans are one protocol, whatever follows their name; so '
+      'are names that differ only in case or spaces', () {
+    var history = const InsightsHistory();
+    for (final (method, minutes) in [
+      ('PREMIUM 1M DE', 20),
+      ('PREMIUM 30 SOS', 15),
+      ('Premium', 10),
+      ('XRAY', 30),
+      ('Xray ', 5),
+      ('PREMIUMISH', 1),
+    ]) {
+      history = protect(history, minutes, method: method);
+    }
+    expect(InsightsSummary.from(history, now).protocols, [
+      (name: 'PREMIUM', time: const Duration(minutes: 45)),
+      (name: 'XRAY', time: const Duration(minutes: 35)),
+      (name: 'PREMIUMISH', time: const Duration(minutes: 1)),
+    ]);
+  });
+
   test('pruning keeps two weeks', () {
     final history = protect(
       protect(const InsightsHistory(), 30, daysAgo: 14),

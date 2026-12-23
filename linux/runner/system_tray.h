@@ -35,7 +35,6 @@ public:
         ToggleWindow,
         Exit,
         LaunchOnStartup,
-        AutoConnect,
         StartMinimized,
         ForceClose,
         SoundEffect,
@@ -60,14 +59,12 @@ public:
     void UpdateIcon(TrayIconStatus status);
     void UpdateConnectionStatus(ConnectionStatus status);
     void SetLaunchOnStartup(bool value);
-    void SetAutoConnect(bool value);
     void SetStartMinimized(bool value);
     void SetForceClose(bool value);
     void SetSoundEffect(bool value);
     void SetProxyService(bool value);
     void SetSystemProxy(bool value);
     void SetVPNMode(bool value);
-    bool GetAutoConnect() const { return auto_connect_; }
     bool GetStartMinimized() const { return start_minimized_; }
     bool GetForceClose() const { return force_close_; }
     bool GetSoundEffect() const { return sound_effect_; }
@@ -101,7 +98,6 @@ private:
 
     // Checkbox states
     bool launch_on_startup_;
-    bool auto_connect_;
     bool start_minimized_;
     bool force_close_;
     bool sound_effect_;

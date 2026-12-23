@@ -1,7 +1,6 @@
 #include "flutter_window.h"
 
 #include <optional>
-#include <thread>
 #include <memory>
 
 #include "dxcore_bridge.h"
@@ -84,7 +83,6 @@ bool FlutterWindow::OnCreate() {
   // Load preferences from registry using RegistryManager
   if (system_tray_) {
     system_tray_->SetLaunchOnStartup(registry.IsLaunchOnStartupEnabled());
-    system_tray_->SetAutoConnect(registry.GetAutoConnect());
     system_tray_->SetStartMinimized(registry.GetStartMinimized());
     system_tray_->SetForceClose(registry.GetForceClose());
 
@@ -117,21 +115,6 @@ bool FlutterWindow::OnCreate() {
     }
   }
 
-
-  if (system_tray_ && system_tray_->GetAutoConnect()) {
-    std::thread([this]() {
-      std::this_thread::sleep_for(std::chrono::milliseconds(1000));
-
-      if (flutter_controller_) {
-        auto messenger = flutter_controller_->engine()->messenger();
-        auto channel = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-            messenger, "com.defyx.vpn",
-            &flutter::StandardMethodCodec::GetInstance());
-
-        channel->InvokeMethod("triggerAutoConnect", nullptr);
-      }
-    }).detach();
-  }
 
   return true;
 }
@@ -266,25 +249,6 @@ void FlutterWindow::HandleTrayAction(SystemTray::TrayAction action) {
         registry.SetLaunchOnStartup(!isEnabled);
         if (system_tray_) {
           system_tray_->SetLaunchOnStartup(!isEnabled);
-        }
-      }
-      break;
-
-    case SystemTray::TrayAction::AutoConnect:
-      {
-        RegistryManager registry;
-        bool currentValue = system_tray_->GetAutoConnect();
-        registry.SetAutoConnect(currentValue);
-
-        if (flutter_controller_) {
-          auto messenger = flutter_controller_->engine()->messenger();
-          auto channel = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-              messenger, "com.defyx.vpn",
-              &flutter::StandardMethodCodec::GetInstance());
-
-          flutter::EncodableMap args;
-          args[flutter::EncodableValue("value")] = flutter::EncodableValue(currentValue);
-          channel->InvokeMethod("setAutoConnect", std::make_unique<flutter::EncodableValue>(args));
         }
       }
       break;

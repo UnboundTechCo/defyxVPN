@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/introduction_dialog.dart';
 import 'package:defyx_vpn/features/logs/presentation/log_popup_content.dart';
@@ -37,15 +36,9 @@ class DesktopPlatformHandler {
       case 'setSoundEffect':
         _setSoundEffect(call.arguments);
         break;
-      case 'setAutoConnect':
-        _setAutoConnect(call.arguments);
-        break;
       case 'setStartMinimized':
         break;
       case 'setForceClose':
-        break;
-      case 'triggerAutoConnect':
-        await _handleAutoConnect();
         break;
       case 'handleConnectionStatusClick':
         await _handleConnectionStatusClick(call.arguments);
@@ -119,35 +112,6 @@ class DesktopPlatformHandler {
       final value = arguments['value'] as bool? ?? true;
       AlertService().setActionEnabled(value);
       AppLog.debug('DesktopPlatformHandler: Sound effect set to $value');
-    }
-  }
-
-  static void _setAutoConnect(dynamic arguments) async {
-    if (arguments is Map) {
-      final value = arguments['value'] as bool? ?? false;
-      AppLog.debug('DesktopPlatformHandler: Auto-connect set to $value');
-
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('auto_connect_enabled', value);
-    }
-  }
-
-  static Future<void> _handleAutoConnect() async {
-    final context = rootNavigatorKey.currentContext;
-    if (context == null || !context.mounted) return;
-
-    final container = ProviderScope.containerOf(context);
-    final connectionState = container.read(connectionStateProvider);
-
-    if (connectionState.status == ConnectionStatus.disconnected) {
-      AppLog.debug('DesktopPlatformHandler: Auto-connect triggered from tray');
-      try {
-        container.read(trayConnectionToggleTriggerProvider.notifier).state++;
-      } catch (e) {
-        AppLog.error(
-          'DesktopPlatformHandler: Error triggering auto-connect - $e',
-        );
-      }
     }
   }
 

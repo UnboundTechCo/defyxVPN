@@ -1,5 +1,6 @@
 import 'package:defyx_vpn/features/insights/domain/day_usage.dart';
 import 'package:defyx_vpn/features/insights/domain/insights_history.dart';
+import 'package:defyx_vpn/features/insights/domain/protocol_name.dart';
 
 /// One row of a "top" list: a method or a country and the time protected
 /// through it. A null [name] stands for all the rest together ("Other").
@@ -25,7 +26,8 @@ class InsightsSummary {
   /// Time protected on each of [days].
   final List<Duration> daily;
 
-  /// Connection methods by time protected, most first.
+  /// Connection methods by time protected, most first; those [protocolName]
+  /// names the same (all Premium plans) are one.
   final List<UsageShare> protocols;
 
   /// Exit countries by time protected, most first.
@@ -47,16 +49,22 @@ class InsightsSummary {
     return InsightsSummary(
       days: days,
       daily: [for (final d in recent) Duration(seconds: d.protectedSeconds)],
-      protocols: _top([for (final d in recent) d.methods]),
+      protocols: _top([
+        for (final d in recent) d.methods,
+      ], nameOf: protocolName),
       locations: _top([for (final d in recent) d.exits]),
     );
   }
 
-  static List<UsageShare> _top(List<Map<String, int>> perDay) {
+  static List<UsageShare> _top(
+    List<Map<String, int>> perDay, {
+    String Function(String key)? nameOf,
+  }) {
     final totals = <String, int>{};
     for (final day in perDay) {
       for (final MapEntry(:key, :value) in day.entries) {
-        totals[key] = (totals[key] ?? 0) + value;
+        final name = nameOf?.call(key) ?? key;
+        totals[name] = (totals[name] ?? 0) + value;
       }
     }
     final sorted = totals.entries.where((e) => e.value > 0).toList()

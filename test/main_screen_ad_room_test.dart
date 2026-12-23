@@ -1,11 +1,12 @@
 // While an ad shows, the assistant's button is hidden, so it takes no room
-// from the ad box and the next-config slider is centred again.
+// from the ad box, and the config navigator keeps its place over the nav bar.
 import 'package:defyx_vpn/app/ports/app_feature_ui.dart';
 import 'package:defyx_vpn/core/config/app_features.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/main_screen_ad_box.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/main_screen_layout.dart';
-import 'package:defyx_vpn/features/home/presentation/widgets/next_config/next_config_slider.dart';
+import 'package:defyx_vpn/features/home/application/config_nav_provider.dart';
+import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,8 +40,8 @@ void main() {
         showAd: showAd,
         adsWidget: const SizedBox.expand(),
         showHeaderShadow: false,
-        showNextConfig: true,
-        onNextConfig: () async => true,
+        configNav: const ConfigNav(visible: true),
+        onMove: (_) async => true,
       ),
       device: GoldenDevice.phone,
       size: const Size(360, 640),
@@ -51,24 +52,24 @@ void main() {
     );
     return (
       tester.widget<MainScreenAdBox>(find.byType(MainScreenAdBox)).height,
-      tester.getRect(find.byType(NextConfigSlider)),
+      tester.getRect(find.byType(ConfigNavPanel)),
     );
   }
 
   testWidgets('an ad gets the same room with the assistant as without', (
     tester,
   ) async {
-    final (without, centred) = await pump(
+    final (without, alone) = await pump(tester, assistant: false, showAd: true);
+    final (height, navigator) = await pump(
       tester,
-      assistant: false,
+      assistant: true,
       showAd: true,
     );
-    final (height, slider) = await pump(tester, assistant: true, showAd: true);
     expect(height, without);
-    expect(slider, centred);
+    expect(navigator, alone);
 
     final (_, beside) = await pump(tester, assistant: true, showAd: false);
-    expect(beside.center.dx, lessThan(centred.center.dx));
+    expect(beside, alone);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));

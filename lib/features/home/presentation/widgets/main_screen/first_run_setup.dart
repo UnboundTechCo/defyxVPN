@@ -1,7 +1,4 @@
-import 'dart:io';
-
 import 'package:defyx_vpn/features/ads/application/ad_readiness_coordinator.dart';
-import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
 import 'package:defyx_vpn/features/home/presentation/dialogs/privacy_notice_dialog.dart';
 import 'package:defyx_vpn/features/home/presentation/dialogs/setup_wizard/setup_wizard_step.dart';
 import 'package:defyx_vpn/features/home/presentation/dialogs/setup_wizard_dialog.dart';
@@ -17,15 +14,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// [steps] and [prepareVpn] replace the real work in tests.
 class FirstRunSetup {
   FirstRunSetup(
-    this._ref,
-    this._logic, {
+    this._ref, {
     List<SetupWizardStep>? steps,
     Future<bool> Function()? prepareVpn,
   }) : _givenSteps = steps,
        _prepareVpn = prepareVpn ?? VpnPorts.permission.prepareVpn;
 
   final WidgetRef _ref;
-  final MainScreenLogic _logic;
   final List<SetupWizardStep>? _givenSteps;
   final Future<bool> Function() _prepareVpn;
 
@@ -43,11 +38,6 @@ class FirstRunSetup {
     await _ref
         .read(adReadinessCoordinatorProvider.notifier)
         .markPrivacyAccepted();
-    if (!_ref.context.mounted) return;
-
-    if (!(Platform.isAndroid || Platform.isIOS)) {
-      await _logic.triggerAutoConnectIfEnabled();
-    }
   }
 
   List<SetupWizardStep> _steps() => [

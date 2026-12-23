@@ -24,7 +24,6 @@ SystemTray::SystemTray()
       initialized_(false),
       current_icon_status_(TrayIconStatus::Standby),
       launch_on_startup_(false),
-      auto_connect_(false),
       start_minimized_(false),
       force_close_(false),
       sound_effect_(true),
@@ -162,7 +161,6 @@ GtkWidget *SystemTray::CreateMenu()
     // Startup Options section
     add_label("Startup Options");
     add_item("    Launch on startup", TrayAction::LaunchOnStartup, true, launch_on_startup_);
-    add_item("    Auto-connect", TrayAction::AutoConnect, true, auto_connect_);
     add_item("    Sound Effect", TrayAction::SoundEffect, true, sound_effect_);
     add_item("    Start minimized", TrayAction::StartMinimized, true, start_minimized_);
     add_item("    Force close", TrayAction::ForceClose, true, force_close_);
@@ -292,9 +290,6 @@ void SystemTray::ExecuteAction(TrayAction action)
     case TrayAction::LaunchOnStartup:
         launch_on_startup_ = !launch_on_startup_;
         break;
-    case TrayAction::AutoConnect:
-        auto_connect_ = !auto_connect_;
-        break;
     case TrayAction::SoundEffect:
         sound_effect_ = !sound_effect_;
         break;
@@ -415,11 +410,6 @@ void SystemTray::UpdateConnectionStatus(ConnectionStatus status)
 void SystemTray::SetLaunchOnStartup(bool value)
 {
     launch_on_startup_ = value;
-}
-
-void SystemTray::SetAutoConnect(bool value)
-{
-    auto_connect_ = value;
 }
 
 void SystemTray::SetStartMinimized(bool value)

@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'container_widget_ref.dart';
 import 'fake_flowline_service.dart';
 import 'fake_secure_storage.dart';
 
@@ -85,7 +86,7 @@ class VpnUpdatesRig {
   Future<void> settle() => pumpEventQueue(times: 200);
 
   Future<void> startConnecting() async {
-    unawaited(vpn.autoConnect());
+    unawaited(vpn.handleConnectionButton(ContainerWidgetRef(container)));
     await settle();
     expect(startVpn, isNotNull, reason: 'the core was not started');
   }
@@ -136,6 +137,9 @@ class VpnUpdatesRig {
         case 'connect':
         case 'grantVpnPermission':
         case 'nextStep':
+        case 'previousStep':
+        case 'nextConfig':
+        case 'previousConfig':
           return true;
         case 'calculatePing':
           await pingGate?.future;

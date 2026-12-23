@@ -35,7 +35,8 @@ class SettingsPremiumWidget extends ConsumerWidget {
   void _handleTap(BuildContext context) {
     if (!shouldExecuteAction) return;
     final shouldExecute = onTapBefore?.call() ?? true;
-    if (shouldExecute) context.go(DefyxVPNRoutes.premiumMarketplace.route);
+    // Over Preferences, so Back returns here.
+    if (shouldExecute) context.push(DefyxVPNRoutes.premiumMarketplace.route);
   }
 
   Widget _buildContent(BuildContext context, WidgetRef ref) {

@@ -843,6 +843,27 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
+  String get configNavOr => 'یا';
+
+  @override
+  String get configNavGroup => 'گروه';
+
+  @override
+  String get configNavPrevious => 'قبلی';
+
+  @override
+  String get configNavNextConfig => 'کانفیگ بعدی';
+
+  @override
+  String get configNavPreviousConfig => 'کانفیگ قبلی';
+
+  @override
+  String get configNavNextGroup => 'گروه بعدی';
+
+  @override
+  String get configNavPreviousGroup => 'گروه قبلی';
+
+  @override
   String get assistantTitle => 'دستیار دیفیکس';
 
   @override
@@ -935,7 +956,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get assistantAiNotice =>
-      'جواب‌های هوش مصنوعی ممکنه اشتباه باشن و ما مسئولیتشون رو قبول نمی‌کنیم؛ ممکنه تیم پشتیبانی هم گفتگوت رو بخونه. رمز یا لینک کانفیگ نفرست. اطلاعات شخصیت رو پاک می‌کنیم، گفتگوها رو برای آموزش بی‌نام می‌کنیم و بعد از ۹۰ روز پاکشون می‌کنیم.';
+      'مسئولیت جواب‌های هوش مصنوعی با ما نیست و ممکنه تیم پشتیبانی گفتگوت رو بخونه. رمز یا لینک کانفیگ نفرست. اطلاعات شخصیت رو پاک می‌کنیم، گفتگوها رو برای آموزش بی‌نام می‌کنیم و بعد از ۹۰ روز پاکشون می‌کنیم.';
 
   @override
   String get assistantGetPremium => 'پریمیوم بگیر';

@@ -40,7 +40,7 @@ class FlutterWindow : public Win32Window {
   std::unique_ptr<VPNChannelHandler> vpn_channel_handler_;
 
   // Set once the app has started (WM_STARTUP_DONE). Start-up needs frames
-  // (the splash, the main screen, auto-connect), so a hidden window is only
+  // (the splash, the main screen), so a hidden window is only
   // reported hidden from then on.
   bool startup_done_ = false;
 };
