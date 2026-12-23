@@ -298,6 +298,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get splitTunnelNoApps => 'No apps found';
 
   @override
+  String get splitTunnelTabCountry => 'COUNTRY';
+
+  @override
+  String get splitTunnelGeoSitesNote =>
+      'Pick your country and its sites will open without the VPN.';
+
+  @override
+  String get splitTunnelGeoSitesExcludeOnly =>
+      'This works only in EXCLUDE SELECTED mode.';
+
+  @override
+  String splitTunnelGeoSitesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sites',
+      one: '1 site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get splitTunnelGeoSitesEmpty => 'No countries found';
+
+  @override
+  String get splitTunnelGeoSitesLoadFailed =>
+      'Couldn\'t load the countries. Check your internet and try again.';
+
+  @override
+  String get splitTunnelGeoSitesRetry => 'Try again';
+
+  @override
   String get settingsExcluded => 'EXCLUDED';
 
   @override

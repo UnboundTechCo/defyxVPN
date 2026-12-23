@@ -475,6 +475,46 @@
     "description": "Split tunnel apps tab - empty list message"
   },
 
+  "splitTunnelTabCountry": "COUNTRY",
+  "@splitTunnelTabCountry": {
+    "description": "Split tunnel tab - pick a country whose sites skip the VPN"
+  },
+
+  "splitTunnelGeoSitesNote": "Pick your country and its sites will open without the VPN.",
+  "@splitTunnelGeoSitesNote": {
+    "description": "Split tunnel country tab - what picking a country does"
+  },
+
+  "splitTunnelGeoSitesExcludeOnly": "This works only in EXCLUDE SELECTED mode.",
+  "@splitTunnelGeoSitesExcludeOnly": {
+    "description": "Split tunnel country tab - shown when the mode is not exclude; names the mode as splitTunnelModeExclude does"
+  },
+
+  "splitTunnelGeoSitesCount": "{count, plural, =1{1 site} other{{count} sites}}",
+  "@splitTunnelGeoSitesCount": {
+    "description": "Split tunnel country tab - how many addresses a country's list has",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "splitTunnelGeoSitesEmpty": "No countries found",
+  "@splitTunnelGeoSitesEmpty": {
+    "description": "Split tunnel country tab - empty list message"
+  },
+
+  "splitTunnelGeoSitesLoadFailed": "Couldn't load the countries. Check your internet and try again.",
+  "@splitTunnelGeoSitesLoadFailed": {
+    "description": "Split tunnel country tab - the list could not be fetched and none is saved"
+  },
+
+  "splitTunnelGeoSitesRetry": "Try again",
+  "@splitTunnelGeoSitesRetry": {
+    "description": "Split tunnel country tab - button that fetches the list again"
+  },
+
   "settingsExcluded": "EXCLUDED",
   "@settingsExcluded": {
     "description": "Settings label - excluded items"

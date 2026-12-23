@@ -9,6 +9,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
+import 'package:defyx_vpn/features/split_tunnel/application/geo_site_provider.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/geo_site_list.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/installed_app.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/popular_apps.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_config.dart';
@@ -28,6 +30,24 @@ class SplitTunnelNotifier extends Notifier<SplitTunnelConfig> {
   Future<SplitTunnelConfig> loadedConfig() async {
     await _ready;
     return state;
+  }
+
+  /// The saved config as the tunnel takes it, with the picked country's
+  /// sites (see [withGeoSites]).
+  Future<SplitTunnelConfig> tunnelConfig() async {
+    final config = await loadedConfig();
+    if (!config.excludesGeoSite) return config;
+    return withGeoSites(
+      config,
+      await ref.read(geoSiteRepositoryProvider).cached(),
+    );
+  }
+
+  /// Keeps the picked country's sites fresh. Called once connected, so the
+  /// request reaches the backend even where it is blocked.
+  Future<void> refreshGeoSites() async {
+    if ((await loadedConfig()).geoSite == null) return;
+    await ref.read(geoSiteRepositoryProvider).refreshIfStale();
   }
 
   Future<void> _load() async {
@@ -58,6 +78,13 @@ class SplitTunnelNotifier extends Notifier<SplitTunnelConfig> {
     await _ready;
     if (mode == state.mode) return;
     await _update(state.copyWith(mode: mode));
+  }
+
+  /// Picks the country whose sites skip the tunnel; null picks none.
+  Future<void> setGeoSite(String? countryCode) async {
+    await _ready;
+    if (countryCode == state.geoSite) return;
+    await _update(state.withGeoSite(countryCode));
   }
 
   Future<bool> addRule(SplitTunnelRuleType type, String value) async {
