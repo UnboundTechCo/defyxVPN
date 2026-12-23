@@ -1,0 +1,56 @@
+name: Build Snap
+
+# Builds the Snap Store package from snap/snapcraft.yaml and keeps it as the
+# snap-store artifact. It makes a Linux build of its own: the snapStore build
+# type has no in-app updater, as the store updates the app. build.yml uploads
+# it to the store in a job of its own (snap-store.yml).
+
+on:
+  workflow_call:
+
+jobs:
+  build-snap:
+    runs-on: ubuntu-24.04
+    # A stuck build would otherwise hold the runner for 6 hours.
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up the Linux build
+        uses: ./.github/actions/linux-flutter-setup
+        with:
+          secret_blob: ${{ toJson(secrets) }}
+          var_blob: ${{ toJson(vars) }}
+          dxcore_token: ${{ secrets.DXCORE_PRIVATE_ACCESS_TOKEN }}
+          build_type: snapStore
+
+      - name: Build Linux release
+        run: flutter build linux --release
+
+      # core24 is Ubuntu 24.04, the runner this bundle was built on.
+      - name: Pack the snap
+        id: pack
+        uses: snapcore/action-build@3bdaa03e1ba6bf59a65f84a751d943d549a54e79 # v1.3.0
+
+      - name: Name the snap
+        env:
+          SNAP_FILE: ${{ steps.pack.outputs.snap }}
+        run: |
+          mkdir -p build/snap
+          mv "$SNAP_FILE" build/snap/DefyxVPN-Linux.snap
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        with:
+          subject-path: build/snap/DefyxVPN-Linux.snap
+
+      - name: Upload snap artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: snap-store
+          # A re-run replaces what an earlier attempt uploaded.
+          overwrite: true
+          path: build/snap/DefyxVPN-Linux.snap
+          if-no-files-found: error

@@ -65,6 +65,7 @@ the four `FIREBASE_DESKTOP_*` keys and `LINK_MICROSOFT_STORE` have one. Before
 | macOS signing | `MACOS_INSTALLER_CERTIFICATE_BASE64`, `MACOS_INSTALLER_CERTIFICATE_PASSWORD`, `MACOS_PROVISION_MAIN`, `MACOS_PROVISION_TUNNEL`, `MACOS_PROVISION_CONTROLS` | macos | Mac Installer certificate and Mac App Store profiles; iOS profiles can't sign the Mac app. **Expire 2027-11-27.** |
 | App Store Connect | `APPSTORE_API_KEY_ID`, `APPSTORE_API_KEY_ISSUER`, `APPSTORE_API_PRIVATE_KEY` | build (TestFlight uploads) | |
 | Partner Center | `PARTNER_CENTER_TENANT_ID`, `PARTNER_CENTER_SELLER_ID`, `PARTNER_CENTER_CLIENT_ID`, `PARTNER_CENTER_CLIENT_SECRET` | build (Microsoft Store submission) | The client secret has the expiry chosen when it was created. |
+| Snap Store | `SNAPCRAFT_STORE_CREDENTIALS` | build (Snap Store upload) | The output of `snapcraft export-login --snaps=defyx-vpn --channels=beta,candidate --acls=package_access,package_push,package_update,package_release --expires=<date> credentials.txt`. **Not set yet**: until it is, the upload only warns. |
 | Telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | telegram, build's failure alert | |
 | Telegram (optional) | `TELEGRAM_ALERT_CHAT_ID` | build's failure alert | **Not set** in the repository: alerts go to `TELEGRAM_CHAT_ID`. |
 
@@ -93,8 +94,9 @@ Deleting them is the owner's call.
   and all six provisioning profiles. Renew a few weeks early, then update the
   ten Apple secrets. Adding a capability to an App ID also invalidates its
   profiles.
-- `DXCORE_PRIVATE_ACCESS_TOKEN` and `PARTNER_CENTER_CLIENT_SECRET` expire on
-  the dates set where they were created; check them there.
+- `DXCORE_PRIVATE_ACCESS_TOKEN`, `PARTNER_CENTER_CLIENT_SECRET` and
+  `SNAPCRAFT_STORE_CREDENTIALS` expire on the dates set where they were
+  created; check them there.
 - Replace a secret with `gh secret set NAME < file` (or paste in the UI);
   GitHub never shows a value again.
 

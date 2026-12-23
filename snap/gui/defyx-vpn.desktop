@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Defyx VPN
+Comment=Secure internet access, even on unstable and censored networks
+Exec=defyx-vpn
+Icon=${SNAP}/data/flutter_assets/assets/images/logo.png
+Terminal=false
+Categories=Network;
+Keywords=vpn;proxy;tunnel;security;privacy;
+StartupWMClass=de.unboundtech.defyxvpn
