@@ -72,6 +72,8 @@ dart format . && flutter analyze && flutter test
 
 **Git flow** (this repo: `dev`, never `main` or `release`)
 1. Branch from an up-to-date `dev`: `feat/…`, `fix/…`, `chore/…`, `docs/…`.
+   One branch per task at most: if the task already has a branch, continue on it, and put small
+   related changes on the same branch. No extra branches for parts, retries or follow-ups.
 2. Before merging run build, lint and tests (see Commands). All must pass.
 3. When green, merge into `dev`, push, then clean up: delete the branch locally and on origin,
    remove worktrees, temp files and debug code.
