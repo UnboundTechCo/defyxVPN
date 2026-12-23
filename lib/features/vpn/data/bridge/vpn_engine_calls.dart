@@ -85,8 +85,8 @@ mixin VpnEngineCalls {
     }
   }
 
-  /// Windows: start-up is over (the main screen's first run, auto-connect
-  /// included). From then on the runner reports a window hidden in the tray
+  /// Windows: start-up is over (the main screen's first run). From
+  /// then on the runner reports a window hidden in the tray
   /// as hidden, which stops the app drawing frames for it; start-up needs
   /// them.
   Future<void> startupDone() async {

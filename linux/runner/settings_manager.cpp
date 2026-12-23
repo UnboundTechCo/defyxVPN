@@ -368,16 +368,6 @@ bool SettingsManager::SetLaunchOnStartup(bool enable)
     }
 }
 
-bool SettingsManager::GetAutoConnect() const
-{
-    return ReadBoolValue("AutoConnect", false);
-}
-
-bool SettingsManager::SetAutoConnect(bool value)
-{
-    return WriteBoolValue("AutoConnect", value);
-}
-
 bool SettingsManager::GetStartMinimized() const
 {
     return ReadBoolValue("StartMinimized", false);

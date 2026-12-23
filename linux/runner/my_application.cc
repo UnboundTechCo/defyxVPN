@@ -6,7 +6,6 @@
 #endif
 
 #include <thread>
-#include <chrono>
 
 #include "flutter/generated_plugin_registrant.h"
 #include "system_tray.h"
@@ -63,21 +62,6 @@ static void HandleTrayAction(SystemTray::TrayAction action)
       if (g_system_tray)
       {
         g_system_tray->SetLaunchOnStartup(!is_enabled);
-      }
-    }
-    break;
-
-  case SystemTray::TrayAction::AutoConnect:
-    if (g_settings_manager && g_system_tray)
-    {
-      g_settings_manager->SetAutoConnect(g_system_tray->GetAutoConnect());
-
-      if (g_vpn_channel_handler)
-      {
-        g_autoptr(FlValue) args = fl_value_new_map();
-        fl_value_set_string_take(args, "value",
-                                 fl_value_new_bool(g_system_tray->GetAutoConnect()));
-        g_vpn_channel_handler->InvokeMethod("setAutoConnect", fl_value_ref(args));
       }
     }
     break;
@@ -382,7 +366,6 @@ static void my_application_activate(GApplication *application)
 
   // Load preferences from settings
   g_system_tray->SetLaunchOnStartup(g_settings_manager->IsLaunchOnStartupEnabled());
-  g_system_tray->SetAutoConnect(g_settings_manager->GetAutoConnect());
   g_system_tray->SetStartMinimized(g_settings_manager->GetStartMinimized());
   g_system_tray->SetForceClose(g_settings_manager->GetForceClose());
   g_system_tray->SetSoundEffect(g_settings_manager->GetSoundEffect());
@@ -416,22 +399,6 @@ static void my_application_activate(GApplication *application)
     fl_value_set_string_take(args, "value",
                              fl_value_new_bool(g_settings_manager->GetSoundEffect()));
     g_vpn_channel_handler->InvokeMethod("setSoundEffect", fl_value_ref(args));
-  }
-
-  // Handle auto-connect
-  if (g_system_tray->GetAutoConnect())
-  {
-    std::thread([]()
-                {
-      std::this_thread::sleep_for(std::chrono::milliseconds(1000));
-      
-      g_idle_add([](gpointer data) -> gboolean {
-        if (g_vpn_channel_handler) {
-          g_vpn_channel_handler->InvokeMethod("triggerAutoConnect", nullptr);
-        }
-        return FALSE;
-      }, nullptr); })
-        .detach();
   }
 
   gtk_widget_grab_focus(GTK_WIDGET(view));

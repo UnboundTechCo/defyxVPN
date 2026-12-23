@@ -15,8 +15,6 @@ public:
     bool SetLaunchOnStartup(bool enable);
 
     // Application preferences operations
-    bool GetAutoConnect() const;
-    bool SetAutoConnect(bool value);
 
     bool GetStartMinimized() const;
     bool SetStartMinimized(bool value);
