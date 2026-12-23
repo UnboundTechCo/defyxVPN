@@ -80,11 +80,17 @@ class SplitTunnelNotifier extends Notifier<SplitTunnelConfig> {
     await _update(state.copyWith(mode: mode));
   }
 
-  /// Picks the country whose sites skip the tunnel; null picks none.
+  /// Picks the country whose sites skip the tunnel, and switches to the
+  /// exclude mode: the only one that leaves its sites out. Null picks none
+  /// and keeps the mode.
   Future<void> setGeoSite(String? countryCode) async {
     await _ready;
-    if (countryCode == state.geoSite) return;
-    await _update(state.withGeoSite(countryCode));
+    final picked = state.withGeoSite(countryCode);
+    final next = countryCode == null
+        ? picked
+        : picked.copyWith(mode: SplitTunnelMode.excludeSelected);
+    if (next.geoSite == state.geoSite && next.mode == state.mode) return;
+    await _update(next);
   }
 
   Future<bool> addRule(SplitTunnelRuleType type, String value) async {

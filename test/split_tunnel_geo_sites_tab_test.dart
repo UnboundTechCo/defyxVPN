@@ -27,6 +27,10 @@ const _russia = GeoSiteList(
   addresses: ['gosuslugi.ru'],
 );
 
+const _excludeNote =
+    "Your country's sites skip the VPN only in EXCLUDE SELECTED mode. "
+    'Picking a country switches to it.';
+
 late FakeGeoSiteApi _api;
 
 Future<ProviderContainer> _pump(
@@ -82,10 +86,7 @@ void main() {
     expect(find.text('Iran · 2 sites'), findsOneWidget);
     expect(find.text('Russia'), findsOneWidget);
     expect(find.text('1 site'), findsOneWidget);
-    expect(
-      find.text('This works only in EXCLUDE SELECTED mode.'),
-      findsNothing,
-    );
+    expect(find.text(_excludeNote), findsNothing);
   });
 
   testWidgets('one country at a time is picked, and again unpicks', (
@@ -107,18 +108,29 @@ void main() {
     await tester.tap(find.text('Russia'));
     await tester.pumpAndSettle();
     expect(picked(), isNull);
-  });
-
-  testWidgets('says it needs the exclude mode in the other modes', (
-    tester,
-  ) async {
-    await _pump(tester, mode: SplitTunnelMode.onlySelected);
-
     expect(
-      find.text('This works only in EXCLUDE SELECTED mode.'),
-      findsOneWidget,
+      container.read(splitTunnelProvider).mode,
+      SplitTunnelMode.excludeSelected,
     );
   });
+
+  for (final mode in [SplitTunnelMode.off, SplitTunnelMode.onlySelected]) {
+    testWidgets('in ${mode.name}, picking a country switches to exclude', (
+      tester,
+    ) async {
+      final container = await _pump(tester, mode: mode);
+      expect(find.text(_excludeNote), findsOneWidget);
+
+      await tester.tap(find.text('Russia'));
+      await tester.pumpAndSettle();
+
+      expect(
+        container.read(splitTunnelProvider).mode,
+        SplitTunnelMode.excludeSelected,
+      );
+      expect(find.text(_excludeNote), findsNothing);
+    });
+  }
 
   testWidgets('offers a retry when the list does not load', (tester) async {
     _api.fails = true;

@@ -97,7 +97,7 @@
   "splitTunnelNoApps": "未找到应用",
   "splitTunnelTabCountry": "国家",
   "splitTunnelGeoSitesNote": "选择你的国家，该国的网站将不经过 VPN 打开。",
-  "splitTunnelGeoSitesExcludeOnly": "仅在“排除所选”模式下生效。",
+  "splitTunnelGeoSitesExcludeOnly": "你所在国家的网站仅在“排除所选”模式下不经过 VPN。选择国家后会自动切换到该模式。",
   "splitTunnelGeoSitesCount": "{count} 个网站",
   "splitTunnelGeoSitesEmpty": "未找到国家",
   "splitTunnelGeoSitesLoadFailed": "无法加载国家列表。请检查网络后重试。",

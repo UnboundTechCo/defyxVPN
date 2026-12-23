@@ -97,7 +97,7 @@
   "splitTunnelNoApps": "برنامه‌ای پیدا نشد",
   "splitTunnelTabCountry": "کشور",
   "splitTunnelGeoSitesNote": "کشورت رو انتخاب کن تا سایت‌هاش بدون VPN باز بشن.",
-  "splitTunnelGeoSitesExcludeOnly": "این فقط توی حالت «به‌جز موارد انتخاب‌شده» کار می‌کنه.",
+  "splitTunnelGeoSitesExcludeOnly": "سایت‌های کشورت فقط توی حالت «به‌جز موارد انتخاب‌شده» بدون VPN باز می‌شن. کشور رو که انتخاب کنی، خودکار می‌ره روی همین حالت.",
   "splitTunnelGeoSitesCount": "{count} سایت",
   "splitTunnelGeoSitesEmpty": "کشوری پیدا نشد",
   "splitTunnelGeoSitesLoadFailed": "لیست کشورها لود نشد. اینترنتت رو چک کن و دوباره امتحان کن.",

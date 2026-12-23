@@ -306,7 +306,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get splitTunnelGeoSitesExcludeOnly =>
-      'Работает только в режиме «ИСКЛЮЧИТЬ ВЫБРАННЫЕ».';
+      'Сайты вашей страны открываются без VPN только в режиме «ИСКЛЮЧИТЬ ВЫБРАННЫЕ». При выборе страны он включается сам.';
 
   @override
   String splitTunnelGeoSitesCount(int count) {
