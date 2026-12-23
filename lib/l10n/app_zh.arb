@@ -391,5 +391,8 @@
   "configFeedbackQuestion": "这个连接用起来怎么样？",
   "configFeedbackLike": "喜欢",
   "configFeedbackDislike": "不喜欢",
-  "settingsConfigFeedback": "连接反馈"
+  "settingsConfigFeedback": "连接反馈",
+  "slowConnectionOffer": "当前连接较慢。试试下一个配置，可能会更快。",
+  "slowConnectionNext": "下一个配置",
+  "slowConnectionNotNow": "以后再说"
 }

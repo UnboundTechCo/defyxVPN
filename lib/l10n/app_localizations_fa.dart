@@ -1302,4 +1302,14 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get settingsConfigFeedback => 'نظرسنجی اتصال';
+
+  @override
+  String get slowConnectionOffer =>
+      'اتصالت کنده. کانفیگ بعدی رو امتحان کن، شاید سریع‌تر باشه.';
+
+  @override
+  String get slowConnectionNext => 'کانفیگ بعدی';
+
+  @override
+  String get slowConnectionNotNow => 'الان نه';
 }

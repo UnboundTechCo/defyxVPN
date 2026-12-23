@@ -2447,6 +2447,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connection feedback'**
   String get settingsConfigFeedback;
+
+  /// Toast while connected, when the core found the connection slow: offers the config navigator's next config
+  ///
+  /// In en, this message translates to:
+  /// **'This connection is slow. Try the next config for a faster one.'**
+  String get slowConnectionOffer;
+
+  /// Button of the slow-connection toast: moves to the next config, as the config navigator's NEXT does
+  ///
+  /// In en, this message translates to:
+  /// **'Next config'**
+  String get slowConnectionNext;
+
+  /// Button of the slow-connection toast: keeps this config
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get slowConnectionNotNow;
 }
 
 class _AppLocalizationsDelegate

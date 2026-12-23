@@ -391,5 +391,8 @@
   "configFeedbackQuestion": "Как вам это подключение?",
   "configFeedbackLike": "Нравится",
   "configFeedbackDislike": "Не нравится",
-  "settingsConfigFeedback": "Отзыв о подключении"
+  "settingsConfigFeedback": "Отзыв о подключении",
+  "slowConnectionOffer": "Подключение медленное. Попробуйте следующий конфиг: он может быть быстрее.",
+  "slowConnectionNext": "Следующий конфиг",
+  "slowConnectionNotNow": "Не сейчас"
 }

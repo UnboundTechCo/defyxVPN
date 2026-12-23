@@ -1958,5 +1958,17 @@
   "settingsConfigFeedback": "Connection feedback",
   "@settingsConfigFeedback": {
     "description": "Diagnostics & Experiments switch: ask for feedback on the configuration after a connect"
+  },
+  "slowConnectionOffer": "This connection is slow. Try the next config for a faster one.",
+  "@slowConnectionOffer": {
+    "description": "Toast while connected, when the core found the connection slow: offers the config navigator's next config"
+  },
+  "slowConnectionNext": "Next config",
+  "@slowConnectionNext": {
+    "description": "Button of the slow-connection toast: moves to the next config, as the config navigator's NEXT does"
+  },
+  "slowConnectionNotNow": "Not now",
+  "@slowConnectionNotNow": {
+    "description": "Button of the slow-connection toast: keeps this config"
   }
 }

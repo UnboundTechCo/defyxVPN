@@ -1248,4 +1248,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsConfigFeedback => '连接反馈';
+
+  @override
+  String get slowConnectionOffer => '当前连接较慢。试试下一个配置，可能会更快。';
+
+  @override
+  String get slowConnectionNext => '下一个配置';
+
+  @override
+  String get slowConnectionNotNow => '以后再说';
 }
