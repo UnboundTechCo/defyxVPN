@@ -678,10 +678,10 @@ abstract class AppLocalizations {
   /// **'Pick your country and its sites will open without the VPN.'**
   String get splitTunnelGeoSitesNote;
 
-  /// Split tunnel country tab - shown when the mode is not exclude; names the mode as splitTunnelModeExclude does
+  /// Split tunnel country tab - shown when the mode is not exclude: country sites skip the VPN only in that mode, and picking a country switches to it; names the mode as splitTunnelModeExclude does
   ///
   /// In en, this message translates to:
-  /// **'This works only in EXCLUDE SELECTED mode.'**
+  /// **'Your country\'s sites skip the VPN only in EXCLUDE SELECTED mode. Picking a country switches to it.'**
   String get splitTunnelGeoSitesExcludeOnly;
 
   /// Split tunnel country tab - how many addresses a country's list has

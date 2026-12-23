@@ -306,7 +306,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get splitTunnelGeoSitesExcludeOnly =>
-      'This works only in EXCLUDE SELECTED mode.';
+      'Your country\'s sites skip the VPN only in EXCLUDE SELECTED mode. Picking a country switches to it.';
 
   @override
   String splitTunnelGeoSitesCount(int count) {

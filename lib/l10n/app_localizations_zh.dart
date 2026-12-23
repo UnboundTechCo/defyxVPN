@@ -300,7 +300,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get splitTunnelGeoSitesNote => '选择你的国家，该国的网站将不经过 VPN 打开。';
 
   @override
-  String get splitTunnelGeoSitesExcludeOnly => '仅在“排除所选”模式下生效。';
+  String get splitTunnelGeoSitesExcludeOnly =>
+      '你所在国家的网站仅在“排除所选”模式下不经过 VPN。选择国家后会自动切换到该模式。';
 
   @override
   String splitTunnelGeoSitesCount(int count) {

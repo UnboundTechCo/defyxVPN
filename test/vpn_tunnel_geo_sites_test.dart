@@ -74,16 +74,17 @@ void main() {
     return bridge.rules[os == 'macos' ? 'ios' : os]!;
   }
 
-  Future<void> pick(SplitTunnelMode mode) async {
+  /// The user picks Iran, which turns on the exclude mode, then sets [mode].
+  Future<void> pickThenUse(SplitTunnelMode mode) async {
     final notifier = vpn.read(splitTunnelProvider.notifier);
     await notifier.addRule(SplitTunnelRuleType.domain, 'example.com');
-    await notifier.setMode(mode);
     await notifier.setGeoSite('ir');
+    await notifier.setMode(mode);
   }
 
   for (final os in ['android', 'ios', 'macos']) {
     test('the picked country skips the tunnel on $os', () async {
-      await pick(SplitTunnelMode.excludeSelected);
+      await pickThenUse(SplitTunnelMode.excludeSelected);
 
       expect(await rulesOn(os), [
         'domain:example.com',
@@ -93,9 +94,12 @@ void main() {
     });
   }
 
-  test('outside the exclude mode the country is not sent', () async {
-    await pick(SplitTunnelMode.onlySelected);
+  test(
+    'moved to another mode after picking, the country is not sent',
+    () async {
+      await pickThenUse(SplitTunnelMode.onlySelected);
 
-    expect(await rulesOn('android'), ['domain:example.com']);
-  });
+      expect(await rulesOn('android'), ['domain:example.com']);
+    },
+  );
 }

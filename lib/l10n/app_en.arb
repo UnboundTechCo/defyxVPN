@@ -485,9 +485,9 @@
     "description": "Split tunnel country tab - what picking a country does"
   },
 
-  "splitTunnelGeoSitesExcludeOnly": "This works only in EXCLUDE SELECTED mode.",
+  "splitTunnelGeoSitesExcludeOnly": "Your country's sites skip the VPN only in EXCLUDE SELECTED mode. Picking a country switches to it.",
   "@splitTunnelGeoSitesExcludeOnly": {
-    "description": "Split tunnel country tab - shown when the mode is not exclude; names the mode as splitTunnelModeExclude does"
+    "description": "Split tunnel country tab - shown when the mode is not exclude: country sites skip the VPN only in that mode, and picking a country switches to it; names the mode as splitTunnelModeExclude does"
   },
 
   "splitTunnelGeoSitesCount": "{count, plural, =1{1 site} other{{count} sites}}",

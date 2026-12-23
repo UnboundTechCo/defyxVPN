@@ -97,7 +97,7 @@
   "splitTunnelNoApps": "Приложения не найдены",
   "splitTunnelTabCountry": "СТРАНА",
   "splitTunnelGeoSitesNote": "Выберите свою страну, и её сайты будут открываться без VPN.",
-  "splitTunnelGeoSitesExcludeOnly": "Работает только в режиме «ИСКЛЮЧИТЬ ВЫБРАННЫЕ».",
+  "splitTunnelGeoSitesExcludeOnly": "Сайты вашей страны открываются без VPN только в режиме «ИСКЛЮЧИТЬ ВЫБРАННЫЕ». При выборе страны он включается сам.",
   "splitTunnelGeoSitesCount": "{count, plural, one{{count} сайт} few{{count} сайта} many{{count} сайтов} other{{count} сайта}}",
   "splitTunnelGeoSitesEmpty": "Страны не найдены",
   "splitTunnelGeoSitesLoadFailed": "Не удалось загрузить список стран. Проверьте интернет и попробуйте снова.",

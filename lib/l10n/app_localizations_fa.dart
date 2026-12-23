@@ -306,7 +306,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get splitTunnelGeoSitesExcludeOnly =>
-      'این فقط توی حالت «به‌جز موارد انتخاب‌شده» کار می‌کنه.';
+      'سایت‌های کشورت فقط توی حالت «به‌جز موارد انتخاب‌شده» بدون VPN باز می‌شن. کشور رو که انتخاب کنی، خودکار می‌ره روی همین حالت.';
 
   @override
   String splitTunnelGeoSitesCount(int count) {
