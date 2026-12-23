@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
+import 'package:defyx_vpn/features/vpn/application/config_position_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connect_attempt.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/last_failure_provider.dart';
@@ -12,6 +13,7 @@ import 'package:defyx_vpn/features/vpn/application/vpn_context.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_tunnel_manager.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ui_port.dart';
 import 'package:defyx_vpn/features/vpn/data/device_state.dart';
+import 'package:defyx_vpn/features/vpn/domain/config_position.dart';
 
 /// Connecting: checks, permission and the core start, then the core's
 /// "connecting", "connected" and "failed" reports.
@@ -27,6 +29,7 @@ class VpnConnectionFlow {
     final settings = _vpn.settings;
 
     _vpn.setConnectionStep(1);
+    _vpn.read(configPositionProvider.notifier).state = const ConfigPosition();
 
     connectionNotifier.setLoading();
     loggerNotifier.setLoading();
@@ -164,28 +167,6 @@ class VpnConnectionFlow {
     );
 
     await _vpn.read(flowlineServiceProvider).saveFlowline(offlineMode: false);
-  }
-
-  /// Asks the core for its next config while connected; false when it
-  /// refused or nothing is connected.
-  Future<bool> nextConfig() async {
-    if (_vpn.status != ConnectionStatus.connected) return false;
-
-    final hadTunnel = _vpn.isReconnectMode;
-    _vpn.isReconnectMode = false;
-    // Started before the call: the core can report the new config's outcome
-    // before nextStep returns.
-    _vpn.logAttemptFailed('superseded');
-    _vpn.attempt.start(ConnectAttempt.nextConfig);
-    final switching = await _vpn.bridge.nextStep();
-    if (switching) {
-      _vpn.log.addLog('[INFO] Switching to the next config');
-    } else {
-      _vpn.attempt.end();
-      _vpn.isReconnectMode = hadTunnel;
-      _vpn.log.addLog('[INFO] Next config refused: no config is connected');
-    }
-    return switching;
   }
 
   Future<void> onLoading() async {

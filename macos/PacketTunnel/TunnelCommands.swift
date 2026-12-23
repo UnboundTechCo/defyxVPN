@@ -28,7 +28,7 @@ final class TunnelCommands {
         let command = dict["command"] ?? ""
         let reply: (String?) -> Void = { completion?($0.map { Data($0.utf8) }) }
         switch command {
-        case "START_TUNNEL", "START_VPN", "STOP_VPN", "NEXT_STEP", "SET_CACHE_DIR",
+        case "START_TUNNEL", "START_VPN", "STOP_VPN", "MOVE", "SET_CACHE_DIR",
             "SET_TIMEZONE":
             lifecycle.async { reply(self.lifecycleReply(command, dict)) }
         case "MEASURE_PING", "GET_FLOW_LINE", "GET_CACHED_FLOW_LINE", "DECODE_VERIFY_FLOWLINE",
@@ -57,8 +57,8 @@ final class TunnelCommands {
         case "STOP_VPN":
             _ = MacosStopVPN()
             return "VPN_STOPPED"
-        case "NEXT_STEP":
-            return MacosNextStep() ? "NEXT_STEP_STARTED" : "NEXT_STEP_REFUSED"
+        case "MOVE":
+            return CoreMoves.start(dict["move"] ?? "")
         case "SET_CACHE_DIR":
             MacosSetCacheDir(dict["cacheDir"] ?? "")
             return "true"

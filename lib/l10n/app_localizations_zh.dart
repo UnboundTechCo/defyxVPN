@@ -815,6 +815,27 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get configNavOr => '或';
+
+  @override
+  String get configNavGroup => '分组';
+
+  @override
+  String get configNavPrevious => '上一个';
+
+  @override
+  String get configNavNextConfig => '下一个配置';
+
+  @override
+  String get configNavPreviousConfig => '上一个配置';
+
+  @override
+  String get configNavNextGroup => '下一个分组';
+
+  @override
+  String get configNavPreviousGroup => '上一个分组';
+
+  @override
   String get assistantTitle => 'Defyx 助手';
 
   @override

@@ -857,6 +857,27 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get configNavOr => 'ИЛИ';
+
+  @override
+  String get configNavGroup => 'ГРУППА';
+
+  @override
+  String get configNavPrevious => 'НАЗАД';
+
+  @override
+  String get configNavNextConfig => 'Следующий конфиг';
+
+  @override
+  String get configNavPreviousConfig => 'Предыдущий конфиг';
+
+  @override
+  String get configNavNextGroup => 'Следующая группа';
+
+  @override
+  String get configNavPreviousGroup => 'Предыдущая группа';
+
+  @override
   String get assistantTitle => 'Ассистент Defyx';
 
   @override

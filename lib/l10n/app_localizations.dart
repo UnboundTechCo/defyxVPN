@@ -1638,11 +1638,53 @@ abstract class AppLocalizations {
   /// **'NEXT'**
   String get nextConfigAction;
 
-  /// Control under the ad on the main screen while connected: slide or tap it to switch to the next config. Keep it short, it sits in a small pill.
+  /// Over the config navigator's track, above the nav bar while connected: slide the thumb under it, or tap, to switch to the next config of the connection method in use. Shown as NEXT CONFIG OR GROUP. Keep it short.
   ///
   /// In en, this message translates to:
   /// **'{action} CONFIG'**
   String nextConfig(String action);
+
+  /// Config navigator: the word between nextConfig and configNavGroup, as in NEXT CONFIG OR GROUP. Drawn dimmer.
+  ///
+  /// In en, this message translates to:
+  /// **'OR'**
+  String get configNavOr;
+
+  /// Config navigator: over the far end of the track; sliding the thumb all the way there switches to the next group of connection methods. Keep it to one short word.
+  ///
+  /// In en, this message translates to:
+  /// **'GROUP'**
+  String get configNavGroup;
+
+  /// Config navigator: over the start of the track once there is a config to go back to; sliding left goes to the previous config, all the way to the previous group. As short as possible, like an abbreviation.
+  ///
+  /// In en, this message translates to:
+  /// **'PRV'**
+  String get configNavPrevious;
+
+  /// Config navigator, for screen readers: switches to the next config of the connection method in use
+  ///
+  /// In en, this message translates to:
+  /// **'Next config'**
+  String get configNavNextConfig;
+
+  /// Config navigator, for screen readers: goes back to the previous config of the connection method in use
+  ///
+  /// In en, this message translates to:
+  /// **'Previous config'**
+  String get configNavPreviousConfig;
+
+  /// Config navigator, for screen readers: switches to the next group of connection methods
+  ///
+  /// In en, this message translates to:
+  /// **'Next group'**
+  String get configNavNextGroup;
+
+  /// Config navigator, for screen readers: goes back to the previous group of connection methods
+  ///
+  /// In en, this message translates to:
+  /// **'Previous group'**
+  String get configNavPreviousGroup;
 
   /// Name of the in-app support chat; the label of its round button on the home screen
   ///

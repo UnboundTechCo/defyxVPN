@@ -791,9 +791,9 @@ void VPNChannelHandler::HandleMethodCall(FlMethodChannel *channel,
 
             FinishWithBool(method_call, true);
         }
-        else if (strcmp(method, "nextStep") == 0)
+        else if (defyx_core::IsMove(method))
         {
-            const bool switching = defyx_core::NextStep();
+            const bool switching = defyx_core::Move(method);
             if (switching)
             {
                 {

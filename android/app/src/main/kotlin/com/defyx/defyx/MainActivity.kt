@@ -276,7 +276,8 @@ class MainActivity : FlutterActivity() {
                 "getSecurityReport" -> CoreQueries.getSecurityReport(result)
                 "startVPN" -> startVPN(call.arguments as? Map<String, Any>, result)
                 "stopVPN" -> stopVPN(result)
-                "nextStep" -> nextStep(result)
+                "nextStep", "previousStep", "nextConfig", "previousConfig" ->
+                    CoreMoves.move(call.method, result)
                 "getInstalledApps" -> getInstalledApps(result)
                 "getAppIcon" -> getAppIcon(call.argument<String>("packageName"), result)
                 "grantVpnPermission" -> grantVpnPermission(result)
@@ -488,13 +489,6 @@ class MainActivity : FlutterActivity() {
                     result.error("PING_ERROR", "Failed to Stop VPN", e.localizedMessage)
                 }
             }
-        }
-    }
-
-    private fun nextStep(result: MethodChannel.Result) {
-        CoroutineScope(Dispatchers.IO).launch {
-            val switched = DefyxVpnService.getInstance().nextStep()
-            withContext(Dispatchers.Main) { result.success(switched) }
         }
     }
 

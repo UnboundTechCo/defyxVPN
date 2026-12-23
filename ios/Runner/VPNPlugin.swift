@@ -89,8 +89,8 @@ class VpnPlugin: VpnStatusDelegate {
             startVPN(call.arguments as? [String: Any], result)
         case "stopVPN":
             stopVPN(result)
-        case "nextStep":
-            nextStep(result)
+        case "nextStep", "previousStep", "nextConfig", "previousConfig":
+            move(call.method, result)
         case "setAsnName":
             setAsnName(result)
         case "setTimezone":

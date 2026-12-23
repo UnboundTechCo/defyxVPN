@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
 import 'package:defyx_vpn/features/connection_methods/application/group_provider.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/config_position_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/core_network_status.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_connection_flow.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_context.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_telemetry.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_tunnel_manager.dart';
+import 'package:defyx_vpn/features/vpn/domain/config_position.dart';
 
 /// Acts on each line of the core's progress events ("Data: ...").
 class VpnEventHandler {
@@ -75,6 +77,8 @@ class VpnEventHandler {
       groupNotifier.setGroupName(configLabel);
     }
 
+    _notePosition(msg);
+
     if (msg.startsWith("Data: Config Numbers: ")) {
       final configIndex = msg.replaceAll("Data: Config Numbers: ", "");
       _vpn.setConnectionTotalSteps(int.parse(configIndex));
@@ -87,6 +91,21 @@ class VpnEventHandler {
     if (msg.contains("VPN Service Destroyed")) {
       await _tunnels.onTunnelClosed();
     }
+  }
+
+  /// Keeps the core's "Config item" and "Config history" reports, each
+  /// leaving what the other said.
+  void _notePosition(String msg) {
+    final notifier = _vpn.read(configPositionProvider.notifier);
+    final position = ConfigPosition.parse(msg);
+    if (position != null) {
+      notifier.state = notifier.state.copyWith(
+        item: position.item,
+        items: position.items,
+      );
+    }
+    final back = ConfigPosition.parseBack(msg);
+    if (back != null) notifier.state = notifier.state.copyWith(back: back);
   }
 
   Future<void> _onTokenExpired() async {
