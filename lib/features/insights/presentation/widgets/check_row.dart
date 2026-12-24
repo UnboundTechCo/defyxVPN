@@ -39,6 +39,7 @@ class CheckRow extends StatelessWidget {
         CheckResult.passed => l10n.insightsCheckPassed,
         CheckResult.failed => l10n.insightsCheckFailed,
         CheckResult.unknown => l10n.insightsCheckUnknown,
+        CheckResult.sameCountry => l10n.insightsTitleIpHiddenPassed,
       };
 
   /// The distance from one check to the next.

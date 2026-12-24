@@ -77,6 +77,29 @@ void main() {
     );
   });
 
+  testWidgets('a server at home: the shield is secure, and the row says why', (
+    tester,
+  ) async {
+    await pumpInsights(
+      tester,
+      status: ConnectionStatus.connected,
+      summary: weeks,
+      report: const SecurityReport(
+        dnsActive: true,
+        locationHidden: false,
+        ipHidden: true,
+      ),
+    );
+    expect(find.bySemanticsLabel('Your connection is secure'), findsOneWidget);
+    expect(check('IP is hidden', 'passed'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Location is hidden')), findsNothing);
+    final row = check('Same country as you', 'Your IP is hidden');
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(find.text('Same country as you'), findsOneWidget);
+    expect(find.textContaining('see the same country'), findsOneWidget);
+  });
+
   testWidgets('asking again for an incomplete report keeps its answers', (
     tester,
   ) async {

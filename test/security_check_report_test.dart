@@ -41,6 +41,55 @@ void main() {
     expect(inputs.resultOf(SecurityCheck.locationHidden), CheckResult.failed);
   });
 
+  test('at home: no fault while the address is hidden, else it fails', () {
+    SecurityInputs atHome(SecurityReport report, {bool pending = false}) =>
+        SecurityInputs(
+          status: ConnectionStatus.connected,
+          report: report,
+          reportPending: pending,
+          exitCountry: 'de',
+          homeCountry: 'de',
+        );
+    for (final (inputs, location, secure) in [
+      // The core compared the countries, or only the time zone did.
+      (
+        atHome(const SecurityReport(locationHidden: false, ipHidden: true)),
+        CheckResult.sameCountry,
+        true,
+      ),
+      (
+        atHome(const SecurityReport(ipHidden: true)),
+        CheckResult.sameCountry,
+        true,
+      ),
+      // The address shows, or nothing says that it doesn't.
+      (
+        atHome(const SecurityReport(locationHidden: false, ipHidden: false)),
+        CheckResult.failed,
+        false,
+      ),
+      (atHome(SecurityReport.unmeasured), CheckResult.failed, false),
+      // The core hasn't answered yet: no alarm before it does.
+      (
+        atHome(SecurityReport.unmeasured, pending: true),
+        CheckResult.unknown,
+        true,
+      ),
+    ]) {
+      expect(inputs.resultOf(SecurityCheck.locationHidden), location);
+      expect(inputs.isSecure, secure);
+    }
+    // Another check that failed still counts.
+    final leaking = atHome(
+      const SecurityReport(
+        noDnsLeaks: false,
+        locationHidden: false,
+        ipHidden: true,
+      ),
+    );
+    expect(leaking.isSecure, isFalse);
+  });
+
   test('an older core: the location from the time zone, the rest unknown', () {
     const inputs = SecurityInputs(
       status: ConnectionStatus.connected,
