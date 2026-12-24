@@ -77,7 +77,6 @@
   "settingsSplitTunnel": "РАЗДЕЛЬНОЕ ТУННЕЛИРОВАНИЕ",
   "settingsKillSwitch": "АВАРИЙНОЕ ОТКЛЮЧЕНИЕ",
   "settingsDeepScan": "ГЛУБОКОЕ СКАНИРОВАНИЕ",
-  "settingsAutoReconnect": "Автопереподключение",
   "settingsIncluded": "ТОЛЬКО ВЫБРАННЫЕ",
   "splitTunnelPreferences": "Настройки",
   "splitTunnelModeOff": "ВЫКЛ",
@@ -400,6 +399,7 @@
   "configFeedbackDislike": "Не нравится",
   "settingsConfigFeedback": "Отзыв о подключении",
   "slowConnectionOffer": "Подключение медленное. Попробуйте следующий конфиг: он может быть быстрее.",
+  "deadConnectionOffer": "Подключение перестало работать. Попробуйте следующий конфиг.",
   "slowConnectionNext": "Следующий конфиг",
   "slowConnectionNotNow": "Не сейчас"
 }

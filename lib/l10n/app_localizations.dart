@@ -558,12 +558,6 @@ abstract class AppLocalizations {
   /// **'DEEP SCAN'**
   String get settingsDeepScan;
 
-  /// Diagnostics dialog - toggle that checks the tunnel while connected and reconnects when it stops working
-  ///
-  /// In en, this message translates to:
-  /// **'Auto Reconnect'**
-  String get settingsAutoReconnect;
-
   /// Settings label - included items
   ///
   /// In en, this message translates to:
@@ -2496,13 +2490,19 @@ abstract class AppLocalizations {
   /// **'This connection is slow. Try the next config for a faster one.'**
   String get slowConnectionOffer;
 
-  /// Button of the slow-connection toast: moves to the next config, as the config navigator's NEXT does
+  /// Toast while connected, when the core found that the connection carries nothing any more: offers the config navigator's next config
+  ///
+  /// In en, this message translates to:
+  /// **'This connection stopped working. Try the next config.'**
+  String get deadConnectionOffer;
+
+  /// Button of the slow and dead connection toasts: moves to the next config, as the config navigator's NEXT does
   ///
   /// In en, this message translates to:
   /// **'Next config'**
   String get slowConnectionNext;
 
-  /// Button of the slow-connection toast: keeps this config
+  /// Button of the slow and dead connection toasts: keeps this config
   ///
   /// In en, this message translates to:
   /// **'Not now'**

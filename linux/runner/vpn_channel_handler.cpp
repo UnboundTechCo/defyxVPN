@@ -776,13 +776,11 @@ void VPNChannelHandler::HandleMethodCall(FlMethodChannel *channel,
             std::string flow = LookupString(args, "flowLine");
             std::string pattern = LookupString(args, "pattern");
             std::string deepScanStr = LookupString(args, "deepScan");
-            std::string healthCheckStr = LookupString(args, "healthCheck");
             bool deepScan = (deepScanStr == "true" || deepScanStr == "1");
-            bool healthCheck = (healthCheckStr == "true" || healthCheckStr == "1");
 
             const std::string cache_dir = CoreDataDir();
 
-            defyx_core::StartVPN(cache_dir, flow, pattern, deepScan, healthCheck);
+            defyx_core::StartVPN(cache_dir, flow, pattern, deepScan);
 
             {
                 std::lock_guard<std::mutex> lock(self->status_mutex_);

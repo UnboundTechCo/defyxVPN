@@ -117,9 +117,10 @@ std::string DXCoreBridge::Take(const char* s) const {
 void DXCoreBridge::StartVPN(const std::string& cache_dir,
                             const std::string& flow_line,
                             const std::string& pattern,
-                            const bool deepScan,
-                            const bool healthCheck) {
-  if (pStartVPN_) pStartVPN_(cache_dir.c_str(), flow_line.c_str(), pattern.c_str(), deepScan, healthCheck);
+                            const bool deepScan) {
+  // The last argument, healthCheck, is ignored by the core, which never
+  // reconnects on its own.
+  if (pStartVPN_) pStartVPN_(cache_dir.c_str(), flow_line.c_str(), pattern.c_str(), deepScan, false);
 }
 
 int DXCoreBridge::StopVPN() { return pStopVPN_ ? pStopVPN_() : 0; }

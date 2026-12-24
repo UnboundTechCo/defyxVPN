@@ -12,6 +12,10 @@ void main() {
       CoreConnectionQuality.slow,
     );
     expect(
+      CoreConnectionQuality.fromMessage('Data: Connection quality: dead'),
+      CoreConnectionQuality.dead,
+    );
+    expect(
       CoreConnectionQuality.fromMessage('Data: Connection quality: ok'),
       CoreConnectionQuality.ok,
     );
@@ -25,6 +29,8 @@ void main() {
   final rig = VpnUpdatesRig.install();
   CoreConnectionQuality quality() =>
       rig.container.read(coreConnectionQualityProvider);
+  NextConfigReason? offered() =>
+      rig.container.read(configNavProvider).offerNext;
 
   Future<void> connect() async {
     await rig.startConnecting();
@@ -45,12 +51,24 @@ void main() {
     rig.core.success('Data: Connection quality: slow');
     await rig.settle();
     expect(quality(), CoreConnectionQuality.slow);
-    expect(rig.container.read(configNavProvider).slow, isTrue);
+    expect(offered(), NextConfigReason.slow);
 
     rig.core.success('Data: Config item: 2/5');
     await rig.settle();
     expect(quality(), CoreConnectionQuality.unknown);
-    expect(rig.container.read(configNavProvider).slow, isFalse);
+    expect(offered(), isNull);
+  });
+
+  test('a dead connection offers the next config, until it works', () async {
+    await connect();
+    rig.core.success('Data: Connection quality: slow');
+    rig.core.success('Data: Connection quality: dead');
+    await rig.settle();
+    expect(offered(), NextConfigReason.dead);
+
+    rig.core.success('Data: Connection quality: ok');
+    await rig.settle();
+    expect(offered(), isNull);
   });
 
   test('a fast connection again takes the offer away', () async {
@@ -58,6 +76,6 @@ void main() {
     rig.core.success('Data: Connection quality: slow');
     rig.core.success('Data: Connection quality: ok');
     await rig.settle();
-    expect(rig.container.read(configNavProvider).slow, isFalse);
+    expect(offered(), isNull);
   });
 }

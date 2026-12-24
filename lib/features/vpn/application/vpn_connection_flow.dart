@@ -79,7 +79,6 @@ class VpnConnectionFlow {
     final pattern = _vpn.settings.getPattern();
 
     final isDeep = _vpn.settings.isDeepScanEnabled();
-    final healthCheckEnabled = _vpn.settings.isHealthCheckEnabled();
     // An attempt still open here was never ended; end it before starting
     // the next, so each attempt keeps exactly one outcome.
     _vpn.logAttemptFailed('superseded');
@@ -87,12 +86,7 @@ class VpnConnectionFlow {
     _vpn.analyticsService.logVpnConnectAttempt(_vpn.reportedMethods());
 
     try {
-      await _vpn.bridge.startVPN(
-        flowLineStorage,
-        pattern,
-        isDeep,
-        healthCheckEnabled,
-      );
+      await _vpn.bridge.startVPN(flowLineStorage, pattern, isDeep);
       final status = _vpn.status;
       if (status != ConnectionStatus.connected &&
           status != ConnectionStatus.error) {

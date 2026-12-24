@@ -52,8 +52,7 @@ extension VpnPlugin {
         guard let args = arguments,
             let flowLine = args["flowLine"] as? String,
             let pattern = args["pattern"] as? String,
-            let deepScan = args["deepScan"] as? String,
-            let healthCheck = args["healthCheck"] as? String
+            let deepScan = args["deepScan"] as? String
         else {
             invalidArguments(result)
             return
@@ -64,7 +63,6 @@ extension VpnPlugin {
             "flowLine": flowLine,
             "pattern": pattern,
             "deepScan": deepScan,
-            "healthCheck": healthCheck,
         ]) { response in
             result(response)
         }

@@ -9,16 +9,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:toastification/toastification.dart';
 
 /// Offers the config navigator's next config, in the app's toast, when the
-/// core finds the connection slow: once each time it turns slow, so not
-/// again after a tap on Not now or on coming back to the main screen. The
-/// toast goes when the connection is no longer slow, or another config or
-/// connection starts. Draws nothing.
+/// core finds the connection slow or dead: once each time it turns so, so
+/// not again after a tap on Not now or on coming back to the main screen.
+/// The toast goes when the connection is neither any more, or another config
+/// or connection starts. Draws nothing.
 class ConfigNavOffer extends ConsumerStatefulWidget {
   const ConfigNavOffer({super.key, required this.onMove});
 
   final Future<bool> Function(ConfigMove move) onMove;
 
-  /// How long the offer stays at most when nothing takes it away.
+  /// How long the offer on a slow connection stays at most. On a dead one,
+  /// where nothing works until the user acts, it stays until it is answered.
   static const showFor = Duration(seconds: 30);
 
   @override
@@ -27,18 +28,20 @@ class ConfigNavOffer extends ConsumerStatefulWidget {
 
 class _ConfigNavOfferState extends ConsumerState<ConfigNavOffer> {
   ToastificationItem? _toast;
+  NextConfigReason? _offered;
 
   void _update() {
-    if (!ref.read(configNavProvider).slow) {
-      _dismiss();
-      return;
-    }
-    if (_toast != null || ref.read(slowConnectionOfferedProvider)) return;
-    ref.read(slowConnectionOfferedProvider.notifier).state = true;
+    final reason = ref.read(configNavProvider).offerNext;
+    if (reason != _offered) _dismiss();
+    if (reason == null || _toast != null) return;
+    if (ref.read(nextConfigOfferedProvider)) return;
+    ref.read(nextConfigOfferedProvider.notifier).state = true;
+    _offered = reason;
     final l10n = AppLocalizations.of(context);
+    final dead = reason == NextConfigReason.dead;
     _toast = ToastUtil.showToast(
-      l10n.slowConnectionOffer,
-      duration: ConfigNavOffer.showFor,
+      dead ? l10n.deadConnectionOffer : l10n.slowConnectionOffer,
+      duration: dead ? null : ConfigNavOffer.showFor,
       actions: [
         DefyxToastAction(
           label: l10n.slowConnectionNext,
@@ -59,6 +62,7 @@ class _ConfigNavOfferState extends ConsumerState<ConfigNavOffer> {
   void _dismiss() {
     final toast = _toast;
     _toast = null;
+    _offered = null;
     if (toast != null) toastification.dismiss(toast);
   }
 

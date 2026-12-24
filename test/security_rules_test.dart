@@ -77,7 +77,6 @@ void main() {
         'step': 'kobabi/lite',
         'asn_number': 'AS64500',
         'connected_s': '42',
-        'recovered_by': 'standby',
         'link': 'vless://secret@203.0.113.7:443',
       });
       expect(sent, {
@@ -85,7 +84,6 @@ void main() {
         'step': 'kobabi/lite',
         'asn_number': 'AS64500',
         'connected_s': '42',
-        'recovered_by': 'standby',
       });
     });
 

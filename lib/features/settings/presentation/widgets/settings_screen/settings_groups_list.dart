@@ -24,7 +24,6 @@ class SettingsGroupsList extends ConsumerWidget {
         .map(
           (group) => _withSplitTunnelSubtitle(context, group, splitTunnelMode),
         )
-        .map(_withoutAutoReconnect)
         .toList();
     return Column(
       children: groups
@@ -86,18 +85,6 @@ class SettingsGroupsList extends ConsumerWidget {
           item.id == SettingsItemId.splitTunnel
               ? item.copyWith(subtitle: subtitle)
               : item,
-      ],
-    );
-  }
-
-  // Auto Reconnect is saved with this group but toggled from the
-  // Diagnostics & Experiments dialog.
-  SettingsGroup _withoutAutoReconnect(SettingsGroup group) {
-    if (group.id != SettingsGroupId.trafficControl) return group;
-    return group.copyWith(
-      items: [
-        for (final item in group.items)
-          if (item.id != SettingsItemId.healthCheck) item,
       ],
     );
   }

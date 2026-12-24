@@ -380,12 +380,13 @@ class DefyxVpnService : VpnService() {
             cacheDir: String,
             flowLine: String,
             pattern: String,
-            deepScan: Boolean,
-            healthCheck: Boolean
+            deepScan: Boolean
     ) {
         scope.launch {
             try {
-                Android.startVPN(cacheDir, flowLine, pattern, deepScan, healthCheck)
+                // The last argument, healthCheck, is ignored by the core, which never
+                // reconnects on its own.
+                Android.startVPN(cacheDir, flowLine, pattern, deepScan, false)
             } catch (e: Exception) {
                 log("Start VPN failed: ${e.message}")
             }

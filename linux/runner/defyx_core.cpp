@@ -308,12 +308,14 @@ void RegisterProgressHandler(std::function<void(std::string)> handler) {
 
 namespace defyx_core {
 
-bool StartVPN(const std::string& cacheDir, const std::string& flowLine, const std::string& pattern, bool deepScan, bool healthCheck) {
+bool StartVPN(const std::string& cacheDir, const std::string& flowLine, const std::string& pattern, bool deepScan) {
   try {
-    defyx_core::LogMessage("StartVPN called cacheDir='" + cacheDir + "' pattern='" + pattern + "' deepScan=" + (deepScan?"1":"0") + " healthCheck=" + (healthCheck?"1":"0"));
+    defyx_core::LogMessage("StartVPN called cacheDir='" + cacheDir + "' pattern='" + pattern + "' deepScan=" + (deepScan?"1":"0"));
     if (!g_dx_dll) LoadCoreDll("");
     if (g_start_vpn) {
-      int r = g_start_vpn(cacheDir.c_str(), flowLine.c_str(), pattern.c_str(), deepScan ? 1 : 0, healthCheck ? 1 : 0);
+      // The last argument, healthCheck, is ignored by the core, which never
+      // reconnects on its own.
+      int r = g_start_vpn(cacheDir.c_str(), flowLine.c_str(), pattern.c_str(), deepScan ? 1 : 0, 0);
       defyx_core::LogMessage(std::string("StartVPN returned ") + (r != 0 ? "true" : "false"));
       return r != 0;
     }

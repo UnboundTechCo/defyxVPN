@@ -61,22 +61,18 @@ class SettingsFactory {
     String? splitTunnelTitle,
     String? splitTunnelSubtitle,
     String? deepScanTitle,
-    String? healthCheckTitle,
     String? killSwitchTitle,
     bool splitTunnelEnabled = false,
     bool killSwitchEnabled = false,
     bool deepScanEnabled = false,
-    bool healthCheckEnabled = false,
   }) => _groups.createTrafficControlGroup(
     title: title,
     splitTunnelTitle: splitTunnelTitle,
     splitTunnelSubtitle: splitTunnelSubtitle,
     deepScanTitle: deepScanTitle,
-    healthCheckTitle: healthCheckTitle,
     killSwitchTitle: killSwitchTitle,
     splitTunnelEnabled: splitTunnelEnabled,
     killSwitchEnabled: killSwitchEnabled,
     deepScanEnabled: deepScanEnabled,
-    healthCheckEnabled: healthCheckEnabled,
   );
 }

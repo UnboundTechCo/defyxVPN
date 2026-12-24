@@ -70,12 +70,10 @@ final _groups = {
     splitTunnelTitle: 'SPLIT TUNNEL',
     splitTunnelSubtitle: 'INCLUDED',
     deepScanTitle: 'DEEP SCAN',
-    healthCheckTitle: 'AUTO RECONNECT',
     killSwitchTitle: 'KILL SWITCH',
     splitTunnelEnabled: true,
     killSwitchEnabled: false,
     deepScanEnabled: true,
-    healthCheckEnabled: false,
   ),
 };
 

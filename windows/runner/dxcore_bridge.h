@@ -25,7 +25,7 @@ class DXCoreBridge {
   // The core's security report as JSON; empty when the DLL is too old.
   std::string GetSecurityReport();
   void StartVPN(const std::string& cache_dir, const std::string& flow_line,
-                const std::string& pattern, const bool deepScan, const bool health_check);
+                const std::string& pattern, const bool deepScan);
   int StopVPN();
   // Starts one of the user's moves (CoreMoves); true when the core started it.
   bool Move(const std::string& method) const;

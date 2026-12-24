@@ -33,7 +33,7 @@ void main() {
     dotenv.loadFromString(envString: 'IS_TEST_MODE=true');
     final bridge = VpnBridge();
     await bridge.connectVpn(mode: 'm');
-    await bridge.startVPN('f', 'p', true, false);
+    await bridge.startVPN('f', 'p', true);
     await bridge.startTunnel(mode: 'm', rules: 'r', apps: 'a');
     await bridge.getFlowLine('t');
     await bridge.loginByCode('c', '{}');
@@ -46,12 +46,7 @@ void main() {
       ],
       [
         'startVPN',
-        {
-          'flowLine': 'f',
-          'pattern': 'p',
-          'deepScan': 'true',
-          'healthCheck': 'false',
-        },
+        {'flowLine': 'f', 'pattern': 'p', 'deepScan': 'true'},
       ],
       [
         'startTunnel',

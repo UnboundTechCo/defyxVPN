@@ -2,7 +2,7 @@ import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
 
 /// Builds the fixed settings rows: destination, split tunnel, deep scan,
-/// health check, kill switch and custom rows.
+/// kill switch and custom rows.
 abstract final class SettingsItemFactory {
   /// Creates the destination navigation item
   static SettingsItem createDestinationItem({required String title}) {
@@ -42,20 +42,6 @@ abstract final class SettingsItemFactory {
   }) {
     return SettingsItem(
       id: SettingsItemId.deepScan,
-      title: title,
-      isEnabled: isEnabled,
-      isAccessible: true,
-      sortOrder: 0,
-      itemType: SettingsItemType.toggle,
-    );
-  }
-
-  static SettingsItem createHealthCheckItem({
-    required String title,
-    bool isEnabled = false,
-  }) {
-    return SettingsItem(
-      id: SettingsItemId.healthCheck,
       title: title,
       isEnabled: isEnabled,
       isAccessible: true,

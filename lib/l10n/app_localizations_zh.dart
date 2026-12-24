@@ -239,9 +239,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsDeepScan => '深度扫描';
 
   @override
-  String get settingsAutoReconnect => '自动重连';
-
-  @override
   String get settingsIncluded => '已包含';
 
   @override
@@ -1275,6 +1272,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get slowConnectionOffer => '当前连接较慢。试试下一个配置，可能会更快。';
+
+  @override
+  String get deadConnectionOffer => '当前连接已失效。试试下一个配置。';
 
   @override
   String get slowConnectionNext => '下一个配置';
