@@ -1,4 +1,5 @@
 import 'package:defyx_vpn/app/router/app_router.dart';
+import 'package:defyx_vpn/app/router/top_page.dart';
 import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,8 +25,7 @@ class ToastsFollowPage {
   final GoRouterDelegate _delegate;
   String? _page;
 
-  static String? _topPage(GoRouterDelegate delegate) =>
-      delegate.currentConfiguration.isEmpty ? null : delegate.state.uri.path;
+  static String? _topPage(GoRouterDelegate delegate) => delegate.topPage?.path;
 
   void _changed() {
     final page = _topPage(_delegate);
