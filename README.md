@@ -38,7 +38,7 @@ Free to use, with no account and no manual setup.
 
 ## Features
 
-- **One tap to connect.** Defyx tries its connection methods, including WARP, Psiphon, Xray and Outline where available, one after another until one gets through.
+- **One tap to connect.** Defyx tries its connection methods, including WARP, Psiphon and Xray where available, one after another until one gets through.
 - **Your order.** Turn methods on or off, and drag them into the order you want them tried.
 - **Split tunneling.** Pick the apps, websites, IP ranges or countries that use the VPN, or the ones that skip it.
 - **Kill switch.** If the connection breaks, traffic is held back instead of going out unprotected.
