@@ -95,6 +95,13 @@
   "splitTunnelBrowseFile": "Выбрать файл",
   "splitTunnelBrowseFolder": "Выбрать папку",
   "splitTunnelNoApps": "Приложения не найдены",
+  "splitTunnelTabCountry": "СТРАНА",
+  "splitTunnelGeoSitesNote": "Выберите свою страну, и её сайты будут открываться без VPN.",
+  "splitTunnelGeoSitesExcludeOnly": "Сайты вашей страны открываются без VPN только в режиме «ИСКЛЮЧИТЬ ВЫБРАННЫЕ». При выборе страны он включается сам.",
+  "splitTunnelGeoSitesCount": "{count, plural, one{{count} сайт} few{{count} сайта} many{{count} сайтов} other{{count} сайта}}",
+  "splitTunnelGeoSitesEmpty": "Страны не найдены",
+  "splitTunnelGeoSitesLoadFailed": "Не удалось загрузить список стран. Проверьте интернет и попробуйте снова.",
+  "splitTunnelGeoSitesRetry": "Попробовать снова",
   "settingsExcluded": "КРОМЕ ВЫБРАННЫХ",
   "settingsAtLeastOneCoreRequired": "Хотя бы один метод подключения должен оставаться включённым",
   "settingsResetToDefault": "Сбросить",
@@ -391,5 +398,8 @@
   "configFeedbackQuestion": "Как вам это подключение?",
   "configFeedbackLike": "Нравится",
   "configFeedbackDislike": "Не нравится",
-  "settingsConfigFeedback": "Отзыв о подключении"
+  "settingsConfigFeedback": "Отзыв о подключении",
+  "slowConnectionOffer": "Подключение медленное. Попробуйте следующий конфиг: он может быть быстрее.",
+  "slowConnectionNext": "Следующий конфиг",
+  "slowConnectionNotNow": "Не сейчас"
 }

@@ -36,7 +36,7 @@ public: names only here, real values never go into git.
 | `FIREBASE_ANDROID_API_KEY`, `FIREBASE_ANDROID_APP_ID` | Firebase Android app | app, Firebase scripts | secret | Android reports nowhere |
 | `FIREBASE_IOS_API_KEY`, `FIREBASE_IOS_APP_ID` | Firebase iOS app; macOS uses it too (same bundle ID) | app, Firebase scripts | secret | ios.yml and macos.yml stop at "Check secrets" |
 | `FIREBASE_DESKTOP_API_KEY`, `FIREBASE_DESKTOP_APP_ID`, `FIREBASE_DESKTOP_MEASUREMENT_ID`, `FIREBASE_DESKTOP_MP_API_SECRET` | Firebase "Desktop" web app: Windows and Linux send events and errors to its GA4 stream (Measurement Protocol) | app | secret | Windows and Linux send nothing |
-| `API_BASE_URL` | Defyx backend: the daily anonymous user count, and Premium's API when FlowLine names none | app | secret | count switched off; Premium needs FlowLine's URL |
+| `API_BASE_URL` | Defyx backend: the daily anonymous user count, and Premium's API and the split tunnel country lists when FlowLine names none | app | secret | count switched off; Premium and the country lists need FlowLine's URL |
 | `UPDATE_FLOWLINE_PERIOD` | seconds between FlowLine refreshes | app | secret | unset means 60; empty or `undefined` throws a `FormatException` in `FlowlineService` |
 | `WEBSITE_SIGN_UP` | Premium sign-up page | app | secret | the button opens nothing |
 | `WEBSITE_DONATION` | donation page (Settings) | app | secret | same |

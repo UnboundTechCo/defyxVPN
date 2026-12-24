@@ -294,6 +294,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get splitTunnelNoApps => '未找到应用';
 
   @override
+  String get splitTunnelTabCountry => '国家';
+
+  @override
+  String get splitTunnelGeoSitesNote => '选择你的国家，该国的网站将不经过 VPN 打开。';
+
+  @override
+  String get splitTunnelGeoSitesExcludeOnly =>
+      '你所在国家的网站仅在“排除所选”模式下不经过 VPN。选择国家后会自动切换到该模式。';
+
+  @override
+  String splitTunnelGeoSitesCount(int count) {
+    return '$count 个网站';
+  }
+
+  @override
+  String get splitTunnelGeoSitesEmpty => '未找到国家';
+
+  @override
+  String get splitTunnelGeoSitesLoadFailed => '无法加载国家列表。请检查网络后重试。';
+
+  @override
+  String get splitTunnelGeoSitesRetry => '重试';
+
+  @override
   String get settingsExcluded => '已排除';
 
   @override
@@ -1248,4 +1272,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsConfigFeedback => '连接反馈';
+
+  @override
+  String get slowConnectionOffer => '当前连接较慢。试试下一个配置，可能会更快。';
+
+  @override
+  String get slowConnectionNext => '下一个配置';
+
+  @override
+  String get slowConnectionNotNow => '以后再说';
 }

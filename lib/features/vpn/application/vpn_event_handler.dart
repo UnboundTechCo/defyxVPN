@@ -5,6 +5,7 @@ import 'package:defyx_vpn/features/connection_methods/application/group_provider
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/config_position_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/core_connection_quality.dart';
 import 'package:defyx_vpn/features/vpn/application/core_network_status.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_connection_flow.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_context.dart';
@@ -44,6 +45,8 @@ class VpnEventHandler {
       _vpn.read(coreNetworkStatusProvider.notifier).state = networkStatus;
       return;
     }
+
+    if (_noteQuality(msg)) return;
 
     if (msg.startsWith("Data: Firebase ")) {
       final message = msg.replaceAll("Data: Firebase ", "");
@@ -91,6 +94,21 @@ class VpnEventHandler {
     if (msg.contains("VPN Service Destroyed")) {
       await _tunnels.onTunnelClosed();
     }
+  }
+
+  /// Keeps what the core found of the connection in use; true when [msg]
+  /// said nothing else. A new connection, or another config, isn't known.
+  bool _noteQuality(String msg) {
+    final quality = CoreConnectionQuality.fromMessage(msg);
+    final notifier = _vpn.read(coreConnectionQualityProvider.notifier);
+    if (quality != null) {
+      notifier.state = quality;
+      return true;
+    }
+    if (CoreConnectionQuality.startsAnew(msg)) {
+      notifier.state = CoreConnectionQuality.unknown;
+    }
+    return false;
   }
 
   /// Keeps the core's "Config item" and "Config history" reports, each

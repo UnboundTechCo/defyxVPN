@@ -93,13 +93,22 @@ class SplitTunnelConfig {
 
   final List<String> apps;
 
+  /// The country whose sites skip the tunnel (a GeoSiteList's code), or null.
+  final String? geoSite;
+
   const SplitTunnelConfig({
     this.mode = SplitTunnelMode.off,
     this.rules = const [],
     this.apps = const [],
+    this.geoSite,
   });
 
   bool get isActive => mode != SplitTunnelMode.off;
+
+  /// Whether the picked country's sites are excluded: only the exclude mode
+  /// leaves sites out of the tunnel.
+  bool get excludesGeoSite =>
+      geoSite != null && mode == SplitTunnelMode.excludeSelected;
 
   String get rulesPayload =>
       jsonEncode(rules.map((rule) => rule.label).toList());
@@ -118,8 +127,21 @@ class SplitTunnelConfig {
       mode: mode ?? this.mode,
       rules: rules ?? this.rules,
       apps: apps ?? this.apps,
+      geoSite: geoSite,
     );
   }
+
+  /// This config with [countryCode] picked, or none when null.
+  SplitTunnelConfig withGeoSite(String? countryCode) => SplitTunnelConfig(
+    mode: mode,
+    rules: rules,
+    apps: apps,
+    geoSite: countryCode,
+  );
+
+  /// This config with [extra] after the user's own rules, each rule once.
+  SplitTunnelConfig withExtraRules(Iterable<SplitTunnelRule> extra) =>
+      copyWith(rules: {...rules, ...extra}.toList());
 
   factory SplitTunnelConfig.fromJson(Map<String, dynamic> json) {
     return SplitTunnelConfig(
@@ -131,6 +153,7 @@ class SplitTunnelConfig {
       apps: (json['apps'] as List<dynamic>? ?? const [])
           .map((app) => app as String)
           .toList(),
+      geoSite: json['geoSite'] as String?,
     );
   }
 
@@ -138,5 +161,6 @@ class SplitTunnelConfig {
     'mode': mode.name,
     'rules': rules.map((rule) => rule.label).toList(),
     'apps': apps,
+    'geoSite': ?geoSite,
   };
 }

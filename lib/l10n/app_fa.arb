@@ -95,6 +95,13 @@
   "splitTunnelBrowseFile": "انتخاب فایل",
   "splitTunnelBrowseFolder": "انتخاب پوشه",
   "splitTunnelNoApps": "برنامه‌ای پیدا نشد",
+  "splitTunnelTabCountry": "کشور",
+  "splitTunnelGeoSitesNote": "کشورت رو انتخاب کن تا سایت‌هاش بدون VPN باز بشن.",
+  "splitTunnelGeoSitesExcludeOnly": "سایت‌های کشورت فقط توی حالت «به‌جز موارد انتخاب‌شده» بدون VPN باز می‌شن. کشور رو که انتخاب کنی، خودکار می‌ره روی همین حالت.",
+  "splitTunnelGeoSitesCount": "{count} سایت",
+  "splitTunnelGeoSitesEmpty": "کشوری پیدا نشد",
+  "splitTunnelGeoSitesLoadFailed": "لیست کشورها لود نشد. اینترنتت رو چک کن و دوباره امتحان کن.",
+  "splitTunnelGeoSitesRetry": "دوباره امتحان کن",
   "settingsExcluded": "به‌جز انتخاب‌شده‌ها",
   "settingsAtLeastOneCoreRequired": "دست‌کم یه متد اتصال باید فعال بمونه",
   "settingsResetToDefault": "ریست",
@@ -391,5 +398,8 @@
   "configFeedbackQuestion": "این اتصال برات چطوره؟",
   "configFeedbackLike": "خوبه",
   "configFeedbackDislike": "خوب نیست",
-  "settingsConfigFeedback": "نظرسنجی اتصال"
+  "settingsConfigFeedback": "نظرسنجی اتصال",
+  "slowConnectionOffer": "اتصالت کنده. کانفیگ بعدی رو امتحان کن، شاید سریع‌تر باشه.",
+  "slowConnectionNext": "کانفیگ بعدی",
+  "slowConnectionNotNow": "الان نه"
 }

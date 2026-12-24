@@ -475,6 +475,46 @@
     "description": "Split tunnel apps tab - empty list message"
   },
 
+  "splitTunnelTabCountry": "COUNTRY",
+  "@splitTunnelTabCountry": {
+    "description": "Split tunnel tab - pick a country whose sites skip the VPN"
+  },
+
+  "splitTunnelGeoSitesNote": "Pick your country and its sites will open without the VPN.",
+  "@splitTunnelGeoSitesNote": {
+    "description": "Split tunnel country tab - what picking a country does"
+  },
+
+  "splitTunnelGeoSitesExcludeOnly": "Your country's sites skip the VPN only in EXCLUDE SELECTED mode. Picking a country switches to it.",
+  "@splitTunnelGeoSitesExcludeOnly": {
+    "description": "Split tunnel country tab - shown when the mode is not exclude: country sites skip the VPN only in that mode, and picking a country switches to it; names the mode as splitTunnelModeExclude does"
+  },
+
+  "splitTunnelGeoSitesCount": "{count, plural, =1{1 site} other{{count} sites}}",
+  "@splitTunnelGeoSitesCount": {
+    "description": "Split tunnel country tab - how many addresses a country's list has",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "splitTunnelGeoSitesEmpty": "No countries found",
+  "@splitTunnelGeoSitesEmpty": {
+    "description": "Split tunnel country tab - empty list message"
+  },
+
+  "splitTunnelGeoSitesLoadFailed": "Couldn't load the countries. Check your internet and try again.",
+  "@splitTunnelGeoSitesLoadFailed": {
+    "description": "Split tunnel country tab - the list could not be fetched and none is saved"
+  },
+
+  "splitTunnelGeoSitesRetry": "Try again",
+  "@splitTunnelGeoSitesRetry": {
+    "description": "Split tunnel country tab - button that fetches the list again"
+  },
+
   "settingsExcluded": "EXCLUDED",
   "@settingsExcluded": {
     "description": "Settings label - excluded items"
@@ -1958,5 +1998,17 @@
   "settingsConfigFeedback": "Connection feedback",
   "@settingsConfigFeedback": {
     "description": "Diagnostics & Experiments switch: ask for feedback on the configuration after a connect"
+  },
+  "slowConnectionOffer": "This connection is slow. Try the next config for a faster one.",
+  "@slowConnectionOffer": {
+    "description": "Toast while connected, when the core found the connection slow: offers the config navigator's next config"
+  },
+  "slowConnectionNext": "Next config",
+  "@slowConnectionNext": {
+    "description": "Button of the slow-connection toast: moves to the next config, as the config navigator's NEXT does"
+  },
+  "slowConnectionNotNow": "Not now",
+  "@slowConnectionNotNow": {
+    "description": "Button of the slow-connection toast: keeps this config"
   }
 }

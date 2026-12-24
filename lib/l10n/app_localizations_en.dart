@@ -298,6 +298,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get splitTunnelNoApps => 'No apps found';
 
   @override
+  String get splitTunnelTabCountry => 'COUNTRY';
+
+  @override
+  String get splitTunnelGeoSitesNote =>
+      'Pick your country and its sites will open without the VPN.';
+
+  @override
+  String get splitTunnelGeoSitesExcludeOnly =>
+      'Your country\'s sites skip the VPN only in EXCLUDE SELECTED mode. Picking a country switches to it.';
+
+  @override
+  String splitTunnelGeoSitesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sites',
+      one: '1 site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get splitTunnelGeoSitesEmpty => 'No countries found';
+
+  @override
+  String get splitTunnelGeoSitesLoadFailed =>
+      'Couldn\'t load the countries. Check your internet and try again.';
+
+  @override
+  String get splitTunnelGeoSitesRetry => 'Try again';
+
+  @override
   String get settingsExcluded => 'EXCLUDED';
 
   @override
@@ -1319,4 +1351,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsConfigFeedback => 'Connection feedback';
+
+  @override
+  String get slowConnectionOffer =>
+      'This connection is slow. Try the next config for a faster one.';
+
+  @override
+  String get slowConnectionNext => 'Next config';
+
+  @override
+  String get slowConnectionNotNow => 'Not now';
 }

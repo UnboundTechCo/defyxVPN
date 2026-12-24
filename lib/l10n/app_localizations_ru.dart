@@ -298,6 +298,40 @@ class AppLocalizationsRu extends AppLocalizations {
   String get splitTunnelNoApps => 'Приложения не найдены';
 
   @override
+  String get splitTunnelTabCountry => 'СТРАНА';
+
+  @override
+  String get splitTunnelGeoSitesNote =>
+      'Выберите свою страну, и её сайты будут открываться без VPN.';
+
+  @override
+  String get splitTunnelGeoSitesExcludeOnly =>
+      'Сайты вашей страны открываются без VPN только в режиме «ИСКЛЮЧИТЬ ВЫБРАННЫЕ». При выборе страны он включается сам.';
+
+  @override
+  String splitTunnelGeoSitesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count сайта',
+      many: '$count сайтов',
+      few: '$count сайта',
+      one: '$count сайт',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get splitTunnelGeoSitesEmpty => 'Страны не найдены';
+
+  @override
+  String get splitTunnelGeoSitesLoadFailed =>
+      'Не удалось загрузить список стран. Проверьте интернет и попробуйте снова.';
+
+  @override
+  String get splitTunnelGeoSitesRetry => 'Попробовать снова';
+
+  @override
   String get settingsExcluded => 'КРОМЕ ВЫБРАННЫХ';
 
   @override
@@ -1320,4 +1354,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsConfigFeedback => 'Отзыв о подключении';
+
+  @override
+  String get slowConnectionOffer =>
+      'Подключение медленное. Попробуйте следующий конфиг: он может быть быстрее.';
+
+  @override
+  String get slowConnectionNext => 'Следующий конфиг';
+
+  @override
+  String get slowConnectionNotNow => 'Не сейчас';
 }

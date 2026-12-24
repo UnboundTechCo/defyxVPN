@@ -298,6 +298,32 @@ class AppLocalizationsFa extends AppLocalizations {
   String get splitTunnelNoApps => 'برنامه‌ای پیدا نشد';
 
   @override
+  String get splitTunnelTabCountry => 'کشور';
+
+  @override
+  String get splitTunnelGeoSitesNote =>
+      'کشورت رو انتخاب کن تا سایت‌هاش بدون VPN باز بشن.';
+
+  @override
+  String get splitTunnelGeoSitesExcludeOnly =>
+      'سایت‌های کشورت فقط توی حالت «به‌جز موارد انتخاب‌شده» بدون VPN باز می‌شن. کشور رو که انتخاب کنی، خودکار می‌ره روی همین حالت.';
+
+  @override
+  String splitTunnelGeoSitesCount(int count) {
+    return '$count سایت';
+  }
+
+  @override
+  String get splitTunnelGeoSitesEmpty => 'کشوری پیدا نشد';
+
+  @override
+  String get splitTunnelGeoSitesLoadFailed =>
+      'لیست کشورها لود نشد. اینترنتت رو چک کن و دوباره امتحان کن.';
+
+  @override
+  String get splitTunnelGeoSitesRetry => 'دوباره امتحان کن';
+
+  @override
   String get settingsExcluded => 'به‌جز انتخاب‌شده‌ها';
 
   @override
@@ -1302,4 +1328,14 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get settingsConfigFeedback => 'نظرسنجی اتصال';
+
+  @override
+  String get slowConnectionOffer =>
+      'اتصالت کنده. کانفیگ بعدی رو امتحان کن، شاید سریع‌تر باشه.';
+
+  @override
+  String get slowConnectionNext => 'کانفیگ بعدی';
+
+  @override
+  String get slowConnectionNotNow => 'الان نه';
 }

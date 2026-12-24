@@ -666,6 +666,48 @@ abstract class AppLocalizations {
   /// **'No apps found'**
   String get splitTunnelNoApps;
 
+  /// Split tunnel tab - pick a country whose sites skip the VPN
+  ///
+  /// In en, this message translates to:
+  /// **'COUNTRY'**
+  String get splitTunnelTabCountry;
+
+  /// Split tunnel country tab - what picking a country does
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your country and its sites will open without the VPN.'**
+  String get splitTunnelGeoSitesNote;
+
+  /// Split tunnel country tab - shown when the mode is not exclude: country sites skip the VPN only in that mode, and picking a country switches to it; names the mode as splitTunnelModeExclude does
+  ///
+  /// In en, this message translates to:
+  /// **'Your country\'s sites skip the VPN only in EXCLUDE SELECTED mode. Picking a country switches to it.'**
+  String get splitTunnelGeoSitesExcludeOnly;
+
+  /// Split tunnel country tab - how many addresses a country's list has
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 site} other{{count} sites}}'**
+  String splitTunnelGeoSitesCount(int count);
+
+  /// Split tunnel country tab - empty list message
+  ///
+  /// In en, this message translates to:
+  /// **'No countries found'**
+  String get splitTunnelGeoSitesEmpty;
+
+  /// Split tunnel country tab - the list could not be fetched and none is saved
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the countries. Check your internet and try again.'**
+  String get splitTunnelGeoSitesLoadFailed;
+
+  /// Split tunnel country tab - button that fetches the list again
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get splitTunnelGeoSitesRetry;
+
   /// Settings label - excluded items
   ///
   /// In en, this message translates to:
@@ -2447,6 +2489,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connection feedback'**
   String get settingsConfigFeedback;
+
+  /// Toast while connected, when the core found the connection slow: offers the config navigator's next config
+  ///
+  /// In en, this message translates to:
+  /// **'This connection is slow. Try the next config for a faster one.'**
+  String get slowConnectionOffer;
+
+  /// Button of the slow-connection toast: moves to the next config, as the config navigator's NEXT does
+  ///
+  /// In en, this message translates to:
+  /// **'Next config'**
+  String get slowConnectionNext;
+
+  /// Button of the slow-connection toast: keeps this config
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get slowConnectionNotNow;
 }
 
 class _AppLocalizationsDelegate
