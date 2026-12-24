@@ -385,11 +385,6 @@
     "description": "Settings section - deep scan"
   },
 
-  "settingsAutoReconnect": "Auto Reconnect",
-  "@settingsAutoReconnect": {
-    "description": "Diagnostics dialog - toggle that checks the tunnel while connected and reconnects when it stops working"
-  },
-
   "settingsIncluded": "INCLUDED",
   "@settingsIncluded": {
     "description": "Settings label - included items"
@@ -1667,6 +1662,10 @@
   "@insightsCheckLocation": {
     "description": "Insights checklist item: the exit country differs from the device's own"
   },
+  "insightsCheckSameCountry": "Same country as you",
+  "@insightsCheckSameCountry": {
+    "description": "Insights checklist item, in place of insightsCheckLocation: the VPN's exit is in the user's own country, while their IP address is hidden. Also the title of the sheet explaining it"
+  },
   "insightsCheckDnsActive": "DNS is active",
   "@insightsCheckDnsActive": {
     "description": "Insights checklist item: lookups go through the VPN's DNS"
@@ -1690,6 +1689,10 @@
   "insightsCheckUnknown": "not checked yet",
   "@insightsCheckUnknown": {
     "description": "Screen-reader state of an Insights check nothing measured yet"
+  },
+  "insightsCheckMeasuring": "still checking",
+  "@insightsCheckMeasuring": {
+    "description": "State of an Insights check whose answer is on its way; read out by screen readers and shown after the check's name in its sheet, as in: IP is hidden: still checking"
   },
   "insightsActivityDays": "Last {days} days activity",
   "@insightsActivityDays": {
@@ -1770,7 +1773,7 @@
   "@insightsShieldTitle": {
     "description": "Insights: title of the sheet explaining the shield"
   },
-  "insightsShieldInfo": "It turns green when you're connected and every check that could be measured passed, and amber when you're not connected or a check failed. Tap a check to see what it means.",
+  "insightsShieldInfo": "It turns green when you're connected and no check failed, and amber when you're not connected or a check failed. Tap a check to see what it means.",
   "@insightsShieldInfo": {
     "description": "Insights: sheet explaining what the shield's colors mean"
   },
@@ -1789,6 +1792,10 @@
   "insightsCheckInfoLocation": "Websites see a different country than the one you're in.",
   "@insightsCheckInfoLocation": {
     "description": "Insights: sheet explaining the 'Location is hidden' check"
+  },
+  "insightsCheckInfoSameCountry": "The VPN server is in your own country. Websites see its address, not yours, but they still see the same country. A server in another country hides that too.",
+  "@insightsCheckInfoSameCountry": {
+    "description": "Insights: sheet explaining insightsCheckSameCountry. The app has no country picker, so it only says what a server elsewhere does"
   },
   "insightsCheckInfoIpHidden": "Websites see the VPN's address, not your own.",
   "@insightsCheckInfoIpHidden": {
@@ -2003,12 +2010,16 @@
   "@slowConnectionOffer": {
     "description": "Toast while connected, when the core found the connection slow: offers the config navigator's next config"
   },
+  "deadConnectionOffer": "This connection stopped working. Try the next config.",
+  "@deadConnectionOffer": {
+    "description": "Toast while connected, when the core found that the connection carries nothing any more: offers the config navigator's next config"
+  },
   "slowConnectionNext": "Next config",
   "@slowConnectionNext": {
-    "description": "Button of the slow-connection toast: moves to the next config, as the config navigator's NEXT does"
+    "description": "Button of the slow and dead connection toasts: moves to the next config, as the config navigator's NEXT does"
   },
   "slowConnectionNotNow": "Not now",
   "@slowConnectionNotNow": {
-    "description": "Button of the slow-connection toast: keeps this config"
+    "description": "Button of the slow and dead connection toasts: keeps this config"
   }
 }

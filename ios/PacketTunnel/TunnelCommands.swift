@@ -52,7 +52,9 @@ final class TunnelCommands {
                 dict["flowLine"] ?? "",
                 dict["pattern"] ?? "",
                 Bool(dict["deepScan"] ?? "false") ?? false,
-                Bool(dict["healthCheck"] ?? "false") ?? false)
+                // The last argument, healthCheck, is ignored by the core, which never
+                // reconnects on its own.
+                false)
             return "VPN started successfully"
         case "STOP_VPN":
             IosStopVPN()

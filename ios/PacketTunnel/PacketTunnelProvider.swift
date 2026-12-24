@@ -14,6 +14,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
 
     private var appliedSettings: NEPacketTunnelNetworkSettings?
     private let progress = ProgressStreamHandler()
+    private var networkWatch: NetworkWatch?
     private lazy var commands = TunnelCommands { [weak self] done in
         guard let self else { return done() }
         self.clearDnsCache(completion: done)
@@ -30,6 +31,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         options: [String: NSObject]?, completionHandler: @escaping (Error?) -> Void
     ) {
         os_log("Starting sing-box tunnel...")
+        networkWatch = NetworkWatch()
 
         let settings = tunnelSettings()
 
@@ -103,6 +105,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         with reason: NEProviderStopReason, completionHandler: @escaping () -> Void
     ) {
         os_log("VPN stopped with reason: %d", reason.rawValue)
+        networkWatch = nil
         // After the commands already queued, so a start still running can't
         // bring the core back up once it has stopped.
         commands.lifecycle.async { [progress] in

@@ -26,8 +26,7 @@ extension VpnPlugin {
         guard let args = arguments,
             let flowLine = args["flowLine"] as? String,
             let pattern = args["pattern"] as? String,
-            let deepScan = args["deepScan"] as? String,
-            let healthCheck = args["healthCheck"] as? String
+            let deepScan = args["deepScan"] as? String
         else {
             result(
                 FlutterError(
@@ -36,7 +35,7 @@ extension VpnPlugin {
             return
         }
         VpnService.shared.sendTunnelMessage([
-            "command": "START_VPN", "cacheDir": defyxDir.path, "flowLine": flowLine, "pattern": pattern,"deepScan":deepScan,"healthCheck":healthCheck
+            "command": "START_VPN", "cacheDir": defyxDir.path, "flowLine": flowLine, "pattern": pattern, "deepScan": deepScan,
         ]) {
             response in
             result(response)

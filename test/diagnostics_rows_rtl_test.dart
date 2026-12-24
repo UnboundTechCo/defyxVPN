@@ -17,7 +17,7 @@ Future<void> _pump(WidgetTester tester, TextDirection direction) =>
               body: SizedBox(
                 width: 300,
                 child: DiagnosticsSwitchRow(
-                  label: 'Auto Reconnect',
+                  label: 'Vibration',
                   value: true,
                   onChanged: (_) {},
                 ),
@@ -32,7 +32,7 @@ void main() {
   double switchX(WidgetTester tester) =>
       tester.getCenter(find.byType(DefyxSwitch)).dx;
   double labelX(WidgetTester tester) =>
-      tester.getCenter(find.text('AUTO RECONNECT')).dx;
+      tester.getCenter(find.text('VIBRATION')).dx;
 
   testWidgets('right-to-left: label on the right, switch on the left', (
     tester,

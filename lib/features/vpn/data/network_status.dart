@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:defyx_vpn/features/vpn/data/desktop/desktop_address.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
 import 'package:defyx_vpn/features/vpn/domain/vpn_ports.dart';
 import 'package:flutter/foundation.dart';
@@ -80,15 +81,32 @@ class NetworkStatus implements NetworkProbePort {
   }
 
   @override
-  Future<bool> checkConnectivity() async {
-    final List<ConnectivityResult> connectivityResult = await (Connectivity()
-        .checkConnectivity());
+  Future<bool> checkConnectivity() => networkFound(
+    Connectivity().checkConnectivity,
+    hasAddress: DesktopAddress.counts ? DesktopAddress.found : null,
+  );
 
-    return connectivityResult.contains(ConnectivityResult.mobile) ||
-        connectivityResult.contains(ConnectivityResult.wifi) ||
-        connectivityResult.contains(ConnectivityResult.ethernet) ||
-        connectivityResult.contains(ConnectivityResult.bluetooth);
+  /// Whether [ask] names a link the VPN can connect over. Where it names
+  /// none, or fails, [hasAddress] tells, on the systems that need it.
+  @visibleForTesting
+  static Future<bool> networkFound(
+    Future<List<ConnectivityResult>> Function() ask, {
+    Future<bool> Function()? hasAddress,
+  }) async {
+    try {
+      if ((await ask()).any(_links.contains)) return true;
+    } catch (_) {
+      if (hasAddress == null) rethrow;
+    }
+    return await hasAddress?.call() ?? false;
   }
+
+  static const _links = {
+    ConnectivityResult.mobile,
+    ConnectivityResult.wifi,
+    ConnectivityResult.ethernet,
+    ConnectivityResult.bluetooth,
+  };
 
   // static Future<bool> checkConnectivity() async {
   //   try {

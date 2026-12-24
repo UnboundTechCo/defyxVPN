@@ -558,12 +558,6 @@ abstract class AppLocalizations {
   /// **'DEEP SCAN'**
   String get settingsDeepScan;
 
-  /// Diagnostics dialog - toggle that checks the tunnel while connected and reconnects when it stops working
-  ///
-  /// In en, this message translates to:
-  /// **'Auto Reconnect'**
-  String get settingsAutoReconnect;
-
   /// Settings label - included items
   ///
   /// In en, this message translates to:
@@ -2070,6 +2064,12 @@ abstract class AppLocalizations {
   /// **'Location is hidden'**
   String get insightsCheckLocation;
 
+  /// Insights checklist item, in place of insightsCheckLocation: the VPN's exit is in the user's own country, while their IP address is hidden. Also the title of the sheet explaining it
+  ///
+  /// In en, this message translates to:
+  /// **'Same country as you'**
+  String get insightsCheckSameCountry;
+
   /// Insights checklist item: lookups go through the VPN's DNS
   ///
   /// In en, this message translates to:
@@ -2105,6 +2105,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'not checked yet'**
   String get insightsCheckUnknown;
+
+  /// State of an Insights check whose answer is on its way; read out by screen readers and shown after the check's name in its sheet, as in: IP is hidden: still checking
+  ///
+  /// In en, this message translates to:
+  /// **'still checking'**
+  String get insightsCheckMeasuring;
 
   /// Insights: label above the bar chart of time protected each day
   ///
@@ -2199,7 +2205,7 @@ abstract class AppLocalizations {
   /// Insights: sheet explaining what the shield's colors mean
   ///
   /// In en, this message translates to:
-  /// **'It turns green when you\'re connected and every check that could be measured passed, and amber when you\'re not connected or a check failed. Tap a check to see what it means.'**
+  /// **'It turns green when you\'re connected and no check failed, and amber when you\'re not connected or a check failed. Tap a check to see what it means.'**
   String get insightsShieldInfo;
 
   /// Insights: sheet explaining the 'Connected to VPN' check
@@ -2225,6 +2231,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Websites see a different country than the one you\'re in.'**
   String get insightsCheckInfoLocation;
+
+  /// Insights: sheet explaining insightsCheckSameCountry. The app has no country picker, so it only says what a server elsewhere does
+  ///
+  /// In en, this message translates to:
+  /// **'The VPN server is in your own country. Websites see its address, not yours, but they still see the same country. A server in another country hides that too.'**
+  String get insightsCheckInfoSameCountry;
 
   /// Insights: sheet explaining the 'IP is hidden' check
   ///
@@ -2496,13 +2508,19 @@ abstract class AppLocalizations {
   /// **'This connection is slow. Try the next config for a faster one.'**
   String get slowConnectionOffer;
 
-  /// Button of the slow-connection toast: moves to the next config, as the config navigator's NEXT does
+  /// Toast while connected, when the core found that the connection carries nothing any more: offers the config navigator's next config
+  ///
+  /// In en, this message translates to:
+  /// **'This connection stopped working. Try the next config.'**
+  String get deadConnectionOffer;
+
+  /// Button of the slow and dead connection toasts: moves to the next config, as the config navigator's NEXT does
   ///
   /// In en, this message translates to:
   /// **'Next config'**
   String get slowConnectionNext;
 
-  /// Button of the slow-connection toast: keeps this config
+  /// Button of the slow and dead connection toasts: keeps this config
   ///
   /// In en, this message translates to:
   /// **'Not now'**

@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:defyx_vpn/core/telemetry/analytics/firebase_analytics_service.dart';
 import 'package:defyx_vpn/features/connection_methods/application/group_provider.dart';
+import 'package:defyx_vpn/features/connection_methods/application/reported_methods_settings.dart';
 import 'package:defyx_vpn/features/settings/application/config_feedback_setting.dart';
+import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/config_feedback.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
@@ -17,7 +19,10 @@ import 'package:toastification/toastification.dart';
 /// toast. An answer is sent as the `config_feedback` analytics event, so
 /// only with the user's consent. Draws nothing.
 class ConfigFeedbackHost extends ConsumerStatefulWidget {
-  const ConfigFeedbackHost({super.key});
+  const ConfigFeedbackHost({super.key, this.analytics});
+
+  /// Gets the answer; the app's own statistics when null.
+  final FirebaseAnalyticsService? analytics;
 
   /// How long the question stays at most when nothing takes it away.
   static const showFor = Duration(seconds: 60);
@@ -31,7 +36,10 @@ class _ConfigFeedbackHostState extends ConsumerState<ConfigFeedbackHost> {
     show: _show,
     enabled: () => ref.read(configFeedbackSettingProvider),
     record: (method, liked) => unawaited(
-      FirebaseAnalyticsService().logConfigFeedback(method, liked: liked),
+      (widget.analytics ?? FirebaseAnalyticsService()).logConfigFeedback(
+        ref.read(settingsProvider).reportedMethod(method),
+        liked: liked,
+      ),
     ),
   );
 

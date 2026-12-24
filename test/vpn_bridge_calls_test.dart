@@ -33,11 +33,12 @@ void main() {
     dotenv.loadFromString(envString: 'IS_TEST_MODE=true');
     final bridge = VpnBridge();
     await bridge.connectVpn(mode: 'm');
-    await bridge.startVPN('f', 'p', true, false);
+    await bridge.startVPN('f', 'p', true);
     await bridge.startTunnel(mode: 'm', rules: 'r', apps: 'a');
     await bridge.getFlowLine('t');
     await bridge.loginByCode('c', '{}');
     await bridge.getAppIcon('pkg');
+    await bridge.networkChanged('wifi');
     expect(calls.map((c) => [c.method, c.arguments]), [
       [
         'connect',
@@ -45,12 +46,7 @@ void main() {
       ],
       [
         'startVPN',
-        {
-          'flowLine': 'f',
-          'pattern': 'p',
-          'deepScan': 'true',
-          'healthCheck': 'false',
-        },
+        {'flowLine': 'f', 'pattern': 'p', 'deepScan': 'true'},
       ],
       [
         'startTunnel',
@@ -67,6 +63,10 @@ void main() {
       [
         'getAppIcon',
         {'packageName': 'pkg'},
+      ],
+      [
+        'networkChanged',
+        {'link': 'wifi'},
       ],
     ]);
   });
@@ -87,6 +87,7 @@ void main() {
     expect(await bridge.verifyGateway(), isFalse);
     expect(await bridge.getSigningCertificates(), isEmpty);
     expect(await bridge.getAppIcon('pkg'), isNull);
+    await bridge.networkChanged('wifi');
     expect(await bridge.getLastTunnelError(), isNull);
     expect(bridge.getPing(), throwsA(isA<PlatformException>()));
   });

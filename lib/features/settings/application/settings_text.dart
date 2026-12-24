@@ -19,8 +19,6 @@ class SettingsText {
       _l10n?.settingsIncluded ?? SettingsSubtitle.splitTunnelIncluded;
   String get deepScanTitle =>
       _l10n?.settingsDeepScan ?? SettingsItemTitle.deepScan;
-  String get healthCheckTitle =>
-      _l10n?.settingsAutoReconnect ?? SettingsItemTitle.healthCheck;
   String get killSwitchTitle =>
       _l10n?.settingsKillSwitch ?? SettingsItemTitle.killSwitch;
   String get connectionMethodTitle =>

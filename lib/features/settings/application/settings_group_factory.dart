@@ -43,12 +43,10 @@ class SettingsGroupFactory {
     String? splitTunnelTitle,
     String? splitTunnelSubtitle,
     String? deepScanTitle,
-    String? healthCheckTitle,
     String? killSwitchTitle,
     bool splitTunnelEnabled = false,
     bool killSwitchEnabled = false,
     bool deepScanEnabled = false,
-    bool healthCheckEnabled = false,
   }) {
     final List<SettingsItem> items = [];
 
@@ -69,15 +67,6 @@ class SettingsGroupFactory {
         SettingsItemFactory.createDeepScanItem(
           title: deepScanTitle,
           isEnabled: deepScanEnabled,
-        ),
-      );
-    }
-
-    if (config.showHealthCheck && healthCheckTitle != null) {
-      items.add(
-        SettingsItemFactory.createHealthCheckItem(
-          title: healthCheckTitle,
-          isEnabled: healthCheckEnabled,
         ),
       );
     }

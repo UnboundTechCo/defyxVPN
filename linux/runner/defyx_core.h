@@ -8,12 +8,15 @@ namespace defyx_core {
 // to the executable.
 void LogMessage(const std::string& msg);
 
-bool StartVPN(const std::string& cacheDir, const std::string& flowLine, const std::string& pattern, bool deepScan = false, bool healthCheck = false);
+bool StartVPN(const std::string& cacheDir, const std::string& flowLine, const std::string& pattern, bool deepScan = false);
 bool StopVPN();
 // The user's moves through the core's steps and configs (core_moves.cpp):
 // whether method names one, and starting it; true when the core started it.
 bool IsMove(const std::string& method);
 bool Move(const std::string& method);
+// Tells the core the device moved to another network (core_network.cpp):
+// "wifi", "cellular", "ethernet", or "none" without a network.
+void NetworkChanged(const std::string& link);
 void StartTun2Socks(long long fd, const std::string& addr);
 void StopTun2Socks();
 

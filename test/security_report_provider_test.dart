@@ -95,6 +95,37 @@ void main() {
     },
   );
 
+  test('pending through the first tries, then asked again quietly', () async {
+    container.listen(securityReportPendingProvider, (_, _) {});
+    bool pending() => container.read(securityReportPendingProvider);
+    Future<void> answers(int calls) async {
+      while (port.calls < calls) {
+        await Future<void>.delayed(_retry ~/ 4);
+      }
+      await container.read(securityReportProvider.future);
+    }
+
+    port.answers = [const SecurityReport(dnsActive: true)];
+    connection().set(ConnectionStatus.connected);
+    expect(pending(), isTrue);
+    await answers(securityReportTries - 1);
+    expect(pending(), isTrue);
+    await answers(securityReportTries);
+    expect(pending(), isFalse);
+    await answers(securityReportTries + 1);
+    expect(pending(), isFalse);
+
+    // Another method is another connection: the tries start again.
+    container.read(groupStateProvider.notifier).setGroupName('xray');
+    expect(pending(), isTrue);
+    await container.read(securityReportProvider.future);
+    expect(pending(), isTrue);
+
+    port.answers = [_complete];
+    await answers(port.calls + 1);
+    expect(pending(), isFalse);
+  });
+
   test('no asking again once disconnected', () async {
     port.answers = [SecurityReport.unmeasured];
     connection().set(ConnectionStatus.connected);

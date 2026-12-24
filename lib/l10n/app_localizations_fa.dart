@@ -241,9 +241,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get settingsDeepScan => 'اسکن عمیق';
 
   @override
-  String get settingsAutoReconnect => 'اتصال مجدد خودکار';
-
-  @override
   String get settingsIncluded => 'فقط انتخاب‌شده‌ها';
 
   @override
@@ -1084,6 +1081,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get insightsCheckLocation => 'موقعیتت مخفیه';
 
   @override
+  String get insightsCheckSameCountry => 'سرور توی کشور خودته';
+
+  @override
   String get insightsCheckDnsActive => 'DNS فعاله';
 
   @override
@@ -1100,6 +1100,9 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get insightsCheckUnknown => 'هنوز چک نشده';
+
+  @override
+  String get insightsCheckMeasuring => 'داره چک می‌شه';
 
   @override
   String insightsActivityDays(int days) {
@@ -1156,7 +1159,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get insightsShieldInfo =>
-      'وقتی وصلی و همه‌ی چک‌هایی که می‌شد انجام داد اوکی باشن، سبز می‌شه؛ وقتی وصل نیستی یا یه چک رد بشه، نارنجی می‌شه. روی هر چک بزن تا ببینی یعنی چی.';
+      'وقتی وصلی و هیچ چکی رد نشده باشه، سبز می‌شه؛ وقتی وصل نیستی یا یه چک رد بشه، نارنجی می‌شه. روی هر چک بزن تا ببینی یعنی چی.';
 
   @override
   String get insightsCheckInfoConnected =>
@@ -1173,6 +1176,10 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get insightsCheckInfoLocation =>
       'سایت‌ها یه کشور دیگه می‌بینن، نه کشوری که توشی.';
+
+  @override
+  String get insightsCheckInfoSameCountry =>
+      'سرور VPN توی کشور خودته. سایت‌ها آدرس اونو می‌بینن، نه آدرس خودت رو، ولی هنوز همون کشور رو می‌بینن. با یه سرور توی کشور دیگه، اینم مخفی می‌شه.';
 
   @override
   String get insightsCheckInfoIpHidden =>
@@ -1332,6 +1339,10 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get slowConnectionOffer =>
       'اتصالت کنده. کانفیگ بعدی رو امتحان کن، شاید سریع‌تر باشه.';
+
+  @override
+  String get deadConnectionOffer =>
+      'اتصالت از کار افتاده. کانفیگ بعدی رو امتحان کن.';
 
   @override
   String get slowConnectionNext => 'کانفیگ بعدی';

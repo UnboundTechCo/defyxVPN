@@ -56,27 +56,20 @@ void main() {
         'flowLine': '{"methods":$methods,"reports":false,"link":"wifi"}',
         'pattern': 'A,B',
         'deepScan': 'false',
-        // Auto Reconnect is on by default.
-        'healthCheck': 'true',
       });
     },
   );
 
-  test('deep scan and auto reconnect switched off reach startVPN', () async {
+  test('deep scan switched on reaches startVPN', () async {
     h.answers['connect'] = true;
     h.answers['grantVpnPermission'] = true;
     final settings = h.container.read(settingsProvider.notifier);
     settings.toggleSetting('traffic_control', 'deep_scan');
-    settings.toggleSetting('traffic_control', 'health_check');
-    addTearDown(() {
-      settings.toggleSetting('traffic_control', 'deep_scan');
-      settings.toggleSetting('traffic_control', 'health_check');
-    });
+    addTearDown(() => settings.toggleSetting('traffic_control', 'deep_scan'));
 
     await h.run(() => h.vpn.handleConnectionButton(h.ref));
     final arguments = h.lastCall('startVPN').arguments as Map;
     expect(arguments['deepScan'], 'true');
-    expect(arguments['healthCheck'], 'false');
   });
 
   test('no network: noInternet, and nothing is started', () async {
