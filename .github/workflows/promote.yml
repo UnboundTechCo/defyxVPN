@@ -6,6 +6,11 @@ name: Promote to stores
 # Microsoft gets the package of the run that built the release (build.yml with
 # from-run).
 #
+# A release (vX.Y.Z, on the release branch) goes to the beta testers and to
+# production. A pre-release (vX.Y.Z-pre.N, on the pre-release branch) goes to
+# the beta testers only, and its GitHub draft is then published as a
+# pre-release (promotion_rules.mjs).
+#
 # This repository is public, and so are the inputs, logs and results. They
 # hold versions, tracks, states and release notes, nothing else.
 
@@ -20,15 +25,15 @@ on:
         options: [status, promote, rollout, halt]
         default: status
       tag:
-        description: "The release, vX.Y.Z"
+        description: "The release, vX.Y.Z, or for beta testers a pre-release, vX.Y.Z-pre.N"
         type: string
         required: true
       destinations:
-        description: "play_phone, play_tv, ios, macos, microsoft, github (separated by commas)"
+        description: "play_phone, play_tv, ios, macos, microsoft, github; for beta testers play_phone_beta, play_tv_beta, testflight_ios, testflight_macos and, for a pre-release, github_beta (separated by commas)"
         type: string
         default: "play_phone,play_tv,ios,macos,microsoft,github"
       track:
-        description: "Google Play track: production, beta (open testing) or the name of a closed one"
+        description: "Google Play track of play_phone and play_tv: production or the name of a closed one. The beta destinations always use open testing."
         type: string
         default: production
       fraction:

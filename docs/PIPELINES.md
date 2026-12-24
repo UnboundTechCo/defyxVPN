@@ -22,7 +22,7 @@ CI.
 | Snap Store | `snap-store.yml` | Called by `build.yml` when it publishes | Uploads the snap: pre-releases to `beta`, releases to `candidate` |
 | TestFlight | `testflight.yml` | Called by `build.yml` when it publishes, once for iOS and once for macOS | Uploads the IPA or `.pkg` to TestFlight |
 | Report failure | `report-failure.yml` | Called by `build.yml` when a run on `release` or `pre-release` fails | Posts the failed jobs to Telegram |
-| GitHub release | `github-release.yml` | Called by `build.yml` on `release` | Publishes the GitHub release as a pre-release (not latest) with the APKs, Windows and Linux files |
+| GitHub release | `github-release.yml` | Called by `build.yml` when it publishes | Puts the APKs, Windows and Linux files on the GitHub release: published as a pre-release (not latest) on `release`, a draft on `pre-release` |
 | Telegram | `telegram.yml` | Called by `build.yml` | Posts the build files to the Telegram channel |
 
 Repository housekeeping outside Actions: `.github/dependabot.yml` (monthly
@@ -113,8 +113,11 @@ version) and the run publishes to:
 | TestFlight | iOS and macOS builds, for testers; nothing is submitted for review |
 | Snap Store | the `beta` channel (`snap install defyx-vpn --beta`) |
 | Telegram | the usual post, with the version as `vX.Y.Z-pre.<n> (pre-release for testers)` |
+| GitHub release | a draft with the APKs, Windows and Linux files, which only the team sees. It keeps the files, as a run's own are deleted after a day |
 
-Neither GitHub releases nor the Microsoft Store get a pre-release. A push that doesn't qualify
+The Microsoft Store gets no pre-release. The Releases page of the admin
+panel sends a pre-release on to the beta testers and publishes its draft
+(see "Promoting a release to the stores"). A push that doesn't qualify
 builds nothing and publishes nothing; the run's summary says which rule
 held it back. Run workflow on `pre-release` still builds such a commit, so
 a build can be had on demand. To publish the next pre-release, run
@@ -155,7 +158,15 @@ nothing:
 | `play_phone`, `play_tv` | Puts the build on a Play track, both in one submission. The share is the phone's; TV goes to everyone |
 | `ios`, `macos` | Creates the App Store version from the TestFlight build and submits it for review |
 | `microsoft` | Runs `build.yml` with `from-run` and `only: microsoft-store`. The run's artifacts must not have expired |
+| `play_phone_beta`, `play_tv_beta` | Puts the build on Play's open testing track (`beta`, `tv:beta`), for all its testers. TV is a destination of its own because its review takes long, and Play accepts nothing else while it reviews |
+| `testflight_ios`, `testflight_macos` | Writes "What to Test", submits the TestFlight build to Apple's beta review if it needs one, and offers it to every external group. At least one must exist in App Store Connect |
+| `github_beta` | For a pre-release only, after the stores: publishes its draft as a GitHub pre-release, never as the latest release |
 | `github` | Makes the GitHub pre-release the latest release, only when every file the apps update themselves from is uploaded with its SHA-256 (`self_update_files.mjs`): defyxAPI offers the latest release to every GitHub build |
+
+A release (`vX.Y.Z`, its commit on the `release` branch) can be promoted to
+the beta destinations and on to production. A pre-release (`vX.Y.Z-pre.N`, on
+the `pre-release` branch) goes to the beta destinations only, never to
+production (`promotion_rules.mjs`).
 
 `action` is `status` (changes nothing), `promote`, `rollout` or `halt`. Every
 run leaves `store-status.json`. Repeating one is safe. Play changes are sent

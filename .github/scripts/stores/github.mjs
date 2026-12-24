@@ -8,14 +8,14 @@ export const connectGitHub = (token, repo) =>
     'X-GitHub-Api-Version': '2022-11-28'
   })
 
-/** The version and build number of a release tag (vX.Y.Z), and its commit. */
+/** The version and build number of a tag, vX.Y.Z or vX.Y.Z-pre.N, and its commit. */
 export const readRelease = async (github, tag) => {
-  if (!/^v\d+\.\d+\.\d+$/.test(tag)) throw new Error(`${tag} is not a release tag (vX.Y.Z)`)
+  if (!/^v\d+\.\d+\.\d+(-pre\.\d+)?$/.test(tag)) throw new Error(`${tag} is not a release or pre-release tag`)
   const { sha } = await github('GET', `/commits/${tag}`)
   const { content } = await github('GET', `/contents/pubspec.yaml?ref=${sha}`)
   const pubspec = Buffer.from(content, 'base64').toString('utf8')
   const [, version, build] = /^version: *(\d+\.\d+\.\d+)\+(\d+)/m.exec(pubspec) ?? []
-  if (`v${version}` !== tag) throw new Error(`pubspec.yaml at ${tag} says ${version}`)
+  if (`v${version}` !== tag.split('-')[0]) throw new Error(`pubspec.yaml at ${tag} says ${version}`)
   return { version, build: Number(build), sha }
 }
 
