@@ -1,10 +1,11 @@
 // Promotes a release to the stores and says how far it is. promote.yml runs it:
 //
 //   ACTION        promote, rollout, halt or status
-//   TAG           the release, vX.Y.Z
+//   TAG           the release, vX.Y.Z, or a pre-release, vX.Y.Z-pre.N, which
+//                 goes to beta testers only
 //   DESTINATIONS  play_phone, play_tv, ios, macos, microsoft, github, and for beta
 //                 testers play_phone_beta, play_tv_beta, testflight_ios,
-//                 testflight_macos (commas)
+//                 testflight_macos, github_beta (commas)
 //   TRACK         the Play track without "tv:": production, beta or a closed one
 //   FRACTION      the share of users on Play, 0 < f <= 1
 //   PHASED        true for Apple's phased release
@@ -12,11 +13,13 @@
 //   RESULT        the file for the result, one entry per destination
 import { writeFileSync } from 'node:fs'
 import { appleStatus, changePhasedRelease, connectApple, promoteApple } from './apple.mjs'
-import { connectGitHub, githubStatus, promoteGitHub, readRelease, requireReleaseBranch, submitMicrosoft } from './github.mjs'
+import { connectGitHub, githubStatus, promoteGitHub, readRelease, submitMicrosoft } from './github.mjs'
+import { preReleaseStatus, publishPreRelease } from './github_beta.mjs'
 import { StoreError } from './http.mjs'
 import { connectMicrosoft, microsoftStatus } from './microsoft.mjs'
 import { parseNotes } from './notes.mjs'
 import { changeRollout, connectPlay, playStatus, promotePlay } from './play.mjs'
+import { requirePromotable } from './promotion_rules.mjs'
 import { groupsOf, run } from './run.mjs'
 import { promoteTestFlight, testFlightStatus } from './testflight.mjs'
 
@@ -52,7 +55,9 @@ const release = {
   ...(env.ACTION === 'promote' && { notes: parseNotes(env.NOTES) })
 }
 
-if (env.ACTION === 'promote') await requireReleaseBranch(github, release)
+if (env.ACTION === 'promote') {
+  await requirePromotable(github, release, groups.flatMap((group) => group.destinations))
+}
 
 const unsupported = (store) => async () => {
   throw new StoreError(`${store} has no staged rollout here`)
@@ -67,16 +72,18 @@ const actions = {
       const { state } = await microsoftStatus(microsoft, release)
       if (['idle', 'failed', 'rejected', 'draft'].includes(state)) await submitMicrosoft(github, release)
     },
-    github: () => promoteGitHub(github, release.tag)
+    github: () => promoteGitHub(github, release.tag),
+    github_beta: () => publishPreRelease(github, release.tag)
   },
   rollout: {
     play: (play, destinations) => changeRollout(play, destinations, release),
     apple: (apple, [destination]) => changePhasedRelease(apple, destination, release),
     testflight: unsupported('TestFlight'),
     microsoft: unsupported('Microsoft Store'),
-    github: unsupported('GitHub')
+    github: unsupported('GitHub'),
+    github_beta: unsupported('GitHub')
   },
-  status: { play: null, apple: null, testflight: null, microsoft: null, github: null }
+  status: { play: null, apple: null, testflight: null, microsoft: null, github: null, github_beta: null }
 }
 actions.halt = actions.rollout
 
@@ -85,11 +92,12 @@ const status = {
   apple: (apple, destination) => appleStatus(apple, destination, release),
   testflight: (apple, destination) => testFlightStatus(apple, destination, release),
   microsoft: (microsoft) => microsoftStatus(microsoft, release),
-  github: () => githubStatus(github, release.tag)
+  github: () => githubStatus(github, release.tag),
+  github_beta: () => preReleaseStatus(github, release.tag)
 }
 
 if (!Object.hasOwn(actions, env.ACTION)) throw new Error(`Unknown action ${env.ACTION}`)
-const results = await run({ groups, connect: { ...stores, github: () => github }, act: actions[env.ACTION], status })
+const results = await run({ groups, connect: { ...stores, github: () => github, github_beta: () => github }, act: actions[env.ACTION], status })
 writeFileSync(env.RESULT, JSON.stringify({ tag: release.tag, build: release.build, action: env.ACTION, results }, null, 2))
 for (const { destination, state, fraction: share, detail, error } of results) {
   const line = [destination, state, share && share < 1 && `${share * 100}%`, detail, error].filter(Boolean).join(' · ')
