@@ -1695,6 +1695,10 @@
   "@insightsCheckUnknown": {
     "description": "Screen-reader state of an Insights check nothing measured yet"
   },
+  "insightsCheckMeasuring": "still checking",
+  "@insightsCheckMeasuring": {
+    "description": "State of an Insights check whose answer is on its way; read out by screen readers and shown after the check's name in its sheet, as in: IP is hidden: still checking"
+  },
   "insightsActivityDays": "Last {days} days activity",
   "@insightsActivityDays": {
     "description": "Insights: label above the bar chart of time protected each day",

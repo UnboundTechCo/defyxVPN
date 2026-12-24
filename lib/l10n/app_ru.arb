@@ -336,6 +336,7 @@
   "insightsCheckPassed": "пройдено",
   "insightsCheckFailed": "не защищено",
   "insightsCheckUnknown": "ещё не проверено",
+  "insightsCheckMeasuring": "проверяется",
   "insightsActivityDays": "Активность за {days} дней",
   "insightsTopProtocols": "Топ протоколов",
   "insightsTopLocations": "Топ локаций",

@@ -1120,6 +1120,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insightsCheckUnknown => 'not checked yet';
 
   @override
+  String get insightsCheckMeasuring => 'still checking';
+
+  @override
   String insightsActivityDays(int days) {
     return 'Last $days days activity';
   }

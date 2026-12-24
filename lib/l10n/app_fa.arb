@@ -336,6 +336,7 @@
   "insightsCheckPassed": "اوکیه",
   "insightsCheckFailed": "محافظت نمی‌شه",
   "insightsCheckUnknown": "هنوز چک نشده",
+  "insightsCheckMeasuring": "داره چک می‌شه",
   "insightsActivityDays": "فعالیت {days} روز گذشته",
   "insightsTopProtocols": "پروتکل‌های برتر",
   "insightsTopLocations": "لوکیشن‌های برتر",

@@ -1130,6 +1130,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get insightsCheckUnknown => 'ещё не проверено';
 
   @override
+  String get insightsCheckMeasuring => 'проверяется';
+
+  @override
   String insightsActivityDays(int days) {
     return 'Активность за $days дней';
   }

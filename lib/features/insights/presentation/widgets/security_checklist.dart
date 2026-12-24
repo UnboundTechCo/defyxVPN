@@ -5,8 +5,7 @@ import 'package:defyx_vpn/features/insights/presentation/widgets/insights_style.
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-/// Each [SecurityCheck] with what it came to: ticked when it passed, else
-/// an empty circle at half opacity, pulsing while its answer is on the way.
+/// Each [SecurityCheck] with what it came to, drawn as a [CheckRow].
 /// A tap on a check explains it.
 class SecurityChecklist extends StatelessWidget {
   const SecurityChecklist({super.key, required this.inputs});
@@ -50,12 +49,14 @@ class SecurityChecklist extends StatelessWidget {
     );
   }
 
-  /// The sheet's one title: where [check] stands now. Not checked yet, or
-  /// in the device's own country, it is the row's text, and the explanation
-  /// says so.
+  /// The sheet's one title: where [check] stands now. In the device's own
+  /// country it is the row's text, and the explanation says so.
   String _title(AppLocalizations l10n, SecurityCheck check, CheckResult r) {
-    if (r == CheckResult.unknown || r == CheckResult.sameCountry) {
-      return _text(l10n, check, r);
+    if (r == CheckResult.sameCountry) return _text(l10n, check, r);
+    if (r == CheckResult.unknown) {
+      final measuring = inputs.isMeasuring(check);
+      final state = CheckRow.stateText(l10n, r, measuring: measuring);
+      return '${_text(l10n, check, r)}: $state';
     }
     final ok = r == CheckResult.passed;
     return switch (check) {

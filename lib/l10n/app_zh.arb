@@ -336,6 +336,7 @@
   "insightsCheckPassed": "已通过",
   "insightsCheckFailed": "未受保护",
   "insightsCheckUnknown": "尚未检查",
+  "insightsCheckMeasuring": "正在检查",
   "insightsActivityDays": "最近 {days} 天的活动",
   "insightsTopProtocols": "常用协议",
   "insightsTopLocations": "常用位置",

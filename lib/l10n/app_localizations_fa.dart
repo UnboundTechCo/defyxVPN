@@ -1105,6 +1105,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get insightsCheckUnknown => 'هنوز چک نشده';
 
   @override
+  String get insightsCheckMeasuring => 'داره چک می‌شه';
+
+  @override
   String insightsActivityDays(int days) {
     return 'فعالیت $days روز گذشته';
   }

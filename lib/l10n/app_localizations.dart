@@ -2112,6 +2112,12 @@ abstract class AppLocalizations {
   /// **'not checked yet'**
   String get insightsCheckUnknown;
 
+  /// State of an Insights check whose answer is on its way; read out by screen readers and shown after the check's name in its sheet, as in: IP is hidden: still checking
+  ///
+  /// In en, this message translates to:
+  /// **'still checking'**
+  String get insightsCheckMeasuring;
+
   /// Insights: label above the bar chart of time protected each day
   ///
   /// In en, this message translates to:

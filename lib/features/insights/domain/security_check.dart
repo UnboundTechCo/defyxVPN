@@ -33,7 +33,8 @@ class SecurityInputs {
   /// What the core measured about the connection.
   final SecurityReport report;
 
-  /// The core's report is being asked for.
+  /// The core's report is on its way: asked for, or soon asked for again as
+  /// it left checks open.
   final bool reportPending;
 
   /// The country traffic leaves from, as the core reports it.

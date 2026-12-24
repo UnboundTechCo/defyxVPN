@@ -1062,6 +1062,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insightsCheckUnknown => '尚未检查';
 
   @override
+  String get insightsCheckMeasuring => '正在检查';
+
+  @override
   String insightsActivityDays(int days) {
     return '最近 $days 天的活动';
   }
