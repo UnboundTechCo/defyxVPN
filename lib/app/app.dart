@@ -22,6 +22,8 @@ import 'package:defyx_vpn/core/platform/alert_service.dart';
 import 'package:defyx_vpn/app/bootstrap/crash_context.dart';
 import 'package:defyx_vpn/app/bootstrap/usage_count_trigger.dart';
 import 'package:defyx_vpn/app/shell/vpn_tile.dart';
+import 'package:defyx_vpn/app/router/toasts_follow_page.dart';
+import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:toastification/toastification.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
@@ -66,6 +68,8 @@ class _AppState extends ConsumerState<App> {
     // Android's Quick Settings tile and the iOS and macOS Control Center
     // control: who is premium, and what they asked for.
     VpnTile.attach(ref);
+    // A toast goes with the page it came on.
+    ToastsFollowPage.attach(ref);
   }
 
   @override
@@ -123,11 +127,7 @@ class _AppState extends ConsumerState<App> {
     AppTheme.updateFontFamilyForLocale(languageState.language.locale);
 
     return ToastificationWrapper(
-      config: ToastificationConfig(
-        maxToastLimit: 1,
-        blockBackgroundInteraction: false,
-        applyMediaQueryViewInsets: true,
-      ),
+      config: ToastUtil.config,
       child: ScreenUtilInit(
         designSize: designSize,
         minTextAdapt: true,

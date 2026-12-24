@@ -1,5 +1,7 @@
-// The feedback toast on screen: it comes 9 s after a connect, a tap on
-// Like takes it away at once, and a disconnect takes away an unanswered one.
+// The feedback toast on screen: it comes 9 s after a connect, not under
+// another page, and goes after 5 s; a tap on Like takes it away at once, and
+// a disconnect takes away an unanswered one.
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
@@ -132,6 +134,36 @@ void main() {
     hostShown.value = false;
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    expect(find.text(_en.configFeedbackQuestion), findsNothing);
+  });
+
+  testWidgets('the question goes by itself after 5 s', (tester) async {
+    await _pump(tester);
+    await tester.pump(const Duration(seconds: 9));
+    await tester.pumpAndSettle();
+    expect(find.text(_en.configFeedbackQuestion), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text(_en.configFeedbackQuestion), findsNothing);
+  });
+
+  // A page pushed over the main screen, like Premium, keeps it built.
+  testWidgets('no question under a page over the main screen', (tester) async {
+    await _pump(tester);
+    unawaited(
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .push(
+            PageRouteBuilder<void>(
+              transitionDuration: Duration.zero,
+              pageBuilder: (_, _, _) => const Scaffold(body: Text('Premium')),
+            ),
+          ),
+    );
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 9));
+    await tester.pumpAndSettle();
+    expect(find.text('Premium'), findsOneWidget);
     expect(find.text(_en.configFeedbackQuestion), findsNothing);
   });
 }

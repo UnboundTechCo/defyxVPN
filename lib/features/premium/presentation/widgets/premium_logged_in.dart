@@ -95,7 +95,7 @@ class _PremiumLoggedInState extends State<PremiumLoggedIn> {
           .read(flowlineServiceProvider)
           .saveFlowline(offlineMode: false, forceUpdate: true);
 
-      ToastUtil.showToast(l10n.deleteAccountSuccess);
+      ToastUtil.showToast(l10n.deleteAccountSuccess, keepOnPageChange: true);
       if (mounted) Navigator.of(context).pop();
     } catch (error) {
       if (mounted) {
