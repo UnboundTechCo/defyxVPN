@@ -28,7 +28,7 @@ class SettingsNotifier extends Notifier<SettingsState> {
   }
 
   Future<void> _initializeSettings() async {
-    final groups = await _store.loadCurrentGroups();
+    final groups = await _store.loadGroups();
     if (groups != null) state = state.copyWith(groups: groups);
     await _updateConnectionMethodFromFlowLine(SettingsText());
     _ensureStaticGroups();
@@ -63,8 +63,6 @@ class SettingsNotifier extends Notifier<SettingsState> {
       trafficSwitchOn(state.groups[SettingsGroupId.trafficControl], itemId);
 
   bool isDeepScanEnabled() => _trafficSwitchOn(SettingsItemId.deepScan);
-
-  bool isHealthCheckEnabled() => _trafficSwitchOn(SettingsItemId.healthCheck);
 
   bool isKillSwitchEnabled() => _trafficSwitchOn(SettingsItemId.killSwitch);
 

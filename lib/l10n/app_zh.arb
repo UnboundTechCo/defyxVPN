@@ -77,7 +77,6 @@
   "settingsSplitTunnel": "拆分隧道",
   "settingsKillSwitch": "终止开关",
   "settingsDeepScan": "深度扫描",
-  "settingsAutoReconnect": "自动重连",
   "settingsIncluded": "已包含",
   "splitTunnelPreferences": "偏好设置",
   "splitTunnelModeOff": "关闭",
@@ -400,6 +399,7 @@
   "configFeedbackDislike": "不喜欢",
   "settingsConfigFeedback": "连接反馈",
   "slowConnectionOffer": "当前连接较慢。试试下一个配置，可能会更快。",
+  "deadConnectionOffer": "当前连接已失效。试试下一个配置。",
   "slowConnectionNext": "下一个配置",
   "slowConnectionNotNow": "以后再说"
 }

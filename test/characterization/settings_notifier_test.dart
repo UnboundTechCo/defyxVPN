@@ -61,15 +61,8 @@ void main() {
         SettingsItemId.splitTunnel,
         SettingsItemId.killSwitch,
         SettingsItemId.deepScan,
-        SettingsItemId.healthCheck,
       ],
-      [
-        'destination',
-        'split_tunnel',
-        'kill_switch',
-        'deep_scan',
-        'health_check',
-      ],
+      ['destination', 'split_tunnel', 'kill_switch', 'deep_scan'],
     );
   });
 
@@ -87,13 +80,11 @@ void main() {
       expect(notifier.getConnectionMethodPattern(), 'A,B,C');
       expect(notifier.isPremiumCustomer(), isFalse);
       expect(notifier.isDeepScanEnabled(), isFalse);
-      expect(notifier.isHealthCheckEnabled(), isTrue);
       expect(notifier.isKillSwitchEnabled(), isFalse);
       expect(savedTitles('connection_method'), ['A:true', 'B:true', 'C:true']);
       expect(savedTitles('traffic_control'), [
         'SPLIT TUNNEL:false',
         'DEEP SCAN:false',
-        'AUTO RECONNECT:true',
         'KILL SWITCH:false',
       ]);
     },
@@ -103,7 +94,6 @@ void main() {
     var (_, notifier) = await start();
     notifier.toggleSetting('traffic_control', 'deep_scan');
     notifier.toggleSetting('traffic_control', 'kill_switch');
-    notifier.toggleSetting('traffic_control', 'health_check');
     final method = notifier.state.groups['connection_method']!.items.firstWhere(
       (item) => item.title == 'B',
     );
@@ -114,9 +104,29 @@ void main() {
     (_, notifier) = await start();
     expect(notifier.isDeepScanEnabled(), isTrue);
     expect(notifier.isKillSwitchEnabled(), isTrue);
-    // On by default, so the switch turned it off.
-    expect(notifier.isHealthCheckEnabled(), isFalse);
     expect(notifier.getPattern(), 'A,C');
+  });
+
+  test('a saved Auto Reconnect switch is dropped, the others kept', () async {
+    var (_, notifier) = await start();
+    notifier.toggleSetting('traffic_control', 'deep_scan');
+    await Future<void>.delayed(Duration.zero);
+    // As a version that still had the switch left it.
+    final groups = saved();
+    (groups['traffic_control']['items'] as List).add({
+      ...((groups['traffic_control']['items'] as List).first as Map),
+      'id': 'health_check',
+      'title': 'AUTO RECONNECT',
+      'isEnabled': true,
+    });
+    storage.values[SettingsStorageKey.appSettings] = jsonEncode(groups);
+
+    (_, notifier) = await start();
+    expect(
+      notifier.state.groups['traffic_control']!.items.map((item) => item.id),
+      ['split_tunnel', 'deep_scan', 'kill_switch'],
+    );
+    expect(notifier.isDeepScanEnabled(), isTrue);
   });
 
   test('the last method on can\'t be switched off', () async {

@@ -77,7 +77,6 @@
   "settingsSplitTunnel": "تفکیک ترافیک",
   "settingsKillSwitch": "قطع اضطراری",
   "settingsDeepScan": "اسکن عمیق",
-  "settingsAutoReconnect": "اتصال مجدد خودکار",
   "settingsIncluded": "فقط انتخاب‌شده‌ها",
   "splitTunnelPreferences": "ترجیحات",
   "splitTunnelModeOff": "خاموش",
@@ -400,6 +399,7 @@
   "configFeedbackDislike": "خوب نیست",
   "settingsConfigFeedback": "نظرسنجی اتصال",
   "slowConnectionOffer": "اتصالت کنده. کانفیگ بعدی رو امتحان کن، شاید سریع‌تر باشه.",
+  "deadConnectionOffer": "اتصالت از کار افتاده. کانفیگ بعدی رو امتحان کن.",
   "slowConnectionNext": "کانفیگ بعدی",
   "slowConnectionNotNow": "الان نه"
 }

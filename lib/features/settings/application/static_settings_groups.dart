@@ -7,15 +7,6 @@ import 'package:defyx_vpn/features/settings/domain/settings_group.dart';
 bool trafficSwitchOn(SettingsGroup? saved, String itemId) =>
     SettingsFactory.getSavedItemState(saved?.items, itemId);
 
-/// Whether Auto Reconnect is on in [saved]: on unless the user turned it
-/// off, so also when nothing is saved yet.
-bool autoReconnectOn(SettingsGroup? saved) =>
-    saved?.items
-        .where((item) => item.id == SettingsItemId.healthCheck)
-        .firstOrNull
-        ?.isEnabled ??
-    true;
-
 /// The traffic control (escape mode) group, keeping the switches of [saved].
 SettingsGroup trafficControlGroup(SettingsGroup? saved, SettingsText text) {
   return SettingsFactory.createTrafficControlGroup(
@@ -23,17 +14,16 @@ SettingsGroup trafficControlGroup(SettingsGroup? saved, SettingsText text) {
     splitTunnelTitle: text.splitTunnelTitle,
     splitTunnelSubtitle: text.splitTunnelSubtitle,
     deepScanTitle: text.deepScanTitle,
-    healthCheckTitle: text.healthCheckTitle,
     killSwitchTitle: text.killSwitchTitle,
     splitTunnelEnabled: trafficSwitchOn(saved, SettingsItemId.splitTunnel),
     killSwitchEnabled: trafficSwitchOn(saved, SettingsItemId.killSwitch),
     deepScanEnabled: trafficSwitchOn(saved, SettingsItemId.deepScan),
-    healthCheckEnabled: autoReconnectOn(saved),
   );
 }
 
-/// [groups] with the traffic control group rebuilt (keeping its switches)
-/// and the retired privacy group dropped.
+/// [groups] with the traffic control group rebuilt (keeping its switches,
+/// without a saved one that is gone, such as Auto Reconnect) and the retired
+/// privacy group dropped.
 Map<String, SettingsGroup> withStaticGroups(
   Map<String, SettingsGroup> groups,
   SettingsText text,

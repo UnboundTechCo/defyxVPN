@@ -1,5 +1,6 @@
 #include "defyx_core.h"
 #include "core_moves.h"
+#include "core_network.h"
 #include <chrono>
 #include <cstring>
 #include <mutex>
@@ -176,6 +177,7 @@ bool LoadCoreDll(const std::string& dllPath) {
   g_start_vpn = (dx_start_vpn_fn)dlsym(g_dx_dll, "StartVPN");
   g_stop_vpn = (dx_stop_vpn_fn)dlsym(g_dx_dll, "StopVPN");
   defyx_core::LoadMoves(g_dx_dll);
+  defyx_core::LoadNetwork(g_dx_dll);
   g_start_t2s = (dx_start_t2s_fn)dlsym(g_dx_dll, "StartTun2Socks");
   g_stop_t2s = (dx_stop_t2s_fn)dlsym(g_dx_dll, "StopTun2Socks");
   g_start_tunnel = (dx_start_tunnel_fn)dlsym(g_dx_dll, "StartTunnel");
@@ -250,6 +252,7 @@ void UnloadCoreDll() {
     g_start_vpn = nullptr;
     g_stop_vpn = nullptr;
     defyx_core::LoadMoves(nullptr);
+    defyx_core::LoadNetwork(nullptr);
     g_start_t2s = nullptr;
     g_stop_t2s = nullptr;
     g_start_tunnel = nullptr;
@@ -305,12 +308,14 @@ void RegisterProgressHandler(std::function<void(std::string)> handler) {
 
 namespace defyx_core {
 
-bool StartVPN(const std::string& cacheDir, const std::string& flowLine, const std::string& pattern, bool deepScan, bool healthCheck) {
+bool StartVPN(const std::string& cacheDir, const std::string& flowLine, const std::string& pattern, bool deepScan) {
   try {
-    defyx_core::LogMessage("StartVPN called cacheDir='" + cacheDir + "' pattern='" + pattern + "' deepScan=" + (deepScan?"1":"0") + " healthCheck=" + (healthCheck?"1":"0"));
+    defyx_core::LogMessage("StartVPN called cacheDir='" + cacheDir + "' pattern='" + pattern + "' deepScan=" + (deepScan?"1":"0"));
     if (!g_dx_dll) LoadCoreDll("");
     if (g_start_vpn) {
-      int r = g_start_vpn(cacheDir.c_str(), flowLine.c_str(), pattern.c_str(), deepScan ? 1 : 0, healthCheck ? 1 : 0);
+      // The last argument, healthCheck, is ignored by the core, which never
+      // reconnects on its own.
+      int r = g_start_vpn(cacheDir.c_str(), flowLine.c_str(), pattern.c_str(), deepScan ? 1 : 0, 0);
       defyx_core::LogMessage(std::string("StartVPN returned ") + (r != 0 ? "true" : "false"));
       return r != 0;
     }
@@ -492,15 +497,7 @@ std::string DecodeAndVerifyFlowline(const std::string& flowLine) {
   try {
     defyx_core::LogMessage("DecodeAndVerifyFlowline called");
     if (!g_dx_dll) LoadCoreDll("");
-    if (g_decode_verify_flowline) {
-      char* decoded = g_decode_verify_flowline(flowLine.c_str());
-      std::string result;
-      if (decoded && decoded[0] != '\0') {
-        result = std::string(decoded);
-      }
-      if (g_free_string && decoded) g_free_string(decoded);
-      return result;
-    }
+    if (g_decode_verify_flowline) return TakeString(g_decode_verify_flowline(flowLine.c_str()));
   } catch (...) {}
   return "";
 }

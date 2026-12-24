@@ -36,8 +36,6 @@ Map<String, SettingsGroup> localizedSettingsGroups(
           );
         case SettingsItemId.deepScan:
           return item.copyWith(title: text.deepScanTitle);
-        case SettingsItemId.healthCheck:
-          return item.copyWith(title: text.healthCheckTitle);
         case SettingsItemId.killSwitch:
           return item.copyWith(title: text.killSwitchTitle);
         default:

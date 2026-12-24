@@ -241,9 +241,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsDeepScan => 'ГЛУБОКОЕ СКАНИРОВАНИЕ';
 
   @override
-  String get settingsAutoReconnect => 'Автопереподключение';
-
-  @override
   String get settingsIncluded => 'ТОЛЬКО ВЫБРАННЫЕ';
 
   @override
@@ -1358,6 +1355,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get slowConnectionOffer =>
       'Подключение медленное. Попробуйте следующий конфиг: он может быть быстрее.';
+
+  @override
+  String get deadConnectionOffer =>
+      'Подключение перестало работать. Попробуйте следующий конфиг.';
 
   @override
   String get slowConnectionNext => 'Следующий конфиг';

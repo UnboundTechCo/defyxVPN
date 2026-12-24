@@ -8,6 +8,9 @@ import 'package:flutter/foundation.dart';
 
 /// Usage statistics: the Firebase Analytics SDK on Android, iOS and macOS,
 /// DesktopAnalytics on Windows and Linux, which have no SDK.
+///
+/// A connection method in an event goes by its name in ReportedMethods: the
+/// title of a Premium or Market method is the user's plan or seller.
 class FirebaseAnalyticsService {
   FirebaseAnalyticsService._internal();
   static final FirebaseAnalyticsService _instance =
@@ -123,8 +126,8 @@ class FirebaseAnalyticsService {
   // number (DXcore 6.6.5); from_memory says the config that connected was
   // one the core remembered working on this network (6.6.6). health is what
   // the core's health monitor found: a connection that stopped carrying
-  // traffic (dead), how long it had lasted and what recovered it, or one
-  // that answers slowly (throttled).
+  // traffic (dead) and how long it had lasted, or one that answers slowly
+  // (throttled).
   static const _coreEvents = <String, Set<String>>{
     'flowline': {'method', 'asn', 'asn_number', 'device'},
     'asn': {'method', 'asn', 'asn_number', 'device'},
@@ -137,7 +140,6 @@ class FirebaseAnalyticsService {
       'asn_number',
       'device',
       'connected_s',
-      'recovered_by',
       'check_ms',
     },
   };

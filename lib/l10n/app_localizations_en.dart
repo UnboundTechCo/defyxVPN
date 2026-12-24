@@ -241,9 +241,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDeepScan => 'DEEP SCAN';
 
   @override
-  String get settingsAutoReconnect => 'Auto Reconnect';
-
-  @override
   String get settingsIncluded => 'INCLUDED';
 
   @override
@@ -1355,6 +1352,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get slowConnectionOffer =>
       'This connection is slow. Try the next config for a faster one.';
+
+  @override
+  String get deadConnectionOffer =>
+      'This connection stopped working. Try the next config.';
 
   @override
   String get slowConnectionNext => 'Next config';

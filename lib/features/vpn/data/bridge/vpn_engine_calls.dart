@@ -36,17 +36,22 @@ mixin VpnEngineCalls {
   Future<bool?> grantVpnPermission() async =>
       await vpnChannel.invokeMethod<bool>("grantVpnPermission");
 
-  Future<void> startVPN(
-    String flowline,
-    String pattern,
-    bool deepScan,
-    bool healthCheck,
-  ) async => await vpnChannel.invokeMethod("startVPN", {
-    "flowLine": flowline,
-    "pattern": pattern,
-    "deepScan": deepScan.toString(),
-    "healthCheck": healthCheck.toString(),
-  });
+  Future<void> startVPN(String flowline, String pattern, bool deepScan) async =>
+      await vpnChannel.invokeMethod("startVPN", {
+        "flowLine": flowline,
+        "pattern": pattern,
+        "deepScan": deepScan.toString(),
+      });
+
+  /// Windows and Linux: the device moved to another network (see
+  /// DesktopNetworkWatch); [link] is its kind of link, or "none".
+  Future<void> networkChanged(String link) async {
+    try {
+      await vpnChannel.invokeMethod('networkChanged', {'link': link});
+    } catch (_) {
+      // The core learns of it at the next connect.
+    }
+  }
 
   Future<bool> isVpnModeEnabled() async {
     try {

@@ -241,9 +241,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get settingsDeepScan => 'اسکن عمیق';
 
   @override
-  String get settingsAutoReconnect => 'اتصال مجدد خودکار';
-
-  @override
   String get settingsIncluded => 'فقط انتخاب‌شده‌ها';
 
   @override
@@ -1332,6 +1329,10 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get slowConnectionOffer =>
       'اتصالت کنده. کانفیگ بعدی رو امتحان کن، شاید سریع‌تر باشه.';
+
+  @override
+  String get deadConnectionOffer =>
+      'اتصالت از کار افتاده. کانفیگ بعدی رو امتحان کن.';
 
   @override
   String get slowConnectionNext => 'کانفیگ بعدی';
