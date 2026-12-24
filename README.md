@@ -19,10 +19,10 @@ Free to use, with no account and no manual setup.
 
 ## Download
 
-<a href="https://apps.apple.com/us/app/defyx/id6746811872"><img height="60" src=".github/images/download/apple-store.png" alt="Download on the App Store" /></a>
-<a href="https://play.google.com/store/apps/details?id=de.unboundtech.defyxvpn"><img height="60" src=".github/images/download/google-play.png" alt="Get it on Google Play" /></a>
-<a href="https://apps.microsoft.com/detail/9n0qtbzz4kx4?hl=en-us"><img height="60" src=".github/images/download/microsoft.png" alt="Get it from the Microsoft Store" /></a>
-<a href="https://github.com/UnboundTechCo/defyxVPN/releases/latest"><img height="60" src=".github/images/download/github.png" alt="Download from GitHub Releases" /></a>
+<a href="https://apps.apple.com/us/app/defyx/id6746811872"><img height="48" src=".github/images/download/apple-store.png" alt="Download on the App Store" /></a>
+<a href="https://play.google.com/store/apps/details?id=de.unboundtech.defyxvpn"><img height="48" src=".github/images/download/google-play.png" alt="Get it on Google Play" /></a>
+<a href="https://apps.microsoft.com/detail/9n0qtbzz4kx4?hl=en-us"><img height="48" src=".github/images/download/microsoft.png" alt="Get it from the Microsoft Store" /></a>
+<a href="https://github.com/UnboundTechCo/defyxVPN/releases/latest"><img height="48" src=".github/images/download/github.png" alt="Download from GitHub Releases" /></a>
 
 | Device | You need | Get it |
 | --- | --- | --- |
