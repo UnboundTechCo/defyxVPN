@@ -12,10 +12,21 @@ inputs:
 runs:
   using: composite
   steps:
+    # The blobs hold every secret, certificates included. Linux refuses to
+    # start a program with an environment variable over 128 KB, so they go
+    # through files that are removed when the step ends.
     - name: Write .env (cross platform)
       shell: bash
       run: |
-        INPUT_SECRET_BLOB='${{ inputs.secret_blob }}' \
-        INPUT_VAR_BLOB='${{ inputs.var_blob }}' \
+        blob_dir=$(mktemp -d "$RUNNER_TEMP/create-env.XXXXXX")
+        trap 'rm -rf "$blob_dir"' EXIT
+        cat > "$blob_dir/secrets.json" << 'CREATE_ENV_BLOB'
+        ${{ inputs.secret_blob }}
+        CREATE_ENV_BLOB
+        cat > "$blob_dir/vars.json" << 'CREATE_ENV_BLOB'
+        ${{ inputs.var_blob }}
+        CREATE_ENV_BLOB
+        INPUT_SECRET_FILE="$blob_dir/secrets.json" \
+        INPUT_VAR_FILE="$blob_dir/vars.json" \
         INPUT_OS_NAME='${{ inputs.os_name }}' \
         node "$GITHUB_ACTION_PATH/writer.js"
