@@ -59,3 +59,9 @@ defyx_complete.ps1
 defyxvpn_cert.pfx
 # Diff images flutter test writes when a golden fails
 test/goldens/failures/
+
+# Snapcraft (snap/snapcraft.yaml)
+*.snap
+/parts/
+/stage/
+/prime/

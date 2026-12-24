@@ -1,0 +1,63 @@
+# The Snap Store package. snap.yml runs `flutter build linux --release` with
+# the snapStore build type first; this only packages that bundle. Strict
+# confinement: the app sets the system proxy through gsettings (GNOME);
+# its KDE, XFCE, systemd and Firefox steps can't reach the host from here.
+name: defyx-vpn
+title: Defyx VPN
+summary: Secure internet access, even on unstable and censored networks
+description: |
+  Defyx VPN gives you secure internet access everywhere, even on unstable
+  and censored networks. Tap connect: the app tries connection methods by
+  itself until one works.
+
+  On Linux, Defyx runs a local proxy and turns on the system proxy for you.
+  From the Snap Store it can do that on GNOME, the default desktop of
+  Ubuntu. On KDE or XFCE, the .deb, .rpm or AppImage from GitHub Releases
+  sets it there too.
+license: MIT
+website: https://unboundtech.de/defyx/download
+contact: https://unboundtech.de/defyx/contact
+issues: https://github.com/UnboundTechCo/defyxVPN/issues
+source-code: https://github.com/UnboundTechCo/defyxVPN
+icon: assets/images/logo.png
+base: core24
+grade: stable
+confinement: strict
+adopt-info: defyx-vpn
+
+platforms:
+  amd64:
+
+apps:
+  defyx-vpn:
+    command: defyx_vpn
+    extensions: [gnome]
+    # SettingsManager writes this file when "start at login" is on.
+    autostart: defyxvpn.desktop
+    plugs:
+      - network
+      - network-bind # the local proxy
+      - audio-playback
+      - unity7 # the tray icon
+
+parts:
+  defyx-vpn:
+    plugin: dump
+    source: build/linux/x64/release/bundle
+    override-pull: |
+      craftctl default
+      craftctl set version="$(sed -n 's/^version: *\([0-9][0-9.]*\).*/\1/p' "$CRAFT_PROJECT_DIR/pubspec.yaml")"
+    # Linked by the runner and its plugins; GTK comes from the GNOME runtime.
+    stage-packages:
+      - libayatana-appindicator3-1
+      - libsecret-1-0
+      - libgstreamer1.0-0
+      - libgstreamer-plugins-base1.0-0
+
+  # ProxyManager runs gsettings to set the GNOME system proxy.
+  gsettings:
+    plugin: nil
+    stage-packages:
+      - libglib2.0-bin
+    stage:
+      - usr/bin/gsettings

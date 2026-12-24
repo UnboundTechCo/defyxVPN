@@ -30,9 +30,9 @@
 #   first publishing run tags it there before it builds. Runs of that commit
 #   (re-runs) may publish again; other commits with that version can't.
 # - pre-release publishes vX.Y.Z-pre.N to testers: Google Play's internal
-#   tracks, TestFlight and Telegram; never a GitHub release or the Microsoft
-#   Store. The run tags vX.Y.Z-pre.N (N counts up per version) at its
-#   commit; re-runs of that commit publish again under that tag.
+#   tracks, TestFlight, the Snap Store's beta and Telegram; never a GitHub
+#   release or the Microsoft Store. The run tags vX.Y.Z-pre.N (N counts up
+#   per version) at its commit; re-runs publish again under that tag.
 #
 # Both publish something new (nothing tagged at the commit yet) only when
 # (hold_new_publish):
@@ -51,9 +51,8 @@
 # DXcore, which builds nothing either way.
 set -euo pipefail
 
-# Not the Microsoft Store: promote.yml submits a release there (ONLY).
-all='["github-release","google-play","testflight-ios","testflight-macos","telegram"]'
-testers='["google-play","testflight-ios","testflight-macos","telegram"]'
+all='["github-release","google-play","testflight-ios","testflight-macos","microsoft-store","snap-store","telegram"]'
+testers='["google-play","testflight-ios","testflight-macos","snap-store","telegram"]'
 build=true
 publish=false
 prerelease=false
@@ -103,7 +102,7 @@ esac
 only=${ONLY:-all}
 case "$only" in
   all) destinations=$all ;;
-  github-release | google-play | testflight-ios | testflight-macos | microsoft-store | telegram)
+  github-release | google-play | testflight-ios | testflight-macos | microsoft-store | snap-store | telegram)
     destinations="[\"$only\"]"
     ;;
   *) fail "Unknown destination '$only'." ;;
