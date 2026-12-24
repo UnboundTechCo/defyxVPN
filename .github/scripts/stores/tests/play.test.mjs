@@ -85,6 +85,24 @@ test('status opens no edit for a testing track', async () => {
   assert.equal(store.sent('POST', '/edits').length, 0)
 })
 
+test('beta testers all get it on open testing, TV only when asked', async () => {
+  const tracks = { 'GET /edits/e1/tracks/beta': { releases: [old] }, 'GET /edits/e1/tracks/tv%3Abeta': {} }
+  const sentTo = async (destinations) => {
+    const store = fakeStore({ ...edit, ...tracks })
+    await promotePlay(store.client, destinations, release)
+    return store.sent('PUT', '/edits/e1/tracks').map(({ body }) => [body.track, body.releases.map((r) => r.status)])
+  }
+  assert.deepEqual(await sentTo(['play_phone_beta']), [['beta', ['completed']]])
+  assert.deepEqual(await sentTo(['play_phone_beta', 'play_tv_beta']), [['beta', ['completed']], ['tv:beta', ['completed']]])
+})
+
+test('beta status reads the beta track and opens no edit', async () => {
+  const store = fakeStore({ 'GET /tracks/tv%3Abeta/releases': summary(1000367, 'IN_REVIEW'), 'GET /tracks/beta/releases': summary(367, 'PUBLISHED') })
+  assert.deepEqual(await playStatus(store.client, 'play_tv_beta', release), { state: 'in_review' })
+  assert.deepEqual(await playStatus(store.client, 'play_phone_beta', release), { state: 'live' })
+  assert.equal(store.sent('POST', '/edits').length, 0)
+})
+
 test('finds the tracks in review', async () => {
   const store = fakeStore({
     'GET /tracks/production/releases': summary(367, 'IN_REVIEW'), 'GET /tracks/beta/releases': summary(367, 'PUBLISHED')
