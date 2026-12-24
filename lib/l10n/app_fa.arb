@@ -398,5 +398,8 @@
   "configFeedbackQuestion": "این اتصال برات چطوره؟",
   "configFeedbackLike": "خوبه",
   "configFeedbackDislike": "خوب نیست",
-  "settingsConfigFeedback": "نظرسنجی اتصال"
+  "settingsConfigFeedback": "نظرسنجی اتصال",
+  "slowConnectionOffer": "اتصالت کنده. کانفیگ بعدی رو امتحان کن، شاید سریع‌تر باشه.",
+  "slowConnectionNext": "کانفیگ بعدی",
+  "slowConnectionNotNow": "الان نه"
 }

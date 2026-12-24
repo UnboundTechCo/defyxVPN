@@ -1354,4 +1354,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsConfigFeedback => 'Отзыв о подключении';
+
+  @override
+  String get slowConnectionOffer =>
+      'Подключение медленное. Попробуйте следующий конфиг: он может быть быстрее.';
+
+  @override
+  String get slowConnectionNext => 'Следующий конфиг';
+
+  @override
+  String get slowConnectionNotNow => 'Не сейчас';
 }
