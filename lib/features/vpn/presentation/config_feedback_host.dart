@@ -24,8 +24,8 @@ class ConfigFeedbackHost extends ConsumerStatefulWidget {
   /// Gets the answer; the app's own statistics when null.
   final FirebaseAnalyticsService? analytics;
 
-  /// How long the question stays at most when nothing takes it away.
-  static const showFor = Duration(seconds: 60);
+  /// How long the question stays when nothing takes it away.
+  static const showFor = Duration(seconds: 5);
 
   @override
   ConsumerState<ConfigFeedbackHost> createState() => _ConfigFeedbackHostState();
@@ -34,7 +34,7 @@ class ConfigFeedbackHost extends ConsumerStatefulWidget {
 class _ConfigFeedbackHostState extends ConsumerState<ConfigFeedbackHost> {
   late final ConfigFeedback _feedback = ConfigFeedback(
     show: _show,
-    enabled: () => ref.read(configFeedbackSettingProvider),
+    enabled: () => _onScreen && ref.read(configFeedbackSettingProvider),
     record: (method, liked) => unawaited(
       (widget.analytics ?? FirebaseAnalyticsService()).logConfigFeedback(
         ref.read(settingsProvider).reportedMethod(method),
@@ -42,6 +42,10 @@ class _ConfigFeedbackHostState extends ConsumerState<ConfigFeedbackHost> {
       ),
     ),
   );
+
+  // A page over the main screen, such as Premium, stops its tickers: the
+  // question would come up on that page.
+  bool get _onScreen => mounted && TickerMode.valuesOf(context).enabled;
 
   void _update() => _feedback.update(
     ref.read(connectionStateProvider).status,
@@ -95,6 +99,7 @@ class _ToastPrompt implements FeedbackPrompt {
   _ToastPrompt(this._item);
   final ToastificationItem _item;
 
+  // The host goes with the main screen, and may ask for this then.
   @override
-  void dismiss() => toastification.dismiss(_item);
+  void dismiss() => ToastUtil.dismissLater(_item);
 }

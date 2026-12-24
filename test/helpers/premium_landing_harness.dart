@@ -72,7 +72,7 @@ GoRouter premiumRouter(String initialLocation) => GoRouter(
 
 /// Pumps [router] on a [size] phone, signed in or not, with or without
 /// Premium as [premium] says (null: not known yet), and the lock picture as
-/// a single pixel.
+/// a single pixel. [overrides] come on top.
 Future<ProviderContainer> pumpPremium(
   WidgetTester tester,
   GoRouter router, {
@@ -80,6 +80,7 @@ Future<ProviderContainer> pumpPremium(
   bool? premium,
   Size size = const Size(393, 852),
   Locale? locale,
+  List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -89,6 +90,7 @@ Future<ProviderContainer> pumpPremium(
     overrides: [
       authProvider.overrideWith(() => FakeAuth(loggedIn)),
       premiumStatusProvider.overrideWithValue(premium),
+      ...overrides,
     ],
   );
   addTearDown(container.dispose);

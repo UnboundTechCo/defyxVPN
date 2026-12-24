@@ -14,6 +14,7 @@ import 'package:defyx_vpn/app/router/app_shell.dart';
 import 'package:defyx_vpn/app/router/page_transitions.dart';
 import 'package:defyx_vpn/app/router/premium_route.dart';
 import 'package:defyx_vpn/app/router/safe_back_button_dispatcher.dart';
+import 'package:defyx_vpn/app/router/top_page.dart';
 
 /// [routerProvider]'s router for MaterialApp.router, behind a
 /// [SafeBackButtonDispatcher].
@@ -98,12 +99,12 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
 });
 
-final routeInformationProvider =
-    ChangeNotifierProvider<GoRouteInformationProvider>(
-      (ref) => ref.watch(routerProvider).routeInformationProvider,
-    );
+/// The page on top of [routerProvider]'s router, after go, push and pop.
+final topPageProvider = ChangeNotifierProvider<TopPage>(
+  (ref) => TopPage(ref.watch(routerProvider)),
+);
 
-/// What [currentRouteProvider] is in the app: the router's location.
+/// What [currentRouteProvider] is in the app: the page on top.
 final currentRouteOverride = currentRouteProvider.overrideWith(
-  (ref) => ref.watch(routeInformationProvider).value.uri.toString(),
+  (ref) => ref.watch(topPageProvider).location,
 );
