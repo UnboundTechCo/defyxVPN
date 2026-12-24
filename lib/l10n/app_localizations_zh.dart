@@ -1041,6 +1041,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insightsCheckLocation => '位置已隐藏';
 
   @override
+  String get insightsCheckSameCountry => '与你在同一国家';
+
+  @override
   String get insightsCheckDnsActive => 'DNS 已生效';
 
   @override
@@ -1057,6 +1060,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get insightsCheckUnknown => '尚未检查';
+
+  @override
+  String get insightsCheckMeasuring => '正在检查';
 
   @override
   String insightsActivityDays(int days) {
@@ -1111,7 +1117,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get insightsShieldInfo =>
-      '当你已连接且所有能检测的项目都通过时，它是绿色的；未连接或有检查未通过时，它是琥珀色的。点击某项检查即可了解它的含义。';
+      '当你已连接且没有检查未通过时，它是绿色的；未连接或有检查未通过时，它是琥珀色的。点击某项检查即可了解它的含义。';
 
   @override
   String get insightsCheckInfoConnected => '你的流量经过 Defyx 的加密隧道，你所在的网络无法读取或篡改它。';
@@ -1126,6 +1132,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get insightsCheckInfoLocation => '网站看到的是另一个国家，而不是你所在的国家。';
+
+  @override
+  String get insightsCheckInfoSameCountry =>
+      'VPN 服务器就在你所在的国家。网站看到的是它的地址，而不是你的，但看到的仍是同一个国家。换成其他国家的服务器，这一点也能隐藏。';
 
   @override
   String get insightsCheckInfoIpHidden => '网站看到的是 VPN 的地址，而不是你自己的。';

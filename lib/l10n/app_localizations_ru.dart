@@ -1109,6 +1109,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get insightsCheckLocation => 'Местоположение скрыто';
 
   @override
+  String get insightsCheckSameCountry => 'Та же страна, что у вас';
+
+  @override
   String get insightsCheckDnsActive => 'DNS работает';
 
   @override
@@ -1125,6 +1128,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get insightsCheckUnknown => 'ещё не проверено';
+
+  @override
+  String get insightsCheckMeasuring => 'проверяется';
 
   @override
   String insightsActivityDays(int days) {
@@ -1182,7 +1188,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get insightsShieldInfo =>
-      'Он зелёный, когда вы подключены и все проверки, которые удалось выполнить, пройдены, и жёлтый, когда вы не подключены или проверка не пройдена. Нажмите на проверку, чтобы узнать, что она значит.';
+      'Он зелёный, когда вы подключены и ни одна проверка не провалена, и жёлтый, когда вы не подключены или какая-то проверка провалена. Нажмите на проверку, чтобы узнать, что она значит.';
 
   @override
   String get insightsCheckInfoConnected =>
@@ -1199,6 +1205,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get insightsCheckInfoLocation =>
       'Сайты видят другую страну, а не ту, где вы находитесь.';
+
+  @override
+  String get insightsCheckInfoSameCountry =>
+      'VPN-сервер находится в вашей стране. Сайты видят его адрес, а не ваш, но страна остаётся той же. Сервер в другой стране скроет и её.';
 
   @override
   String get insightsCheckInfoIpHidden => 'Сайты видят адрес VPN, а не ваш.';

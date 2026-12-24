@@ -1099,6 +1099,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insightsCheckLocation => 'Location is hidden';
 
   @override
+  String get insightsCheckSameCountry => 'Same country as you';
+
+  @override
   String get insightsCheckDnsActive => 'DNS is active';
 
   @override
@@ -1115,6 +1118,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insightsCheckUnknown => 'not checked yet';
+
+  @override
+  String get insightsCheckMeasuring => 'still checking';
 
   @override
   String insightsActivityDays(int days) {
@@ -1172,7 +1178,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insightsShieldInfo =>
-      'It turns green when you\'re connected and every check that could be measured passed, and amber when you\'re not connected or a check failed. Tap a check to see what it means.';
+      'It turns green when you\'re connected and no check failed, and amber when you\'re not connected or a check failed. Tap a check to see what it means.';
 
   @override
   String get insightsCheckInfoConnected =>
@@ -1189,6 +1195,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get insightsCheckInfoLocation =>
       'Websites see a different country than the one you\'re in.';
+
+  @override
+  String get insightsCheckInfoSameCountry =>
+      'The VPN server is in your own country. Websites see its address, not yours, but they still see the same country. A server in another country hides that too.';
 
   @override
   String get insightsCheckInfoIpHidden =>

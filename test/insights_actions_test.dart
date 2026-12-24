@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
 import 'package:defyx_vpn/features/insights/data/usage_history_store.dart';
 import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
-import 'package:defyx_vpn/features/insights/presentation/widgets/pulse.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/check_spinner.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:flutter/material.dart' show Dialog;
 import 'package:flutter_test/flutter_test.dart';
@@ -18,7 +18,7 @@ void main() {
   Finder check(String name, String state) =>
       find.bySemanticsLabel('$name: $state');
 
-  testWidgets('the location check pulses while the exit country loads', (
+  testWidgets('the location check turns while the exit country loads', (
     tester,
   ) async {
     await pumpInsights(
@@ -30,11 +30,8 @@ void main() {
         flagProvider.overrideWith((ref) => Completer<String>().future),
       ],
     );
-    final pulsing = tester
-        .widgetList<Pulse>(find.byType(Pulse))
-        .where((p) => p.active);
-    expect(pulsing, hasLength(1));
-    expect(check('Location is hidden', 'not checked yet'), findsOneWidget);
+    expect(find.byType(CheckSpinner), findsOneWidget);
+    expect(check('Location is hidden', 'still checking'), findsOneWidget);
   });
 
   // toastification is global and keeps its overlay, so Cancel and Confirm
