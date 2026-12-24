@@ -14,7 +14,7 @@ description: |
   From the Snap Store it can do that on GNOME, the default desktop of
   Ubuntu. On KDE or XFCE, the .deb, .rpm or AppImage from GitHub Releases
   sets it there too.
-license: Proprietary
+license: GPL-3.0-only
 website: https://unboundtech.de/defyx/download
 contact: https://unboundtech.de/defyx/contact
 issues: https://github.com/UnboundTechCo/defyxVPN/issues

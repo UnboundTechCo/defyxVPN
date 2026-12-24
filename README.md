@@ -82,7 +82,7 @@ The app is written in Flutter. The part that gets past blocking is [DXcore](http
 
 ## Development
 
-The current code is on the [`dev`](https://github.com/UnboundTechCo/defyxVPN/tree/dev) branch. `main` gets it later. This section is for our team and for people who have our permission to work on the code, see [License](#license).
+The current code is on the [`dev`](https://github.com/UnboundTechCo/defyxVPN/tree/dev) branch. `main` gets it later.
 
 DXcore's binaries aren't public, so you can't build a working app from this repository alone. The Dart code, its tests and the checks below run without them. You need Flutter 3.47.6, the version our CI uses.
 
@@ -125,14 +125,18 @@ Read more: [Architecture](https://github.com/UnboundTechCo/defyxVPN/blob/dev/doc
 - **Account, connection or billing:** [Defyx Support](https://unboundtech.de/defyx/contact)
 - **Bugs and ideas:** [GitHub Issues](https://github.com/UnboundTechCo/defyxVPN/issues)
 - **Security problems:** please don't open a public issue. [Report them privately on GitHub](https://github.com/UnboundTechCo/defyxVPN/security/advisories/new) or write to [security@defyxvpn.com](mailto:security@defyxvpn.com).
-- **Code changes:** [open an issue](https://github.com/UnboundTechCo/defyxVPN/issues) first, so we can agree on the change and give you permission to work on it.
+- **Code changes:** [open an issue](https://github.com/UnboundTechCo/defyxVPN/issues) first, so we can agree on the change before you build it.
 - **News:** [Telegram](https://t.me/defyxvpn) · [X](https://x.com/defyxvpn) · [Instagram](https://instagram.com/defyxvpn)
 
 ## License
 
-Defyx VPN is **not open source**. You're welcome to read and review the code here. To copy, change, build, publish or sell any part of it, you need our written permission first: write to [legal@unboundtech.de](mailto:legal@unboundtech.de) and tell us what you'd like to use and what for.
+The Defyx VPN client is open source under the [GNU General Public License, version 3](LICENSE) (GPL-3.0-only). You may use, change and share it, but if you publish your own version, you have to release its source code under the same license.
 
-The full terms are in [LICENSE](LICENSE). Versions we published under the MIT License stay under it, see [NOTICE](NOTICE). [DXcore](https://github.com/UnboundTechCo/DXcore) is separate and closed source.
+- **Other terms:** to use the code in something that isn't GPL-3.0, ask us first at [legal@unboundtech.de](mailto:legal@unboundtech.de).
+- **Name and logo:** the license doesn't cover the names Defyx and DXcore or our logos. Give your own version a different name and icon.
+- **Earlier versions:** what we published under the MIT License stays under it, see [NOTICE](NOTICE).
+
+[DXcore](https://github.com/UnboundTechCo/DXcore) is separate and closed source.
 
 ---
 

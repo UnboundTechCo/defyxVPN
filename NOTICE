@@ -1,15 +1,22 @@
 Defyx VPN
 Copyright (c) 2025-2026 UnboundTech UG (haftungsbeschränkt)
 
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License, version 3, as published by the
+Free Software Foundation. It comes without any warranty. See the LICENSE file.
+
+The license gives no right to use the names "Defyx" and "DXcore" or the Defyx
+logos and app icons.
+
+Third-party components keep their own licenses.
+
 
 Earlier code under the MIT License
 ----------------------------------
 
 Versions of this repository whose LICENSE file is the MIT License stay under
 that license. Code from those versions, including code from outside
-contributors, is still part of the current version. The notice below belongs
-to that earlier code and covers nothing else. The current version as a whole is
-under the terms in the LICENSE file.
+contributors, is still part of the current version. This is its notice:
 
 MIT License
 
@@ -32,11 +39,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-
-Third-party components
-----------------------
-
-Third-party components keep their own licenses. The Flutter packages are listed
-in pubspec.yaml, and the components in DXcore at
-https://github.com/UnboundTechCo/DXcore#third-party-licenses
