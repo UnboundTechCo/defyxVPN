@@ -27,7 +27,7 @@ class PremiumTopUp extends StatefulWidget {
 }
 
 class _PremiumTopUpState extends State<PremiumTopUp> {
-  final List<int> _amountOptions = [1, 2, 3, 5, 10];
+  final List<int> _amountOptions = [1, 2, 3, 5, 10, 25, 50];
   int? _selectedAmount;
   bool _isProcessing = false;
 

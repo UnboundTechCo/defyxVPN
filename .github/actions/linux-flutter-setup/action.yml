@@ -1,0 +1,111 @@
+name: "Set up the Linux build"
+description: "Flutter, .env, DXcore and the system packages a Linux build needs, set to one build type"
+
+# Shared by linux.yml (GitHub files) and snap.yml (Snap Store), which differ
+# only in the build type and in what they package afterwards.
+
+inputs:
+  secret_blob:
+    description: "toJson(secrets), for the .env"
+    required: true
+  var_blob:
+    description: "toJson(vars), for the .env"
+    required: true
+  dxcore_token:
+    description: "Token with read access to the DXcore release"
+    required: true
+  build_type:
+    description: "GlobalVars.appBuildType of this build, such as github or snapStore"
+    required: true
+  extra_packages:
+    description: "More apt packages, separated by spaces"
+    default: ""
+
+outputs:
+  version:
+    description: "App version (without +build)"
+    value: ${{ steps.get_version.outputs.version }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Flutter
+      uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+      with:
+        flutter-version: "3.47.6"
+        channel: "stable"
+        architecture: "x64"
+
+    - name: Verify Flutter version
+      shell: bash
+      run: |
+        flutter --version
+        dart --version
+        flutter doctor --verbose
+
+    - name: Get dependencies
+      shell: bash
+      run: flutter pub get
+
+    - name: Get app version
+      id: get_version
+      uses: ./.github/actions/get-version
+
+    - name: Generate .env
+      uses: ./.github/actions/create-env
+      with:
+        secret_blob: ${{ inputs.secret_blob }}
+        var_blob: ${{ inputs.var_blob }}
+        os_name: "linux"
+
+    - name: Download DXcore-linux.zip
+      uses: ./.github/actions/fetch-dxcore
+      with:
+        asset: DXcore-linux.zip
+        path: DXcore-linux.zip
+        token: ${{ inputs.dxcore_token }}
+
+    - name: Unpack Linux Framework
+      shell: bash
+      run: |
+        unzip -o DXcore-linux.zip -d linux/runner
+        mv linux/runner/build/linux/* linux/runner/
+        rm -rf linux/runner/build
+        rm DXcore-linux.zip
+        ls -la linux/runner
+
+    - name: Enable Linux Desktop support
+      shell: bash
+      run: flutter config --enable-linux-desktop
+
+    - name: Install Linux build dependencies
+      shell: bash
+      env:
+        EXTRA_PACKAGES: ${{ inputs.extra_packages }}
+      run: |
+        sudo apt-get update
+        # shellcheck disable=SC2086 # one package per word
+        sudo apt-get install -y \
+          clang \
+          cmake \
+          ninja-build \
+          pkg-config \
+          libgtk-3-dev \
+          liblzma-dev \
+          libayatana-appindicator3-dev \
+          libgstreamer1.0-dev \
+          libgstreamer-plugins-base1.0-dev \
+          libsecret-1-dev \
+          $EXTRA_PACKAGES
+
+    # Without this a build keeps the default (appStore): the update button
+    # opens the App Store link and the usage count reports the channel as
+    # other.
+    - name: Set build type
+      shell: bash
+      env:
+        BUILD_TYPE: ${{ inputs.build_type }}
+      run: |
+        [[ $BUILD_TYPE =~ ^[A-Za-z]+$ ]] || { echo "::error::build_type '$BUILD_TYPE' is not a name"; exit 1; }
+        sed -i "s/appBuildType = '[^']*'/appBuildType = '$BUILD_TYPE'/" lib/core/config/global_vars.dart
+        grep -q "appBuildType = '$BUILD_TYPE'" lib/core/config/global_vars.dart

@@ -18,6 +18,10 @@ CI.
 | Windows (GitHub) | `windows.yml` | Called by `build.yml` | Portable zip and Inno Setup installer |
 | Windows Store | `windows-store.yml` | Called by `build.yml` | MSIX, optional Partner Center submission |
 | Linux | `linux.yml` | Called by `build.yml` | AppImage, `.deb`, `.rpm` via fastforge |
+| Snap | `snap.yml` | Called by `build.yml` | Snap Store package (`snap/snapcraft.yaml`) |
+| Snap Store | `snap-store.yml` | Called by `build.yml` when it publishes | Uploads the snap: pre-releases to `beta`, releases to `candidate` |
+| TestFlight | `testflight.yml` | Called by `build.yml` when it publishes, once for iOS and once for macOS | Uploads the IPA or `.pkg` to TestFlight |
+| Report failure | `report-failure.yml` | Called by `build.yml` when a run on `release` or `pre-release` fails | Posts the failed jobs to Telegram |
 | GitHub release | `github-release.yml` | Called by `build.yml` on `release` | Publishes the GitHub release as a pre-release (not latest) with the APKs, Windows and Linux files |
 | Telegram | `telegram.yml` | Called by `build.yml` | Posts the build files to the Telegram channel |
 
@@ -38,8 +42,8 @@ flowchart TD
     V -- yes --> L{lock pins newest DXcore?}
     L -- no --> PR[dxcore-lock: open/refresh PR<br/>'ci: pin DXcore rX.Y.Z' into this branch<br/>nothing is built, nothing tagged]
     PR -->|merge = push of the same version| B
-    L -- yes --> T[tag the version] --> AND[android] & IOS[ios] & MAC[macos] & WIN[windows] & WS[windows-store] & LIN[linux]
-    AND & IOS & MAC & WIN & WS & LIN --> PUB[one upload job per destination]
+    L -- yes --> T[tag the version] --> AND[android] & IOS[ios] & MAC[macos] & WIN[windows] & WS[windows-store] & LIN[linux] & SNAP[snap]
+    AND & IOS & MAC & WIN & WS & LIN & SNAP --> PUB[one upload job per destination]
 ```
 
 1. Run **Release a New Version** on the `release` branch and pick
@@ -67,6 +71,7 @@ it behaves as if `publish` were on.
 | android, windows, linux | lock is current | never themselves; they only produce artifacts |
 | ios, macos | lock is current | `publish` (or push) **and** the version tag is new → TestFlight |
 | windows-store | lock is current | never itself; `promote.yml` sends its package to Partner Center |
+| snap | lock is current | never itself; `snap-store` uploads it: `candidate` from `release`, `beta` from `pre-release`. Moving it on to `stable` is done in the Snapcraft dashboard |
 | release | `publish` (or push) | new tag → tag, GitHub release published as a pre-release (not latest), Play internal release (live). Existing tag → replaces the pre-release's assets until it is promoted |
 | release-to-telegram | `publish` (or push) **and** tag is new | always, when it runs |
 
@@ -106,6 +111,7 @@ version) and the run publishes to:
 | --- | --- |
 | Google Play | `internal` (phone) and `tv:internal`, rolled out live (`status: completed`), as on `release`, also while Play reviews a production release (a warning says Play may start that review again) |
 | TestFlight | iOS and macOS builds, for testers; nothing is submitted for review |
+| Snap Store | the `beta` channel (`snap install defyx-vpn --beta`) |
 | Telegram | the usual post, with the version as `vX.Y.Z-pre.<n> (pre-release for testers)` |
 
 Neither GitHub releases nor the Microsoft Store get a pre-release. A push that doesn't qualify
@@ -241,6 +247,9 @@ Under `.github/actions`:
   keys.
   The secrets reach `writer.js` through temporary files, because together
   they are over Linux's 128 KB limit for one environment variable.
+- **`linux-flutter-setup`**: Flutter, `.env`, DXcore and the apt packages
+  of a Linux build, with `appBuildType` set to the given build type. Shared by
+  `linux.yml` (`github`) and `snap.yml` (`snapStore`).
 - **`apple-signing`**: imports the Apple Distribution certificate (and, for
   macOS, the Mac Installer certificate) into a temporary keychain, installs
   the App Store provisioning profiles for the app, the PacketTunnel extension
@@ -314,13 +323,25 @@ publishing-hold option copied from the last published submission.
 
 ### Linux (`linux.yml`, ubuntu-24.04)
 
-Sets `appBuildType = 'github'`, installs GTK/GStreamer/appindicator build
-dependencies, `appimagetool` and `rpm`, then runs **fastforge 0.6.12**
+Uses `linux-flutter-setup` with `appBuildType = 'github'` (plus `rpm`,
+`libfuse2` and `plocate`), installs `appimagetool`, then runs **fastforge 0.6.12**
 (`release --name=production`). Before running it patches three bugs in
 fastforge's dependencies in the pub cache: lost shell output in
 `unified_distributor`, stack traces in the AppImage maker, and the RPM
 `%install` working directory. Outputs are renamed `DefyxVPN-Linux.AppImage`,
 `.deb` and `.rpm`. Artifact: `linux-release`. No provenance attestation.
+
+### Snap (`snap.yml`, ubuntu-24.04)
+
+Uses `linux-flutter-setup` with `appBuildType = 'snapStore'`, runs
+`flutter build linux --release` and packs that bundle with
+`snapcore/action-build` (`snap/snapcraft.yaml`: core24, GNOME extension,
+strict confinement). The `snapStore` build type has no in-app updater, as
+the store updates the app, and its usage count goes out as channel `other`.
+In the sandbox the system proxy is set through `gsettings` only (GNOME); the
+KDE, XFCE, systemd and Firefox steps of `proxy_manager.cpp` don't reach the
+host. Artifact: `snap-store` (`DefyxVPN-Linux.snap`), with provenance
+attestation.
 
 ## Publishing
 
@@ -337,6 +358,13 @@ fastforge's dependencies in the pub cache: lost shell output in
 
 iOS and macOS are not part of it; their TestFlight uploads happen inside
 `ios.yml` and `macos.yml`, which have the macOS runner they need.
+
+### `snap-store.yml`
+
+Uploads the `snap-store` artifact with `snapcore/action-publish` and
+releases it to the channel `build.yml` gives. Without the
+`SNAPCRAFT_STORE_CREDENTIALS` secret it only warns, so runs stay green
+until the store account is set up.
 
 ### `telegram.yml`
 

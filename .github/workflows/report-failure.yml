@@ -1,0 +1,50 @@
+name: Report failure to Telegram
+
+# Tells the team when a build.yml run on release or pre-release fails, so
+# someone re-runs or fixes it. build.yml calls this only then. After
+# "Re-run failed jobs" it runs again, and stays quiet once the jobs pass. It
+# posts to the build chat, or to TELEGRAM_ALERT_CHAT_ID when that secret is
+# set.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: "The version tag of the run, if any"
+        type: string
+        default: ""
+    secrets:
+      TELEGRAM_BOT_TOKEN:
+        required: true
+      TELEGRAM_CHAT_ID:
+        required: true
+      TELEGRAM_ALERT_CHAT_ID:
+        required: false
+
+permissions:
+  actions: read # the jobs of this run
+
+jobs:
+  report:
+    name: Send the failed jobs to Telegram
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Send the failed jobs to Telegram
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BOT: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_ALERT_CHAT_ID || secrets.TELEGRAM_CHAT_ID }}
+          TAG: ${{ inputs.tag }}
+          TRACK: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          failed=$(gh api --paginate "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" \
+            --jq '.jobs[] | select(.conclusion == "failure") | "• " + .name')
+          url="$GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID"
+          text=$(printf '❌ Defyx%s: the %s run failed (attempt %s).\n\n%s\n\nFix the cause, or open the run and choose Re-run failed jobs:\n%s' \
+            "${TAG:+ $TAG}" "$TRACK" "$GITHUB_RUN_ATTEMPT" "${failed:-See the run.}" "$url")
+          curl -sS --fail-with-body -o "$RUNNER_TEMP/telegram.json" -X POST "https://api.telegram.org/bot$BOT/sendMessage" \
+            --data-urlencode "chat_id=$CHAT" --data-urlencode "text=$text" \
+            --data-urlencode "disable_web_page_preview=true" || { cat "$RUNNER_TEMP/telegram.json"; exit 1; }
