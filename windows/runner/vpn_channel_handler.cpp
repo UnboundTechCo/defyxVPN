@@ -32,6 +32,15 @@ void DeleteDirectoryContentsRecursive(const std::wstring& dir) {
   FindClose(find_handle);
 }
 
+std::string WideToUtf8(const std::wstring& w) {
+  if (w.empty()) return std::string();
+  int size = WideCharToMultiByte(CP_UTF8, 0, w.c_str(), -1, nullptr, 0, nullptr, nullptr);
+  if (size <= 0) return std::string();
+  std::string out(size - 1, '\0');
+  WideCharToMultiByte(CP_UTF8, 0, w.c_str(), -1, out.data(), size - 1, nullptr, nullptr);
+  return out;
+}
+
 std::wstring Utf8ToWide(std::string_view utf8) {
   if (utf8.empty()) {
     return {};
@@ -486,15 +495,6 @@ void VPNChannelHandler::SetupMethodChannel() {
           } else {
             shared_dir_w = L"C:\\Windows\\Temp\\DefyxVPN\\defyx";
           }
-          auto WideToUtf8 = [](const std::wstring& w) -> std::string {
-            if (w.empty()) return std::string();
-            int size = WideCharToMultiByte(CP_UTF8, 0, w.c_str(), -1, nullptr, 0, nullptr, nullptr);
-            if (size <= 0) return std::string();
-            std::string out;
-            out.resize(size - 1);
-            WideCharToMultiByte(CP_UTF8, 0, w.c_str(), -1, out.data(), size - 1, nullptr, nullptr);
-            return out;
-          };
           result->Success(flutter::EncodableValue(WideToUtf8(shared_dir_w)));
           return;
         }
@@ -557,15 +557,6 @@ void VPNChannelHandler::SetupMethodChannel() {
               CreateDirectoryW(L"C:\\Windows\\Temp\\DefyxVPN\\defyx", NULL);
             }
 
-            auto WideToUtf8 = [](const std::wstring& w) -> std::string {
-              if (w.empty()) return std::string();
-              int size = WideCharToMultiByte(CP_UTF8, 0, w.c_str(), -1, nullptr, 0, nullptr, nullptr);
-              if (size <= 0) return std::string();
-              std::string out;
-              out.resize(size - 1);
-              WideCharToMultiByte(CP_UTF8, 0, w.c_str(), -1, out.data(), size - 1, nullptr, nullptr);
-              return out;
-            };
             auto cache_dir = WideToUtf8(cache_dir_w);
 
             dxcore_->StartVPN(cache_dir, flow, pattern, deep_scan, health_check);
@@ -591,6 +582,15 @@ void VPNChannelHandler::SetupMethodChannel() {
             }
           }
           result->Success(flutter::EncodableValue(switching));
+          return;
+        }
+
+        if (method == "networkChanged") {
+          if (call.arguments() && std::holds_alternative<flutter::EncodableMap>(*call.arguments())) {
+            dxcore_->NetworkChanged(
+                get_string_arg(std::get<flutter::EncodableMap>(*call.arguments()), "link"));
+          }
+          result->Success(flutter::EncodableValue(true));
           return;
         }
 

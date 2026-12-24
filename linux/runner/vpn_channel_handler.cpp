@@ -795,14 +795,13 @@ void VPNChannelHandler::HandleMethodCall(FlMethodChannel *channel,
         {
             const bool switching = defyx_core::Move(method);
             if (switching)
-            {
-                {
-                    std::lock_guard<std::mutex> lock(self->status_mutex_);
-                    self->vpn_status_ = "connecting";
-                }
-
-            }
+                self->SetVPNStatus("connecting");
             FinishWithBool(method_call, switching);
+        }
+        else if (strcmp(method, "networkChanged") == 0)
+        {
+            defyx_core::NetworkChanged(LookupString(fl_method_call_get_args(method_call), "link"));
+            FinishWithBool(method_call, true);
         }
         else if (strcmp(method, "stopVPN") == 0)
         {

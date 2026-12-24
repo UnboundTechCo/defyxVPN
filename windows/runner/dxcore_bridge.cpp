@@ -56,7 +56,6 @@ bool DXCoreBridge::Load() {
   ok &= load(pGetCachedFlowLine_, "WinGetCachedFlowLine");
   ok &= load(pDecodeAndVerifyFlowline_, "WinDecodeAndVerifyFlowline");
   ok &= load(pSetCacheDir_, "WinSetCacheDir");
-  // ok &= load(pSetConnectionMethod_, "WinSetConnectionMethod");
   ok &= load(pFreeString_, "WinFreeString");
   ok &= load(pSetSystemProxy_, "WinSetSystemProxy");
   ok &= load(pResetSystemProxy_, "WinResetSystemProxy");
@@ -69,6 +68,7 @@ bool DXCoreBridge::Load() {
   load(pGetTunnelDNS_, "WinGetTunnelDNS");
   load(pSetTunnelDNS_, "WinSetTunnelDNS");
   moves_.Load(lib_);
+  load(pNetworkChanged_, "WinNetworkChanged");
   load(pSecurityReport_, "WinSecurityReport");
   ok &= load(pLogin_, "WinLogin");
   ok &= load(pLoginByCode_, "WinLoginByCode");
@@ -122,8 +122,7 @@ void DXCoreBridge::StartVPN(const std::string& cache_dir,
   if (pStartVPN_) pStartVPN_(cache_dir.c_str(), flow_line.c_str(), pattern.c_str(), deepScan, healthCheck);
 }
 
-int DXCoreBridge::StopVPN() { return 
-  pStopVPN_ ? pStopVPN_() : 0; }
+int DXCoreBridge::StopVPN() { return pStopVPN_ ? pStopVPN_() : 0; }
 
 bool DXCoreBridge::Move(const std::string& method) const { return lib_ && moves_.Move(method); }
 

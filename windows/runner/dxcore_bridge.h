@@ -29,6 +29,12 @@ class DXCoreBridge {
   int StopVPN();
   // Starts one of the user's moves (CoreMoves); true when the core started it.
   bool Move(const std::string& method) const;
+  // Tells the core the device moved to another network: "wifi", "cellular",
+  // "ethernet", or "none" without a network. A DLL too old to be told learns
+  // of it at the next connect.
+  void NetworkChanged(const std::string& link) const {
+    if (lib_ && pNetworkChanged_) pNetworkChanged_(link.c_str());
+  }
   int StartTunnel();
   void SetSplitTunnel(const std::string& mode, const std::string& rules,
                       const std::string& apps);
@@ -66,6 +72,7 @@ class DXCoreBridge {
   using WinSecurityReport_t = const char* (*)();
   using WinStartVPN_t = void (*)(const char*, const char*, const char*, int, int);
   using WinStopVPN_t = int (*)();
+  using WinNetworkChanged_t = void (*)(const char*);
   using WinStartTunnel_t = int (*)();
   using WinSetSplitTunnel_t = void (*)(const char*, const char*, const char*);
   using WinStopTunnel_t = void (*)();
@@ -94,6 +101,7 @@ class DXCoreBridge {
   WinStartVPN_t pStartVPN_ = nullptr;
   WinStopVPN_t pStopVPN_ = nullptr;
   CoreMoves moves_;
+  WinNetworkChanged_t pNetworkChanged_ = nullptr;
   WinStartTunnel_t pStartTunnel_ = nullptr;
   WinSetSplitTunnel_t pSetSplitTunnel_ = nullptr;
   WinStopTunnel_t pStopTunnel_ = nullptr;

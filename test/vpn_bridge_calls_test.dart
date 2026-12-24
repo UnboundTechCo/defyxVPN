@@ -38,6 +38,7 @@ void main() {
     await bridge.getFlowLine('t');
     await bridge.loginByCode('c', '{}');
     await bridge.getAppIcon('pkg');
+    await bridge.networkChanged('wifi');
     expect(calls.map((c) => [c.method, c.arguments]), [
       [
         'connect',
@@ -68,6 +69,10 @@ void main() {
         'getAppIcon',
         {'packageName': 'pkg'},
       ],
+      [
+        'networkChanged',
+        {'link': 'wifi'},
+      ],
     ]);
   });
 
@@ -87,6 +92,7 @@ void main() {
     expect(await bridge.verifyGateway(), isFalse);
     expect(await bridge.getSigningCertificates(), isEmpty);
     expect(await bridge.getAppIcon('pkg'), isNull);
+    await bridge.networkChanged('wifi');
     expect(await bridge.getLastTunnelError(), isNull);
     expect(bridge.getPing(), throwsA(isA<PlatformException>()));
   });

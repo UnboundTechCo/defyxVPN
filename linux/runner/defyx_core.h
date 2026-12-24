@@ -14,6 +14,9 @@ bool StopVPN();
 // whether method names one, and starting it; true when the core started it.
 bool IsMove(const std::string& method);
 bool Move(const std::string& method);
+// Tells the core the device moved to another network (core_network.cpp):
+// "wifi", "cellular", "ethernet", or "none" without a network.
+void NetworkChanged(const std::string& link);
 void StartTun2Socks(long long fd, const std::string& addr);
 void StopTun2Socks();
 

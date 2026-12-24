@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:defyx_vpn/app/app_frame.dart';
@@ -8,6 +9,7 @@ import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/insights/application/usage_recorder.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn.dart';
+import 'package:defyx_vpn/features/vpn/data/desktop/desktop_network_watch.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
 import 'package:defyx_vpn/core/l10n/language_provider.dart';
 import 'package:defyx_vpn/core/platform/haptics_provider.dart';
@@ -53,6 +55,7 @@ class _AppState extends ConsumerState<App> {
     // Native tray actions call back into Flutter over the VPN method channel.
     if (!kIsWeb && (Platform.isWindows || Platform.isLinux)) {
       DesktopPlatformHandler.initialize();
+      unawaited(DesktopNetworkWatch.start());
     }
     // Keeps crash reports' custom keys and log lines current.
     CrashContext.attach(ref);
