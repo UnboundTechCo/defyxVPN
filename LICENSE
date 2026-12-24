@@ -1,21 +1,56 @@
-MIT License
+Defyx VPN License
 
-Copyright (c) 2025 UnboundTechCo
+Copyright (c) 2025-2026 UnboundTech UG (haftungsbeschränkt), Berlin, Germany.
+All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+The source code in this repository is public so that anyone can read and
+review it. It is not open source. If you want to copy it, ask us first.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+
+1. What needs our permission
+
+You need written permission from UnboundTech UG (haftungsbeschränkt) before you
+do any of the following with this software or any part of it:
+
+  - copy it
+  - change it, build it, or make something based on it
+  - publish, distribute, sublicense, rent or sell it, as source code or as an
+    app
+  - use it in another product or service, paid or free
+
+To ask, write to legal@unboundtech.de. Say who you are, which part you want to
+use and what for. Permission counts only in writing; an email from us is
+enough. If we don't answer, you don't have permission.
+
+
+2. What you may do without asking
+
+  - Read and review the source code in this repository.
+  - View and fork this repository on GitHub, as far as GitHub's Terms of
+    Service allow every GitHub user to do that.
+  - Install and use the official Defyx apps, under the Defyx Terms:
+    https://unboundtech.de/defyx/terms-and-conditions
+
+
+3. Names and logos
+
+This license gives you no right to use the names "Defyx" and "DXcore", or the
+Defyx logos, app icons and artwork.
+
+
+4. Parts with their own license
+
+Third-party components keep their own licenses, and so does code that was
+published in this repository under the MIT License. Nothing here limits the
+rights those licenses give you. See the NOTICE file.
+
+
+5. No warranty
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. TO THE EXTENT THE LAW
+ALLOWS, THE AUTHORS AND COPYRIGHT HOLDERS ARE NOT LIABLE FOR ANY CLAIM, DAMAGES
+OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.

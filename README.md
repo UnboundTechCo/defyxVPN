@@ -82,7 +82,7 @@ The app is written in Flutter. The part that gets past blocking is [DXcore](http
 
 ## Development
 
-The current code is on the [`dev`](https://github.com/UnboundTechCo/defyxVPN/tree/dev) branch. `main` gets it later.
+The current code is on the [`dev`](https://github.com/UnboundTechCo/defyxVPN/tree/dev) branch. `main` gets it later. This section is for our team and for people who have our permission to work on the code, see [License](#license).
 
 DXcore's binaries aren't public, so you can't build a working app from this repository alone. The Dart code, its tests and the checks below run without them. You need Flutter 3.47.6, the version our CI uses.
 
@@ -125,11 +125,14 @@ Read more: [Architecture](https://github.com/UnboundTechCo/defyxVPN/blob/dev/doc
 - **Account, connection or billing:** [Defyx Support](https://unboundtech.de/defyx/contact)
 - **Bugs and ideas:** [GitHub Issues](https://github.com/UnboundTechCo/defyxVPN/issues)
 - **Security problems:** please don't open a public issue. [Report them privately on GitHub](https://github.com/UnboundTechCo/defyxVPN/security/advisories/new) or write to [security@defyxvpn.com](mailto:security@defyxvpn.com).
+- **Code changes:** [open an issue](https://github.com/UnboundTechCo/defyxVPN/issues) first, so we can agree on the change and give you permission to work on it.
 - **News:** [Telegram](https://t.me/defyxvpn) · [X](https://x.com/defyxvpn) · [Instagram](https://instagram.com/defyxvpn)
 
 ## License
 
-The Defyx VPN client is open source under the [MIT License](LICENSE). [DXcore](https://github.com/UnboundTechCo/DXcore) is separate and closed source.
+Defyx VPN is **not open source**. You're welcome to read and review the code here. To copy, change, build, publish or sell any part of it, you need our written permission first: write to [legal@unboundtech.de](mailto:legal@unboundtech.de) and tell us what you'd like to use and what for.
+
+The full terms are in [LICENSE](LICENSE). Versions we published under the MIT License stay under it, see [NOTICE](NOTICE). [DXcore](https://github.com/UnboundTechCo/DXcore) is separate and closed source.
 
 ---
 
