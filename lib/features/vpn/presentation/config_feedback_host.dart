@@ -95,6 +95,7 @@ class _ToastPrompt implements FeedbackPrompt {
   _ToastPrompt(this._item);
   final ToastificationItem _item;
 
+  // The host goes with the main screen, and may ask for this then.
   @override
-  void dismiss() => toastification.dismiss(_item);
+  void dismiss() => ToastUtil.dismissLater(_item);
 }

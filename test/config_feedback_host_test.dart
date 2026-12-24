@@ -34,10 +34,13 @@ Future<ProviderContainer> _pump(
   WidgetTester tester, {
   Map<String, Object> method = const {'label': 'Warp', 'enabled': true},
   RecordedAnalytics? analytics,
+  ValueNotifier<bool>? hostShown,
 }) async {
   tester.view.physicalSize = const Size(393, 852);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  final shown = hostShown ?? ValueNotifier(true);
+  addTearDown(shown.dispose);
   SharedPreferences.setMockInitialValues({});
   final storage = FakeSecureStorage();
   storage.values[flowLineKey] = jsonEncode([method]);
@@ -62,7 +65,14 @@ Future<ProviderContainer> _pump(
           builder: (_, _) => MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(body: ConfigFeedbackHost(analytics: analytics)),
+            home: Scaffold(
+              body: ValueListenableBuilder(
+                valueListenable: shown,
+                builder: (_, shown, _) => shown
+                    ? ConfigFeedbackHost(analytics: analytics)
+                    : const SizedBox.shrink(),
+              ),
+            ),
           ),
         ),
       ),
@@ -108,6 +118,20 @@ void main() {
       ConnectionStatus.disconnected,
     );
     await tester.pumpAndSettle();
+    expect(find.text(_en.configFeedbackQuestion), findsNothing);
+  });
+
+  // The main screen goes (another page, a new language) while it asks: the
+  // toast goes too, without rebuilding the toast list as the tree is locked.
+  testWidgets('leaving the main screen takes the toast away', (tester) async {
+    final hostShown = ValueNotifier(true);
+    await _pump(tester, hostShown: hostShown);
+    await tester.pump(const Duration(seconds: 9));
+    await tester.pumpAndSettle();
+    expect(find.text(_en.configFeedbackQuestion), findsOneWidget);
+    hostShown.value = false;
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     expect(find.text(_en.configFeedbackQuestion), findsNothing);
   });
 }

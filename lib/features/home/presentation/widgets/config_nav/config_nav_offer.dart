@@ -87,7 +87,7 @@ class _ConfigNavOfferState extends ConsumerState<ConfigNavOffer> {
     // is taken down: it goes just after.
     final toast = _toast;
     _toast = null;
-    if (toast != null) Future.microtask(() => toastification.dismiss(toast));
+    if (toast != null) ToastUtil.dismissLater(toast);
     super.dispose();
   }
 

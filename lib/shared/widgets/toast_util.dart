@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/widgets/defyx_toast.dart';
 import 'package:defyx_vpn/shared/widgets/swipe_to_dismiss.dart';
@@ -28,11 +30,19 @@ class ToastUtil {
     ],
   );
 
+  /// Takes [item] away just after the current frame, so it is safe while the
+  /// widget tree is locked: from a `dispose`, or a change Riverpod tells of
+  /// while the screen builds. The toast list rebuilds at once, which the
+  /// framework refuses then.
+  static void dismissLater(ToastificationItem item) =>
+      scheduleMicrotask(() => toastification.dismiss(item));
+
   /// Shows [message] as the app's toast at the top of the screen; with
   /// [actions], such as "Retry", at its end. A tapped action closes it, and
   /// so does a swipe to the left, to the right or upward. The item returned
-  /// lets the caller close it too (`toastification.dismiss`). With a null
-  /// [duration] it stays until one of these closes it.
+  /// lets the caller close it too (`toastification.dismiss`, or
+  /// [dismissLater]). With a null [duration] it stays until one of these
+  /// closes it.
   static ToastificationItem showToast(
     String message, {
     Duration? duration = const Duration(seconds: 5),
