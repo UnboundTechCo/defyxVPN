@@ -1,4 +1,5 @@
 import 'package:defyx_vpn/features/connection_methods/application/flowline_settings_merger.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/built_in_order.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/method_layout.dart';
 import 'package:defyx_vpn/features/settings/application/settings_factory.dart';
 import 'package:defyx_vpn/features/settings/application/settings_text.dart';
@@ -30,7 +31,7 @@ SettingsGroup defaultConnectionMethodGroup(
     connectionItems: defaultConnectionMethods(flowline),
     destinationTitle: text.destinationTitle,
   );
-  return saved == null ? group : group.copyWith(expanded: saved.expanded);
+  return group.copyWith(expanded: saved?.expanded, builtInSorted: false);
 }
 
 /// The [saved] connection method group brought up to date with [flowline].
@@ -62,6 +63,9 @@ SettingsGroup syncedConnectionMethodGroup(
     title: text.connectionMethodTitle,
     items: [...methods, ...navigationItems],
     disabledPlans: MethodLayout.liveDisabledPlans(methods, saved.disabledPlans),
+    builtInSorted:
+        saved.builtInSorted ??
+        builtInSeemSorted(methods, defaultConnectionMethods(flowline)),
   );
   return withMethodsToTry(synced, flowline);
 }
