@@ -11,10 +11,12 @@ import { fakeStore, readyAssets } from './fake_store.mjs'
 
 const pubspec = (version) => ({ content: Buffer.from(`name: defyx\nversion: ${version}\n`).toString('base64') })
 
-test('reads version and build at the tag, and refuses pre-releases', async () => {
+test('reads version and build at a release or pre-release tag', async () => {
   const store = fakeStore({ 'GET /commits/v6.6.2': { sha: 'abc' }, 'GET /contents/pubspec.yaml': pubspec('6.6.2+367') })
   assert.deepEqual(await readRelease(store.client, 'v6.6.2'), { version: '6.6.2', build: 367, sha: 'abc' })
-  await assert.rejects(readRelease(store.client, 'v6.6.6-pre.1'), /not a release tag/)
+  await assert.rejects(readRelease(store.client, 'v6.6.2-beta'), /not a release or pre-release tag/)
+  const pre = fakeStore({ 'GET /commits/v6.8.0-pre.1': { sha: 'def' }, 'GET /contents/pubspec.yaml': pubspec('6.8.0+377') })
+  assert.deepEqual(await readRelease(pre.client, 'v6.8.0-pre.1'), { version: '6.8.0', build: 377, sha: 'def' })
 })
 
 test('makes the pre-release the latest release', async () => {

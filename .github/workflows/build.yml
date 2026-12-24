@@ -25,8 +25,9 @@ name: Android & iOS & macOS & Linux & Windows Build with Store Uploads
 #
 # The pre-release branch is the testers' track. A push is tagged
 # v<version>-pre.<n> and goes out to Google Play's internal tracks (rolled
-# out live), to TestFlight, to the Snap Store's beta channel and to Telegram;
-# never to a GitHub release or the Microsoft Store.
+# out live), to TestFlight, to the Snap Store's beta channel and to Telegram,
+# and its files to a GitHub draft; never to the Microsoft Store. promote.yml
+# sends it on to the beta testers and publishes the draft.
 #
 # On both branches something new publishes only when its version is above
 # the newest release, its build number is above every build published so
@@ -208,6 +209,7 @@ jobs:
     with:
       tag: ${{ needs.plan.outputs.tag }}
       run-id: ${{ needs.plan.outputs.from-run || github.run_id }}
+      draft: ${{ needs.plan.outputs.prerelease == 'true' }}
     permissions:
       contents: write
       actions: read
