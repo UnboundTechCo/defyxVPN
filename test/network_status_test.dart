@@ -1,5 +1,8 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:defyx_vpn/features/vpn/data/desktop/desktop_address.dart';
 import 'package:defyx_vpn/features/vpn/data/network_status.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _FakeBridge implements VpnBridge {
@@ -48,5 +51,57 @@ void main() {
 
   test('the app shares one instance', () {
     expect(identical(NetworkStatus(), NetworkStatus()), isTrue);
+  });
+
+  group('whether there is a network to connect over', () {
+    Future<bool> found(List<ConnectivityResult>? kinds, {bool? address}) =>
+        NetworkStatus.networkFound(
+          () async => kinds ?? (throw Exception('no NetworkManager')),
+          hasAddress: address == null ? null : () async => address,
+        );
+
+    test('a link the system names is one', () async {
+      expect(await found([ConnectivityResult.wifi]), isTrue);
+      expect(
+        await found([ConnectivityResult.ethernet], address: false),
+        isTrue,
+      );
+    });
+
+    test('where it names none, on desktop an address tells', () async {
+      for (final kinds in [
+        [ConnectivityResult.none], // Windows, in a shutdown
+        [ConnectivityResult.vpn], // Windows, over a dialled line
+        [ConnectivityResult.other], // Linux, over a bridge
+        null, // Linux without NetworkManager
+      ]) {
+        expect(await found(kinds, address: true), isTrue, reason: '$kinds');
+        expect(await found(kinds, address: false), isFalse, reason: '$kinds');
+      }
+    });
+
+    test('on a phone the system has the last word', () async {
+      expect(await found([ConnectivityResult.none]), isFalse);
+      expect(found(null), throwsException);
+    });
+
+    test('only desktop asks for the addresses', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      const channel = MethodChannel('dev.fluttercommunity.plus/connectivity');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (_) async => ['none']);
+      addTearDown(() {
+        messenger.setMockMethodCallHandler(channel, null);
+        DesktopAddress.platformOverride = null;
+      });
+      DesktopAddress.platformOverride = false;
+      expect(await NetworkStatus().checkConnectivity(), isFalse);
+      DesktopAddress.platformOverride = true;
+      expect(
+        await NetworkStatus().checkConnectivity(),
+        await DesktopAddress.found(),
+      );
+    });
   });
 }
