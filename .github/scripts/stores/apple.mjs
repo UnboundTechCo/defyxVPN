@@ -2,7 +2,7 @@ import { jsonClient, StoreError } from './http.mjs'
 import { signJwt } from './jwt.mjs'
 import { notesFor } from './notes.mjs'
 
-const APP = '6746811872'
+export const APP = '6746811872'
 export const PLATFORM = { ios: 'IOS', macos: 'MAC_OS' }
 
 const EDITABLE = ['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY']
@@ -15,15 +15,15 @@ export const connectApple = ({ keyId, issuerId, privateKey }) => {
   return jsonClient('App Store', 'https://api.appstoreconnect.apple.com/v1', { Authorization: `Bearer ${token}` })
 }
 
-const query = (params) => `?${new URLSearchParams(params)}`
-const link = (type, id) => ({ data: { type, id } })
+export const query = (params) => `?${new URLSearchParams(params)}`
+export const link = (type, id) => ({ data: { type, id } })
 
 const listVersions = async (apple, platform) =>
   (await apple('GET', `/apps/${APP}/appStoreVersions${query({ 'filter[platform]': platform, limit: '20' })}`)).data
 
 const stateOf = (version) => version.attributes.appVersionState
 
-const findBuild = async (apple, platform, { version, build }) => {
+export const findBuild = async (apple, platform, { version, build }) => {
   const { data } = await apple('GET', `/builds${query({
     'filter[app]': APP,
     'filter[version]': String(build),

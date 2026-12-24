@@ -155,7 +155,13 @@ nothing:
 | `play_phone`, `play_tv` | Puts the build on a Play track, both in one submission. The share is the phone's; TV goes to everyone |
 | `ios`, `macos` | Creates the App Store version from the TestFlight build and submits it for review |
 | `microsoft` | Runs `build.yml` with `from-run` and `only: microsoft-store`. The run's artifacts must not have expired |
+| `play_phone_beta`, `play_tv_beta` | Puts the build on Play's open testing track (`beta`, `tv:beta`), for all its testers. TV is a destination of its own because its review takes long, and Play accepts nothing else while it reviews |
+| `testflight_ios`, `testflight_macos` | Writes "What to Test", submits the TestFlight build to Apple's beta review if it needs one, and offers it to every external group. At least one must exist in App Store Connect |
 | `github` | Makes the GitHub pre-release the latest release, only when every file the apps update themselves from is uploaded with its SHA-256 (`self_update_files.mjs`): defyxAPI offers the latest release to every GitHub build |
+
+Only a release can be promoted, to the beta destinations and on to production:
+`promote` takes a `vX.Y.Z` tag whose commit is on the `release` branch. A
+pre-release (`vX.Y.Z-pre.N`) never leaves its internal testers.
 
 `action` is `status` (changes nothing), `promote`, `rollout` or `halt`. Every
 run leaves `store-status.json`. Repeating one is safe. Play changes are sent
