@@ -83,6 +83,11 @@ dart format . && flutter analyze && flutter test
 6. Feature branches you create are yours to finish: when the work is done, merge them into
    `dev`, delete them locally and on origin, and clean up the environment (worktrees, temp
    files, processes you started, debug code). Never leave a branch of yours behind.
+7. Never keep work only on this machine. Commit as you go and push everything before you stop,
+   without waiting to be asked. Unfinished or failing work goes to the task's one branch on
+   origin, never to `dev`, with a note on what is missing. Leave nothing in stashes, worktrees
+   or temp clones: done means `git status` is clean and every commit is on origin. Secrets are
+   the exception: they never go into git.
 
 ## Product and mission
 
