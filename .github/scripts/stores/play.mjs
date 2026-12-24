@@ -25,8 +25,14 @@ export const connectPlay = async (serviceAccountJson) => {
   return jsonClient('Google Play', `${API}/${PACKAGE}`, { Authorization: `Bearer ${token}` })
 }
 
-export const isTv = (destination) => destination === 'play_tv'
-export const trackOf = (destination, track) => (isTv(destination) ? `tv:${track}` : track)
+const BETA_TRACK = 'beta'
+export const isTv = (destination) => destination.startsWith('play_tv')
+const isBeta = (destination) => destination.endsWith('_beta')
+/** `track` is for the store destinations; a beta one always goes to open testing. */
+export const trackOf = (destination, track) => {
+  const name = isBeta(destination) ? BETA_TRACK : track
+  return isTv(destination) ? `tv:${name}` : name
+}
 export const versionCode = (destination, build) => String(isTv(destination) ? TV_CODE_OFFSET + build : build)
 
 const path = (track) => `/tracks/${encodeURIComponent(track)}`
@@ -60,7 +66,7 @@ export const withRelease = (releases, release, fraction) => {
 /**
  * Puts the build on the track of every destination given, in one submission: a
  * second one would have to wait for the first one's review. The share is the
- * phone's; TV always goes to everyone.
+ * phone's in production; TV and beta testers always all get it.
  */
 export const promotePlay = async (play, destinations, { version, build, track, fraction, notes }) => {
   await inEdit(play, async (edit) => {
@@ -75,7 +81,8 @@ export const promotePlay = async (play, destinations, { version, build, track, f
       const current = await play('GET', `${edit}${path(name)}`)
       const releaseNotes = listings.map(({ language }) => ({ language, text: notesFor(notes, language) }))
       const release = { name: version, versionCodes: [code], releaseNotes }
-      const releases = withRelease(current.releases ?? [], release, isTv(destination) ? 1 : fraction)
+      const share = isTv(destination) || isBeta(destination) ? 1 : fraction
+      const releases = withRelease(current.releases ?? [], release, share)
       await play('PUT', `${edit}${path(name)}`, { track: name, releases })
     }
   })
@@ -128,7 +135,7 @@ export const playStatus = async (play, destination, { build, track }) => {
   const summary = (await summaries(play, name)).find((release) => release.codes.includes(code))
   if (!summary) return { state: 'idle' }
   // Google allows one open edit per app, so none is opened while it can be avoided.
-  if (summary.state !== 'live' || track !== 'production') return { state: summary.state }
+  if (summary.state !== 'live' || !name.endsWith('production')) return { state: summary.state }
   const release = await rollout(play, name, code)
   if (release?.status === 'halted') return { state: 'halted', fraction: release.userFraction }
   if (release?.status === 'inProgress') return { state: 'rolling_out', fraction: release.userFraction }

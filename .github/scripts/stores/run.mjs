@@ -1,10 +1,11 @@
 import { StoreError } from './http.mjs'
 
 const STORE_OF = {
-  play_phone: 'play', play_tv: 'play', ios: 'apple', macos: 'apple', microsoft: 'microsoft', github: 'github'
+  play_phone: 'play', play_tv: 'play', ios: 'apple', macos: 'apple', microsoft: 'microsoft', github: 'github',
+  play_phone_beta: 'play', play_tv_beta: 'play', testflight_ios: 'testflight', testflight_macos: 'testflight'
 }
 
-/** Destinations handled in one go: both Play apps share a submission. */
+/** Destinations handled in one go: Play's apps and tracks share a submission. */
 export const groupsOf = (list) => {
   const destinations = [...new Set((list ?? '').split(',').map((name) => name.trim()).filter(Boolean))]
   if (destinations.length === 0) throw new Error('No destination given')

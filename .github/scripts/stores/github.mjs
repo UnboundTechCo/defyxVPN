@@ -20,6 +20,17 @@ export const readRelease = async (github, tag) => {
 }
 
 /**
+ * Only what was built from the release branch may be promoted; a pre-release
+ * stays with its internal testers, whatever its tag says.
+ */
+export const requireReleaseBranch = async (github, { sha, tag }) => {
+  const { status } = await github('GET', `/compare/release...${sha}?per_page=1`)
+  if (!['identical', 'behind'].includes(status)) {
+    throw new Error(`${tag} is not on the release branch: a pre-release is never promoted`)
+  }
+}
+
+/**
  * Makes the pre-release the latest full release, which defyxAPI then offers
  * to every GitHub build as its update: only with all self-update files.
  */
