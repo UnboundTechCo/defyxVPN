@@ -2,7 +2,8 @@ import { StoreError } from './http.mjs'
 
 const STORE_OF = {
   play_phone: 'play', play_tv: 'play', ios: 'apple', macos: 'apple', microsoft: 'microsoft', github: 'github',
-  play_phone_beta: 'play', play_tv_beta: 'play', testflight_ios: 'testflight', testflight_macos: 'testflight'
+  play_phone_beta: 'play', play_tv_beta: 'play', testflight_ios: 'testflight', testflight_macos: 'testflight',
+  github_beta: 'github_beta'
 }
 
 /** Destinations handled in one go: Play's apps and tracks share a submission. */
@@ -17,7 +18,8 @@ export const groupsOf = (list) => {
     if (play) play.destinations.push(destination)
     else groups.push({ store, destinations: [destination] })
   }
-  return groups
+  // The pre-release appears on GitHub after it was sent to the stores.
+  return groups.sort((a, b) => (a.store === 'github_beta') - (b.store === 'github_beta'))
 }
 
 /** What may be said in public: our own messages, else only the kind of error. */

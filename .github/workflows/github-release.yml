@@ -2,20 +2,26 @@ name: GitHub release
 
 # Puts the Android, Windows and Linux files of a build.yml run on the GitHub
 # release of a tag that plan has made, as a pre-release that is not marked
-# latest. Only release publishes here; pre-releases for testers don't get a
-# GitHub release. A re-run replaces the files until the release is promoted.
+# latest. A pre-release for testers stays a draft, which only the team sees,
+# until promote.yml sends it to the beta testers: the files of a run are
+# deleted after a day, so they are kept there. A re-run replaces the files
+# until the release is promoted.
 
 on:
   workflow_call:
     inputs:
       tag:
-        description: "The tag to release, vX.Y.Z"
+        description: "The tag to release, vX.Y.Z or vX.Y.Z-pre.N"
         type: string
         required: true
       run-id:
         description: "The run whose files to put on the release"
         type: string
         required: true
+      draft:
+        description: "Leave a new release as a draft"
+        type: boolean
+        default: false
 
 jobs:
   github-release:
@@ -28,6 +34,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       TAG: ${{ inputs.tag }}
+      KEEP_DRAFT: ${{ inputs.draft }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -100,5 +107,10 @@ jobs:
 
           # Replaces files of the same name, so a re-run is safe.
           gh release upload "$TAG" "${files[@]}" --clobber
-          gh release edit "$TAG" --draft=false --prerelease --latest=false
-          echo "Pre-release $TAG has ${#files[@]} files." >> "$GITHUB_STEP_SUMMARY"
+          kind=Pre-release
+          if [ "$KEEP_DRAFT" = true ] && [ "$draft" = true ]; then
+            kind="Draft of pre-release"
+          else
+            gh release edit "$TAG" --draft=false --prerelease --latest=false
+          fi
+          echo "$kind $TAG has ${#files[@]} files." >> "$GITHUB_STEP_SUMMARY"

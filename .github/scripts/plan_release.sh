@@ -30,8 +30,8 @@
 #   first publishing run tags it there before it builds. Runs of that commit
 #   (re-runs) may publish again; other commits with that version can't.
 # - pre-release publishes vX.Y.Z-pre.N to testers: Google Play's internal
-#   tracks, TestFlight, the Snap Store's beta and Telegram; never a GitHub
-#   release or the Microsoft Store. The run tags vX.Y.Z-pre.N (N counts up
+#   tracks, TestFlight, the Snap Store's beta and Telegram, with its files on
+#   a GitHub draft; never the Microsoft Store. The run tags vX.Y.Z-pre.N (N counts up
 #   per version) at its commit; re-runs publish again under that tag.
 #
 # Both publish something new (nothing tagged at the commit yet) only when
@@ -53,7 +53,7 @@ set -euo pipefail
 
 # Not the Microsoft Store: promote.yml submits a release there (ONLY).
 all='["github-release","google-play","testflight-ios","testflight-macos","snap-store","telegram"]'
-testers='["google-play","testflight-ios","testflight-macos","snap-store","telegram"]'
+testers='["github-release","google-play","testflight-ios","testflight-macos","snap-store","telegram"]'
 build=true
 publish=false
 prerelease=false
@@ -111,7 +111,6 @@ esac
 if [ "$track" = pre-release ]; then
   prerelease=true
   [ "$only" != microsoft-store ] || fail "Pre-releases don't go to the Microsoft Store."
-  [ "$only" != github-release ] || fail "Pre-releases don't get a GitHub release."
   [ "$only" != all ] || destinations=$testers
 fi
 
