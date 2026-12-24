@@ -5,7 +5,6 @@ import android.SocketProtector
 import android.app.*
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.net.VpnService
 import android.os.Build
@@ -16,7 +15,6 @@ import java.util.concurrent.CopyOnWriteArraySet
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import org.json.JSONArray
 
 class DefyxVpnService : VpnService() {
     companion object {
@@ -81,6 +79,7 @@ class DefyxVpnService : VpnService() {
         CrashReports.onProcessStart()
         instance = this
         AppProxy.install()
+        NetworkWatch.start(this)
         createNotificationChannel()
         if (!running.complete(this)) {
             running = CompletableDeferred(this)
@@ -247,7 +246,7 @@ class DefyxVpnService : VpnService() {
                             .setMtu(TunnelMtu.agree())
                             .setBlocking(false)
 
-            applySplitApps(builder, context.packageName, splitMode, splitApps)
+            SplitApps.apply(builder, context, splitMode, splitApps)
 
             vpnInterface = builder.establish()
 
@@ -337,59 +336,6 @@ class DefyxVpnService : VpnService() {
         val server = PrivateDns.host(this) ?: return
         log("Private DNS is set to $server, DNS of other apps goes to it through the VPN")
     }
-
-    private fun applySplitApps(builder: Builder, ownPackage: String, mode: String, apps: String) {
-        val packages =
-                try {
-                    val array = JSONArray(apps)
-                    (0 until array.length())
-                            .map { array.optString(it) }
-                            .filter { it.isNotEmpty() && it != ownPackage && isInstalled(it) }
-                            .distinct()
-                } catch (_: Exception) {
-                    emptyList()
-                }
-
-        if (mode == "only" && packages.isNotEmpty()) {
-            for (app in packages) {
-                try {
-                    builder.addAllowedApplication(app)
-                } catch (_: Exception) {}
-            }
-            return
-        }
-
-        // The core runs in this app and dials its servers without protect(),
-        // so its own traffic must stay outside the tunnel or it would loop
-        // back into itself. The app's other traffic is sent to the core's
-        // proxy instead, see AppProxy and AppTraffic.
-        try {
-            builder.addDisallowedApplication(ownPackage)
-        } catch (_: Exception) {}
-
-        if (mode == "exclude") {
-            for (app in packages) {
-                try {
-                    builder.addDisallowedApplication(app)
-                } catch (_: Exception) {}
-            }
-        }
-    }
-
-    private fun isInstalled(packageName: String): Boolean =
-            try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    packageManager.getApplicationInfo(
-                            packageName,
-                            PackageManager.ApplicationInfoFlags.of(0)
-                    )
-                } else {
-                    @Suppress("DEPRECATION") packageManager.getApplicationInfo(packageName, 0)
-                }
-                true
-            } catch (_: PackageManager.NameNotFoundException) {
-                false
-            }
 
     /**
      * Closes the tunnel, then stops the core. [onDone] runs once the

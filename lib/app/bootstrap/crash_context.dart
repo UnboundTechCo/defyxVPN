@@ -6,7 +6,9 @@ import 'package:defyx_vpn/core/config/global_vars.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart'
     as conn;
 import 'package:defyx_vpn/features/connection_methods/application/group_provider.dart';
+import 'package:defyx_vpn/features/connection_methods/application/reported_methods_settings.dart';
 import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
+import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
@@ -51,9 +53,10 @@ class CrashContext {
     }, fireImmediately: true);
     ref.listenManual(groupStateProvider.select((s) => s.groupName), (
       previous,
-      method,
+      label,
     ) {
-      if (method.isEmpty || method == previous) return;
+      if (label.isEmpty || label == previous) return;
+      final method = ref.read(settingsProvider).reportedMethod(label);
       _setKey('connection_method', method);
       _log('method: $method');
     }, fireImmediately: true);

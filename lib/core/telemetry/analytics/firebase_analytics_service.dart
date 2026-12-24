@@ -8,6 +8,9 @@ import 'package:flutter/foundation.dart';
 
 /// Usage statistics: the Firebase Analytics SDK on Android, iOS and macOS,
 /// DesktopAnalytics on Windows and Linux, which have no SDK.
+///
+/// A connection method in an event goes by its name in ReportedMethods: the
+/// title of a Premium or Market method is the user's plan or seller.
 class FirebaseAnalyticsService {
   FirebaseAnalyticsService._internal();
   static final FirebaseAnalyticsService _instance =

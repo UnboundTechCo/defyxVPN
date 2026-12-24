@@ -1,6 +1,11 @@
 // The feedback toast on screen: it comes 9 s after a connect, a tap on
 // Like takes it away at once, and a disconnect takes away an unanswered one.
+import 'dart:convert';
+
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/features/connection_methods/application/group_provider.dart';
+import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/presentation/config_feedback_host.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
@@ -12,6 +17,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toastification/toastification.dart';
 
+import 'helpers/fake_secure_storage.dart';
+import 'helpers/recorded_analytics.dart';
+
 class _Connection extends ConnectionStateNotifier {
   @override
   ConnectionState build() =>
@@ -22,26 +30,39 @@ class _Connection extends ConnectionStateNotifier {
 
 final _en = AppLocalizationsEn();
 
-Future<ProviderContainer> _pump(WidgetTester tester) async {
+Future<ProviderContainer> _pump(
+  WidgetTester tester, {
+  Map<String, Object> method = const {'label': 'Warp', 'enabled': true},
+  RecordedAnalytics? analytics,
+}) async {
   tester.view.physicalSize = const Size(393, 852);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   SharedPreferences.setMockInitialValues({});
+  final storage = FakeSecureStorage();
+  storage.values[flowLineKey] = jsonEncode([method]);
   final container = ProviderContainer(
-    overrides: [connectionStateProvider.overrideWith(_Connection.new)],
+    overrides: [
+      connectionStateProvider.overrideWith(_Connection.new),
+      secureStorageProvider.overrideWithValue(storage),
+    ],
   );
   addTearDown(container.dispose);
-  container.read(groupStateProvider.notifier).setGroupName('warp');
+  // The app has read its settings long before it asks.
+  container.read(settingsProvider);
+  container
+      .read(groupStateProvider.notifier)
+      .setGroupName('${method['label']}');
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
       child: ToastificationWrapper(
         child: ScreenUtilInit(
           designSize: const Size(393, 852),
-          builder: (_, _) => const MaterialApp(
+          builder: (_, _) => MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(body: ConfigFeedbackHost()),
+            home: Scaffold(body: ConfigFeedbackHost(analytics: analytics)),
           ),
         ),
       ),
@@ -61,6 +82,21 @@ void main() {
     await tester.tap(find.text(_en.configFeedbackLike.toUpperCase()));
     await tester.pumpAndSettle();
     expect(find.text(_en.configFeedbackQuestion), findsNothing);
+  });
+
+  testWidgets('an answer about a plan names no plan', (tester) async {
+    final analytics = RecordedAnalytics();
+    await _pump(
+      tester,
+      method: {'label': 'Gold DE', 'isPremium': true, 'enabled': true},
+      analytics: analytics,
+    );
+    await tester.pump(const Duration(seconds: 9));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_en.configFeedbackLike.toUpperCase()));
+    await tester.pumpAndSettle();
+    expect(analytics.events, ['config_feedback liked=true']);
+    expect(analytics.methods, ['premium']);
   });
 
   testWidgets('a disconnect takes an unanswered toast away', (tester) async {

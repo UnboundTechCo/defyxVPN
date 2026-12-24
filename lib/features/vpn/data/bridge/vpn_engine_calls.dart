@@ -48,6 +48,16 @@ mixin VpnEngineCalls {
     "healthCheck": healthCheck.toString(),
   });
 
+  /// Windows and Linux: the device moved to another network (see
+  /// DesktopNetworkWatch); [link] is its kind of link, or "none".
+  Future<void> networkChanged(String link) async {
+    try {
+      await vpnChannel.invokeMethod('networkChanged', {'link': link});
+    } catch (_) {
+      // The core learns of it at the next connect.
+    }
+  }
+
   Future<bool> isVpnModeEnabled() async {
     try {
       return (await vpnChannel.invokeMethod<bool>("isVpnModeEnabled")) ?? false;

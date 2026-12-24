@@ -20,13 +20,19 @@ class DeviceState {
   /// "wifi", "cellular", "ethernet", or null when unknown.
   static Future<String?> link() async {
     try {
-      final kinds = await Connectivity().checkConnectivity().timeout(_wait);
-      if (kinds.contains(ConnectivityResult.wifi)) return 'wifi';
-      if (kinds.contains(ConnectivityResult.ethernet)) return 'ethernet';
-      if (kinds.contains(ConnectivityResult.mobile)) return 'cellular';
+      return linkOf(await Connectivity().checkConnectivity().timeout(_wait));
     } catch (_) {
       // Unknown: the core keys its memory by the network alone.
+      return null;
     }
+  }
+
+  /// The one name of the links the device is on at once, as [link] gives it.
+  /// NetworkWatch (Android, iOS, macOS) picks it in the same order.
+  static String? linkOf(List<ConnectivityResult> kinds) {
+    if (kinds.contains(ConnectivityResult.wifi)) return 'wifi';
+    if (kinds.contains(ConnectivityResult.ethernet)) return 'ethernet';
+    if (kinds.contains(ConnectivityResult.mobile)) return 'cellular';
     return null;
   }
 

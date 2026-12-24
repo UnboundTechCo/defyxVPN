@@ -27,7 +27,6 @@ class VpnConnectionFlow {
   Future<void> connect() async {
     final connectionNotifier = _vpn.connection;
     final loggerNotifier = _vpn.logger;
-    final settings = _vpn.settings;
 
     _vpn.setConnectionStep(1);
     _vpn.read(configPositionProvider.notifier).state = const ConfigPosition();
@@ -47,7 +46,7 @@ class VpnConnectionFlow {
         Exception('Network not connected'),
         StackTrace.current,
         vpnState: 'connecting',
-        connectionMethod: settings.getPattern(),
+        connectionMethod: _vpn.reportedMethods(),
       );
       return;
     }
@@ -85,7 +84,7 @@ class VpnConnectionFlow {
     // the next, so each attempt keeps exactly one outcome.
     _vpn.logAttemptFailed('superseded');
     _vpn.attempt.start(ConnectAttempt.attempt);
-    _vpn.analyticsService.logVpnConnectAttempt(_vpn.connectionMethod());
+    _vpn.analyticsService.logVpnConnectAttempt(_vpn.reportedMethods());
 
     try {
       await _vpn.bridge.startVPN(
@@ -105,7 +104,7 @@ class VpnConnectionFlow {
         e,
         stack,
         vpnState: 'starting',
-        connectionMethod: pattern.isEmpty ? 'auto' : pattern,
+        connectionMethod: _vpn.reportedMethods(),
       );
 
       _vpn.connection.setError();
@@ -116,8 +115,7 @@ class VpnConnectionFlow {
   }
 
   Future<void> onConnectFailed() async {
-    final settings = _vpn.settings;
-    final currentGroup = _vpn.groupName;
+    final method = _vpn.reportedMethod();
     _vpn.logAttemptFailed('core_failed', withoutAttempt: true);
     _vpn.read(lastConnectFailureProvider.notifier).state = DateTime.now();
 
@@ -130,9 +128,9 @@ class VpnConnectionFlow {
       Exception('VPN connection failed'),
       StackTrace.current,
       vpnState: 'failed',
-      server: currentGroup,
+      server: method,
       protocol: 'dnstt',
-      connectionMethod: settings.getPattern(),
+      connectionMethod: _vpn.reportedMethods(),
     );
   }
 
