@@ -1,7 +1,9 @@
 const fs = require("fs");
 
-const secrets = JSON.parse(process.env.INPUT_SECRET_BLOB || "{}");
-const vars = JSON.parse(process.env.INPUT_VAR_BLOB || "{}");
+const readJson = (path) => JSON.parse(fs.readFileSync(path, "utf8"));
+
+const secrets = readJson(process.env.INPUT_SECRET_FILE);
+const vars = readJson(process.env.INPUT_VAR_FILE);
 const osName = process.env.INPUT_OS_NAME || "Linux";
 
 const private_data =

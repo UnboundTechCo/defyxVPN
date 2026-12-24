@@ -239,6 +239,8 @@ Under `.github/actions`:
   (`writer.js`). Windows gets the public values plus only the desktop
   Firebase keys; every other platform also gets the AdMob and mobile Firebase
   keys.
+  The secrets reach `writer.js` through temporary files, because together
+  they are over Linux's 128 KB limit for one environment variable.
 - **`apple-signing`**: imports the Apple Distribution certificate (and, for
   macOS, the Mac Installer certificate) into a temporary keychain, installs
   the App Store provisioning profiles for the app, the PacketTunnel extension
