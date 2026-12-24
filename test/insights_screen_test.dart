@@ -1,28 +1,11 @@
 import 'package:defyx_vpn/features/insights/domain/insights_history.dart';
 import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
-import 'dart:async';
-
 import 'package:defyx_vpn/features/insights/presentation/widgets/activity_bar.dart';
-import 'package:defyx_vpn/features/insights/presentation/widgets/check_row.dart';
-import 'package:defyx_vpn/features/vpn/application/security_report_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/domain/security_report.dart';
-import 'package:defyx_vpn/features/vpn/domain/vpn_ports.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/insights_harness.dart';
-
-/// Answers with [first], then waits for [next].
-class _SlowSecondAnswer implements SecurityReportPort {
-  _SlowSecondAnswer(this.first);
-  final SecurityReport first;
-  final next = Completer<SecurityReport>();
-  int calls = 0;
-
-  @override
-  Future<SecurityReport> getSecurityReport() async =>
-      calls++ == 0 ? first : next.future;
-}
 
 void main() {
   final now = DateTime.now();
@@ -77,39 +60,27 @@ void main() {
     );
   });
 
-  testWidgets('asking again for an incomplete report keeps its answers', (
+  testWidgets('a server at home: the shield is secure, and the row says why', (
     tester,
   ) async {
-    final port = _SlowSecondAnswer(const SecurityReport(dnsActive: true));
     await pumpInsights(
       tester,
       status: ConnectionStatus.connected,
       summary: weeks,
-      reportPort: port,
-      overrides: [
-        securityReportRetryProvider.overrideWithValue(
-          const Duration(minutes: 1),
-        ),
-      ],
-    );
-    expect(check('DNS is active', 'passed'), findsOneWidget);
-    expect(check('IP is hidden', 'not checked yet'), findsOneWidget);
-
-    await tester.pump(const Duration(minutes: 1));
-    expect(port.calls, 2);
-    final rows = tester.widgetList<CheckRow>(find.byType(CheckRow));
-    expect(rows.where((r) => r.measuring), isEmpty);
-    expect(check('DNS is active', 'passed'), findsOneWidget);
-
-    port.next.complete(
-      const SecurityReport(
+      report: const SecurityReport(
         dnsActive: true,
-        locationHidden: true,
+        locationHidden: false,
         ipHidden: true,
       ),
     );
-    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Your connection is secure'), findsOneWidget);
     expect(check('IP is hidden', 'passed'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Location is hidden')), findsNothing);
+    final row = check('Same country as you', 'Your IP is hidden');
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(find.text('Same country as you'), findsOneWidget);
+    expect(find.textContaining('see the same country'), findsOneWidget);
   });
 
   testWidgets('disconnected: every check fails; no activity yet', (

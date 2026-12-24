@@ -1,15 +1,17 @@
 import 'package:defyx_vpn/features/insights/domain/security_check.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/check_mark.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/check_spinner.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_style.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/locale_text_direction.dart';
-import 'package:defyx_vpn/features/insights/presentation/widgets/pulse.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// One check: its mark and its name, read out with its state. A check
-/// that isn't ticked is drawn at half opacity. In right-to-left languages
+/// that isn't ticked is drawn at half opacity: an arc turns in its circle
+/// while it is measured, a dash says that it couldn't be, and an empty
+/// circle that it isn't protected. In right-to-left languages
 /// the mark is on the right.
 class CheckRow extends StatelessWidget {
   const CheckRow({
@@ -25,7 +27,7 @@ class CheckRow extends StatelessWidget {
   final String text;
   final CheckResult result;
 
-  /// Unknown only because its answer is on the way: the mark pulses.
+  /// Unknown only because its answer is on the way.
   final bool measuring;
   final double delay;
   final bool still;
@@ -34,12 +36,17 @@ class CheckRow extends StatelessWidget {
   final VoidCallback? onTap;
 
   /// How a check came out, in words.
-  static String stateText(AppLocalizations l10n, CheckResult result) =>
-      switch (result) {
-        CheckResult.passed => l10n.insightsCheckPassed,
-        CheckResult.failed => l10n.insightsCheckFailed,
-        CheckResult.unknown => l10n.insightsCheckUnknown,
-      };
+  static String stateText(
+    AppLocalizations l10n,
+    CheckResult result, {
+    required bool measuring,
+  }) => switch (result) {
+    CheckResult.passed => l10n.insightsCheckPassed,
+    CheckResult.failed => l10n.insightsCheckFailed,
+    CheckResult.unknown when measuring => l10n.insightsCheckMeasuring,
+    CheckResult.unknown => l10n.insightsCheckUnknown,
+    CheckResult.sameCountry => l10n.insightsTitleIpHiddenPassed,
+  };
 
   /// The distance from one check to the next.
   static const double pitch = 26;
@@ -49,7 +56,7 @@ class CheckRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final ticked = result == CheckResult.passed;
     final color = ticked ? Colors.white : Colors.white.withValues(alpha: 0.5);
-    final state = stateText(l10n, result);
+    final state = stateText(l10n, result, measuring: measuring);
     final row = Semantics(
       label: '$text: $state',
       button: onTap != null,
@@ -59,14 +66,17 @@ class CheckRow extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Pulse(
-              active: measuring,
-              child: CheckMark(
-                ticked: ticked,
-                color: color,
-                delay: delay,
-                still: still,
-              ),
+            Stack(
+              children: [
+                CheckMark(
+                  ticked: ticked,
+                  color: color,
+                  dash: result == CheckResult.unknown && !measuring,
+                  delay: delay,
+                  still: still,
+                ),
+                if (measuring) CheckSpinner(still: still),
+              ],
             ),
             SizedBox(width: 10.w),
             Flexible(

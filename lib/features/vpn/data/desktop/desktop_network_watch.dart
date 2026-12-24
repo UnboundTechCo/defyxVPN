@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:defyx_vpn/features/vpn/data/desktop/desktop_address.dart';
 import 'package:defyx_vpn/features/vpn/data/device_state.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -12,9 +13,6 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 /// (NetworkWatch).
 class DesktopNetworkWatch {
   const DesktopNetworkWatch._();
-
-  /// The tunnel's own address, which says nothing of the network under it.
-  static const _tunnelAddress = '172.18.0.1';
 
   static Future<void> start() async {
     if (!(Platform.isWindows || Platform.isLinux)) return;
@@ -36,33 +34,18 @@ class DesktopNetworkWatch {
   @visibleForTesting
   static Stream<String> moves(
     Stream<List<ConnectivityResult>> states, {
-    Future<bool> Function() hasAddress = _hasAddress,
+    Future<bool> Function() hasAddress = DesktopAddress.found,
   }) async* {
     String? current;
     await for (final kinds in states) {
       var link = DeviceState.linkOf(kinds);
-      // Windows also says "none" for a network that is up when it can't
-      // reach Microsoft's test server, as in a shutdown.
+      // Windows also says "none" for a network that is up (DesktopAddress).
       if (kinds.contains(ConnectivityResult.none) && !await hasAddress()) {
         link = 'none';
       }
       if (link == null || link == current) continue;
       if (current != null) yield link;
       current = link;
-    }
-  }
-
-  static Future<bool> _hasAddress() async {
-    try {
-      final interfaces = await NetworkInterface.list(
-        type: InternetAddressType.IPv4,
-      );
-      return interfaces
-          .expand((interface) => interface.addresses)
-          .any((address) => address.address != _tunnelAddress);
-    } catch (_) {
-      // Unknown, so nothing says the network is gone.
-      return true;
     }
   }
 }

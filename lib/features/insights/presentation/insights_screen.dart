@@ -91,8 +91,7 @@ class InsightsScreen extends ConsumerWidget {
     return SecurityInputs(
       status: status,
       report: report?.valueOrNull ?? SecurityReport.unmeasured,
-      // Asking again for an incomplete report keeps the answers shown.
-      reportPending: report != null && report.isLoading && !report.isRefreshing,
+      reportPending: connected && ref.watch(securityReportPendingProvider),
       exitCountry: exit?.valueOrNull,
       homeCountry: ref.watch(homeCountryProvider).valueOrNull,
       exitPending: exit?.isLoading ?? false,
