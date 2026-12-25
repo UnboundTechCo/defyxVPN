@@ -52,6 +52,7 @@ class ConfigNavRail extends StatelessWidget {
           canGoBack: stops.canGoBack,
           thumbLeft: ConfigNavStops.home * travel,
           thumbWidth: thumbWidth,
+          afterConfig: (1 - ConfigNavStops.nextConfig) * travel,
           textDirection: textDirection,
         ),
       ),

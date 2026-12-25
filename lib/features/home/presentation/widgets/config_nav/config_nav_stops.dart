@@ -18,13 +18,16 @@ class ConfigNavStops {
   /// Where the thumb waits.
   static const double home = 0.185;
 
+  /// Where the next config is: under the word CONFIG.
+  static const double nextConfig = 0.66;
+
   /// From here to the end, letting go is the next group: the light end of
   /// the track.
   static const double groupFrom = 0.9;
 
   static const List<ConfigNavStop> _forward = [
     (at: home, move: null),
-    (at: 0.66, move: ConfigMove.nextConfig),
+    (at: nextConfig, move: ConfigMove.nextConfig),
     (at: 1, move: ConfigMove.nextGroup),
   ];
 

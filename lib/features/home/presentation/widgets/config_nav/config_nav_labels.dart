@@ -8,7 +8,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// The words over the track, on either side of the thumb at home: PRV before
 /// it, only while there is somewhere to go back to, and NEXT CONFIG OR GROUP
-/// after it, GROUP over the end zone. On its way the thumb covers them;
+/// after it, CONFIG over the thumb's stop for it and GROUP over the end
+/// zone, however short the words are. On its way the thumb covers them;
 /// at home it never does, so longer words shrink to their side. They keep
 /// their places in every language; [textDirection], the locale's, is for
 /// the words alone.
@@ -18,6 +19,7 @@ class ConfigNavLabels extends StatelessWidget {
     required this.canGoBack,
     required this.thumbLeft,
     required this.thumbWidth,
+    required this.afterConfig,
     required this.textDirection,
   });
 
@@ -26,6 +28,9 @@ class ConfigNavLabels extends StatelessWidget {
   /// Where the thumb is at home, and how wide.
   final double thumbLeft;
   final double thumbWidth;
+
+  /// The track left after the thumb at the next config.
+  final double afterConfig;
   final TextDirection textDirection;
 
   @override
@@ -71,15 +76,26 @@ class ConfigNavLabels extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   words(_nextConfig(l10n)),
-                  gap,
-                  words(
-                    TextSpan(
-                      text: l10n.configNavOr,
-                      style: const TextStyle(color: ConfigNavColors.quiet),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(minWidth: afterConfig + clear),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        gap,
+                        words(
+                          TextSpan(
+                            text: l10n.configNavOr,
+                            style: const TextStyle(
+                              color: ConfigNavColors.quiet,
+                            ),
+                          ),
+                        ),
+                        gap,
+                        words(TextSpan(text: l10n.configNavGroup)),
+                      ],
                     ),
                   ),
-                  gap,
-                  words(TextSpan(text: l10n.configNavGroup)),
                 ],
               ),
             ),

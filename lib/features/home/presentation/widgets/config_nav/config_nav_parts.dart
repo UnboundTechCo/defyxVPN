@@ -91,9 +91,9 @@ class ConfigNavThumb extends StatelessWidget {
       ),
       child: busy
           ? SizedBox.square(
-              dimension: 12.r,
+              dimension: 9.r,
               child: const CircularProgressIndicator(
-                strokeWidth: 1.6,
+                strokeWidth: 1.5,
                 color: Colors.white,
               ),
             )

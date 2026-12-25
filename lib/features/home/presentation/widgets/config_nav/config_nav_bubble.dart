@@ -68,8 +68,8 @@ class ConfigNavBubble extends StatelessWidget {
     style: TextStyle(
       color: ConfigNavColors.bubbleText,
       fontFamily: AppTheme.fontFamily,
-      fontSize: 11.sp,
-      fontWeight: FontWeight.w400,
+      fontSize: 10.5.sp,
+      fontWeight: FontWeight.w300,
       height: 1,
     ),
   );
