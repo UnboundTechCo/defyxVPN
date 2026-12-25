@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { changeRollout, playStatus, promotePlay, tracksInReview, withRelease } from '../play.mjs'
+import { changeRollout, isPlayPromoted, playStatus, promotePlay, tracksInReview, withRelease } from '../play.mjs'
 import { fakeStore } from './fake_store.mjs'
 
 const edit = {
@@ -108,4 +108,23 @@ test('finds the tracks in review', async () => {
     'GET /tracks/production/releases': summary(367, 'IN_REVIEW'), 'GET /tracks/beta/releases': summary(367, 'PUBLISHED')
   })
   assert.deepEqual(await tracksInReview(store.client, ['production', 'beta']), ['production'])
+})
+
+test('a build in review or out to everyone needs no promotion, a staged one does', async () => {
+  const promoted = (state, current = staged) => isPlayPromoted(fakeStore({
+    ...edit, 'GET /tracks/production/releases': summary(367, state), 'GET /edits/e1/tracks/production': { releases: [current] }
+  }).client, 'play_phone', release)
+  assert.equal(await promoted('IN_REVIEW'), true)
+  assert.equal(await promoted('APPROVED_NOT_PUBLISHED'), true)
+  assert.equal(await promoted('PUBLISHED', { ...old, versionCodes: ['367'] }), true)
+  assert.equal(await promoted('PUBLISHED'), false)
+  assert.equal(await promoted('NOT_APPROVED'), false)
+  assert.equal(await isPlayPromoted(fakeStore({ 'GET /tracks/production/releases': {} }).client, 'play_phone', release), false)
+})
+
+test('says so when Google Play is reviewing another change', async () => {
+  const busy = Object.assign(new Error('Google Play 400'), { status: 400, reason: 'CHANGES_ALREADY_IN_REVIEW' })
+  const store = fakeStore({ ...edit, 'GET /edits/e1/tracks/production': {}, 'POST /edits/e1:commit': busy })
+  await assert.rejects(promotePlay(store.client, ['play_phone'], release), /still reviewing another change/)
+  assert.equal(store.sent('DELETE', '/edits/e1').length, 1)
 })

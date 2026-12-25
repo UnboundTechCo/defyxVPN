@@ -12,6 +12,8 @@ const STATE = {
 }
 const SUBMITTABLE = ['READY_FOR_BETA_SUBMISSION', 'BETA_REJECTED']
 
+const ANOTHER_IN_REVIEW = 'ENTITY_UNPROCESSABLE.ANOTHER_BUILD_IN_REVIEW'
+
 const betaDetail = async (apple, buildId) => (await apple('GET', `/builds/${buildId}/buildBetaDetail`)).data
 
 /** The groups of testers from outside the team; the team's own already have the build. */
@@ -40,6 +42,18 @@ const writeWhatToTest = async (apple, buildId, notes) => {
   }
 }
 
+/** Apple reviews one build of each version at a time, so a second pre-release of it has to wait. */
+const submitForReview = async (apple, buildId, version) => {
+  try {
+    await apple('POST', '/betaAppReviewSubmissions', {
+      data: { type: 'betaAppReviewSubmissions', relationships: { build: link('builds', buildId) } }
+    })
+  } catch (error) {
+    if (error.code !== ANOTHER_IN_REVIEW) throw error
+    throw new StoreError(`TestFlight: not sent, Apple is still reviewing another ${version} build; send it again once that review is done`)
+  }
+}
+
 /** Offers the build to every external group, after Apple's beta review if it needs one. */
 export const promoteTestFlight = async (apple, destination, { version, build, notes }) => {
   const groups = await externalGroups(apple)
@@ -50,11 +64,7 @@ export const promoteTestFlight = async (apple, destination, { version, build, no
   await apple('PATCH', `/buildBetaDetails/${detailId}`, {
     data: { type: 'buildBetaDetails', id: detailId, attributes: { autoNotifyEnabled: true } }
   })
-  if (SUBMITTABLE.includes(attributes.externalBuildState)) {
-    await apple('POST', '/betaAppReviewSubmissions', {
-      data: { type: 'betaAppReviewSubmissions', relationships: { build: link('builds', buildId) } }
-    })
-  }
+  if (SUBMITTABLE.includes(attributes.externalBuildState)) await submitForReview(apple, buildId, version)
   await apple('POST', `/builds/${buildId}/relationships/betaGroups`, {
     data: groups.map(({ id }) => ({ type: 'betaGroups', id }))
   })
