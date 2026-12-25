@@ -9,6 +9,7 @@
 #include <utility>
 
 #include "registry_manager.h"
+#include "system_proxy.h"
 #include "system_tray.h"
 #include "utils.h"
 
@@ -48,6 +49,9 @@ void FlutterWindow::LoadTrayPreferences() {
     system_tray_->SetProxyService(service_mode == 0);
     system_tray_->SetSystemProxy(service_mode == 1);
     system_tray_->SetVPNMode(service_mode == 2);
+  }
+  if (system_tray_->GetSystemProxy()) {
+    ClearCoreProxy();
   }
 
   InvokeDart("setSoundEffect",

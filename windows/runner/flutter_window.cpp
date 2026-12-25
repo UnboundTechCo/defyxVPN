@@ -6,6 +6,7 @@
 #include "dxcore_bridge.h"
 #include "system_tray.h"
 #include "registry_manager.h"
+#include "system_proxy.h"
 #include "vpn_channel_handler.h"
 #include "flutter/generated_plugin_registrant.h"
 #include <string>
@@ -86,6 +87,9 @@ void FlutterWindow::OnDestroy() {
   g_system_tray = nullptr;
 
   if (system_tray_) {
+    if (system_tray_->GetSystemProxy()) {
+      ClearCoreProxy();
+    }
     system_tray_->Cleanup();
     system_tray_ = nullptr;
   }
