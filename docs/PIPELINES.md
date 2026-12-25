@@ -172,7 +172,10 @@ production (`promotion_rules.mjs`).
 run leaves `store-status.json`. Repeating one is safe: `promote` skips a store
 that already has the build in review or live. When a store accepts a change
 but its state can't be read afterwards, the run warns instead of failing. Reads are repeated after a
-temporary store error (429 or 5xx), changes never. Play changes are sent
+temporary store error (429 or 5xx, and 403 from Google Play, which can refuse a
+read it allows seconds later), changes never. When the first look at Google Play
+fails, nothing is sent, and the run fails unless the build turns out to be
+there already. Play changes are sent
 with `changesInReviewBehavior=ERROR_IF_IN_REVIEW`, so they never cancel a
 review. `build.yml` checks for one before it uploads to the testers: a
 release then waits (re-run its Play jobs once the review is done), a

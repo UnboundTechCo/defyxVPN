@@ -110,16 +110,21 @@ test('finds the tracks in review', async () => {
   assert.deepEqual(await tracksInReview(store.client, ['production', 'beta']), ['production'])
 })
 
-test('a build in review or out to everyone needs no promotion, a staged one does', async () => {
-  const promoted = (state, current = staged) => isPlayPromoted(fakeStore({
-    ...edit, 'GET /tracks/production/releases': summary(367, state), 'GET /edits/e1/tracks/production': { releases: [current] }
-  }).client, 'play_phone', release)
-  assert.equal(await promoted('IN_REVIEW'), true)
-  assert.equal(await promoted('APPROVED_NOT_PUBLISHED'), true)
-  assert.equal(await promoted('PUBLISHED', { ...old, versionCodes: ['367'] }), true)
-  assert.equal(await promoted('PUBLISHED'), false)
-  assert.equal(await promoted('NOT_APPROVED'), false)
-  assert.equal(await isPlayPromoted(fakeStore({ 'GET /tracks/production/releases': {} }).client, 'play_phone', release), false)
+test('a build in review or out to everyone needs no promotion, a staged one does', () => {
+  const promoted = (status) => isPlayPromoted('play_phone', status)
+  assert.equal(promoted({ state: 'in_review' }), true)
+  assert.equal(promoted({ state: 'approved' }), true)
+  assert.equal(promoted({ state: 'live', fraction: 1 }), true)
+  assert.equal(promoted({ state: 'rolling_out', fraction: 0.2 }), false)
+  assert.equal(promoted({ state: 'rejected' }), false)
+  assert.equal(promoted({ state: 'idle' }), false)
+})
+
+test('a build that is live for the beta testers needs no promotion', async () => {
+  const store = fakeStore({ 'GET /tracks/beta/releases': summary(367, 'PUBLISHED') })
+  assert.equal(isPlayPromoted('play_phone_beta', await playStatus(store.client, 'play_phone_beta', release)), true)
+  // A share was asked for here, and the status of a testing track does not tell it.
+  assert.equal(isPlayPromoted('play_phone', await playStatus(store.client, 'play_phone', { ...release, track: 'beta' })), false)
 })
 
 test('says so when Google Play is reviewing another change', async () => {

@@ -7,7 +7,7 @@ const promote = (destinations, act) => run({
   groups: groupsOf(destinations),
   connect: { play: () => 'p' },
   act: { play: act },
-  isDone: { play: (_, destination) => destination === 'play_tv' },
+  isDone: { play: (_, { state }) => state === 'in_review' },
   status: { play: (_, destination) => ({ state: destination === 'play_tv' ? 'in_review' : 'idle' }) }
 })
 
@@ -46,4 +46,27 @@ test('a refused change or a failed status check is still an error', async () => 
   assert.deepEqual(refused, { destination: 'play_phone_beta', state: 'unknown', error: 'Google Play: busy' })
   const [check] = await runWith(null)
   assert.deepEqual(check, { destination: 'play_phone_beta', state: 'unknown', error: 'Google Play 403 PERMISSION_DENIED (GET)' })
+})
+
+/** The first look at the store is refused, the next one answers `state`. */
+const afterRefusedLook = async (state) => {
+  let looks = 0
+  const [result] = await run({
+    groups: groupsOf('play_phone_beta'),
+    connect: { play: () => 'p' },
+    act: { play: () => assert.fail('nothing may be sent blindly') },
+    isDone: { play: (_, status) => status.state === 'live' },
+    status: { play: () => (looks++ === 0 ? refusedRead() : { state }) }
+  })
+  return result
+}
+
+test('a refused first look is no failure when the build turns out to be live', async () => {
+  assert.deepEqual(await afterRefusedLook('live'), { destination: 'play_phone_beta', state: 'live' })
+})
+
+test('a refused first look is a failure when the build still has to be sent', async () => {
+  assert.deepEqual(await afterRefusedLook('idle'), {
+    destination: 'play_phone_beta', state: 'idle', error: 'Google Play 403 PERMISSION_DENIED (GET)'
+  })
 })
