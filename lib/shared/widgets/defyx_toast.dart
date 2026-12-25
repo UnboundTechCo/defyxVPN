@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 /// A button at the end of a [DefyxToast], such as "Retry" or "Yes!": its
-/// [label], or its [icon] with the label for screen readers.
+/// [label], or its [icon], an SVG asset, with the label for screen readers.
 class DefyxToastAction {
   const DefyxToastAction({
     required this.label,
@@ -15,15 +15,16 @@ class DefyxToastAction {
   });
 
   final String label;
-  final IconData? icon;
+  final String? icon;
   final VoidCallback onTap;
   final Color color;
 }
 
-/// The app's toast (Figma "NavMenu v2 - Toast" and "Toast with Action"): a
-/// dark card at the top with a yellow info icon, the message and, if any,
-/// [actions] at the end: words stacked, icons side by side. All of it follows the language: in
-/// right-to-left ones the icon is on the right and the actions on the left.
+/// The app's toast (Figma "NavMenu v2 - Toast", "Toast with Action" and
+/// "Toast with Feedback"): a dark card at the top with a yellow info icon,
+/// the message and, if any, [actions] at the end: words stacked, icons side
+/// by side. All of it follows the language: in right-to-left ones the icon
+/// is on the right and the actions on the left.
 class DefyxToast extends StatelessWidget {
   const DefyxToast({super.key, required this.message, this.actions = const []});
 
@@ -32,12 +33,15 @@ class DefyxToast extends StatelessWidget {
 
   static const Color actionColor = Color(0xFF00ED88);
   static const Color secondaryActionColor = Color(0xFFA0BCB9);
+  static const Color _iconActionBackground = Color(0xFF212121);
   static const Color _background = Color(0xF2242C32);
   static const Color _iconBackground = Color(0xFF303746);
   static const Color _textColor = Color(0xFFC8C5C5);
 
   @override
   Widget build(BuildContext context) {
+    final iconActions =
+        actions.isNotEmpty && actions.every((action) => action.icon != null);
     return Container(
       constraints: BoxConstraints(maxWidth: 345.w),
       clipBehavior: Clip.antiAlias,
@@ -57,7 +61,12 @@ class DefyxToast extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: EdgeInsets.all(20.w),
+            padding: EdgeInsetsDirectional.fromSTEB(
+              20.w,
+              20.w,
+              iconActions ? 16.w : 20.w,
+              20.w,
+            ),
             child: Row(
               children: [
                 Container(
@@ -87,10 +96,9 @@ class DefyxToast extends StatelessWidget {
                 if (actions.isNotEmpty) ...[
                   SizedBox(width: 16.w),
                   Flex(
-                    direction: actions.every((action) => action.icon != null)
-                        ? Axis.horizontal
-                        : Axis.vertical,
+                    direction: iconActions ? Axis.horizontal : Axis.vertical,
                     mainAxisSize: MainAxisSize.min,
+                    spacing: iconActions ? 5.w : 0,
                     children: [for (final a in actions) _ActionButton(a)],
                   ),
                 ],
@@ -120,9 +128,18 @@ class _ActionButton extends StatelessWidget {
         child: TvFocusable(
           onTap: action.onTap,
           shape: BoxShape.circle,
-          child: Padding(
-            padding: EdgeInsets.all(10.w),
-            child: Icon(icon, size: 22.w, color: action.color),
+          child: Container(
+            padding: EdgeInsets.all(8.w),
+            decoration: const BoxDecoration(
+              color: DefyxToast._iconActionBackground,
+              shape: BoxShape.circle,
+            ),
+            child: SvgPicture.asset(
+              icon,
+              width: 24.w,
+              height: 24.w,
+              colorFilter: ColorFilter.mode(action.color, BlendMode.srcIn),
+            ),
           ),
         ),
       );

@@ -12,6 +12,7 @@ import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:flutter/material.dart' hide ConnectionState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toastification/toastification.dart';
@@ -27,8 +28,15 @@ class FakeConnection extends ConnectionStateNotifier {
   void set(ConnectionStatus status) => state = ConnectionState(status: status);
 }
 
-Finder get feedbackLike => find.byIcon(Icons.thumb_up_rounded);
-Finder get feedbackDislike => find.byIcon(Icons.thumb_down_rounded);
+Finder get feedbackLike => _icon('assets/icons/thumb_up.svg');
+Finder get feedbackDislike => _icon('assets/icons/thumb_down.svg');
+
+Finder _icon(String asset) => find.byWidgetPredicate(
+  (widget) =>
+      widget is SvgPicture &&
+      widget.bytesLoader is SvgAssetLoader &&
+      (widget.bytesLoader as SvgAssetLoader).assetName == asset,
+);
 
 /// The feedback host on a phone, connected over [method].
 Future<ProviderContainer> pumpConfigFeedback(
