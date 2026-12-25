@@ -11,9 +11,10 @@ abstract interface class HomeUiPort {
   /// The ad box. Built once per screen and kept in one place in the tree.
   Widget adBox({required Color backgroundColor, required double cornerRadius});
 
-  /// Asks, after a connect, whether the configuration works well. Draws
-  /// nothing itself; it lives in the tree only while the main screen does.
-  Widget configFeedbackHost();
+  /// Asks, after a connect, whether the configuration works well, once no
+  /// ad shows ([adShowing]). Draws nothing itself; it lives in the tree only
+  /// while the main screen does.
+  Widget configFeedbackHost({required bool adShowing});
 
   /// Shows the update dialog [checkForUpdate] asks for: always when the
   /// update is required, else as often as its reminder rules allow.

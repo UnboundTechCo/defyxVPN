@@ -98,6 +98,7 @@ class MainScreenLayout extends StatelessWidget {
                           HeaderSection(
                             onSecretTap: onSecretTap,
                             onPingRefresh: onPingRefresh,
+                            adShowing: showAd,
                           ),
                           SizedBox(height: 50.h),
                           SizedBox(height: 0.16.sh),

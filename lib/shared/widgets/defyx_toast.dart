@@ -4,22 +4,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-/// A button at the end of a [DefyxToast], such as "Retry" or "Yes!".
+/// A button at the end of a [DefyxToast], such as "Retry" or "Yes!": its
+/// [label], or its [icon] with the label for screen readers.
 class DefyxToastAction {
   const DefyxToastAction({
     required this.label,
     required this.onTap,
     this.color = DefyxToast.actionColor,
+    this.icon,
   });
 
   final String label;
+  final IconData? icon;
   final VoidCallback onTap;
   final Color color;
 }
 
 /// The app's toast (Figma "NavMenu v2 - Toast" and "Toast with Action"): a
 /// dark card at the top with a yellow info icon, the message and, if any,
-/// [actions] stacked at the end. All of it follows the language: in
+/// [actions] at the end: words stacked, icons side by side. All of it follows the language: in
 /// right-to-left ones the icon is on the right and the actions on the left.
 class DefyxToast extends StatelessWidget {
   const DefyxToast({super.key, required this.message, this.actions = const []});
@@ -83,7 +86,10 @@ class DefyxToast extends StatelessWidget {
                 ),
                 if (actions.isNotEmpty) ...[
                   SizedBox(width: 16.w),
-                  Column(
+                  Flex(
+                    direction: actions.every((action) => action.icon != null)
+                        ? Axis.horizontal
+                        : Axis.vertical,
                     mainAxisSize: MainAxisSize.min,
                     children: [for (final a in actions) _ActionButton(a)],
                   ),
@@ -104,6 +110,23 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final icon = action.icon;
+    if (icon != null) {
+      return Semantics(
+        button: true,
+        label: action.label,
+        excludeSemantics: true,
+        onTap: action.onTap,
+        child: TvFocusable(
+          onTap: action.onTap,
+          shape: BoxShape.circle,
+          child: Padding(
+            padding: EdgeInsets.all(10.w),
+            child: Icon(icon, size: 22.w, color: action.color),
+          ),
+        ),
+      );
+    }
     return TvFocusable(
       onTap: action.onTap,
       borderRadius: BorderRadius.circular(100.r),

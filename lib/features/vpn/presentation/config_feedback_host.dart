@@ -10,16 +10,19 @@ import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dar
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/widgets/defyx_toast.dart';
 import 'package:defyx_vpn/shared/widgets/toast_util.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:toastification/toastification.dart';
 
 /// Runs [ConfigFeedback] while the main screen is up: it follows the
 /// connection and the configuration's label, and asks with the app's
-/// toast. An answer is sent as the `config_feedback` analytics event, so
+/// toast, never while an ad shows. An answer is sent as the `config_feedback` analytics event, so
 /// only with the user's consent. Draws nothing.
 class ConfigFeedbackHost extends ConsumerStatefulWidget {
-  const ConfigFeedbackHost({super.key, this.analytics});
+  const ConfigFeedbackHost({super.key, this.adShowing = false, this.analytics});
+
+  /// Whether the main screen shows an ad: the question waits until it's gone.
+  final bool adShowing;
 
   /// Gets the answer; the app's own statistics when null.
   final FirebaseAnalyticsService? analytics;
@@ -60,10 +63,12 @@ class _ConfigFeedbackHostState extends ConsumerState<ConfigFeedbackHost> {
       actions: [
         DefyxToastAction(
           label: l10n.configFeedbackLike,
+          icon: Icons.thumb_up_rounded,
           onTap: () => answer(true),
         ),
         DefyxToastAction(
           label: l10n.configFeedbackDislike,
+          icon: Icons.thumb_down_rounded,
           color: DefyxToast.secondaryActionColor,
           onTap: () => answer(false),
         ),
@@ -72,9 +77,22 @@ class _ConfigFeedbackHostState extends ConsumerState<ConfigFeedbackHost> {
     return _ToastPrompt(item);
   }
 
+  // No toast may come up while the screen builds: the question waits until
+  // it is built.
+  void _updateAdLater() => Future.microtask(() {
+    if (mounted) _feedback.updateAd(showing: widget.adShowing);
+  });
+
+  @override
+  void didUpdateWidget(ConfigFeedbackHost oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.adShowing != widget.adShowing) _updateAdLater();
+  }
+
   @override
   void initState() {
     super.initState();
+    _feedback.updateAd(showing: widget.adShowing);
     ref.listenManual(connectionStateProvider, (_, _) => _update());
     ref.listenManual(groupStateProvider, (_, _) => _update());
     ref.listenManual(configFeedbackSettingProvider, (_, on) {
