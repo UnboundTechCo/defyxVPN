@@ -19,7 +19,9 @@ int main() {
   int late = 0;
   long long total = 0;
   double slowest = 0;
-  for (int round = 0; round < 3000; ++round) {
+  const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(20);
+  int rounds = 0;
+  for (; std::chrono::steady_clock::now() < end; ++rounds) {
     std::atomic<int> calls{0};
     std::atomic<int> after{0};
     std::atomic<bool> off{false};
@@ -34,8 +36,8 @@ int main() {
     late += after;
     total += calls;
   }
-  printf("%s  no report after the callback was taken off (3000 times, %lld reports, %d late, slowest %.1f ms)\n",
-         late == 0 ? "PASS" : "FAIL", total, late, slowest);
+  printf("%s  no report after the callback was taken off (%d times, %lld reports, %d late, slowest %.1f ms)\n",
+         late == 0 ? "PASS" : "FAIL", rounds, total, late, slowest);
 
   bridge.SetCacheDir("bridge-test\\\xD0\x98\xD0\xB2\xD0\xB0\xD0\xBD\\defyx");
   const bool created = IsFolder(L"bridge-test\\\x0418\x0432\x0430\x043D\\defyx");
