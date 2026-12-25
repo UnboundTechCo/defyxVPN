@@ -4,17 +4,6 @@
 
 DXCoreBridge* DXCoreBridge::s_instance_ = nullptr;
 
-DXCoreBridge::DXCoreBridge() {}
-
-DXCoreBridge::~DXCoreBridge() { Unload(); }
-
-void DXCoreBridge::Unload() {
-  if (lib_) {
-    FreeLibrary(lib_);
-    lib_ = nullptr;
-  }
-}
-
 static std::wstring GetExeDir() {
   wchar_t path[MAX_PATH] = {0};
   GetModuleFileNameW(nullptr, path, MAX_PATH);
@@ -70,7 +59,7 @@ bool DXCoreBridge::Load() {
   ok &= load(pLoginByCode_, "WinLoginByCode");
 
   if (!ok) {
-    Unload();
+    lib_ = nullptr;
     return false;
   }
 
@@ -80,14 +69,20 @@ bool DXCoreBridge::Load() {
 
 void DXCoreBridge::SetProgressCallback(
     std::function<void(const std::string&)> cb) {
-  progress_cb_ = std::move(cb);
-  if (pSetProgress_) {
+  const bool listening = cb != nullptr;
+  {
+    std::lock_guard<std::mutex> lock(progress_mutex_);
+    progress_cb_ = std::move(cb);
+  }
+  if (listening && pSetProgress_) {
     pSetProgress_(&DXCoreBridge::ProgressTrampoline);
   }
 }
 
 void DXCoreBridge::ProgressTrampoline(const char* msg) {
-  if (s_instance_ && s_instance_->progress_cb_) {
+  if (!s_instance_) return;
+  std::lock_guard<std::mutex> lock(s_instance_->progress_mutex_);
+  if (s_instance_->progress_cb_) {
     s_instance_->progress_cb_(msg ? std::string(msg) : std::string());
   }
 }

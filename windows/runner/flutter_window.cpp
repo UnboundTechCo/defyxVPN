@@ -1,7 +1,6 @@
 #include "flutter_window.h"
 
 #include <optional>
-#include <memory>
 
 #include "dxcore_bridge.h"
 #include "system_tray.h"
@@ -9,7 +8,6 @@
 #include "system_proxy.h"
 #include "vpn_channel_handler.h"
 #include "flutter/generated_plugin_registrant.h"
-#include <string>
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project,
                              bool tunnel_mode)
@@ -17,8 +15,9 @@ FlutterWindow::FlutterWindow(const flutter::DartProject& project,
 
 FlutterWindow::~FlutterWindow() {}
 
-static DXCoreBridge g_dxcore;
-static SystemTray* g_system_tray = nullptr;
+// Never destroyed: the core's threads run, and may call it, until the process
+// ends.
+static DXCoreBridge& g_dxcore = *new DXCoreBridge();
 
 bool FlutterWindow::OnCreate() {
   if (!Win32Window::OnCreate()) {
@@ -66,12 +65,10 @@ bool FlutterWindow::OnCreate() {
           HandleTrayAction(action);
         });
 
-    g_system_tray = system_tray_.get();
-
     // Update VPN channel handler with system tray reference
     if (vpn_channel_handler_) {
       vpn_channel_handler_ = std::make_unique<VPNChannelHandler>(
-          messenger, GetHandle(), &g_dxcore, g_system_tray);
+          messenger, GetHandle(), &g_dxcore, system_tray_.get());
       vpn_channel_handler_->SetupChannels();
     }
 
@@ -84,19 +81,20 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
-  g_system_tray = nullptr;
+  // The core runs on, but must not report to what is destroyed below.
+  g_dxcore.SetProgressCallback(nullptr);
 
   if (system_tray_) {
     if (system_tray_->GetSystemProxy()) {
       ClearCoreProxy();
     }
     system_tray_->Cleanup();
-    system_tray_ = nullptr;
   }
 
-  if (flutter_controller_) {
-    flutter_controller_ = nullptr;
-  }
+  // Each of these uses the next one.
+  flutter_controller_ = nullptr;
+  vpn_channel_handler_ = nullptr;
+  system_tray_ = nullptr;
 
   Win32Window::OnDestroy();
 }
