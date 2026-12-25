@@ -13,9 +13,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// The main screen's page: header, shield, ad box or dino game, the
-/// header shadow and the config navigator over the nav bar. The Defyx
-/// Assistant's button hides while an ad shows, so the ad box needs no room
-/// for it.
+/// header shadow and the config navigator over the nav bar. The navigator
+/// and the Defyx Assistant's button hide while an ad shows.
 class MainScreenLayout extends StatelessWidget {
   const MainScreenLayout({
     super.key,
@@ -58,8 +57,8 @@ class MainScreenLayout extends StatelessWidget {
       gap: 8.h,
       fullHeight: 280.h,
       minHeight: 200.h,
-      // Room for the config navigator over the nav bar: nothing may cover
-      // an ad.
+      // Clear of the config navigator, which fades out as an ad comes up:
+      // nothing may cover an ad.
       bottomGap: ConfigNavPanel.visibleHeight + 8.h,
     );
     final page = Align(
@@ -141,7 +140,11 @@ class MainScreenLayout extends StatelessWidget {
       children: [
         page,
         Positioned.fill(
-          child: ConfigNavLayer(nav: configNav, onMove: onMove),
+          child: ConfigNavLayer(
+            nav: configNav,
+            adShowing: showAd,
+            onMove: onMove,
+          ),
         ),
       ],
     );

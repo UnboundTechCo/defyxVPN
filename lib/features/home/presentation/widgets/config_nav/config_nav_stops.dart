@@ -5,36 +5,54 @@ import 'package:defyx_vpn/features/vpn/domain/config_move.dart';
 /// but home makes its [move].
 typedef ConfigNavStop = ({double at, ConfigMove? move});
 
-/// The navigator's stops. A short slide right is the next config and a
-/// slide to the end the next group; with somewhere to go back to, the thumb
-/// waits in the middle and the left side mirrors it.
+/// The part of the travel, [from] to [to], where letting the thumb go makes
+/// [move].
+typedef ConfigNavZone = ({double from, double to, ConfigMove move});
+
+/// The navigator's stops, evenly spread: home, then the next config and at
+/// the end the next group. With somewhere to go back to, the previous
+/// config comes before home. There is no way back to the previous group.
 class ConfigNavStops {
   const ConfigNavStops({required this.canGoBack});
 
   final bool canGoBack;
 
   static const List<ConfigNavStop> _forward = [
-    (at: 0.0, move: null),
-    (at: 0.5, move: ConfigMove.nextConfig),
-    (at: 1.0, move: ConfigMove.nextGroup),
+    (at: 0, move: null),
+    (at: 1 / 2, move: ConfigMove.nextConfig),
+    (at: 1, move: ConfigMove.nextGroup),
   ];
 
   static const List<ConfigNavStop> _both = [
-    (at: 0.0, move: ConfigMove.previousGroup),
-    (at: 0.25, move: ConfigMove.previousConfig),
-    (at: 0.5, move: null),
-    (at: 0.75, move: ConfigMove.nextConfig),
-    (at: 1.0, move: ConfigMove.nextGroup),
+    (at: 0, move: ConfigMove.previousConfig),
+    (at: 1 / 3, move: null),
+    (at: 2 / 3, move: ConfigMove.nextConfig),
+    (at: 1, move: ConfigMove.nextGroup),
   ];
 
   /// The stops in track order.
   List<ConfigNavStop> get all => canGoBack ? _both : _forward;
 
   /// Where the thumb waits.
-  double get home => canGoBack ? 0.5 : 0.0;
+  double get home => all.firstWhere((stop) => stop.move == null).at;
 
   /// The moves offered, in track order.
   Iterable<ConfigMove> get moves => all.map((stop) => stop.move).nonNulls;
+
+  /// Where to let go for each move, in track order: up to halfway to the
+  /// stops beside its own, as [settle] has it.
+  Iterable<ConfigNavZone> get zones sync* {
+    final stops = all;
+    for (final (i, stop) in stops.indexed) {
+      final move = stop.move;
+      if (move == null) continue;
+      yield (
+        from: i == 0 ? 0 : (stops[i - 1].at + stop.at) / 2,
+        to: i == stops.length - 1 ? 1 : (stop.at + stops[i + 1].at) / 2,
+        move: move,
+      );
+    }
+  }
 
   /// Where the thumb comes to rest when let go at [at]: the nearest stop.
   /// A [fling] (1 toward the end, -1 toward the start) that would leave it

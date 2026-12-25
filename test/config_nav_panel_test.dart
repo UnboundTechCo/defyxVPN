@@ -1,6 +1,5 @@
 // The config navigator by touch: where the thumb is let go picks the move.
 
-import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_parts.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_slider.dart';
 import 'package:defyx_vpn/features/vpn/domain/config_move.dart';
 import 'package:flutter/material.dart';
@@ -8,18 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/config_nav_harness.dart';
 
-/// PRV's own colour; null when it takes the white of the other words.
-Color? _previousColor(WidgetTester tester) {
-  final previous = tester.widget<Text>(
-    find.byWidgetPredicate(
-      (widget) => widget is Text && widget.textSpan?.toPlainText() == 'PRV',
-    ),
-  );
-  return (previous.textSpan! as TextSpan).style?.color;
-}
-
 void main() {
-  testWidgets('names the moves, PRV greyed out with nowhere to go back', (
+  testWidgets('names the moves, PRV only with somewhere to go back', (
     tester,
   ) async {
     configNavPhone(tester);
@@ -30,8 +19,7 @@ void main() {
     expect(find.text('NEXT CONFIG', findRichText: true), findsOneWidget);
     expect(find.text('OR', findRichText: true), findsOneWidget);
     expect(find.text('GROUP', findRichText: true), findsOneWidget);
-    expect(find.text('PRV', findRichText: true), findsOneWidget);
-    expect(_previousColor(tester), ConfigNavColors.off);
+    expect(find.text('PRV', findRichText: true), findsNothing);
     expect(configNavThumbAt(tester), closeTo(0, 1));
 
     await tester.pumpWidget(
@@ -39,18 +27,26 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(_previousColor(tester), isNull, reason: 'white, as the others');
-    expect(configNavThumbAt(tester), closeTo(configNavTravel / 2, 1));
+    expect(find.text('PRV', findRichText: true), findsOneWidget);
+    expect(configNavThumbAt(tester), closeTo(configNavTravel / 3, 1));
   });
 
-  testWidgets('a greyed out PRV goes nowhere', (tester) async {
+  testWidgets('without PRV the thumb can not be dragged to the left', (
+    tester,
+  ) async {
     configNavPhone(tester);
     final moves = <ConfigMove>[];
     await tester.pumpWidget(
       configNavHost(canGoBack: false, onMove: recordingMoves(moves)),
     );
 
-    await configNavSlide(tester, -0.5);
+    final gesture = await tester.startGesture(tester.getCenter(configNavThumb));
+    await gesture.moveBy(const Offset(-20, 0));
+    await gesture.moveBy(const Offset(-60, 0));
+    await tester.pump();
+    expect(configNavThumbAt(tester), closeTo(0, 1), reason: 'while held');
+    await gesture.up();
+    await tester.pumpAndSettle();
 
     expect(moves, isEmpty);
     expect(configNavThumbAt(tester), closeTo(0, 1));
@@ -59,12 +55,11 @@ void main() {
   for (final (canGoBack, share, expected) in [
     (false, 0.5, ConfigMove.nextConfig),
     (false, 1.0, ConfigMove.nextGroup),
-    (true, 0.25, ConfigMove.nextConfig),
-    (true, 0.5, ConfigMove.nextGroup),
-    (true, -0.25, ConfigMove.previousConfig),
-    (true, -0.5, ConfigMove.previousGroup),
+    (true, 1 / 3, ConfigMove.nextConfig),
+    (true, 2 / 3, ConfigMove.nextGroup),
+    (true, -1 / 3, ConfigMove.previousConfig),
   ]) {
-    testWidgets('a slide of $share${canGoBack ? ' from the middle' : ''} '
+    testWidgets('a slide of $share${canGoBack ? ' beside PRV' : ''} '
         'is ${expected.name}', (tester) async {
       configNavPhone(tester);
       final moves = <ConfigMove>[];
@@ -93,7 +88,7 @@ void main() {
     await configNavSlide(tester, 0.08);
 
     expect(moves, isEmpty);
-    expect(configNavThumbAt(tester), closeTo(configNavTravel / 2, 1));
+    expect(configNavThumbAt(tester), closeTo(configNavTravel / 3, 1));
   });
 
   testWidgets('a flick is a config move', (tester) async {

@@ -30,7 +30,15 @@ void main() {
     ]);
 
     expect(position(), const ConfigPosition(item: 2, items: 5));
-    expect(nav(), const ConfigNav(visible: true, canGoBack: true));
+    expect(
+      nav(),
+      const ConfigNav(
+        visible: true,
+        config: (at: 2, of: 5),
+        group: (at: 1, of: 3),
+      ),
+      reason: 'just connected: nothing to go back to',
+    );
   });
 
   test('the first config of the first group has nothing before it', () async {
@@ -40,17 +48,20 @@ void main() {
       'Data: Config item: 1/5',
     ]);
 
-    expect(nav(), const ConfigNav(visible: true, canGoBack: false));
+    expect(nav().visible, isTrue);
+    expect(nav().canGoBack, isFalse);
   });
 
-  test('a later group can go back to the one before', () async {
+  test('just connected to a later group, there is no way back', () async {
     await connect([
       'Data: Config Numbers: 3',
       'Data: Config index: 2',
       'Data: Config item: 1/1',
+      'Data: Config history: 0',
     ]);
 
-    expect(nav(), const ConfigNav(visible: true, canGoBack: true));
+    expect(nav().visible, isTrue);
+    expect(nav().canGoBack, isFalse);
   });
 
   test('somewhere it was connected before can be gone back to', () async {
@@ -62,7 +73,8 @@ void main() {
     ]);
 
     expect(position(), const ConfigPosition(item: 0, items: 5, back: 1));
-    expect(nav(), const ConfigNav(visible: true, canGoBack: true));
+    expect(nav().canGoBack, isTrue);
+    expect(nav().config, isNull, reason: 'one the group does not list');
 
     rig.core.success('Data: Config item: 2/5');
     await rig.settle();
@@ -78,7 +90,8 @@ void main() {
       'Data: Config history: 1',
     ]);
 
-    expect(nav(), const ConfigNav(visible: true, canGoBack: false));
+    expect(nav().visible, isTrue);
+    expect(nav().canGoBack, isFalse);
   });
 
   test('one group with several configs offers its configs', () async {
@@ -88,7 +101,8 @@ void main() {
       'Data: Config item: 1/4',
     ]);
 
-    expect(nav(), const ConfigNav(visible: true, canGoBack: false));
+    expect(nav().visible, isTrue);
+    expect(nav().canGoBack, isFalse);
   });
 
   test('one group with one config offers nothing', () async {
@@ -105,7 +119,8 @@ void main() {
     await connect(['Data: Config Numbers: 3', 'Data: Config index: 1']);
 
     expect(position(), const ConfigPosition());
-    expect(nav(), const ConfigNav(visible: true, canGoBack: false));
+    expect(nav().visible, isTrue);
+    expect(nav().canGoBack, isFalse);
   });
 
   test('hidden until connected, and a new connect starts over', () async {
