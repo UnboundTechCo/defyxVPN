@@ -37,13 +37,13 @@ namespace Tmp {
 }
 '@
 
-function Measure-Servicing([string] $Name, [scriptblock] $Action) {
+function Measure-Servicing([string] $Name, [bool] $Tray, [scriptblock] $Action) {
   $id = "$((Get-AppxPackage DefyxCheck).PackageFamilyName)!App"
   $process = Get-Process -Id ([Tmp.Package]::Start($id))
   $null = $process.Handle
   $window = Wait-Window $process
   if ($window -eq $zero) { Write-Host "$Name`: no window, exited: $($process.HasExited)"; return }
-  $null = [Tmp.User32]::PostMessageW($window, 0x10, $zero, $zero)
+  if ($Tray) { $null = [Tmp.User32]::PostMessageW($window, 0x10, $zero, $zero) }
   Start-Sleep 3
   Write-Host "$Name`: level $([Tmp.Package]::Level($process.Id)), in the tray: $(-not $process.HasExited -and -not [Tmp.User32]::IsWindowVisible($window))"
   $start = Get-Date
@@ -61,7 +61,12 @@ function Measure-Servicing([string] $Name, [scriptblock] $Action) {
 
 Get-Process sihost, explorer | Where-Object SessionId -eq (Get-Process -Id $PID).SessionId |
   ForEach-Object { Write-Host "$($_.Name) level $([Tmp.Package]::Level($_.Id))" }
-Add-AppxPackage -Register "$Folder\1.0.0.0\AppxManifest.xml"
-Measure-Servicing 'update' { Add-AppxPackage -Register "$Folder\1.0.0.1\AppxManifest.xml" -ForceTargetApplicationShutdown }
+Add-AppxPackage "$Folder\1.0.0.0.msix"
+$package = Get-AppxPackage DefyxCheck
+Write-Host "installed: $($package.Version), signature $($package.SignatureKind)"
+if ($package.InstallLocation -notlike '*\WindowsApps\DefyxCheck_1.0.0.0_x64__nxcvnvp24c0tt') { throw $package.InstallLocation }
+Measure-Servicing 'update' $true { Add-AppxPackage "$Folder\1.0.0.1.msix" -ForceTargetApplicationShutdown }
 Write-Host "installed: $((Get-AppxPackage DefyxCheck).Version)"
-Measure-Servicing 'uninstall' { Remove-AppxPackage (Get-AppxPackage DefyxCheck).PackageFullName }
+Measure-Servicing 'uninstall' $true { Remove-AppxPackage (Get-AppxPackage DefyxCheck).PackageFullName }
+Add-AppxPackage "$Folder\1.0.0.0.msix"
+Measure-Servicing 'uninstall, window open' $false { Remove-AppxPackage (Get-AppxPackage DefyxCheck).PackageFullName }

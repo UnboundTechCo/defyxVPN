@@ -8,9 +8,16 @@ Write-Host "Windows build $([Environment]::OSVersion.Version)"
 $folder = 'C:\defyx-package'
 $results = "$folder\results"
 
-$unlock = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock'
-if (-not (Test-Path $unlock)) { New-Item $unlock -Force | Out-Null }
-Set-ItemProperty $unlock AllowDevelopmentWithoutDevLicense 1 -Type DWord
+New-Item -ItemType Directory $folder | Out-Null
+$tools = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe' | Sort-Object FullName | Select-Object -Last 1
+$makeappx = $tools.FullName
+$signtool = Join-Path $tools.DirectoryName 'signtool.exe'
+$certificate = New-SelfSignedCertificate -Type Custom -Subject 'CN=DefyxCheck' -KeyUsage DigitalSignature `
+  -CertStoreLocation Cert:\LocalMachine\My -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
+Export-Certificate $certificate -FilePath "$folder\check.cer" | Out-Null
+foreach ($store in 'TrustedPeople', 'Root') {
+  Import-Certificate "$folder\check.cer" -CertStoreLocation "Cert:\LocalMachine\$store" | Out-Null
+}
 Add-Type -AssemblyName System.Drawing
 
 function New-PackageFolder([string] $Version) {
@@ -43,8 +50,11 @@ function New-PackageFolder([string] $Version) {
   <Capabilities><rescap:Capability Name="runFullTrust" /></Capabilities>
 </Package>
 "@ | Set-Content "$root\AppxManifest.xml" -Encoding UTF8
-  New-NetFirewallRule -DisplayName "Defyx package $Version" -Direction Outbound `
-    -Program "$root\DefyxVPN.exe" -Action Block | Out-Null
+  & $makeappx pack /o /nv /d $root /p "$folder\$Version.msix" | Select-Object -Last 1 | Write-Host
+  & $signtool sign /q /fd SHA256 /sm /s My /sha1 $certificate.Thumbprint "$folder\$Version.msix"
+  if ($LASTEXITCODE -ne 0) { throw 'Signing failed.' }
+  New-NetFirewallRule -DisplayName "Defyx package $Version" -Direction Outbound -Action Block `
+    -Program "$env:ProgramFiles\WindowsApps\DefyxCheck_${Version}_x64__nxcvnvp24c0tt\DefyxVPN.exe" | Out-Null
 }
 
 New-PackageFolder '1.0.0.0'
@@ -55,6 +65,9 @@ $password = "Aa1!$([guid]::NewGuid().ToString('N').Substring(0, 20))"
 $user = New-LocalUser -Name tester -Password (ConvertTo-SecureString $password -AsPlainText -Force)
 Add-LocalGroupMember -SID 'S-1-5-32-545' -Member $user # Users
 Add-LocalGroupMember -SID 'S-1-5-32-555' -Member $user # Remote Desktop Users
+# Nothing this user runs gets out, wherever it is installed.
+New-NetFirewallRule -DisplayName 'Defyx tester' -Direction Outbound -Action Block `
+  -LocalUser "D:(A;;CC;;;$($user.SID))" | Out-Null
 New-Item -ItemType Directory $results | Out-Null
 icacls.exe $results /grant "*$($user.SID):(OI)(CI)M" | Out-Null
 
@@ -106,4 +119,7 @@ Get-WinEvent -ErrorAction SilentlyContinue -FilterHashtable @{
   LogName = 'Microsoft-Windows-AppXDeploymentServer/Operational'; StartTime = $since
 } | Where-Object { $_.Message -match 'DefyxCheck|TerminateApplications' } | Select-Object -First 20 |
   ForEach-Object { Write-Host "  [$($_.Id)] $($_.TimeCreated.ToString('HH:mm:ss.f')) $(($_.Message -split "`r?`n")[0])" }
+Get-ChildItem "$env:ProgramData\Microsoft\Windows\WER\Report*" -Directory -ErrorAction SilentlyContinue |
+  Get-ChildItem -ErrorAction SilentlyContinue | Where-Object Name -match 'Defyx' |
+  ForEach-Object { Write-Host "  report: $($_.Name)" }
 if (-not (Test-Path "$results\done.txt")) { throw 'The check did not finish.' }
