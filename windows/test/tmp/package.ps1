@@ -14,7 +14,7 @@ $makeappx = $tools.FullName
 $signtool = Join-Path $tools.DirectoryName 'signtool.exe'
 $certificate = New-SelfSignedCertificate -Type Custom -Subject 'CN=DefyxCheck' -KeyUsage DigitalSignature `
   -CertStoreLocation Cert:\LocalMachine\My -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
-Export-Certificate $certificate -FilePath "$folder\check.cer" | Out-Null
+Export-Certificate -Cert $certificate -FilePath "$folder\check.cer" | Out-Null
 foreach ($store in 'TrustedPeople', 'Root') {
   Import-Certificate "$folder\check.cer" -CertStoreLocation "Cert:\LocalMachine\$store" | Out-Null
 }

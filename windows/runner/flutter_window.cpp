@@ -130,8 +130,8 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
 
     case WM_ENDSESSION:
       // Windows needs the app closed: for an update, an uninstall, a sign-out
-      // or a shutdown. An app still running 30 seconds later, as in the tray,
-      // is killed and reported as a hang.
+      // or a shutdown. An app that stays instead, as in the tray, is killed
+      // after a while (30 seconds for an update) and reported as a hang.
       if (wparam != FALSE) {
         DestroyWindow(hwnd);
       }

@@ -105,12 +105,13 @@ jobs:
       matrix:
         version: [branch]
         os: [windows-2022, windows-2025]
-        part: [smoke test, exits and proxies, installer]
+        part: [smoke test, exits and proxies, package]
         include:
           # What else 6.9.0 does is known from the earlier runs.
-          - { version: 6.9.0, os: windows-2022, part: installer }
-          - { version: 6.9.0, os: windows-2025, part: installer }
-          - { version: 6.9.0, os: windows-2022, part: unload }
+          - { version: 6.9.0, os: windows-2022, part: package }
+          - { version: 6.9.0, os: windows-2025, part: package }
+          - { version: 6.9.0, os: windows-2022, part: installer and tunnel }
+          - { version: branch, os: windows-2022, part: installer and tunnel }
           # Is the smoke test reliable enough to stop a release?
           - { version: branch, os: windows-2022, part: repeat 1 }
           - { version: branch, os: windows-2022, part: repeat 2 }
@@ -172,7 +173,7 @@ jobs:
           if ($failed) { exit 1 }
 
       - name: Block the app's network
-        if: matrix.part == 'installer' || matrix.part == 'exits and proxies'
+        if: matrix.part == 'installer and tunnel' || matrix.part == 'exits and proxies'
         run: New-NetFirewallRule -DisplayName app -Direction Outbound -Program "$PWD\app\DefyxVPN.exe" -Action Block | Out-Null
 
       - name: Start and close it 15 times
@@ -184,7 +185,7 @@ jobs:
         run: windows/test/tmp/proxy_cases.ps1 -App "$PWD\app\DefyxVPN.exe"
 
       - name: Unload its core, as it did on exit
-        if: matrix.part == 'unload'
+        if: matrix.part == 'installer and tunnel' && matrix.version == '6.9.0'
         run: |
           cmake -S windows/test/tmp/bridge -B bridge-build -A x64 | Out-Null
           cmake --build bridge-build --config Release --target unload_test | Out-Null
@@ -199,8 +200,12 @@ jobs:
           exit 0
 
       - name: Close it as an installer does
-        if: matrix.part == 'installer'
+        if: ${{ !cancelled() && steps.probe.outcome == 'success' && matrix.part == 'installer and tunnel' }}
         run: windows/test/tmp/restart_manager.ps1 -App "$PWD\app\DefyxVPN.exe"
+
+      - name: End the app while its tunnel runs
+        if: ${{ !cancelled() && steps.probe.outcome == 'success' && matrix.part == 'installer and tunnel' }}
+        run: windows/test/tmp/tunnel_helper.ps1 -App "$PWD\app\DefyxVPN.exe"
 
       - name: Update and uninstall it as a package
         if: matrix.part == 'package'
