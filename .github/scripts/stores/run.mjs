@@ -25,21 +25,35 @@ export const groupsOf = (list) => {
 /** What may be said in public: our own messages, else only the kind of error. */
 const describe = (error) => (error instanceof StoreError ? error.message : `${error.name} while talking to the store`)
 
-/** Acts on each group, then reads every destination's state. One store's failure leaves the others alone. */
-export const run = async ({ groups, connect, act, status }) => {
+const pendingOf = async (client, destinations, isDone) => {
+  const pending = []
+  for (const destination of destinations) {
+    if (!(await isDone(client, destination))) pending.push(destination)
+  }
+  return pending
+}
+
+/**
+ * Acts on each group, then reads every destination's state. One store's failure
+ * leaves the others alone. `isDone` tells, for a store that has it, which
+ * destinations need no action; an error of the action is not theirs.
+ */
+export const run = async ({ groups, connect, act, isDone = {}, status }) => {
   const results = []
   for (const { store, destinations } of groups) {
     let client = null
     let failure = null
+    let pending = destinations
     try {
       client = await connect[store]()
-      await act[store]?.(client, destinations)
+      if (isDone[store]) pending = await pendingOf(client, destinations, isDone[store])
+      if (pending.length > 0) await act[store]?.(client, pending)
     } catch (error) {
       failure = describe(error)
     }
     for (const destination of destinations) {
       let state = { state: 'unknown' }
-      let problem = failure
+      let problem = pending.includes(destination) ? failure : null
       if (client) {
         try {
           state = await status[store](client, destination)

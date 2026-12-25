@@ -169,7 +169,9 @@ the `pre-release` branch) goes to the beta destinations only, never to
 production (`promotion_rules.mjs`).
 
 `action` is `status` (changes nothing), `promote`, `rollout` or `halt`. Every
-run leaves `store-status.json`. Repeating one is safe. Play changes are sent
+run leaves `store-status.json`. Repeating one is safe: `promote` skips a store
+that already has the build in review or live. Reads are repeated after a
+temporary store error (429 or 5xx), changes never. Play changes are sent
 with `changesInReviewBehavior=ERROR_IF_IN_REVIEW`, so they never cancel a
 review. `build.yml` checks for one before it uploads to the testers: a
 release then waits (re-run its Play jobs once the review is done), a
