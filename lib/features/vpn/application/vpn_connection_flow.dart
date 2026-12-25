@@ -75,6 +75,7 @@ class VpnConnectionFlow {
       granted: TelemetryConsent.isGranted,
       link: await DeviceState.link(),
       powerSaving: await DeviceState.powerSaving(),
+      defaultOrder: _vpn.settings.hasDefaultMethodOrder(),
     );
     final pattern = _vpn.settings.getPattern();
 
