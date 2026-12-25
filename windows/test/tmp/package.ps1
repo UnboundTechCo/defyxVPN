@@ -3,13 +3,9 @@
 param([string] $AppDir, [string] $Label)
 . (Join-Path $PSScriptRoot 'common.ps1')
 
-Write-Host '== the session'
-query.exe session
-Get-Process sihost, explorer -ErrorAction SilentlyContinue |
-  Format-Table Name, Id, SessionId | Out-String | Write-Host
-whoami.exe /groups | Select-String 'Mandatory' | Out-String | Write-Host
-$policy = Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
-Write-Host "EnableLUA: $($policy.EnableLUA), own session: $((Get-Process -Id $PID).SessionId)"
+Set-Preference ForceClose 0
+Set-Preference ServiceMode 2
+Write-Host "Windows build $([Environment]::OSVersion.Version)"
 
 $unlock = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock'
 if (-not (Test-Path $unlock)) { New-Item $unlock -Force | Out-Null }
@@ -28,6 +24,17 @@ namespace Tmp {
   [ComImport, Guid("45BA127D-10A8-46EA-8AB7-56EA9078943C")]
   class ApplicationActivationManager { }
   public static class Package {
+    [DllImport("advapi32.dll")] static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
+    [DllImport("advapi32.dll")] static extern bool GetTokenInformation(IntPtr token, int kind, IntPtr data, int size, out int needed);
+    [DllImport("advapi32.dll")] static extern IntPtr GetSidSubAuthority(IntPtr sid, uint index);
+    [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, int id);
+    // 0x2000 is a normal app, 0x3000 one run as administrator.
+    public static string Level(int id) {
+      IntPtr token; int needed; IntPtr data = Marshal.AllocHGlobal(256);
+      if (!OpenProcessToken(OpenProcess(0x1000, false, id), 8, out token)) return "?";
+      if (!GetTokenInformation(token, 25, data, 256, out needed)) return "?";
+      return "0x" + Marshal.ReadInt32(GetSidSubAuthority(Marshal.ReadIntPtr(data), 0)).ToString("x");
+    }
     public static uint Start(string id) {
       uint processId;
       var manager = (IApplicationActivationManager) new ApplicationActivationManager();
@@ -81,7 +88,7 @@ function Measure-Servicing([string] $Name, [scriptblock] $Action) {
   if ($window -eq $zero) { Write-Host "$Name`: no window, exited: $($process.HasExited)"; return }
   $null = [Tmp.User32]::PostMessageW($window, 0x10, $zero, $zero)
   Start-Sleep 3
-  Write-Host "$Name`: in the tray: $(-not $process.HasExited -and -not [Tmp.User32]::IsWindowVisible($window))"
+  Write-Host "$Name`: level $([Tmp.Package]::Level($process.Id)), in the tray: $(-not $process.HasExited -and -not [Tmp.User32]::IsWindowVisible($window))"
   $start = Get-Date
   try { & $Action } catch { Write-Host "$Name`: $_" }
   $took = ((Get-Date) - $start).TotalSeconds
@@ -98,10 +105,18 @@ function Measure-Servicing([string] $Name, [scriptblock] $Action) {
 $since = Get-Date
 $first = New-PackageFolder '1.0.0.0'
 $second = New-PackageFolder '1.0.0.1'
+$third = New-PackageFolder '1.0.0.2'
 Add-AppxPackage -Register $first
-Write-Host '== update and uninstall'
-Measure-Servicing 'update' { Add-AppxPackage -Register $second -ForceApplicationShutdown }
+Get-Process sihost, explorer | ForEach-Object { Write-Host "$($_.Name) level $([Tmp.Package]::Level($_.Id))" }
+Measure-Servicing 'update' { Add-AppxPackage -Register $second -ForceTargetApplicationShutdown }
+Write-Host "installed: $((Get-AppxPackage DefyxCheck).Version)"
+Measure-Servicing 'update, all apps of the package' { Add-AppxPackage -Register $third -ForceApplicationShutdown }
 Write-Host "installed: $((Get-AppxPackage DefyxCheck).Version)"
 Measure-Servicing 'uninstall' { Remove-AppxPackage (Get-AppxPackage DefyxCheck).PackageFullName }
 Start-Sleep 10
 Show-CrashEvents $since
+Write-Host '== deployment log'
+Get-WinEvent -ErrorAction SilentlyContinue -FilterHashtable @{
+  LogName = 'Microsoft-Windows-AppXDeploymentServer/Operational'; StartTime = $since
+} | Where-Object { $_.Message -match 'quiesc|terminat|shut|in use|running' } | Select-Object -First 25 |
+  ForEach-Object { Write-Host "  [$($_.Id)] $(($_.Message -split "`r?`n")[0])" }

@@ -1,0 +1,12 @@
+# Temporary: the bridge against a core that never stops reporting.
+cmake_minimum_required(VERSION 3.14)
+project(bridge_test LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(RUNNER ${CMAKE_CURRENT_SOURCE_DIR}/../../../runner)
+add_definitions(-DUNICODE -D_UNICODE -DNOMINMAX)
+add_library(DXcore SHARED fake_core.cpp)
+add_executable(bridge_test bridge_test.cpp ${RUNNER}/dxcore_bridge.cpp ${RUNNER}/core_moves.cpp)
+target_include_directories(bridge_test PRIVATE ${RUNNER})
+target_compile_options(bridge_test PRIVATE /W4 /WX /wd4100 /EHsc /utf-8)
+target_compile_definitions(bridge_test PRIVATE _HAS_EXCEPTIONS=0)
+add_dependencies(bridge_test DXcore)

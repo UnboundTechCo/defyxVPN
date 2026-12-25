@@ -14,69 +14,39 @@ concurrency:
   group: windows-check-${{ github.ref }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    shell: powershell
+
 jobs:
-  released:
-    name: Before (6.9.0)
-    runs-on: windows-2022
-    timeout-minutes: 30
-    defaults:
-      run:
-        shell: powershell
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: The firewall can block one program
-        run: |
-          Set-NetFirewallProfile -All -Enabled True -DefaultInboundAction Allow -DefaultOutboundAction Allow
-          New-Item -ItemType Directory C:\probe | Out-Null
-          Copy-Item C:\Windows\System32\curl.exe C:\probe\curl.exe
-          C:\probe\curl.exe -s -o NUL -m 15 https://github.com
-          if ($LASTEXITCODE -ne 0) { throw 'No network to begin with.' }
-          New-NetFirewallRule -DisplayName probe -Direction Outbound -Program C:\probe\curl.exe -Action Block | Out-Null
-          C:\probe\curl.exe -s -o NUL -m 15 https://github.com
-          if ($LASTEXITCODE -eq 0) { throw 'The rule does not block.' }
-          Write-Host "Blocked, curl exit code $LASTEXITCODE"
-          exit 0
-
-      - name: Download 6.9.0
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release download v6.9.0 --pattern DefyxVPN-Windows-Portable-x64.zip --output released.zip
-          Expand-Archive released.zip released
-
-      - name: Smoke test, user name in Cyrillic
-        continue-on-error: true
-        run: windows/test/smoke_test.ps1 -AppDir released
-
-      - name: Smoke test, user name in English letters
-        continue-on-error: true
-        run: windows/test/smoke_test.ps1 -AppDir released -UserName Ivan
-
-      - name: Start and close it 15 times
-        continue-on-error: true
-        run: windows/test/tmp/exit_loop.ps1 -App C:\defyx-smoke-test\app\DefyxVPN.exe
-
-      - name: Update and uninstall it as a package
-        continue-on-error: true
-        run: windows/test/tmp/package.ps1 -AppDir released -Label released
-
-  branch:
-    name: After (this branch)
+  build:
     runs-on: windows-2022
     timeout-minutes: 45
-    defaults:
-      run:
-        shell: powershell
+    outputs:
+      key: ${{ steps.key.outputs.key }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Reuse the build if only the checks changed
+      - name: The bridge, with a core that never stops reporting
+        run: |
+          cmake -S windows/test/tmp/bridge -B bridge-build -A x64
+          cmake --build bridge-build --config Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & bridge-build/Release/bridge_test.exe
+          exit $LASTEXITCODE
+
+      - name: Name the build after what goes into it
+        id: key
+        shell: bash
+        run: echo "key=tmp-windows-check-${{ hashFiles('windows/runner/**', 'windows/flutter/**', 'windows/CMakeLists.txt', 'lib/**', 'assets/**', 'pubspec.lock', '.github/dxcore.lock') }}" >> "$GITHUB_OUTPUT"
+
+      - name: Is it built already?
         id: cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: build/windows/x64/runner/Release
-          key: tmp-windows-check-${{ hashFiles('windows/runner/**', 'windows/flutter/**', 'windows/CMakeLists.txt', 'lib/**', 'assets/**', 'pubspec.lock', '.github/dxcore.lock') }}
+          path: app
+          key: ${{ steps.key.outputs.key }}
+          lookup-only: true
 
       - name: Provide unzip
         if: steps.cache.outputs.cache-hit != 'true'
@@ -109,10 +79,67 @@ jobs:
           flutter pub get
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter build windows --release
-          exit $LASTEXITCODE
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item build/windows/x64/runner/Release app -Recurse
 
-      - name: Smoke test
-        run: windows/test/smoke_test.ps1 -AppDir build/windows/x64/runner/Release
+      - name: Keep the build
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: app
+          key: ${{ steps.key.outputs.key }}
+
+  check:
+    name: ${{ matrix.version }}, ${{ matrix.os }}
+    needs: build
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [6.9.0, branch]
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    # Every step runs, whatever the one before it found.
+    continue-on-error: ${{ matrix.version == '6.9.0' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: The firewall can block one program
+        run: |
+          Set-NetFirewallProfile -All -Enabled True -DefaultInboundAction Allow -DefaultOutboundAction Allow
+          New-Item -ItemType Directory C:\probe | Out-Null
+          Copy-Item C:\Windows\System32\curl.exe C:\probe\curl.exe
+          C:\probe\curl.exe -s -o NUL -m 15 https://github.com
+          if ($LASTEXITCODE -ne 0) { throw 'No network to begin with.' }
+          New-NetFirewallRule -DisplayName probe -Direction Outbound -Program C:\probe\curl.exe -Action Block | Out-Null
+          C:\probe\curl.exe -s -o NUL -m 15 https://github.com
+          if ($LASTEXITCODE -eq 0) { throw 'The rule does not block.' }
+          Write-Host "Blocked, curl exit code $LASTEXITCODE"
+          exit 0
+
+      - name: Download 6.9.0
+        if: matrix.version == '6.9.0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v6.9.0 --pattern DefyxVPN-Windows-Portable-x64.zip --output released.zip
+          Expand-Archive released.zip app
+
+      - name: Get the build of this branch
+        if: matrix.version == 'branch'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: app
+          key: ${{ needs.build.outputs.key }}
+          fail-on-cache-miss: true
+
+      - name: Smoke test, a user named in Cyrillic
+        run: windows/test/smoke_test.ps1 -AppDir app
+
+      - name: Smoke test, a user named in English letters
+        if: ${{ !cancelled() }}
+        run: windows/test/smoke_test.ps1 -AppDir app -UserName Ivan
 
       - name: Start and close it 15 times
         if: ${{ !cancelled() }}
@@ -124,4 +151,4 @@ jobs:
 
       - name: Update and uninstall it as a package
         if: ${{ !cancelled() }}
-        run: windows/test/tmp/package.ps1 -AppDir build/windows/x64/runner/Release -Label branch
+        run: windows/test/tmp/package.ps1 -AppDir app -Label check

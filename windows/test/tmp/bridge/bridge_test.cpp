@@ -1,0 +1,48 @@
+// Temporary: see CMakeLists.txt.
+#include <atomic>
+#include <chrono>
+#include <cstdio>
+#include <string>
+#include <thread>
+
+#include "dxcore_bridge.h"
+
+static bool IsFolder(const wchar_t* path) {
+  const DWORD attributes = GetFileAttributesW(path);
+  return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY);
+}
+
+int main() {
+  DXCoreBridge& bridge = *new DXCoreBridge();
+  if (!bridge.Load()) { puts("FAIL  the core loads"); return 1; }
+
+  int late = 0;
+  long long total = 0;
+  double slowest = 0;
+  for (int round = 0; round < 3000; ++round) {
+    std::atomic<int> calls{0};
+    std::atomic<int> after{0};
+    std::atomic<bool> off{false};
+    bridge.SetProgressCallback([&](const std::string&) { ++calls; if (off) ++after; });
+    while (calls < 20) std::this_thread::yield();
+    const auto start = std::chrono::steady_clock::now();
+    bridge.SetProgressCallback(nullptr);
+    off = true;
+    const std::chrono::duration<double, std::milli> took = std::chrono::steady_clock::now() - start;
+    if (took.count() > slowest) slowest = took.count();
+    std::this_thread::sleep_for(std::chrono::microseconds(200));
+    late += after;
+    total += calls;
+  }
+  printf("%s  no report after the callback was taken off (3000 times, %lld reports, %d late, slowest %.1f ms)\n",
+         late == 0 ? "PASS" : "FAIL", total, late, slowest);
+
+  bridge.SetCacheDir("bridge-test\\\xD0\x98\xD0\xB2\xD0\xB0\xD0\xBD\\defyx");
+  const bool created = IsFolder(L"bridge-test\\\x0418\x0432\x0430\x043D\\defyx");
+  printf("%s  a cache folder named in Cyrillic is created\n", created ? "PASS" : "FAIL");
+  bridge.SetCacheDir("?:\\no\\such\\drive");
+  bridge.SetCacheDir("bad \xFF\xFE bytes\\defyx");
+  puts("PASS  a cache folder that can't be created doesn't end the app");
+  fflush(stdout);
+  return late == 0 && created ? 0 : 1;
+}
