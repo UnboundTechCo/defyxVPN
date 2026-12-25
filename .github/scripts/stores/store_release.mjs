@@ -18,7 +18,7 @@ import { preReleaseStatus, publishPreRelease } from './github_beta.mjs'
 import { StoreError } from './http.mjs'
 import { connectMicrosoft, microsoftStatus } from './microsoft.mjs'
 import { parseNotes } from './notes.mjs'
-import { changeRollout, connectPlay, playStatus, promotePlay } from './play.mjs'
+import { changeRollout, connectPlay, isPlayPromoted, playStatus, promotePlay } from './play.mjs'
 import { requirePromotable } from './promotion_rules.mjs'
 import { groupsOf, run } from './run.mjs'
 import { promoteTestFlight, testFlightStatus } from './testflight.mjs'
@@ -87,6 +87,9 @@ const actions = {
 }
 actions.halt = actions.rollout
 
+// The other stores' promotions check this themselves.
+const isDone = env.ACTION === 'promote' ? { play: (play, destination) => isPlayPromoted(play, destination, release) } : {}
+
 const status = {
   play: (play, destination) => playStatus(play, destination, release),
   apple: (apple, destination) => appleStatus(apple, destination, release),
@@ -97,7 +100,8 @@ const status = {
 }
 
 if (!Object.hasOwn(actions, env.ACTION)) throw new Error(`Unknown action ${env.ACTION}`)
-const results = await run({ groups, connect: { ...stores, github: () => github, github_beta: () => github }, act: actions[env.ACTION], status })
+const connect = { ...stores, github: () => github, github_beta: () => github }
+const results = await run({ groups, connect, act: actions[env.ACTION], isDone, status })
 writeFileSync(env.RESULT, JSON.stringify({ tag: release.tag, build: release.build, action: env.ACTION, results }, null, 2))
 for (const { destination, state, fraction: share, detail, error } of results) {
   const line = [destination, state, share && share < 1 && `${share * 100}%`, detail, error].filter(Boolean).join(' · ')
