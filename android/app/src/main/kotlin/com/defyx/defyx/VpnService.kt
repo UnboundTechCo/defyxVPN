@@ -45,7 +45,7 @@ class DefyxVpnService : VpnService() {
         @OptIn(ExperimentalCoroutinesApi::class)
         private val logDispatcher = Dispatchers.IO.limitedParallelism(1)
 
-        @Volatile private var vpnInterface: ParcelFileDescriptor? = null
+        private val tunnel = TunnelHandle<ParcelFileDescriptor>()
         @Volatile private var listener: ((String) -> Unit)? = null
         @Volatile private var isVpnConnected = false
         private var connectionMethod: String? = ""
@@ -91,7 +91,7 @@ class DefyxVpnService : VpnService() {
         // The system destroys the service on revoke and when it is stopped.
         // The interface goes here; the core stops in the background because
         // it can take long and this runs on the main thread.
-        if (vpnInterface != null || isVpnConnected) {
+        if (tunnel.isOpen || isVpnConnected) {
             releaseTunnel()
             scope.launch { stopCore() }
             notifyVpnStatus("disconnected")
@@ -226,7 +226,7 @@ class DefyxVpnService : VpnService() {
             splitApps: String
     ): Boolean {
         Log.d(TAG, "startVpn called")
-        val previous = vpnInterface
+        var previous: ParcelFileDescriptor? = null
         try {
             notifyVpnStatus("connecting")
             if (!startAsForeground("DefyxVPN", "Connecting...")) {
@@ -248,9 +248,10 @@ class DefyxVpnService : VpnService() {
 
             SplitApps.apply(builder, context, splitMode, splitApps)
 
-            vpnInterface = builder.establish()
+            val opened = builder.establish()
+            previous = tunnel.replace(opened)
 
-            val fd = vpnInterface?.fd ?: -1
+            val fd = opened?.fd ?: -1
             if (fd <= 0) {
                 Log.e(TAG, "Failed to establish tun interface")
                 failTunnel()
@@ -280,11 +281,7 @@ class DefyxVpnService : VpnService() {
             failTunnel()
             return false
         } finally {
-            if (previous !== vpnInterface) {
-                try {
-                    previous?.close()
-                } catch (_: Exception) {}
-            }
+            previous.closeQuietly()
         }
     }
 
@@ -303,10 +300,7 @@ class DefyxVpnService : VpnService() {
         try {
             Android.stopTunnel()
         } catch (_: Exception) {}
-        try {
-            vpnInterface?.close()
-        } catch (_: Exception) {}
-        vpnInterface = null
+        tunnel.close()
         isVpnConnected = false
     }
 
