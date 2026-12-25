@@ -106,6 +106,9 @@ class _DiagnosticsLanguageRowState
               ConstrainedBox(
                 constraints: BoxConstraints(maxHeight: 220.h),
                 child: SingleChildScrollView(
+                  // The menu gives its own scroll controller to its children;
+                  // two scroll views on one controller fail.
+                  primary: false,
                   child: SizedBox(
                     width: 180.w,
                     child: Column(
