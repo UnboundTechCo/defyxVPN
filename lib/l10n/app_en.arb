@@ -472,7 +472,7 @@
 
   "splitTunnelTabCountry": "COUNTRIES",
   "@splitTunnelTabCountry": {
-    "description": "Split tunnel tab, shown only in exclude mode - the list of countries; picking one makes its sites skip the VPN"
+    "description": "Split tunnel tab, always shown but enabled only in exclude mode - the list of countries; picking one makes its sites skip the VPN"
   },
 
   "splitTunnelGeoSitesEmpty": "No countries found",
