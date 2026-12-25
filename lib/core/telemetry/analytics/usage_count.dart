@@ -19,7 +19,8 @@ import 'package:defyx_vpn/core/telemetry/analytics/due_count.dart';
 ///
 /// Once a UTC day, the first time the VPN is connected, the app tells
 /// DefyxVPN's servers (POST /analytics/app-usage) its platform, whether it's
-/// a TV, its version, where it came from and whether usage statistics are
+/// a TV, its version, where it came from, the certificate it's signed with
+/// (Android, to tell our builds from copies) and whether usage statistics are
 /// shared (on unless turned off in Settings), plus whether this is its first count this week, this
 /// month and ever. No identifier, account or token goes with it, and only
 /// while connected, so it leaves through the tunnel. The privacy notice says
@@ -155,6 +156,7 @@ class UsageCount {
       'first_week': due.firstWeek,
       'first_month': due.firstMonth,
       'new_install': due.newInstall,
+      'signer': ?AppIntegrity.signer,
     };
   }
 

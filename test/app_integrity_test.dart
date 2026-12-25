@@ -26,6 +26,20 @@ void main() {
     expect(await checkWith(const []), isTrue);
   });
 
+  test('names the certificate the install is signed with now', () async {
+    final old = List.filled(32, '11').join(':');
+    final current = List.filled(32, 'ab').join(':');
+    await checkWith([old, current], official: const {});
+    expect(AppIntegrity.signer, 'AB' * 32);
+  });
+
+  test('names no certificate that is not a SHA-256', () async {
+    await checkWith(const ['4C:0E:E8']);
+    expect(AppIntegrity.signer, isNull);
+    await checkWith(const []);
+    expect(AppIntegrity.signer, isNull);
+  });
+
   test('without official keys the check is off', () async {
     expect(await checkWith(['4C:0E:E8'], official: const {}), isTrue);
   });

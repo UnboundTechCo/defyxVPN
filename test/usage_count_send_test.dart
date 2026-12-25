@@ -2,6 +2,7 @@
 // usage_count_test.dart).
 import 'dart:io';
 
+import 'package:defyx_vpn/core/security/app_integrity.dart';
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:defyx_vpn/core/telemetry/analytics/usage_count.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -85,6 +86,15 @@ void main() {
       await UsageCount.countToday(now: now);
       await UsageCount.countToday(now: now);
       expect(sent, hasLength(1));
+    });
+
+    test('says who signed the build', () async {
+      addTearDown(AppIntegrity.reset);
+      await AppIntegrity.check(
+        signers: () async => [List.filled(32, 'AB').join(':')],
+      );
+      await UsageCount.countToday(now: now);
+      expect(sent.single, containsPair('signer', 'AB' * 32));
     });
 
     test('reports usage statistics turned off', () async {
