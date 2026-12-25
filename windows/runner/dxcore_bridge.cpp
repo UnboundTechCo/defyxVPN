@@ -164,14 +164,13 @@ std::string DXCoreBridge::DecodeAndVerifyFlowline(const std::string& flow_line) 
 }
 
 void DXCoreBridge::SetCacheDir(const std::string& cache_dir) {
-  // Create directory if it doesn't exist
-  try {
-    std::filesystem::create_directories(cache_dir);
-  } catch (const std::exception& e) {
-    // Log error but continue
-    (void)e;
-  }
-  
+  // u8path, as a plain string is read in the PC's code page. That garbles a
+  // Windows user folder that isn't in English letters, and the folder can't be
+  // created. And with an error code: this build has no C++ exceptions
+  // (_HAS_EXCEPTIONS=0), so without one a failure ends the app.
+  std::error_code error;
+  std::filesystem::create_directories(std::filesystem::u8path(cache_dir), error);
+
   if (pSetCacheDir_) pSetCacheDir_(cache_dir.c_str());
 }
 
