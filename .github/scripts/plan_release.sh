@@ -87,7 +87,7 @@ hold_new_publish() {
     held="build $BUILD_NUMBER is not above $floor, the newest build already published, so Google Play and TestFlight would refuse it. Raise the +build in pubspec.yaml (Release a New Version does)."
     return
   fi
-  dxcore_lock_status
+  dxcore_lock_status .github/dxcore.lock "$track"
   if [ "$dxcore_current" != true ]; then
     pin=true
     held="DXcore $dxcore_latest is out and the lock pins ${dxcore_pinned:-nothing}. The pull request pinning $dxcore_latest into $track opens now; merging it publishes this version with the new core."
