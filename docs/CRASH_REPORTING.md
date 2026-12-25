@@ -45,10 +45,10 @@ sent, so a count the server took but whose answer was lost isn't sent again. The
 | Failed image downloads | Same handler; `library == 'image resource service'` | non-fatal (the app keeps running) |
 | Java/Kotlin crashes, ANRs | Crashlytics Android SDK | fatal / ANR |
 | Native crashes on Android (signals in the engine, plugins, the core's non-Go code) | Crashlytics NDK library (`firebase-crashlytics-ndk`). Its handler is installed at start-up, before DXcore loads, so the Go runtime keeps its own faults and forwards only others | fatal, with native frames (addresses: no native symbols are uploaded) |
-| Go crash that kills the process (unrecovered panic, `fatal error:`) | DXcore writes Go's crash output to `<cacheDir>/dxcore-crash.tmp` and moves it to `dxcore-crash.log` on the next `SetCacheDir`. `CoreCrashLog.reportPrevious` (`main.dart`) reports it and deletes the file | fatal `GoCrash`, Go output in the log |
+| Go crash that kills the process (unrecovered panic, `fatal error:`) | DXcore writes Go's crash output to `<cacheDir>/dxcore-crash.tmp` and moves it to `dxcore-crash.log` on the next `SetCacheDir`. `PreviousCrashReports` (`main.dart`) reports it and deletes the file | fatal `GoCrash`, with frames and the reason |
 | ... from the iOS/macOS tunnel extension | Same file: the extension shares the app-group directory | same |
 | Recovered Go panics (DXcore `SafeExec`) | Android: `CrashReports`, native, for the whole process. iOS app and tunnel extension: app-group `go_crashes` list → `AppDelegate.getCrashes` → `vpn.dart` → `recordGoPanic` | non-fatal `GoCrash` / `GoPanic` |
-| Crashes in the iOS/macOS tunnel extension: uncaught Objective-C exceptions, Swift traps (SIGTRAP on arm64, SIGILL on Intel), `abort()` | `TunnelCrashRecorder` (`NSSetUncaughtExceptionHandler`, plus handlers for SIGTRAP, SIGILL, SIGABRT; Go only claims SIGSEGV, SIGBUS, SIGFPE, SIGPIPE and its preemption signal) appends to `<app group>/defyx/tunnel-exception.log`. The handler then restores the default action, so the crash still ends the process with Apple's report. `TunnelCrashLog.reportPrevious` (`main.dart`) reports and deletes the file | fatal `TunnelCrash`, backtrace in the log (addresses: symbolicate with `atos` and the build's dSYM) |
+| Crashes in the iOS/macOS tunnel extension: uncaught Objective-C exceptions, Swift traps (SIGTRAP on arm64, SIGILL on Intel), `abort()` | `TunnelCrashRecorder` (`NSSetUncaughtExceptionHandler`, plus handlers for SIGTRAP, SIGILL, SIGABRT; Go only claims SIGSEGV, SIGBUS, SIGFPE, SIGPIPE and its preemption signal) appends to `<app group>/defyx/tunnel-exception.log`. The handler then restores the default action, so the crash still ends the process with Apple's report. `PreviousCrashReports` (`main.dart`) reports and deletes the file | fatal `TunnelCrash`, backtrace in the log (addresses: symbolicate with `atos` and the build's dSYM) |
 | Desktop tunnel process dying | `DesktopTunnel._reportUnexpectedEnd`: link dropped without the app ending it; last 60 output lines | fatal; local log + analytics |
 | iOS/macOS native crashes in the app | Crashlytics Apple SDK; dSYMs uploaded | fatal |
 
@@ -69,13 +69,20 @@ What a core crash file holds, and how it is read:
   dropped those frames, keeping only inlined ones and `created by`.
 - A stack overflow is blamed on the outermost recursive call, so one
   recursion is one issue wherever the stack ran out.
-- The output is logged head first, in lines of at most 12,000 characters
-  and 48,000 in all, without the addresses. On Android Crashlytics cuts a
-  longer line to its last 16 KB, which lost the crashing goroutine.
+- Go's output stays on the device. A report carries the frames (function,
+  file, line) and why the core ended, in the Go runtime's own words
+  (`reportedGoReason`): the signal, the fatal error or the runtime error.
+  The text of any other panic can quote an address or a config, so of that
+  one only `panic` is sent.
+- A signal in C code on goroutine 0, a thread's scheduler, leaves that
+  goroutine without frames. The report then shows what the thread was
+  running. When there are no frames at all, Crashlytics blames
+  `PreviousCrashReports._deliver`; the reason still says what happened.
 - On Android a Go fatal error ends in `abort()`, which the NDK reports as a
   SIGABRT in libgojni.so (or "Missing information" on 32-bit). The same
   crash then comes again as the `GoCrash` on the next start, with the
-  frames.
+  frames, but with that start's app and core version, method and state.
+  After an update that is the new version, which may have fixed the crash.
 - `test/fixtures/go_stack_overflow.txt` is a real Go 1.27 crash file
   (`-trimpath`, `GOTRACEBACK=system`).
 
@@ -114,8 +121,24 @@ What a core crash file holds, and how it is read:
   engine is made (`MainFlutterWindow`, `didInitializeImplicitFlutterEngine`,
   `configureFlutterEngine`). Otherwise Dart can listen first and gets
   `MissingPluginException`.
-- **`ref` after an `await` in widgets.** Read providers before the first
-  await. After it, the widget may be gone.
+- **`ref` or `setState` after an `await` in widgets.** The widget may be
+  gone by then: read providers before the first await, check `mounted`
+  before `setState`, and cancel a timer in `dispose`.
+- **Closing one descriptor from two threads (Android).** A disconnect and
+  Android destroying the service release the tunnel at the same moment. Up
+  to Android 11 that closed the interface twice, and Android 11 ends the
+  process for it (`fdsan`, a SIGABRT in `libc.so`). `TunnelHandle` gives the
+  interface to one caller only.
+- **Errors that aren't exceptions (Android).** Without a working WebView,
+  `androidx.webkit` throws an `ExceptionInInitializerError` and then
+  `NoClassDefFoundError`s. `catch (e: Exception)` misses both; `AppProxy`
+  also catches `LinkageError`.
+- **Quick Settings tile (Android 11 and 12).** `TileService.onBind` throws
+  when System UI has just died. `VpnTileService` answers with no binder, as
+  Android 13 does.
+- **A scroll view inside a `MenuAnchor`.** The menu puts its own scroll
+  controller in place, and a nested scroll view takes the same one unless it
+  says `primary: false`.
 
 ## What a report contains
 
@@ -139,7 +162,6 @@ Log lines (Crashlytics keeps the last 64 KB per session):
 - `method: GOOL`
 - `screen: /settings`
 - `app: paused`
-- Go crash output, for core crashes (head first, in several lines)
 
 While analytics is on, analytics events show up as breadcrumbs too.
 
@@ -173,6 +195,10 @@ JSON-RPC to it over stdio. Useful calls:
 - `crashlytics_batch_get_events` with each issue's `sampleEvent`, for stack
   traces, keys, logs and breadcrumbs.
 
+`firebase crashlytics:events:list --app <id> --issue-id <id> -o events.json`
+writes the whole events, with every thread and the library of each frame. The
+MCP tools leave those out, and they tell a foreign process from ours.
+
 Every call needs the Firebase app ID (`FIREBASE_*_APP_ID` in `.env`).
 
 ## Repackaged copies
@@ -204,3 +230,8 @@ These issues are not from this app's code:
   re-signed copy.
 - `Could not find 'libflutter.so'`: an install without its native libraries
   (a sideloaded base APK).
+- Memory faults in the Go runtime on 64-bit phones (`runtime.stackpoolalloc`,
+  `runtime.stackcache_clear`), at start-up and again and again: the app runs
+  inside a virtual phone. The threads show a foreign `libvlitecore64.so`, or
+  `libGLES_mali.so` on a model that has a Snapdragon chip.
+- `libGLESv2_enc.so`: the Android emulator, whatever phone it claims to be.
