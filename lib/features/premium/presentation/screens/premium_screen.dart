@@ -38,11 +38,12 @@ class PremiumScreen extends ConsumerWidget {
           children: [
             // Header with back button
             Padding(
-              // Where the other pages' headers are.
+              // Where the other pages' headers are. The arrow has 9 of space
+              // around it in its icon, so it starts at the page's margin.
               padding: EdgeInsets.fromLTRB(
-                24.w,
+                14.w,
                 PremiumLandingScreen.headerTop,
-                24.w,
+                14.w,
                 16.h,
               ),
               child: PremiumHeader(

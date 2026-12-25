@@ -1262,7 +1262,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get networkStatusOffline => '没有网络连接，请检查 Wi-Fi 或移动数据。';
 
   @override
-  String get configFeedbackQuestion => '这个连接用起来怎么样？';
+  String get configFeedbackQuestion => '您的连接质量如何？';
 
   @override
   String get configFeedbackLike => '喜欢';

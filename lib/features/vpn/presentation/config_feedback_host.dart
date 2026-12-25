@@ -15,9 +15,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:toastification/toastification.dart';
 
 /// Runs [ConfigFeedback] while the main screen is up: it follows the
-/// connection and the configuration's label, and asks with the app's
-/// toast, never while an ad shows. An answer is sent as the `config_feedback` analytics event, so
-/// only with the user's consent. Draws nothing.
+/// connection and the configuration's label, and asks with the app's toast
+/// (Figma "NavMenu v2 - Toast with Feedback"), never while an ad shows. An
+/// answer is sent as the `config_feedback` analytics event, so only with
+/// the user's consent. Draws nothing.
 class ConfigFeedbackHost extends ConsumerStatefulWidget {
   const ConfigFeedbackHost({super.key, this.adShowing = false, this.analytics});
 
@@ -29,6 +30,9 @@ class ConfigFeedbackHost extends ConsumerStatefulWidget {
 
   /// How long the question stays when nothing takes it away.
   static const showFor = Duration(seconds: 5);
+
+  static const likeColor = Color(0xFF8FFFDF);
+  static const dislikeColor = Color(0xFFFFD3D3);
 
   @override
   ConsumerState<ConfigFeedbackHost> createState() => _ConfigFeedbackHostState();
@@ -62,15 +66,16 @@ class _ConfigFeedbackHostState extends ConsumerState<ConfigFeedbackHost> {
       duration: ConfigFeedbackHost.showFor,
       actions: [
         DefyxToastAction(
-          label: l10n.configFeedbackLike,
-          icon: Icons.thumb_up_rounded,
-          onTap: () => answer(true),
+          label: l10n.configFeedbackDislike,
+          icon: 'assets/icons/thumb_down.svg',
+          color: ConfigFeedbackHost.dislikeColor,
+          onTap: () => answer(false),
         ),
         DefyxToastAction(
-          label: l10n.configFeedbackDislike,
-          icon: Icons.thumb_down_rounded,
-          color: DefyxToast.secondaryActionColor,
-          onTap: () => answer(false),
+          label: l10n.configFeedbackLike,
+          icon: 'assets/icons/thumb_up.svg',
+          color: ConfigFeedbackHost.likeColor,
+          onTap: () => answer(true),
         ),
       ],
     );

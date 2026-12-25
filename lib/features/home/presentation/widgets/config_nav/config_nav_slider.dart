@@ -8,11 +8,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
 /// The config navigator's words, track and thumb. The thumb is dragged to a
-/// stop (ConfigNavStops) and let go; on the way onward a bubble over it
-/// counts the configs or the groups. A tap, or OK on a remote, is the next
-/// config and holding OK the next group; screen readers get every move as
-/// an action. While a move starts the thumb waits at its stop, spinning; if
-/// the core refuses it, the thumb goes home.
+/// stop (ConfigNavStops) and let go; on the way onward, and while that move
+/// starts, a bubble over it counts the configs or the groups. A tap, or OK
+/// on a remote, is the next config and holding OK the next group; screen
+/// readers get every move as an action. While a move starts the thumb waits
+/// at its stop, spinning; if the core refuses it, the thumb goes home.
 class ConfigNavSlider extends StatefulWidget {
   const ConfigNavSlider({
     super.key,
@@ -46,7 +46,7 @@ class _ConfigNavSliderState extends State<ConfigNavSlider>
   late final AnimationController _progress = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 220),
-    value: _stops.home,
+    value: ConfigNavStops.home,
   );
   double _travel = 1;
   bool _busy = false;
@@ -57,8 +57,8 @@ class _ConfigNavSliderState extends State<ConfigNavSlider>
   @override
   void didUpdateWidget(ConfigNavSlider oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.canGoBack != widget.canGoBack && !_busy) {
-      _progress.animateTo(_stops.home, curve: Curves.easeOut);
+    if (!_busy && _progress.value < _stops.start) {
+      _progress.animateTo(ConfigNavStops.home, curve: Curves.easeOut);
     }
   }
 
@@ -72,7 +72,7 @@ class _ConfigNavSliderState extends State<ConfigNavSlider>
     if (_busy) return;
     if (!_dragging) setState(() => _dragging = true);
     final delta = (details.primaryDelta ?? 0) / _travel;
-    _progress.value = (_progress.value + delta).clamp(0.0, 1.0);
+    _progress.value = (_progress.value + delta).clamp(_stops.start, 1.0);
   }
 
   void _onDragEnd(DragEndDetails details) {
@@ -96,13 +96,14 @@ class _ConfigNavSliderState extends State<ConfigNavSlider>
     await _progress.animateTo(stop, curve: Curves.easeOut);
     final moving = await widget.onMove(move);
     if (!mounted || moving) return;
-    await _progress.animateTo(_stops.home, curve: Curves.easeOut);
+    await _progress.animateTo(ConfigNavStops.home, curve: Curves.easeOut);
     if (mounted) setState(() => _busy = false);
   }
 
-  /// What the bubble counts now: nothing unless the thumb is dragged onward.
+  /// What the bubble counts now: nothing unless the thumb is past home.
   ConfigNavCount? _count() {
-    if (!_dragging || _progress.value <= _stops.home) return null;
+    if (!_dragging && !_busy) return null;
+    if (_progress.value <= ConfigNavStops.home) return null;
     return _stops.settle(_progress.value).move == ConfigMove.nextGroup
         ? widget.group
         : widget.config;

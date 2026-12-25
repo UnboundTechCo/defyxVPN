@@ -863,7 +863,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ваша подписка Premium активна. Вам доступны выделенные серверы, выбор локации, работа без рекламы и поддержка нашей команды';
 
   @override
-  String get nextConfigAction => 'СЛЕДУЮЩИЙ';
+  String get nextConfigAction => 'СЛЕД.';
 
   @override
   String nextConfig(String action) {
@@ -1334,7 +1334,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Нет интернета. Проверьте Wi-Fi или мобильные данные.';
 
   @override
-  String get configFeedbackQuestion => 'Как вам это подключение?';
+  String get configFeedbackQuestion => 'Как вам качество соединения?';
 
   @override
   String get configFeedbackLike => 'Нравится';

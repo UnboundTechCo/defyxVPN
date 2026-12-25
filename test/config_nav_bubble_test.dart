@@ -1,5 +1,8 @@
 // The bubble over the config navigator: while the thumb is dragged onward it
-// follows it and counts the configs, then the groups.
+// follows it and counts the configs, then the groups. It stays while the
+// move starts.
+import 'dart:async';
+
 import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,16 +45,15 @@ void main() {
         '${canGoBack ? ', with PRV' : ''}', (tester) async {
       final gesture = await _hold(tester, canGoBack: canGoBack);
       await gesture.moveBy(const Offset(20, 0)); // The touch slop.
-      final toNext = canGoBack ? 1 / 3 : 1 / 2;
 
-      await _drag(tester, gesture, toNext);
+      await _drag(tester, gesture, 0.45);
       expect(find.text('2/5'), findsOneWidget);
       final panel = tester.getRect(find.byType(ConfigNavPanel));
       final first = tester.getRect(_bubble);
       expect(first.bottom, lessThan(panel.top));
       expect(first.center.dx, closeTo(tester.getCenter(configNavThumb).dx, 1));
 
-      await _drag(tester, gesture, toNext);
+      await _drag(tester, gesture, 0.4);
       expect(find.text('2/5'), findsNothing);
       expect(find.text('1/3'), findsOneWidget);
       final second = tester.getRect(_bubble);
@@ -63,6 +65,28 @@ void main() {
       expect(_bubble, findsNothing);
     });
   }
+
+  testWidgets('stays while the move starts and goes when it is refused', (
+    tester,
+  ) async {
+    configNavPhone(tester);
+    final answer = Completer<bool>();
+    await tester.pumpWidget(
+      configNavHost(
+        canGoBack: true,
+        config: (at: 2, of: 499),
+        onMove: (_) => answer.future,
+      ),
+    );
+
+    await configNavSlide(tester, 0.45);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text('2/499'), findsOneWidget);
+
+    answer.complete(false);
+    await tester.pumpAndSettle();
+    expect(_bubble, findsNothing);
+  });
 
   testWidgets('fades in', (tester) async {
     final gesture = await _hold(tester, canGoBack: false);
@@ -81,7 +105,7 @@ void main() {
   testWidgets('none on the way back, nor without a count', (tester) async {
     var gesture = await _hold(tester, canGoBack: true);
     await gesture.moveBy(const Offset(-20, 0));
-    await _drag(tester, gesture, -1 / 3);
+    await _drag(tester, gesture, -0.18);
     expect(_bubble, findsNothing);
     await gesture.up();
     await tester.pumpAndSettle();

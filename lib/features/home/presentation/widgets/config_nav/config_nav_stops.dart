@@ -5,62 +5,55 @@ import 'package:defyx_vpn/features/vpn/domain/config_move.dart';
 /// but home makes its [move].
 typedef ConfigNavStop = ({double at, ConfigMove? move});
 
-/// The part of the travel, [from] to [to], where letting the thumb go makes
-/// [move].
-typedef ConfigNavZone = ({double from, double to, ConfigMove move});
-
-/// The navigator's stops, evenly spread: home, then the next config and at
-/// the end the next group. With somewhere to go back to, the previous
-/// config comes before home. There is no way back to the previous group.
+/// The navigator's stops, where the design has them (Figma "NavMenu v2 -
+/// Control (Opened)"): home, a little in from the start, then the next
+/// config and at the end the next group. With somewhere to go back to, the
+/// previous config is at the start; without, the thumb goes no further back
+/// than home. There is no way back to the previous group.
 class ConfigNavStops {
   const ConfigNavStops({required this.canGoBack});
 
   final bool canGoBack;
 
+  /// Where the thumb waits.
+  static const double home = 0.185;
+
+  /// Where the next config is: under the word CONFIG.
+  static const double nextConfig = 0.66;
+
+  /// From here to the end, letting go is the next group: the light end of
+  /// the track.
+  static const double groupFrom = 0.9;
+
   static const List<ConfigNavStop> _forward = [
-    (at: 0, move: null),
-    (at: 1 / 2, move: ConfigMove.nextConfig),
+    (at: home, move: null),
+    (at: nextConfig, move: ConfigMove.nextConfig),
     (at: 1, move: ConfigMove.nextGroup),
   ];
 
   static const List<ConfigNavStop> _both = [
     (at: 0, move: ConfigMove.previousConfig),
-    (at: 1 / 3, move: null),
-    (at: 2 / 3, move: ConfigMove.nextConfig),
-    (at: 1, move: ConfigMove.nextGroup),
+    ..._forward,
   ];
 
   /// The stops in track order.
   List<ConfigNavStop> get all => canGoBack ? _both : _forward;
 
-  /// Where the thumb waits.
-  double get home => all.firstWhere((stop) => stop.move == null).at;
+  /// How far back the thumb can be dragged.
+  double get start => all.first.at;
 
   /// The moves offered, in track order.
   Iterable<ConfigMove> get moves => all.map((stop) => stop.move).nonNulls;
 
-  /// Where to let go for each move, in track order: up to halfway to the
-  /// stops beside its own, as [settle] has it.
-  Iterable<ConfigNavZone> get zones sync* {
-    final stops = all;
-    for (final (i, stop) in stops.indexed) {
-      final move = stop.move;
-      if (move == null) continue;
-      yield (
-        from: i == 0 ? 0 : (stops[i - 1].at + stop.at) / 2,
-        to: i == stops.length - 1 ? 1 : (stop.at + stops[i + 1].at) / 2,
-        move: move,
-      );
-    }
-  }
-
-  /// Where the thumb comes to rest when let go at [at]: the nearest stop.
-  /// A [fling] (1 toward the end, -1 toward the start) that would leave it
-  /// at home carries it to the next stop that way.
+  /// Where the thumb comes to rest when let go at [at]: the group's stop
+  /// from [groupFrom] on, before that the nearest other one. A [fling] (1
+  /// toward the end, -1 toward the start) that would leave it at home
+  /// carries it to the next stop that way.
   ConfigNavStop settle(double at, {int fling = 0}) {
     final stops = all;
+    if (at >= groupFrom) return stops.last;
     var index = 0;
-    for (var i = 1; i < stops.length; i++) {
+    for (var i = 1; i < stops.length - 1; i++) {
       if ((stops[i].at - at).abs() < (stops[index].at - at).abs()) index = i;
     }
     if (stops[index].move == null && fling != 0) {

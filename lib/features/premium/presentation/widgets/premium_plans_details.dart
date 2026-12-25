@@ -10,6 +10,7 @@ import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:defyx_vpn/features/premium/data/plans_price.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/premium_back_link.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 
@@ -46,16 +47,8 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                plan.name,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 24.sp,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              SizedBox(height: 24.h),
+              PremiumBackLink(onTap: _isLoading ? null : widget.onBack),
+              SizedBox(height: 9.h),
               _buildPlanDetails(plan),
               SizedBox(height: 24.h),
               AppButton(
@@ -65,15 +58,6 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
                 round: AppButtonRound.circle,
                 size: AppButtonSize.medium,
                 isLoading: _isLoading,
-              ),
-              SizedBox(height: 10.h),
-              AppButton(
-                label: AppLocalizations.of(context).back,
-                onPressed: widget.onBack,
-                variant: AppButtonVariant.secondary,
-                round: AppButtonRound.circle,
-                size: AppButtonSize.small,
-                isDisabled: _isLoading,
               ),
             ],
           ),
@@ -99,6 +83,15 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
               ),
             ),
             SizedBox(height: 16.h),
+            Text(
+              plan.name,
+              style: TextStyle(
+                color: Colors.black,
+                fontSize: 20.sp,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(height: 6.h),
             Text(
               plan.description,
               style: TextStyle(color: const Color(0xFF575757), fontSize: 18.sp),

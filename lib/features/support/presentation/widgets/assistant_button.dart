@@ -36,7 +36,8 @@ class AssistantButton extends StatelessWidget {
   }
 }
 
-/// "Do you need any help?" above the button; a tap opens the chat.
+/// "Do you need any help?" beside the button, its square corner on it; a
+/// tap opens the chat.
 class AssistantHint extends StatelessWidget {
   const AssistantHint({super.key, required this.onTap});
 
@@ -50,12 +51,13 @@ class AssistantHint extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: 220.w),
         child: GlassBox(
-          borderRadius: BorderRadius.circular(18.r),
-          tint: 0.06,
-          shade: 0.3,
+          borderRadius: BorderRadius.circular(
+            21.r,
+          ).copyWith(bottomRight: Radius.zero),
+          tint: 0.2,
           blur: 16,
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 11.5.w),
             child: Text(
               AppLocalizations.of(context).assistantHint,
               style: TextStyle(color: Colors.white, fontSize: 13.sp),

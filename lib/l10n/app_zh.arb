@@ -395,7 +395,7 @@
   "assistantInLineFree": "高级版用户的问题会优先回答。",
   "networkStatusCut": "目前境外网络已被切断，不是你设备的问题。",
   "networkStatusOffline": "没有网络连接，请检查 Wi-Fi 或移动数据。",
-  "configFeedbackQuestion": "这个连接用起来怎么样？",
+  "configFeedbackQuestion": "您的连接质量如何？",
   "configFeedbackLike": "喜欢",
   "configFeedbackDislike": "不喜欢",
   "settingsConfigFeedback": "连接反馈",

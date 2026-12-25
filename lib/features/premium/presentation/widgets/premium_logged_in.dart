@@ -132,22 +132,23 @@ class _PremiumLoggedInState extends State<PremiumLoggedIn> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (accountLine != null) ...[
-                      SizedBox(height: 18.h),
+                      SizedBox(height: 6.h),
                       accountLine,
-                      SizedBox(height: 18.h),
+                      SizedBox(height: 22.h),
                     ],
                     Text(
                       l10n.premiumImportDescription,
-                      style: _textStyle(16.sp),
+                      style: _textStyle(17.sp),
                     ),
-                    SizedBox(height: 16.h),
-                    Row(
+                    SizedBox(height: 27.h),
+                    // Two lines where one is too short, as with large text.
+                    Wrap(
+                      spacing: 4.w,
                       children: [
                         Text(
                           l10n.planningToExit.toUpperCase(),
-                          style: _textStyle(12.sp),
+                          style: _textStyle(14.sp),
                         ),
-                        SizedBox(width: 2.w),
                         AccountLink(
                           label: l10n.signOut,
                           color: const Color(0xFFFF4C4C),
@@ -159,7 +160,7 @@ class _PremiumLoggedInState extends State<PremiumLoggedIn> {
                 ),
               ),
             ),
-            DeleteAccountLink(
+            DeleteAccountButton(
               deleting: isDeletingAccount,
               onTap: _busy ? null : _handleDeleteAccount,
             ),
@@ -173,6 +174,6 @@ class _PremiumLoggedInState extends State<PremiumLoggedIn> {
     fontSize: size,
     fontFamily: AppTheme.fontFamily,
     color: Colors.black.withValues(alpha: 0.5),
-    height: 1.4,
+    height: 1.3,
   );
 }
