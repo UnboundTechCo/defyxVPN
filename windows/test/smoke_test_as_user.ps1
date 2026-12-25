@@ -105,11 +105,13 @@ if (-not $process.HasExited) {
   $null = [SmokeTest.User32]::SendMessageTimeoutW($window, $WM_QUERYENDSESSION,
     [IntPtr]::Zero, $ENDSESSION_CLOSEAPP, 0, 10000, [ref] $answer)
   Write-Check ($answer -ne [IntPtr]::Zero) 'it agrees to close'
+  $asked = Get-Date
   $null = [SmokeTest.User32]::SendMessageTimeoutW($window, $WM_ENDSESSION,
     [IntPtr] 1, $ENDSESSION_CLOSEAPP, 0, 10000, [ref] $answer)
 
   $closed = $process.WaitForExit(20000)
-  Write-Check $closed 'it closes when Windows asks' (Get-ExitDetail $process)
+  Write-Check $closed 'it closes when Windows asks' `
+    ('{0} after {1:n1} s' -f (Get-ExitDetail $process), ((Get-Date) - $asked).TotalSeconds)
   if ($closed) {
     Write-Check ($process.ExitCode -eq 0) 'it closes without a crash' (Get-ExitDetail $process)
   } else {
