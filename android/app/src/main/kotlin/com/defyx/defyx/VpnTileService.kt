@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Handler
+import android.os.IBinder
 import android.os.Looper
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
@@ -47,6 +48,17 @@ class VpnTileService : TileService() {
     private val statusObserver: (String) -> Unit = { status ->
         mainHandler.post { show(status == "connected") }
     }
+
+    // Up to Android 12 this throws, ending the app, when System UI died while
+    // it was binding the tile. No binder is the answer Android 13 gives then;
+    // System UI binds again once it is back.
+    override fun onBind(intent: Intent): IBinder? =
+            try {
+                super.onBind(intent)
+            } catch (e: RuntimeException) {
+                Log.w(TAG, "System UI is gone, not binding the tile", e)
+                null
+            }
 
     override fun onStartListening() {
         super.onStartListening()

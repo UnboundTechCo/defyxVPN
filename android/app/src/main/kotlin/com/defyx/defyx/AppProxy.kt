@@ -82,6 +82,10 @@ object AppProxy {
             }
         } catch (e: Exception) {
             Log.e(TAG, "Failed to change the web view proxy: ${e.message}", e)
+        } catch (e: LinkageError) {
+            // A missing or broken WebView makes androidx.webkit fail in a
+            // static initializer, which is an Error and not an Exception.
+            Log.e(TAG, "No working web view to set the proxy on", e)
         }
     }
 
