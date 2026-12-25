@@ -459,7 +459,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get signedInAs => '您当前登录所用的邮箱地址为';
 
   @override
-  String get signedInAsGuest => '您当前使用访客账户登录。';
+  String signedInAsGuest(String account) {
+    return '您当前使用$account登录。';
+  }
+
+  @override
+  String get guestAccount => '访客账户';
 
   @override
   String get premiumImportDescription =>

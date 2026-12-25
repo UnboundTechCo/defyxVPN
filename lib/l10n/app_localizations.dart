@@ -978,11 +978,17 @@ abstract class AppLocalizations {
   /// **'You are currently signed in with the email address'**
   String get signedInAs;
 
-  /// Premium account tab - shown instead of the email address when signed in with an Apple guest account (created automatically when buying without signing in)
+  /// Premium account tab - shown instead of the email address when signed in with a guest account (created automatically when buying without signing in). {account} is guestAccount, in bold
   ///
   /// In en, this message translates to:
-  /// **'You are currently signed in with a guest account.'**
-  String get signedInAsGuest;
+  /// **'You are currently signed in with a {account}.'**
+  String signedInAsGuest(String account);
+
+  /// The words for {account} in signedInAsGuest, in the form that sentence needs; shown in bold
+  ///
+  /// In en, this message translates to:
+  /// **'guest account'**
+  String get guestAccount;
 
   /// Premium trouble dialog - import instructions
   ///
