@@ -88,7 +88,7 @@ const actions = {
 actions.halt = actions.rollout
 
 // The other stores' promotions check this themselves.
-const isDone = env.ACTION === 'promote' ? { play: (play, destination) => isPlayPromoted(play, destination, release) } : {}
+const isDone = env.ACTION === 'promote' ? { play: isPlayPromoted } : {}
 
 const status = {
   play: (play, destination) => playStatus(play, destination, release),
