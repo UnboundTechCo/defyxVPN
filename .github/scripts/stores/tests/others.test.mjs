@@ -67,7 +67,9 @@ test('tokens are signed for both stores', () => {
 
 test('store errors never repeat what the store says', async () => {
   const body = { error: { status: 'PERMISSION_DENIED', message: 'robot@example.com may not' } }
-  const client = jsonClient('Google Play', 'https://x', {}, async () => new Response(JSON.stringify(body), { status: 403 }))
+  const client = jsonClient('Google Play', 'https://x', {}, {
+    fetcher: async () => new Response(JSON.stringify(body), { status: 403 })
+  })
   await assert.rejects(client('GET', '/a'), (error) => error.message === 'Google Play 403 PERMISSION_DENIED (GET)')
 })
 
