@@ -36,6 +36,7 @@ class DefyxToast extends StatelessWidget {
   static const Color _iconActionBackground = Color(0xFF212121);
   static const Color _background = Color(0xF2242C32);
   static const Color _iconBackground = Color(0xFF303746);
+  static const Color _iconBackgroundWithIcons = Color(0xFF454743);
   static const Color _textColor = Color(0xFFC8C5C5);
 
   @override
@@ -71,8 +72,10 @@ class DefyxToast extends StatelessWidget {
               children: [
                 Container(
                   padding: EdgeInsets.all(4.w),
-                  decoration: const BoxDecoration(
-                    color: _iconBackground,
+                  decoration: BoxDecoration(
+                    color: iconActions
+                        ? _iconBackgroundWithIcons
+                        : _iconBackground,
                     shape: BoxShape.circle,
                   ),
                   child: SvgPicture.asset(

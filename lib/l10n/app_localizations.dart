@@ -2487,7 +2487,7 @@ abstract class AppLocalizations {
   /// Toast 9 seconds after a connect, asking whether the configuration in use works well
   ///
   /// In en, this message translates to:
-  /// **'How\'s this connection working for you?'**
+  /// **'How was your connection quality?'**
   String get configFeedbackQuestion;
 
   /// Toast button: the configuration works well

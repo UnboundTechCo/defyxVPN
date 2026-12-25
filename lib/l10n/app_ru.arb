@@ -398,7 +398,7 @@
   "assistantInLineFree": "На вопросы пользователей премиума отвечаем в первую очередь.",
   "networkStatusCut": "Сейчас отключён зарубежный интернет. Дело не в вашем устройстве.",
   "networkStatusOffline": "Нет интернета. Проверьте Wi-Fi или мобильные данные.",
-  "configFeedbackQuestion": "Как вам это подключение?",
+  "configFeedbackQuestion": "Как вам качество соединения?",
   "configFeedbackLike": "Нравится",
   "configFeedbackDislike": "Не нравится",
   "settingsConfigFeedback": "Отзыв о подключении",

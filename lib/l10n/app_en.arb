@@ -2000,7 +2000,7 @@
   "@networkStatusOffline": {
     "description": "Under the status after a failed connect, when the core found the device has no internet at all"
   },
-  "configFeedbackQuestion": "How's this connection working for you?",
+  "configFeedbackQuestion": "How was your connection quality?",
   "@configFeedbackQuestion": {
     "description": "Toast 9 seconds after a connect, asking whether the configuration in use works well"
   },

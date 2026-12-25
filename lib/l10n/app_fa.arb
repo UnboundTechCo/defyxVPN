@@ -398,7 +398,7 @@
   "assistantInLineFree": "سؤالای کاربرای پریمیوم زودتر جواب می‌گیرن.",
   "networkStatusCut": "اینترنت خارج الان قطعه، مشکل از گوشیت نیست",
   "networkStatusOffline": "اینترنتت وصل نیست، وای‌فای یا دیتات رو چک کن",
-  "configFeedbackQuestion": "این اتصال برات چطوره؟",
+  "configFeedbackQuestion": "کیفیت اتصالت چطور بود؟",
   "configFeedbackLike": "خوبه",
   "configFeedbackDislike": "خوب نیست",
   "settingsConfigFeedback": "نظرسنجی اتصال",

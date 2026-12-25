@@ -1351,8 +1351,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'No internet. Check your Wi-Fi or mobile data.';
 
   @override
-  String get configFeedbackQuestion =>
-      'How\'s this connection working for you?';
+  String get configFeedbackQuestion => 'How was your connection quality?';
 
   @override
   String get configFeedbackLike => 'Like';

@@ -1330,7 +1330,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'اینترنتت وصل نیست، وای‌فای یا دیتات رو چک کن';
 
   @override
-  String get configFeedbackQuestion => 'این اتصال برات چطوره؟';
+  String get configFeedbackQuestion => 'کیفیت اتصالت چطور بود؟';
 
   @override
   String get configFeedbackLike => 'خوبه';
