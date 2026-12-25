@@ -329,7 +329,8 @@ Artifact: `windows-release`. No provenance attestation.
 
 ### Windows Store (`windows-store.yml`, windows-2022)
 
-Sets `appBuildType = 'microsoftStore'`, builds, and packages
+Sets `appBuildType = 'microsoftStore'`, builds, runs the smoke test of the
+GitHub build, and packages
 `DefyxVPN-Windows-Store-x64.msix` with `msix:build` / `msix:pack` at version
 `<version>.0`. Between the two it patches `AppxManifest.xml` to turn off
 MSIX registry and file-system write virtualisation, so the system-proxy
