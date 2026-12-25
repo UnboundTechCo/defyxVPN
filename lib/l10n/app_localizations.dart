@@ -660,7 +660,7 @@ abstract class AppLocalizations {
   /// **'No apps found'**
   String get splitTunnelNoApps;
 
-  /// Split tunnel tab, shown only in exclude mode - the list of countries; picking one makes its sites skip the VPN
+  /// Split tunnel tab, always shown but enabled only in exclude mode - the list of countries; picking one makes its sites skip the VPN
   ///
   /// In en, this message translates to:
   /// **'COUNTRIES'**

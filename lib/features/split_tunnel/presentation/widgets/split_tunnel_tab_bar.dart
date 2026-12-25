@@ -5,18 +5,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focus_ring.dart';
 
+const double _disabledOpacity = 0.4;
+
 enum SplitTunnelTab {
   addresses,
   apps,
   country;
 
-  /// The tabs [mode] offers. A country's sites skip the tunnel only while
-  /// excluding, so the Country tab shows in that mode alone.
-  static List<SplitTunnelTab> of(SplitTunnelMode mode) => [
-    addresses,
-    apps,
-    if (mode == SplitTunnelMode.excludeSelected) country,
-  ];
+  /// Whether this tab opens in [mode]. A country's sites skip the tunnel
+  /// only while excluding, so the Country tab opens in that mode alone.
+  bool isEnabledIn(SplitTunnelMode mode) =>
+      this != country || mode == SplitTunnelMode.excludeSelected;
 
   String label(AppLocalizations l10n) => switch (this) {
     addresses => l10n.splitTunnelTabAddresses,
@@ -25,14 +24,16 @@ enum SplitTunnelTab {
   };
 }
 
+/// Every tab, always shown; one [mode] doesn't open is dimmed and can't be
+/// tapped or focused.
 class SplitTunnelTabBar extends StatelessWidget {
-  final List<SplitTunnelTab> tabs;
+  final SplitTunnelMode mode;
   final SplitTunnelTab selected;
   final ValueChanged<SplitTunnelTab> onChanged;
 
   const SplitTunnelTabBar({
     super.key,
-    required this.tabs,
+    required this.mode,
     required this.selected,
     required this.onChanged,
   });
@@ -48,11 +49,11 @@ class SplitTunnelTabBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          for (final tab in tabs)
+          for (final tab in SplitTunnelTab.values)
             _TabSegment(
               label: tab.label(l10n),
               isSelected: tab == selected,
-              onTap: () => onChanged(tab),
+              onTap: tab.isEnabledIn(mode) ? () => onChanged(tab) : null,
             ),
         ],
       ),
@@ -63,7 +64,9 @@ class SplitTunnelTabBar extends StatelessWidget {
 class _TabSegment extends StatelessWidget {
   final String label;
   final bool isSelected;
-  final VoidCallback onTap;
+
+  /// Null disables the tab.
+  final VoidCallback? onTap;
 
   const _TabSegment({
     required this.label,
@@ -87,16 +90,19 @@ class _TabSegment extends StatelessWidget {
               color: isSelected ? const Color(0xFF1D1D1D) : Colors.transparent,
               borderRadius: BorderRadius.circular(100.r),
             ),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                label,
-                maxLines: 1,
-                style: TextStyle(
-                  fontSize: 15.sp,
-                  fontFamily: AppTheme.fontFamily,
-                  fontWeight: FontWeight.w400,
-                  color: Colors.white,
+            child: Opacity(
+              opacity: onTap == null ? _disabledOpacity : 1,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 15.sp,
+                    fontFamily: AppTheme.fontFamily,
+                    fontWeight: FontWeight.w400,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ),

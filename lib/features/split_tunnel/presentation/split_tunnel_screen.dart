@@ -48,18 +48,16 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
       ? context.pop()
       : context.go(DefyxVPNRoutes.settings.route);
 
-  /// Leaves a tab the new mode no longer offers for the first one.
-  void _keepTabOffered(SplitTunnelMode? _, SplitTunnelMode mode) {
-    if (!SplitTunnelTab.of(mode).contains(_tab)) {
-      _selectTab(SplitTunnelTab.addresses);
-    }
+  /// Leaves a tab the new mode disables for the first one.
+  void _keepTabEnabled(SplitTunnelMode? _, SplitTunnelMode mode) {
+    if (!_tab.isEnabledIn(mode)) _selectTab(SplitTunnelTab.addresses);
   }
 
   @override
   Widget build(BuildContext context) {
     final connectionState = ref.watch(connectionStateProvider);
     final mode = ref.watch(splitTunnelProvider.select((c) => c.mode));
-    ref.listen(splitTunnelProvider.select((c) => c.mode), _keepTabOffered);
+    ref.listen(splitTunnelProvider.select((c) => c.mode), _keepTabEnabled);
     final l10n = AppLocalizations.of(context);
     final bottomSpacing = NavBarMetrics.coveredHeight(context) + 45.h;
 
@@ -112,7 +110,7 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
                         ),
                         SizedBox(height: 24.h),
                         SplitTunnelTabBar(
-                          tabs: SplitTunnelTab.of(mode),
+                          mode: mode,
                           selected: _tab,
                           onChanged: _selectTab,
                         ),
