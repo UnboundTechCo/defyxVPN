@@ -225,6 +225,10 @@ of every key we sign with:
 
 Leave none out: an install signed with a missing key loses its reports.
 
+The daily count (`UsageCount`) sends the certificate's SHA-256, so the admin
+panel lists every key in use ("Who signed the Android app"), also while
+`officialSigners` is empty. Check the list there before filling it in.
+
 ## Known noise
 
 These issues are not from this app's code:
