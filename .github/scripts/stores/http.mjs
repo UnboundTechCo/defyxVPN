@@ -15,20 +15,23 @@ const RETRY_DELAYS_MS = [2_000, 5_000, 10_000]
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /** Repeats a read after a temporary error. A write may have worked, so it is never repeated. */
-const withRetry = (send, wait) => async (method, path, body) => {
+const withRetry = (send, wait, temporary) => async (method, path, body) => {
   for (const delay of method === 'GET' ? RETRY_DELAYS_MS : []) {
     try {
       return await send(method, path, body)
     } catch (error) {
-      if (!TEMPORARY.includes(error.status)) throw error
+      if (!temporary.includes(error.status)) throw error
       await wait(delay)
     }
   }
   return send(method, path, body)
 }
 
-/** `send(method, path, body)` for one store; answers the parsed body or null. */
-export const jsonClient = (store, base, headers, fetcher = fetch, wait = sleep) => {
+/**
+ * `send(method, path, body)` for one store; answers the parsed body or null.
+ * `alsoTemporary` lists more statuses after which this store's reads are repeated.
+ */
+export const jsonClient = (store, base, headers, { fetcher = fetch, wait = sleep, alsoTemporary = [] } = {}) => {
   const send = async (method, path, body) => {
     const response = await fetcher(base + path, {
       method,
@@ -51,7 +54,7 @@ export const jsonClient = (store, base, headers, fetcher = fetch, wait = sleep) 
     error.reason = data?.error?.details?.find((detail) => detail.reason)?.reason
     throw error
   }
-  return withRetry(send, wait)
+  return withRetry(send, wait, [...TEMPORARY, ...alsoTemporary])
 }
 
 /** An access token from an OAuth token endpoint. */
