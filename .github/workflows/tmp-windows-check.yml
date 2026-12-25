@@ -110,6 +110,7 @@ jobs:
           # What else 6.9.0 does is known from the earlier runs.
           - { version: 6.9.0, os: windows-2022, part: installer }
           - { version: 6.9.0, os: windows-2025, part: installer }
+          - { version: 6.9.0, os: windows-2022, part: unload }
           # Is the smoke test reliable enough to stop a release?
           - { version: branch, os: windows-2022, part: repeat 1 }
           - { version: branch, os: windows-2022, part: repeat 2 }
@@ -181,6 +182,21 @@ jobs:
       - name: Which proxies it turns off
         if: ${{ !cancelled() && steps.probe.outcome == 'success' && matrix.part == 'exits and proxies' }}
         run: windows/test/tmp/proxy_cases.ps1 -App "$PWD\app\DefyxVPN.exe"
+
+      - name: Unload its core, as it did on exit
+        if: matrix.part == 'unload'
+        run: |
+          cmake -S windows/test/tmp/bridge -B bridge-build -A x64 | Out-Null
+          cmake --build bridge-build --config Release --target unload_test | Out-Null
+          $exe = "$PWD\bridge-build\Release\unload_test.exe"
+          New-NetFirewallRule -DisplayName unload -Direction Outbound -Program $exe -Action Block | Out-Null
+          foreach ($run in 1..3) {
+            & $exe "$PWD\app\DXcore.dll"
+            Write-Host ('Exit code 0x{0:x8}' -f $LASTEXITCODE)
+            & $exe "$PWD\app\DXcore.dll" unload
+            Write-Host ('Exit code 0x{0:x8}' -f $LASTEXITCODE)
+          }
+          exit 0
 
       - name: Close it as an installer does
         if: matrix.part == 'installer'
