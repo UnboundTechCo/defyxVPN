@@ -24,26 +24,20 @@ abstract interface class AssistantChatApi {
   Future<AssistantChat> openTicket(int? messageId, {String? logs});
 }
 
-/// [AssistantChatApi] over HTTP, signed in as the app's customer (a guest
-/// account included). Every message carries [device].
+/// [AssistantChatApi] over HTTP, through [_dio]: a client that signs its
+/// requests as the app's customer (a guest account included), built with
+/// [options]. Every message carries [device].
 class HttpAssistantChatApi implements AssistantChatApi {
-  HttpAssistantChatApi({
-    required String baseUrl,
-    required String token,
-    this.device,
-  }) : _dio = Dio(
-         BaseOptions(
-           baseUrl: baseUrl,
-           headers: {
-             'Accept': 'application/json',
-             'Content-Type': 'application/json',
-             'Authorization': 'Bearer $token',
-           },
-           connectTimeout: const Duration(seconds: 20),
-           receiveTimeout: const Duration(seconds: 20),
-           sendTimeout: const Duration(seconds: 20),
-         ),
-       );
+  HttpAssistantChatApi(this._dio, {this.device});
+
+  /// The settings of the client the chat goes through.
+  static BaseOptions options(String baseUrl) => BaseOptions(
+    baseUrl: baseUrl,
+    headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
+    connectTimeout: const Duration(seconds: 20),
+    receiveTimeout: const Duration(seconds: 20),
+    sendTimeout: const Duration(seconds: 20),
+  );
 
   final Dio _dio;
   final ChatDevice? device;

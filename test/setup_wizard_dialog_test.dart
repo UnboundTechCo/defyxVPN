@@ -81,6 +81,11 @@ void main() {
 
     config.complete();
     await tester.pump();
+    // About a second passes between two steps, so each tick is seen.
+    expect(checkOf(tester, l10n.setupWizardStepConfiguration), isNull);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
     expect(checkOf(tester, l10n.setupWizardStepConfiguration), isNotNull);
 
     await tester.pumpAndSettle(const Duration(seconds: 1));
@@ -106,6 +111,7 @@ void main() {
         ),
       ],
     );
+    await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle(const Duration(seconds: 1));
 
     expect(ranAfterFailure, isTrue);

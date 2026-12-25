@@ -13,7 +13,10 @@ class VpnPlugin: VpnStatusDelegate {
     /// Set by AppDelegate; status is only sent while the engine runs.
     var engineGate: EngineGate?
     private var connectionMethod: String?
-    private let goQueue = DispatchQueue(label: "go.runtime.queue", qos: .userInitiated)
+    let goQueue = DispatchQueue(label: "go.runtime.queue", qos: .userInitiated)
+    /// Why the last tunnel start failed, for the app's log; nil after one
+    /// that worked. Main thread only.
+    var lastTunnelError: String?
 
     init() {
         VpnService.shared.statusDelegate = self
@@ -48,20 +51,21 @@ class VpnPlugin: VpnStatusDelegate {
         // A stopped engine would raise an exception that ends the app; Dart
         // asks for the status again when it next listens (setEventSink).
         guard engineGate?.isRunning ?? true else { return }
-        var statusString = ""
-
-        switch status {
-        case .connected: statusString = "connected"
-        case .connecting: statusString = "connecting"
-        case .disconnected: statusString = "disconnected"
-        case .disconnecting: statusString = "disconnecting"
-        case .invalid: statusString = "disconnected"  // Changed from "invalid" to "disconnected" for better UI handling
-        case .reasserting: statusString = "connecting"  // Changed from "reasserting" to "connecting" for better UI mapping
-        @unknown default: statusString = "disconnected"  // Default to disconnected for unknown states
-        }
-
+        let statusString = Self.statusName(status)
         print("Sending VPN status to Flutter: \(statusString)")
         eventSink?(["status": statusString])
+    }
+
+    /// The status as Flutter knows it: an invalid profile reads as
+    /// disconnected and a reasserting tunnel as connecting.
+    static func statusName(_ status: NEVPNStatus) -> String {
+        switch status {
+        case .connected: return "connected"
+        case .connecting, .reasserting: return "connecting"
+        case .disconnecting: return "disconnecting"
+        case .disconnected, .invalid: return "disconnected"
+        @unknown default: return "disconnected"
+        }
     }
 
     // MARK: - Flutter Method Call Handler
@@ -85,8 +89,8 @@ class VpnPlugin: VpnStatusDelegate {
             startVPN(call.arguments as? [String: Any], result)
         case "stopVPN":
             stopVPN(result)
-        case "nextStep":
-            nextStep(result)
+        case "nextStep", "previousStep", "nextConfig", "previousConfig":
+            move(call.method, result)
         case "setAsnName":
             setAsnName(result)
         case "setTimezone":
@@ -105,6 +109,8 @@ class VpnPlugin: VpnStatusDelegate {
             print("setConnectionMethod")
         case "startTunnel":
             startTunnel(call.arguments as? [String: Any], result)
+        case "getLastTunnelError":
+            result(lastTunnelError)
         case "isTunnelRunning":
             isTunnelRunning(result)
         case "prepareVPN":
@@ -144,7 +150,7 @@ class VpnPlugin: VpnStatusDelegate {
         }
     }
 
-    private func disconnectVPN(_ result: @escaping FlutterResult) {
+    func disconnectVPN(_ result: @escaping FlutterResult) {
         VpnService.shared.stopVPN { _ in
             DispatchQueue.main.async { result(true) }
         }
@@ -167,17 +173,7 @@ class VpnPlugin: VpnStatusDelegate {
 
     private func returnCurrentVpnStatus(_ result: @escaping FlutterResult) {
         if let status = VpnService.shared.manager?.connection.status {
-            var statusString = ""
-
-            switch status {
-            case .connected: statusString = "connected"
-            case .connecting: statusString = "connecting"
-            case .disconnected: statusString = "disconnected"
-            case .disconnecting: statusString = "disconnecting"
-            case .invalid: statusString = "disconnected"  // Changed from "invalid" to "disconnected"
-            case .reasserting: statusString = "connecting"  // Changed from "reasserting" to "connecting"
-            @unknown default: statusString = "disconnected"  // Default to disconnected
-            }
+            let statusString = Self.statusName(status)
             print("VPN STATUS IS: \(statusString)")
             result(statusString)
         } else {
@@ -189,337 +185,5 @@ class VpnPlugin: VpnStatusDelegate {
     func vpnStatusDidChange(_ status: NEVPNStatus) {
         print("VPN status changed to: \(status)")
         sendVpnStatusToFlutter(status)
-    }
-
-    private func login(_ arguments: [String: Any]?, _ result: @escaping FlutterResult) {
-        guard let args = arguments,
-            let email = args["email"] as? String,
-            let password = args["password"] as? String
-        else {
-            result(
-                FlutterError(
-                    code: "INVALID_ARGUMENTS", message: "Missing required parameters", details: nil)
-            )
-            return
-        }
-
-        let device = args["device"] as? String ?? ""
-        goQueue.async {
-            let token = IosLogin(email, password, device)
-            DispatchQueue.main.async { result(token) }
-        }
-    }
-
-    private func loginByCode(_ arguments: [String: Any]?, _ result: @escaping FlutterResult) {
-        guard let args = arguments,
-            let code = args["code"] as? String
-        else {
-            result(
-                FlutterError(
-                    code: "INVALID_ARGUMENTS", message: "Missing required parameters", details: nil)
-            )
-            return
-        }
-
-        let device = args["device"] as? String ?? ""
-        goQueue.async {
-            let token = IosLoginByCode(code, device)
-            DispatchQueue.main.async { result(token) }
-        }
-        
-    }
-
-    
-
-    private func getFlowLine(_ arguments: [String: Any]?, _ result: @escaping FlutterResult) {
-        guard let args = arguments,
-            let isTest = args["isTest"] as? String,
-            let token = args["token"] as? String
-        else {
-            result(
-                FlutterError(
-                    code: "INVALID_ARGUMENTS",
-                    message: "Missing required parameters",
-                    details: nil
-                )
-            )
-            return
-        }
-
-        let isTestBool = Bool(isTest) ?? false
-
-        self.goQueue.async {
-            let flowline = IosGetFlowLine(isTestBool, token)
-            DispatchQueue.main.async { result(flowline) }
-        }
-    }
-
-    private func getCachedFlowLine(_ result: @escaping FlutterResult) {
-        goQueue.async {
-            let flowline = IosGetCachedFlowLine()
-            DispatchQueue.main.async { result(flowline) }
-        }
-    }
-
-    private func decodeAndVerifyFlowline(_ arguments: [String: Any]?, _ result: @escaping FlutterResult) {
-        guard let args = arguments,
-            let flowLine = args["flowLine"] as? String
-        else {
-            result(
-                FlutterError(
-                    code: "INVALID_ARGUMENTS",
-                    message: "Missing required parameters",
-                    details: nil
-                )
-            )
-            return
-        }
-
-        goQueue.async {
-            let decodedFlowline = IosDecodeAndVerifyFlowline(flowLine)
-            DispatchQueue.main.async { result(decodedFlowline) }
-        }
-    }
-
-    private func setCacheDir(_ arguments: [String: Any]?, _ result: @escaping FlutterResult) {
-        guard let args = arguments,
-            let cacheDir = args["cacheDir"] as? String
-        else {
-            result(
-                FlutterError(
-                    code: "INVALID_ARGUMENTS",
-                    message: "Missing required parameters",
-                    details: nil
-                )
-            )
-            return
-        }
-
-        let cacheDirURL = URL(fileURLWithPath: cacheDir)
-        do {
-            try FileManager.default.createDirectory(
-                at: cacheDirURL,
-                withIntermediateDirectories: true,
-                attributes: nil
-            )
-            os_log("Created cache directory")
-        } catch {
-            os_log("Failed to create cache directory: %@", error.localizedDescription)
-        }
-
-        goQueue.async {
-            IosSetCacheDir(cacheDir)
-            DispatchQueue.main.async { result(nil) }
-        }
-    }
-
-    private func isTunnelRunning(_ result: @escaping FlutterResult) {
-        result(getIsTunnelRunning())
-    }
-
-    private func getIsTunnelRunning() -> Bool {
-        guard let manager = VpnService.shared.manager else {
-            return false
-        }
-
-        let status = manager.connection.status
-        switch status {
-        case .connected,
-            .connecting,
-            .disconnecting,
-            .reasserting:
-            return true
-
-        case .disconnected,
-            .invalid:
-            return false
-
-        @unknown default:
-            return false
-        }
-    }
-
-    private func prepareVPN(_ result: @escaping FlutterResult) {
-        VpnService.shared.prepareVPN { prepareResult in
-            switch prepareResult {
-            case .success:
-                result(true)
-            case .failure(let error):
-                print("VPN Prepare failed: \(error)")
-                result(false)
-            }
-        }
-    }
-
-    private func getSharedDirectory() -> String {
-        if let groupURL = FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: "group.de.unboundtech.defyxvpn")
-        {
-            return groupURL.path
-        }
-        return "/dev/null"
-    }
-
-    // MARK: - Measure Ping
-    private func measurePing(_ result: @escaping FlutterResult) {
-
-        goQueue.async {
-            let ping = IosMeasurePing()
-            DispatchQueue.main.async { result(ping) }
-        }
-
-    }
-
-    private func startVPN(_ arguments: [String: Any]?, _ result: @escaping FlutterResult) {
-        let sharedDir = getSharedDirectory()
-        let defyxDir = URL(fileURLWithPath: sharedDir).appendingPathComponent("defyx")
-        let primaryPath = defyxDir.appendingPathComponent("primary")
-        do {
-            try FileManager.default.createDirectory(
-                at: primaryPath, withIntermediateDirectories: true)
-        } catch {
-            os_log("❌ Failed to create primary directory: %@", error.localizedDescription)
-            result(
-                FlutterError(
-                    code: "DIRECTORY_ERROR", message: "Failed to create directory",
-                    details: error.localizedDescription))
-            return
-        }
-        guard let args = arguments,
-            let flowLine = args["flowLine"] as? String,
-            let pattern = args["pattern"] as? String,
-            let deepScan = args["deepScan"] as? String,
-            let healthCheck = args["healthCheck"] as? String
-        else {
-            result(
-                FlutterError(
-                    code: "INVALID_ARGUMENTS", message: "Missing required parameters", details: nil)
-            )
-            return
-        }
-        VpnService.shared.sendTunnelMessage([
-            "command": "START_VPN", "cacheDir": defyxDir.path, "flowLine": flowLine, "pattern": pattern,"deepScan":deepScan,"healthCheck":healthCheck
-        ]) {
-            response in
-            result(response)
-        }
-    }
-    // The core stops before the tunnel goes down, and Flutter gets a single
-    // reply once both are done. A tunnel that does not answer within a few
-    // seconds is taken down anyway.
-    private func stopVPN(_ result: @escaping FlutterResult) {
-        var disconnecting = false
-        let disconnect = {
-            DispatchQueue.main.async {
-                if disconnecting { return }
-                disconnecting = true
-                self.disconnectVPN(result)
-            }
-        }
-        VpnService.shared.sendTunnelMessage(["command": "STOP_VPN"]) { _ in disconnect() }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { disconnect() }
-    }
-
-    private func nextStep(_ result: @escaping FlutterResult) {
-        VpnService.shared.sendTunnelMessage(["command": "NEXT_STEP"]) { response in
-            DispatchQueue.main.async { result(response == "NEXT_STEP_STARTED") }
-        }
-    }
-
-    private func startTunnel(_ arguments: [String: Any]?, _ result: @escaping FlutterResult) {
-        let message = [
-            "command": "START_TUNNEL",
-            "mode": arguments?["mode"] as? String ?? "off",
-            "rules": arguments?["rules"] as? String ?? "[]",
-            "apps": arguments?["apps"] as? String ?? "[]",
-        ]
-        VpnService.shared.sendTunnelMessage(message) { response in
-            result(response == "TUNNEL_STARTED")
-        }
-    }
-    // MARK: - Get Flag
-    private func getFlag(_ result: @escaping FlutterResult) {
-
-        goQueue.async {
-            let flag = IosGetFlag()
-            DispatchQueue.main.async { result(flag) }
-        }
-    }
-    // MARK: - Security Report
-    // The core that connected runs in the tunnel extension, so it is asked
-    // there. No answer (an older extension) reads as nothing measured.
-    private func getSecurityReport(_ result: @escaping FlutterResult) {
-        VpnService.shared.sendTunnelMessage(["command": "GET_SECURITY_REPORT"]) { response in
-            DispatchQueue.main.async { result(response) }
-        }
-    }
-    private func setAsnName(_ result: @escaping FlutterResult) {
-
-        goQueue.async {
-            IosSetAsnName()
-            DispatchQueue.main.async { result("flowline") }
-        }
-    }
-    private func setTimezone(_ arguments: [String: Any]?, _ result: @escaping FlutterResult) {
-        guard let args = arguments,
-            let timezone = args["timezone"] as? String
-        else {
-            result(
-                FlutterError(
-                    code: "INVALID_ARGUMENTS", message: "Missing required parameters", details: nil)
-            )
-            return
-        }
-        let timezoneFloat = Float(timezone) ?? 0
-        IosSetTimeZone(timezoneFloat)
-    }
-
-    private func isVPNPrepared(_ result: @escaping FlutterResult) {
-        VpnService.shared.isVPNPrepared { prepareResult in
-            switch prepareResult {
-            case .success:
-                result(true)
-            case .failure(let error):
-                print("❌ VPN is not Prepared: \(error)")
-                result(false)
-            }
-        }
-    }
-}
-
-class ProgressStreamHandlerIOS: NSObject, IosProgressListenerProtocol {
-    private static let lock = NSLock()
-    private static var pending: [String] = []
-    private static var dropped = 0
-
-    func onProgress(_ msg: String?) {
-        let line = msg ?? ""
-        Self.lock.lock()
-        defer { Self.lock.unlock() }
-        if Self.pending.count >= 2000 && !line.hasPrefix("Data: ") {
-            Self.dropped += 1
-        } else {
-            Self.pending.append(line)
-        }
-    }
-
-    static func take() -> [String] {
-        lock.lock()
-        defer { lock.unlock() }
-        var lines = pending
-        if dropped > 0 {
-            lines.insert(
-                "[\(dropped) log lines dropped: the core logged faster than the app could take them]",
-                at: 0)
-        }
-        pending = []
-        dropped = 0
-        return lines
-    }
-}
-
-class CrashStreamHandlerIOS: NSObject, IosCrashListenerProtocol {
-    func onCrash(_ functionName: String?, errorMessage: String?, stackTrace: String?) {
-        AppleGoCrashQueue.record(functionName: functionName, stackTrace: stackTrace, source: "dxcore")
     }
 }

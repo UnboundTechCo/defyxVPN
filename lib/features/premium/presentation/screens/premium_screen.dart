@@ -6,10 +6,12 @@ import 'package:defyx_vpn/features/premium/presentation/screens/account_screen.d
 import 'package:defyx_vpn/features/premium/presentation/screens/plans_screen.dart';
 import 'package:defyx_vpn/features/premium/presentation/screens/support_screen.dart';
 import 'package:defyx_vpn/features/premium/presentation/screens/wallet_screen.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/premium_landing_parts.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_tab_bar.dart';
 import 'package:defyx_vpn/features/premium/application/premium_tab_provider.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
+import 'package:defyx_vpn/features/premium/presentation/screens/premium_landing_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +20,12 @@ import 'package:go_router/go_router.dart';
 
 class PremiumScreen extends ConsumerWidget {
   const PremiumScreen({super.key});
+
+  /// Back to the screen it was opened over (Preferences), or to the Premium
+  /// page, which it is opened from otherwise.
+  static void _back(BuildContext context) => context.canPop()
+      ? context.pop()
+      : context.go(DefyxVPNRoutes.premium.route);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -30,49 +38,30 @@ class PremiumScreen extends ConsumerWidget {
           children: [
             // Header with back button
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-              child: SizedBox(
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      // The nav bar is hidden here, so on TV focus starts on
-                      // the back button.
-                      child: TvFocusable(
-                        onTap: () => context.go(DefyxVPNRoutes.premium.route),
-                        autofocus: TvSupport.isTv,
-                        behavior: HitTestBehavior.deferToChild,
-                        borderRadius: BorderRadius.circular(12.r),
-                        child: AppIcons.arrowLeft(
-                          width: 50.w,
-                          height: 50.h,
-                          colorFilter: const ColorFilter.mode(
-                            Color(0xFFFFC927),
-                            BlendMode.srcIn,
-                          ),
-                        ),
-                      ),
+              // Where the other pages' headers are.
+              padding: EdgeInsets.fromLTRB(
+                24.w,
+                PremiumLandingScreen.headerTop,
+                24.w,
+                16.h,
+              ),
+              child: PremiumHeader(
+                title: AppLocalizations.of(context).premiumTitle,
+                // The nav bar is hidden here, so on TV focus starts on
+                // the back button.
+                leading: TvFocusable(
+                  onTap: () => _back(context),
+                  autofocus: TvSupport.isTv,
+                  behavior: HitTestBehavior.deferToChild,
+                  borderRadius: BorderRadius.circular(12.r),
+                  child: AppIcons.arrowLeft(
+                    width: 50.w,
+                    height: 50.h,
+                    colorFilter: const ColorFilter.mode(
+                      Color(0xFFFFC927),
+                      BlendMode.srcIn,
                     ),
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Text(
-                          AppLocalizations.of(context).premiumTitle,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 40.sp,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        Positioned(
-                          top: -4.h,
-                          left: 0.w,
-                          child: AppIcons.crown(height: 18.h, width: 18.w),
-                        ),
-                      ],
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

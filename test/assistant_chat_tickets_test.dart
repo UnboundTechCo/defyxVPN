@@ -9,19 +9,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'helpers/assistant_panel_harness.dart';
 import 'helpers/fake_assistant_chat.dart';
 
-// Tickets are for Premium users; everyone else is offered Premium instead.
+// Everyone may ask the assistant; tickets are for Premium users, and
+// everyone else is offered Premium instead.
 
 final _openTicket = find.byKey(const ValueKey('chat-open-ticket'));
 final _getPremium = find.byKey(const ValueKey('chat-get-premium'));
 const _aiNotice =
-    "AI answers can be wrong; we can't take responsibility for them, and our "
+    "We can't take responsibility for AI answers, and our "
     "team may read your chat. Don't send passwords or config links. We "
     'remove personal details, anonymize chats for training and delete them '
     'after 90 days.';
-const _premiumOnly =
-    'Defyx Assistant is part of Premium: quick answers from our AI, and a '
-    'support ticket to our team when you need a person.';
-
 void main() {
   test('only Premium users are told to open a ticket', () {
     final l10n = lookupAppLocalizations(const Locale('en'));
@@ -34,7 +31,8 @@ void main() {
     }
     expect(
       replyNote(l10n, ReplyStatus.busy, tickets: false),
-      "I'm busy right now. Try again in a minute.",
+      "Lots of people are asking right now. Try again in a minute. Premium "
+      "users' questions are answered first.",
     );
   });
 
@@ -59,6 +57,10 @@ void main() {
     tester,
   ) async {
     await pumpAssistantPanel(tester, api: FakeAssistantChatApi(chatOf([])));
+    // Behind "More details", so it doesn't crowd the chat.
+    expect(find.text(_aiNotice), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('chat-more-details')));
+    await tester.pumpAndSettle();
     expect(find.text(_aiNotice), findsOneWidget);
   });
 
@@ -96,32 +98,47 @@ void main() {
     expect(api.tickets, isEmpty);
   });
 
-  for (final (what, messages) in [
-    ('an empty chat', <ChatEntry>[]),
-    ('an answered chat', [question(1, 'VPN?'), reply(1, text: 'Tap connect.')]),
+  for (final (what, messages, offersPremium) in [
+    ('an empty chat', <ChatEntry>[], false),
+    (
+      'an answered chat',
+      [question(1, 'VPN?'), reply(1, text: 'Tap connect.')],
+      true,
+    ),
     (
       'a held reply',
       [question(1, 'Refund?'), reply(1, status: ReplyStatus.held, text: null)],
+      true,
     ),
   ]) {
-    testWidgets('without Premium, $what offers Premium instead of the chat', (
-      tester,
-    ) async {
+    testWidgets('without Premium, $what is open to chat but offers no '
+        'ticket', (tester) async {
       await pumpAssistantPanel(
         tester,
         premium: false,
         api: FakeAssistantChatApi(chatOf(messages)),
       );
-      expect(find.text(_premiumOnly), findsOneWidget);
-      expect(find.text('EXAMPLE'), findsOneWidget);
-      expect(find.text('My VPN connects but no sites open.'), findsOneWidget);
-      expect(find.text('VPN?'), findsNothing);
-      expect(find.byKey(const ValueKey('chat-input')), findsNothing);
+      expect(find.byKey(const ValueKey('chat-input')), findsOneWidget);
+      expect(find.text('EXAMPLE'), findsNothing);
       expect(_openTicket, findsNothing);
+      expect(_getPremium, offersPremium ? findsOneWidget : findsNothing);
+      if (!offersPremium) return;
 
-      await tester.tap(find.text('Get Premium'));
+      await tester.tap(_getPremium);
       await tester.pumpAndSettle();
       expect(find.text('Premium screen'), findsOneWidget);
     });
   }
+
+  testWidgets('without Premium, a question goes to the assistant', (
+    tester,
+  ) async {
+    final api = FakeAssistantChatApi(chatOf([]));
+    await pumpAssistantPanel(tester, premium: false, api: api);
+    await tester.enterText(find.byKey(const ValueKey('chat-input')), 'VPN?');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('chat-send')));
+    await tester.pump();
+    expect(api.sent, ['VPN?']);
+  });
 }

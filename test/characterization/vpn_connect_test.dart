@@ -43,7 +43,7 @@ void main() {
     () async {
       h.answers['connect'] = true;
       h.answers['grantVpnPermission'] = true;
-      await h.run(h.vpn.autoConnect);
+      await h.run(() => h.vpn.handleConnectionButton(h.ref));
 
       expect(h.status, ConnectionStatus.analyzing);
       expect(h.container.read(flowLineProvider).step, 1);
@@ -51,48 +51,55 @@ void main() {
       final methods = h.storage.values[flowLineKey];
       expect(h.lastCall('startVPN').arguments, {
         // The core gets the methods with the analytics consent (off here),
-        // which decides whether it sends connection reports, and the link
-        // the device is on (the harness reports Wi-Fi).
-        'flowLine': '{"methods":$methods,"reports":false,"link":"wifi"}',
+        // which decides whether it sends connection reports, the link the
+        // device is on (the harness reports Wi-Fi), and that the user hasn't
+        // sorted the methods.
+        'flowLine':
+            '{"methods":$methods,"reports":false,"link":"wifi",'
+            '"defaultOrder":true}',
         'pattern': 'A,B',
         'deepScan': 'false',
-        // Auto Reconnect is on by default.
-        'healthCheck': 'true',
       });
-      expect(Log().getLogs(), contains('[INFO] Auto-connect triggered'));
     },
   );
 
-  test('deep scan and auto reconnect switched off reach startVPN', () async {
+  test('deep scan switched on reaches startVPN', () async {
     h.answers['connect'] = true;
     h.answers['grantVpnPermission'] = true;
     final settings = h.container.read(settingsProvider.notifier);
     settings.toggleSetting('traffic_control', 'deep_scan');
-    settings.toggleSetting('traffic_control', 'health_check');
-    addTearDown(() {
-      settings.toggleSetting('traffic_control', 'deep_scan');
-      settings.toggleSetting('traffic_control', 'health_check');
-    });
+    addTearDown(() => settings.toggleSetting('traffic_control', 'deep_scan'));
 
     await h.run(() => h.vpn.handleConnectionButton(h.ref));
     final arguments = h.lastCall('startVPN').arguments as Map;
     expect(arguments['deepScan'], 'true');
-    expect(arguments['healthCheck'], 'false');
   });
 
-  test('auto-connect does nothing unless disconnected', () async {
-    h.setStatus(ConnectionStatus.connected);
-    await h.vpn.autoConnect();
-    expect(h.methods, isEmpty);
-    expect(
-      Log().getLogs(),
-      contains('[INFO] Auto-connect skipped - already connected or connecting'),
+  test('methods the user sorted are no longer in the default order', () async {
+    h.answers['connect'] = true;
+    h.answers['grantVpnPermission'] = true;
+    final settings = h.container.read(settingsProvider.notifier);
+    final methods = settings.state.groups['connection_method']!.items;
+    settings.reorderBlocks(
+      'connection_method',
+      [
+        for (final title in ['A', 'B'])
+          [methods.firstWhere((item) => item.title == title).id],
+      ],
+      0,
+      1,
     );
+    addTearDown(settings.resetToDefault);
+
+    await h.run(() => h.vpn.handleConnectionButton(h.ref));
+    final arguments = h.lastCall('startVPN').arguments as Map;
+    expect(arguments['pattern'], 'B,A');
+    expect(arguments['flowLine'], isNot(contains('defaultOrder')));
   });
 
   test('no network: noInternet, and nothing is started', () async {
     h.connectivity = ['none'];
-    await h.run(h.vpn.autoConnect);
+    await h.run(() => h.vpn.handleConnectionButton(h.ref));
     expect(h.status, ConnectionStatus.noInternet);
     expect(h.methods, isNot(contains('startVPN')));
   });
@@ -100,7 +107,7 @@ void main() {
   test('permission refused: disconnected, nothing started', () async {
     h.answers['connect'] = false;
     h.answers['grantVpnPermission'] = false;
-    await h.run(h.vpn.autoConnect);
+    await h.run(() => h.vpn.handleConnectionButton(h.ref));
     expect(h.status, ConnectionStatus.disconnected);
     expect(h.methods, isNot(contains('startVPN')));
   });
@@ -109,7 +116,7 @@ void main() {
     h.answers['connect'] = true;
     h.answers['grantVpnPermission'] = true;
     h.answers['startVPN'] = Exception('engine down');
-    await h.run(h.vpn.autoConnect);
+    await h.run(() => h.vpn.handleConnectionButton(h.ref));
     expect(h.status, ConnectionStatus.error);
     expect(Log().getLogs(), contains('[ERROR] Failed to start VPN:'));
   });

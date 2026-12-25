@@ -39,7 +39,9 @@ void main() {
     expect(assistantButton, findsOneWidget);
   });
 
-  testWidgets('the × on top of the chat closes it', (tester) async {
+  testWidgets('the chevron pinned at the top start of the chat closes it', (
+    tester,
+  ) async {
     final container = await pumpAssistantLayer(
       tester,
       home: ValueNotifier(true),
@@ -49,10 +51,13 @@ void main() {
 
     final close = find.byKey(const ValueKey('assistant-close'));
     expect(close, findsOneWidget);
-    expect(
-      tester.getBottomLeft(close).dy,
-      lessThanOrEqualTo(tester.getTopLeft(assistantPanel).dy),
-    );
+    // Inside the card, at its top start corner (left in English).
+    final panel = tester.getRect(assistantPanel);
+    final chevron = tester.getRect(close);
+    expect(chevron.top, greaterThanOrEqualTo(panel.top));
+    expect(chevron.top - panel.top, lessThan(20));
+    expect(chevron.left, greaterThanOrEqualTo(panel.left));
+    expect(chevron.left - panel.left, lessThan(20));
 
     await tester.tap(close);
     await tester.pumpAndSettle();
@@ -114,5 +119,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(assistantButton, findsOneWidget);
     expect(assistantPanel, findsNothing);
+  });
+
+  testWidgets('the button makes room for an ad and comes back after it', (
+    tester,
+  ) async {
+    final ad = ValueNotifier(true);
+    final container = await pumpAssistantLayer(
+      tester,
+      home: ValueNotifier(true),
+      ad: ad,
+    );
+    await tester.pumpAndSettle();
+    expect(assistantButton, findsNothing);
+
+    ad.value = false;
+    await tester.pumpAndSettle();
+    expect(assistantButton, findsOneWidget);
+
+    // A chat already open stays when an ad comes.
+    container.read(assistantOpenProvider.notifier).state = true;
+    await tester.pumpAndSettle();
+    ad.value = true;
+    await tester.pumpAndSettle();
+    expect(assistantPanel, findsOneWidget);
+
+    container.read(assistantOpenProvider.notifier).state = false;
+    await tester.pumpAndSettle();
+    expect(assistantButton, findsNothing);
   });
 }

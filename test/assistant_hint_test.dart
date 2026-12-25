@@ -49,6 +49,16 @@ void main() {
     expect(assistantHint, findsNothing);
   });
 
+  testWidgets('no first-run hint over an ad', (tester) async {
+    await pumpAssistantLayer(
+      tester,
+      home: ValueNotifier(true),
+      ad: ValueNotifier(true),
+    );
+    await _wait(tester, const Duration(seconds: 2));
+    expect(assistantHint, findsNothing);
+  });
+
   testWidgets('the first-run hint waits for a dialog over home, such as the '
       'privacy notice', (tester) async {
     await pumpAssistantLayer(tester, home: ValueNotifier(true));

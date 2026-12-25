@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:defyx_vpn/core/platform/haptics_provider.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/features/home/domain/hint.dart';
 import 'package:defyx_vpn/features/home/application/tip_events.dart';
 import 'package:defyx_vpn/features/stories/application/story_media_loader.dart';
@@ -29,6 +32,12 @@ const splitTunnelTip =
     'If a site works better without the VPN, choose Exclude selected in '
     'Split tunnel and add its domain in the Addresses tab.';
 
+/// Storage of a user who has held a story once, so no "Hold to pause"
+/// hint shows (as in the goldens, taken before the hint existed).
+FakeSecureStorage storageWithPauseLearned() =>
+    FakeSecureStorage()
+      ..values[storyMarksKey] = jsonEncode({'pauseLearned': true});
+
 /// The events a viewer sends, by name, for tests to read.
 class RecordedTipEvents {
   final List<(String, Map<String, String>)> sent = [];
@@ -40,6 +49,19 @@ class RecordedTipEvents {
   List<String> get names => [for (final (name, _) in sent) name];
 }
 
+/// Haptic Feedback switched [on] or off, without stored preferences.
+class FakeHaptics extends Notifier<bool> implements HapticsNotifier {
+  FakeHaptics({this.on = true});
+
+  final bool on;
+
+  @override
+  bool build() => on;
+
+  @override
+  Future<void> setEnabled(bool enabled) async => state = enabled;
+}
+
 /// [StoryViewer] on a 393×852 phone in [language], with [storage] as the
 /// device's storage and any provider [overrides] (story media, video).
 Widget storyViewerHost({
@@ -48,10 +70,15 @@ Widget storyViewerHost({
   TipEvents? events,
   String language = 'en',
   int start = 0,
+  bool haptics = true,
   Future<void> Function(String url)? onOpenLink,
   List<Override> overrides = const [],
 }) => ProviderScope(
-  overrides: [secureStorageProvider.overrideWithValue(storage), ...overrides],
+  overrides: [
+    secureStorageProvider.overrideWithValue(storage),
+    hapticsProvider.overrideWith(() => FakeHaptics(on: haptics)),
+    ...overrides,
+  ],
   child: ScreenUtilInit(
     designSize: const Size(393, 852),
     builder: (_, _) => MaterialApp(

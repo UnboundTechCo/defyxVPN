@@ -42,7 +42,7 @@ class VpnTunnelManager {
   Future<bool> createTunnel() async {
     final splitTunnel = await _vpn
         .read(splitTunnelProvider.notifier)
-        .loadedConfig();
+        .tunnelConfig();
 
     switch (_os) {
       case 'android':
@@ -66,6 +66,20 @@ class VpnTunnelManager {
         return await desktop.start(splitTunnel);
       default:
         return true;
+    }
+  }
+
+  /// Why the last [createTunnel] failed, where the platform tells.
+  Future<String?> lastError() async {
+    switch (_os) {
+      case "ios":
+      case "macos":
+        return await _vpn.bridge.getLastTunnelError();
+      case "windows":
+      case "linux":
+        return desktop.lastError;
+      default:
+        return null;
     }
   }
 

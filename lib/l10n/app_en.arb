@@ -385,11 +385,6 @@
     "description": "Settings section - deep scan"
   },
 
-  "settingsAutoReconnect": "Auto Reconnect",
-  "@settingsAutoReconnect": {
-    "description": "Diagnostics dialog - toggle that checks the tunnel while connected and reconnects when it stops working"
-  },
-
   "settingsIncluded": "INCLUDED",
   "@settingsIncluded": {
     "description": "Settings label - included items"
@@ -475,6 +470,46 @@
     "description": "Split tunnel apps tab - empty list message"
   },
 
+  "splitTunnelTabCountry": "COUNTRY",
+  "@splitTunnelTabCountry": {
+    "description": "Split tunnel tab - pick a country whose sites skip the VPN"
+  },
+
+  "splitTunnelGeoSitesNote": "Pick your country and its sites will open without the VPN.",
+  "@splitTunnelGeoSitesNote": {
+    "description": "Split tunnel country tab - what picking a country does"
+  },
+
+  "splitTunnelGeoSitesExcludeOnly": "Your country's sites skip the VPN only in EXCLUDE SELECTED mode. Picking a country switches to it.",
+  "@splitTunnelGeoSitesExcludeOnly": {
+    "description": "Split tunnel country tab - shown when the mode is not exclude: country sites skip the VPN only in that mode, and picking a country switches to it; names the mode as splitTunnelModeExclude does"
+  },
+
+  "splitTunnelGeoSitesCount": "{count, plural, =1{1 site} other{{count} sites}}",
+  "@splitTunnelGeoSitesCount": {
+    "description": "Split tunnel country tab - how many addresses a country's list has",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "splitTunnelGeoSitesEmpty": "No countries found",
+  "@splitTunnelGeoSitesEmpty": {
+    "description": "Split tunnel country tab - empty list message"
+  },
+
+  "splitTunnelGeoSitesLoadFailed": "Couldn't load the countries. Check your internet and try again.",
+  "@splitTunnelGeoSitesLoadFailed": {
+    "description": "Split tunnel country tab - the list could not be fetched and none is saved"
+  },
+
+  "splitTunnelGeoSitesRetry": "Try again",
+  "@splitTunnelGeoSitesRetry": {
+    "description": "Split tunnel country tab - button that fetches the list again"
+  },
+
   "settingsExcluded": "EXCLUDED",
   "@settingsExcluded": {
     "description": "Settings label - excluded items"
@@ -535,6 +570,38 @@
     "description": "Update dialog message - mandatory update"
   },
 
+  "updateDownloadSize": "Download size: {size} MB",
+  "@updateDownloadSize": {
+    "description": "Update dialog: how much the update downloads, in megabytes",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "42.5"
+      }
+    }
+  },
+  "updateDownloading": "Downloading the update. We'll let you know when it's ready.",
+  "@updateDownloading": {
+    "description": "Toast when the app starts downloading an optional update itself"
+  },
+  "updateDownloadProgress": "Downloading… {percent}%",
+  "@updateDownloadProgress": {
+    "description": "Update button label while the app downloads the update",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "updateReadyToInstall": "Update downloaded. Restart Defyx to install it.",
+  "@updateReadyToInstall": {
+    "description": "Toast after an in-app update finished downloading in the background"
+  },
+  "updateRestart": "Restart",
+  "@updateRestart": {
+    "description": "Toast action that restarts the app to install a downloaded update"
+  },
   "updateNow": "Update now",
   "@updateNow": {
     "description": "Update dialog button - update action"
@@ -1229,7 +1296,7 @@
     "description": "Premium tab - second line of the headline, under premiumLandingHeadline"
   },
 
-  "premiumLandingDescription": "Get exclusive access to dedicated servers, preferred locations, an ad-free experience, and support from our AI assistant and team",
+  "premiumLandingDescription": "Get exclusive access to dedicated servers, preferred locations, an ad-free experience, priority answers from our AI assistant, and support from our team",
   "@premiumLandingDescription": {
     "description": "Premium tab - text under the headline"
   },
@@ -1269,6 +1336,26 @@
     "description": "Premium tab - button shown when signed in; opens the Premium plans"
   },
 
+  "premiumUserArea": "USER AREA",
+  "@premiumUserArea": {
+    "description": "Premium tab - button shown to users who have Premium; opens their account"
+  },
+
+  "premiumLandingHeadlineActive": "UNLOCKED",
+  "@premiumLandingHeadlineActive": {
+    "description": "Premium tab - first line of the headline for users who have Premium, in place of premiumLandingHeadline"
+  },
+
+  "premiumLandingDescriptionActive": "Your Premium subscription is active. Enjoy dedicated servers, preferred locations, an ad-free experience, and support from our AI assistant and team",
+  "@premiumLandingDescriptionActive": {
+    "description": "Premium tab - text under the headline for users who have Premium"
+  },
+
+  "premiumLandingDescriptionActiveNoAssistant": "Your Premium subscription is active. Enjoy dedicated servers, preferred locations, an ad-free experience, and support from our team",
+  "@premiumLandingDescriptionActiveNoAssistant": {
+    "description": "Premium tab - text under the headline for users who have Premium, in builds without the AI assistant"
+  },
+
   "nextConfigAction": "NEXT",
   "@nextConfigAction": {
     "description": "The word of nextConfig drawn in green: the action of the control"
@@ -1276,7 +1363,7 @@
 
   "nextConfig": "{action} CONFIG",
   "@nextConfig": {
-    "description": "Control under the ad on the main screen while connected: slide or tap it to switch to the next config. Keep it short, it sits in a small pill.",
+    "description": "Over the config navigator's track, above the nav bar while connected: slide the thumb under it, or tap, to switch to the next config of the connection method in use. Shown as NEXT CONFIG OR GROUP. Keep it short.",
     "placeholders": {
       "action": {
         "type": "String",
@@ -1284,15 +1371,50 @@
       }
     }
   },
+
+  "configNavOr": "OR",
+  "@configNavOr": {
+    "description": "Config navigator: the word between nextConfig and configNavGroup, as in NEXT CONFIG OR GROUP. Drawn dimmer."
+  },
+
+  "configNavGroup": "GROUP",
+  "@configNavGroup": {
+    "description": "Config navigator: over the far end of the track; sliding the thumb all the way there switches to the next group of connection methods. Keep it to one short word."
+  },
+
+  "configNavPrevious": "PRV",
+  "@configNavPrevious": {
+    "description": "Config navigator: over the start of the track once there is a config to go back to; sliding left goes to the previous config, all the way to the previous group. As short as possible, like an abbreviation."
+  },
+
+  "configNavNextConfig": "Next config",
+  "@configNavNextConfig": {
+    "description": "Config navigator, for screen readers: switches to the next config of the connection method in use"
+  },
+
+  "configNavPreviousConfig": "Previous config",
+  "@configNavPreviousConfig": {
+    "description": "Config navigator, for screen readers: goes back to the previous config of the connection method in use"
+  },
+
+  "configNavNextGroup": "Next group",
+  "@configNavNextGroup": {
+    "description": "Config navigator, for screen readers: switches to the next group of connection methods"
+  },
+
+  "configNavPreviousGroup": "Previous group",
+  "@configNavPreviousGroup": {
+    "description": "Config navigator, for screen readers: goes back to the previous group of connection methods"
+  },
   "assistantTitle": "Defyx Assistant",
   "@assistantTitle": {
     "description": "Name of the in-app support chat; the label of its round button on the home screen"
   },
-  "assistantGreeting": "You can describe the issue you're experiencing so we can guide you.",
+  "assistantGreeting": "Describe your issue in one message: what's wrong, what you've tried, and which connection method you use. One complete message gets you the best answer, fastest.",
   "@assistantGreeting": {
     "description": "The assistant's first message, over every chat"
   },
-  "assistantInputHint": "Write something…",
+  "assistantInputHint": "Your whole question, in one message…",
   "@assistantInputHint": {
     "description": "Hint in the chat's text field"
   },
@@ -1404,9 +1526,9 @@
   "@assistantHint": {
     "description": "Hint beside the assistant's round button on the home screen; tapping it opens the chat"
   },
-  "assistantAiNotice": "AI answers can be wrong; we can't take responsibility for them, and our team may read your chat. Don't send passwords or config links. We remove personal details, anonymize chats for training and delete them after 90 days.",
+  "assistantAiNotice": "We can't take responsibility for AI answers, and our team may read your chat. Don't send passwords or config links. We remove personal details, anonymize chats for training and delete them after 90 days.",
   "@assistantAiNotice": {
-    "description": "Small text under the chat: AI on our own server, can be wrong, what not to send, what we keep and for how long"
+    "description": "Small text under the chat: after 'More details': who answers for AI answers, who reads the chat, what not to send, what we keep and for how long. That answers can be wrong is said above it (assistantAiShortNotice)"
   },
   "assistantGetPremium": "Get Premium",
   "@assistantGetPremium": {
@@ -1420,9 +1542,9 @@
   "@assistantHeldFree": {
     "description": "In place of a reply that needs a person, for users without Premium"
   },
-  "assistantBusyFree": "I'm busy right now. Try again in a minute.",
+  "assistantBusyFree": "Lots of people are asking right now. Try again in a minute. Premium users' questions are answered first.",
   "@assistantBusyFree": {
-    "description": "In place of a reply when the assistant is busy, for users without Premium"
+    "description": "In place of a reply when the assistant is busy or its line is full, for users without Premium, whose questions wait behind Premium users'"
   },
   "assistantFailedFree": "I couldn't answer right now. Try again later.",
   "@assistantFailedFree": {
@@ -1451,6 +1573,10 @@
   "storyReadMore": "Read more",
   "@storyReadMore": {
     "description": "Button on a story that opens its link"
+  },
+  "storyHoldToPause": "Hold to pause",
+  "@storyHoldToPause": {
+    "description": "Hint on a story until the user first holds it to pause"
   },
   "storyLike": "Like",
   "@storyLike": {
@@ -1536,6 +1662,10 @@
   "@insightsCheckLocation": {
     "description": "Insights checklist item: the exit country differs from the device's own"
   },
+  "insightsCheckSameCountry": "Same country as you",
+  "@insightsCheckSameCountry": {
+    "description": "Insights checklist item, in place of insightsCheckLocation: the VPN's exit is in the user's own country, while their IP address is hidden. Also the title of the sheet explaining it"
+  },
   "insightsCheckDnsActive": "DNS is active",
   "@insightsCheckDnsActive": {
     "description": "Insights checklist item: lookups go through the VPN's DNS"
@@ -1559,6 +1689,10 @@
   "insightsCheckUnknown": "not checked yet",
   "@insightsCheckUnknown": {
     "description": "Screen-reader state of an Insights check nothing measured yet"
+  },
+  "insightsCheckMeasuring": "still checking",
+  "@insightsCheckMeasuring": {
+    "description": "State of an Insights check whose answer is on its way; read out by screen readers and shown after the check's name in its sheet, as in: IP is hidden: still checking"
   },
   "insightsActivityDays": "Last {days} days activity",
   "@insightsActivityDays": {
@@ -1639,7 +1773,7 @@
   "@insightsShieldTitle": {
     "description": "Insights: title of the sheet explaining the shield"
   },
-  "insightsShieldInfo": "It turns green when you're connected and every check that could be measured passed, and amber when you're not connected or a check failed. Tap a check to see what it means.",
+  "insightsShieldInfo": "It turns green when you're connected and no check failed, and amber when you're not connected or a check failed. Tap a check to see what it means.",
   "@insightsShieldInfo": {
     "description": "Insights: sheet explaining what the shield's colors mean"
   },
@@ -1651,13 +1785,17 @@
   "@insightsCheckInfoDnsActive": {
     "description": "Insights: sheet explaining the 'DNS is active' check"
   },
-  "insightsCheckInfoNoDnsLeaks": "Makes sure no lookup slips out past the tunnel. This test is coming soon, so it isn't checked yet.",
+  "insightsCheckInfoNoDnsLeaks": "Makes sure no website lookup slips out past the tunnel to your internet provider. While you're connected, Defyx tests this with its own service; until the test has run, the check stays unticked.",
   "@insightsCheckInfoNoDnsLeaks": {
-    "description": "Insights: sheet explaining the 'No DNS leaks' check, which is not measured yet"
+    "description": "Insights: sheet explaining the 'No DNS leaks' check, measured by the core with Defyx's own leak-test service; unticked until it has run"
   },
   "insightsCheckInfoLocation": "Websites see a different country than the one you're in.",
   "@insightsCheckInfoLocation": {
     "description": "Insights: sheet explaining the 'Location is hidden' check"
+  },
+  "insightsCheckInfoSameCountry": "The VPN server is in your own country. Websites see its address, not yours, but they still see the same country. A server in another country hides that too.",
+  "@insightsCheckInfoSameCountry": {
+    "description": "Insights: sheet explaining insightsCheckSameCountry. The app has no country picker, so it only says what a server elsewhere does"
   },
   "insightsCheckInfoIpHidden": "Websites see the VPN's address, not your own.",
   "@insightsCheckInfoIpHidden": {
@@ -1718,18 +1856,30 @@
     "description": "In place of the chat for users without Premium, with a Get Premium button"
   },
 
-  "assistantShareDetails": "Share my account and device details",
+  "assistantShareDetails": "Share device info",
   "@assistantShareDetails": {
     "description": "Switch under the chat: send the account (orders, payments, tickets) and device with each question"
   },
 
-  "assistantHelpImprove": "Help improve the assistant",
+  "assistantHelpImprove": "Help improve AI",
   "@assistantHelpImprove": {
     "description": "Switch under the chat: allow anonymized chats to improve the assistant"
+  },
+  "settingsAssistantSection": "Assistant",
+  "@settingsAssistantSection": {
+    "description": "Diagnostics & Experiments: heading over the assistant's share and help-improve switches, shown in capitals"
   },
   "assistantSharingSettings": "Sharing settings",
   "@assistantSharingSettings": {
     "description": "Link under the assistant chat; opens Settings > Diagnostics & Experiments, where the assistant's share and help-improve switches are"
+  },
+  "assistantAiShortNotice": "AI Answers can be wrong!",
+  "@assistantAiShortNotice": {
+    "description": "Before More details under the assistant chat's text field"
+  },
+  "assistantMoreDetails": "More details",
+  "@assistantMoreDetails": {
+    "description": "Under the assistant chat's text field, underlined after the short AI note: opens the share and help-improve switches, the note that answers come from AI, and the privacy policy link"
   },
 
   "assistantTicketTitle": "Open a ticket?",
@@ -1752,7 +1902,7 @@
     "description": "Button that opens the ticket in the ticket dialog"
   },
 
-  "premiumFeatureAiAssistant": "AI SUPPORT ASSISTANT",
+  "premiumFeatureAiAssistant": "PRIORITY AI SUPPORT",
   "@premiumFeatureAiAssistant": {
     "description": "Premium tab - feature badge"
   },
@@ -1775,5 +1925,101 @@
   "assistantTeaserAnswer": "Try another connection method in Settings, then connect again. If it still doesn't work, our team can take a look.",
   "@assistantTeaserAnswer": {
     "description": "The assistant's answer in the example chat shown to users without Premium"
+  },
+  "insightsTitleConnectedPassed": "You're connected to a VPN",
+  "@insightsTitleConnectedPassed": {
+    "description": "Insights: title of the sheet explaining the Connected check when it passed"
+  },
+  "insightsTitleConnectedFailed": "You're not connected to a VPN",
+  "@insightsTitleConnectedFailed": {
+    "description": "Insights: title of the sheet explaining the Connected check when it failed"
+  },
+  "insightsTitleDnsActivePassed": "DNS is enabled",
+  "@insightsTitleDnsActivePassed": {
+    "description": "Insights: title of the sheet explaining the DnsActive check when it passed"
+  },
+  "insightsTitleDnsActiveFailed": "DNS is disabled",
+  "@insightsTitleDnsActiveFailed": {
+    "description": "Insights: title of the sheet explaining the DnsActive check when it failed"
+  },
+  "insightsTitleNoDnsLeaksPassed": "No DNS leaks",
+  "@insightsTitleNoDnsLeaksPassed": {
+    "description": "Insights: title of the sheet explaining the NoDnsLeaks check when it passed"
+  },
+  "insightsTitleNoDnsLeaksFailed": "Your DNS is leaking",
+  "@insightsTitleNoDnsLeaksFailed": {
+    "description": "Insights: title of the sheet explaining the NoDnsLeaks check when it failed"
+  },
+  "insightsTitleLocationPassed": "Your location is hidden",
+  "@insightsTitleLocationPassed": {
+    "description": "Insights: title of the sheet explaining the Location check when it passed"
+  },
+  "insightsTitleLocationFailed": "Your location is exposed",
+  "@insightsTitleLocationFailed": {
+    "description": "Insights: title of the sheet explaining the Location check when it failed"
+  },
+  "insightsTitleIpHiddenPassed": "Your IP is hidden",
+  "@insightsTitleIpHiddenPassed": {
+    "description": "Insights: title of the sheet explaining the IpHidden check when it passed"
+  },
+  "insightsTitleIpHiddenFailed": "Your IP is exposed",
+  "@insightsTitleIpHiddenFailed": {
+    "description": "Insights: title of the sheet explaining the IpHidden check when it failed"
+  },
+  "confirm": "Confirm",
+  "@confirm": {
+    "description": "Button that goes ahead with what a toast asks, such as clearing the Insights history"
+  },
+  "assistantInLine": "Lots of questions right now. You're number {position} in line, {minutes, plural, =1{about a minute} other{about {minutes} minutes}} to go. You can close the chat: your answer will be here.",
+  "@assistantInLine": {
+    "description": "In place of the typing dots while the question waits in line for the assistant",
+    "placeholders": {
+      "position": {"type": "int"},
+      "minutes": {"type": "num", "format": "compact"}
+    }
+  },
+  "assistantInLineFree": "Premium users' questions are answered first.",
+  "@assistantInLineFree": {
+    "description": "Added under the place in line for users without Premium"
+  },
+  "networkStatusCut": "Internet abroad is cut right now. It's not your device.",
+  "@networkStatusCut": {
+    "description": "Under the status after a failed connect, when the core found that only connections abroad are cut"
+  },
+  "networkStatusOffline": "No internet. Check your Wi-Fi or mobile data.",
+  "@networkStatusOffline": {
+    "description": "Under the status after a failed connect, when the core found the device has no internet at all"
+  },
+  "configFeedbackQuestion": "How's this connection working for you?",
+  "@configFeedbackQuestion": {
+    "description": "Toast 9 seconds after a connect, asking whether the configuration in use works well"
+  },
+  "configFeedbackLike": "Like",
+  "@configFeedbackLike": {
+    "description": "Toast button: the configuration works well"
+  },
+  "configFeedbackDislike": "Dislike",
+  "@configFeedbackDislike": {
+    "description": "Toast button: the configuration doesn't work well"
+  },
+  "settingsConfigFeedback": "Connection feedback",
+  "@settingsConfigFeedback": {
+    "description": "Diagnostics & Experiments switch: ask for feedback on the configuration after a connect"
+  },
+  "slowConnectionOffer": "This connection is slow. Try the next config for a faster one.",
+  "@slowConnectionOffer": {
+    "description": "Toast while connected, when the core found the connection slow: offers the config navigator's next config"
+  },
+  "deadConnectionOffer": "This connection stopped working. Try the next config.",
+  "@deadConnectionOffer": {
+    "description": "Toast while connected, when the core found that the connection carries nothing any more: offers the config navigator's next config"
+  },
+  "slowConnectionNext": "Next config",
+  "@slowConnectionNext": {
+    "description": "Button of the slow and dead connection toasts: moves to the next config, as the config navigator's NEXT does"
+  },
+  "slowConnectionNotNow": "Not now",
+  "@slowConnectionNotNow": {
+    "description": "Button of the slow and dead connection toasts: keeps this config"
   }
 }

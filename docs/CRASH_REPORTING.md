@@ -124,7 +124,7 @@ Custom keys, kept current by `CrashContext` (`lib/app/bootstrap/crash_context.da
 | Key | Value |
 |---|---|
 | `connection_status` | `disconnected`, `loading`, `connected`, `analyzing`, `disconnecting`, `error`, `noInternet`, `coreDown` |
-| `connection_method` | Current method group, e.g. `MITM`, `GOOL` |
+| `connection_method` | Current method group, e.g. `MITM`, `GOOL`; `premium` or `market` for a method of the user's account |
 | `screen` | Route path, e.g. `/main`, `/settings/split_tunnel` |
 | `app_state` | `resumed`, `inactive`, `paused`, ... |
 | `premium` | `true`, `false` or `unknown` |
@@ -144,7 +144,10 @@ Log lines (Crashlytics keeps the last 64 KB per session):
 While analytics is on, analytics events show up as breadcrumbs too.
 
 Only the app's own state goes into context. No server addresses, accounts or
-traffic, and no raw core logs.
+traffic, and no raw core logs. A Premium or Market method's title is the name
+of the user's plan or seller, so reports and analytics events name it through
+`ReportedMethods`
+(`lib/features/connection_methods/domain/reported_methods.dart`).
 
 ## Recording errors in new code
 

@@ -1,10 +1,9 @@
 // The Insights shield opens the VPN page and connects there while the VPN
-// is off, and explains itself otherwise; checks and section headings explain what they show; a note
-// says Insights is Premium, free for now, to users who aren't Premium.
+// is off, and explains itself otherwise; checks and section headings explain
+// what they show.
 import 'package:defyx_vpn/features/insights/application/insights_connect.dart';
 import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/security_shield.dart';
-import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,9 +16,8 @@ void main() {
 
   Future<int Function()> pump(
     WidgetTester tester,
-    ConnectionStatus status, {
-    bool? premium,
-  }) async {
+    ConnectionStatus status,
+  ) async {
     var connects = 0;
     await pumpInsights(
       tester,
@@ -27,7 +25,6 @@ void main() {
       summary: weeks,
       overrides: [
         insightsConnectProvider.overrideWithValue((_) async => connects++),
-        premiumStatusProvider.overrideWithValue(premium),
       ],
     );
     return () => connects;
@@ -42,7 +39,8 @@ void main() {
     tester,
   ) async {
     final connects = await pump(tester, ConnectionStatus.disconnected);
-    expect(find.text('Tap the lock to connect'), findsOneWidget);
+    // No caption says so (Figma has none).
+    expect(find.text('Tap the lock to connect'), findsNothing);
     await tester.tap(find.byType(SecurityShield));
     await tester.pumpAndSettle();
     expect(connects(), 1);
@@ -70,7 +68,8 @@ void main() {
     expect(connects(), 0);
     expect(find.text('home'), findsNothing);
     expect(find.text('Your shield'), findsOneWidget);
-    expect(find.text("Your connection isn't secure"), findsOneWidget);
+    // One title: no second line saying where it stands.
+    expect(find.text("Your connection isn't secure"), findsNothing);
     await close(tester);
     expect(find.text('Your shield'), findsNothing);
   });
@@ -87,7 +86,32 @@ void main() {
       find.text('Websites see a different country than the one you\'re in.'),
       findsOneWidget,
     );
-    expect(find.text('Right now: passed'), findsOneWidget);
+    // One title, saying where the check stands, above the explanation.
+    final title = find.text('Your location is hidden');
+    expect(title, findsOneWidget);
+    expect(
+      tester.getTopLeft(title).dy,
+      lessThan(
+        tester
+            .getTopLeft(
+              find.text(
+                'Websites see a different country than the one you\'re in.',
+              ),
+            )
+            .dy,
+      ),
+    );
+    expect(find.textContaining('Right now'), findsNothing);
+  });
+
+  testWidgets('disconnected: a check\'s sheet says it is exposed', (
+    tester,
+  ) async {
+    await pump(tester, ConnectionStatus.disconnected);
+    await tester.tap(find.bySemanticsLabel('IP is hidden: not protected'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your IP is exposed'), findsOneWidget);
+    expect(find.text('IP is hidden'), findsNothing);
   });
 
   testWidgets('section headings explain their parts', (tester) async {
@@ -104,17 +128,5 @@ void main() {
       expect(find.textContaining(info), findsOneWidget);
       await close(tester);
     }
-  });
-
-  testWidgets('the Premium note shows only to users known not Premium', (
-    tester,
-  ) async {
-    const note = 'Premium feature, free for now';
-    await pump(tester, ConnectionStatus.connected, premium: false);
-    expect(find.text(note), findsOneWidget);
-    await pump(tester, ConnectionStatus.connected, premium: true);
-    expect(find.text(note), findsNothing);
-    await pump(tester, ConnectionStatus.connected);
-    expect(find.text(note), findsNothing);
   });
 }

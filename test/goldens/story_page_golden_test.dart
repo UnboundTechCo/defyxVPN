@@ -6,7 +6,6 @@ import 'package:defyx_vpn/features/stories/presentation/story_viewer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/app_fonts.dart';
-import '../helpers/fake_secure_storage.dart';
 import '../helpers/story_fixtures.dart';
 import 'golden_harness.dart';
 
@@ -63,7 +62,7 @@ void main() {
       await tester.pumpWidget(
         storyViewerHost(
           stories: [story, story, story],
-          storage: FakeSecureStorage(),
+          storage: storageWithPauseLearned(),
           language: language,
           start: 1,
         ),

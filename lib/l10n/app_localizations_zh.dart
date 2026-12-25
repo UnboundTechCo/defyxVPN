@@ -239,9 +239,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsDeepScan => '深度扫描';
 
   @override
-  String get settingsAutoReconnect => '自动重连';
-
-  @override
   String get settingsIncluded => '已包含';
 
   @override
@@ -294,6 +291,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get splitTunnelNoApps => '未找到应用';
 
   @override
+  String get splitTunnelTabCountry => '国家';
+
+  @override
+  String get splitTunnelGeoSitesNote => '选择你的国家，该国的网站将不经过 VPN 打开。';
+
+  @override
+  String get splitTunnelGeoSitesExcludeOnly =>
+      '你所在国家的网站仅在“排除所选”模式下不经过 VPN。选择国家后会自动切换到该模式。';
+
+  @override
+  String splitTunnelGeoSitesCount(int count) {
+    return '$count 个网站';
+  }
+
+  @override
+  String get splitTunnelGeoSitesEmpty => '未找到国家';
+
+  @override
+  String get splitTunnelGeoSitesLoadFailed => '无法加载国家列表。请检查网络后重试。';
+
+  @override
+  String get splitTunnelGeoSitesRetry => '重试';
+
+  @override
   String get settingsExcluded => '已排除';
 
   @override
@@ -329,6 +350,25 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get updateRequiredMessage =>
       '要继续使用 Defyx，请更新到最新版本。此更新包含关键改进，对应用功能必不可少。';
+
+  @override
+  String updateDownloadSize(String size) {
+    return '下载大小：$size MB';
+  }
+
+  @override
+  String get updateDownloading => '正在下载更新，准备好后会通知你。';
+
+  @override
+  String updateDownloadProgress(int percent) {
+    return '正在下载… $percent%';
+  }
+
+  @override
+  String get updateReadyToInstall => '更新已下载。重启 Defyx 即可安装。';
+
+  @override
+  String get updateRestart => '重启';
 
   @override
   String get updateNow => '立即更新';
@@ -748,7 +788,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get premiumLandingSubheadline => '更多可能';
 
   @override
-  String get premiumLandingDescription => '专享独立服务器、自选位置、无广告体验，以及 AI 助手和团队的支持';
+  String get premiumLandingDescription =>
+      '专享独立服务器、自选位置、无广告体验、AI 助手优先解答，以及团队的支持';
 
   @override
   String get premiumLandingDescriptionNoAssistant =>
@@ -773,6 +814,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get premiumLetsExplore => '开始探索';
 
   @override
+  String get premiumUserArea => '用户中心';
+
+  @override
+  String get premiumLandingHeadlineActive => '已解锁';
+
+  @override
+  String get premiumLandingDescriptionActive =>
+      '您的高级版订阅已生效。尽享独立服务器、自选位置、无广告体验，以及 AI 助手和团队的支持';
+
+  @override
+  String get premiumLandingDescriptionActiveNoAssistant =>
+      '您的高级版订阅已生效。尽享独立服务器、自选位置、无广告体验，以及团队的支持';
+
+  @override
   String get nextConfigAction => '下一个';
 
   @override
@@ -781,13 +836,35 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get configNavOr => '或';
+
+  @override
+  String get configNavGroup => '分组';
+
+  @override
+  String get configNavPrevious => '上一个';
+
+  @override
+  String get configNavNextConfig => '下一个配置';
+
+  @override
+  String get configNavPreviousConfig => '上一个配置';
+
+  @override
+  String get configNavNextGroup => '下一个分组';
+
+  @override
+  String get configNavPreviousGroup => '上一个分组';
+
+  @override
   String get assistantTitle => 'Defyx 助手';
 
   @override
-  String get assistantGreeting => '描述您遇到的问题，我们会为您提供指导。';
+  String get assistantGreeting =>
+      '请用一条消息描述您的问题：出了什么问题、您尝试过什么、使用的是哪种连接方式。一条完整的消息能让您更快得到更好的回答。';
 
   @override
-  String get assistantInputHint => '写点什么…';
+  String get assistantInputHint => '用一条消息写下您的完整问题…';
 
   @override
   String get assistantSend => '发送';
@@ -864,7 +941,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get assistantAiNotice =>
-      'AI 回答可能有误，我们不对其承担责任；支持团队可能会阅读您的聊天。请勿发送密码或配置链接。我们会删除个人信息，用于训练的聊天会先匿名化，聊天记录 90 天后删除。';
+      '我们不对 AI 回答承担责任；支持团队可能会阅读您的聊天。请勿发送密码或配置链接。我们会删除个人信息，用于训练的聊天会先匿名化，聊天记录 90 天后删除。';
 
   @override
   String get assistantGetPremium => '开通高级版';
@@ -876,7 +953,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get assistantHeldFree => '这个问题需要我们团队的人员处理。开通高级版后，您可以提交工单，他们会在这里回复您。';
 
   @override
-  String get assistantBusyFree => '我现在有点忙。请一分钟后再试。';
+  String get assistantBusyFree => '现在提问的人很多，请一分钟后再试。高级版用户的问题会优先回答。';
 
   @override
   String get assistantFailedFree => '我暂时无法回答。请稍后再试。';
@@ -898,6 +975,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyReadMore => '了解更多';
+
+  @override
+  String get storyHoldToPause => '长按暂停';
 
   @override
   String get storyLike => '喜欢';
@@ -958,6 +1038,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insightsCheckLocation => '位置已隐藏';
 
   @override
+  String get insightsCheckSameCountry => '与你在同一国家';
+
+  @override
   String get insightsCheckDnsActive => 'DNS 已生效';
 
   @override
@@ -974,6 +1057,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get insightsCheckUnknown => '尚未检查';
+
+  @override
+  String get insightsCheckMeasuring => '正在检查';
 
   @override
   String insightsActivityDays(int days) {
@@ -1028,7 +1114,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get insightsShieldInfo =>
-      '当你已连接且所有能检测的项目都通过时，它是绿色的；未连接或有检查未通过时，它是琥珀色的。点击某项检查即可了解它的含义。';
+      '当你已连接且没有检查未通过时，它是绿色的；未连接或有检查未通过时，它是琥珀色的。点击某项检查即可了解它的含义。';
 
   @override
   String get insightsCheckInfoConnected => '你的流量经过 Defyx 的加密隧道，你所在的网络无法读取或篡改它。';
@@ -1038,10 +1124,15 @@ class AppLocalizationsZh extends AppLocalizations {
       '网站域名通过隧道解析，而不是由你的网络服务商解析，所以它看不到你打开了哪些网站。';
 
   @override
-  String get insightsCheckInfoNoDnsLeaks => '确保没有任何查询绕过隧道。此项检测即将推出，所以暂未检查。';
+  String get insightsCheckInfoNoDnsLeaks =>
+      '确保查询网站地址时不会绕过隧道发给你的网络服务商。连接后，Defyx 会用自己的服务检测；检测完成前不会打勾。';
 
   @override
   String get insightsCheckInfoLocation => '网站看到的是另一个国家，而不是你所在的国家。';
+
+  @override
+  String get insightsCheckInfoSameCountry =>
+      'VPN 服务器就在你所在的国家。网站看到的是它的地址，而不是你的，但看到的仍是同一个国家。换成其他国家的服务器，这一点也能隐藏。';
 
   @override
   String get insightsCheckInfoIpHidden => '网站看到的是 VPN 的地址，而不是你自己的。';
@@ -1081,13 +1172,22 @@ class AppLocalizationsZh extends AppLocalizations {
       'Defyx 助手是高级版功能：由我们的 AI 快速解答，需要人工时还可以向支持团队提交工单。';
 
   @override
-  String get assistantShareDetails => '共享我的账户和设备信息';
+  String get assistantShareDetails => '共享设备信息';
 
   @override
-  String get assistantHelpImprove => '帮助改进助手';
+  String get assistantHelpImprove => '帮助改进 AI';
+
+  @override
+  String get settingsAssistantSection => '助手';
 
   @override
   String get assistantSharingSettings => '共享设置';
+
+  @override
+  String get assistantAiShortNotice => 'AI 回答可能有误！';
+
+  @override
+  String get assistantMoreDetails => '更多详情';
 
   @override
   String get assistantTicketTitle => '提交工单？';
@@ -1102,7 +1202,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get assistantTicketConfirm => '提交';
 
   @override
-  String get premiumFeatureAiAssistant => 'AI 支持助手';
+  String get premiumFeatureAiAssistant => '优先 AI 支持';
 
   @override
   String get premiumFeatureSupportTickets => '支持工单';
@@ -1115,4 +1215,80 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get assistantTeaserAnswer => '在设置里换一种连接方式，然后重新连接。如果还是不行，我们的团队会帮您查看。';
+
+  @override
+  String get insightsTitleConnectedPassed => '已连接 VPN';
+
+  @override
+  String get insightsTitleConnectedFailed => '未连接 VPN';
+
+  @override
+  String get insightsTitleDnsActivePassed => 'DNS 已启用';
+
+  @override
+  String get insightsTitleDnsActiveFailed => 'DNS 已停用';
+
+  @override
+  String get insightsTitleNoDnsLeaksPassed => '无 DNS 泄漏';
+
+  @override
+  String get insightsTitleNoDnsLeaksFailed => 'DNS 正在泄漏';
+
+  @override
+  String get insightsTitleLocationPassed => '你的位置已隐藏';
+
+  @override
+  String get insightsTitleLocationFailed => '你的位置已暴露';
+
+  @override
+  String get insightsTitleIpHiddenPassed => '你的 IP 已隐藏';
+
+  @override
+  String get insightsTitleIpHiddenFailed => '你的 IP 已暴露';
+
+  @override
+  String get confirm => '确认';
+
+  @override
+  String assistantInLine(int position, num minutes) {
+    final intl.NumberFormat minutesNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return '现在提问的人很多。您排在第 $position 位，大约还需 $minutesString 分钟。可以先关闭聊天，回答会保存在这里。';
+  }
+
+  @override
+  String get assistantInLineFree => '高级版用户的问题会优先回答。';
+
+  @override
+  String get networkStatusCut => '目前境外网络已被切断，不是你设备的问题。';
+
+  @override
+  String get networkStatusOffline => '没有网络连接，请检查 Wi-Fi 或移动数据。';
+
+  @override
+  String get configFeedbackQuestion => '这个连接用起来怎么样？';
+
+  @override
+  String get configFeedbackLike => '喜欢';
+
+  @override
+  String get configFeedbackDislike => '不喜欢';
+
+  @override
+  String get settingsConfigFeedback => '连接反馈';
+
+  @override
+  String get slowConnectionOffer => '当前连接较慢。试试下一个配置，可能会更快。';
+
+  @override
+  String get deadConnectionOffer => '当前连接已失效。试试下一个配置。';
+
+  @override
+  String get slowConnectionNext => '下一个配置';
+
+  @override
+  String get slowConnectionNotNow => '以后再说';
 }

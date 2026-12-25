@@ -26,15 +26,6 @@ mixin VpnEngineCalls {
 
   Future<void> stopVPN() async => await vpnChannel.invokeMethod('stopVPN');
 
-  /// Asks the core to move on to its next config; false when it can't.
-  Future<bool> nextStep() async {
-    try {
-      return (await vpnChannel.invokeMethod<bool>('nextStep')) ?? false;
-    } catch (_) {
-      return false;
-    }
-  }
-
   Future<bool?> connectVpn({String? mode, String? rules, String? apps}) async =>
       await vpnChannel.invokeMethod<bool>('connect', {
         if (mode != null) "mode": mode,
@@ -45,17 +36,22 @@ mixin VpnEngineCalls {
   Future<bool?> grantVpnPermission() async =>
       await vpnChannel.invokeMethod<bool>("grantVpnPermission");
 
-  Future<void> startVPN(
-    String flowline,
-    String pattern,
-    bool deepScan,
-    bool healthCheck,
-  ) async => await vpnChannel.invokeMethod("startVPN", {
-    "flowLine": flowline,
-    "pattern": pattern,
-    "deepScan": deepScan.toString(),
-    "healthCheck": healthCheck.toString(),
-  });
+  Future<void> startVPN(String flowline, String pattern, bool deepScan) async =>
+      await vpnChannel.invokeMethod("startVPN", {
+        "flowLine": flowline,
+        "pattern": pattern,
+        "deepScan": deepScan.toString(),
+      });
+
+  /// Windows and Linux: the device moved to another network (see
+  /// DesktopNetworkWatch); [link] is its kind of link, or "none".
+  Future<void> networkChanged(String link) async {
+    try {
+      await vpnChannel.invokeMethod('networkChanged', {'link': link});
+    } catch (_) {
+      // The core learns of it at the next connect.
+    }
+  }
 
   Future<bool> isVpnModeEnabled() async {
     try {
@@ -85,8 +81,8 @@ mixin VpnEngineCalls {
     }
   }
 
-  /// Windows: start-up is over (the main screen's first run, auto-connect
-  /// included). From then on the runner reports a window hidden in the tray
+  /// Windows: start-up is over (the main screen's first run). From
+  /// then on the runner reports a window hidden in the tray
   /// as hidden, which stops the app drawing frames for it; start-up needs
   /// them.
   Future<void> startupDone() async {

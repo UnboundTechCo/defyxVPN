@@ -9,6 +9,7 @@ project(runner LANGUAGES CXX)
 add_executable(${BINARY_NAME} WIN32
   "flutter_window.cpp"
   "dxcore_bridge.cpp"
+  "core_moves.cpp"
   "registry_manager.cpp"
   "vpn_channel_handler.cpp"
   "vpn_channel_handler_tray.cpp"

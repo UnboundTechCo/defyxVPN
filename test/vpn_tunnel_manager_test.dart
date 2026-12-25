@@ -17,6 +17,9 @@ class _FakeBridge implements VpnBridge {
   Future<void> stopVPN() async => calls.add('stopVPN');
 
   @override
+  Future<String?> getLastTunnelError() async => 'no reply';
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -96,5 +99,20 @@ void main() {
   test('a missing reason is reported as unknown', () async {
     await VpnTunnelManager(vpn).onTunnelFailed(null);
     expect(crashes.vpnErrors.single.$1, endsWith('unknown reason'));
+  });
+
+  group('lastError', () {
+    tearDown(() => VpnTunnelManager.platformOverride = null);
+
+    for (final (os, reason) in [
+      ('ios', 'no reply'),
+      ('macos', 'no reply'),
+      ('android', null),
+    ]) {
+      test('on $os', () async {
+        VpnTunnelManager.platformOverride = os;
+        expect(await VpnTunnelManager(vpn).lastError(), reason);
+      });
+    }
   });
 }

@@ -6,8 +6,8 @@ import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group/
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group/reorderable_block_list.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group/settings_item_caption.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_item_widget.dart';
-import 'package:defyx_vpn/features/settings/presentation/widgets/settings_toast_message.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
+import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -104,9 +104,13 @@ class MethodRows {
           isPremium: first.section == MethodSection.premium,
           isMarket: first.section == MethodSection.market,
           // Usage and server jump are per location, on the rows under the
-          // plan; the plan's own icon tells what the plan is.
-          onInfo: description != null && description.isNotEmpty
-              ? () => SettingsToastMessage.show(description)
+          // plan; the plan's own icon tells what the plan is. Premium has
+          // its badge for that.
+          onInfo:
+              first.section != MethodSection.premium &&
+                  description != null &&
+                  description.isNotEmpty
+              ? () => ToastUtil.showToast(description)
               : null,
           isOn: isOn,
           onToggle: widget.onTogglePlan == null

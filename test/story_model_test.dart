@@ -33,12 +33,24 @@ void main() {
       expect(en.look, fa.look);
     });
 
-    test('time on screen grows with the words, within 5 to 20 seconds', () {
+    test('time on screen grows with the words, within 6 to 30 seconds', () {
       Duration of(int words) =>
           Story(Hint(message: List.filled(words, 'word').join(' '))).duration;
       expect(of(1), minStoryDuration);
-      expect(of(20), const Duration(seconds: 9));
+      expect(of(20), const Duration(seconds: 12));
       expect(of(200), maxStoryDuration);
+    });
+
+    test('Chinese counts two characters a word; marks count for none', () {
+      expect(storyReadingWords('稍等一下'), 2);
+      expect(storyReadingWords('让 Defyx 试试。'), 1 + 2);
+      expect(storyReadingWords('go to Preference → Connection method'), 5);
+      // The live zh tip: 46 characters, before 5 seconds.
+      const tip = '稍等一下，让 Defyx 试试其他连接方式。想看看有哪些选项？打开设置里的「连接方式」就行。';
+      expect(
+        storyReadingTime(tip),
+        greaterThanOrEqualTo(const Duration(seconds: 11)),
+      );
     });
   });
 
@@ -87,7 +99,7 @@ void main() {
     test('seen, liked and muted are kept on the device', () async {
       await container.read(storyMarksProvider.future);
       await marks().markSeen('a');
-      await marks().toggleLiked('a');
+      await marks().like('a');
       await marks().mute('b');
       await marks().muteTopic('tutorials');
       final reloaded = ProviderContainer(
@@ -99,9 +111,24 @@ void main() {
       expect(loaded.liked, {'a'});
       expect(loaded.muted, {'b'});
       expect(loaded.mutedTopics, {'tutorials'});
+      // Marks saved before the hold hint existed read as not learned.
+      expect(loaded.pauseLearned, isFalse);
 
-      await marks().toggleLiked('a');
-      expect(container.read(storyMarksProvider).value!.liked, isEmpty);
+      // Liking again changes nothing.
+      await marks().like('a');
+      expect(container.read(storyMarksProvider).value!.liked, {'a'});
+    });
+
+    test('holding a story once is kept on the device', () async {
+      await marks().learnPause();
+      final reloaded = ProviderContainer(
+        overrides: [secureStorageProvider.overrideWithValue(storage)],
+      );
+      addTearDown(reloaded.dispose);
+      expect(
+        (await reloaded.read(storyMarksProvider.future)).pauseLearned,
+        isTrue,
+      );
     });
 
     test('a refused write keeps the marks for this run', () async {

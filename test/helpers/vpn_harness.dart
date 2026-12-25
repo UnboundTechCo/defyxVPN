@@ -5,6 +5,7 @@ import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/vpn/data/desktop/desktop_address.dart';
 import 'package:defyx_vpn/features/vpn/data/desktop/tray_state_sync.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' hide ConnectionState;
@@ -57,6 +58,7 @@ class VpnHarness {
 
   Future<void> _start() async {
     DesktopTrayStateSync.platformOverride = false;
+    DesktopAddress.platformOverride = false;
     SharedPreferences.setMockInitialValues({});
     PackageInfo.setMockInitialValues(
       appName: 'Defyx',

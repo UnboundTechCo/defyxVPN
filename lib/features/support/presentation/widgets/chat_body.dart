@@ -6,7 +6,6 @@ import 'package:defyx_vpn/features/support/application/assistant_tickets.dart';
 import 'package:defyx_vpn/features/support/application/open_support.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_conversation.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_notice.dart';
-import 'package:defyx_vpn/features/support/presentation/widgets/chat_premium_teaser.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_ticket_dialog.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -14,19 +13,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// What the chat card holds: the conversation, or a notice while it
-/// loads, when it could not start, when it is switched off, or without
-/// Premium. The assistant, its tickets and the website's ticket form are for
-/// Premium users; a chat the support team is in stays open after it ends.
+/// loads, when it could not start or when it is switched off. Everyone may
+/// ask the assistant (the server answers Premium users first); tickets, from
+/// the chat or the website's form, are for Premium users, and everyone else
+/// is offered Premium in their place.
 class ChatBody extends ConsumerWidget {
   const ChatBody({
     super.key,
     required this.signInFailed,
     required this.onRetrySignIn,
+    this.topInset = 0,
   });
 
   /// The guest account could not be signed in to.
   final bool signInFailed;
   final VoidCallback onRetrySignIn;
+
+  /// The height at the top that a button lies over ([ChatConversation]).
+  final double topInset;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,12 +63,10 @@ class ChatBody extends ConsumerWidget {
         onAction: tickets ? openForm : getPremium,
       );
     }
-    if (!tickets && !view.chat.withSupport) {
-      return ChatPremiumTeaser(onGetPremium: getPremium);
-    }
     final notifier = ref.read(assistantChatProvider.notifier);
     return ChatConversation(
       view: view,
+      topInset: topInset,
       onSend: (text) => _send(context, notifier, text, tickets: tickets),
       onSolved: (id) => _act(context, notifier.markSolved(id)),
       onTicket: (id) async {

@@ -23,6 +23,17 @@ mixin VpnTunnelCalls {
       })) ??
       false;
 
+  /// Why the last [startTunnel] failed on iOS and macOS: the extension's
+  /// answer, or why none came. Null after one that worked, and where the
+  /// native side doesn't tell.
+  Future<String?> getLastTunnelError() async {
+    try {
+      return await vpnChannel.invokeMethod<String>("getLastTunnelError");
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// The Private DNS hostname on Android, or empty when Private DNS is off or
   /// automatic.
   Future<String> getPrivateDnsHost() async {

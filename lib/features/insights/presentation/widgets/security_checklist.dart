@@ -5,9 +5,8 @@ import 'package:defyx_vpn/features/insights/presentation/widgets/insights_style.
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-/// Each [SecurityCheck] with what it came to: ticked when it passed, an
-/// empty circle when it failed, dimmed while nothing measured it, pulsing
-/// while its answer is on the way. A tap on a check explains it.
+/// Each [SecurityCheck] with what it came to, drawn as a [CheckRow].
+/// A tap on a check explains it.
 class SecurityChecklist extends StatelessWidget {
   const SecurityChecklist({super.key, required this.inputs});
 
@@ -24,7 +23,7 @@ class SecurityChecklist extends StatelessWidget {
       children: [
         for (var i = 0; i < checks.length; i++)
           CheckRow(
-            text: _text(l10n, checks[i]),
+            text: _text(l10n, checks[i], inputs.resultOf(checks[i])),
             result: inputs.resultOf(checks[i]),
             measuring: inputs.isMeasuring(checks[i]),
             delay: i / checks.length * 0.6,
@@ -39,14 +38,50 @@ class SecurityChecklist extends StatelessWidget {
     BuildContext context,
     AppLocalizations l10n,
     SecurityCheck check,
-  ) => InsightsExplainer.show(
-    context,
-    title: _text(l10n, check),
-    body: _info(l10n, check),
-    now: l10n.insightsCheckNow(
-      CheckRow.stateText(l10n, inputs.resultOf(check)),
-    ),
-  );
+  ) {
+    final result = inputs.resultOf(check);
+    InsightsExplainer.show(
+      context,
+      title: _title(l10n, check, result),
+      body: result == CheckResult.sameCountry
+          ? l10n.insightsCheckInfoSameCountry
+          : _info(l10n, check),
+    );
+  }
+
+  /// The sheet's one title: where [check] stands now. In the device's own
+  /// country it is the row's text, and the explanation says so.
+  String _title(AppLocalizations l10n, SecurityCheck check, CheckResult r) {
+    if (r == CheckResult.sameCountry) return _text(l10n, check, r);
+    if (r == CheckResult.unknown) {
+      final measuring = inputs.isMeasuring(check);
+      final state = CheckRow.stateText(l10n, r, measuring: measuring);
+      return '${_text(l10n, check, r)}: $state';
+    }
+    final ok = r == CheckResult.passed;
+    return switch (check) {
+      SecurityCheck.connectedToVpn =>
+        ok
+            ? l10n.insightsTitleConnectedPassed
+            : l10n.insightsTitleConnectedFailed,
+      SecurityCheck.dnsActive =>
+        ok
+            ? l10n.insightsTitleDnsActivePassed
+            : l10n.insightsTitleDnsActiveFailed,
+      SecurityCheck.noDnsLeaks =>
+        ok
+            ? l10n.insightsTitleNoDnsLeaksPassed
+            : l10n.insightsTitleNoDnsLeaksFailed,
+      SecurityCheck.locationHidden =>
+        ok
+            ? l10n.insightsTitleLocationPassed
+            : l10n.insightsTitleLocationFailed,
+      SecurityCheck.ipHidden =>
+        ok
+            ? l10n.insightsTitleIpHiddenPassed
+            : l10n.insightsTitleIpHiddenFailed,
+    };
+  }
 
   String _info(AppLocalizations l10n, SecurityCheck check) => switch (check) {
     SecurityCheck.connectedToVpn => l10n.insightsCheckInfoConnected,
@@ -56,11 +91,16 @@ class SecurityChecklist extends StatelessWidget {
     SecurityCheck.ipHidden => l10n.insightsCheckInfoIpHidden,
   };
 
-  String _text(AppLocalizations l10n, SecurityCheck check) => switch (check) {
-    SecurityCheck.connectedToVpn => l10n.insightsCheckConnected,
-    SecurityCheck.dnsActive => l10n.insightsCheckDnsActive,
-    SecurityCheck.noDnsLeaks => l10n.insightsCheckNoDnsLeaks,
-    SecurityCheck.locationHidden => l10n.insightsCheckLocation,
-    SecurityCheck.ipHidden => l10n.insightsCheckIpHidden,
-  };
+  /// The row's text: the check's name, or that the exit is in the device's
+  /// own country, as "Location is hidden" would read as a fault there.
+  String _text(AppLocalizations l10n, SecurityCheck check, CheckResult r) {
+    if (r == CheckResult.sameCountry) return l10n.insightsCheckSameCountry;
+    return switch (check) {
+      SecurityCheck.connectedToVpn => l10n.insightsCheckConnected,
+      SecurityCheck.dnsActive => l10n.insightsCheckDnsActive,
+      SecurityCheck.noDnsLeaks => l10n.insightsCheckNoDnsLeaks,
+      SecurityCheck.locationHidden => l10n.insightsCheckLocation,
+      SecurityCheck.ipHidden => l10n.insightsCheckIpHidden,
+    };
+  }
 }

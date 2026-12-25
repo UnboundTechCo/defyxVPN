@@ -7,7 +7,6 @@ class VpnService {
     static let shared = VpnService()
 
     private var vpnManager: NETunnelProviderManager?
-    private var cancellables = Set<AnyCancellable>()
     private var vpnStatusCancellable: AnyCancellable?
     
     weak var statusDelegate: VpnStatusDelegate?
@@ -79,7 +78,6 @@ class VpnService {
         let configData: [String: Any] = [
             "address": "127.0.0.1",
             "port": 5000,
-            "mtu": 1280
         ]
         
         if let data = try? JSONSerialization.data(withJSONObject: configData) {
@@ -109,13 +107,14 @@ class VpnService {
                 if manager.connection.status == .connected || manager.connection.status == .connecting {
                     manager.connection.stopVPNTunnel()
                     print("🔄 VPN disconnected before reconnecting.")
-                    try await Task.sleep(nanoseconds: 500_000_000) 
+                    // Starting while the old tunnel still stops fails, or
+                    // leaves the new one to be torn down with the old.
+                    await waitUntilStopped(manager.connection)
                 }
                 
                 let options: [String: NSObject] = [
                     "port": NSNumber(value: port),
                     "address": "127.0.0.1" as NSString,
-                    "mtu": NSNumber(value: 1280),
                 ]
                 
                 try manager.connection.startVPNTunnel(options: options)
@@ -158,29 +157,10 @@ class VpnService {
             .sink { [weak self] _ in
                 guard let self = self else { return }
                 let status = manager.connection.status
-                self.updateVPNStatus(status)
+                self.logStatus(status)
                 self.statusDelegate?.vpnStatusDidChange(status)
                 VpnControl.reload()
             }
-    }
-
-    private func updateVPNStatus(_ status: NEVPNStatus) {
-        switch status {
-        case .connected:
-            print("✅ VPN Connected")
-        case .disconnected:
-            print("🛑 VPN Disconnected")
-        case .connecting:
-            print("⏳ VPN Connecting...")
-        case .disconnecting:
-            print("🔄 VPN Disconnecting...")
-        case .reasserting:
-            print("🔄 VPN Reasserting...")
-        case .invalid:
-            print("⚠️ VPN Status Invalid")
-        @unknown default:
-            print("❓ VPN Unknown Status: \(status.rawValue)")
-        }
     }
 
     func loadManager(completion: @escaping (Bool) -> Void) {
@@ -204,48 +184,4 @@ class VpnService {
             }
         }
     }
-
-    func sendTunnelMessage(_ messageDict: [String: String], completion: ((String?) -> Void)? = nil) {
-        guard let manager = vpnManager else {
-            print("❌ VPN Manager is not initialized")
-            completion?(nil)
-            return
-        }
-
-        Task {
-            do {
-                try await manager.loadFromPreferences()
-
-                guard let session = manager.connection as? NETunnelProviderSession else {
-                    print("❌ Invalid VPN connection")
-                    completion?(nil)
-                    return
-                }
-
-                guard let data = try? JSONSerialization.data(withJSONObject: messageDict) else {
-                    print("❌ Failed to encode message")
-                    completion?(nil)
-                    return
-                }
-
-                try session.sendProviderMessage(data) { responseData in
-                    if let responseData = responseData,
-                       let responseString = String(data: responseData, encoding: .utf8) {
-                        completion?(responseString)
-                    } else {
-                        print("❌ No response or invalid response")
-                        completion?(nil)
-                    }
-                }
-            } catch {
-                print("❌ Error sending tunnel message: \(error)")
-                completion?(nil)
-            }
-        }
-    }
-}
-
-@available(macOS 11.0, *)
-protocol VpnStatusDelegate: AnyObject {
-    func vpnStatusDidChange(_ status: NEVPNStatus)
 }

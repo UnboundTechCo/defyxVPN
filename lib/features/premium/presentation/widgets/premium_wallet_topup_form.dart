@@ -5,6 +5,7 @@ import 'package:defyx_vpn/features/premium/application/register.dart';
 import 'package:defyx_vpn/features/premium/application/premium_wallet_provider.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/topup_parts.dart';
+import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -47,9 +48,7 @@ class _PremiumTopUpState extends State<PremiumTopUp> {
 
       final amount = _selectedAmount;
       if (amount == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).selectAmount)),
-        );
+        ToastUtil.showToast(AppLocalizations.of(context).selectAmount);
         return;
       }
 
@@ -72,11 +71,7 @@ class _PremiumTopUpState extends State<PremiumTopUp> {
       );
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(error.toString().replaceFirst('Bad state: ', '')),
-          ),
-        );
+        ToastUtil.showToast(error.toString().replaceFirst('Bad state: ', ''));
       }
     } finally {
       if (mounted) {

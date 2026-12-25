@@ -1,9 +1,9 @@
 import 'package:defyx_vpn/features/support/application/assistant_chat_provider.dart';
 import 'package:defyx_vpn/features/support/domain/assistant_chat.dart';
-import 'package:defyx_vpn/features/support/presentation/widgets/chat_ai_notice.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_bubble.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_entry_view.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_input_bar.dart';
+import 'package:defyx_vpn/features/support/presentation/widgets/chat_more_details.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_reply_actions.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_sender_message.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_ticket_banner.dart';
@@ -13,8 +13,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// The greeting and the messages, newest at the bottom, then a way to a
-/// person (a ticket, or Premium without it), the field to write in and the
-/// note that the answers come from AI. As tall as the messages, up to the
+/// person (a ticket, or Premium without it), the field to write in and
+/// "More details" (what the chat may use, that the answers come from AI). As tall as the messages, up to the
 /// height the card is given.
 class ChatConversation extends StatelessWidget {
   const ChatConversation({
@@ -25,6 +25,7 @@ class ChatConversation extends StatelessWidget {
     required this.onTicket,
     required this.tickets,
     required this.onGetPremium,
+    this.topInset = 0,
   });
 
   final ChatView view;
@@ -37,6 +38,10 @@ class ChatConversation extends StatelessWidget {
   /// Whether the user may open tickets (Premium).
   final bool tickets;
   final VoidCallback onGetPremium;
+
+  /// The height at the top that a button lies over. The messages scroll
+  /// under it; only the first one, scrolled to, stops below it.
+  final double topInset;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +73,16 @@ class ChatConversation extends StatelessWidget {
           onGetPremium: onGetPremium,
         ),
       for (final text in view.outbox) UserBubble(text: text, pending: true),
-      if (chat.waiting)
+      if (chat.line case final line?)
+        AssistantMessage(
+          key: const ValueKey('chat-line'),
+          text: [
+            l10n.assistantInLine(line.position, line.minutes),
+            if (!tickets) l10n.assistantInLineFree,
+          ].join(' '),
+          muted: true,
+        )
+      else if (chat.waiting)
         AssistantMessage(
           key: const ValueKey('chat-typing'),
           text: l10n.assistantTyping,
@@ -83,7 +97,12 @@ class ChatConversation extends StatelessWidget {
           child: ListView(
             reverse: true,
             shrinkWrap: true,
-            padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 6.h),
+            padding: EdgeInsets.fromLTRB(
+              16.w,
+              topInset > 0 ? topInset : 12.h,
+              16.w,
+              6.h,
+            ),
             children: items.reversed.toList(),
           ),
         ),
@@ -108,7 +127,7 @@ class ChatConversation extends StatelessWidget {
             onSend: onSend,
           ),
         ),
-        const ChatAiNotice(),
+        const ChatMoreDetails(),
       ],
     );
   }

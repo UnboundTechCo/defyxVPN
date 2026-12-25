@@ -106,7 +106,7 @@ class MainActivity : FlutterActivity() {
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "com.defyx.crash_events")
                 .setStreamHandler(CrashStreamHandler())
         
-        BatteryChannel.register(this, flutterEngine.dartExecutor.binaryMessenger)
+        AppChannels.register(this, flutterEngine.dartExecutor.binaryMessenger)
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, VIBRATION_CHANNEL).setMethodCallHandler {
                 call, result ->
@@ -276,7 +276,8 @@ class MainActivity : FlutterActivity() {
                 "getSecurityReport" -> CoreQueries.getSecurityReport(result)
                 "startVPN" -> startVPN(call.arguments as? Map<String, Any>, result)
                 "stopVPN" -> stopVPN(result)
-                "nextStep" -> nextStep(result)
+                "nextStep", "previousStep", "nextConfig", "previousConfig" ->
+                    CoreMoves.move(call.method, result)
                 "getInstalledApps" -> getInstalledApps(result)
                 "getAppIcon" -> getAppIcon(call.argument<String>("packageName"), result)
                 "grantVpnPermission" -> grantVpnPermission(result)
@@ -451,9 +452,7 @@ class MainActivity : FlutterActivity() {
                 val flowLine = args?.get("flowLine") as? String
                 val pattern = args?.get("pattern") as? String
                 val deepScan = args?.get("deepScan") as? String
-                val healthCheck = args?.get("healthCheck") as? String
                 val boolDeepScan = deepScan.toBoolean()
-                val boolHealthCheck = healthCheck.toBoolean()
                 if (flowLine.isNullOrEmpty() || pattern.isNullOrEmpty()) {
                     withContext(Dispatchers.Main) {
                         result.error(
@@ -466,7 +465,7 @@ class MainActivity : FlutterActivity() {
                 }
                 val vpnCacheDir = CoreFiles.directory(this@MainActivity).absolutePath
                 DefyxVpnService.getInstance()
-                        .connectVPN(vpnCacheDir, flowLine, pattern, boolDeepScan, boolHealthCheck)
+                        .connectVPN(vpnCacheDir, flowLine, pattern, boolDeepScan)
                 result.success(true)
             } catch (e: Exception) {
                 Log.e("Start VPN", "Start VPN failed: ${e.message}", e)
@@ -488,13 +487,6 @@ class MainActivity : FlutterActivity() {
                     result.error("PING_ERROR", "Failed to Stop VPN", e.localizedMessage)
                 }
             }
-        }
-    }
-
-    private fun nextStep(result: MethodChannel.Result) {
-        CoroutineScope(Dispatchers.IO).launch {
-            val switched = DefyxVpnService.getInstance().nextStep()
-            withContext(Dispatchers.Main) { result.success(switched) }
         }
     }
 

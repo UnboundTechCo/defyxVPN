@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:toastification/toastification.dart';
 
 export 'insights_fixtures.dart';
 
@@ -28,8 +29,8 @@ class _FixedConnection extends ConnectionStateNotifier {
 }
 
 /// The screen's providers, fixed: [status], [summary], at home in Iran
-/// and leaving from Germany, with the core's [report], or asking
-/// [reportPort] for it as the app does.
+/// and leaving from Germany, with the core's [report], its last word, or
+/// asking [reportPort] for it as the app does.
 List<Override> insightsOverrides(
   ConnectionStatus status,
   InsightsSummary summary, {
@@ -39,8 +40,10 @@ List<Override> insightsOverrides(
 }) => [
   if (reportPort != null)
     securityReportPortProvider.overrideWithValue(reportPort)
-  else
+  else ...[
     securityReportProvider.overrideWith((ref) async => report),
+    securityReportPendingProvider.overrideWithValue(false),
+  ],
   connectionStateProvider.overrideWith(() => _FixedConnection(status)),
   insightsSummaryProvider.overrideWith((ref) async => summary),
   insightsHistoryEnabledProvider.overrideWithValue(history),
@@ -95,14 +98,17 @@ Future<void> pumpInsights(
         ),
         ...overrides,
       ],
-      child: ScreenUtilInit(
-        designSize: appDesignSize(size),
-        builder: (_, _) => MaterialApp.router(
-          debugShowCheckedModeBanner: false,
-          routerConfig: router,
-          locale: locale,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+      // As the app does: toasts, such as Clear history's, show above it.
+      child: ToastificationWrapper(
+        child: ScreenUtilInit(
+          designSize: appDesignSize(size),
+          builder: (_, _) => MaterialApp.router(
+            debugShowCheckedModeBanner: false,
+            routerConfig: router,
+            locale: locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
         ),
       ),
     ),

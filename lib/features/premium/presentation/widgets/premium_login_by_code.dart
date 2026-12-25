@@ -45,20 +45,18 @@ class _PremiumLoginByCodeState extends ConsumerState<PremiumLoginByCode> {
     try {
       final code = _codeController.text.trim();
       final device = await Register(ref: ref).describeDevice();
-      final token = await VpnPorts.login.loginByCode(code, device);
+      final tokens = await VpnPorts.login.loginByCode(code, device);
 
-      if (token.isEmpty) {
+      if (tokens.accessToken.isEmpty) {
         ToastUtil.showToast(l10n.loginFailed);
         return;
       }
 
-      await ref.read(authProvider.notifier).loginByCode(token);
+      await ref.read(authProvider.notifier).loginByCode(tokens);
 
       await ref
           .read(flowlineServiceProvider)
           .saveFlowline(offlineMode: false, forceUpdate: true);
-
-      ToastUtil.showToast(l10n.loginSuccess);
 
       if (mounted) Navigator.of(context).pop();
     } catch (e, stackTrace) {
@@ -118,7 +116,7 @@ class _PremiumLoginByCodeState extends ConsumerState<PremiumLoginByCode> {
                   onPressed: widget.navigateToLogin,
                   size: AppButtonSize.small,
                   variant: AppButtonVariant.secondary,
-                  isLoading: isSubmitting,
+                  isDisabled: isSubmitting,
                 ),
               ],
             ),

@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/vpn/domain/config_move.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/container_widget_ref.dart';
@@ -151,19 +152,26 @@ void main() {
       ]);
     });
 
-    test('a switch to the next config', () async {
-      await connect();
-      expect(await rig.vpn.nextConfig(), isTrue);
-      rig.core
-        ..success('Data: VPN connecting')
-        ..success('Data: VPN connected');
-      await rig.settle();
+    for (final (move, trigger) in [
+      (ConfigMove.nextConfig, 'next_config'),
+      (ConfigMove.previousConfig, 'previous_config'),
+      (ConfigMove.nextGroup, 'next_group'),
+      (ConfigMove.previousGroup, 'previous_group'),
+    ]) {
+      test('a switch by ${move.name}', () async {
+        await connect();
+        expect(await rig.vpn.move(move), isTrue);
+        rig.core
+          ..success('Data: VPN connecting')
+          ..success('Data: VPN connected');
+        await rig.settle();
 
-      expect(rig.analytics.events, [
-        'vpn_connect_attempt',
-        'vpn_connected trigger=attempt',
-        'vpn_connected trigger=next_config',
-      ]);
-    });
+        expect(rig.analytics.events, [
+          'vpn_connect_attempt',
+          'vpn_connected trigger=attempt',
+          'vpn_connected trigger=$trigger',
+        ]);
+      });
+    }
   });
 }

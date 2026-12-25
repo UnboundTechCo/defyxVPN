@@ -28,7 +28,7 @@ class SettingsNotifier extends Notifier<SettingsState> {
   }
 
   Future<void> _initializeSettings() async {
-    final groups = await _store.loadCurrentGroups();
+    final groups = await _store.loadGroups();
     if (groups != null) state = state.copyWith(groups: groups);
     await _updateConnectionMethodFromFlowLine(SettingsText());
     _ensureStaticGroups();
@@ -63,8 +63,6 @@ class SettingsNotifier extends Notifier<SettingsState> {
       trafficSwitchOn(state.groups[SettingsGroupId.trafficControl], itemId);
 
   bool isDeepScanEnabled() => _trafficSwitchOn(SettingsItemId.deepScan);
-
-  bool isHealthCheckEnabled() => _trafficSwitchOn(SettingsItemId.healthCheck);
 
   bool isKillSwitchEnabled() => _trafficSwitchOn(SettingsItemId.killSwitch);
 
@@ -104,7 +102,7 @@ class SettingsNotifier extends Notifier<SettingsState> {
   void togglePlan(String groupId, String planId, [BuildContext? context]) {
     final group = state.groups[groupId];
     if (group == null) return;
-    final updated = withPlanToggled(group, planId);
+    final updated = withPlanToggled(group, planId, DateTime.now());
     if (updated != null) _commitIfAMethodStaysOn(updated, context);
   }
 
@@ -161,6 +159,10 @@ class SettingsNotifier extends Notifier<SettingsState> {
   }
 
   String getPattern() => getConnectionMethodPattern();
+
+  /// True until the user sorts the built-in methods.
+  bool hasDefaultMethodOrder() =>
+      state.groups[_connection]?.builtInSorted == false;
 
   Future<void> resetToDefault({BuildContext? context}) async {
     final text = SettingsText(context);

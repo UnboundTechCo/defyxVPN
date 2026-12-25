@@ -1,8 +1,8 @@
 name: Test
 
 # Checks every change before it lands: analyzer (no new issues compared with
-# tool/analyzer_baseline.txt), tests with coverage, the 200-line file limit,
-# the layer rules and formatting. Builds and releases live in build.yml.
+# tool/analyzer_baseline.txt), tests with coverage, the release scripts'
+# tests, the 200-line file limit, the layer rules and formatting. Builds and releases live in build.yml.
 
 on:
   pull_request:
@@ -51,6 +51,12 @@ jobs:
             echo "::error::Generated code is out of date. Run 'dart run build_runner build --delete-conflicting-outputs' and commit the result."
             exit 1
           fi
+
+      - name: Release scripts
+        run: |
+          bash .github/scripts/dxcore_lock_status_test.sh
+          node --test .github/scripts/stores/tests/*.test.mjs
+          node --test .github/actions/create-env/create_env.test.mjs
 
       - name: File length (max 200 lines)
         run: dart run tool/check_file_length.dart

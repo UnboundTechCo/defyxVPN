@@ -133,12 +133,8 @@ class PremiumPlanSelect extends ConsumerWidget {
             variant: AppButtonVariant.outline,
             round: AppButtonRound.circle,
             size: AppButtonSize.medium,
-            isDisabled: !planIsSelected,
-            isLoading: plans.when(
-              data: (data) => false,
-              loading: () => true,
-              error: (error, stackTrace) => false,
-            ),
+            // While the plans load, only their list shows a spinner.
+            isDisabled: !planIsSelected || plans.isLoading,
           ),
           SizedBox(height: 20.h),
         ],

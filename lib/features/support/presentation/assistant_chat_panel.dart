@@ -2,10 +2,9 @@ import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/features/premium/application/register.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_body.dart';
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_card.dart';
-import 'package:defyx_vpn/shared/widgets/buttons/round_close_button.dart';
+import 'package:defyx_vpn/features/support/presentation/widgets/chat_collapse_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// Signs in to the device's guest account; true when it worked.
 typedef GuestSignIn = Future<bool> Function(WidgetRef ref);
@@ -15,7 +14,8 @@ Future<bool> guestSignIn(WidgetRef ref) => Register(ref: ref).guestModeLogin();
 /// The Defyx Assistant chat, on a card of see-through glass over the home
 /// screen (AssistantLayer). As tall as the chat, up to the height it is given.
 /// Someone who is not signed in gets the device's guest account, so anyone
-/// can ask. With [onClose], a round × sits on top of the card to close it.
+/// can ask. With [onClose], a chevron pinned at the top of the card, over
+/// the messages, closes it.
 class AssistantChatPanel extends ConsumerStatefulWidget {
   const AssistantChatPanel({
     super.key,
@@ -30,8 +30,8 @@ class AssistantChatPanel extends ConsumerStatefulWidget {
   /// 420 wide.
   final double room;
 
-  /// The × on top of the card and Escape on a computer; the panel then
-  /// takes focus as it opens.
+  /// The chevron at the top of the card and Escape on a computer; the panel
+  /// then takes focus as it opens.
   final VoidCallback? onClose;
 
   @override
@@ -39,11 +39,6 @@ class AssistantChatPanel extends ConsumerStatefulWidget {
 }
 
 class _AssistantChatPanelState extends ConsumerState<AssistantChatPanel> {
-  static const double _closeGap = 8;
-
-  /// The height the × and its gap take from [AssistantChatPanel.room].
-  double get _closeRowHeight => RoundCloseButton.size.w + _closeGap.h;
-
   Future<void>? _signingIn;
   bool _signInFailed = false;
 
@@ -72,37 +67,24 @@ class _AssistantChatPanelState extends ConsumerState<AssistantChatPanel> {
       if (next.valueOrNull?.isLoggedIn == false) _ensureSignedIn();
     });
     final close = widget.onClose;
+    final body = ChatBody(
+      signInFailed: _signInFailed,
+      onRetrySignIn: _ensureSignedIn,
+      topInset: close == null ? 0 : ChatCollapseButton.extent,
+    );
     final card = ChatCard(
-      room: close == null ? widget.room : widget.room - _closeRowHeight,
-      child: ChatBody(
-        signInFailed: _signInFailed,
-        onRetrySignIn: _ensureSignedIn,
-      ),
+      room: widget.room,
+      child: close == null
+          ? body
+          : Stack(
+              fit: StackFit.passthrough,
+              children: [
+                body,
+                Positioned.fill(child: ChatCollapseButton(onTap: close)),
+              ],
+            ),
     );
     if (close == null) return card;
-    // As wide as the card can get, the × over its left corner.
-    final panel = ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: ChatCard.maxWidth),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          // On the left in RTL locales too: menus never change sides.
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: RoundCloseButton(
-                key: const ValueKey('assistant-close'),
-                onTap: close,
-              ),
-            ),
-          ),
-          SizedBox(height: _closeGap.h),
-          card,
-        ],
-      ),
-    );
     return Actions(
       actions: {
         DismissIntent: CallbackAction<DismissIntent>(
@@ -112,7 +94,7 @@ class _AssistantChatPanelState extends ConsumerState<AssistantChatPanel> {
           },
         ),
       },
-      child: FocusScope(autofocus: true, child: panel),
+      child: FocusScope(autofocus: true, child: card),
     );
   }
 }

@@ -15,6 +15,7 @@ import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/split_tunnel/application/split_tunnel_provider.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_addresses_tab.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_desktop_apps_list.dart';
+import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_geo_sites_tab.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_installed_apps_list.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_mode_selector.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_search_field.dart';
@@ -192,6 +193,8 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
         return _listsInstalledApps
             ? SplitTunnelInstalledAppsList(query: _query)
             : SplitTunnelDesktopAppsList(query: _query);
+      case SplitTunnelTab.country:
+        return SplitTunnelGeoSitesTab(query: _query);
     }
   }
 }

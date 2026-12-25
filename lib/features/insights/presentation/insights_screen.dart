@@ -1,9 +1,7 @@
 import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
 import 'package:defyx_vpn/features/insights/application/insights_provider.dart';
 import 'package:defyx_vpn/features/insights/domain/security_check.dart';
-import 'package:defyx_vpn/features/insights/presentation/widgets/insights_entrance.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_header.dart';
-import 'package:defyx_vpn/features/insights/presentation/widgets/insights_premium_note.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_style.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_usage.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/security_checklist.dart';
@@ -35,7 +33,7 @@ class InsightsScreen extends ConsumerWidget {
         : null;
     final side = InsightsStyle.sidePadding;
     return MainScreenBackground(
-      tone: BackgroundTone.insights,
+      tone: status.backgroundTone,
       child: SafeArea(
         bottom: false,
         child: Align(
@@ -45,43 +43,35 @@ class InsightsScreen extends ConsumerWidget {
             child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(
                 side,
-                20.h,
+                InsightsStyle.headerTop,
                 side,
                 NavBarMetrics.coveredHeight(context) + 16.h,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const InsightsEntrance(
-                    order: 0,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [InsightsHeader(), InsightsPremiumNote()],
-                    ),
-                  ),
+                  const InsightsHeader(),
                   SizedBox(height: 40.h),
-                  InsightsEntrance(
-                    order: 1,
-                    // The shield and the checks keep their sides in every
-                    // locale, as menus do.
-                    child: Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: Row(
-                        children: [
-                          ShieldControl(secure: inputs.isSecure),
-                          Expanded(
-                            child: Align(
-                              alignment: const Alignment(0.7, 0),
-                              child: SecurityChecklist(inputs: inputs),
-                            ),
-                          ),
-                        ],
+                  // The shield first, then the checks: mirrored in
+                  // right-to-left languages. No entrance animation: it
+                  // lagged switching between the main pages.
+                  Row(
+                    children: [
+                      ShieldControl(secure: inputs.isSecure),
+                      Expanded(
+                        child: Align(
+                          alignment: const AlignmentDirectional(0.7, 0),
+                          child: SecurityChecklist(inputs: inputs),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                   if (summary != null) ...[
                     SizedBox(height: 30.h),
-                    InsightsUsage(summary: summary, order: 2),
+                    InsightsUsage(
+                      summary: summary,
+                      connected: status == conn.ConnectionStatus.connected,
+                    ),
                   ],
                 ],
               ),
@@ -101,8 +91,7 @@ class InsightsScreen extends ConsumerWidget {
     return SecurityInputs(
       status: status,
       report: report?.valueOrNull ?? SecurityReport.unmeasured,
-      // Asking again for an incomplete report keeps the answers shown.
-      reportPending: report != null && report.isLoading && !report.isRefreshing,
+      reportPending: connected && ref.watch(securityReportPendingProvider),
       exitCountry: exit?.valueOrNull,
       homeCountry: ref.watch(homeCountryProvider).valueOrNull,
       exitPending: exit?.isLoading ?? false,

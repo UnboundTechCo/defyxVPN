@@ -4,9 +4,10 @@
 // [VpnUpdatesRig.pingGate] hold the platform calls back while set.
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
-import 'package:defyx_vpn/core/telemetry/analytics/firebase_analytics_service.dart';
+import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn.dart';
@@ -17,48 +18,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'container_widget_ref.dart';
 import 'fake_flowline_service.dart';
 import 'fake_secure_storage.dart';
-
-/// Records the connection events VPN sends, one line each.
-class RecordedAnalytics implements FirebaseAnalyticsService {
-  final events = <String>[];
-
-  @override
-  Future<void> logVpnConnectAttempt(String connectionMethod) async =>
-      events.add('vpn_connect_attempt');
-
-  @override
-  Future<void> logVpnConnected(
-    String connectionMethod,
-    String? server,
-    int durationSeconds, {
-    required String trigger,
-  }) async => events.add('vpn_connected trigger=$trigger');
-
-  @override
-  Future<void> logVpnConnectionFailed(
-    String connectionMethod,
-    String? server,
-    int durationSeconds, {
-    required String reason,
-    required String trigger,
-  }) async => events.add('vpn_connection_failed $reason trigger=$trigger');
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
-}
+import 'recorded_analytics.dart';
 
 const _vpnChannel = MethodChannel('com.defyx.vpn');
 
 class VpnUpdatesRig {
-  VpnUpdatesRig._();
+  VpnUpdatesRig._(this._flowline);
+
+  final List<Map<String, dynamic>> _flowline;
 
   /// The rig for the tests in the calling `main()`, set up and reset
-  /// around each of them.
-  static VpnUpdatesRig install() {
+  /// around each of them. [flowline] holds the methods in the settings.
+  static VpnUpdatesRig install({
+    List<Map<String, dynamic>> flowline = const [],
+  }) {
     TestWidgetsFlutterBinding.ensureInitialized();
-    final rig = VpnUpdatesRig._();
+    final rig = VpnUpdatesRig._(flowline);
     // The macOS tunnel, on every host: the Linux runner would start a
     // desktop tunnel process instead of the mocked startTunnel call.
     setUpAll(() => VpnTunnelManager.platformOverride = 'macos');
@@ -77,6 +55,7 @@ class VpnUpdatesRig {
   Completer<void>? pingGate;
   var startVpnThrows = false;
   var tunnelFails = false;
+  String? tunnelError;
   final analytics = RecordedAnalytics();
 
   ConnectionStatus status() => container.read(connectionStateProvider).status;
@@ -84,7 +63,7 @@ class VpnUpdatesRig {
   Future<void> settle() => pumpEventQueue(times: 200);
 
   Future<void> startConnecting() async {
-    unawaited(vpn.autoConnect());
+    unawaited(vpn.handleConnectionButton(ContainerWidgetRef(container)));
     await settle();
     expect(startVpn, isNotNull, reason: 'the core was not started');
   }
@@ -130,9 +109,14 @@ class VpnUpdatesRig {
         case 'isVpnModeEnabled':
           await tunnelGate?.future;
           return call.method == 'startTunnel' && !tunnelFails;
+        case 'getLastTunnelError':
+          return tunnelError;
         case 'connect':
         case 'grantVpnPermission':
         case 'nextStep':
+        case 'previousStep':
+        case 'nextConfig':
+        case 'previousConfig':
           return true;
         case 'calculatePing':
           await pingGate?.future;
@@ -141,9 +125,13 @@ class VpnUpdatesRig {
       return null;
     });
 
+    final storage = FakeSecureStorage();
+    if (_flowline.isNotEmpty) {
+      storage.values[flowLineKey] = jsonEncode(_flowline);
+    }
     container = ProviderContainer(
       overrides: [
-        secureStorageProvider.overrideWithValue(FakeSecureStorage()),
+        secureStorageProvider.overrideWithValue(storage),
         flowlineServiceProvider.overrideWithValue(FakeFlowlineService()),
       ],
     );
@@ -157,6 +145,7 @@ class VpnUpdatesRig {
     pingGate = null;
     startVpnThrows = false;
     tunnelFails = false;
+    tunnelError = null;
     container.read(connectionStateProvider.notifier).setDisconnected();
   }
 
@@ -164,6 +153,6 @@ class VpnUpdatesRig {
     pingGate?.complete();
     core.success('Data: VPN stopped');
     await settle();
-    analytics.events.clear();
+    analytics.clear();
   }
 }

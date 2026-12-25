@@ -163,7 +163,10 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
 
       await premiumService.subscribeToPlan(widget.plan.id, currentTimeZone);
       if (!mounted) return;
-      ToastUtil.showToast(AppLocalizations.of(context).subscriptionSuccess);
+      ToastUtil.showToast(
+        AppLocalizations.of(context).subscriptionSuccess,
+        keepOnPageChange: true,
+      );
       widget.onPaymentSuccess();
     } catch (error) {
       ToastUtil.showToast(error.toString());

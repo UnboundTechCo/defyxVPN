@@ -241,9 +241,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsDeepScan => 'ГЛУБОКОЕ СКАНИРОВАНИЕ';
 
   @override
-  String get settingsAutoReconnect => 'Автопереподключение';
-
-  @override
   String get settingsIncluded => 'ТОЛЬКО ВЫБРАННЫЕ';
 
   @override
@@ -298,6 +295,40 @@ class AppLocalizationsRu extends AppLocalizations {
   String get splitTunnelNoApps => 'Приложения не найдены';
 
   @override
+  String get splitTunnelTabCountry => 'СТРАНА';
+
+  @override
+  String get splitTunnelGeoSitesNote =>
+      'Выберите свою страну, и её сайты будут открываться без VPN.';
+
+  @override
+  String get splitTunnelGeoSitesExcludeOnly =>
+      'Сайты вашей страны открываются без VPN только в режиме «ИСКЛЮЧИТЬ ВЫБРАННЫЕ». При выборе страны он включается сам.';
+
+  @override
+  String splitTunnelGeoSitesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count сайта',
+      many: '$count сайтов',
+      few: '$count сайта',
+      one: '$count сайт',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get splitTunnelGeoSitesEmpty => 'Страны не найдены';
+
+  @override
+  String get splitTunnelGeoSitesLoadFailed =>
+      'Не удалось загрузить список стран. Проверьте интернет и попробуйте снова.';
+
+  @override
+  String get splitTunnelGeoSitesRetry => 'Попробовать снова';
+
+  @override
   String get settingsExcluded => 'КРОМЕ ВЫБРАННЫХ';
 
   @override
@@ -336,6 +367,27 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get updateRequiredMessage =>
       'Для продолжения использования Defyx, пожалуйста, обновитесь до последней версии. Это обновление включает критические улучшения и необходимо для работы приложения.';
+
+  @override
+  String updateDownloadSize(String size) {
+    return 'Размер загрузки: $size МБ';
+  }
+
+  @override
+  String get updateDownloading =>
+      'Загружаем обновление. Сообщим, когда оно будет готово.';
+
+  @override
+  String updateDownloadProgress(int percent) {
+    return 'Загрузка… $percent%';
+  }
+
+  @override
+  String get updateReadyToInstall =>
+      'Обновление загружено. Перезапустите Defyx, чтобы установить его.';
+
+  @override
+  String get updateRestart => 'Перезапустить';
 
   @override
   String get updateNow => 'Обновить сейчас';
@@ -789,7 +841,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get premiumLandingDescription =>
-      'Получите эксклюзивный доступ к выделенным серверам, выбору локации, работе без рекламы и поддержке от нашего ИИ-ассистента и команды';
+      'Получите эксклюзивный доступ к выделенным серверам, выбору локации, работе без рекламы, приоритетным ответам нашего ИИ-ассистента и поддержке команды';
 
   @override
   String get premiumLandingDescriptionNoAssistant =>
@@ -814,6 +866,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get premiumLetsExplore => 'ПОСМОТРЕТЬ';
 
   @override
+  String get premiumUserArea => 'ЛИЧНЫЙ КАБИНЕТ';
+
+  @override
+  String get premiumLandingHeadlineActive => 'ОТКРЫТО';
+
+  @override
+  String get premiumLandingDescriptionActive =>
+      'Ваша подписка Premium активна. Вам доступны выделенные серверы, выбор локации, работа без рекламы и поддержка нашего ИИ-ассистента и команды';
+
+  @override
+  String get premiumLandingDescriptionActiveNoAssistant =>
+      'Ваша подписка Premium активна. Вам доступны выделенные серверы, выбор локации, работа без рекламы и поддержка нашей команды';
+
+  @override
   String get nextConfigAction => 'СЛЕДУЮЩИЙ';
 
   @override
@@ -822,14 +888,35 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get configNavOr => 'ИЛИ';
+
+  @override
+  String get configNavGroup => 'ГРУППА';
+
+  @override
+  String get configNavPrevious => 'НАЗАД';
+
+  @override
+  String get configNavNextConfig => 'Следующий конфиг';
+
+  @override
+  String get configNavPreviousConfig => 'Предыдущий конфиг';
+
+  @override
+  String get configNavNextGroup => 'Следующая группа';
+
+  @override
+  String get configNavPreviousGroup => 'Предыдущая группа';
+
+  @override
   String get assistantTitle => 'Ассистент Defyx';
 
   @override
   String get assistantGreeting =>
-      'Опишите проблему, и мы подскажем, что делать.';
+      'Опишите проблему одним сообщением: что случилось, что вы уже пробовали и какой способ подключения используете. Одно полное сообщение — самый быстрый путь к хорошему ответу.';
 
   @override
-  String get assistantInputHint => 'Напишите что-нибудь…';
+  String get assistantInputHint => 'Весь вопрос одним сообщением…';
 
   @override
   String get assistantSend => 'Отправить';
@@ -915,7 +1002,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get assistantAiNotice =>
-      'Ответы ИИ могут быть ошибочными, и мы не несём за них ответственности; служба поддержки может прочитать ваш чат. Не отправляйте пароли и ссылки на конфиги. Мы удаляем личные данные, обезличиваем чаты для обучения и удаляем их через 90 дней.';
+      'Мы не несём ответственности за ответы ИИ; служба поддержки может прочитать ваш чат. Не отправляйте пароли и ссылки на конфиги. Мы удаляем личные данные, обезличиваем чаты для обучения и удаляем их через 90 дней.';
 
   @override
   String get assistantGetPremium => 'Оформить премиум';
@@ -928,7 +1015,8 @@ class AppLocalizationsRu extends AppLocalizations {
       'Здесь нужен сотрудник нашей команды. С премиумом вы можете открыть тикет, и вам ответят здесь.';
 
   @override
-  String get assistantBusyFree => 'Сейчас я занят. Попробуйте через минуту.';
+  String get assistantBusyFree =>
+      'Сейчас много вопросов. Попробуйте через минуту. На вопросы пользователей премиума отвечаем в первую очередь.';
 
   @override
   String get assistantFailedFree =>
@@ -954,6 +1042,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get storyReadMore => 'Подробнее';
+
+  @override
+  String get storyHoldToPause => 'Удерживай, чтобы остановить';
 
   @override
   String get storyLike => 'Нравится';
@@ -1015,6 +1106,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get insightsCheckLocation => 'Местоположение скрыто';
 
   @override
+  String get insightsCheckSameCountry => 'Та же страна, что у вас';
+
+  @override
   String get insightsCheckDnsActive => 'DNS работает';
 
   @override
@@ -1031,6 +1125,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get insightsCheckUnknown => 'ещё не проверено';
+
+  @override
+  String get insightsCheckMeasuring => 'проверяется';
 
   @override
   String insightsActivityDays(int days) {
@@ -1088,7 +1185,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get insightsShieldInfo =>
-      'Он зелёный, когда вы подключены и все проверки, которые удалось выполнить, пройдены, и жёлтый, когда вы не подключены или проверка не пройдена. Нажмите на проверку, чтобы узнать, что она значит.';
+      'Он зелёный, когда вы подключены и ни одна проверка не провалена, и жёлтый, когда вы не подключены или какая-то проверка провалена. Нажмите на проверку, чтобы узнать, что она значит.';
 
   @override
   String get insightsCheckInfoConnected =>
@@ -1100,11 +1197,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get insightsCheckInfoNoDnsLeaks =>
-      'Проверяет, что ни один запрос не уходит мимо туннеля. Эта проверка скоро появится, поэтому пока не выполняется.';
+      'Проверяет, что ни один запрос адреса сайта не уходит мимо туннеля к вашему провайдеру. Пока вы подключены, Defyx проверяет это собственным сервисом; до завершения проверки отметки нет.';
 
   @override
   String get insightsCheckInfoLocation =>
       'Сайты видят другую страну, а не ту, где вы находитесь.';
+
+  @override
+  String get insightsCheckInfoSameCountry =>
+      'VPN-сервер находится в вашей стране. Сайты видят его адрес, а не ваш, но страна остаётся той же. Сервер в другой стране скроет и её.';
 
   @override
   String get insightsCheckInfoIpHidden => 'Сайты видят адрес VPN, а не ваш.';
@@ -1146,13 +1247,22 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ассистент Defyx входит в премиум: быстрые ответы от нашего ИИ и тикет в поддержку, когда нужен человек.';
 
   @override
-  String get assistantShareDetails => 'Передавать данные аккаунта и устройства';
+  String get assistantShareDetails => 'Передавать данные устройства';
 
   @override
-  String get assistantHelpImprove => 'Помогать улучшать ассистента';
+  String get assistantHelpImprove => 'Помогать улучшать ИИ';
+
+  @override
+  String get settingsAssistantSection => 'Ассистент';
 
   @override
   String get assistantSharingSettings => 'Настройки передачи данных';
+
+  @override
+  String get assistantAiShortNotice => 'Ответы ИИ могут быть ошибочными!';
+
+  @override
+  String get assistantMoreDetails => 'Подробнее';
 
   @override
   String get assistantTicketTitle => 'Открыть тикет?';
@@ -1169,7 +1279,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get assistantTicketConfirm => 'Открыть';
 
   @override
-  String get premiumFeatureAiAssistant => 'ИИ-АССИСТЕНТ ПОДДЕРЖКИ';
+  String get premiumFeatureAiAssistant => 'ПРИОРИТЕТНЫЙ ИИ-АССИСТЕНТ';
 
   @override
   String get premiumFeatureSupportTickets => 'ТИКЕТЫ В ПОДДЕРЖКУ';
@@ -1184,4 +1294,85 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get assistantTeaserAnswer =>
       'Попробуйте другой способ подключения в настройках и подключитесь снова. Если не поможет, наша команда разберётся.';
+
+  @override
+  String get insightsTitleConnectedPassed => 'Вы подключены к VPN';
+
+  @override
+  String get insightsTitleConnectedFailed => 'Вы не подключены к VPN';
+
+  @override
+  String get insightsTitleDnsActivePassed => 'DNS включён';
+
+  @override
+  String get insightsTitleDnsActiveFailed => 'DNS выключен';
+
+  @override
+  String get insightsTitleNoDnsLeaksPassed => 'Утечек DNS нет';
+
+  @override
+  String get insightsTitleNoDnsLeaksFailed => 'Есть утечка DNS';
+
+  @override
+  String get insightsTitleLocationPassed => 'Ваше местоположение скрыто';
+
+  @override
+  String get insightsTitleLocationFailed => 'Ваше местоположение видно';
+
+  @override
+  String get insightsTitleIpHiddenPassed => 'Ваш IP скрыт';
+
+  @override
+  String get insightsTitleIpHiddenFailed => 'Ваш IP виден';
+
+  @override
+  String get confirm => 'Подтвердить';
+
+  @override
+  String assistantInLine(int position, num minutes) {
+    final intl.NumberFormat minutesNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return 'Сейчас много вопросов. Вы $position-й в очереди, осталось примерно $minutesString мин. Можно закрыть чат: ответ будет здесь.';
+  }
+
+  @override
+  String get assistantInLineFree =>
+      'На вопросы пользователей премиума отвечаем в первую очередь.';
+
+  @override
+  String get networkStatusCut =>
+      'Сейчас отключён зарубежный интернет. Дело не в вашем устройстве.';
+
+  @override
+  String get networkStatusOffline =>
+      'Нет интернета. Проверьте Wi-Fi или мобильные данные.';
+
+  @override
+  String get configFeedbackQuestion => 'Как вам это подключение?';
+
+  @override
+  String get configFeedbackLike => 'Нравится';
+
+  @override
+  String get configFeedbackDislike => 'Не нравится';
+
+  @override
+  String get settingsConfigFeedback => 'Отзыв о подключении';
+
+  @override
+  String get slowConnectionOffer =>
+      'Подключение медленное. Попробуйте следующий конфиг: он может быть быстрее.';
+
+  @override
+  String get deadConnectionOffer =>
+      'Подключение перестало работать. Попробуйте следующий конфиг.';
+
+  @override
+  String get slowConnectionNext => 'Следующий конфиг';
+
+  @override
+  String get slowConnectionNotNow => 'Не сейчас';
 }

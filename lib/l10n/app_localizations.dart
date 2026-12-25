@@ -80,7 +80,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,7 +89,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -555,12 +558,6 @@ abstract class AppLocalizations {
   /// **'DEEP SCAN'**
   String get settingsDeepScan;
 
-  /// Diagnostics dialog - toggle that checks the tunnel while connected and reconnects when it stops working
-  ///
-  /// In en, this message translates to:
-  /// **'Auto Reconnect'**
-  String get settingsAutoReconnect;
-
   /// Settings label - included items
   ///
   /// In en, this message translates to:
@@ -663,6 +660,48 @@ abstract class AppLocalizations {
   /// **'No apps found'**
   String get splitTunnelNoApps;
 
+  /// Split tunnel tab - pick a country whose sites skip the VPN
+  ///
+  /// In en, this message translates to:
+  /// **'COUNTRY'**
+  String get splitTunnelTabCountry;
+
+  /// Split tunnel country tab - what picking a country does
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your country and its sites will open without the VPN.'**
+  String get splitTunnelGeoSitesNote;
+
+  /// Split tunnel country tab - shown when the mode is not exclude: country sites skip the VPN only in that mode, and picking a country switches to it; names the mode as splitTunnelModeExclude does
+  ///
+  /// In en, this message translates to:
+  /// **'Your country\'s sites skip the VPN only in EXCLUDE SELECTED mode. Picking a country switches to it.'**
+  String get splitTunnelGeoSitesExcludeOnly;
+
+  /// Split tunnel country tab - how many addresses a country's list has
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 site} other{{count} sites}}'**
+  String splitTunnelGeoSitesCount(int count);
+
+  /// Split tunnel country tab - empty list message
+  ///
+  /// In en, this message translates to:
+  /// **'No countries found'**
+  String get splitTunnelGeoSitesEmpty;
+
+  /// Split tunnel country tab - the list could not be fetched and none is saved
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the countries. Check your internet and try again.'**
+  String get splitTunnelGeoSitesLoadFailed;
+
+  /// Split tunnel country tab - button that fetches the list again
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get splitTunnelGeoSitesRetry;
+
   /// Settings label - excluded items
   ///
   /// In en, this message translates to:
@@ -734,6 +773,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'To continue using Defyx, please update to the latest version. This update includes critical improvements and is required for app functionality.'**
   String get updateRequiredMessage;
+
+  /// Update dialog: how much the update downloads, in megabytes
+  ///
+  /// In en, this message translates to:
+  /// **'Download size: {size} MB'**
+  String updateDownloadSize(String size);
+
+  /// Toast when the app starts downloading an optional update itself
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the update. We\'ll let you know when it\'s ready.'**
+  String get updateDownloading;
+
+  /// Update button label while the app downloads the update
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading… {percent}%'**
+  String updateDownloadProgress(int percent);
+
+  /// Toast after an in-app update finished downloading in the background
+  ///
+  /// In en, this message translates to:
+  /// **'Update downloaded. Restart Defyx to install it.'**
+  String get updateReadyToInstall;
+
+  /// Toast action that restarts the app to install a downloaded update
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get updateRestart;
 
   /// Update dialog button - update action
   ///
@@ -1530,7 +1599,7 @@ abstract class AppLocalizations {
   /// Premium tab - text under the headline
   ///
   /// In en, this message translates to:
-  /// **'Get exclusive access to dedicated servers, preferred locations, an ad-free experience, and support from our AI assistant and team'**
+  /// **'Get exclusive access to dedicated servers, preferred locations, an ad-free experience, priority answers from our AI assistant, and support from our team'**
   String get premiumLandingDescription;
 
   /// Premium tab - text under the headline, in builds without the AI assistant
@@ -1575,17 +1644,83 @@ abstract class AppLocalizations {
   /// **'LET\'S EXPLORE'**
   String get premiumLetsExplore;
 
+  /// Premium tab - button shown to users who have Premium; opens their account
+  ///
+  /// In en, this message translates to:
+  /// **'USER AREA'**
+  String get premiumUserArea;
+
+  /// Premium tab - first line of the headline for users who have Premium, in place of premiumLandingHeadline
+  ///
+  /// In en, this message translates to:
+  /// **'UNLOCKED'**
+  String get premiumLandingHeadlineActive;
+
+  /// Premium tab - text under the headline for users who have Premium
+  ///
+  /// In en, this message translates to:
+  /// **'Your Premium subscription is active. Enjoy dedicated servers, preferred locations, an ad-free experience, and support from our AI assistant and team'**
+  String get premiumLandingDescriptionActive;
+
+  /// Premium tab - text under the headline for users who have Premium, in builds without the AI assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Your Premium subscription is active. Enjoy dedicated servers, preferred locations, an ad-free experience, and support from our team'**
+  String get premiumLandingDescriptionActiveNoAssistant;
+
   /// The word of nextConfig drawn in green: the action of the control
   ///
   /// In en, this message translates to:
   /// **'NEXT'**
   String get nextConfigAction;
 
-  /// Control under the ad on the main screen while connected: slide or tap it to switch to the next config. Keep it short, it sits in a small pill.
+  /// Over the config navigator's track, above the nav bar while connected: slide the thumb under it, or tap, to switch to the next config of the connection method in use. Shown as NEXT CONFIG OR GROUP. Keep it short.
   ///
   /// In en, this message translates to:
   /// **'{action} CONFIG'**
   String nextConfig(String action);
+
+  /// Config navigator: the word between nextConfig and configNavGroup, as in NEXT CONFIG OR GROUP. Drawn dimmer.
+  ///
+  /// In en, this message translates to:
+  /// **'OR'**
+  String get configNavOr;
+
+  /// Config navigator: over the far end of the track; sliding the thumb all the way there switches to the next group of connection methods. Keep it to one short word.
+  ///
+  /// In en, this message translates to:
+  /// **'GROUP'**
+  String get configNavGroup;
+
+  /// Config navigator: over the start of the track once there is a config to go back to; sliding left goes to the previous config, all the way to the previous group. As short as possible, like an abbreviation.
+  ///
+  /// In en, this message translates to:
+  /// **'PRV'**
+  String get configNavPrevious;
+
+  /// Config navigator, for screen readers: switches to the next config of the connection method in use
+  ///
+  /// In en, this message translates to:
+  /// **'Next config'**
+  String get configNavNextConfig;
+
+  /// Config navigator, for screen readers: goes back to the previous config of the connection method in use
+  ///
+  /// In en, this message translates to:
+  /// **'Previous config'**
+  String get configNavPreviousConfig;
+
+  /// Config navigator, for screen readers: switches to the next group of connection methods
+  ///
+  /// In en, this message translates to:
+  /// **'Next group'**
+  String get configNavNextGroup;
+
+  /// Config navigator, for screen readers: goes back to the previous group of connection methods
+  ///
+  /// In en, this message translates to:
+  /// **'Previous group'**
+  String get configNavPreviousGroup;
 
   /// Name of the in-app support chat; the label of its round button on the home screen
   ///
@@ -1596,13 +1731,13 @@ abstract class AppLocalizations {
   /// The assistant's first message, over every chat
   ///
   /// In en, this message translates to:
-  /// **'You can describe the issue you\'re experiencing so we can guide you.'**
+  /// **'Describe your issue in one message: what\'s wrong, what you\'ve tried, and which connection method you use. One complete message gets you the best answer, fastest.'**
   String get assistantGreeting;
 
   /// Hint in the chat's text field
   ///
   /// In en, this message translates to:
-  /// **'Write something…'**
+  /// **'Your whole question, in one message…'**
   String get assistantInputHint;
 
   /// Label of the chat's send button
@@ -1743,10 +1878,10 @@ abstract class AppLocalizations {
   /// **'Do you need any help?'**
   String get assistantHint;
 
-  /// Small text under the chat: AI on our own server, can be wrong, what not to send, what we keep and for how long
+  /// Small text under the chat: after 'More details': who answers for AI answers, who reads the chat, what not to send, what we keep and for how long. That answers can be wrong is said above it (assistantAiShortNotice)
   ///
   /// In en, this message translates to:
-  /// **'AI answers can be wrong; we can\'t take responsibility for them, and our team may read your chat. Don\'t send passwords or config links. We remove personal details, anonymize chats for training and delete them after 90 days.'**
+  /// **'We can\'t take responsibility for AI answers, and our team may read your chat. Don\'t send passwords or config links. We remove personal details, anonymize chats for training and delete them after 90 days.'**
   String get assistantAiNotice;
 
   /// Chip in the chat for users without Premium, in place of opening a ticket (tickets are for Premium users); opens the Premium screen
@@ -1767,10 +1902,10 @@ abstract class AppLocalizations {
   /// **'This needs a person from our team. With Premium, you can open a ticket and they\'ll answer you here.'**
   String get assistantHeldFree;
 
-  /// In place of a reply when the assistant is busy, for users without Premium
+  /// In place of a reply when the assistant is busy or its line is full, for users without Premium, whose questions wait behind Premium users'
   ///
   /// In en, this message translates to:
-  /// **'I\'m busy right now. Try again in a minute.'**
+  /// **'Lots of people are asking right now. Try again in a minute. Premium users\' questions are answered first.'**
   String get assistantBusyFree;
 
   /// In place of a reply that failed, for users without Premium
@@ -1814,6 +1949,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read more'**
   String get storyReadMore;
+
+  /// Hint on a story until the user first holds it to pause
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to pause'**
+  String get storyHoldToPause;
 
   /// Screen-reader label of a story's heart button
   ///
@@ -1923,6 +2064,12 @@ abstract class AppLocalizations {
   /// **'Location is hidden'**
   String get insightsCheckLocation;
 
+  /// Insights checklist item, in place of insightsCheckLocation: the VPN's exit is in the user's own country, while their IP address is hidden. Also the title of the sheet explaining it
+  ///
+  /// In en, this message translates to:
+  /// **'Same country as you'**
+  String get insightsCheckSameCountry;
+
   /// Insights checklist item: lookups go through the VPN's DNS
   ///
   /// In en, this message translates to:
@@ -1958,6 +2105,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'not checked yet'**
   String get insightsCheckUnknown;
+
+  /// State of an Insights check whose answer is on its way; read out by screen readers and shown after the check's name in its sheet, as in: IP is hidden: still checking
+  ///
+  /// In en, this message translates to:
+  /// **'still checking'**
+  String get insightsCheckMeasuring;
 
   /// Insights: label above the bar chart of time protected each day
   ///
@@ -2052,7 +2205,7 @@ abstract class AppLocalizations {
   /// Insights: sheet explaining what the shield's colors mean
   ///
   /// In en, this message translates to:
-  /// **'It turns green when you\'re connected and every check that could be measured passed, and amber when you\'re not connected or a check failed. Tap a check to see what it means.'**
+  /// **'It turns green when you\'re connected and no check failed, and amber when you\'re not connected or a check failed. Tap a check to see what it means.'**
   String get insightsShieldInfo;
 
   /// Insights: sheet explaining the 'Connected to VPN' check
@@ -2067,10 +2220,10 @@ abstract class AppLocalizations {
   /// **'Website names are looked up through the tunnel, not by your internet provider, so it can\'t see which sites you open.'**
   String get insightsCheckInfoDnsActive;
 
-  /// Insights: sheet explaining the 'No DNS leaks' check, which is not measured yet
+  /// Insights: sheet explaining the 'No DNS leaks' check, measured by the core with Defyx's own leak-test service; unticked until it has run
   ///
   /// In en, this message translates to:
-  /// **'Makes sure no lookup slips out past the tunnel. This test is coming soon, so it isn\'t checked yet.'**
+  /// **'Makes sure no website lookup slips out past the tunnel to your internet provider. While you\'re connected, Defyx tests this with its own service; until the test has run, the check stays unticked.'**
   String get insightsCheckInfoNoDnsLeaks;
 
   /// Insights: sheet explaining the 'Location is hidden' check
@@ -2078,6 +2231,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Websites see a different country than the one you\'re in.'**
   String get insightsCheckInfoLocation;
+
+  /// Insights: sheet explaining insightsCheckSameCountry. The app has no country picker, so it only says what a server elsewhere does
+  ///
+  /// In en, this message translates to:
+  /// **'The VPN server is in your own country. Websites see its address, not yours, but they still see the same country. A server in another country hides that too.'**
+  String get insightsCheckInfoSameCountry;
 
   /// Insights: sheet explaining the 'IP is hidden' check
   ///
@@ -2142,20 +2301,38 @@ abstract class AppLocalizations {
   /// Switch under the chat: send the account (orders, payments, tickets) and device with each question
   ///
   /// In en, this message translates to:
-  /// **'Share my account and device details'**
+  /// **'Share device info'**
   String get assistantShareDetails;
 
   /// Switch under the chat: allow anonymized chats to improve the assistant
   ///
   /// In en, this message translates to:
-  /// **'Help improve the assistant'**
+  /// **'Help improve AI'**
   String get assistantHelpImprove;
+
+  /// Diagnostics & Experiments: heading over the assistant's share and help-improve switches, shown in capitals
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant'**
+  String get settingsAssistantSection;
 
   /// Link under the assistant chat; opens Settings > Diagnostics & Experiments, where the assistant's share and help-improve switches are
   ///
   /// In en, this message translates to:
   /// **'Sharing settings'**
   String get assistantSharingSettings;
+
+  /// Before More details under the assistant chat's text field
+  ///
+  /// In en, this message translates to:
+  /// **'AI Answers can be wrong!'**
+  String get assistantAiShortNotice;
+
+  /// Under the assistant chat's text field, underlined after the short AI note: opens the share and help-improve switches, the note that answers come from AI, and the privacy policy link
+  ///
+  /// In en, this message translates to:
+  /// **'More details'**
+  String get assistantMoreDetails;
 
   /// Title of the dialog before a ticket is opened from the chat
   ///
@@ -2184,7 +2361,7 @@ abstract class AppLocalizations {
   /// Premium tab - feature badge
   ///
   /// In en, this message translates to:
-  /// **'AI SUPPORT ASSISTANT'**
+  /// **'PRIORITY AI SUPPORT'**
   String get premiumFeatureAiAssistant;
 
   /// Premium tab - feature badge
@@ -2210,6 +2387,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try another connection method in Settings, then connect again. If it still doesn\'t work, our team can take a look.'**
   String get assistantTeaserAnswer;
+
+  /// Insights: title of the sheet explaining the Connected check when it passed
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re connected to a VPN'**
+  String get insightsTitleConnectedPassed;
+
+  /// Insights: title of the sheet explaining the Connected check when it failed
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not connected to a VPN'**
+  String get insightsTitleConnectedFailed;
+
+  /// Insights: title of the sheet explaining the DnsActive check when it passed
+  ///
+  /// In en, this message translates to:
+  /// **'DNS is enabled'**
+  String get insightsTitleDnsActivePassed;
+
+  /// Insights: title of the sheet explaining the DnsActive check when it failed
+  ///
+  /// In en, this message translates to:
+  /// **'DNS is disabled'**
+  String get insightsTitleDnsActiveFailed;
+
+  /// Insights: title of the sheet explaining the NoDnsLeaks check when it passed
+  ///
+  /// In en, this message translates to:
+  /// **'No DNS leaks'**
+  String get insightsTitleNoDnsLeaksPassed;
+
+  /// Insights: title of the sheet explaining the NoDnsLeaks check when it failed
+  ///
+  /// In en, this message translates to:
+  /// **'Your DNS is leaking'**
+  String get insightsTitleNoDnsLeaksFailed;
+
+  /// Insights: title of the sheet explaining the Location check when it passed
+  ///
+  /// In en, this message translates to:
+  /// **'Your location is hidden'**
+  String get insightsTitleLocationPassed;
+
+  /// Insights: title of the sheet explaining the Location check when it failed
+  ///
+  /// In en, this message translates to:
+  /// **'Your location is exposed'**
+  String get insightsTitleLocationFailed;
+
+  /// Insights: title of the sheet explaining the IpHidden check when it passed
+  ///
+  /// In en, this message translates to:
+  /// **'Your IP is hidden'**
+  String get insightsTitleIpHiddenPassed;
+
+  /// Insights: title of the sheet explaining the IpHidden check when it failed
+  ///
+  /// In en, this message translates to:
+  /// **'Your IP is exposed'**
+  String get insightsTitleIpHiddenFailed;
+
+  /// Button that goes ahead with what a toast asks, such as clearing the Insights history
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// In place of the typing dots while the question waits in line for the assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Lots of questions right now. You\'re number {position} in line, {minutes, plural, =1{about a minute} other{about {minutes} minutes}} to go. You can close the chat: your answer will be here.'**
+  String assistantInLine(int position, num minutes);
+
+  /// Added under the place in line for users without Premium
+  ///
+  /// In en, this message translates to:
+  /// **'Premium users\' questions are answered first.'**
+  String get assistantInLineFree;
+
+  /// Under the status after a failed connect, when the core found that only connections abroad are cut
+  ///
+  /// In en, this message translates to:
+  /// **'Internet abroad is cut right now. It\'s not your device.'**
+  String get networkStatusCut;
+
+  /// Under the status after a failed connect, when the core found the device has no internet at all
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. Check your Wi-Fi or mobile data.'**
+  String get networkStatusOffline;
+
+  /// Toast 9 seconds after a connect, asking whether the configuration in use works well
+  ///
+  /// In en, this message translates to:
+  /// **'How\'s this connection working for you?'**
+  String get configFeedbackQuestion;
+
+  /// Toast button: the configuration works well
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get configFeedbackLike;
+
+  /// Toast button: the configuration doesn't work well
+  ///
+  /// In en, this message translates to:
+  /// **'Dislike'**
+  String get configFeedbackDislike;
+
+  /// Diagnostics & Experiments switch: ask for feedback on the configuration after a connect
+  ///
+  /// In en, this message translates to:
+  /// **'Connection feedback'**
+  String get settingsConfigFeedback;
+
+  /// Toast while connected, when the core found the connection slow: offers the config navigator's next config
+  ///
+  /// In en, this message translates to:
+  /// **'This connection is slow. Try the next config for a faster one.'**
+  String get slowConnectionOffer;
+
+  /// Toast while connected, when the core found that the connection carries nothing any more: offers the config navigator's next config
+  ///
+  /// In en, this message translates to:
+  /// **'This connection stopped working. Try the next config.'**
+  String get deadConnectionOffer;
+
+  /// Button of the slow and dead connection toasts: moves to the next config, as the config navigator's NEXT does
+  ///
+  /// In en, this message translates to:
+  /// **'Next config'**
+  String get slowConnectionNext;
+
+  /// Button of the slow and dead connection toasts: keeps this config
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get slowConnectionNotNow;
 }
 
 class _AppLocalizationsDelegate

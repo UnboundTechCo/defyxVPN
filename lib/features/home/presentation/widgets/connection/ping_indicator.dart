@@ -70,7 +70,11 @@ class PingIndicator extends ConsumerWidget {
 
   Widget _pingLoading() {
     final animationService = AnimationService();
+    const period = Duration(milliseconds: 1500);
     return Shimmer.fromColors(
+      period: period,
+      // A ping that failed stays here until the next one.
+      loop: animationService.decorationLoops(period),
       baseColor: const Color(0xFF307065),
       highlightColor: const Color(0xFF1B483F),
       enabled: animationService.shouldAnimate(),

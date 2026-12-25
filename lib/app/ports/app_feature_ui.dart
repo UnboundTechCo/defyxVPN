@@ -7,6 +7,7 @@ import 'package:defyx_vpn/features/notifications/domain/app_notification.dart';
 import 'package:defyx_vpn/features/notifications/presentation/notification_dialog.dart';
 import 'package:defyx_vpn/features/settings/application/settings_ui_port.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/diagnostics_experiments_dialog.dart';
+import 'package:defyx_vpn/features/vpn/presentation/config_feedback_host.dart';
 import 'package:flutter/widgets.dart';
 
 /// The pieces of other features that Home and Settings show.
@@ -20,10 +21,18 @@ class AppFeatureUi implements HomeUiPort, SettingsUiPort {
   }) => AdsWidget(backgroundColor: backgroundColor, cornerRadius: cornerRadius);
 
   @override
+  Widget configFeedbackHost() => const ConfigFeedbackHost();
+
+  @override
   Future<void> checkForUpdates(
     BuildContext context,
-    Future<UpdateCheck> Function() checkForUpdate,
-  ) => UpdateDialogHandler.checkAndShowUpdates(context, checkForUpdate);
+    Future<UpdateCheck> Function() checkForUpdate, {
+    Future<void> Function()? beforeInstall,
+  }) => UpdateDialogHandler.checkAndShowUpdates(
+    context,
+    checkForUpdate,
+    beforeInstall: beforeInstall,
+  );
 
   @override
   Future<void> showNotification(

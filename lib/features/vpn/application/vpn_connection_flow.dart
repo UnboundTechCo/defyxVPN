@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
+import 'package:defyx_vpn/features/split_tunnel/application/split_tunnel_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/config_position_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connect_attempt.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/last_failure_provider.dart';
@@ -12,6 +14,7 @@ import 'package:defyx_vpn/features/vpn/application/vpn_context.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_tunnel_manager.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ui_port.dart';
 import 'package:defyx_vpn/features/vpn/data/device_state.dart';
+import 'package:defyx_vpn/features/vpn/domain/config_position.dart';
 
 /// Connecting: checks, permission and the core start, then the core's
 /// "connecting", "connected" and "failed" reports.
@@ -24,9 +27,9 @@ class VpnConnectionFlow {
   Future<void> connect() async {
     final connectionNotifier = _vpn.connection;
     final loggerNotifier = _vpn.logger;
-    final settings = _vpn.settings;
 
     _vpn.setConnectionStep(1);
+    _vpn.read(configPositionProvider.notifier).state = const ConfigPosition();
 
     connectionNotifier.setLoading();
     loggerNotifier.setLoading();
@@ -43,7 +46,7 @@ class VpnConnectionFlow {
         Exception('Network not connected'),
         StackTrace.current,
         vpnState: 'connecting',
-        connectionMethod: settings.getPattern(),
+        connectionMethod: _vpn.reportedMethods(),
       );
       return;
     }
@@ -72,24 +75,19 @@ class VpnConnectionFlow {
       granted: TelemetryConsent.isGranted,
       link: await DeviceState.link(),
       powerSaving: await DeviceState.powerSaving(),
+      defaultOrder: _vpn.settings.hasDefaultMethodOrder(),
     );
     final pattern = _vpn.settings.getPattern();
 
     final isDeep = _vpn.settings.isDeepScanEnabled();
-    final healthCheckEnabled = _vpn.settings.isHealthCheckEnabled();
     // An attempt still open here was never ended; end it before starting
     // the next, so each attempt keeps exactly one outcome.
     _vpn.logAttemptFailed('superseded');
     _vpn.attempt.start(ConnectAttempt.attempt);
-    _vpn.analyticsService.logVpnConnectAttempt(_vpn.connectionMethod());
+    _vpn.analyticsService.logVpnConnectAttempt(_vpn.reportedMethods());
 
     try {
-      await _vpn.bridge.startVPN(
-        flowLineStorage,
-        pattern,
-        isDeep,
-        healthCheckEnabled,
-      );
+      await _vpn.bridge.startVPN(flowLineStorage, pattern, isDeep);
       final status = _vpn.status;
       if (status != ConnectionStatus.connected &&
           status != ConnectionStatus.error) {
@@ -101,7 +99,7 @@ class VpnConnectionFlow {
         e,
         stack,
         vpnState: 'starting',
-        connectionMethod: pattern.isEmpty ? 'auto' : pattern,
+        connectionMethod: _vpn.reportedMethods(),
       );
 
       _vpn.connection.setError();
@@ -112,8 +110,7 @@ class VpnConnectionFlow {
   }
 
   Future<void> onConnectFailed() async {
-    final settings = _vpn.settings;
-    final currentGroup = _vpn.groupName;
+    final method = _vpn.reportedMethod();
     _vpn.logAttemptFailed('core_failed', withoutAttempt: true);
     _vpn.read(lastConnectFailureProvider.notifier).state = DateTime.now();
 
@@ -126,9 +123,9 @@ class VpnConnectionFlow {
       Exception('VPN connection failed'),
       StackTrace.current,
       vpnState: 'failed',
-      server: currentGroup,
+      server: method,
       protocol: 'dnstt',
-      connectionMethod: settings.getPattern(),
+      connectionMethod: _vpn.reportedMethods(),
     );
   }
 
@@ -143,7 +140,7 @@ class VpnConnectionFlow {
     if (!_vpn.isReconnectMode) {
       final isTunnelReady = await _tunnels.createTunnel();
       if (!isTunnelReady) {
-        await _tunnels.onTunnelFailed(_tunnels.desktop.lastError);
+        await _tunnels.onTunnelFailed(await _tunnels.lastError());
         return;
       }
       _vpn.isReconnectMode = true;
@@ -164,28 +161,7 @@ class VpnConnectionFlow {
     );
 
     await _vpn.read(flowlineServiceProvider).saveFlowline(offlineMode: false);
-  }
-
-  /// Asks the core for its next config while connected; false when it
-  /// refused or nothing is connected.
-  Future<bool> nextConfig() async {
-    if (_vpn.status != ConnectionStatus.connected) return false;
-
-    final hadTunnel = _vpn.isReconnectMode;
-    _vpn.isReconnectMode = false;
-    // Started before the call: the core can report the new config's outcome
-    // before nextStep returns.
-    _vpn.logAttemptFailed('superseded');
-    _vpn.attempt.start(ConnectAttempt.nextConfig);
-    final switching = await _vpn.bridge.nextStep();
-    if (switching) {
-      _vpn.log.addLog('[INFO] Switching to the next config');
-    } else {
-      _vpn.attempt.end();
-      _vpn.isReconnectMode = hadTunnel;
-      _vpn.log.addLog('[INFO] Next config refused: no config is connected');
-    }
-    return switching;
+    unawaited(_vpn.read(splitTunnelProvider.notifier).refreshGeoSites());
   }
 
   Future<void> onLoading() async {

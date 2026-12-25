@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:defyx_vpn/core/theme/app_colors.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
+import 'package:defyx_vpn/shared/widgets/gradient_box.dart';
 
 /// The look of the screens' background, one per kind of connection state.
 enum BackgroundTone {
@@ -11,9 +12,6 @@ enum BackgroundTone {
   error,
   connecting,
   coreDown,
-
-  /// The Insights screen's own, whatever the connection's state.
-  insights,
 }
 
 class MainScreenBackground extends StatelessWidget {
@@ -40,12 +38,16 @@ class MainScreenBackground extends StatelessWidget {
       ),
       child: Scaffold(
         extendBody: true,
-        body: AnimatedContainer(
+        // Blends into a new tone as an AnimatedContainer would, but paints
+        // through GradientBox: a BoxDecoration's gradient costs several
+        // window-sized passes a frame on Windows.
+        body: TweenAnimationBuilder<Gradient?>(
+          tween: _GradientTween(end: gradient),
           duration: const Duration(milliseconds: 400),
           curve: Curves.easeInOut,
-          width: double.infinity,
-          decoration: BoxDecoration(gradient: gradient),
-          child: child,
+          builder: (context, value, child) =>
+              GradientBox(gradient: value!, child: child),
+          child: SizedBox(width: double.infinity, child: child),
         ),
       ),
     );
@@ -104,17 +106,6 @@ class MainScreenBackground extends StatelessWidget {
           ],
           stops: const [0.2, 0.7, 1.0],
         );
-      case BackgroundTone.insights:
-        return const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            AppColors.topGradient,
-            AppColors.topGradient,
-            AppColors.bottomGradientInsights,
-          ],
-          stops: [0.0, 0.3, 1.0],
-        );
       case BackgroundTone.readyToConnect:
         return LinearGradient(
           begin: Alignment.topCenter,
@@ -128,4 +119,12 @@ class MainScreenBackground extends StatelessWidget {
         );
     }
   }
+}
+
+/// From one gradient to another, as [BoxDecoration.lerp] blends them.
+class _GradientTween extends Tween<Gradient?> {
+  _GradientTween({super.end});
+
+  @override
+  Gradient? lerp(double t) => Gradient.lerp(begin, end, t);
 }

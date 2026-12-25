@@ -13,8 +13,6 @@ class RegistryManager {
   bool SetLaunchOnStartup(bool enable);
 
   // Application preferences registry operations
-  bool GetAutoConnect() const;
-  bool SetAutoConnect(bool value);
 
   bool GetStartMinimized() const;
   bool SetStartMinimized(bool value);

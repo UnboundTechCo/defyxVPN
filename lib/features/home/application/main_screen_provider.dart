@@ -4,6 +4,7 @@ import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/features/app_update/domain/update_version.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn.dart';
+import 'package:defyx_vpn/features/vpn/domain/config_move.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ports.dart';
@@ -47,11 +48,11 @@ class MainScreenLogic {
     }
   }
 
-  Future<bool> nextConfig() async {
+  Future<bool> move(ConfigMove move) async {
     try {
-      return await VPN(ProviderScope.containerOf(ref.context)).nextConfig();
+      return await VPN(ProviderScope.containerOf(ref.context)).move(move);
     } catch (e) {
-      AppLog.error('Next config failed: $e');
+      AppLog.error('Config move failed: $e');
       return false;
     }
   }
@@ -77,19 +78,10 @@ class MainScreenLogic {
     await prefs.setBool('privacy_notice_shown', true);
   }
 
-  Future<void> triggerAutoConnectIfEnabled() async {
-    final container = ProviderScope.containerOf(ref.context);
-    final prefs = await SharedPreferences.getInstance();
-    final autoConnectEnabled = prefs.getBool('auto_connect_enabled') ?? false;
-
-    if (autoConnectEnabled) {
-      final connectionState = ref.read(connectionStateProvider);
-      if (connectionState.status == ConnectionStatus.disconnected) {
-        final vpn = VPN(container);
-        await vpn.autoConnect();
-      }
-    }
-  }
+  /// Ends the VPN before an installer replaces the app (desktop): the
+  /// normal disconnect also resets the system proxy it set.
+  Future<void> disconnectBeforeUpdate() =>
+      VPN(ProviderScope.containerOf(ref.context)).disconnectIfRunning(ref);
 
   Future<UpdateCheck> checkForUpdate() async {
     final storage = ref.read(secureStorageProvider);

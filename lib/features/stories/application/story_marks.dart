@@ -11,6 +11,8 @@ class StoryMarks {
     this.liked = const {},
     this.muted = const {},
     this.mutedTopics = const {},
+    this.pauseLearned = false,
+    this.pauseHintShown = false,
   });
 
   /// Stories shown once: they are not shown again.
@@ -23,6 +25,12 @@ class StoryMarks {
   /// Topics the user asked not to see stories of again.
   final Set<String> mutedTopics;
 
+  /// The user has held a story to pause it, so the hint is no longer shown.
+  final bool pauseLearned;
+
+  /// The "Hold to pause" hint has been shown: it shows once per install.
+  final bool pauseHintShown;
+
   /// Ids kept per set; the oldest go first. Tips come and go, so the sets
   /// would otherwise only grow.
   static const maxIds = 200;
@@ -32,6 +40,8 @@ class StoryMarks {
     liked: _ids(json['liked']),
     muted: _ids(json['muted']),
     mutedTopics: _ids(json['mutedTopics']),
+    pauseLearned: json['pauseLearned'] == true,
+    pauseHintShown: json['pauseHintShown'] == true,
   );
 
   Map<String, dynamic> toJson() => {
@@ -39,6 +49,8 @@ class StoryMarks {
     'liked': liked.toList(),
     'muted': muted.toList(),
     'mutedTopics': mutedTopics.toList(),
+    'pauseLearned': pauseLearned,
+    'pauseHintShown': pauseHintShown,
   };
 
   StoryMarks copyWith({
@@ -46,11 +58,15 @@ class StoryMarks {
     Set<String>? liked,
     Set<String>? muted,
     Set<String>? mutedTopics,
+    bool? pauseLearned,
+    bool? pauseHintShown,
   }) => StoryMarks(
     seen: seen ?? this.seen,
     liked: liked ?? this.liked,
     muted: muted ?? this.muted,
     mutedTopics: mutedTopics ?? this.mutedTopics,
+    pauseLearned: pauseLearned ?? this.pauseLearned,
+    pauseHintShown: pauseHintShown ?? this.pauseHintShown,
   );
 
   static Set<String> _ids(Object? value) =>
@@ -88,12 +104,9 @@ class StoryMarksNotifier extends AsyncNotifier<StoryMarks> {
     (m) => m.seen.contains(id) ? m : m.copyWith(seen: withId(m.seen, id)),
   );
 
-  Future<void> toggleLiked(String id) => _update(
-    (m) => m.copyWith(
-      liked: m.liked.contains(id)
-          ? ({...m.liked}..remove(id))
-          : withId(m.liked, id),
-    ),
+  /// A like stays: liking [id] again changes nothing.
+  Future<void> like(String id) => _update(
+    (m) => m.liked.contains(id) ? m : m.copyWith(liked: withId(m.liked, id)),
   );
 
   Future<void> mute(String id) =>
@@ -101,6 +114,12 @@ class StoryMarksNotifier extends AsyncNotifier<StoryMarks> {
 
   Future<void> muteTopic(String topicId) =>
       _update((m) => m.copyWith(mutedTopics: withId(m.mutedTopics, topicId)));
+
+  Future<void> learnPause() =>
+      _update((m) => m.pauseLearned ? m : m.copyWith(pauseLearned: true));
+
+  Future<void> markPauseHintShown() =>
+      _update((m) => m.pauseHintShown ? m : m.copyWith(pauseHintShown: true));
 
   /// Changes run one after another, so one never undoes another (a mute
   /// and the next story's "seen" come at once).

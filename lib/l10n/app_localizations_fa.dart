@@ -241,9 +241,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get settingsDeepScan => 'اسکن عمیق';
 
   @override
-  String get settingsAutoReconnect => 'اتصال مجدد خودکار';
-
-  @override
   String get settingsIncluded => 'فقط انتخاب‌شده‌ها';
 
   @override
@@ -298,6 +295,32 @@ class AppLocalizationsFa extends AppLocalizations {
   String get splitTunnelNoApps => 'برنامه‌ای پیدا نشد';
 
   @override
+  String get splitTunnelTabCountry => 'کشور';
+
+  @override
+  String get splitTunnelGeoSitesNote =>
+      'کشورت رو انتخاب کن تا سایت‌هاش بدون VPN باز بشن.';
+
+  @override
+  String get splitTunnelGeoSitesExcludeOnly =>
+      'سایت‌های کشورت فقط توی حالت «به‌جز موارد انتخاب‌شده» بدون VPN باز می‌شن. کشور رو که انتخاب کنی، خودکار می‌ره روی همین حالت.';
+
+  @override
+  String splitTunnelGeoSitesCount(int count) {
+    return '$count سایت';
+  }
+
+  @override
+  String get splitTunnelGeoSitesEmpty => 'کشوری پیدا نشد';
+
+  @override
+  String get splitTunnelGeoSitesLoadFailed =>
+      'لیست کشورها لود نشد. اینترنتت رو چک کن و دوباره امتحان کن.';
+
+  @override
+  String get splitTunnelGeoSitesRetry => 'دوباره امتحان کن';
+
+  @override
   String get settingsExcluded => 'به‌جز انتخاب‌شده‌ها';
 
   @override
@@ -336,6 +359,27 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get updateRequiredMessage =>
       'برای ادامه استفاده از دیفیکس، لطفاً به آخرین نسخه به‌روزرسانی کن. این به‌روزرسانی شامل بهبودهای مهمیه، که برای عملکرد درست برنامه ضروریه.';
+
+  @override
+  String updateDownloadSize(String size) {
+    return 'حجم دانلود: $size مگابایت';
+  }
+
+  @override
+  String get updateDownloading =>
+      'داریم به‌روزرسانی رو دانلود می‌کنیم. آماده که شد، خبرت می‌کنیم.';
+
+  @override
+  String updateDownloadProgress(int percent) {
+    return 'داره دانلود می‌شه… $percent٪';
+  }
+
+  @override
+  String get updateReadyToInstall =>
+      'به‌روزرسانی دانلود شد. برای نصبش، Defyx رو ری‌استارت کن.';
+
+  @override
+  String get updateRestart => 'ری‌استارت';
 
   @override
   String get updateNow => 'به‌روزرسانی';
@@ -775,7 +819,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get premiumLandingDescription =>
-      'به سرورهای اختصاصی، لوکیشن‌های دلخواه، تجربه‌ای بدون تبلیغات و پشتیبانی دستیار هوشمند و تیممون دسترسی ویژه داشته باش';
+      'به سرورهای اختصاصی، لوکیشن‌های دلخواه، تجربه‌ای بدون تبلیغات، جواب زودتر از دستیار هوشمند و پشتیبانی تیممون دسترسی ویژه داشته باش';
 
   @override
   String get premiumLandingDescriptionNoAssistant =>
@@ -800,6 +844,20 @@ class AppLocalizationsFa extends AppLocalizations {
   String get premiumLetsExplore => 'بزن بریم';
 
   @override
+  String get premiumUserArea => 'پنل کاربری';
+
+  @override
+  String get premiumLandingHeadlineActive => 'دسترسی داری به';
+
+  @override
+  String get premiumLandingDescriptionActive =>
+      'اشتراک پریمیومت فعاله. از سرورهای اختصاصی، لوکیشن‌های دلخواه، تجربه‌ی بدون تبلیغات و پشتیبانی دستیار هوشمند و تیممون لذت ببر';
+
+  @override
+  String get premiumLandingDescriptionActiveNoAssistant =>
+      'اشتراک پریمیومت فعاله. از سرورهای اختصاصی، لوکیشن‌های دلخواه، تجربه‌ی بدون تبلیغات و پشتیبانی تیممون لذت ببر';
+
+  @override
   String get nextConfigAction => 'بعدی';
 
   @override
@@ -808,14 +866,35 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
+  String get configNavOr => 'یا';
+
+  @override
+  String get configNavGroup => 'گروه';
+
+  @override
+  String get configNavPrevious => 'قبلی';
+
+  @override
+  String get configNavNextConfig => 'کانفیگ بعدی';
+
+  @override
+  String get configNavPreviousConfig => 'کانفیگ قبلی';
+
+  @override
+  String get configNavNextGroup => 'گروه بعدی';
+
+  @override
+  String get configNavPreviousGroup => 'گروه قبلی';
+
+  @override
   String get assistantTitle => 'دستیار دیفیکس';
 
   @override
   String get assistantGreeting =>
-      'مشکلی که داری رو توضیح بده تا راهنماییت کنیم.';
+      'مشکلت رو تو یه پیام کامل بنویس: چی شده، چی امتحان کردی و از کدوم روش اتصال استفاده می‌کنی. یه پیام کامل یعنی جواب بهتر و سریع‌تر.';
 
   @override
-  String get assistantInputHint => 'یه چیزی بنویس…';
+  String get assistantInputHint => 'کل سؤالت رو تو یه پیام بنویس…';
 
   @override
   String get assistantSend => 'ارسال';
@@ -900,7 +979,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get assistantAiNotice =>
-      'جواب‌های هوش مصنوعی ممکنه اشتباه باشن و ما مسئولیتشون رو قبول نمی‌کنیم؛ ممکنه تیم پشتیبانی هم گفتگوت رو بخونه. رمز یا لینک کانفیگ نفرست. اطلاعات شخصیت رو پاک می‌کنیم، گفتگوها رو برای آموزش بی‌نام می‌کنیم و بعد از ۹۰ روز پاکشون می‌کنیم.';
+      'مسئولیت جواب‌های هوش مصنوعی با ما نیست و ممکنه تیم پشتیبانی گفتگوت رو بخونه. رمز یا لینک کانفیگ نفرست. اطلاعات شخصیت رو پاک می‌کنیم، گفتگوها رو برای آموزش بی‌نام می‌کنیم و بعد از ۹۰ روز پاکشون می‌کنیم.';
 
   @override
   String get assistantGetPremium => 'پریمیوم بگیر';
@@ -914,7 +993,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get assistantBusyFree =>
-      'الان سرم شلوغه. یه دقیقه دیگه دوباره امتحان کن.';
+      'الان خیلیا دارن سؤال می‌پرسن. یه دقیقه دیگه دوباره امتحان کن. سؤالای کاربرای پریمیوم زودتر جواب می‌گیرن.';
 
   @override
   String get assistantFailedFree =>
@@ -938,6 +1017,9 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get storyReadMore => 'بیشتر بخون';
+
+  @override
+  String get storyHoldToPause => 'نگه دار تا وایسه';
 
   @override
   String get storyLike => 'دوستش دارم';
@@ -999,6 +1081,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get insightsCheckLocation => 'موقعیتت مخفیه';
 
   @override
+  String get insightsCheckSameCountry => 'سرور توی کشور خودته';
+
+  @override
   String get insightsCheckDnsActive => 'DNS فعاله';
 
   @override
@@ -1015,6 +1100,9 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get insightsCheckUnknown => 'هنوز چک نشده';
+
+  @override
+  String get insightsCheckMeasuring => 'داره چک می‌شه';
 
   @override
   String insightsActivityDays(int days) {
@@ -1071,7 +1159,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get insightsShieldInfo =>
-      'وقتی وصلی و همه‌ی چک‌هایی که می‌شد انجام داد اوکی باشن، سبز می‌شه؛ وقتی وصل نیستی یا یه چک رد بشه، نارنجی می‌شه. روی هر چک بزن تا ببینی یعنی چی.';
+      'وقتی وصلی و هیچ چکی رد نشده باشه، سبز می‌شه؛ وقتی وصل نیستی یا یه چک رد بشه، نارنجی می‌شه. روی هر چک بزن تا ببینی یعنی چی.';
 
   @override
   String get insightsCheckInfoConnected =>
@@ -1083,11 +1171,15 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get insightsCheckInfoNoDnsLeaks =>
-      'چک می‌کنه هیچ درخواستی از کنار تونل بیرون نره. این تست به‌زودی میاد، واسه همین هنوز چک نشده.';
+      'چک می‌کنه هیچ درخواستی برای پیدا کردن سایت‌ها از کنار تونل به اینترنت‌دهنده‌ت نرسه. وقتی وصلی، دیفیکس اینو با سرویس خودش تست می‌کنه؛ تا تست انجام نشده، تیک نمی‌خوره.';
 
   @override
   String get insightsCheckInfoLocation =>
       'سایت‌ها یه کشور دیگه می‌بینن، نه کشوری که توشی.';
+
+  @override
+  String get insightsCheckInfoSameCountry =>
+      'سرور VPN توی کشور خودته. سایت‌ها آدرس اونو می‌بینن، نه آدرس خودت رو، ولی هنوز همون کشور رو می‌بینن. با یه سرور توی کشور دیگه، اینم مخفی می‌شه.';
 
   @override
   String get insightsCheckInfoIpHidden =>
@@ -1130,13 +1222,22 @@ class AppLocalizationsFa extends AppLocalizations {
       'دستیار دیفیکس جزو پریمیومه: جواب سریع از هوش مصنوعی‌مون، و هر وقت لازم شد تیکت به تیم پشتیبانی.';
 
   @override
-  String get assistantShareDetails => 'اطلاعات حساب و دستگاهم رو بفرست';
+  String get assistantShareDetails => 'اطلاعات دستگاه رو بفرست';
 
   @override
-  String get assistantHelpImprove => 'به بهتر شدن دستیار کمک کن';
+  String get assistantHelpImprove => 'به بهتر شدن هوش مصنوعی کمک کن';
+
+  @override
+  String get settingsAssistantSection => 'دستیار';
 
   @override
   String get assistantSharingSettings => 'تنظیمات اشتراک‌گذاری';
+
+  @override
+  String get assistantAiShortNotice => 'جواب‌های هوش مصنوعی ممکنه اشتباه باشن!';
+
+  @override
+  String get assistantMoreDetails => 'جزئیات بیشتر';
 
   @override
   String get assistantTicketTitle => 'تیکت باز کنیم؟';
@@ -1153,7 +1254,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get assistantTicketConfirm => 'باز کن';
 
   @override
-  String get premiumFeatureAiAssistant => 'دستیار هوشمند پشتیبانی';
+  String get premiumFeatureAiAssistant => 'دستیار هوشمند با اولویت';
 
   @override
   String get premiumFeatureSupportTickets => 'تیکت پشتیبانی';
@@ -1168,4 +1269,84 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get assistantTeaserAnswer =>
       'از تنظیمات یه روش اتصال دیگه رو امتحان کن و دوباره وصل شو. اگه باز درست نشد، تیم پشتیبانی بررسیش می‌کنه.';
+
+  @override
+  String get insightsTitleConnectedPassed => 'به VPN وصلی';
+
+  @override
+  String get insightsTitleConnectedFailed => 'به VPN وصل نیستی';
+
+  @override
+  String get insightsTitleDnsActivePassed => 'DNS فعاله';
+
+  @override
+  String get insightsTitleDnsActiveFailed => 'DNS غیرفعاله';
+
+  @override
+  String get insightsTitleNoDnsLeaksPassed => 'DNS نشت نمی‌کنه';
+
+  @override
+  String get insightsTitleNoDnsLeaksFailed => 'DNS داره نشت می‌کنه';
+
+  @override
+  String get insightsTitleLocationPassed => 'موقعیتت مخفیه';
+
+  @override
+  String get insightsTitleLocationFailed => 'موقعیتت معلومه';
+
+  @override
+  String get insightsTitleIpHiddenPassed => 'IPت مخفیه';
+
+  @override
+  String get insightsTitleIpHiddenFailed => 'IPت معلومه';
+
+  @override
+  String get confirm => 'تأیید';
+
+  @override
+  String assistantInLine(int position, num minutes) {
+    final intl.NumberFormat minutesNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return 'الان سؤال زیاده. نفر $position صفی، حدود $minutesString دقیقه دیگه نوبتت می‌شه. می‌تونی چت رو ببندی؛ جوابت همین‌جا می‌مونه.';
+  }
+
+  @override
+  String get assistantInLineFree =>
+      'سؤالای کاربرای پریمیوم زودتر جواب می‌گیرن.';
+
+  @override
+  String get networkStatusCut => 'اینترنت خارج الان قطعه، مشکل از گوشیت نیست';
+
+  @override
+  String get networkStatusOffline =>
+      'اینترنتت وصل نیست، وای‌فای یا دیتات رو چک کن';
+
+  @override
+  String get configFeedbackQuestion => 'این اتصال برات چطوره؟';
+
+  @override
+  String get configFeedbackLike => 'خوبه';
+
+  @override
+  String get configFeedbackDislike => 'خوب نیست';
+
+  @override
+  String get settingsConfigFeedback => 'نظرسنجی اتصال';
+
+  @override
+  String get slowConnectionOffer =>
+      'اتصالت کنده. کانفیگ بعدی رو امتحان کن، شاید سریع‌تر باشه.';
+
+  @override
+  String get deadConnectionOffer =>
+      'اتصالت از کار افتاده. کانفیگ بعدی رو امتحان کن.';
+
+  @override
+  String get slowConnectionNext => 'کانفیگ بعدی';
+
+  @override
+  String get slowConnectionNotNow => 'الان نه';
 }

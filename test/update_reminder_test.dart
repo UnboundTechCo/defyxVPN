@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/features/app_update/application/app_updater.dart';
 import 'package:defyx_vpn/features/app_update/domain/update_version.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/app_update/presentation/update_dialog_handler.dart';
@@ -5,6 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/fake_in_app_update_gateway.dart';
+
+/// A build without an in-app flow: Update opens the store page.
+AppUpdater storeLinkUpdater() => fakeAppUpdater(null, []);
 
 void main() {
   late AppLocalizations l10n;
@@ -52,7 +58,7 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    UpdateDialogHandler.startNewLaunch();
+    UpdateDialogHandler.startNewLaunch(updater: storeLinkUpdater);
   });
 
   testWidgets('no prompt shows nothing', (tester) async {
@@ -103,7 +109,7 @@ void main() {
     await checkUpdates(tester, UpdatePrompt.recommended);
     await dismiss(tester);
 
-    UpdateDialogHandler.startNewLaunch();
+    UpdateDialogHandler.startNewLaunch(updater: storeLinkUpdater);
     await checkUpdates(tester, UpdatePrompt.recommended);
     expect(find.text(l10n.updateAvailable), findsOneWidget);
     await dismiss(tester);
@@ -117,7 +123,7 @@ void main() {
     expect(find.text(l10n.updateAvailable), findsOneWidget);
     await dismiss(tester);
 
-    UpdateDialogHandler.startNewLaunch();
+    UpdateDialogHandler.startNewLaunch(updater: storeLinkUpdater);
     await checkUpdates(tester, UpdatePrompt.available);
     expect(find.text(l10n.updateAvailable), findsNothing);
   });

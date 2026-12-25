@@ -1,6 +1,5 @@
-// The first release after the refactor ships without the Defyx Assistant,
-// stories and Insights: none of them shows an entry point or does work in
-// the background.
+// A build that hides the Defyx Assistant, stories and Insights (the release
+// branch) shows no entry point for them and does no work in the background.
 
 import 'package:defyx_vpn/app/router/app_screen_provider.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/defyx_nav_item.dart';
@@ -26,9 +25,10 @@ final _overrides = [
 ];
 
 void main() {
-  setUp(AppFeatures.debugReset);
+  setUp(AppFeatures.debugDisableAll);
+  tearDown(AppFeatures.debugReset);
 
-  test('this build hides the assistant, stories and Insights', () {
+  test('the assistant, stories and Insights are hidden', () {
     expect(AppFeatures.assistant, isFalse);
     expect(AppFeatures.stories, isFalse);
     expect(AppFeatures.insights, isFalse);
@@ -78,7 +78,7 @@ void main() {
       premiumRouter(DefyxVPNRoutes.premium.route),
       loggedIn: false,
     );
-    expect(find.text('AI SUPPORT ASSISTANT'), findsNothing);
+    expect(find.text('PRIORITY AI SUPPORT'), findsNothing);
     expect(find.text('SUPPORT TICKETS'), findsNothing);
     expect(find.text('CONNECTION INSIGHTS'), findsNothing);
     expect(find.textContaining('AI assistant'), findsNothing);

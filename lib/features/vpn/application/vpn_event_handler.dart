@@ -1,11 +1,17 @@
+import 'dart:async';
+
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
 import 'package:defyx_vpn/features/connection_methods/application/group_provider.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/config_position_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/core_connection_quality.dart';
+import 'package:defyx_vpn/features/vpn/application/core_network_status.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_connection_flow.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_context.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_telemetry.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_tunnel_manager.dart';
+import 'package:defyx_vpn/features/vpn/domain/config_position.dart';
 
 /// Acts on each line of the core's progress events ("Data: ...").
 class VpnEventHandler {
@@ -33,6 +39,14 @@ class VpnEventHandler {
         _vpn.alertService.heartbeat();
       }
     }
+
+    final networkStatus = CoreNetworkStatus.fromMessage(msg);
+    if (networkStatus != null) {
+      _vpn.read(coreNetworkStatusProvider.notifier).state = networkStatus;
+      return;
+    }
+
+    if (_noteQuality(msg)) return;
 
     if (msg.startsWith("Data: Firebase ")) {
       final message = msg.replaceAll("Data: Firebase ", "");
@@ -66,13 +80,15 @@ class VpnEventHandler {
       groupNotifier.setGroupName(configLabel);
     }
 
+    _notePosition(msg);
+
     if (msg.startsWith("Data: Config Numbers: ")) {
       final configIndex = msg.replaceAll("Data: Config Numbers: ", "");
       _vpn.setConnectionTotalSteps(int.parse(configIndex));
     }
 
     if (msg.startsWith("Data: Token expired")) {
-      _onTokenExpired();
+      await _onTokenExpired();
     }
 
     if (msg.contains("VPN Service Destroyed")) {
@@ -80,16 +96,49 @@ class VpnEventHandler {
     }
   }
 
-  void _onTokenExpired() {
+  /// Keeps what the core found of the connection in use; true when [msg]
+  /// said nothing else. A new connection, or another config, isn't known.
+  bool _noteQuality(String msg) {
+    final quality = CoreConnectionQuality.fromMessage(msg);
+    final notifier = _vpn.read(coreConnectionQualityProvider.notifier);
+    if (quality != null) {
+      notifier.state = quality;
+      return true;
+    }
+    if (CoreConnectionQuality.startsAnew(msg)) {
+      notifier.state = CoreConnectionQuality.unknown;
+    }
+    return false;
+  }
+
+  /// Keeps the core's "Config item" and "Config history" reports, each
+  /// leaving what the other said.
+  void _notePosition(String msg) {
+    final notifier = _vpn.read(configPositionProvider.notifier);
+    final position = ConfigPosition.parse(msg);
+    if (position != null) {
+      notifier.state = notifier.state.copyWith(
+        item: position.item,
+        items: position.items,
+      );
+    }
+    final back = ConfigPosition.parseBack(msg);
+    if (back != null) notifier.state = notifier.state.copyWith(back: back);
+  }
+
+  Future<void> _onTokenExpired() async {
     if (!_tokenExpiry.shouldHandle(DateTime.now())) return;
     _vpn.crashReportingService.recordError(
       'Token expired signal received from native VPN engine',
       null,
       reason: 'TokenExpiredSignal',
     );
-    _vpn.read(authProvider.notifier).logout();
-    _vpn
-        .read(flowlineServiceProvider)
-        .saveFlowline(offlineMode: false, forceUpdate: true);
+    // A short-lived token is refreshed; only an older one signs out here.
+    await _vpn.read(authProvider.notifier).tokenRejected();
+    unawaited(
+      _vpn
+          .read(flowlineServiceProvider)
+          .saveFlowline(offlineMode: false, forceUpdate: true),
+    );
   }
 }

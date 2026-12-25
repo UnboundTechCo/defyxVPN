@@ -30,8 +30,10 @@ build_android() {
         echo -e "${GREEN}Building APKs for GitHub...${NC}"
         # Stop on a failed build: going on hid the error, and CI only failed
         # later, at attestation, with "Could not find subject".
-        flutter build apk --release || exit 1
-        flutter build apk --split-per-abi --release || exit 1
+        # -P sideload=true: these APKs install their own updates (see
+        # android/app/build.gradle.kts); the Play bundles above don't.
+        flutter build apk --release -P sideload=true || exit 1
+        flutter build apk --split-per-abi --release -P sideload=true || exit 1
         upload_android_crash_symbols
         
         # Get version for file renaming

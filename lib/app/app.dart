@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:defyx_vpn/app/app_frame.dart';
@@ -8,6 +9,7 @@ import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/insights/application/usage_recorder.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn.dart';
+import 'package:defyx_vpn/features/vpn/data/desktop/desktop_network_watch.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
 import 'package:defyx_vpn/core/l10n/language_provider.dart';
 import 'package:defyx_vpn/core/platform/haptics_provider.dart';
@@ -20,6 +22,8 @@ import 'package:defyx_vpn/core/platform/alert_service.dart';
 import 'package:defyx_vpn/app/bootstrap/crash_context.dart';
 import 'package:defyx_vpn/app/bootstrap/usage_count_trigger.dart';
 import 'package:defyx_vpn/app/shell/vpn_tile.dart';
+import 'package:defyx_vpn/app/router/toasts_follow_page.dart';
+import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:toastification/toastification.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
@@ -53,6 +57,7 @@ class _AppState extends ConsumerState<App> {
     // Native tray actions call back into Flutter over the VPN method channel.
     if (!kIsWeb && (Platform.isWindows || Platform.isLinux)) {
       DesktopPlatformHandler.initialize();
+      unawaited(DesktopNetworkWatch.start());
     }
     // Keeps crash reports' custom keys and log lines current.
     CrashContext.attach(ref);
@@ -63,6 +68,8 @@ class _AppState extends ConsumerState<App> {
     // Android's Quick Settings tile and the iOS and macOS Control Center
     // control: who is premium, and what they asked for.
     VpnTile.attach(ref);
+    // A toast goes with the page it came on.
+    ToastsFollowPage.attach(ref);
   }
 
   @override
@@ -120,11 +127,7 @@ class _AppState extends ConsumerState<App> {
     AppTheme.updateFontFamilyForLocale(languageState.language.locale);
 
     return ToastificationWrapper(
-      config: ToastificationConfig(
-        maxToastLimit: 1,
-        blockBackgroundInteraction: false,
-        applyMediaQueryViewInsets: true,
-      ),
+      config: ToastUtil.config,
       child: ScreenUtilInit(
         designSize: designSize,
         minTextAdapt: true,

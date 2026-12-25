@@ -2,7 +2,8 @@ import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/method_layout.dart';
 
 /// Where a connection method comes from. Sections show in this order, and
-/// DXcore tries the methods in the same order.
+/// DXcore tries them in the same order. The built-in methods it tries as they
+/// are listed once the user sorted them (`SettingsGroup.builtInSorted`).
 enum MethodSection { premium, market, builtIn, rewards }
 
 /// The flowline's `kind` values that aren't rewards. Any other kind (invite,

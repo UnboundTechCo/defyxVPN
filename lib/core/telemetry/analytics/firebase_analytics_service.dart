@@ -8,6 +8,9 @@ import 'package:flutter/foundation.dart';
 
 /// Usage statistics: the Firebase Analytics SDK on Android, iOS and macOS,
 /// DesktopAnalytics on Windows and Linux, which have no SDK.
+///
+/// A connection method in an event goes by its name in ReportedMethods: the
+/// title of a Premium or Market method is the user's plan or seller.
 class FirebaseAnalyticsService {
   FirebaseAnalyticsService._internal();
   static final FirebaseAnalyticsService _instance =
@@ -53,8 +56,10 @@ class FirebaseAnalyticsService {
   Future<void> logVpnConnectAttempt(String connectionMethod) =>
       _log('vpn_connect_attempt', {'connection_method': connectionMethod});
 
-  /// [trigger]: `attempt` (ends a `vpn_connect_attempt`), `next_config` or
-  /// `reconnect` (no attempt pending). See ConnectAttempt.
+  /// [trigger]: `attempt` (ends a `vpn_connect_attempt`), a move while
+  /// connected (`next_config`, `previous_config`, `next_group`,
+  /// `previous_group`) or `reconnect` (no attempt pending). See
+  /// ConnectAttempt.
   Future<void> logVpnConnected(
     String connectionMethod,
     String? server,
@@ -86,6 +91,16 @@ class FirebaseAnalyticsService {
 
   Future<void> logVpnDisconnected() => _log('vpn_disconnected');
 
+  /// The user's answer to "How's this connection?" for the configuration
+  /// labelled [connectionMethod].
+  Future<void> logConfigFeedback(
+    String connectionMethod, {
+    required bool liked,
+  }) => _log('config_feedback', {
+    'connection_method': connectionMethod,
+    'liked': liked ? 'yes' : 'no',
+  });
+
   Future<void> logConnectionMethodChanged(String newMethod) =>
       _log('connection_method_changed', {'method': newMethod});
 
@@ -111,8 +126,8 @@ class FirebaseAnalyticsService {
   // number (DXcore 6.6.5); from_memory says the config that connected was
   // one the core remembered working on this network (6.6.6). health is what
   // the core's health monitor found: a connection that stopped carrying
-  // traffic (dead), how long it had lasted and what recovered it, or one
-  // that answers slowly (throttled).
+  // traffic (dead) and how long it had lasted, or one that answers slowly
+  // (throttled).
   static const _coreEvents = <String, Set<String>>{
     'flowline': {'method', 'asn', 'asn_number', 'device'},
     'asn': {'method', 'asn', 'asn_number', 'device'},
@@ -125,7 +140,6 @@ class FirebaseAnalyticsService {
       'asn_number',
       'device',
       'connected_s',
-      'recovered_by',
       'check_ms',
     },
   };

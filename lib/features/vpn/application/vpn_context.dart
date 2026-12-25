@@ -4,6 +4,7 @@ import 'package:defyx_vpn/core/telemetry/analytics/firebase_analytics_service.da
 import 'package:defyx_vpn/core/telemetry/crash/crash_reporting_service.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flow_line_provider.dart';
 import 'package:defyx_vpn/features/connection_methods/application/group_provider.dart';
+import 'package:defyx_vpn/features/connection_methods/application/reported_methods_settings.dart';
 import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
 import 'package:defyx_vpn/features/logs/application/logs_provider.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
@@ -63,7 +64,9 @@ class VpnContext {
 
   SettingsNotifier get settings => read(settingsProvider.notifier);
 
-  String? get groupName => read(groupStateProvider).groupName;
+  /// The method in use, as statistics and crash reports may name it.
+  String reportedMethod() =>
+      read(settingsProvider).reportedMethod(read(groupStateProvider).groupName);
 
   Future<IVPNData> vpnData() => read(vpnDataProvider.future);
 
@@ -90,19 +93,17 @@ class VpnContext {
     read(pingProvider.notifier).state = await networkStatus.getPing();
   }
 
-  /// The connection method set in settings, or `auto`.
-  String connectionMethod() {
-    final pattern = settings.getPattern();
-    return pattern.isEmpty ? 'auto' : pattern;
-  }
+  /// The connection methods set in settings, or `auto`, as statistics and
+  /// crash reports may name them.
+  String reportedMethods() => read(settingsProvider).reportedMethods;
 
   /// Logs `vpn_connected` as soon as the connection is up, for the pending
   /// attempt or, with none, for a reconnect.
   void logConnected() {
     final ended = attempt.end();
     analyticsService.logVpnConnected(
-      connectionMethod(),
-      groupName,
+      reportedMethods(),
+      reportedMethod(),
       ended?.seconds ?? 0,
       trigger: ended?.trigger ?? ConnectAttempt.reconnect,
     );
@@ -115,8 +116,8 @@ class VpnContext {
     final ended = attempt.end();
     if (ended == null && !withoutAttempt) return;
     analyticsService.logVpnConnectionFailed(
-      connectionMethod(),
-      groupName ?? 'unknown',
+      reportedMethods(),
+      reportedMethod(),
       ended?.seconds ?? 0,
       reason: reason,
       trigger: ended?.trigger ?? ConnectAttempt.reconnect,

@@ -3,12 +3,12 @@ import 'package:flutter/foundation.dart';
 /// Features this build ships. Hidden ones keep their code but show no entry
 /// point, and do no background work for it.
 ///
-/// The first release after the refactor ships without the Defyx Assistant,
+/// dev ships every feature; the release branch hides the Defyx Assistant,
 /// stories and Insights.
 abstract final class AppFeatures {
-  static const bool _assistant = false;
-  static const bool _stories = false;
-  static const bool _insights = false;
+  static const bool _assistant = true;
+  static const bool _stories = true;
+  static const bool _insights = true;
 
   /// Lets a test turn a feature on or off.
   @visibleForTesting
@@ -33,6 +33,14 @@ abstract final class AppFeatures {
     debugAssistant = true;
     debugStories = true;
     debugInsights = true;
+  }
+
+  /// Hides every feature, as the release build does.
+  @visibleForTesting
+  static void debugDisableAll() {
+    debugAssistant = false;
+    debugStories = false;
+    debugInsights = false;
   }
 
   @visibleForTesting

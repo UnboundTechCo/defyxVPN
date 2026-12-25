@@ -13,7 +13,6 @@ class AppColors {
   static const Color bottomGradient = Color(0xFF585858);
 
   // Gradient Colors (Insights)
-  static const Color bottomGradientInsights = Color(0xFF1F614D);
 
   // Gradient Colors (Connected)
   static const Color middleGradientConnected = Color(0xFF1C443B);

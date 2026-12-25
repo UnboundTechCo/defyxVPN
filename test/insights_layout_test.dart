@@ -1,10 +1,11 @@
 // The Insights screen on every kind of screen the app runs on, in English
-// and in Persian: nothing overflows, the checks keep their side, and TV
-// (no history) shows only the headline, the shield and the checks.
+// and in Persian: nothing overflows, Persian mirrors the shield and checks,
+// and TV (no history) shows only the headline, the shield and the checks.
 import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/activity_chart.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/check_mark.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/check_row.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/security_checklist.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/security_shield.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/top_shares_card.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
@@ -52,7 +53,22 @@ void main() {
     }
   }
 
-  testWidgets('in Persian the shield and checks keep their sides', (
+  for (final status in [
+    ConnectionStatus.disconnected,
+    ConnectionStatus.loading,
+    ConnectionStatus.connected,
+  ]) {
+    testWidgets('the shield is centered on the checks (${status.name})', (
+      tester,
+    ) async {
+      await pumpInsights(tester, status: status, summary: weeks, settle: false);
+      final shield = tester.getCenter(find.byType(SecurityShield)).dy;
+      final checks = tester.getCenter(find.byType(SecurityChecklist)).dy;
+      expect(shield, closeTo(checks, 1));
+    });
+  }
+
+  testWidgets('in Persian the shield is on the right, the checks left', (
     tester,
   ) async {
     await pumpInsights(
@@ -64,11 +80,11 @@ void main() {
     final shield = tester.getRect(find.byType(SecurityShield));
     for (final row in tester.widgetList(find.byType(CheckRow))) {
       final at = find.byWidget(row);
-      expect(tester.getRect(at).left, greaterThan(shield.right));
-      // The circle leads, as in English.
+      expect(tester.getRect(at).right, lessThan(shield.left));
+      // The circle leads from the right.
       Rect part(Type type) =>
           tester.getRect(find.descendant(of: at, matching: find.byType(type)));
-      expect(part(CheckMark).right, lessThanOrEqualTo(part(Text).left));
+      expect(part(CheckMark).left, greaterThanOrEqualTo(part(Text).right));
     }
     expect(find.text('رفیق مطمئنته'), findsOneWidget);
   });

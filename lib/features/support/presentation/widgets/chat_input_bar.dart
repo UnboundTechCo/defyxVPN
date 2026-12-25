@@ -8,8 +8,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 /// The server's limit on one message.
 const maxChatMessage = 1000;
 
-/// The text field and send button. [onSend] returns whether the text went:
-/// the field is cleared at once and filled again when it did not.
+/// The text field and send button, as tall as each other on one line; the
+/// field grows upward and the button stays at its foot. [onSend] returns
+/// whether the text went: the field is cleared at once and filled again
+/// when it did not.
 class ChatInputBar extends StatefulWidget {
   const ChatInputBar({super.key, required this.canSend, required this.onSend});
 
@@ -47,6 +49,11 @@ class _ChatInputBarState extends State<ChatInputBar> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final ready = widget.canSend && _controller.text.trim().isNotEmpty;
+    // The field draws its border around its content, not around a minimum
+    // height, so its padding makes one line exactly the button's height.
+    final fontSize = 13.sp;
+    final lineHeight = MediaQuery.textScalerOf(context).scale(fontSize) * _line;
+    final padding = ((ChatSendButton.size - lineHeight) / 2).clamp(4.0, 40.0);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -57,18 +64,29 @@ class _ChatInputBarState extends State<ChatInputBar> {
             minLines: 1,
             maxLines: 4,
             textInputAction: TextInputAction.newline,
+            textAlignVertical: TextAlignVertical.center,
             inputFormatters: [LengthLimitingTextInputFormatter(maxChatMessage)],
-            style: TextStyle(color: ChatColors.ink, fontSize: 13.sp),
+            style: TextStyle(
+              color: ChatColors.ink,
+              fontSize: fontSize,
+              height: _line,
+            ),
             cursorColor: ChatColors.ink,
             decoration: InputDecoration(
               hintText: l10n.assistantInputHint,
-              hintStyle: TextStyle(color: ChatColors.inkMuted, fontSize: 13.sp),
+              // One line, like the empty field: a long hint ends in "…".
+              hintMaxLines: 1,
+              hintStyle: TextStyle(
+                color: ChatColors.inkMuted,
+                fontSize: fontSize,
+                height: _line,
+              ),
               filled: true,
               fillColor: ChatColors.field,
               isDense: true,
               contentPadding: EdgeInsets.symmetric(
                 horizontal: 16.w,
-                vertical: 13.h,
+                vertical: padding,
               ),
               enabledBorder: _edge(ChatColors.line),
               focusedBorder: _edge(ChatColors.ink.withValues(alpha: 0.7)),
@@ -80,6 +98,9 @@ class _ChatInputBarState extends State<ChatInputBar> {
       ],
     );
   }
+
+  /// The text's line height, fixed so the field's height can be worked out.
+  static const _line = 1.3;
 
   OutlineInputBorder _edge(Color color) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(22.r),

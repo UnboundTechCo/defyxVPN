@@ -20,6 +20,8 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+enum _SignIn { password, apple }
+
 class PremiumLogin extends StatefulWidget {
   final WidgetRef ref;
   final VoidCallback navigateToLoginByCode;
@@ -39,7 +41,8 @@ class _PremiumLoginState extends State<PremiumLogin> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
-  bool isSubmitting = false;
+  /// The sign-in under way: only its button spins, the others are disabled.
+  _SignIn? _pending;
 
   @override
   void dispose() {
@@ -54,33 +57,31 @@ class _PremiumLoginState extends State<PremiumLogin> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     try {
-      setState(() => isSubmitting = true);
+      setState(() => _pending = _SignIn.password);
 
       final email = _emailController.text.trim();
       final password = _passwordController.text;
 
       final device = await Register(ref: widget.ref).describeDevice();
-      final token = await VpnPorts.login.login(email, password, device);
+      final tokens = await VpnPorts.login.login(email, password, device);
 
-      if (token.isEmpty) {
+      if (tokens.accessToken.isEmpty) {
         ToastUtil.showToast(l10n.loginFailed);
         return;
       }
 
-      await widget.ref.read(authProvider.notifier).login(email, token);
+      await widget.ref.read(authProvider.notifier).login(email, tokens);
 
       await widget.ref
           .read(flowlineServiceProvider)
           .saveFlowline(offlineMode: false, forceUpdate: true);
-
-      ToastUtil.showToast(l10n.loginSuccess);
 
       if (mounted) Navigator.of(context).pop();
     } catch (e, stack) {
       AppLog.error('$e\n$stack');
       ToastUtil.showToast(errorMessage(e, l10n.loginFailed));
     } finally {
-      if (mounted) setState(() => isSubmitting = false);
+      if (mounted) setState(() => _pending = null);
     }
   }
 
@@ -102,15 +103,12 @@ class _PremiumLoginState extends State<PremiumLogin> {
     );
   }
 
-  void _openLoginByCodeDialog() {
-    widget.navigateToLoginByCode();
-  }
-
   Future<void> _loginByApple() async {
     final register = Register(ref: widget.ref);
-    setState(() => isSubmitting = true);
+    setState(() => _pending = _SignIn.apple);
     await register.registerByApple();
-    setState(() => isSubmitting = false);
+    // Signed in, the account page has taken this form's place.
+    if (mounted) setState(() => _pending = null);
   }
 
   @override
@@ -162,7 +160,8 @@ class _PremiumLoginState extends State<PremiumLogin> {
                   onPressed: _submitLoginData,
                   size: AppButtonSize.medium,
                   variant: AppButtonVariant.primary,
-                  isLoading: isSubmitting,
+                  isLoading: _pending == _SignIn.password,
+                  isDisabled: _pending == _SignIn.apple,
                 ),
                 if (isApple) ...[
                   SizedBox(height: 10.h),
@@ -171,16 +170,17 @@ class _PremiumLoginState extends State<PremiumLogin> {
                     onPressed: _loginByApple,
                     size: AppButtonSize.medium,
                     variant: AppButtonVariant.blue,
-                    isLoading: isSubmitting,
+                    isLoading: _pending == _SignIn.apple,
+                    isDisabled: _pending == _SignIn.password,
                   ),
                 ],
                 SizedBox(height: 10.h),
                 AppButton(
                   label: l10n.easyLogin,
-                  onPressed: _openLoginByCodeDialog,
+                  onPressed: widget.navigateToLoginByCode,
                   size: AppButtonSize.medium,
                   variant: AppButtonVariant.tertiary,
-                  isLoading: isSubmitting,
+                  isDisabled: _pending != null,
                 ),
                 SizedBox(height: 24.h),
                 PremiumSignUpRow(onSignUp: _openSignUpPage),

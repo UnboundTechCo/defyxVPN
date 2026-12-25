@@ -1,4 +1,5 @@
 import 'package:defyx_vpn/features/connection_methods/application/flowline_settings_merger.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/built_in_order.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/method_layout.dart';
 import 'package:defyx_vpn/features/settings/application/settings_factory.dart';
 import 'package:defyx_vpn/features/settings/application/settings_text.dart';
@@ -30,7 +31,7 @@ SettingsGroup defaultConnectionMethodGroup(
     connectionItems: defaultConnectionMethods(flowline),
     destinationTitle: text.destinationTitle,
   );
-  return saved == null ? group : group.copyWith(expanded: saved.expanded);
+  return group.copyWith(expanded: saved?.expanded, builtInSorted: false);
 }
 
 /// The [saved] connection method group brought up to date with [flowline].
@@ -58,10 +59,34 @@ SettingsGroup syncedConnectionMethodGroup(
     );
   }
 
-  return saved.copyWith(
+  final synced = saved.copyWith(
     title: text.connectionMethodTitle,
     items: [...methods, ...navigationItems],
     disabledPlans: MethodLayout.liveDisabledPlans(methods, saved.disabledPlans),
+    builtInSorted:
+        saved.builtInSorted ??
+        builtInSeemSorted(methods, defaultConnectionMethods(flowline)),
+  );
+  return withMethodsToTry(synced, flowline);
+}
+
+/// [group] as it is while it leaves DXcore a method to try. When it leaves
+/// none, the methods [flowline] switches on by default are on again: say
+/// every free method was off and Premium's are gone after signing out.
+SettingsGroup withMethodsToTry(SettingsGroup group, List<dynamic> flowline) {
+  if (activeConnectionMethods(group).isNotEmpty) return group;
+  final onByDefault = {
+    for (final item in defaultConnectionMethods(flowline))
+      if (item.isEnabled) item.title,
+  };
+  return group.copyWith(
+    items: [
+      for (final item in group.items)
+        item.itemType != SettingsItemType.navigation &&
+                onByDefault.contains(item.title)
+            ? item.copyWith(isEnabled: true)
+            : item,
+    ],
   );
 }
 

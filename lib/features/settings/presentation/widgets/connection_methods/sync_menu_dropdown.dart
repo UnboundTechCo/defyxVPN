@@ -1,5 +1,4 @@
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
-import 'package:defyx_vpn/core/theme/app_icons.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/shared/widgets/quick_menu_item.dart';
@@ -8,7 +7,7 @@ import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/flowline_file_import.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/sync_menu_label.dart';
 
 class SyncMenuDropdown extends ConsumerStatefulWidget {
   const SyncMenuDropdown({super.key});
@@ -106,6 +105,7 @@ class _SyncMenuDropdownState extends ConsumerState<SyncMenuDropdown>
             children: [
               QuickMenuItem(
                 topBorderRadius: true,
+                bottomBorderRadius: true,
                 focusNode: _firstItemFocusNode,
                 title: AppLocalizations.of(context).updateMethods,
                 titleStyle: TextStyle(
@@ -134,27 +134,6 @@ class _SyncMenuDropdownState extends ConsumerState<SyncMenuDropdown>
                     forceUpdate: true,
                   );
                   await settings.updateSettingsBasedOnFlowLine();
-                },
-              ),
-              Divider(
-                height: 1.h,
-                thickness: 1,
-                color: const Color(0x8080808C),
-              ),
-              QuickMenuItem(
-                title: AppLocalizations.of(context).importConfig,
-                titleStyle: TextStyle(
-                  fontSize: 16.sp,
-                  color: Colors.black,
-                  fontWeight: FontWeight.w500,
-                ),
-                icon: AppIcons.importConfig(width: 20, height: 20),
-                onTap: () {
-                  // Read before the picker opens; this widget can be gone by
-                  // the time it returns.
-                  final flowline = ref.read(flowlineServiceProvider);
-                  importFlowlineFile(flowline);
-                  _closeMenu();
                 },
               ),
             ],

@@ -11,7 +11,7 @@ CI.
 | --- | --- | --- | --- |
 | Release a New Version | `release-new-version.yml` | Manual, on `release` or `pre-release` | Bumps `pubspec.yaml`; on `release` opens a pull request, on `pre-release` pushes and starts `build.yml` with publish on |
 | Build (orchestrator) | `build.yml` | Push to `release` or `pre-release`, or manual | Checks the DXcore lock, builds every platform, publishes (pre-releases to testers only) |
-| Update DXcore lock | `update-dxcore-lock.yml` | Called by `build.yml`, or manual (pick `into`: `pre-release` or `release`) | Pins the newest DXcore release through a pull request into that branch |
+| Update DXcore lock | `update-dxcore-lock.yml` | Called by `build.yml`, or manual (pick `into`: `pre-release` or `release`) | Pins the newest DXcore that branch takes (on `pre-release` pre-releases too) through a pull request into it |
 | Android | `android.yml` | Called by `build.yml` | Play AABs (phone + TV) and GitHub APKs |
 | iOS | `ios.yml` | Called by `build.yml` | Signed IPA, optional TestFlight upload |
 | macOS | `macos.yml` | Called by `build.yml` | Signed `.pkg`, optional TestFlight upload |
@@ -22,7 +22,7 @@ CI.
 | Snap Store | `snap-store.yml` | Called by `build.yml` when it publishes | Uploads the snap: pre-releases to `beta`, releases to `candidate` |
 | TestFlight | `testflight.yml` | Called by `build.yml` when it publishes, once for iOS and once for macOS | Uploads the IPA or `.pkg` to TestFlight |
 | Report failure | `report-failure.yml` | Called by `build.yml` when a run on `release` or `pre-release` fails | Posts the failed jobs to Telegram |
-| GitHub release | `github-release.yml` | Called by `build.yml` on `release` | Publishes the GitHub release as a pre-release (not latest) with the APKs, Windows and Linux files |
+| GitHub release | `github-release.yml` | Called by `build.yml` when it publishes | Puts the APKs, Windows and Linux files on the GitHub release: published as a pre-release (not latest) on `release`, a draft on `pre-release` |
 | Telegram | `telegram.yml` | Called by `build.yml` | Posts the build files to the Telegram channel |
 
 Repository housekeeping outside Actions: `.github/dependabot.yml` (monthly
@@ -70,7 +70,7 @@ it behaves as if `publish` were on.
 | --- | --- | --- |
 | android, windows, linux | lock is current | never themselves; they only produce artifacts |
 | ios, macos | lock is current | `publish` (or push) **and** the version tag is new → TestFlight |
-| windows-store | lock is current | `publish` (or push) **and** the version tag is new → Partner Center |
+| windows-store | lock is current | never itself; `promote.yml` sends its package to Partner Center |
 | snap | lock is current | never itself; `snap-store` uploads it: `candidate` from `release`, `beta` from `pre-release`. Moving it on to `stable` is done in the Snapcraft dashboard |
 | release | `publish` (or push) | new tag → tag, GitHub release published as a pre-release (not latest), Play internal release (live). Existing tag → replaces the pre-release's assets until it is promoted |
 | release-to-telegram | `publish` (or push) **and** tag is new | always, when it runs |
@@ -86,7 +86,8 @@ publishes only when, checked in this order and before anything is tagged:
 2. its build number (`+N`) is above the build of the newest release tag and
    of the newest pre-release tag. Google Play and TestFlight refuse a build
    number they have seen, and the two tracks share them;
-3. `.github/dxcore.lock` pins the newest DXcore release. If it doesn't, the
+3. `.github/dxcore.lock` pins the newest DXcore that branch takes (see
+   [DXcore lock](#dxcore-lock)). If it doesn't, the
    `dxcore-lock` job opens a pull request pinning it into that branch (see
    [DXcore lock](#dxcore-lock)).
 
@@ -108,17 +109,23 @@ version) and the run publishes to:
 
 | Destination | As |
 | --- | --- |
-| Google Play | `internal` (phone) and `tv:internal`, rolled out live (`status: completed`), as on `release` |
+| Google Play | `internal` (phone) and `tv:internal`, rolled out live (`status: completed`), as on `release`, also while Play reviews a production release (a warning says Play may start that review again) |
 | TestFlight | iOS and macOS builds, for testers; nothing is submitted for review |
 | Snap Store | the `beta` channel (`snap install defyx-vpn --beta`) |
 | Telegram | the usual post, with the version as `vX.Y.Z-pre.<n> (pre-release for testers)` |
+| GitHub release | a draft with the APKs, Windows and Linux files, which only the team sees. It keeps the files, as a run's own are deleted after a day |
 
-Neither GitHub releases nor the Microsoft Store get a pre-release. A push that doesn't qualify
+The Microsoft Store gets no pre-release. The Releases page of the admin
+panel sends a pre-release on to the beta testers and publishes its draft
+(see "Promoting a release to the stores"). A push that doesn't qualify
 builds nothing and publishes nothing; the run's summary says which rule
 held it back. Run workflow on `pre-release` still builds such a commit, so
 a build can be had on demand. To publish the next pre-release, run
 **Release a New Version** on `pre-release` with bump `build` (or `patch`,
-`minor`, `major` once the version has been released). It raises the `+N`
+`minor`, `major` once the version has been released). When a release made
+on `release` is newer than `pre-release`'s version, it raises from that
+release instead (6.6.1 with `patch` after v6.6.2 gives 6.6.3), and `build`
+asks for a bigger bump. It raises the `+N`
 past every published build, pushes to `pre-release` and starts `build.yml`
 with `publish` ticked. Raising it by hand and pushing works too.
 
@@ -140,6 +147,40 @@ Once testers are happy, a pre-release becomes a release:
    v6.3.0-pre.1 (build 355). Merging its pull request publishes the release.
 3. Merge `release` into `dev`.
 
+## Promoting a release to the stores
+
+`promote.yml` moves a release that `build.yml` has built to the stores' users.
+It is started from the admin panel or by hand, always on `main`, and builds
+nothing:
+
+| Destination | What it does |
+| --- | --- |
+| `play_phone`, `play_tv` | Puts the build on a Play track, both in one submission. The share is the phone's; TV goes to everyone |
+| `ios`, `macos` | Creates the App Store version from the TestFlight build and submits it for review |
+| `microsoft` | Runs `build.yml` with `from-run` and `only: microsoft-store`. The run's artifacts must not have expired |
+| `play_phone_beta`, `play_tv_beta` | Puts the build on Play's open testing track (`beta`, `tv:beta`), for all its testers. TV is a destination of its own because its review takes long, and Play accepts nothing else while it reviews |
+| `testflight_ios`, `testflight_macos` | Writes "What to Test", submits the TestFlight build to Apple's beta review if it needs one, and offers it to every external group. At least one must exist in App Store Connect |
+| `github_beta` | For a pre-release only, after the stores: publishes its draft as a GitHub pre-release, never as the latest release |
+| `github` | Makes the GitHub pre-release the latest release, only when every file the apps update themselves from is uploaded with its SHA-256 (`self_update_files.mjs`): defyxAPI offers the latest release to every GitHub build |
+
+A release (`vX.Y.Z`, its commit on the `release` branch) can be promoted to
+the beta destinations and on to production. A pre-release (`vX.Y.Z-pre.N`, on
+the `pre-release` branch) goes to the beta destinations only, never to
+production (`promotion_rules.mjs`).
+
+`action` is `status` (changes nothing), `promote`, `rollout` or `halt`. Every
+run leaves `store-status.json`. Repeating one is safe: `promote` skips a store
+that already has the build in review or live. Reads are repeated after a
+temporary store error (429 or 5xx), changes never. Play changes are sent
+with `changesInReviewBehavior=ERROR_IF_IN_REVIEW`, so they never cancel a
+review. `build.yml` checks for one before it uploads to the testers: a
+release then waits (re-run its Play jobs once the review is done), a
+pre-release goes to its testers anyway with a warning, since Play may start
+that review again (`review_guard.mjs`).
+
+The scripts and their tests are in `.github/scripts/stores`. Inputs, logs and
+results are public: versions, tracks, states and notes only.
+
 ## DXcore lock
 
 The VPN core (DXcore) comes as prebuilt release assets from the private repo
@@ -155,14 +196,28 @@ DXcore-windows.zip=<sha256>
 DXcore-macos.zip=<sha256>   # optional
 ```
 
+Each branch takes its own DXcore:
+
+- `pre-release` takes the newest DXcore release or pre-release. DXcore
+  publishes a pre-release, `rX.Y.Z-pre.N`, for every push to its own
+  `pre-release` branch, so testers get a new core first. A release counts as
+  newer than the pre-releases of its own version: `r7.1.1` after
+  `r7.1.1-pre.3`.
+- `release` takes the newest DXcore release (`rX.Y.Z`) only, never a
+  pre-release. When a pre-release is promoted with a DXcore pre-release in
+  its lock, release opens a pull request pinning that version's DXcore
+  release; if DXcore hasn't released it yet, the run fails and says so,
+  rather than pin an older core than testers had.
+
 Never edit it by hand. Two ways to change it:
 
 - **Update DXcore lock** (`update-dxcore-lock.yml`). It pins into one
   branch, `into`: `pre-release` (the default) or `release`. It checks out
-  that branch and compares its lock with the latest DXcore release:
+  that branch and compares its lock with the newest DXcore that branch
+  takes:
   - same tag and all four required hashes present → `build=true`, nothing
     to do;
-  - a newer release → runs `scripts/update_dxcore_lock.sh`, pushes branch
+  - a newer build → runs `scripts/update_dxcore_lock.sh`, pushes branch
     `dxcore-lock/<tag>-into-<into>`, opens (or updates) a PR into that
     branch with a compare link, and returns `build=false`;
   - any error → the run fails.
@@ -203,6 +258,8 @@ Under `.github/actions`:
   (`writer.js`). Windows gets the public values plus only the desktop
   Firebase keys; every other platform also gets the AdMob and mobile Firebase
   keys.
+  The secrets reach `writer.js` through temporary files, because together
+  they are over Linux's 128 KB limit for one environment variable.
 - **`linux-flutter-setup`**: Flutter, `.env`, DXcore and the apt packages
   of a Linux build, with `appBuildType` set to the given build type. Shared by
   `linux.yml` (`github`) and `snap.yml` (`snapStore`).
