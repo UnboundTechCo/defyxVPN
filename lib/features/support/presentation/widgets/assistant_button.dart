@@ -54,11 +54,10 @@ class AssistantHint extends StatelessWidget {
           borderRadius: BorderRadius.circular(
             21.r,
           ).copyWith(bottomRight: Radius.zero),
-          tint: 0.06,
-          shade: 0.3,
+          tint: 0.2,
           blur: 16,
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 13.w),
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 11.5.w),
             child: Text(
               AppLocalizations.of(context).assistantHint,
               style: TextStyle(color: Colors.white, fontSize: 13.sp),
