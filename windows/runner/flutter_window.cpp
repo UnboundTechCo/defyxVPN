@@ -91,10 +91,11 @@ void FlutterWindow::OnDestroy() {
     system_tray_->Cleanup();
   }
 
-  // Each of these uses the next one.
   flutter_controller_ = nullptr;
-  vpn_channel_handler_ = nullptr;
-  system_tray_ = nullptr;
+  // Not destroyed, as the process ends next: threads of the handler may still
+  // wait for the core, and then use it and the tray.
+  static_cast<void>(vpn_channel_handler_.release());
+  static_cast<void>(system_tray_.release());
 
   Win32Window::OnDestroy();
 }
