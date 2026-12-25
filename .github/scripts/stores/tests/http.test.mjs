@@ -28,7 +28,7 @@ test('a read gives up in the end', async () => {
 test('a change is never repeated, nor a read that was refused', async () => {
   for (const [method, status] of [['POST', 503], ['PUT', 503], ['PATCH', 503], ['DELETE', 503], ['GET', 403], ['GET', 404]]) {
     const { client, seen } = clientFor(status)
-    await assert.rejects(client(method, '/a'), { status, reason: 'WHY' })
+    await assert.rejects(client(method, '/a'), { status, code: 'FAILED', reason: 'WHY' })
     assert.equal(seen.requests, 1, `${method} ${status}`)
   }
 })

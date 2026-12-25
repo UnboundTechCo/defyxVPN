@@ -47,6 +47,7 @@ export const jsonClient = (store, base, headers, fetcher = fetch, wait = sleep) 
     const code = errorCode(data)
     const error = new StoreError(`${store} ${response.status}${code ? ` ${code}` : ''} (${method})`)
     error.status = response.status
+    error.code = code
     error.reason = data?.error?.details?.find((detail) => detail.reason)?.reason
     throw error
   }
