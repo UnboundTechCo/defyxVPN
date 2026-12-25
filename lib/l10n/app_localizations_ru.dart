@@ -484,8 +484,12 @@ class AppLocalizationsRu extends AppLocalizations {
       'Вы в настоящее время вошли в систему с адресом электронной почты';
 
   @override
-  String get signedInAsGuest =>
-      'Вы в настоящее время вошли в систему с гостевой учётной записью.';
+  String signedInAsGuest(String account) {
+    return 'Вы в настоящее время вошли в систему с $account.';
+  }
+
+  @override
+  String get guestAccount => 'гостевой учётной записью';
 
   @override
   String get premiumImportDescription =>

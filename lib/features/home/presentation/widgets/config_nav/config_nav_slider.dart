@@ -1,15 +1,15 @@
-import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_labels.dart';
-import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_parts.dart';
+import 'package:defyx_vpn/features/home/application/config_nav_provider.dart';
+import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_rail.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_stops.dart';
 import 'package:defyx_vpn/features/vpn/domain/config_move.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// The config navigator's words, track and thumb. The thumb is dragged to a
-/// stop (ConfigNavStops) and let go. A tap, or OK on a remote, is the next
+/// stop (ConfigNavStops) and let go; on the way onward a bubble over it
+/// counts the configs or the groups. A tap, or OK on a remote, is the next
 /// config and holding OK the next group; screen readers get every move as
 /// an action. While a move starts the thumb waits at its stop, spinning; if
 /// the core refuses it, the thumb goes home.
@@ -19,15 +19,21 @@ class ConfigNavSlider extends StatefulWidget {
     required this.canGoBack,
     required this.onMove,
     required this.textDirection,
+    this.config,
+    this.group,
   });
 
   final bool canGoBack;
+
+  /// What the bubble says on the way to the next config and group.
+  final ConfigNavCount? config;
+  final ConfigNavCount? group;
   final Future<bool> Function(ConfigMove move) onMove;
 
   /// The locale's, for the words.
   final TextDirection textDirection;
 
-  static double get height => 52.r;
+  static double get height => ConfigNavRail.height;
 
   @override
   State<ConfigNavSlider> createState() => _ConfigNavSliderState();
@@ -44,11 +50,9 @@ class _ConfigNavSliderState extends State<ConfigNavSlider>
   );
   double _travel = 1;
   bool _busy = false;
+  bool _dragging = false;
 
   ConfigNavStops get _stops => ConfigNavStops(canGoBack: widget.canGoBack);
-  double get _thumbWidth => 64.r;
-  double get _thumbHeight => 26.r;
-  double get _trackCenter => 31.r;
 
   @override
   void didUpdateWidget(ConfigNavSlider oldWidget) {
@@ -66,12 +70,14 @@ class _ConfigNavSliderState extends State<ConfigNavSlider>
 
   void _onDragUpdate(DragUpdateDetails details) {
     if (_busy) return;
+    if (!_dragging) setState(() => _dragging = true);
     final delta = (details.primaryDelta ?? 0) / _travel;
     _progress.value = (_progress.value + delta).clamp(0.0, 1.0);
   }
 
   void _onDragEnd(DragEndDetails details) {
     if (_busy) return;
+    setState(() => _dragging = false);
     final velocity = details.primaryVelocity ?? 0;
     final fling = velocity.abs() > _flingVelocity ? velocity.sign.toInt() : 0;
     final stop = _stops.settle(_progress.value, fling: fling);
@@ -92,6 +98,14 @@ class _ConfigNavSliderState extends State<ConfigNavSlider>
     if (!mounted || moving) return;
     await _progress.animateTo(_stops.home, curve: Curves.easeOut);
     if (mounted) setState(() => _busy = false);
+  }
+
+  /// What the bubble counts now: nothing unless the thumb is dragged onward.
+  ConfigNavCount? _count() {
+    if (!_dragging || _progress.value <= _stops.home) return null;
+    return _stops.settle(_progress.value).move == ConfigMove.nextGroup
+        ? widget.group
+        : widget.config;
   }
 
   static String _name(AppLocalizations l10n, ConfigMove move) => switch (move) {
@@ -123,54 +137,31 @@ class _ConfigNavSliderState extends State<ConfigNavSlider>
       child: TvFocusable(
         onTap: () => _make(ConfigMove.nextConfig),
         onSelectLongPress: () => _make(ConfigMove.nextGroup),
-        borderRadius: BorderRadius.circular(_thumbHeight / 2),
+        borderRadius: BorderRadius.circular(ConfigNavRail.thumbHeight / 2),
         child: GestureDetector(
           onHorizontalDragUpdate: _onDragUpdate,
           onHorizontalDragEnd: _onDragEnd,
           child: SizedBox(
             height: ConfigNavSlider.height,
-            child: LayoutBuilder(builder: _buildTrack),
+            child: LayoutBuilder(builder: _buildRail),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildTrack(BuildContext context, BoxConstraints constraints) {
-    _travel = (constraints.maxWidth - _thumbWidth).clamp(1.0, double.infinity);
-    return Stack(
-      children: [
-        // Clear of the thumb's top (18), which passes under the words.
-        Positioned(
-          top: 7.r,
-          left: 0,
-          right: 0,
-          child: ConfigNavLabels(
-            canGoBack: widget.canGoBack,
-            textDirection: widget.textDirection,
-          ),
-        ),
-        Positioned(
-          top: _trackCenter - 3.r,
-          left: 0,
-          right: 0,
-          child: ConfigNavTrack(canGoBack: widget.canGoBack),
-        ),
-        AnimatedBuilder(
-          animation: _progress,
-          builder: (context, child) => Positioned(
-            left: _progress.value * _travel,
-            top: _trackCenter - _thumbHeight / 2,
-            child: child!,
-          ),
-          child: ConfigNavThumb(
-            width: _thumbWidth,
-            height: _thumbHeight,
-            canGoBack: widget.canGoBack,
-            busy: _busy,
-          ),
-        ),
-      ],
+  Widget _buildRail(BuildContext context, BoxConstraints constraints) {
+    _travel = (constraints.maxWidth - ConfigNavRail.thumbWidth).clamp(
+      1.0,
+      double.infinity,
+    );
+    return ConfigNavRail(
+      stops: _stops,
+      progress: _progress,
+      travel: _travel,
+      busy: _busy,
+      count: _count,
+      textDirection: widget.textDirection,
     );
   }
 }

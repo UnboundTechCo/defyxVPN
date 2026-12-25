@@ -31,13 +31,13 @@ void main() {
     await tester.tap(find.byType(ConfigNavSlider));
     await configNavFrames(tester);
     expect(moves, [ConfigMove.nextConfig]);
-    expect(configNavThumbAt(tester), closeTo(configNavTravel * 0.75, 1));
+    expect(configNavThumbAt(tester), closeTo(configNavTravel * 2 / 3, 1));
 
     answer.complete(false);
     await tester.pumpAndSettle();
 
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(configNavThumbAt(tester), closeTo(configNavTravel / 2, 1));
+    expect(configNavThumbAt(tester), closeTo(configNavTravel / 3, 1));
   });
 
   testWidgets('OK is the next config and holding OK the next group', (
@@ -78,10 +78,7 @@ void main() {
     final actions = node.getSemanticsData().customSemanticsActionIds!.map(
       (id) => CustomSemanticsAction.getAction(id)!.label,
     );
-    expect(
-      actions,
-      unorderedEquals(['Previous group', 'Previous config', 'Next group']),
-    );
+    expect(actions, unorderedEquals(['Previous config', 'Next group']));
     semantics.dispose();
   });
 
@@ -105,7 +102,7 @@ void main() {
     expect(previous.center.dx, lessThan(slider.center.dx));
     expect(group.center.dx, greaterThan(slider.center.dx));
 
-    await configNavSlide(tester, 0.5);
+    await configNavSlide(tester, 2 / 3);
     expect(moves, [ConfigMove.nextGroup]);
   });
 }

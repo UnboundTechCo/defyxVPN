@@ -474,7 +474,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get signedInAs => 'ایمیلی که با اون وارد شدی:';
 
   @override
-  String get signedInAsGuest => 'الان با حساب مهمان وارد شدی.';
+  String signedInAsGuest(String account) {
+    return 'الان با $account وارد شدی.';
+  }
+
+  @override
+  String get guestAccount => 'حساب مهمان';
 
   @override
   String get premiumImportDescription =>

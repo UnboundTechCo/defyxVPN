@@ -1,3 +1,5 @@
+import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_stops.dart';
+import 'package:defyx_vpn/features/vpn/domain/config_move.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -5,53 +7,66 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 abstract final class ConfigNavColors {
   static const panel = Color(0x40000000);
   static const track = Color(0x1AFFFFFF);
-  static const endZone = Color(0x54FFFFFF);
+  static const configZone = Color(0x33FFFFFF);
+  static const groupZone = Color(0x54FFFFFF);
   static const thumb = Color(0xFF203332);
   static const action = Color(0xFFB2FFB9);
   static const quiet = Color(0x99FFFFFF);
-
-  /// A move that can't be made here: PRV at the first config.
-  static const off = Color(0x4DFFFFFF);
 }
 
-/// The thin track, lighter at each end where sliding makes a group move:
-/// the end always, the start when there is somewhere to go back to.
+/// The thin track, its colours showing where to let the thumb go: lighter
+/// over the zones of a config move, lightest over the next group's.
 class ConfigNavTrack extends StatelessWidget {
-  const ConfigNavTrack({super.key, required this.canGoBack});
+  const ConfigNavTrack({
+    super.key,
+    required this.stops,
+    required this.thumbWidth,
+  });
 
-  final bool canGoBack;
+  final ConfigNavStops stops;
 
-  /// The share of the track at each end that the group zones take.
-  static const endZone = 0.2;
+  /// The thumb's middle, which the zones are for, stays half of it clear of
+  /// each end of the track.
+  final double thumbWidth;
+
+  static Color _colorOf(ConfigMove move) => switch (move) {
+    ConfigMove.nextConfig ||
+    ConfigMove.previousConfig => ConfigNavColors.configZone,
+    ConfigMove.nextGroup ||
+    ConfigMove.previousGroup => ConfigNavColors.groupZone,
+  };
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(3.r);
-    Widget zone(Alignment alignment) => Align(
-      alignment: alignment,
-      child: FractionallySizedBox(
-        widthFactor: endZone,
-        heightFactor: 1,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: ConfigNavColors.endZone,
-            borderRadius: radius,
-          ),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(3.r),
+      child: SizedBox(
+        height: 6.r,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final travel = width - thumbWidth;
+            // The outer zones reach the ends of the track.
+            double left(double at) =>
+                at == 0 ? 0 : at * travel + thumbWidth / 2;
+            double right(double at) => at == 1 ? 0 : width - left(at);
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                const ColoredBox(color: ConfigNavColors.track),
+                for (final zone in stops.zones)
+                  Positioned(
+                    key: ValueKey(zone.move),
+                    left: left(zone.from),
+                    right: right(zone.to),
+                    top: 0,
+                    bottom: 0,
+                    child: ColoredBox(color: _colorOf(zone.move)),
+                  ),
+              ],
+            );
+          },
         ),
-      ),
-    );
-    return Container(
-      height: 6.r,
-      decoration: BoxDecoration(
-        color: ConfigNavColors.track,
-        borderRadius: radius,
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (canGoBack) zone(Alignment.centerLeft),
-          zone(Alignment.centerRight),
-        ],
       ),
     );
   }

@@ -1,5 +1,5 @@
-// The account page: sign-out asked in a toast, and Delete account at the
-// foot.
+// The account page: a guest account named in bold, sign-out asked in a
+// toast, and Delete account at the foot.
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/account_confirm_dialogs.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_logged_in.dart';
@@ -22,6 +22,38 @@ void main() {
       ),
     );
     return AppLocalizations.of(tester.element(find.byType(PremiumLoggedIn)));
+  }
+
+  for (final (language, line, bold) in [
+    (
+      'en',
+      'You are currently signed in with a guest account.',
+      'guest account',
+    ),
+    ('fa', 'الان با حساب مهمان وارد شدی.', 'حساب مهمان'),
+    (
+      'ru',
+      'Вы в настоящее время вошли в систему с гостевой учётной записью.',
+      'гостевой учётной записью',
+    ),
+    ('zh', '您当前使用访客账户登录。', '访客账户'),
+  ]) {
+    testWidgets('a guest account is named in bold, $language', (tester) async {
+      await pumpPremiumPage(
+        tester,
+        Consumer(
+          builder: (_, ref, _) =>
+              PremiumLoggedIn(ref: ref, email: '', isGuest: true),
+        ),
+        locale: Locale(language),
+      );
+      final text = tester.widget<Text>(find.text(line)).textSpan! as TextSpan;
+      final heavy = [
+        for (final span in text.children!.cast<TextSpan>())
+          if (span.style?.fontWeight == FontWeight.w700) span.text,
+      ];
+      expect(heavy, [bold]);
+    });
   }
 
   testWidgets('Delete account is grey, at the foot of the page', (

@@ -26,6 +26,10 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
     });
   }
 
+  void _backToOptions() => setState(() {
+    state = PlansScreenState.options;
+  });
+
   Future<void> _onPaymentSuccess() async {
     setState(() {
       state = PlansScreenState.options;
@@ -47,6 +51,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
         plan: selectedPlan!,
         ref: ref,
         onPaymentSuccess: _onPaymentSuccess,
+        onBack: _backToOptions,
       );
     } else {
       return PremiumPlanSelect(navigateToDetails: _navigateToDetails);
