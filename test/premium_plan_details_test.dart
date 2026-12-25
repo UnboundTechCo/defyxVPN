@@ -84,6 +84,10 @@ void main() {
       final back = tester.getRect(_back);
       final heading = tester.getRect(find.text(l10n.whatYoullGet));
       expect(back.bottom, lessThan(heading.top));
+      expect(
+        tester.getRect(find.text(_plan.name)).top,
+        greaterThanOrEqualTo(heading.bottom),
+      );
       if (language == 'fa') {
         expect(back.right, closeTo(heading.right, 1));
       } else {

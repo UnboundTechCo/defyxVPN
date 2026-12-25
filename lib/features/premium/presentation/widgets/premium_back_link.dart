@@ -32,8 +32,8 @@ class PremiumBackLink extends StatelessWidget {
             opacity: onTap == null ? 0.4 : 1,
             child: Padding(
               padding: EdgeInsetsDirectional.only(
-                top: 10.w,
-                bottom: 10.w,
+                top: 8.w,
+                bottom: 8.w,
                 end: 12.w,
               ),
               child: Row(
@@ -41,12 +41,11 @@ class PremiumBackLink extends StatelessWidget {
                 children: [
                   SvgPicture.asset(
                     'assets/icons/back_thin.svg',
-                    width: 14.w,
-                    height: 24.w,
-                    fit: BoxFit.none,
+                    width: 8.w,
+                    height: 14.w,
                     matchTextDirection: true,
                   ),
-                  SizedBox(width: 6.w),
+                  SizedBox(width: 10.w),
                   Text(
                     label.toUpperCase(),
                     style: TextStyle(

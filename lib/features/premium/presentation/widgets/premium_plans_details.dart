@@ -48,17 +48,7 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               PremiumBackLink(onTap: _isLoading ? null : widget.onBack),
-              SizedBox(height: 8.h),
-              Text(
-                plan.name,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 24.sp,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              SizedBox(height: 24.h),
+              SizedBox(height: 9.h),
               _buildPlanDetails(plan),
               SizedBox(height: 24.h),
               AppButton(
@@ -93,6 +83,15 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
               ),
             ),
             SizedBox(height: 16.h),
+            Text(
+              plan.name,
+              style: TextStyle(
+                color: Colors.black,
+                fontSize: 20.sp,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(height: 6.h),
             Text(
               plan.description,
               style: TextStyle(color: const Color(0xFF575757), fontSize: 18.sp),
