@@ -46,6 +46,16 @@ test('does not submit a build twice', async () => {
   }
 })
 
+test('says so while Apple is reviewing another build of the version', async () => {
+  const promoteWhen = async (code) => {
+    const refusal = Object.assign(new Error('App Store 422'), { status: 422, code })
+    const store = fakeStore(routes({ 'POST /betaAppReviewSubmissions': refusal }))
+    await promoteTestFlight(store.client, 'testflight_ios', release)
+  }
+  await assert.rejects(promoteWhen('ENTITY_UNPROCESSABLE.ANOTHER_BUILD_IN_REVIEW'), /still reviewing another 6\.6\.2 build/)
+  await assert.rejects(promoteWhen('ENTITY_UNPROCESSABLE.OTHER'), /App Store 422/)
+})
+
 test('changes nothing without an external group or a processed build', async () => {
   const internal = fakeStore(routes({ 'GET /apps/6746811872/betaGroups': { data: [group('team', true)] } }))
   await assert.rejects(promoteTestFlight(internal.client, 'testflight_ios', release), /no external group/)

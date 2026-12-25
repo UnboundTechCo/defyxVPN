@@ -88,7 +88,7 @@ const actions = {
 actions.halt = actions.rollout
 
 // The other stores' promotions check this themselves.
-const isDone = env.ACTION === 'promote' ? { play: (play, destination) => isPlayPromoted(play, destination, release) } : {}
+const isDone = env.ACTION === 'promote' ? { play: isPlayPromoted } : {}
 
 const status = {
   play: (play, destination) => playStatus(play, destination, release),
@@ -105,6 +105,7 @@ const results = await run({ groups, connect, act: actions[env.ACTION], isDone, s
 writeFileSync(env.RESULT, JSON.stringify({ tag: release.tag, build: release.build, action: env.ACTION, results }, null, 2))
 for (const { destination, state, fraction: share, detail, error } of results) {
   const line = [destination, state, share && share < 1 && `${share * 100}%`, detail, error].filter(Boolean).join(' · ')
-  console.log(error ? `::error::${line}` : line)
+  const level = error ? '::error::' : state === 'unknown' ? '::warning::' : ''
+  console.log(level + line)
 }
 process.exitCode = results.some((result) => result.error) ? 1 : 0
