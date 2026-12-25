@@ -660,29 +660,11 @@ abstract class AppLocalizations {
   /// **'No apps found'**
   String get splitTunnelNoApps;
 
-  /// Split tunnel tab - pick a country whose sites skip the VPN
+  /// Split tunnel tab, shown only in exclude mode - the list of countries; picking one makes its sites skip the VPN
   ///
   /// In en, this message translates to:
-  /// **'COUNTRY'**
+  /// **'COUNTRIES'**
   String get splitTunnelTabCountry;
-
-  /// Split tunnel country tab - what picking a country does
-  ///
-  /// In en, this message translates to:
-  /// **'Pick your country and its sites will open without the VPN.'**
-  String get splitTunnelGeoSitesNote;
-
-  /// Split tunnel country tab - shown when the mode is not exclude: country sites skip the VPN only in that mode, and picking a country switches to it; names the mode as splitTunnelModeExclude does
-  ///
-  /// In en, this message translates to:
-  /// **'Your country\'s sites skip the VPN only in EXCLUDE SELECTED mode. Picking a country switches to it.'**
-  String get splitTunnelGeoSitesExcludeOnly;
-
-  /// Split tunnel country tab - how many addresses a country's list has
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 site} other{{count} sites}}'**
-  String splitTunnelGeoSitesCount(int count);
 
   /// Split tunnel country tab - empty list message
   ///

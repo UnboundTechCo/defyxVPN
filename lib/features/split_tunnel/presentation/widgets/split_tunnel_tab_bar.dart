@@ -1,17 +1,38 @@
 import 'package:defyx_vpn/core/theme/app_theme.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_config.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focus_ring.dart';
 
-enum SplitTunnelTab { addresses, apps, country }
+enum SplitTunnelTab {
+  addresses,
+  apps,
+  country;
+
+  /// The tabs [mode] offers. A country's sites skip the tunnel only while
+  /// excluding, so the Country tab shows in that mode alone.
+  static List<SplitTunnelTab> of(SplitTunnelMode mode) => [
+    addresses,
+    apps,
+    if (mode == SplitTunnelMode.excludeSelected) country,
+  ];
+
+  String label(AppLocalizations l10n) => switch (this) {
+    addresses => l10n.splitTunnelTabAddresses,
+    apps => l10n.splitTunnelTabApps,
+    country => l10n.splitTunnelTabCountry,
+  };
+}
 
 class SplitTunnelTabBar extends StatelessWidget {
+  final List<SplitTunnelTab> tabs;
   final SplitTunnelTab selected;
   final ValueChanged<SplitTunnelTab> onChanged;
 
   const SplitTunnelTabBar({
     super.key,
+    required this.tabs,
     required this.selected,
     required this.onChanged,
   });
@@ -27,21 +48,12 @@ class SplitTunnelTabBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _TabSegment(
-            label: l10n.splitTunnelTabAddresses,
-            isSelected: selected == SplitTunnelTab.addresses,
-            onTap: () => onChanged(SplitTunnelTab.addresses),
-          ),
-          _TabSegment(
-            label: l10n.splitTunnelTabApps,
-            isSelected: selected == SplitTunnelTab.apps,
-            onTap: () => onChanged(SplitTunnelTab.apps),
-          ),
-          _TabSegment(
-            label: l10n.splitTunnelTabCountry,
-            isSelected: selected == SplitTunnelTab.country,
-            onTap: () => onChanged(SplitTunnelTab.country),
-          ),
+          for (final tab in tabs)
+            _TabSegment(
+              label: tab.label(l10n),
+              isSelected: tab == selected,
+              onTap: () => onChanged(tab),
+            ),
         ],
       ),
     );

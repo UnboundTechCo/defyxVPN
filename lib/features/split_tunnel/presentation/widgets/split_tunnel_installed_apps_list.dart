@@ -1,7 +1,5 @@
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/shared/widgets/defyx_switch.dart';
-import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -10,6 +8,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/installed_app.dart';
 import 'package:defyx_vpn/features/split_tunnel/application/split_tunnel_provider.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_list_card.dart';
+import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_toggle_tile.dart';
 
 const double _listMaxHeightFactor = 0.5;
 
@@ -51,71 +50,16 @@ class SplitTunnelInstalledAppsList extends ConsumerWidget {
           itemCount: visibleApps.length,
           itemBuilder: (context, index) {
             final app = visibleApps[index];
-            return _InstalledAppTile(
+            return SplitTunnelToggleTile(
               key: ValueKey(app.packageName),
-              app: app,
-              isEnabled: selected.contains(app.packageName),
+              leading: _AppIcon(app: app),
+              label: app.name,
+              value: selected.contains(app.packageName),
               onToggle: () => notifier.toggleApp(app.packageName),
             );
           },
         );
       },
-    );
-  }
-}
-
-class _InstalledAppTile extends StatelessWidget {
-  final InstalledApp app;
-  final bool isEnabled;
-  final VoidCallback onToggle;
-
-  const _InstalledAppTile({
-    super.key,
-    required this.app,
-    required this.isEnabled,
-    required this.onToggle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    // One focus stop per app for the remote: OK toggles the switch. The
-    // InkWell and the switch only handle touch.
-    return TvFocusable(
-      onTap: onToggle,
-      handleTaps: false,
-      borderRadius: BorderRadius.circular(8.r),
-      child: InkWell(
-        onTap: onToggle,
-        canRequestFocus: false,
-        borderRadius: BorderRadius.circular(8.r),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-          child: Row(
-            children: [
-              _AppIcon(app: app),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: Text(
-                  app.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 17.sp,
-                    fontFamily: AppTheme.fontFamily,
-                    fontWeight: FontWeight.w400,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-              DefyxSwitch(
-                value: isEnabled,
-                onChanged: (_) => onToggle(),
-                focusable: false,
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
