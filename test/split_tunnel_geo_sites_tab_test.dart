@@ -4,6 +4,7 @@ import 'package:defyx_vpn/features/split_tunnel/application/split_tunnel_provide
 import 'package:defyx_vpn/features/split_tunnel/domain/geo_site_list.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_config.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_geo_sites_tab.dart';
+import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_toggle_tile.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/widgets/defyx_switch.dart';
 import 'package:flutter/material.dart';
@@ -27,15 +28,10 @@ const _russia = GeoSiteList(
   addresses: ['gosuslugi.ru'],
 );
 
-const _excludeNote =
-    "Your country's sites skip the VPN only in EXCLUDE SELECTED mode. "
-    'Picking a country switches to it.';
-
 late FakeGeoSiteApi _api;
 
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
-  SplitTunnelMode mode = SplitTunnelMode.excludeSelected,
   Locale locale = const Locale('en'),
 }) async {
   final container = ProviderContainer(
@@ -45,7 +41,9 @@ Future<ProviderContainer> _pump(
     ],
   );
   addTearDown(container.dispose);
-  await container.read(splitTunnelProvider.notifier).setMode(mode);
+  await container
+      .read(splitTunnelProvider.notifier)
+      .setMode(SplitTunnelMode.excludeSelected);
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
@@ -79,14 +77,15 @@ void main() {
     _api = FakeGeoSiteApi([_iran, _russia]);
   });
 
-  testWidgets('lists the countries in their own name', (tester) async {
+  testWidgets('lists the countries in their own name, one line each, '
+      'with no note above them', (tester) async {
     await _pump(tester);
 
-    expect(find.text('ایران'), findsOneWidget);
-    expect(find.text('Iran · 2 sites'), findsOneWidget);
-    expect(find.text('Russia'), findsOneWidget);
-    expect(find.text('1 site'), findsOneWidget);
-    expect(find.text(_excludeNote), findsNothing);
+    final texts = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data)
+        .toList();
+    expect(texts, ['🇮🇷', 'ایران', '🇷🇺', 'Russia']);
   });
 
   testWidgets('one country at a time is picked, and again unpicks', (
@@ -114,24 +113,6 @@ void main() {
     );
   });
 
-  for (final mode in [SplitTunnelMode.off, SplitTunnelMode.onlySelected]) {
-    testWidgets('in ${mode.name}, picking a country switches to exclude', (
-      tester,
-    ) async {
-      final container = await _pump(tester, mode: mode);
-      expect(find.text(_excludeNote), findsOneWidget);
-
-      await tester.tap(find.text('Russia'));
-      await tester.pumpAndSettle();
-
-      expect(
-        container.read(splitTunnelProvider).mode,
-        SplitTunnelMode.excludeSelected,
-      );
-      expect(find.text(_excludeNote), findsNothing);
-    });
-  }
-
   testWidgets('offers a retry when the list does not load', (tester) async {
     _api.fails = true;
     await _pump(tester);
@@ -149,16 +130,25 @@ void main() {
     expect(find.text('ایران'), findsOneWidget);
   });
 
-  testWidgets('in Persian the row keeps its sides, only the text is RTL', (
-    tester,
-  ) async {
+  testWidgets('a row is an app row: flag, name and switch', (tester) async {
+    await _pump(tester);
+
+    final row = find.ancestor(
+      of: find.text('Russia'),
+      matching: find.byType(SplitTunnelToggleTile),
+    );
+    final tile = tester.widget<SplitTunnelToggleTile>(row);
+    expect(tile.label, 'Russia');
+    expect(tile.value, isFalse);
+  });
+
+  testWidgets('in Persian the row mirrors, as an app row does', (tester) async {
     await _pump(tester, locale: const Locale('fa'));
 
     final flag = tester.getCenter(find.text('🇮🇷'));
     final name = tester.getCenter(find.text('ایران'));
     final toggle = tester.getCenter(find.byType(DefyxSwitch).first);
-    expect(flag.dx, lessThan(name.dx));
-    expect(name.dx, lessThan(toggle.dx));
-    expect(find.text('Iran · 2 سایت'), findsOneWidget);
+    expect(flag.dx, greaterThan(name.dx));
+    expect(name.dx, greaterThan(toggle.dx));
   });
 }
