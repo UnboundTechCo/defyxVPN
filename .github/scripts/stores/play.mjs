@@ -47,6 +47,9 @@ const inEdit = async (play, change) => {
     await play('POST', `/edits/${id}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW`)
   } catch (error) {
     await play('DELETE', `/edits/${id}`).catch(() => undefined)
+    if (error.reason === 'CHANGES_ALREADY_IN_REVIEW') {
+      throw new StoreError('Google Play is still reviewing another change; try again once that review is done')
+    }
     throw error
   }
 }
@@ -140,6 +143,12 @@ export const playStatus = async (play, destination, { build, track }) => {
   if (release?.status === 'halted') return { state: 'halted', fraction: release.userFraction }
   if (release?.status === 'inProgress') return { state: 'rolling_out', fraction: release.userFraction }
   return { state: 'live', fraction: 1 }
+}
+
+/** Whether a promotion has nothing left to do: the build is in review, approved or out to everyone. */
+export const isPlayPromoted = async (play, destination, release) => {
+  const { state, fraction } = await playStatus(play, destination, release)
+  return ['in_review', 'approved'].includes(state) || (state === 'live' && fraction === 1)
 }
 
 /** The tracks among `tracks` that have a release in review. */
