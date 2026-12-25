@@ -22,7 +22,8 @@ export const connectPlay = async (serviceAccountJson) => {
     grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
     assertion
   })
-  return jsonClient('Google Play', `${API}/${PACKAGE}`, { Authorization: `Bearer ${token}` })
+  // Google Play sometimes refuses a read (403) that it allows seconds later.
+  return jsonClient('Google Play', `${API}/${PACKAGE}`, { Authorization: `Bearer ${token}` }, { alsoTemporary: [403] })
 }
 
 const BETA_TRACK = 'beta'
@@ -145,11 +146,13 @@ export const playStatus = async (play, destination, { build, track }) => {
   return { state: 'live', fraction: 1 }
 }
 
-/** Whether a promotion has nothing left to do: the build is in review, approved or out to everyone. */
-export const isPlayPromoted = async (play, destination, release) => {
-  const { state, fraction } = await playStatus(play, destination, release)
-  return ['in_review', 'approved'].includes(state) || (state === 'live' && fraction === 1)
-}
+/**
+ * Whether a promotion has nothing left to do, going by `playStatus`: the build is
+ * in review, approved or out to everyone. Beta testers always all get it, so
+ * their status has no share.
+ */
+export const isPlayPromoted = (destination, { state, fraction }) =>
+  ['in_review', 'approved'].includes(state) || (state === 'live' && (isBeta(destination) || fraction === 1))
 
 /** The tracks among `tracks` that have a release in review. */
 export const tracksInReview = async (play, tracks) => {
