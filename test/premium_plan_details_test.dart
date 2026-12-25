@@ -8,10 +8,12 @@ import 'package:defyx_vpn/features/premium/application/selected_plan_provider.da
 import 'package:defyx_vpn/features/premium/data/dtos/plans_dto.dart';
 import 'package:defyx_vpn/features/premium/data/api/premium_api_service.dart';
 import 'package:defyx_vpn/features/premium/presentation/screens/plans_screen.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/premium_back_link.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_plans_details.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_plans_options.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
+import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -32,6 +34,11 @@ class _SlowApi extends PremiumApiServiceNotifier {
   @override
   Future<PremiumApiService> build() => Completer<PremiumApiService>().future;
 }
+
+final _back = find.descendant(
+  of: find.byType(PremiumBackLink),
+  matching: find.byType(TvFocusable),
+);
 
 Finder _button(String label) =>
     find.byWidgetPredicate((w) => w is AppButton && w.label == label);
@@ -74,12 +81,16 @@ void main() {
       tester,
     ) async {
       final l10n = await openDetails(tester, language);
-      expect(
-        tester.getTopLeft(_button(l10n.back)).dy,
-        greaterThan(tester.getBottomLeft(_button(l10n.payNow)).dy),
-      );
+      final back = tester.getRect(_back);
+      final heading = tester.getRect(find.text(l10n.whatYoullGet));
+      expect(back.bottom, lessThan(heading.top));
+      if (language == 'fa') {
+        expect(back.right, closeTo(heading.right, 1));
+      } else {
+        expect(back.left, closeTo(heading.left, 1));
+      }
 
-      await tester.tap(_button(l10n.back));
+      await tester.tap(_back);
       await tester.pumpAndSettle();
       expect(find.byType(PremiumPlanDetails), findsNothing);
       expect(find.byType(PremiumPlanSelect), findsOneWidget);
@@ -95,9 +106,9 @@ void main() {
     await tester.tap(_button(l10n.payNow));
     await tester.pump();
     expect(tester.widget<AppButton>(_button(l10n.payNow)).isLoading, isTrue);
-    expect(tester.widget<AppButton>(_button(l10n.back)).isDisabled, isTrue);
+    expect(tester.widget<TvFocusable>(_back).onTap, isNull);
 
-    await tester.tap(_button(l10n.back));
+    await tester.tap(find.text(l10n.back.toUpperCase()));
     await tester.pump();
     expect(find.byType(PremiumPlanDetails), findsOneWidget);
   });

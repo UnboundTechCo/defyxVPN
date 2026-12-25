@@ -10,6 +10,7 @@ import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:defyx_vpn/features/premium/data/plans_price.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/premium_back_link.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 
@@ -46,6 +47,8 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              PremiumBackLink(onTap: _isLoading ? null : widget.onBack),
+              SizedBox(height: 8.h),
               Text(
                 plan.name,
                 textAlign: TextAlign.center,
@@ -65,15 +68,6 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
                 round: AppButtonRound.circle,
                 size: AppButtonSize.medium,
                 isLoading: _isLoading,
-              ),
-              SizedBox(height: 10.h),
-              AppButton(
-                label: AppLocalizations.of(context).back,
-                onPressed: widget.onBack,
-                variant: AppButtonVariant.secondary,
-                round: AppButtonRound.circle,
-                size: AppButtonSize.small,
-                isDisabled: _isLoading,
               ),
             ],
           ),
