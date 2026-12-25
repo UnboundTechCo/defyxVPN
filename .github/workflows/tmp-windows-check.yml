@@ -103,9 +103,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: [6.9.0, branch]
+        version: [branch]
         os: [windows-2022, windows-2025]
-        part: [package]
+        part: [smoke test, exits and proxies, installer]
+        include:
+          # What else 6.9.0 does is known from the earlier runs.
+          - { version: 6.9.0, os: windows-2022, part: installer }
+          - { version: 6.9.0, os: windows-2025, part: installer }
+          # Is the smoke test reliable enough to stop a release?
+          - { version: branch, os: windows-2022, part: repeat 1 }
+          - { version: branch, os: windows-2022, part: repeat 2 }
+          - { version: branch, os: windows-2022, part: repeat 3 }
     runs-on: ${{ matrix.os }}
     # Every step runs, whatever the one before it found.
     continue-on-error: ${{ matrix.version == '6.9.0' }}
@@ -151,8 +159,19 @@ jobs:
         if: ${{ !cancelled() && steps.probe.outcome == 'success' && matrix.part == 'smoke test' }}
         run: windows/test/smoke_test.ps1 -AppDir app -UserName Ivan
 
+      - name: Smoke test, sixteen times
+        if: startsWith(matrix.part, 'repeat')
+        run: |
+          $failed = 0
+          foreach ($run in 1..16) {
+            $name = "$(-join [char[]] (0x0418, 0x0432, 0x0430, 0x043D))$run"
+            try { windows/test/smoke_test.ps1 -AppDir app -UserName $name } catch { $failed++; Write-Host "FAIL  run $run`: $_" }
+          }
+          Write-Host "16 x smoke test, $failed failed"
+          if ($failed) { exit 1 }
+
       - name: Block the app's network
-        if: matrix.part == 'exits and proxies'
+        if: matrix.part == 'installer' || matrix.part == 'exits and proxies'
         run: New-NetFirewallRule -DisplayName app -Direction Outbound -Program "$PWD\app\DefyxVPN.exe" -Action Block | Out-Null
 
       - name: Start and close it 15 times
@@ -162,6 +181,10 @@ jobs:
       - name: Which proxies it turns off
         if: ${{ !cancelled() && steps.probe.outcome == 'success' && matrix.part == 'exits and proxies' }}
         run: windows/test/tmp/proxy_cases.ps1 -App "$PWD\app\DefyxVPN.exe"
+
+      - name: Close it as an installer does
+        if: matrix.part == 'installer'
+        run: windows/test/tmp/restart_manager.ps1 -App "$PWD\app\DefyxVPN.exe"
 
       - name: Update and uninstall it as a package
         if: matrix.part == 'package'
