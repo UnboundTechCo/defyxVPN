@@ -36,7 +36,8 @@ const pendingOf = async (client, destinations, isDone) => {
 /**
  * Acts on each group, then reads every destination's state. One store's failure
  * leaves the others alone. `isDone` tells, for a store that has it, which
- * destinations need no action; an error of the action is not theirs.
+ * destinations need no action; an error of the action is not theirs. Once a
+ * store took an action, not being able to read its state is no failure.
  */
 export const run = async ({ groups, connect, act, isDone = {}, status }) => {
   const results = []
@@ -54,11 +55,13 @@ export const run = async ({ groups, connect, act, isDone = {}, status }) => {
     for (const destination of destinations) {
       let state = { state: 'unknown' }
       let problem = pending.includes(destination) ? failure : null
+      const accepted = Boolean(act[store]) && !failure
       if (client) {
         try {
           state = await status[store](client, destination)
         } catch (error) {
-          problem ??= describe(error)
+          if (accepted) state.detail = `accepted, but its state could not be read: ${describe(error)}`
+          else problem ??= describe(error)
         }
       }
       results.push({ destination, ...state, ...(problem && { error: problem }) })

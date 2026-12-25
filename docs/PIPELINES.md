@@ -159,7 +159,7 @@ nothing:
 | `ios`, `macos` | Creates the App Store version from the TestFlight build and submits it for review |
 | `microsoft` | Runs `build.yml` with `from-run` and `only: microsoft-store`. The run's artifacts must not have expired |
 | `play_phone_beta`, `play_tv_beta` | Puts the build on Play's open testing track (`beta`, `tv:beta`), for all its testers. TV is a destination of its own because its review takes long, and Play accepts nothing else while it reviews |
-| `testflight_ios`, `testflight_macos` | Writes "What to Test", submits the TestFlight build to Apple's beta review if it needs one, and offers it to every external group. At least one must exist in App Store Connect |
+| `testflight_ios`, `testflight_macos` | Writes "What to Test", submits the TestFlight build to Apple's beta review if it needs one, and offers it to every external group. At least one must exist in App Store Connect. Apple reviews one build of each version at a time, so `vX.Y.Z-pre.2` can't be sent while `vX.Y.Z-pre.1` is in review |
 | `github_beta` | For a pre-release only, after the stores: publishes its draft as a GitHub pre-release, never as the latest release |
 | `github` | Makes the GitHub pre-release the latest release, only when every file the apps update themselves from is uploaded with its SHA-256 (`self_update_files.mjs`): defyxAPI offers the latest release to every GitHub build |
 
@@ -170,7 +170,8 @@ production (`promotion_rules.mjs`).
 
 `action` is `status` (changes nothing), `promote`, `rollout` or `halt`. Every
 run leaves `store-status.json`. Repeating one is safe: `promote` skips a store
-that already has the build in review or live. Reads are repeated after a
+that already has the build in review or live. When a store accepts a change
+but its state can't be read afterwards, the run warns instead of failing. Reads are repeated after a
 temporary store error (429 or 5xx), changes never. Play changes are sent
 with `changesInReviewBehavior=ERROR_IF_IN_REVIEW`, so they never cancel a
 review. `build.yml` checks for one before it uploads to the testers: a

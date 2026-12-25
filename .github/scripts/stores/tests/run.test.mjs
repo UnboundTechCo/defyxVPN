@@ -28,3 +28,22 @@ test('only the destinations acted on carry the error', async () => {
     { destination: 'play_tv', state: 'in_review' }
   ])
 })
+
+const refusedRead = () => { throw new StoreError('Google Play 403 PERMISSION_DENIED (GET)') }
+const runWith = (act) => run({
+  groups: groupsOf('play_phone_beta'), connect: { play: () => 'p' }, act: { play: act }, status: { play: refusedRead }
+})
+
+test('an accepted change does not fail because its state cannot be read', async () => {
+  const [result] = await runWith(() => {})
+  assert.equal(result.state, 'unknown')
+  assert.equal(result.error, undefined)
+  assert.match(result.detail, /^accepted, .*403 PERMISSION_DENIED/)
+})
+
+test('a refused change or a failed status check is still an error', async () => {
+  const [refused] = await runWith(() => { throw new StoreError('Google Play: busy') })
+  assert.deepEqual(refused, { destination: 'play_phone_beta', state: 'unknown', error: 'Google Play: busy' })
+  const [check] = await runWith(null)
+  assert.deepEqual(check, { destination: 'play_phone_beta', state: 'unknown', error: 'Google Play 403 PERMISSION_DENIED (GET)' })
+})
