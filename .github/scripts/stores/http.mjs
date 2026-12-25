@@ -10,9 +10,26 @@ const errorCode = (body) =>
   body?.code ??
   (typeof body?.error === 'string' ? body.error : undefined)
 
+const TEMPORARY = [429, 500, 502, 503, 504]
+const RETRY_DELAYS_MS = [2_000, 5_000, 10_000]
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/** Repeats a read after a temporary error. A write may have worked, so it is never repeated. */
+const withRetry = (send, wait) => async (method, path, body) => {
+  for (const delay of method === 'GET' ? RETRY_DELAYS_MS : []) {
+    try {
+      return await send(method, path, body)
+    } catch (error) {
+      if (!TEMPORARY.includes(error.status)) throw error
+      await wait(delay)
+    }
+  }
+  return send(method, path, body)
+}
+
 /** `send(method, path, body)` for one store; answers the parsed body or null. */
-export const jsonClient = (store, base, headers, fetcher = fetch) => {
-  return async (method, path, body) => {
+export const jsonClient = (store, base, headers, fetcher = fetch, wait = sleep) => {
+  const send = async (method, path, body) => {
     const response = await fetcher(base + path, {
       method,
       headers: { ...headers, ...(body && { 'Content-Type': 'application/json' }) },
@@ -30,8 +47,10 @@ export const jsonClient = (store, base, headers, fetcher = fetch) => {
     const code = errorCode(data)
     const error = new StoreError(`${store} ${response.status}${code ? ` ${code}` : ''} (${method})`)
     error.status = response.status
+    error.reason = data?.error?.details?.find((detail) => detail.reason)?.reason
     throw error
   }
+  return withRetry(send, wait)
 }
 
 /** An access token from an OAuth token endpoint. */
