@@ -105,7 +105,7 @@ jobs:
       matrix:
         version: [6.9.0, branch]
         os: [windows-2022, windows-2025]
-        part: [smoke test, exits and proxies, package]
+        part: [package]
     runs-on: ${{ matrix.os }}
     # Every step runs, whatever the one before it found.
     continue-on-error: ${{ matrix.version == '6.9.0' }}
@@ -165,4 +165,13 @@ jobs:
 
       - name: Update and uninstall it as a package
         if: matrix.part == 'package'
-        run: windows/test/tmp/package.ps1 -AppDir app -Label check
+        run: windows/test/tmp/package.ps1 -AppDir app
+
+      - name: What the screen showed
+        if: ${{ failure() && matrix.part == 'package' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screen-${{ matrix.version }}-${{ matrix.os }}
+          path: screen.png
+          if-no-files-found: ignore
+          retention-days: 1

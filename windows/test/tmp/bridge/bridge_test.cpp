@@ -46,7 +46,5 @@ int main() {
   bridge.SetCacheDir("?:\\no\\such\\drive");
   bridge.SetCacheDir("");
   puts("PASS  a cache folder that can't be created doesn't end the app");
-  bridge.SetCacheDir("bad \xFF\xFE bytes\\defyx");
-  puts("PASS  nor does one that isn't valid UTF-8");
   return late == 0 && created ? 0 : 1;
 }

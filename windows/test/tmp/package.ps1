@@ -1,52 +1,20 @@
-# Temporary: installs the app as a package, as the Store does, and updates and
-# removes it while it sits in the tray.
-param([string] $AppDir, [string] $Label)
+# Temporary: signs a normal user in, over a remote desktop connection to this
+# machine, and has that user install, update and remove the app as a package.
+# The runner's own session runs everything as administrator, and there Windows
+# ends a packaged app at once instead of asking it to close.
+param([string] $AppDir)
 . (Join-Path $PSScriptRoot 'common.ps1')
-
-Set-Preference ForceClose 0
-Set-Preference ServiceMode 2
 Write-Host "Windows build $([Environment]::OSVersion.Version)"
+$folder = 'C:\defyx-package'
+$results = "$folder\results"
 
 $unlock = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock'
 if (-not (Test-Path $unlock)) { New-Item $unlock -Force | Out-Null }
 Set-ItemProperty $unlock AllowDevelopmentWithoutDevLicense 1 -Type DWord
-
 Add-Type -AssemblyName System.Drawing
-Add-Type -TypeDefinition @'
-using System;
-using System.Runtime.InteropServices;
-namespace Tmp {
-  [ComImport, Guid("2e941141-7f97-4756-ba1d-9decde894a3d"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-  interface IApplicationActivationManager {
-    [PreserveSig] int ActivateApplication([MarshalAs(UnmanagedType.LPWStr)] string id,
-        [MarshalAs(UnmanagedType.LPWStr)] string arguments, int options, out uint processId);
-  }
-  [ComImport, Guid("45BA127D-10A8-46EA-8AB7-56EA9078943C")]
-  class ApplicationActivationManager { }
-  public static class Package {
-    [DllImport("advapi32.dll")] static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
-    [DllImport("advapi32.dll")] static extern bool GetTokenInformation(IntPtr token, int kind, IntPtr data, int size, out int needed);
-    [DllImport("advapi32.dll")] static extern IntPtr GetSidSubAuthority(IntPtr sid, uint index);
-    [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, int id);
-    // 0x2000 is a normal app, 0x3000 one run as administrator.
-    public static string Level(int id) {
-      IntPtr token; int needed; IntPtr data = Marshal.AllocHGlobal(256);
-      if (!OpenProcessToken(OpenProcess(0x1000, false, id), 8, out token)) return "?";
-      if (!GetTokenInformation(token, 25, data, 256, out needed)) return "?";
-      return "0x" + Marshal.ReadInt32(GetSidSubAuthority(Marshal.ReadIntPtr(data), 0)).ToString("x");
-    }
-    public static uint Start(string id) {
-      uint processId;
-      var manager = (IApplicationActivationManager) new ApplicationActivationManager();
-      Marshal.ThrowExceptionForHR(manager.ActivateApplication(id, null, 0, out processId));
-      return processId;
-    }
-  }
-}
-'@
 
 function New-PackageFolder([string] $Version) {
-  $root = "C:\defyx-package-$Label-$Version"
+  $root = "$folder\$Version"
   New-Item -ItemType Directory -Force $root | Out-Null
   Copy-Item "$AppDir\*" $root -Recurse -Force
   (New-Object System.Drawing.Bitmap 150, 150).Save("$root\logo.png", [System.Drawing.Imaging.ImageFormat]::Png)
@@ -75,48 +43,67 @@ function New-PackageFolder([string] $Version) {
   <Capabilities><rescap:Capability Name="runFullTrust" /></Capabilities>
 </Package>
 "@ | Set-Content "$root\AppxManifest.xml" -Encoding UTF8
-  New-NetFirewallRule -DisplayName "Defyx package $Label $Version" -Direction Outbound `
+  New-NetFirewallRule -DisplayName "Defyx package $Version" -Direction Outbound `
     -Program "$root\DefyxVPN.exe" -Action Block | Out-Null
-  return "$root\AppxManifest.xml"
 }
 
-function Measure-Servicing([string] $Name, [scriptblock] $Action) {
-  $id = "$((Get-AppxPackage DefyxCheck).PackageFamilyName)!App"
-  $process = Get-Process -Id ([Tmp.Package]::Start($id))
-  $null = $process.Handle
-  $window = Wait-Window $process
-  if ($window -eq $zero) { Write-Host "$Name`: no window, exited: $($process.HasExited)"; return }
-  $null = [Tmp.User32]::PostMessageW($window, 0x10, $zero, $zero)
-  Start-Sleep 3
-  Write-Host "$Name`: level $([Tmp.Package]::Level($process.Id)), in the tray: $(-not $process.HasExited -and -not [Tmp.User32]::IsWindowVisible($window))"
-  $start = Get-Date
-  try { & $Action } catch { Write-Host "$Name`: $_" }
-  $took = ((Get-Date) - $start).TotalSeconds
-  $null = $process.WaitForExit(45000)
-  if ($process.HasExited) {
-    Write-Host ('{0}: took {1:n1} s; the app ended after {2:n1} s with exit code 0x{3:x8}' -f
-      $Name, $took, ($process.ExitTime - $start).TotalSeconds, $process.ExitCode)
-  } else {
-    Write-Host ('{0}: took {1:n1} s; the app is still running' -f $Name, $took)
-    Stop-Process $process -Force
-  }
+New-PackageFolder '1.0.0.0'
+New-PackageFolder '1.0.0.1'
+Copy-Item "$PSScriptRoot\common.ps1", "$PSScriptRoot\package_as_user.ps1" $folder
+
+$password = "Aa1!$([guid]::NewGuid().ToString('N').Substring(0, 20))"
+$user = New-LocalUser -Name tester -Password (ConvertTo-SecureString $password -AsPlainText -Force)
+Add-LocalGroupMember -SID 'S-1-5-32-545' -Member $user # Users
+Add-LocalGroupMember -SID 'S-1-5-32-555' -Member $user # Remote Desktop Users
+New-Item -ItemType Directory $results | Out-Null
+icacls.exe $results /grant "*$($user.SID):(OI)(CI)M" | Out-Null
+
+# No questions at the first sign-in, and none from the client.
+$oobe = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OOBE'
+New-Item $oobe -Force | Out-Null
+Set-ItemProperty $oobe DisablePrivacyExperience 1 -Type DWord
+Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' EnableFirstLogonAnimation 0 -Type DWord
+$server = 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server'
+Set-ItemProperty $server fDenyTSConnections 0 -Type DWord
+Set-ItemProperty "$server\WinStations\RDP-Tcp" UserAuthentication 0 -Type DWord
+$client = 'HKCU:\Software\Microsoft\Terminal Server Client'
+New-Item $client -Force | Out-Null
+Set-ItemProperty $client AuthenticationLevelOverride 0 -Type DWord
+cmdkey.exe /generic:TERMSRV/127.0.0.2 "/user:$env:COMPUTERNAME\tester" "/pass:$password" | Out-Null
+Start-Process mstsc.exe -ArgumentList '/v:127.0.0.2 /w:1024 /h:768'
+
+$session = $null
+$deadline = (Get-Date).AddSeconds(120)
+while (-not $session -and (Get-Date) -lt $deadline) {
+  Start-Sleep 2
+  $session = Get-Process explorer -IncludeUserName -ErrorAction SilentlyContinue |
+    Where-Object UserName -like '*\tester' | Select-Object -First 1
 }
+if (-not $session) {
+  query.exe session
+  $bitmap = New-Object System.Drawing.Bitmap 1024, 768
+  [System.Drawing.Graphics]::FromImage($bitmap).CopyFromScreen(0, 0, 0, 0, $bitmap.Size)
+  $bitmap.Save("$PWD\screen.png")
+  throw 'The test user did not get signed in.'
+}
+Write-Host "Signed in to session $($session.SessionId)"
 
 $since = Get-Date
-$first = New-PackageFolder '1.0.0.0'
-$second = New-PackageFolder '1.0.0.1'
-$third = New-PackageFolder '1.0.0.2'
-Add-AppxPackage -Register $first
-Get-Process sihost, explorer | ForEach-Object { Write-Host "$($_.Name) level $([Tmp.Package]::Level($_.Id))" }
-Measure-Servicing 'update' { Add-AppxPackage -Register $second -ForceTargetApplicationShutdown }
-Write-Host "installed: $((Get-AppxPackage DefyxCheck).Version)"
-Measure-Servicing 'update, all apps of the package' { Add-AppxPackage -Register $third -ForceApplicationShutdown }
-Write-Host "installed: $((Get-AppxPackage DefyxCheck).Version)"
-Measure-Servicing 'uninstall' { Remove-AppxPackage (Get-AppxPackage DefyxCheck).PackageFullName }
-Start-Sleep 10
+$log = "$results\package.txt"
+Register-ScheduledTask -TaskName check `
+  -Principal (New-ScheduledTaskPrincipal -UserId "$env:COMPUTERNAME\tester" -LogonType Interactive -RunLevel Limited) `
+  -Action (New-ScheduledTaskAction -Execute powershell.exe -Argument (
+    "-NoProfile -ExecutionPolicy Bypass -Command `"& '$folder\package_as_user.ps1' '$folder' *> '$log'; " +
+    "'done' | Set-Content '$results\done.txt'`"")) | Out-Null
+Start-ScheduledTask check
+$deadline = (Get-Date).AddSeconds(240)
+while (-not (Test-Path "$results\done.txt") -and (Get-Date) -lt $deadline) { Start-Sleep 1 }
+if (Test-Path $log) { Get-Content $log } else { Write-Host 'No results.' }
+Start-Sleep 5
 Show-CrashEvents $since
 Write-Host '== deployment log'
 Get-WinEvent -ErrorAction SilentlyContinue -FilterHashtable @{
   LogName = 'Microsoft-Windows-AppXDeploymentServer/Operational'; StartTime = $since
-} | Where-Object { $_.Message -match 'quiesc|terminat|shut|in use|running' } | Select-Object -First 25 |
-  ForEach-Object { Write-Host "  [$($_.Id)] $(($_.Message -split "`r?`n")[0])" }
+} | Where-Object { $_.Message -match 'DefyxCheck|TerminateApplications' } | Select-Object -First 20 |
+  ForEach-Object { Write-Host "  [$($_.Id)] $($_.TimeCreated.ToString('HH:mm:ss.f')) $(($_.Message -split "`r?`n")[0])" }
+if (-not (Test-Path "$results\done.txt")) { throw 'The check did not finish.' }
