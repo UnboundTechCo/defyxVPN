@@ -13,6 +13,7 @@ static bool IsFolder(const wchar_t* path) {
 }
 
 int main() {
+  setvbuf(stdout, nullptr, _IONBF, 0);
   DXCoreBridge& bridge = *new DXCoreBridge();
   if (!bridge.Load()) { puts("FAIL  the core loads"); return 1; }
 
@@ -43,8 +44,9 @@ int main() {
   const bool created = IsFolder(L"bridge-test\\\x0418\x0432\x0430\x043D\\defyx");
   printf("%s  a cache folder named in Cyrillic is created\n", created ? "PASS" : "FAIL");
   bridge.SetCacheDir("?:\\no\\such\\drive");
-  bridge.SetCacheDir("bad \xFF\xFE bytes\\defyx");
+  bridge.SetCacheDir("");
   puts("PASS  a cache folder that can't be created doesn't end the app");
-  fflush(stdout);
+  bridge.SetCacheDir("bad \xFF\xFE bytes\\defyx");
+  puts("PASS  nor does one that isn't valid UTF-8");
   return late == 0 && created ? 0 : 1;
 }

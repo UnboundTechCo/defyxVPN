@@ -31,7 +31,8 @@ jobs:
           cmake --build bridge-build --config Release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & bridge-build/Release/bridge_test.exe
-          exit $LASTEXITCODE
+          Write-Host ('Exit code 0x{0:x8}' -f $LASTEXITCODE)
+          if ($LASTEXITCODE -ne 0) { exit 1 }
 
   build:
     runs-on: windows-2022
@@ -96,7 +97,7 @@ jobs:
           key: ${{ steps.key.outputs.key }}
 
   check:
-    name: ${{ matrix.version }}, ${{ matrix.os }}
+    name: ${{ matrix.version }}, ${{ matrix.os }}, ${{ matrix.part }}
     needs: build
     if: ${{ !cancelled() }}
     strategy:
@@ -104,6 +105,7 @@ jobs:
       matrix:
         version: [6.9.0, branch]
         os: [windows-2022, windows-2025]
+        part: [smoke test, exits and proxies, package]
     runs-on: ${{ matrix.os }}
     # Every step runs, whatever the one before it found.
     continue-on-error: ${{ matrix.version == '6.9.0' }}
@@ -112,6 +114,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: The firewall can block one program
+        id: probe
         run: |
           Set-NetFirewallProfile -All -Enabled True -DefaultInboundAction Allow -DefaultOutboundAction Allow
           New-Item -ItemType Directory C:\probe | Out-Null
@@ -141,20 +144,25 @@ jobs:
           fail-on-cache-miss: true
 
       - name: Smoke test, a user named in Cyrillic
+        if: matrix.part == 'smoke test'
         run: windows/test/smoke_test.ps1 -AppDir app
 
       - name: Smoke test, a user named in English letters
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.probe.outcome == 'success' && matrix.part == 'smoke test' }}
         run: windows/test/smoke_test.ps1 -AppDir app -UserName Ivan
 
+      - name: Block the app's network
+        if: matrix.part == 'exits and proxies'
+        run: New-NetFirewallRule -DisplayName app -Direction Outbound -Program "$PWD\app\DefyxVPN.exe" -Action Block | Out-Null
+
       - name: Start and close it 15 times
-        if: ${{ !cancelled() }}
-        run: windows/test/tmp/exit_loop.ps1 -App C:\defyx-smoke-test\app\DefyxVPN.exe
+        if: matrix.part == 'exits and proxies'
+        run: windows/test/tmp/exit_loop.ps1 -App "$PWD\app\DefyxVPN.exe"
 
       - name: Which proxies it turns off
-        if: ${{ !cancelled() }}
-        run: windows/test/tmp/proxy_cases.ps1 -App C:\defyx-smoke-test\app\DefyxVPN.exe
+        if: ${{ !cancelled() && steps.probe.outcome == 'success' && matrix.part == 'exits and proxies' }}
+        run: windows/test/tmp/proxy_cases.ps1 -App "$PWD\app\DefyxVPN.exe"
 
       - name: Update and uninstall it as a package
-        if: ${{ !cancelled() }}
+        if: matrix.part == 'package'
         run: windows/test/tmp/package.ps1 -AppDir app -Label check
