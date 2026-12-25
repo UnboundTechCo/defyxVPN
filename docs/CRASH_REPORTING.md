@@ -165,6 +165,11 @@ Log lines (Crashlytics keeps the last 64 KB per session):
 
 While analytics is on, analytics events show up as breadcrumbs too.
 
+After a native crash the app runs on until Crashlytics' handler, a process
+of its own, has started: 1 to 1.5 s on a fast emulator, longer on an old
+phone. Log lines and breadcrumbs can be from after the crash, and the
+report's time is late by as much.
+
 Only the app's own state goes into context. No server addresses, accounts or
 traffic, and no raw core logs. A Premium or Market method's title is the name
 of the user's plan or seller, so reports and analytics events name it through
