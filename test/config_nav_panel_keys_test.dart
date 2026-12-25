@@ -31,13 +31,13 @@ void main() {
     await tester.tap(find.byType(ConfigNavSlider));
     await configNavFrames(tester);
     expect(moves, [ConfigMove.nextConfig]);
-    expect(configNavThumbAt(tester), closeTo(configNavTravel * 2 / 3, 1));
+    expect(configNavThumbAt(tester), closeTo(configNavTravel * 0.66, 1));
 
     answer.complete(false);
     await tester.pumpAndSettle();
 
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(configNavThumbAt(tester), closeTo(configNavTravel / 3, 1));
+    expect(configNavThumbAt(tester), closeTo(configNavHome, 1));
   });
 
   testWidgets('OK is the next config and holding OK the next group', (
@@ -102,7 +102,7 @@ void main() {
     expect(previous.center.dx, lessThan(slider.center.dx));
     expect(group.center.dx, greaterThan(slider.center.dx));
 
-    await configNavSlide(tester, 2 / 3);
+    await configNavSlide(tester, 0.8);
     expect(moves, [ConfigMove.nextGroup]);
   });
 }

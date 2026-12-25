@@ -1,21 +1,31 @@
+import 'dart:math' as math;
+
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_parts.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// The words over the track, each over the part it names: PRV at the start,
-/// only while there is somewhere to go back to, and NEXT CONFIG OR GROUP
-/// toward the end, GROUP over the end zone. They keep their places in
-/// every language; [textDirection], the locale's, is for the words alone.
+/// The words over the track, on either side of the thumb at home: PRV before
+/// it, only while there is somewhere to go back to, and NEXT CONFIG OR GROUP
+/// after it, GROUP over the end zone. On its way the thumb covers them;
+/// at home it never does, so longer words shrink to their side. They keep
+/// their places in every language; [textDirection], the locale's, is for
+/// the words alone.
 class ConfigNavLabels extends StatelessWidget {
   const ConfigNavLabels({
     super.key,
     required this.canGoBack,
+    required this.thumbLeft,
+    required this.thumbWidth,
     required this.textDirection,
   });
 
   final bool canGoBack;
+
+  /// Where the thumb is at home, and how wide.
+  final double thumbLeft;
+  final double thumbWidth;
   final TextDirection textDirection;
 
   @override
@@ -24,12 +34,12 @@ class ConfigNavLabels extends StatelessWidget {
     final style = TextStyle(
       color: Colors.white,
       fontFamily: AppTheme.fontFamily,
-      fontSize: 11.sp,
+      fontSize: 9.5.sp,
       fontWeight: FontWeight.w400,
-      letterSpacing: 0.3,
       height: 1,
     );
-    final gap = SizedBox(width: 6.r);
+    final gap = SizedBox(width: 5.r);
+    final clear = 4.r;
     Widget words(InlineSpan span) => Text.rich(
       span,
       textDirection: textDirection,
@@ -40,7 +50,17 @@ class ConfigNavLabels extends StatelessWidget {
 
     return Row(
       children: [
-        if (canGoBack) words(TextSpan(text: l10n.configNavPrevious)),
+        SizedBox(
+          width: math.max(0, thumbLeft - clear),
+          child: canGoBack
+              ? FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: words(TextSpan(text: l10n.configNavPrevious)),
+                )
+              : null,
+        ),
+        SizedBox(width: thumbWidth + clear * 2),
         Expanded(
           child: Align(
             alignment: Alignment.centerRight,

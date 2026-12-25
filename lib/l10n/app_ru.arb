@@ -263,7 +263,7 @@
   "premiumLandingHeadlineActive": "ОТКРЫТО",
   "premiumLandingDescriptionActive": "Ваша подписка Premium активна. Вам доступны выделенные серверы, выбор локации, работа без рекламы и поддержка нашего ИИ-ассистента и команды",
   "premiumLandingDescriptionActiveNoAssistant": "Ваша подписка Premium активна. Вам доступны выделенные серверы, выбор локации, работа без рекламы и поддержка нашей команды",
-  "nextConfigAction": "СЛЕДУЮЩИЙ",
+  "nextConfigAction": "СЛЕД.",
   "nextConfig": "{action} КОНФИГ",
   "configNavOr": "ИЛИ",
   "configNavGroup": "ГРУППА",

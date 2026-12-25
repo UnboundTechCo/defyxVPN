@@ -4,6 +4,7 @@ import 'package:defyx_vpn/features/home/application/config_nav_provider.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_panel.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_parts.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_slider.dart';
+import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_stops.dart';
 import 'package:defyx_vpn/features/vpn/domain/config_move.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -15,6 +16,9 @@ const _panelWidth = 310.0;
 /// How far the thumb travels: the panel's width less its 16 and 22
 /// paddings and the 64 wide thumb.
 const configNavTravel = _panelWidth - 16 - 22 - 64;
+
+/// Where the thumb waits, from the start of the track.
+const configNavHome = ConfigNavStops.home * configNavTravel;
 
 Widget configNavHost({
   required bool canGoBack,

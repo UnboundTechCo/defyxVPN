@@ -37,19 +37,21 @@ class ConfigNavRail extends StatelessWidget {
   static double get thumbWidth => 64.r;
   static double get thumbHeight => 26.r;
   static double get _trackCenter => 31.r;
+  static double get _thumbCenter => 29.5.r;
 
   @override
   Widget build(BuildContext context) => Stack(
     // The bubble is over the panel.
     clipBehavior: Clip.none,
     children: [
-      // Clear of the thumb's top (18), which passes under the words.
       Positioned(
-        top: 7.r,
+        top: 12.r,
         left: 0,
         right: 0,
         child: ConfigNavLabels(
           canGoBack: stops.canGoBack,
+          thumbLeft: ConfigNavStops.home * travel,
+          thumbWidth: thumbWidth,
           textDirection: textDirection,
         ),
       ),
@@ -57,19 +59,18 @@ class ConfigNavRail extends StatelessWidget {
         top: _trackCenter - 3.r,
         left: 0,
         right: 0,
-        child: ConfigNavTrack(stops: stops, thumbWidth: thumbWidth),
+        child: ConfigNavTrack(thumbWidth: thumbWidth),
       ),
       AnimatedBuilder(
         animation: progress,
         builder: (context, child) => Positioned(
           left: progress.value * travel,
-          top: _trackCenter - thumbHeight / 2,
+          top: _thumbCenter - thumbHeight / 2,
           child: child!,
         ),
         child: ConfigNavThumb(
           width: thumbWidth,
           height: thumbHeight,
-          canGoBack: stops.canGoBack,
           busy: busy,
         ),
       ),
@@ -77,7 +78,7 @@ class ConfigNavRail extends StatelessWidget {
         animation: progress,
         builder: (context, _) => Positioned(
           left: progress.value * travel + thumbWidth / 2,
-          bottom: height + 8.r,
+          bottom: height + 4.r,
           child: FractionalTranslation(
             translation: const Offset(-0.5, 0),
             child: ConfigNavBubble(count: count()),

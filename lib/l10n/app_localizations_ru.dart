@@ -884,7 +884,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ваша подписка Premium активна. Вам доступны выделенные серверы, выбор локации, работа без рекламы и поддержка нашей команды';
 
   @override
-  String get nextConfigAction => 'СЛЕДУЮЩИЙ';
+  String get nextConfigAction => 'СЛЕД.';
 
   @override
   String nextConfig(String action) {
