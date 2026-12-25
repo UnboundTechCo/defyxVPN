@@ -2,9 +2,11 @@
 #define RUNNER_FLUTTER_WINDOW_H_
 
 #include <flutter/dart_project.h>
+#include <flutter/encodable_value.h>
 #include <flutter/flutter_view_controller.h>
 
 #include <memory>
+#include <string>
 
 #include "win32_window.h"
 #include "system_tray.h"
@@ -27,7 +29,15 @@ class FlutterWindow : public Win32Window {
                          LPARAM const lparam) noexcept override;
 
  private:
+  // Calls |method| of the app in Dart.
+  void InvokeDart(const std::string& method,
+                  std::unique_ptr<flutter::EncodableValue> arguments = nullptr);
+
+  void LoadTrayPreferences();
   void HandleTrayAction(SystemTray::TrayAction action);
+
+  // Shows the window, also from the tray, in front of the others.
+  void OpenWindow();
 
   // Tells the engine whether the Flutter view can be seen. While it cannot,
   // the app is "hidden" and draws no frames.

@@ -315,7 +315,10 @@ to rebuild DXcore with `MACOS_MIN_VERSION`. TestFlight upload uses `altool`.
 
 Sets `appBuildType = 'github'` in `lib/core/config/global_vars.dart` (otherwise the
 update button points to the store and analytics report the channel as
-`other`), runs `flutter build windows --release`, then produces:
+`other`), runs `flutter build windows --release` and smoke-tests the result
+(`windows/test/smoke_test.ps1`): a new Windows user with a Cyrillic name
+starts it, offline, and closes it as an update would. A failed check fails
+the job. Then it produces:
 
 - `DefyxVPN-Windows-Portable-x64.zip`
 - `DefyxVPN-Windows-Installer-x64.exe`, built with Inno Setup from
@@ -326,7 +329,8 @@ Artifact: `windows-release`. No provenance attestation.
 
 ### Windows Store (`windows-store.yml`, windows-2022)
 
-Sets `appBuildType = 'microsoftStore'`, builds, and packages
+Sets `appBuildType = 'microsoftStore'`, builds, runs the smoke test of the
+GitHub build, and packages
 `DefyxVPN-Windows-Store-x64.msix` with `msix:build` / `msix:pack` at version
 `<version>.0`. Between the two it patches `AppxManifest.xml` to turn off
 MSIX registry and file-system write virtualisation, so the system-proxy
