@@ -1,5 +1,5 @@
 // The configuration feedback toast (Trello "Configuration Feedback"): asked
-// 9 s after a connect, gone on disconnect or a change of configuration, an
+// 9 s after a connect and never while an ad shows, gone on disconnect or a change of configuration, an
 // answer recorded in the background, and a switch that is on by default.
 import 'package:defyx_vpn/features/settings/application/config_feedback_setting.dart';
 import 'package:defyx_vpn/features/vpn/application/config_feedback.dart';
@@ -51,6 +51,39 @@ void main() {
     final h = _Harness()..enabled = false;
     h.feedback.update(_connected, 'WARP');
     await tester.pump(const Duration(seconds: 10));
+    expect(h.prompts, isEmpty);
+  });
+
+  testWidgets('waits for the ad to go, but never less than 9 seconds', (
+    tester,
+  ) async {
+    final h = _Harness();
+    h.feedback.updateAd(showing: true);
+    h.feedback.update(_connected, 'WARP');
+    await tester.pump(const Duration(seconds: 30));
+    expect(h.prompts, isEmpty, reason: 'an ad is up');
+    h.feedback.updateAd(showing: false);
+    expect(h.prompts, hasLength(1));
+
+    h.feedback.updateAd(showing: true);
+    h.feedback.update(_connected, 'XRAY');
+    await tester.pump(const Duration(seconds: 2));
+    h.feedback.updateAd(showing: false);
+    expect(h.prompts, hasLength(1), reason: 'the 9 seconds are not over');
+    await tester.pump(const Duration(seconds: 7));
+    expect(h.prompts, hasLength(2));
+    h.feedback.close();
+  });
+
+  testWidgets('a disconnect while an ad holds the question drops it', (
+    tester,
+  ) async {
+    final h = _Harness();
+    h.feedback.updateAd(showing: true);
+    h.feedback.update(_connected, 'WARP');
+    await tester.pump(const Duration(seconds: 10));
+    h.feedback.update(ConnectionStatus.disconnected, '');
+    h.feedback.updateAd(showing: false);
     expect(h.prompts, isEmpty);
   });
 

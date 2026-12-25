@@ -18,11 +18,15 @@ class PremiumPlanDetails extends StatefulWidget {
   final WidgetRef ref;
   final VoidCallback onPaymentSuccess;
 
+  /// Back to the list of plans.
+  final VoidCallback onBack;
+
   const PremiumPlanDetails({
     super.key,
     required this.plan,
     required this.ref,
     required this.onPaymentSuccess,
+    required this.onBack,
   });
 
   @override
@@ -61,6 +65,15 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
                 round: AppButtonRound.circle,
                 size: AppButtonSize.medium,
                 isLoading: _isLoading,
+              ),
+              SizedBox(height: 10.h),
+              AppButton(
+                label: AppLocalizations.of(context).back,
+                onPressed: widget.onBack,
+                variant: AppButtonVariant.secondary,
+                round: AppButtonRound.circle,
+                size: AppButtonSize.small,
+                isDisabled: _isLoading,
               ),
             ],
           ),

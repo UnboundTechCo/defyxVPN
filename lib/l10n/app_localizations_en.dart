@@ -480,8 +480,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signedInAs => 'You are currently signed in with the email address';
 
   @override
-  String get signedInAsGuest =>
-      'You are currently signed in with a guest account.';
+  String signedInAsGuest(String account) {
+    return 'You are currently signed in with a $account.';
+  }
+
+  @override
+  String get guestAccount => 'guest account';
 
   @override
   String get premiumImportDescription =>

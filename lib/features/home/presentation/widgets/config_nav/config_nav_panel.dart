@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/features/home/application/config_nav_provider.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_parts.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_slider.dart';
 import 'package:defyx_vpn/features/vpn/domain/config_move.dart';
@@ -10,12 +11,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class ConfigNavPanel extends StatelessWidget {
   const ConfigNavPanel({
     super.key,
-    required this.canGoBack,
+    required this.nav,
     required this.onMove,
     required this.tuck,
   });
 
-  final bool canGoBack;
+  final ConfigNav nav;
   final Future<bool> Function(ConfigMove move) onMove;
 
   /// How far it reaches down behind the nav bar.
@@ -38,7 +39,9 @@ class ConfigNavPanel extends StatelessWidget {
           borderRadius: BorderRadius.vertical(top: Radius.circular(30.r)),
         ),
         child: ConfigNavSlider(
-          canGoBack: canGoBack,
+          canGoBack: nav.canGoBack,
+          config: nav.config,
+          group: nav.group,
           onMove: onMove,
           textDirection: textDirection,
         ),

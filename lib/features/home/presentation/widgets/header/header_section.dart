@@ -12,10 +12,14 @@ class HeaderSection extends ConsumerWidget {
   final VoidCallback onSecretTap;
   final VoidCallback? onPingRefresh;
 
+  /// Whether the ad box under the header shows an ad.
+  final bool adShowing;
+
   const HeaderSection({
     super.key,
     required this.onSecretTap,
     this.onPingRefresh,
+    this.adShowing = false,
   });
 
   @override
@@ -40,7 +44,9 @@ class HeaderSection extends ConsumerWidget {
             ),
             ConnectionStateWidget(onPingRefresh: onPingRefresh),
             const NetworkStatusNote(),
-            ref.read(homeUiPortProvider).configFeedbackHost(),
+            ref
+                .read(homeUiPortProvider)
+                .configFeedbackHost(adShowing: adShowing),
             SizedBox(height: 8.h),
             AnalyzingStatus(),
           ],

@@ -8,12 +8,19 @@ import 'package:flutter/material.dart';
 
 /// Places the config navigator over the nav bar: as wide as the bar and
 /// lined up with it, its lower half tucked behind it, and offers its next
-/// config while the connection is slow (ConfigNavOffer). Fill the screen
-/// with it; everywhere else, touches pass through.
+/// config while the connection is slow (ConfigNavOffer). It stays away while
+/// an ad shows and rises once the ad is gone; the offer doesn't wait. Fill
+/// the screen with it; everywhere else, touches pass through.
 class ConfigNavLayer extends StatelessWidget {
-  const ConfigNavLayer({super.key, required this.nav, required this.onMove});
+  const ConfigNavLayer({
+    super.key,
+    required this.nav,
+    required this.adShowing,
+    required this.onMove,
+  });
 
   final ConfigNav nav;
+  final bool adShowing;
   final Future<bool> Function(ConfigMove move) onMove;
 
   @override
@@ -29,19 +36,22 @@ class ConfigNavLayer extends StatelessWidget {
             width: NavBarMetrics.barWidthIn(constraints.maxWidth),
             bottom: barMiddle,
             height: ConfigNavPanel.visibleHeight + tuck,
-            child: AnimatedSwitcher(
-              duration: AnimationService().adjustDuration(
-                const Duration(milliseconds: 300),
+            child: ClipRect(
+              clipper: const _AboveTheTuck(),
+              child: AnimatedSwitcher(
+                duration: AnimationService().adjustDuration(
+                  const Duration(milliseconds: 300),
+                ),
+                transitionBuilder: _riseFromTheBar,
+                child: nav.visible && !adShowing
+                    ? ConfigNavPanel(
+                        key: const ValueKey('configNav'),
+                        nav: nav,
+                        onMove: onMove,
+                        tuck: tuck,
+                      )
+                    : const SizedBox.shrink(),
               ),
-              transitionBuilder: _riseFromTheBar,
-              child: nav.visible
-                  ? ConfigNavPanel(
-                      key: const ValueKey('configNav'),
-                      canGoBack: nav.canGoBack,
-                      onMove: onMove,
-                      tuck: tuck,
-                    )
-                  : const SizedBox.shrink(),
             ),
           ),
         ],
@@ -49,9 +59,13 @@ class ConfigNavLayer extends StatelessWidget {
     );
   }
 
+  /// Slides up from behind the bar, unseen at first: it fades in on the
+  /// second half of the way.
   static Widget _riseFromTheBar(Widget child, Animation<double> animation) =>
       FadeTransition(
-        opacity: animation,
+        opacity: animation.drive(
+          CurveTween(curve: const Interval(0.5, 1, curve: Curves.easeIn)),
+        ),
         child: SlideTransition(
           position: Tween(
             begin: const Offset(0, 0.4),
@@ -60,4 +74,18 @@ class ConfigNavLayer extends StatelessWidget {
           child: child,
         ),
       );
+}
+
+/// Cuts the panel off at the middle of the nav bar, where it ends at rest:
+/// lower down, on its way up, its corners would stick out beside the bar's
+/// round ends. Above it nothing is cut: the slider's bubble is there.
+class _AboveTheTuck extends CustomClipper<Rect> {
+  const _AboveTheTuck();
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(-size.width, -size.height * 2, size.width * 2, size.height);
+
+  @override
+  bool shouldReclip(_AboveTheTuck oldClipper) => false;
 }

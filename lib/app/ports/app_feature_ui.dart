@@ -21,7 +21,8 @@ class AppFeatureUi implements HomeUiPort, SettingsUiPort {
   }) => AdsWidget(backgroundColor: backgroundColor, cornerRadius: cornerRadius);
 
   @override
-  Widget configFeedbackHost() => const ConfigFeedbackHost();
+  Widget configFeedbackHost({required bool adShowing}) =>
+      ConfigFeedbackHost(adShowing: adShowing);
 
   @override
   Future<void> checkForUpdates(

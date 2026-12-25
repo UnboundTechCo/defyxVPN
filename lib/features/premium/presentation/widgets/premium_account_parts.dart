@@ -34,9 +34,31 @@ Widget? premiumAccountLine(
     );
   }
 
-  if (isGuest) return Text(l10n.signedInAsGuest, style: style);
+  if (isGuest) return _guestLine(l10n, style);
 
   return null;
+}
+
+/// "You are currently signed in with a guest account.", its "guest account"
+/// in bold.
+Widget _guestLine(AppLocalizations l10n, TextStyle style) {
+  final account = l10n.guestAccount;
+  final line = l10n.signedInAsGuest(account);
+  final at = line.indexOf(account);
+  if (at < 0) return Text(line, style: style);
+  return Text.rich(
+    TextSpan(
+      style: style,
+      children: [
+        TextSpan(text: line.substring(0, at)),
+        TextSpan(
+          text: account,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        TextSpan(text: line.substring(at + account.length)),
+      ],
+    ),
+  );
 }
 
 /// A small upper-case text button, such as "Sign out"; it does nothing while

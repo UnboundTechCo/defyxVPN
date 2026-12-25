@@ -54,6 +54,21 @@ void main() {
     );
   });
 
+  testWidgets('the conversation can not be selected or copied', (tester) async {
+    await pumpAssistantPanel(
+      tester,
+      api: FakeAssistantChatApi(
+        chatOf([question(1, 'VPN?'), reply(1, text: 'Tap connect.')]),
+      ),
+    );
+
+    expect(find.byType(SelectableText), findsNothing);
+    expect(find.byType(SelectionArea), findsNothing);
+    await tester.longPress(find.text('Tap connect.'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AdaptiveTextSelectionToolbar), findsNothing);
+  });
+
   testWidgets('a notice alone still makes a card that covers the tips card', (
     tester,
   ) async {
