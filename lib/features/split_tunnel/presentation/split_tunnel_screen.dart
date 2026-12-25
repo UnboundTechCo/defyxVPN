@@ -4,7 +4,6 @@ import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/layout/main_screen_background.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
-import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,19 +12,15 @@ import 'package:go_router/go_router.dart';
 
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/split_tunnel/application/split_tunnel_provider.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_config.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_addresses_tab.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_desktop_apps_list.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_geo_sites_tab.dart';
+import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_header.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_installed_apps_list.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_mode_selector.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_search_field.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_tab_bar.dart';
-import 'package:defyx_vpn/shared/widgets/tv_focus_ring.dart';
-
-const Color _accentColor = Color(0xFFFFC927);
-const double _backIconSize = 38;
-const double _backTapPadding = 8;
-const double _backGlyphInsetRatio = 0.36;
 
 class SplitTunnelScreen extends ConsumerStatefulWidget {
   const SplitTunnelScreen({super.key});
@@ -53,10 +48,18 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
       ? context.pop()
       : context.go(DefyxVPNRoutes.settings.route);
 
+  /// Leaves a tab the new mode no longer offers for the first one.
+  void _keepTabOffered(SplitTunnelMode? _, SplitTunnelMode mode) {
+    if (!SplitTunnelTab.of(mode).contains(_tab)) {
+      _selectTab(SplitTunnelTab.addresses);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final connectionState = ref.watch(connectionStateProvider);
     final mode = ref.watch(splitTunnelProvider.select((c) => c.mode));
+    ref.listen(splitTunnelProvider.select((c) => c.mode), _keepTabOffered);
     final l10n = AppLocalizations.of(context);
     final bottomSpacing = NavBarMetrics.coveredHeight(context) + 45.h;
 
@@ -79,7 +82,10 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         SizedBox(height: 37.h),
-                        _buildHeader(l10n),
+                        SplitTunnelHeader(
+                          title: l10n.splitTunnelPreferences,
+                          onBack: _goBack,
+                        ),
                         SizedBox(height: 30.h),
                         _buildSectionTitle(l10n.settingsSplitTunnel),
                         SplitTunnelModeSelector(
@@ -106,6 +112,7 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
                         ),
                         SizedBox(height: 24.h),
                         SplitTunnelTabBar(
+                          tabs: SplitTunnelTab.of(mode),
                           selected: _tab,
                           onChanged: _selectTab,
                         ),
@@ -126,46 +133,6 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildHeader(AppLocalizations l10n) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Transform.translate(
-          offset: Offset(
-            (Directionality.of(context) == TextDirection.rtl ? 1 : -1) *
-                (_backTapPadding.r + _backIconSize.sp * _backGlyphInsetRatio),
-            0,
-          ),
-          child: TvFocusRing(
-            shape: BoxShape.circle,
-            child: InkWell(
-              onTap: _goBack,
-              autofocus: TvSupport.isTv,
-              customBorder: const CircleBorder(),
-              child: Padding(
-                padding: EdgeInsets.all(_backTapPadding.r),
-                child: Icon(
-                  Icons.chevron_left,
-                  size: _backIconSize.sp,
-                  color: _accentColor,
-                ),
-              ),
-            ),
-          ),
-        ),
-        Text(
-          l10n.splitTunnelPreferences,
-          style: TextStyle(
-            fontSize: AppTheme.statusHeadlineFontSize.sp,
-            fontFamily: AppTheme.fontFamily,
-            fontWeight: FontWeight.w400,
-            color: Colors.white,
-          ),
-        ),
-      ],
     );
   }
 
