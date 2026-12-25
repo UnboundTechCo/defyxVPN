@@ -19,13 +19,8 @@ trap {
   exit $script:failed
 }
 
-# The environment is still that of the account that started this.
-$env:USERPROFILE = [Environment]::GetFolderPath('UserProfile')
-$env:APPDATA = [Environment]::GetFolderPath('ApplicationData')
-$env:LOCALAPPDATA = [Environment]::GetFolderPath('LocalApplicationData')
-$env:TEMP = $env:TMP = Join-Path $env:LOCALAPPDATA 'Temp'
-New-Item -ItemType Directory -Force $env:TEMP | Out-Null
-
+# Add-Type compiles in TEMP, and can't in a folder named in other letters.
+$env:TEMP = $env:TMP = Split-Path $Log
 Add-Type -Namespace SmokeTest -Name User32 -MemberDefinition @'
 [DllImport("user32.dll", CharSet = CharSet.Unicode)]
 public static extern IntPtr FindWindowW(string windowClass, string title);
@@ -37,6 +32,13 @@ public static extern bool PostMessageW(IntPtr window, uint message, IntPtr wPara
 public static extern IntPtr SendMessageTimeoutW(IntPtr window, uint message,
     IntPtr wParam, IntPtr lParam, uint flags, uint milliseconds, out IntPtr result);
 '@
+
+# The environment is still that of the account that started this.
+$env:USERPROFILE = [Environment]::GetFolderPath('UserProfile')
+$env:APPDATA = [Environment]::GetFolderPath('ApplicationData')
+$env:LOCALAPPDATA = [Environment]::GetFolderPath('LocalApplicationData')
+$env:TEMP = $env:TMP = Join-Path $env:LOCALAPPDATA 'Temp'
+New-Item -ItemType Directory -Force $env:TEMP | Out-Null
 
 $internetSettings = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
 
