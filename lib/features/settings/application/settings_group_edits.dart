@@ -1,5 +1,4 @@
 import 'package:defyx_vpn/features/connection_methods/domain/method_layout.dart';
-import 'package:defyx_vpn/features/connection_methods/domain/method_section_models.dart';
 import 'package:defyx_vpn/features/settings/application/connection_method_group.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_group.dart';
@@ -66,8 +65,7 @@ bool _hasMethodOn(SettingsGroup group, String planId) =>
     group.items.any((item) => item.planId == planId && item.isEnabled);
 
 /// [group] with one block moved from [oldIndex] to [newIndex], or null
-/// when nothing moves. Navigation rows stay at the end. Moving a built-in
-/// method makes their order the user's.
+/// when nothing moves. Navigation rows stay at the end.
 SettingsGroup? withBlockMoved(
   SettingsGroup group,
   List<List<String>> blocks,
@@ -82,15 +80,7 @@ SettingsGroup? withBlockMoved(
     newIndex,
   );
   if (identical(reordered, parts.methods)) return null;
-  final movesBuiltIn = parts.methods.any(
-    (item) =>
-        item.section == MethodSection.builtIn &&
-        blocks[oldIndex].contains(item.id),
-  );
-  return group.copyWith(
-    items: [...reordered, ...parts.navigation],
-    builtInSorted: movesBuiltIn ? true : null,
-  );
+  return group.copyWith(items: [...reordered, ...parts.navigation]);
 }
 
 /// False when [group] is the connection methods and none would be left

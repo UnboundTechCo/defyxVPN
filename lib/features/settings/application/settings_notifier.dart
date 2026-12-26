@@ -160,10 +160,6 @@ class SettingsNotifier extends Notifier<SettingsState> {
 
   String getPattern() => getConnectionMethodPattern();
 
-  /// True until the user sorts the built-in methods.
-  bool hasDefaultMethodOrder() =>
-      state.groups[_connection]?.builtInSorted == false;
-
   Future<void> resetToDefault({BuildContext? context}) async {
     final text = SettingsText(context);
     final flowline = await _store.loadFlowline();

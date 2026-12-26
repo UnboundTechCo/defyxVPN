@@ -14,10 +14,6 @@ class SettingsGroup {
   /// Ones not listed use their default.
   final Map<String, bool> expanded;
 
-  /// Whether the user sorted the built-in connection methods. Null for other
-  /// groups, and in settings an older version saved until they are synced.
-  final bool? builtInSorted;
-
   SettingsGroup({
     required this.id,
     required this.title,
@@ -25,7 +21,6 @@ class SettingsGroup {
     required this.isDraggable,
     this.disabledPlans = const [],
     this.expanded = const {},
-    this.builtInSorted,
   });
 
   SettingsGroup copyWith({
@@ -35,7 +30,6 @@ class SettingsGroup {
     bool? isDraggable,
     List<String>? disabledPlans,
     Map<String, bool>? expanded,
-    bool? builtInSorted,
   }) {
     return SettingsGroup(
       id: id ?? this.id,
@@ -44,7 +38,6 @@ class SettingsGroup {
       isDraggable: isDraggable ?? this.isDraggable,
       disabledPlans: disabledPlans ?? this.disabledPlans,
       expanded: expanded ?? this.expanded,
-      builtInSorted: builtInSorted ?? this.builtInSorted,
     );
   }
 
@@ -67,7 +60,6 @@ class SettingsGroup {
             if (entry.key is String && entry.value is bool)
               entry.key as String: entry.value as bool,
       },
-      builtInSorted: json['builtInSorted'] as bool?,
     );
   }
 
@@ -79,7 +71,6 @@ class SettingsGroup {
       'isDraggable': isDraggable,
       'disabledPlans': disabledPlans,
       'expanded': expanded,
-      if (builtInSorted != null) 'builtInSorted': builtInSorted,
     };
   }
 }
