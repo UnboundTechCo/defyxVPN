@@ -2,8 +2,8 @@
 
 Where crashes are captured, what a report contains, and how to read them.
 Crashlytics covers Android, iOS and macOS. Windows and Linux have no
-Crashlytics; they log locally and, while sharing is on, send analytics
-`exception` events.
+Crashlytics; they log locally and, while sharing is on, send reports to Cloud
+Firestore (`firebase/README.md`).
 
 ## Consent
 
@@ -49,7 +49,8 @@ sent, so a count the server took but whose answer was lost isn't sent again. The
 | ... from the iOS/macOS tunnel extension | Same file: the extension shares the app-group directory | same |
 | Recovered Go panics (DXcore `SafeExec`) | Android: `CrashReports`, native, for the whole process. iOS app and tunnel extension: app-group `go_crashes` list → `AppDelegate.getCrashes` → `vpn.dart` → `recordGoPanic` | non-fatal `GoCrash` / `GoPanic` |
 | Crashes in the iOS/macOS tunnel extension: uncaught Objective-C exceptions, Swift traps (SIGTRAP on arm64, SIGILL on Intel), `abort()` | `TunnelCrashRecorder` (`NSSetUncaughtExceptionHandler`, plus handlers for SIGTRAP, SIGILL, SIGABRT; Go only claims SIGSEGV, SIGBUS, SIGFPE, SIGPIPE and its preemption signal) appends to `<app group>/defyx/tunnel-exception.log`. The handler then restores the default action, so the crash still ends the process with Apple's report. `PreviousCrashReports` (`main.dart`) reports and deletes the file | fatal `TunnelCrash`, backtrace in the log (addresses: symbolicate with `atos` and the build's dSYM) |
-| Desktop tunnel process dying | `DesktopTunnel._reportUnexpectedEnd`: link dropped without the app ending it; last 60 output lines | fatal; local log + analytics |
+| Desktop tunnel process dying | `DesktopTunnel._reportUnexpectedEnd`: link dropped without the app ending it; last 60 output lines | fatal; local log + Firestore |
+| Native crashes on Windows (the runner, plugins, the engine) | Windows itself. Go turns that off for the whole process as `DXcore.dll` starts, so `DXCoreBridge::Load` turns it back on; the smoke test checks it | Windows event log (Application, 1000); Partner Center's health report for the Store version |
 | iOS/macOS native crashes in the app | Crashlytics Apple SDK; dSYMs uploaded | fatal |
 
 Go tracebacks are turned into real frames (`GoTrace` in
