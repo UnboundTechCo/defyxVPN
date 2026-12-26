@@ -9,10 +9,13 @@
 //   TRACK         the Play track without "tv:": production, beta or a closed one
 //   FRACTION      the share of users on Play, 0 < f <= 1
 //   PHASED        true for Apple's phased release
+//   REPLACE_REVIEW  true cancels a review in progress on Google Play or the
+//                 App Store, so that this version takes its place
 //   NOTES         {"en":["…"],"fa":[…]}, for promote
 //   RESULT        the file for the result, one entry per destination
 import { writeFileSync } from 'node:fs'
-import { appleStatus, changePhasedRelease, connectApple, promoteApple } from './apple.mjs'
+import { connectApple } from './app_store.mjs'
+import { appleStatus, changePhasedRelease, promoteApple } from './apple.mjs'
 import { connectGitHub, githubStatus, promoteGitHub, readRelease, submitMicrosoft } from './github.mjs'
 import { preReleaseStatus, publishPreRelease } from './github_beta.mjs'
 import { StoreError } from './http.mjs'
@@ -51,6 +54,7 @@ const release = {
   track,
   fraction,
   phased: env.PHASED === 'true',
+  replaceReview: env.REPLACE_REVIEW === 'true',
   halt: env.ACTION === 'halt',
   ...(env.ACTION === 'promote' && { notes: parseNotes(env.NOTES) })
 }
