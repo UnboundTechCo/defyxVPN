@@ -1,4 +1,4 @@
-import { APP, findBuild, link, PLATFORM, query } from './apple.mjs'
+import { APP, findBuild, link, PLATFORM, query } from './app_store.mjs'
 import { StoreError } from './http.mjs'
 import { notesFor } from './notes.mjs'
 
