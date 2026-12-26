@@ -445,5 +445,12 @@
   "supportFormHeldBack": "未发送。您的工单正在由客服处理，请等待回复。",
   "supportFormClosed": "该工单已关闭。如仍需帮助，请提出新问题。",
   "supportFormTicketBody": "您的问题会原样提交给支持团队。之后请在这里等待回复，无需再次发消息。",
-  "supportFormTicketSend": "提交工单"
+  "supportFormTicketSend": "提交工单",
+  "crashLogs": "崩溃日志",
+  "crashLogsNote": "之前运行时的崩溃，仅保存在此设备上。复制后可发送给客服。",
+  "crashLogsEmpty": "此设备上没有记录到崩溃。",
+  "crashLogsCopied": "崩溃日志已复制到剪贴板",
+  "crashLogCore": "核心崩溃",
+  "crashLogTunnel": "隧道崩溃",
+  "crashLogRecovered": "核心错误，应用未退出"
 }

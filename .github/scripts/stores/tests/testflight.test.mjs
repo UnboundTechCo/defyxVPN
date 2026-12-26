@@ -74,3 +74,9 @@ test('status follows the beta review', async () => {
   assert.deepEqual(await status('BETA_REJECTED'), { state: 'rejected' })
   assert.deepEqual(await status('EXPIRED'), { state: 'failed', detail: 'TestFlight: EXPIRED' })
 })
+
+test('status finds a build that expired, so it does not stay in review', async () => {
+  const store = fakeStore(routes({ 'GET /builds': { data: [{ id: 'b1', attributes: { expired: true } }] } }))
+  assert.deepEqual(await testFlightStatus(store.client, 'testflight_macos', release), { state: 'failed', detail: 'TestFlight: EXPIRED' })
+  assert.doesNotMatch(store.sent('GET', '/builds?')[0].path, /expired/)
+})

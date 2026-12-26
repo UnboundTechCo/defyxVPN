@@ -1497,4 +1497,26 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get supportFormTicketSend => 'ارسال تیکت';
+
+  @override
+  String get crashLogs => 'لاگ کرش‌ها';
+
+  @override
+  String get crashLogsNote =>
+      'کرش‌های دفعه‌های قبل، که فقط روی همین دستگاه می‌مونن. برای فرستادن به پشتیبانی کپیشون کن.';
+
+  @override
+  String get crashLogsEmpty => 'هنوز هیچ کرشی روی این دستگاه ثبت نشده.';
+
+  @override
+  String get crashLogsCopied => 'لاگ کرش‌ها کپی شد';
+
+  @override
+  String get crashLogCore => 'کرش هسته';
+
+  @override
+  String get crashLogTunnel => 'کرش تونل';
+
+  @override
+  String get crashLogRecovered => 'خطای هسته، برنامه بسته نشد';
 }

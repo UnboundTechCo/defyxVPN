@@ -1427,4 +1427,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get supportFormTicketSend => '提交工单';
+
+  @override
+  String get crashLogs => '崩溃日志';
+
+  @override
+  String get crashLogsNote => '之前运行时的崩溃，仅保存在此设备上。复制后可发送给客服。';
+
+  @override
+  String get crashLogsEmpty => '此设备上没有记录到崩溃。';
+
+  @override
+  String get crashLogsCopied => '崩溃日志已复制到剪贴板';
+
+  @override
+  String get crashLogCore => '核心崩溃';
+
+  @override
+  String get crashLogTunnel => '隧道崩溃';
+
+  @override
+  String get crashLogRecovered => '核心错误，应用未退出';
 }

@@ -1,10 +1,7 @@
-import { APP, link, listVersions, query, stateOf } from './app_store.mjs'
+import { APP, link, listVersions, query, stateOf, untilApple } from './app_store.mjs'
 import { StoreError } from './http.mjs'
 
 const IN_REVIEW = ['WAITING_FOR_REVIEW', 'IN_REVIEW']
-const CHECKS = 12
-const CHECK_EVERY_MS = 10_000
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 const isNewer = (one, other) => one.localeCompare(other, 'en', { numeric: true }) > 0
 
@@ -29,7 +26,7 @@ const submissionOf = async (apple, platform, { id, attributes: { versionString }
  * answers the platform's versions once Apple lets go of it. Apple takes a
  * while: a later run goes on where this one stopped waiting.
  */
-export const withdraw = async (apple, platform, { busy, version, editable }, wait = sleep) => {
+export const withdraw = async (apple, platform, { busy, version, editable }, wait) => {
   const name = busy.attributes.versionString
   if (!IN_REVIEW.includes(stateOf(busy))) {
     throw new StoreError(`App Store: ${name} is ${stateOf(busy)}, no longer in review; finish it first`)
@@ -39,10 +36,10 @@ export const withdraw = async (apple, platform, { busy, version, editable }, wai
   if (attributes?.state !== 'CANCELING') {
     await apple('PATCH', `/reviewSubmissions/${id}`, { data: { ...link('reviewSubmissions', id).data, attributes: { canceled: true } } })
   }
-  for (let check = 0; check < CHECKS; check++) {
+  const released = await untilApple(async () => {
     const versions = await listVersions(apple, platform)
-    if (versions.some((one) => one.id === busy.id && editable.includes(stateOf(one)))) return versions
-    await wait(CHECK_EVERY_MS)
-  }
+    return versions.some((one) => one.id === busy.id && editable.includes(stateOf(one))) && versions
+  }, wait)
+  if (released) return released
   throw new StoreError(`App Store: still cancelling the review of ${name}; send ${version} again in a few minutes`)
 }

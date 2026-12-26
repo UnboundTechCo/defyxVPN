@@ -112,6 +112,8 @@ class _DiagnosticsExperimentsDialogState
                     ],
                     SizedBox(height: 12.h),
                     const DiagnosticsAppLogsRow(),
+                    SizedBox(height: 4.h),
+                    const DiagnosticsCrashLogsRow(),
                   ],
                 ),
               ),

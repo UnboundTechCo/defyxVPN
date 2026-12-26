@@ -2228,5 +2228,33 @@
   "supportFormTicketSend": "Send ticket",
   "@supportFormTicketSend": {
     "description": "Button in the dialog before a question becomes a ticket"
+  },
+  "crashLogs": "Crash Logs",
+  "@crashLogs": {
+    "description": "Diagnostics & Experiments row and dialog title: crashes of earlier runs kept on the device"
+  },
+  "crashLogsNote": "Crashes from earlier runs, kept only on this device. Copy them to send to support.",
+  "@crashLogsNote": {
+    "description": "Crash Logs dialog: under the title"
+  },
+  "crashLogsEmpty": "No crashes recorded on this device.",
+  "@crashLogsEmpty": {
+    "description": "Crash Logs dialog: shown when no crash is kept"
+  },
+  "crashLogsCopied": "Crash logs copied to clipboard",
+  "@crashLogsCopied": {
+    "description": "Toast after copying the crash logs"
+  },
+  "crashLogCore": "Core crash",
+  "@crashLogCore": {
+    "description": "Crash Logs dialog: heading of a crash of the VPN core, which ended the app"
+  },
+  "crashLogTunnel": "Tunnel crash",
+  "@crashLogTunnel": {
+    "description": "Crash Logs dialog: heading of a crash of the iOS or macOS VPN tunnel extension"
+  },
+  "crashLogRecovered": "Core error, app kept running",
+  "@crashLogRecovered": {
+    "description": "Crash Logs dialog: heading of an error the VPN core recovered from without ending the app"
   }
 }

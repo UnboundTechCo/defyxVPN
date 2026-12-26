@@ -23,7 +23,8 @@ when the user's choice, or the default for their region, allows it.
 - **Crashes** are recorded either way. Until a user who is asked answers,
   they stay on the device, to be sent on a yes. While sharing is off, they
   are deleted at every start, so turning it back on never sends crashes from
-  a time it was off.
+  a time it was off. A copy stays for the user to read, never to send (Crash
+  logs on the device, below).
 - **Non-fatals** are recorded only while sharing is on:
   - Dart: `CrashReportingService.recordError`
   - Kotlin: `CrashReports.recordNonFatal`
@@ -36,6 +37,23 @@ UTC day while connected, each official install tells DefyxVPN's servers its
 platform, TV or not, version, channel and whether sharing is on, with no
 identifier. It goes out at most once a day: the day is marked before it's
 sent, so a count the server took but whose answer was lost isn't sent again. The privacy notice says so (`privacyNoticeUsageCount`).
+
+## Crash logs on the device
+
+Settings › Diagnostics & Experiments › Crash Logs shows the crashes of earlier
+runs that `PreviousCrashReports` picked up: the core's fatal Go crashes, the
+iOS/macOS tunnel extension's crashes and, on iOS and macOS, recovered Go
+panics (as their stack). Before a report is sent or dropped,
+`CrashLogArchive` copies it to `<cacheDir>/crash-logs/`, whatever the sharing
+choice. The copy leaves the device only when the user copies it, to send to
+support. The newest 10 of the last 30 days stay, up to 256 KB each, and Clear
+deletes them.
+
+- Until this list existed, a crash file was deleted once reported, so crashes
+  from before it aren't in it.
+- On Windows an upgrade clears the core's cache, and the copies with it.
+- Android's recovered Go panics go to Crashlytics natively (`CrashReports`)
+  and aren't in the list.
 
 ## What is captured
 
