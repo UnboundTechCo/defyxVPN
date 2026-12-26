@@ -1387,14 +1387,48 @@ class AppLocalizationsRu extends AppLocalizations {
       'Подключение медленное. Попробуйте следующий конфиг: он может быть быстрее.';
 
   @override
+  String get failingConnectionOffer =>
+      'Подключение есть, но приложения не получают ответов. Попробуйте следующий конфиг.';
+
+  @override
   String get deadConnectionOffer =>
       'Подключение перестало работать. Попробуйте следующий конфиг.';
+
+  @override
+  String get slowConnectionAgain =>
+      'Подключение медленное. Попробуйте подключиться заново.';
+
+  @override
+  String get failingConnectionAgain =>
+      'Подключение есть, но приложения не получают ответов. Попробуйте подключиться заново.';
+
+  @override
+  String get deadConnectionAgain =>
+      'Подключение перестало работать. Подключитесь заново.';
 
   @override
   String get slowConnectionNext => 'Следующий конфиг';
 
   @override
+  String get connectAgain => 'Подключиться заново';
+
+  @override
   String get slowConnectionNotNow => 'Не сейчас';
+
+  @override
+  String vpnNoticeConnected(String method) {
+    return 'Подключено через $method';
+  }
+
+  @override
+  String get vpnNoticeFailed => 'Не удалось подключиться';
+
+  @override
+  String get vpnNoticeNothingConnected =>
+      'Ни один конфиг не подключился. Откройте Defyx, чтобы попробовать снова.';
+
+  @override
+  String get vpnNoticeAlerts => 'Проблемы с подключением';
 
   @override
   String get supportFormGreeting =>

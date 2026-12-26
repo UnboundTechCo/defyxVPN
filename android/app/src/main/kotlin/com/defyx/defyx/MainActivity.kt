@@ -2,7 +2,6 @@ package de.unboundtech.defyxvpn
 
 import android.Android
 import android.Manifest
-import android.ProgressListener
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -35,9 +34,6 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.*
 import java.security.MessageDigest
-import java.util.concurrent.ConcurrentLinkedQueue
-import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -57,6 +53,7 @@ class MainActivity : FlutterActivity() {
     private var vpnServiceStarted = false
     private val NOTIFICATION_PERMISSION_REQUEST_CODE = 1010
     private lateinit var vibrationPlugin: VibrationPlugin
+    private val progress = ProgressStreamHandler()
     private val iconPermits = Semaphore(2)
 
     // Tells Flutter when the tunnel goes down outside the app's own
@@ -101,7 +98,7 @@ class MainActivity : FlutterActivity() {
                 )
 
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "com.defyx.progress_events")
-                .setStreamHandler(ProgressStreamHandler())
+                .setStreamHandler(progress)
 
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "com.defyx.crash_events")
                 .setStreamHandler(CrashStreamHandler())
@@ -190,6 +187,7 @@ class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         CrashReports.onProcessStart()
+        lifecycle.addObserver(AppInFront)
 
         // A restored activity gets its old intent again: that tap was handled.
         if (savedInstanceState == null) takeTileAction(intent)
@@ -246,6 +244,8 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        // Flutter doesn't cancel its streams when it goes with the activity.
+        progress.onCancel(null)
         GoogleMobileAdsPlugin.unregisterNativeAdFactory(
                 flutterEngine,
                 DefyxNativeAdFactory.FACTORY_ID,
@@ -288,8 +288,8 @@ class MainActivity : FlutterActivity() {
                 "decodeAndVerifyFlowline" -> decodeAndVerifyFlowline(call.arguments as? Map<String, Any>, result)
                 "setCacheDir" -> setCacheDir(call.arguments as? Map<String, Any>, result)
                 "getSharedDirectory" -> result.success(CoreFiles.directory(this@MainActivity).absolutePath)
-                "setConnectionMethod" ->
-                        setConnectionMethod(call.arguments as? Map<String, Any>, result)
+                // The service has it from the core itself (CurrentConnection).
+                "setConnectionMethod" -> result.success(true)
                 "login" -> login(call.arguments as? Map<String, Any>, result)
                 "loginByCode" -> loginByCode(call.arguments as? Map<String, Any>, result)
                 "getPrivateDnsHost" -> result.success(PrivateDns.host(this) ?: "")
@@ -353,12 +353,13 @@ class MainActivity : FlutterActivity() {
                         result.success(false)
                         return@launch
                     }
-            service.startVpn(
-                    this@MainActivity,
-                    args?.get("mode") as? String ?: "off",
-                    args?.get("rules") as? String ?: "[]",
-                    args?.get("apps") as? String ?: "[]"
-            ) { started -> result.success(started) }
+            val split =
+                    SplitTunnel(
+                            args?.get("mode") as? String ?: "off",
+                            args?.get("rules") as? String ?: "[]",
+                            args?.get("apps") as? String ?: "[]"
+                    )
+            service.startVpn(split) { started -> result.success(started) }
         }
     }
 
@@ -658,31 +659,6 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun setConnectionMethod(args: Map<String, Any>?, result: MethodChannel.Result) {
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                val method = args?.get("method") as? String
-                if (method.isNullOrEmpty()) {
-                    withContext(Dispatchers.Main) {
-                        result.error("INVALID_ARGUMENT", "method is missing or empty", null)
-                    }
-                    return@launch
-                }
-                DefyxVpnService.getInstance().setConnectionMethod(method)
-                result.success(true)
-            } catch (e: Exception) {
-                Log.e("Set Connection Method", "Set Connection Method failed: ${e.message}", e)
-                withContext(Dispatchers.Main) {
-                    result.error(
-                            "PING_ERROR",
-                            "Failed to Set Connection Method",
-                            e.localizedMessage
-                    )
-                }
-            }
-        }
-    }
-
     private fun setCacheDir(args: Map<String, Any>?, result: MethodChannel.Result) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
@@ -805,85 +781,6 @@ private class MainThreadResult(private val result: MethodChannel.Result) : Metho
 
     private companion object {
         val mainHandler = Handler(Looper.getMainLooper())
-    }
-}
-
-/**
- * The core's progress messages to Dart: state ("Data: VPN connected", ...)
- * and a log line for nearly everything it does.
- *
- * Each message used to wait as its own main-thread task. A busy core logs
- * faster than the main thread delivers, so the backlog grew until the main
- * thread stalled (ANR in EventSink.success) or the heap ran out (OOM in
- * onProgress). Messages now queue here and go out in batches, a few per
- * main-loop turn. Past [MAX_PENDING], plain log lines are dropped and
- * counted; state messages, which the app acts on, never are.
- */
-class ProgressStreamHandler : EventChannel.StreamHandler, ProgressListener {
-
-    @Volatile private var eventSink: EventChannel.EventSink? = null
-
-    private val queue = ConcurrentLinkedQueue<String>()
-    private val pending = AtomicInteger()
-    private val dropped = AtomicInteger()
-    private val scheduled = AtomicBoolean(false)
-    private val main = Handler(Looper.getMainLooper())
-
-    override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
-        this.eventSink = events
-        Android.setProgressListener(this)
-    }
-
-    override fun onCancel(arguments: Any?) {
-        this.eventSink = null
-    }
-
-    override fun onProgress(msg: String?) {
-        val message = msg ?: return
-        if (!isState(message) && pending.get() >= MAX_PENDING) {
-            dropped.incrementAndGet()
-            return
-        }
-        queue.add(message)
-        pending.incrementAndGet()
-        if (scheduled.compareAndSet(false, true)) main.post(drain)
-    }
-
-    private val drain =
-            object : Runnable {
-                override fun run() {
-                    // Without a UI (the service runs on) they are let go.
-                    val sink = eventSink
-                    val skipped = dropped.getAndSet(0)
-                    if (skipped > 0) {
-                        sink?.success("[$skipped log lines dropped: the core logged faster than the app could take them]")
-                    }
-                    var sent = 0
-                    while (sent < BATCH) {
-                        val message = queue.poll() ?: break
-                        pending.decrementAndGet()
-                        sink?.success(message)
-                        sent++
-                    }
-                    if (queue.isNotEmpty()) {
-                        main.post(this) // The rest next turn, after other work.
-                        return
-                    }
-                    scheduled.set(false)
-                    // A message added after the last poll saw `scheduled` set.
-                    if (queue.isNotEmpty() && scheduled.compareAndSet(false, true)) {
-                        main.post(this)
-                    }
-                }
-            }
-
-    companion object {
-        private const val MAX_PENDING = 2000
-        private const val BATCH = 100
-
-        /** Messages the app acts on (see _handleVPNUpdates in vpn.dart). */
-        fun isState(message: String) =
-                message.startsWith("Data: ") || message.contains("VPN Service Destroyed")
     }
 }
 

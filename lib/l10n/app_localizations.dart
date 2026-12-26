@@ -2532,29 +2532,83 @@ abstract class AppLocalizations {
   /// **'Connection feedback'**
   String get settingsConfigFeedback;
 
-  /// Toast while connected, when the core found the connection slow: offers the config navigator's next config
+  /// Toast while connected, and Android's VPN notification, when the core found the connection slow: offers the config navigator's next config
   ///
   /// In en, this message translates to:
   /// **'This connection is slow. Try the next config for a faster one.'**
   String get slowConnectionOffer;
 
-  /// Toast while connected, when the core found that the connection carries nothing any more: offers the config navigator's next config
+  /// Toast while connected, and Android's VPN notification, when the core found that the connection is up but the apps get no answers through it: offers the config navigator's next config
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re connected, but your apps get no answers. Try the next config.'**
+  String get failingConnectionOffer;
+
+  /// Toast while connected, and Android's VPN notification, when the core found that the connection carries nothing any more: offers the config navigator's next config
   ///
   /// In en, this message translates to:
   /// **'This connection stopped working. Try the next config.'**
   String get deadConnectionOffer;
 
-  /// Button of the slow and dead connection toasts: moves to the next config, as the config navigator's NEXT does
+  /// slowConnectionOffer when there is no other config: offers to connect again
+  ///
+  /// In en, this message translates to:
+  /// **'This connection is slow. Connecting again may help.'**
+  String get slowConnectionAgain;
+
+  /// failingConnectionOffer when there is no other config: offers to connect again
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re connected, but your apps get no answers. Connecting again may help.'**
+  String get failingConnectionAgain;
+
+  /// deadConnectionOffer when there is no other config: offers to connect again
+  ///
+  /// In en, this message translates to:
+  /// **'This connection stopped working. Connect again.'**
+  String get deadConnectionAgain;
+
+  /// Button of the slow, failing and dead connection's toast and notification: moves to the next config, as the config navigator's NEXT does
   ///
   /// In en, this message translates to:
   /// **'Next config'**
   String get slowConnectionNext;
 
-  /// Button of the slow and dead connection toasts: keeps this config
+  /// Button of the slow, failing and dead connection's toast and notification when there is no other config: connects again
+  ///
+  /// In en, this message translates to:
+  /// **'Connect again'**
+  String get connectAgain;
+
+  /// Button of the slow, failing and dead connection's toast: keeps this config
   ///
   /// In en, this message translates to:
   /// **'Not now'**
   String get slowConnectionNotNow;
+
+  /// Android's VPN notification while connected; method is a connection method or a country
+  ///
+  /// In en, this message translates to:
+  /// **'Connected by {method}'**
+  String vpnNoticeConnected(String method);
+
+  /// Android's VPN notification when the VPN could not be set up
+  ///
+  /// In en, this message translates to:
+  /// **'Connection failed'**
+  String get vpnNoticeFailed;
+
+  /// Android's notification after Next config in the VPN notification found no config that connects: the VPN is off now
+  ///
+  /// In en, this message translates to:
+  /// **'No config connected. Open Defyx to try again.'**
+  String get vpnNoticeNothingConnected;
+
+  /// The name, in Android's settings, of the notifications that pop up when the connection turns bad
+  ///
+  /// In en, this message translates to:
+  /// **'Connection problems'**
+  String get vpnNoticeAlerts;
 
   /// The assistant's first message once the chat has the support form
   ///

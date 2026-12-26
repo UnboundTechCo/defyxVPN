@@ -6,7 +6,7 @@ import 'package:defyx_vpn/features/vpn/domain/config_move.dart';
 /// [trigger] says what started the attempt and is sent with its outcome:
 /// `attempt` for a connect logged with `vpn_connect_attempt`, or the move
 /// the user made while connected ([forMove]). An outcome with no attempt
-/// pending, such as the core reconnecting on its own, is sent as
+/// pending, such as of a move made in Android's notification, is sent as
 /// `reconnect`. Before the config moves, `next_config` was what
 /// `next_group` is now.
 class ConnectAttempt {

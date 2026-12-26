@@ -94,6 +94,9 @@ The work is done by parts that share a `VpnContext`, which holds the provider co
 The native side is reached through:
 - the `com.defyx.vpn` method channel, via `VpnBridge`, whose calls are grouped into engine, tunnel, flowline and device mixins
 - the `com.defyx.progress_events` and `com.defyx.crash_events` event channels
+- on Android, the `com.defyx.vpn_notice` method channel, which gives the VPN's notification its texts in the app's language (`VpnNoticeTexts`)
+
+Android's VPN service runs on when the app is closed, so there the core's messages are followed natively too. `CoreMessages` hands them to Flutter and to the service, `CurrentConnection` keeps what they say of the connection, and `ConnectionFollower` decides what the notification shows, when it pops up, and ends a move the app can't: one made from the notification, or while the app is closed. These are plain Kotlin classes, tested in `android/app/src/test` (`./gradlew :app:testDebugUnitTest`, in `android/`).
 
 On Windows and Linux the tunnel runs as a separate elevated copy of the app (`--tun --session <file>`). `DesktopTunnel` talks to it over a loopback socket, one JSON object per line, after a token handshake (`TunnelChannel`, `TunnelRequests`).
 
