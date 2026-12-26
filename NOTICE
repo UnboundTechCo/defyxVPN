@@ -1,14 +1,35 @@
 Defyx VPN
 Copyright (c) 2025-2026 UnboundTech UG (haftungsbeschränkt)
+https://github.com/UnboundTechCo/defyxVPN
 
 This program is free software: you can redistribute it and/or modify it under
 the terms of the GNU General Public License, version 3, as published by the
-Free Software Foundation. It comes without any warranty. See the LICENSE file.
-
-The license gives no right to use the names "Defyx" and "DXcore" or the Defyx
-logos and app icons.
+Free Software Foundation, with the additional terms below. It comes without
+any warranty. See the LICENSE file.
 
 Third-party components keep their own licenses.
+
+
+Additional terms
+----------------
+
+Section 7 of the GNU General Public License allows these terms. They apply to
+all of our material in this repository, as source code and in apps built from
+it.
+
+1. Origin (section 7c). You may not present a modified version as the original
+   or as coming from us. Say that it is modified, in the app and wherever
+   people get it, and give it its own name, icon and app ID.
+
+2. Credit (section 7b). Keep this file and our copyright notices. Where your
+   version shows its legal information, name UnboundTech UG as the author of
+   the original and link to this repository.
+
+3. Publicity (section 7d). You may say that your version is based on Defyx VPN.
+   You may not use our names to advertise it or suggest that we support it.
+
+4. Names and logos (section 7e). The license gives no right to use the names
+   "Defyx" and "DXcore", the Defyx logos or the app icons.
 
 
 Earlier code under the MIT License
