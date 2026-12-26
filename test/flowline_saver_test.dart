@@ -76,6 +76,18 @@ void main() {
       expect(without['downloads'], isNull);
     });
 
+    test('copies may connect only while the flowline says so', () async {
+      Future<Object?> allowedBy(Map<String, bool> forceUpdate) async {
+        await saver.savePayload({'forceUpdate': forceUpdate});
+        final saved = jsonDecode(storage.values[apiVersionParametersKey]!);
+        return (saved as Map)[copiesAllowedField];
+      }
+
+      expect(await allowedBy({'2.0.0': false}), isFalse);
+      expect(await allowedBy({'unofficial': true}), isFalse);
+      expect(await allowedBy({'unofficial': false}), isTrue);
+    });
+
     test('a payload without settings or tips saves empty settings', () async {
       await saver.savePayload({});
       expect(jsonDecode(storage.values[flowlineSettingsKey]!), isEmpty);

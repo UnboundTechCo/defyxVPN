@@ -572,6 +572,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get privateDnsDismiss => 'Не сейчас';
 
   @override
+  String get unofficialCopyTitle => 'Это не оригинальное приложение Defyx';
+
+  @override
+  String get unofficialCopyMessage =>
+      'Эту копию подписал кто-то другой, и мы не знаем, что в ней изменено, поэтому она не подключается. Откройте официальную страницу, удалите эту копию и установите оригинал. Это бесплатно.';
+
+  @override
+  String get unofficialCopyGetOriginal => 'Открыть оригинал';
+
+  @override
+  String get unofficialCopyDismiss => 'Закрыть';
+
+  @override
   String get marketplaceInfoDescription =>
       'Эта премиум-подписка была приобретена напрямую у Defyx.';
 

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:defyx_vpn/core/security/app_integrity.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
@@ -7,6 +8,7 @@ import 'package:defyx_vpn/features/split_tunnel/application/split_tunnel_provide
 import 'package:defyx_vpn/features/vpn/application/config_position_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connect_attempt.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/copy_block.dart';
 import 'package:defyx_vpn/features/vpn/application/last_failure_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/private_dns_notice.dart';
 import 'package:defyx_vpn/features/vpn/application/report_consent.dart';
@@ -23,8 +25,14 @@ class VpnConnectionFlow {
 
   final VpnContext _vpn;
   final VpnTunnelManager _tunnels;
+  late final _copyBlock = CopyBlock(
+    _vpn.read(secureStorageProvider),
+    _vpn.read(vpnUiPortProvider),
+  );
 
   Future<void> connect() async {
+    if (!AppIntegrity.isOfficial && await _copyBlock.stopsConnect()) return;
+
     final connectionNotifier = _vpn.connection;
     final loggerNotifier = _vpn.logger;
 

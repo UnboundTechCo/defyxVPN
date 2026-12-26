@@ -43,6 +43,7 @@ class FlowlineSaver {
     final versionStorageMap = {
       'api_app_version': version,
       'minForcedVersion': minimumForcedVersion(forceUpdateMap, version),
+      copiesAllowedField: forceUpdateMap?['unofficial'] == false,
       'recommendedVersion': recommendedVersionFor(
         forStore(decoded['recommendedVersion'], appBuildType),
         version,
