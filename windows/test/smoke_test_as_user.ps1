@@ -32,6 +32,11 @@ public static extern bool PostMessageW(IntPtr window, uint message, IntPtr wPara
 public static extern IntPtr SendMessageTimeoutW(IntPtr window, uint message,
     IntPtr wParam, IntPtr lParam, uint flags, uint milliseconds, out IntPtr result);
 '@
+Add-Type -Namespace SmokeTest -Name Ntdll -MemberDefinition @'
+[DllImport("ntdll.dll")]
+public static extern int NtQueryInformationProcess(IntPtr process, int kind,
+    out uint value, int size, IntPtr returnedSize);
+'@
 
 # The environment is still that of the account that started this.
 $env:USERPROFILE = [Environment]::GetFolderPath('UserProfile')
@@ -56,6 +61,16 @@ function Test-ProxyOff {
 function Get-ExitDetail([System.Diagnostics.Process] $Process) {
   if (-not $Process.HasExited) { return 'still running' }
   return 'exit code 0x{0:x8}' -f $Process.ExitCode
+}
+
+# Whether Windows would record a crash: the process's SEM_NOGPFAULTERRORBOX is
+# off.
+function Test-CrashRecording([System.Diagnostics.Process] $Process) {
+  $ProcessDefaultHardErrorMode = 12
+  $mode = [uint32] 0
+  $status = [SmokeTest.Ntdll]::NtQueryInformationProcess($Process.Handle,
+    $ProcessDefaultHardErrorMode, [ref] $mode, 4, [IntPtr]::Zero)
+  return $status -eq 0 -and ($mode -band 2) -eq 0
 }
 
 function Get-AppWindow {
@@ -96,6 +111,8 @@ if (-not $process.HasExited) {
   $null = [SmokeTest.User32]::PostMessageW($window, $WM_CLOSE, [IntPtr]::Zero, [IntPtr]::Zero)
   Write-Check (Wait-Visible $process $false 10) 'closing the window leaves it in the tray' `
     (Get-ExitDetail $process)
+
+  Write-Check (Test-CrashRecording $process) 'Windows records its crashes'
 
   # What Windows sends an app before it updates or uninstalls it.
   $WM_QUERYENDSESSION = 0x11
