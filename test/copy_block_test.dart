@@ -8,10 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'helpers/vpn_harness.dart';
 
 /// Signs the install with [signer], where only "OURS" is one of our keys.
-Future<void> _signedBy(String signer) => AppIntegrity.check(
-  official: const {'OURS'},
-  signers: () async => [signer],
-);
+Future<void> _signedBy(String signer) =>
+    AppIntegrity.check(official: const {'OURS'}, signers: () async => [signer]);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
