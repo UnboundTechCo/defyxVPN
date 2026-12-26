@@ -2,6 +2,7 @@ import 'package:defyx_vpn/features/ads/presentation/ads_widget.dart';
 import 'package:defyx_vpn/features/app_update/domain/update_version.dart';
 import 'package:defyx_vpn/features/app_update/presentation/update_dialog_handler.dart';
 import 'package:defyx_vpn/features/home/application/home_ui_port.dart';
+import 'package:defyx_vpn/features/logs/presentation/crash_logs_dialog.dart';
 import 'package:defyx_vpn/features/logs/presentation/log_screen.dart';
 import 'package:defyx_vpn/features/notifications/domain/app_notification.dart';
 import 'package:defyx_vpn/features/notifications/presentation/notification_dialog.dart';
@@ -43,6 +44,9 @@ class AppFeatureUi implements HomeUiPort, SettingsUiPort {
 
   @override
   void showAppLogs(BuildContext context) => showAppLogsOverlay(context);
+
+  @override
+  void showCrashLogs(BuildContext context) => CrashLogsDialog.show(context);
 
   @override
   void showDiagnostics(BuildContext context) =>

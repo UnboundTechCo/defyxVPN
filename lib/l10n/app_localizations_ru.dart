@@ -1524,4 +1524,26 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get supportFormTicketSend => 'Отправить тикет';
+
+  @override
+  String get crashLogs => 'Логи сбоев';
+
+  @override
+  String get crashLogsNote =>
+      'Сбои прошлых запусков. Хранятся только на этом устройстве; скопируйте их, чтобы отправить в поддержку.';
+
+  @override
+  String get crashLogsEmpty => 'На этом устройстве сбоев не записано.';
+
+  @override
+  String get crashLogsCopied => 'Логи сбоев скопированы в буфер обмена';
+
+  @override
+  String get crashLogCore => 'Сбой ядра';
+
+  @override
+  String get crashLogTunnel => 'Сбой туннеля';
+
+  @override
+  String get crashLogRecovered => 'Ошибка ядра, приложение не закрылось';
 }

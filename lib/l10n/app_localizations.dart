@@ -2771,6 +2771,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send ticket'**
   String get supportFormTicketSend;
+
+  /// Diagnostics & Experiments row and dialog title: crashes of earlier runs kept on the device
+  ///
+  /// In en, this message translates to:
+  /// **'Crash Logs'**
+  String get crashLogs;
+
+  /// Crash Logs dialog: under the title
+  ///
+  /// In en, this message translates to:
+  /// **'Crashes from earlier runs, kept only on this device. Copy them to send to support.'**
+  String get crashLogsNote;
+
+  /// Crash Logs dialog: shown when no crash is kept
+  ///
+  /// In en, this message translates to:
+  /// **'No crashes recorded on this device.'**
+  String get crashLogsEmpty;
+
+  /// Toast after copying the crash logs
+  ///
+  /// In en, this message translates to:
+  /// **'Crash logs copied to clipboard'**
+  String get crashLogsCopied;
+
+  /// Crash Logs dialog: heading of a crash of the VPN core, which ended the app
+  ///
+  /// In en, this message translates to:
+  /// **'Core crash'**
+  String get crashLogCore;
+
+  /// Crash Logs dialog: heading of a crash of the iOS or macOS VPN tunnel extension
+  ///
+  /// In en, this message translates to:
+  /// **'Tunnel crash'**
+  String get crashLogTunnel;
+
+  /// Crash Logs dialog: heading of an error the VPN core recovered from without ending the app
+  ///
+  /// In en, this message translates to:
+  /// **'Core error, app kept running'**
+  String get crashLogRecovered;
 }
 
 class _AppLocalizationsDelegate
