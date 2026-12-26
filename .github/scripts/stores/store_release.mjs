@@ -9,8 +9,8 @@
 //   TRACK         the Play track without "tv:": production, beta or a closed one
 //   FRACTION      the share of users on Play, 0 < f <= 1
 //   PHASED        true for Apple's phased release
-//   REPLACE_REVIEW  true cancels a review in progress on Google Play or the
-//                 App Store, so that this version takes its place
+//   REPLACE_REVIEW  true cancels a review in progress on Google Play, the App
+//                 Store or TestFlight, so that this version takes its place
 //   NOTES         {"en":["…"],"fa":[…]}, for promote
 //   RESULT        the file for the result, one entry per destination
 import { writeFileSync } from 'node:fs'

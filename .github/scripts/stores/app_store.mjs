@@ -21,14 +21,29 @@ export const listVersions = async (apple, platform) =>
 
 export const stateOf = (version) => version.attributes.appVersionState
 
-export const findBuild = async (apple, platform, { version, build }) => {
+const CHECKS = 12
+const CHECK_EVERY_MS = 10_000
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/** Repeats `check` until it answers something, as Apple takes a while to end a review; null when it never does. */
+export const untilApple = async (check, wait = sleep) => {
+  for (let count = 0; count < CHECKS; count++) {
+    const answer = await check()
+    if (answer) return answer
+    await wait(CHECK_EVERY_MS)
+  }
+  return null
+}
+
+/** The processed build, unless it expired; `orExpired` finds it then too. */
+export const findBuild = async (apple, platform, { version, build }, { orExpired = false } = {}) => {
   const { data } = await apple('GET', `/builds${query({
     'filter[app]': APP,
     'filter[version]': String(build),
     'filter[preReleaseVersion.version]': version,
     'filter[preReleaseVersion.platform]': platform,
     'filter[processingState]': 'VALID',
-    'filter[expired]': 'false'
+    ...(!orExpired && { 'filter[expired]': 'false' })
   })}`)
   if (data.length === 0) throw new StoreError(`App Store: no processed ${platform} build ${version} (${build})`)
   return data[0]
