@@ -275,6 +275,6 @@ SPEC CHECKSUMS:
   video_player_avfoundation: a0f7b0f7f7d91c3d33f7a746bc3fbb57a6fae803
   webview_flutter_wkwebview: 8ebf4fded22593026f7dbff1fbff31ea98573c8d
 
-PODFILE CHECKSUM: 13edfb9e70ac3646927b8e6c9a212ad1d0fa29b2
+PODFILE CHECKSUM: 143cb5c2d145fde88917d1dabe773cb2ff128a64
 
 COCOAPODS: 1.17.0
