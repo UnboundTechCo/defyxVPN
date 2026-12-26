@@ -246,6 +246,7 @@
   "settingsMethodsDaysLeft": "剩余 {days} 天",
   "settingsMethodsExpired": "已过期",
   "settingsMethodsSubscription": "订阅",
+  "settingsMethodsBestFirst": "按最佳连接排序",
   "premiumLandingHeadline": "解锁",
   "premiumLandingSubheadline": "更多可能",
   "premiumLandingDescription": "专享独立服务器、自选位置、无广告体验、AI 助手优先解答，以及团队的支持",

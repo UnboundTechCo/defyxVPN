@@ -18,6 +18,14 @@ class SettingsGroup {
   /// groups, and in settings an older version saved until they are synced.
   final bool? builtInSorted;
 
+  /// Plans whose countries the user sorted or switched on or off. Null as
+  /// [builtInSorted] is.
+  final List<String>? sortedPlans;
+
+  /// The titles of the connection methods that connect well, the best first,
+  /// as the core ranked them after the last connection.
+  final List<String> bestMethods;
+
   SettingsGroup({
     required this.id,
     required this.title,
@@ -26,6 +34,8 @@ class SettingsGroup {
     this.disabledPlans = const [],
     this.expanded = const {},
     this.builtInSorted,
+    this.sortedPlans,
+    this.bestMethods = const [],
   });
 
   SettingsGroup copyWith({
@@ -36,6 +46,8 @@ class SettingsGroup {
     List<String>? disabledPlans,
     Map<String, bool>? expanded,
     bool? builtInSorted,
+    List<String>? sortedPlans,
+    List<String>? bestMethods,
   }) {
     return SettingsGroup(
       id: id ?? this.id,
@@ -45,6 +57,8 @@ class SettingsGroup {
       disabledPlans: disabledPlans ?? this.disabledPlans,
       expanded: expanded ?? this.expanded,
       builtInSorted: builtInSorted ?? this.builtInSorted,
+      sortedPlans: sortedPlans ?? this.sortedPlans,
+      bestMethods: bestMethods ?? this.bestMethods,
     );
   }
 
@@ -57,10 +71,7 @@ class SettingsGroup {
           .map((item) => SettingsItem.fromJson(item as Map<String, dynamic>))
           .toList(),
       isDraggable: json['isDraggable'] as bool,
-      disabledPlans: [
-        for (final plan in json['disabledPlans'] as List<dynamic>? ?? const [])
-          if (plan is String) plan,
-      ],
+      disabledPlans: _strings(json['disabledPlans']) ?? const [],
       expanded: {
         if (expanded is Map)
           for (final entry in expanded.entries)
@@ -68,8 +79,14 @@ class SettingsGroup {
               entry.key as String: entry.value as bool,
       },
       builtInSorted: json['builtInSorted'] as bool?,
+      sortedPlans: _strings(json['sortedPlans']),
+      bestMethods: _strings(json['bestMethods']) ?? const [],
     );
   }
+
+  /// The strings in the saved list [value], or null when none was saved.
+  static List<String>? _strings(Object? value) =>
+      value is List ? value.whereType<String>().toList() : null;
 
   Map<String, dynamic> toJson() {
     return {
@@ -80,6 +97,8 @@ class SettingsGroup {
       'disabledPlans': disabledPlans,
       'expanded': expanded,
       if (builtInSorted != null) 'builtInSorted': builtInSorted,
+      if (sortedPlans != null) 'sortedPlans': sortedPlans,
+      if (bestMethods.isNotEmpty) 'bestMethods': bestMethods,
     };
   }
 }

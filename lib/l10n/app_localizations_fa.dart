@@ -804,6 +804,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get settingsMethodsSubscription => 'اشتراک';
 
   @override
+  String get settingsMethodsBestFirst => 'مرتب شده بر اساس بهترین اتصال';
+
+  @override
   String get premiumLandingHeadline => 'دسترسی به';
 
   @override

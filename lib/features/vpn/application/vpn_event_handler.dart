@@ -82,6 +82,11 @@ class VpnEventHandler {
 
     _notePosition(msg);
 
+    if (msg.startsWith("Data: Best methods: ")) {
+      final best = msg.replaceAll("Data: Best methods: ", "");
+      _vpn.settings.noteBestMethods(best.split(","));
+    }
+
     if (msg.startsWith("Data: Config Numbers: ")) {
       final configIndex = msg.replaceAll("Data: Config Numbers: ", "");
       _vpn.setConnectionTotalSteps(int.parse(configIndex));

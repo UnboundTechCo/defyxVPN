@@ -75,8 +75,9 @@ class VpnConnectionFlow {
       granted: TelemetryConsent.isGranted,
       link: await DeviceState.link(),
       powerSaving: await DeviceState.powerSaving(),
-      defaultOrder: _vpn.settings.hasDefaultMethodOrder(),
     );
+    // Sorted when the last connection ended, unless the app wasn't running.
+    _vpn.settings.putBestFirst();
     final pattern = _vpn.settings.getPattern();
 
     final isDeep = _vpn.settings.isDeepScanEnabled();

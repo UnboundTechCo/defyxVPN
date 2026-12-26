@@ -109,10 +109,9 @@ void main() {
         _item('Silver', isPremium: true),
         _item('Silver sos', isPremium: true),
       ]);
-      expect(
-        MethodLayout.liveDisabledPlans(items, ['name:premium:Silver', 'gone']),
-        ['name:premium:Silver'],
-      );
+      expect(MethodLayout.livePlans(items, ['name:premium:Silver', 'gone']), [
+        'name:premium:Silver',
+      ]);
     });
 
     test('leaves alone methods without an SOS sibling, built-in methods, '
