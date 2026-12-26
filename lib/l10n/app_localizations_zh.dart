@@ -552,6 +552,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get privateDnsDismiss => '以后再说';
 
   @override
+  String get channelInviteTitle => '加入我们的 Telegram 频道';
+
+  @override
+  String get channelInviteMessage =>
+      '我们会在频道发布新版本、网络状况和使用技巧（英文）。这是 Defyx 的官方频道，你随时知道从哪里获取正版应用。';
+
+  @override
+  String get channelInviteOpen => '打开频道';
+
+  @override
+  String get channelInviteDismiss => '不用了';
+
+  @override
   String get unofficialCopyTitle => '这不是 Defyx 官方应用';
 
   @override

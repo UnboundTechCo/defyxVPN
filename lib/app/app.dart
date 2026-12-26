@@ -19,6 +19,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:defyx_vpn/core/platform/alert_service.dart';
+import 'package:defyx_vpn/app/bootstrap/channel_invite_trigger.dart';
 import 'package:defyx_vpn/app/bootstrap/crash_context.dart';
 import 'package:defyx_vpn/app/bootstrap/usage_count_trigger.dart';
 import 'package:defyx_vpn/app/shell/vpn_notice_texts.dart';
@@ -64,6 +65,8 @@ class _AppState extends ConsumerState<App> {
     CrashContext.attach(ref);
     // The anonymous once-a-day user count, on connect.
     UsageCountTrigger.attach(ref);
+    // The one invitation to our Telegram channel, after a connect.
+    ChannelInviteTrigger.attach(ref);
     // Each connection, kept on the device for the Insights screen.
     UsageRecorder.attach(ref);
     // Android's Quick Settings tile and the iOS and macOS Control Center

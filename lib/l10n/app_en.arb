@@ -904,6 +904,26 @@
     "description": "Button that closes the Private DNS notice"
   },
 
+  "channelInviteTitle": "Join our Telegram channel",
+  "@channelInviteTitle": {
+    "description": "Title of the one-time invitation to our Telegram channel, shown after connecting"
+  },
+
+  "channelInviteMessage": "We post new versions, updates on internet disruptions and tips there. It's the official Defyx channel, so you always know where to get the original app.",
+  "@channelInviteMessage": {
+    "description": "Body of the Telegram channel invitation. The channel is in Persian for Persian users and in English for everyone else."
+  },
+
+  "channelInviteOpen": "Open the channel",
+  "@channelInviteOpen": {
+    "description": "Button of the Telegram channel invitation that opens the channel"
+  },
+
+  "channelInviteDismiss": "No thanks",
+  "@channelInviteDismiss": {
+    "description": "Button that closes the Telegram channel invitation"
+  },
+
   "unofficialCopyTitle": "This isn't the original Defyx",
   "@unofficialCopyTitle": {
     "description": "Title of the notice in a copy of the app that is not signed by us, shown when the user tries to connect"

@@ -1,5 +1,7 @@
 import 'package:defyx_vpn/app/shell/navbar/widgets/social_icon_button.dart';
+import 'package:defyx_vpn/core/config/telegram_channel.dart';
 import 'package:defyx_vpn/core/theme/app_icon_paths.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -16,7 +18,7 @@ class QuickMenuSocialRow extends StatelessWidget {
         children: [
           SocialIconButton(
             iconPath: AppIconPaths.telegramPath,
-            url: 'https://t.me/defyxvpn',
+            url: telegramChannelUrl(AppLocalizations.of(context).localeName),
             iconWidth: 17.w,
             iconHeight: 17.w,
           ),

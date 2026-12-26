@@ -569,6 +569,19 @@ class AppLocalizationsFa extends AppLocalizations {
   String get privateDnsDismiss => 'بعداً';
 
   @override
+  String get channelInviteTitle => 'بیا توی کانال تلگراممون';
+
+  @override
+  String get channelInviteMessage =>
+      'خبر نسخه‌های جدید، وضعیت اینترنت و آموزش‌ها رو اونجا می‌ذاریم. کانال رسمی دیفیکسه، پس همیشه می‌دونی نسخه‌ی اصلی رو از کجا بگیری.';
+
+  @override
+  String get channelInviteOpen => 'باز کردن کانال';
+
+  @override
+  String get channelInviteDismiss => 'نه، ممنون';
+
+  @override
   String get unofficialCopyTitle => 'این نسخه‌ی اصلی دیفایکس نیست';
 
   @override
