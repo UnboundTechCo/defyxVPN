@@ -104,8 +104,7 @@ void main(List<String> arguments) async {
     await DesktopErrorLogger().logError('setCacheDir', e);
   }
 
-  // Repackaged copies of the app don't report or connect (AppIntegrity).
-  // Debug builds have the developer's own key, so they aren't checked.
+  // Copies don't report or connect. Debug builds have the developer's key.
   await AppIntegrity.check(
     signers: Platform.isAndroid && !kDebugMode
         ? VpnBridge().getSigningCertificates
