@@ -63,6 +63,11 @@ bool DXCoreBridge::Load() {
     return false;
   }
 
+  // As it starts, Go turns off Windows' recording of crashes for the whole
+  // app. The first call into it returns once it has started.
+  pFreeString_(nullptr);
+  SetErrorMode(GetErrorMode() & ~SEM_NOGPFAULTERRORBOX);
+
   s_instance_ = this;
   return true;
 }
