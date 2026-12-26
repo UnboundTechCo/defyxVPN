@@ -555,6 +555,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tvMoveModeHint => '▲ ▼ to move · OK to finish';
 
   @override
+  String get channelInviteTitle => 'Join our Telegram channel';
+
+  @override
+  String get channelInviteMessage =>
+      'We post new versions, updates on internet disruptions and tips there. It\'s the official Defyx channel, so you always know where to get the original app.';
+
+  @override
+  String get channelInviteOpen => 'Open the channel';
+
+  @override
+  String get channelInviteDismiss => 'No thanks';
+
+  @override
   String get privateDnsTitle => 'Private DNS is on';
 
   @override
@@ -567,19 +580,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privateDnsDismiss => 'Not now';
-
-  @override
-  String get channelInviteTitle => 'Join our Telegram channel';
-
-  @override
-  String get channelInviteMessage =>
-      'We post new versions, updates on internet disruptions and tips there. It\'s the official Defyx channel, so you always know where to get the original app.';
-
-  @override
-  String get channelInviteOpen => 'Open the channel';
-
-  @override
-  String get channelInviteDismiss => 'No thanks';
 
   @override
   String get unofficialCopyTitle => 'This isn\'t the original Defyx';
