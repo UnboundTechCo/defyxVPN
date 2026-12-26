@@ -104,9 +104,12 @@ void main(List<String> arguments) async {
     await DesktopErrorLogger().logError('setCacheDir', e);
   }
 
-  // Repackaged copies of the app don't report (AppIntegrity).
+  // Repackaged copies of the app don't report or connect (AppIntegrity).
+  // Debug builds have the developer's own key, so they aren't checked.
   await AppIntegrity.check(
-    signers: Platform.isAndroid ? VpnBridge().getSigningCertificates : null,
+    signers: Platform.isAndroid && !kDebugMode
+        ? VpnBridge().getSigningCertificates
+        : null,
   );
 
   // Analytics and crash reports are on unless the user turned them off in
