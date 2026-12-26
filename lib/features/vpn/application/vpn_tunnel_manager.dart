@@ -83,6 +83,18 @@ class VpnTunnelManager {
     }
   }
 
+  /// Stops a connect or a move under way. A move leaves the tunnel of the
+  /// connection before it up; Android closes it only when asked to, and
+  /// would send the device's traffic nowhere until the next connect.
+  Future<void> cancel() async {
+    await desktop.stop();
+    if (_os == 'android' && await _vpn.bridge.isTunnelRunning()) {
+      await _vpn.bridge.disconnectVpn();
+    } else {
+      await _vpn.bridge.stopVPN();
+    }
+  }
+
   Future<void> onTunnelFailed(String? reason) async {
     _vpn.log.addLog(
       '[ERROR] Tunnel not created: ${reason ?? "unknown reason"}',

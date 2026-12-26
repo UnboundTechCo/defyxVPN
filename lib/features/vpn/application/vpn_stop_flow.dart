@@ -12,13 +12,12 @@ class VpnStopFlow {
   final VpnContext _vpn;
   final VpnTunnelManager _tunnels;
 
-  /// Cancels a connection being set up; [reason] ends its attempt.
+  /// Cancels a connection being set up, or a move; [reason] ends its attempt.
   Future<void> stopVPN(WidgetRef ref, {required String reason}) async {
     _vpn.logAttemptFailed(reason);
     final connectionNotifier = ref.read(connectionStateProvider.notifier);
     connectionNotifier.setDisconnecting();
-    await _tunnels.desktop.stop();
-    await _vpn.bridge.stopVPN();
+    await _tunnels.cancel();
     _clearData(ref);
     connectionNotifier.setDisconnected();
   }
