@@ -214,7 +214,8 @@ project. `AppIntegrity` (`lib/core/security/app_integrity.dart`) compares
 the Android install's signing certificate with `officialSigners`. For any
 other signer, `TelemetryConsent` keeps Crashlytics and Analytics off,
 deletes stored reports, and neither the notice nor Settings offers the
-choice.
+choice, and `CopyBlock` keeps it from connecting and shows where the
+original app is.
 
 The check is off while `officialSigners` is empty. Fill it with the SHA-256
 of every key we sign with:
@@ -224,7 +225,9 @@ of every key we sign with:
 - The key of the GitHub and website APKs:
   `apksigner verify --print-certs app-release.apk` or `keytool -list -v`.
 
-Leave none out: an install signed with a missing key loses its reports.
+Leave none out: an install signed with a missing key can't connect and loses
+its reports. If that happens, `"unofficial": false` in the flowline's
+`forceUpdate` map lets every install connect again, without a release.
 
 The daily count (`UsageCount`) sends the certificate's SHA-256, so the admin
 panel lists every key in use ("Who signed the Android app"), also while

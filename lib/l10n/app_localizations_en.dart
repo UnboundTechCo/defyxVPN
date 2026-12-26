@@ -569,6 +569,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privateDnsDismiss => 'Not now';
 
   @override
+  String get unofficialCopyTitle => 'This isn\'t the original Defyx';
+
+  @override
+  String get unofficialCopyMessage =>
+      'Someone else signed this copy, so we can\'t tell what was changed in it, and it can\'t connect. Open the official page, delete this copy, then install the original. It\'s free.';
+
+  @override
+  String get unofficialCopyGetOriginal => 'Get the original';
+
+  @override
+  String get unofficialCopyDismiss => 'Close';
+
+  @override
   String get marketplaceInfoDescription =>
       'This premium subscription was purchased directly from Defyx.';
 

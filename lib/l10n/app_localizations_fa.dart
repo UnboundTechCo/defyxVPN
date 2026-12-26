@@ -569,6 +569,19 @@ class AppLocalizationsFa extends AppLocalizations {
   String get privateDnsDismiss => 'بعداً';
 
   @override
+  String get unofficialCopyTitle => 'این نسخه‌ی اصلی دیفایکس نیست';
+
+  @override
+  String get unofficialCopyMessage =>
+      'این نسخه رو یکی دیگه امضا کرده و ما نمی‌دونیم چی توش عوض شده، برای همین وصل نمیشه. صفحه‌ی رسمی رو باز کن، این نسخه رو پاک کن و بعد نسخه‌ی اصلی رو نصب کن. رایگانه.';
+
+  @override
+  String get unofficialCopyGetOriginal => 'گرفتن نسخه‌ی اصلی';
+
+  @override
+  String get unofficialCopyDismiss => 'بستن';
+
+  @override
   String get marketplaceInfoDescription =>
       'این اشتراک پریمیوم مستقیماً از دیفیکس خریداری شده.';
 
