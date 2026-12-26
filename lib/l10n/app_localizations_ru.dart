@@ -1358,4 +1358,99 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get slowConnectionNotNow => 'Не сейчас';
+
+  @override
+  String get supportFormGreeting =>
+      'Напишите всё одним сообщением, нажмите «Отправить» и дождитесь ответа. Писать ещё раз не нужно.';
+
+  @override
+  String get supportFormSteps => 'Как это работает';
+
+  @override
+  String get supportFormStepWrite => 'Опишите всё';
+
+  @override
+  String get supportFormStepSend => 'Нажмите «Отправить»';
+
+  @override
+  String get supportFormStepWait => 'Дождитесь ответа';
+
+  @override
+  String get supportFormStepWaitSupport => 'Дождитесь ответа поддержки';
+
+  @override
+  String get supportFormTopic => 'С чем связан вопрос?';
+
+  @override
+  String get supportFormSkip => 'Пропустить';
+
+  @override
+  String get supportFormHints => 'Что поможет:';
+
+  @override
+  String get supportFormHintWhat => 'Что случилось и с какого времени?';
+
+  @override
+  String get supportFormHintError => 'Точный текст ошибки, если она есть';
+
+  @override
+  String get supportFormHintTried => 'Что вы уже пробовали?';
+
+  @override
+  String get supportFormMessage => 'Опишите всё здесь…';
+
+  @override
+  String get supportFormNotSent =>
+      'Ещё не отправлено. Добавьте всё, что забыли, затем нажмите «Отправить».';
+
+  @override
+  String get supportFormTooShort =>
+      'Напишите чуть подробнее: что случилось и с какого времени?';
+
+  @override
+  String get supportFormQuestionSent =>
+      '✅ Вопрос отправлен. Ответ придёт сюда, писать ещё раз не нужно.';
+
+  @override
+  String get supportFormFollowUp =>
+      'Чего-то не хватает? Напишите одним сообщением и нажмите «Отправить».';
+
+  @override
+  String get supportFormNewQuestion => 'Новый вопрос';
+
+  @override
+  String get supportFormForgot => 'Забыл(а) кое-что';
+
+  @override
+  String get supportFormForgotPrompt =>
+      'Что вы забыли? Напишите одним сообщением и нажмите «Отправить». Это можно сделать один раз.';
+
+  @override
+  String supportFormWaiting(int id) {
+    return 'Тикет #$id у поддержки. Пожалуйста, дождитесь ответа. Он придёт сюда, писать ещё раз не нужно.';
+  }
+
+  @override
+  String supportFormAnswered(int id) {
+    return 'Поддержка ответила на тикет #$id.';
+  }
+
+  @override
+  String get supportFormReplyPrompt =>
+      'Ещё нужна помощь? Напишите всё одним сообщением, затем нажмите «Отправить» и дождитесь ответа поддержки.';
+
+  @override
+  String get supportFormHeldBack =>
+      'Это не отправлено. Ваш тикет у поддержки, пожалуйста, дождитесь ответа.';
+
+  @override
+  String get supportFormClosed =>
+      'Тот тикет закрыт. Если помощь ещё нужна, задайте новый вопрос.';
+
+  @override
+  String get supportFormTicketBody =>
+      'Ваш вопрос уйдёт в поддержку так, как вы его написали. Затем дождитесь ответа здесь: писать ещё раз не нужно.';
+
+  @override
+  String get supportFormTicketSend => 'Отправить тикет';
 }
