@@ -1,5 +1,5 @@
-# Temporary: does Windows record a crash of this branch's app? Removed before the
-# pull request is merged.
+# Temporary: does the new check of the smoke test fail for 6.9.0, as it should?
+# Removed before the pull request is merged.
 name: Windows check (temporary)
 
 on:
@@ -19,78 +19,15 @@ defaults:
     shell: powershell
 
 jobs:
-  build:
-    runs-on: windows-2022
-    timeout-minutes: 45
-    outputs:
-      key: ${{ steps.key.outputs.key }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Name the build after what goes into it
-        id: key
-        shell: bash
-        run: echo "key=tmp-windows-check-${{ hashFiles('windows/runner/**', 'windows/flutter/**', 'windows/CMakeLists.txt', 'lib/**', 'assets/**', 'pubspec.lock', '.github/dxcore.lock') }}" >> "$GITHUB_OUTPUT"
-
-      - name: Is it built already?
-        id: cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: app
-          key: ${{ steps.key.outputs.key }}
-          lookup-only: true
-
-      - name: Provide unzip
-        if: steps.cache.outputs.cache-hit != 'true'
-        uses: ./.github/actions/windows-unzip
-
-      - name: Set up Flutter
-        if: steps.cache.outputs.cache-hit != 'true'
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
-        with:
-          flutter-version: "3.47.6"
-          channel: "stable"
-          architecture: "x64"
-
-      - name: Download DXcore-windows.zip
-        if: steps.cache.outputs.cache-hit != 'true'
-        uses: ./.github/actions/fetch-dxcore
-        with:
-          asset: DXcore-windows.zip
-          path: DXcore-windows.zip
-          token: ${{ secrets.DXCORE_PRIVATE_ACCESS_TOKEN }}
-
-      # The template's values: a check has no business with the real servers.
-      - name: Build
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: |
-          Copy-Item .env.example .env
-          Expand-Archive DXcore-windows.zip windows/runner -Force
-          Move-Item windows/runner/build/windows/* windows/runner/ -Force
-          Remove-Item DXcore-windows.zip
-          flutter pub get
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter build windows --release
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Copy-Item build/windows/x64/runner/Release app -Recurse
-
-      - name: Keep the build
-        if: steps.cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: app
-          key: ${{ steps.key.outputs.key }}
-
-  check:
-    name: ${{ matrix.os }}, ${{ matrix.part }}
-    needs: build
+  released:
+    name: 6.9.0, ${{ matrix.os }}, ${{ matrix.part }}
     strategy:
       fail-fast: false
       matrix:
         os: [windows-2022, windows-2025]
-        part: [starts 1, starts 2, smoke test 1, smoke test 2]
+        part: [1, 2]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -108,40 +45,16 @@ jobs:
           Write-Host "Blocked, curl exit code $LASTEXITCODE"
           exit 0
 
-      - name: Get the build of this branch
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: app
-          key: ${{ needs.build.outputs.key }}
-          fail-on-cache-miss: true
-
-      - name: Start it 16 times, then crash it
-        if: startsWith(matrix.part, 'starts')
+      - name: Download 6.9.0
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          foreach ($program in "$PWD\app\DefyxVPN.exe", "$PWD\time_core.exe") {
-            New-NetFirewallRule -DisplayName "app $program" -Direction Outbound -Program $program -Action Block | Out-Null
+          gh release download v6.9.0 --pattern DefyxVPN-Windows-Portable-x64.zip --output released.zip
+          Expand-Archive released.zip app
+
+      - name: Smoke test, five times
+        run: |
+          foreach ($run in 1..5) {
+            try { windows/test/smoke_test.ps1 -AppDir app -UserName "Ivan$run" } catch { Write-Host "run $run`: $_" }
           }
-          gcc -O1 -o watch.exe windows/test/tmp/watch.c
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          gcc -O1 -o time_core.exe windows/test/tmp/time_core.c
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          foreach ($run in 1..4) { .\time_core.exe "$PWD\app\DXcore.dll" }
-          $since = Get-Date
-          .\watch.exe "$PWD\app\DefyxVPN.exe" 16 4
-          Start-Sleep -Seconds 6
-          $records = @(Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Id = 1000; StartTime = $since } -ErrorAction SilentlyContinue |
-            Where-Object { $_.Message -match 'DefyxVPN' })
-          "WINDOWS RECORDED $($records.Count)"
-          foreach ($record in $records) { $text = $record.Message -replace '\s+', ' '; "  $($text.Substring(0, [Math]::Min(300, $text.Length)))" }
           exit 0
-
-      - name: Smoke test, eight times
-        if: startsWith(matrix.part, 'smoke')
-        run: |
-          $failed = 0
-          foreach ($run in 1..8) {
-            $name = "$(-join [char[]] (0x0418, 0x0432, 0x0430, 0x043D))$run"
-            try { windows/test/smoke_test.ps1 -AppDir app -UserName $name } catch { $failed++; Write-Host "FAIL  run $run`: $_" }
-          }
-          Write-Host "TOTAL 8 x smoke test, $failed failed"
-          if ($failed) { exit 1 }
