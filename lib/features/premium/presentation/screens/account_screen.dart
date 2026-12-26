@@ -3,6 +3,7 @@ import 'package:defyx_vpn/features/premium/presentation/widgets/premium_login.da
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_logged_in.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_login_by_code.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/motion/premium_switcher.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -26,6 +27,10 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return PremiumSwitcher(child: _buildView());
+  }
+
+  Widget _buildView() {
     final authState = ref.watch(authProvider);
 
     return authState.when(

@@ -703,6 +703,32 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
+  String creditsPriceRange(String min, String max) {
+    return '$min تا $max اعتبار';
+  }
+
+  @override
+  String get premiumChooseDevices => 'چند تا دستگاه لازم داری؟';
+
+  @override
+  String premiumDeviceCount(int count) {
+    return '$count دستگاه';
+  }
+
+  @override
+  String premiumDataVolume(String gb) {
+    return '$gb گیگ';
+  }
+
+  @override
+  String get premiumUnlimitedData => 'نامحدود';
+
+  @override
+  String premiumDeviceOption(String devices, String volume) {
+    return '$devices، $volume';
+  }
+
+  @override
   String get choose => 'انتخاب';
 
   @override
@@ -1336,14 +1362,47 @@ class AppLocalizationsFa extends AppLocalizations {
       'اتصالت کنده. کانفیگ بعدی رو امتحان کن، شاید سریع‌تر باشه.';
 
   @override
+  String get failingConnectionOffer =>
+      'وصلی، ولی برنامه‌هات جوابی نمی‌گیرن. کانفیگ بعدی رو امتحان کن.';
+
+  @override
   String get deadConnectionOffer =>
       'اتصالت از کار افتاده. کانفیگ بعدی رو امتحان کن.';
+
+  @override
+  String get slowConnectionAgain =>
+      'اتصالت کنده. دوباره وصل شو، شاید بهتر بشه.';
+
+  @override
+  String get failingConnectionAgain =>
+      'وصلی، ولی برنامه‌هات جوابی نمی‌گیرن. دوباره وصل شو، شاید درست بشه.';
+
+  @override
+  String get deadConnectionAgain => 'اتصالت از کار افتاده. دوباره وصل شو.';
 
   @override
   String get slowConnectionNext => 'کانفیگ بعدی';
 
   @override
+  String get connectAgain => 'دوباره وصل شو';
+
+  @override
   String get slowConnectionNotNow => 'الان نه';
+
+  @override
+  String vpnNoticeConnected(String method) {
+    return 'با $method وصلی';
+  }
+
+  @override
+  String get vpnNoticeFailed => 'اتصال برقرار نشد';
+
+  @override
+  String get vpnNoticeNothingConnected =>
+      'هیچ کانفیگی وصل نشد. دیفیکس رو باز کن و دوباره امتحان کن.';
+
+  @override
+  String get vpnNoticeAlerts => 'مشکلات اتصال';
 
   @override
   String get supportFormGreeting =>

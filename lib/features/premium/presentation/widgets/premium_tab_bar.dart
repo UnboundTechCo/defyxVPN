@@ -1,6 +1,8 @@
 import 'package:defyx_vpn/core/theme/app_icon_paths.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/premium/application/premium_tab_provider.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/motion/premium_color.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/motion/premium_motion.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -83,7 +85,9 @@ class _PremiumTabBarState extends State<PremiumTabBar> {
             enabled: !isDisabled,
             behavior: HitTestBehavior.deferToChild,
             borderRadius: BorderRadius.circular(16.r),
-            child: Container(
+            child: AnimatedContainer(
+              duration: PremiumMotion.of(context, PremiumMotion.select),
+              curve: PremiumMotion.curve,
               padding: EdgeInsets.all(12.w),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16.r),
@@ -92,13 +96,14 @@ class _PremiumTabBarState extends State<PremiumTabBar> {
                     : const Color(0xFFEAEBEB),
               ),
               child: Center(
-                child: SvgPicture.asset(
-                  path,
-                  width: 24.w,
-                  height: 24.h,
-                  colorFilter: isSelected
-                      ? const ColorFilter.mode(Colors.white, BlendMode.srcIn)
-                      : const ColorFilter.mode(Colors.black, BlendMode.srcIn),
+                child: PremiumColor(
+                  color: isSelected ? Colors.white : Colors.black,
+                  builder: (_, color) => SvgPicture.asset(
+                    path,
+                    width: 24.w,
+                    height: 24.h,
+                    colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+                  ),
                 ),
               ),
             ),

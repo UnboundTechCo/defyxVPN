@@ -3,6 +3,7 @@ import 'package:defyx_vpn/features/premium/presentation/widgets/premium_wallet_t
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_wallet_view.dart';
 import 'package:defyx_vpn/features/premium/application/premium_wallet_provider.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/motion/premium_switcher.dart';
 import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,6 +37,10 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return PremiumSwitcher(child: _buildView());
+  }
+
+  Widget _buildView() {
     final premiumUser = ref.watch(balanceProvider);
 
     return premiumUser.when(

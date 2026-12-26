@@ -676,6 +676,32 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String creditsPriceRange(String min, String max) {
+    return '$min–$max 点数';
+  }
+
+  @override
+  String get premiumChooseDevices => '需要几台设备？';
+
+  @override
+  String premiumDeviceCount(int count) {
+    return '$count 台设备';
+  }
+
+  @override
+  String premiumDataVolume(String gb) {
+    return '$gb GB';
+  }
+
+  @override
+  String get premiumUnlimitedData => '无限流量';
+
+  @override
+  String premiumDeviceOption(String devices, String volume) {
+    return '$devices，$volume';
+  }
+
+  @override
   String get choose => '选择';
 
   @override
@@ -1280,13 +1306,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get slowConnectionOffer => '当前连接较慢。试试下一个配置，可能会更快。';
 
   @override
+  String get failingConnectionOffer => '已连接，但应用收不到响应。试试下一个配置。';
+
+  @override
   String get deadConnectionOffer => '当前连接已失效。试试下一个配置。';
+
+  @override
+  String get slowConnectionAgain => '当前连接较慢。重新连接可能会改善。';
+
+  @override
+  String get failingConnectionAgain => '已连接，但应用收不到响应。重新连接可能会解决。';
+
+  @override
+  String get deadConnectionAgain => '当前连接已失效。请重新连接。';
 
   @override
   String get slowConnectionNext => '下一个配置';
 
   @override
+  String get connectAgain => '重新连接';
+
+  @override
   String get slowConnectionNotNow => '以后再说';
+
+  @override
+  String vpnNoticeConnected(String method) {
+    return '已通过 $method 连接';
+  }
+
+  @override
+  String get vpnNoticeFailed => '连接失败';
+
+  @override
+  String get vpnNoticeNothingConnected => '没有配置能连接成功。请打开 Defyx 重试。';
+
+  @override
+  String get vpnNoticeAlerts => '连接问题';
 
   @override
   String get supportFormGreeting => '请把所有内容写在一条消息里，点击“发送”，然后等待回复。无需再次发消息。';

@@ -704,6 +704,38 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String creditsPriceRange(String min, String max) {
+    return '$min – $max Credits';
+  }
+
+  @override
+  String get premiumChooseDevices => 'How many devices?';
+
+  @override
+  String premiumDeviceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count devices',
+      one: '1 device',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String premiumDataVolume(String gb) {
+    return '$gb GB';
+  }
+
+  @override
+  String get premiumUnlimitedData => 'Unlimited';
+
+  @override
+  String premiumDeviceOption(String devices, String volume) {
+    return '$devices, $volume';
+  }
+
+  @override
   String get choose => 'Choose';
 
   @override
@@ -1351,14 +1383,48 @@ class AppLocalizationsEn extends AppLocalizations {
       'This connection is slow. Try the next config for a faster one.';
 
   @override
+  String get failingConnectionOffer =>
+      'You\'re connected, but your apps get no answers. Try the next config.';
+
+  @override
   String get deadConnectionOffer =>
       'This connection stopped working. Try the next config.';
+
+  @override
+  String get slowConnectionAgain =>
+      'This connection is slow. Connecting again may help.';
+
+  @override
+  String get failingConnectionAgain =>
+      'You\'re connected, but your apps get no answers. Connecting again may help.';
+
+  @override
+  String get deadConnectionAgain =>
+      'This connection stopped working. Connect again.';
 
   @override
   String get slowConnectionNext => 'Next config';
 
   @override
+  String get connectAgain => 'Connect again';
+
+  @override
   String get slowConnectionNotNow => 'Not now';
+
+  @override
+  String vpnNoticeConnected(String method) {
+    return 'Connected by $method';
+  }
+
+  @override
+  String get vpnNoticeFailed => 'Connection failed';
+
+  @override
+  String get vpnNoticeNothingConnected =>
+      'No config connected. Open Defyx to try again.';
+
+  @override
+  String get vpnNoticeAlerts => 'Connection problems';
 
   @override
   String get supportFormGreeting =>

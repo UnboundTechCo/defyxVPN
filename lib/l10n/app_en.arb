@@ -1101,6 +1101,57 @@
       }
     }
   },
+  "creditsPriceRange": "{min} – {max} Credits",
+  "@creditsPriceRange": {
+    "description": "Price of a plan sold per device before a device count is picked: from its fewest devices to its most",
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumChooseDevices": "How many devices?",
+  "@premiumChooseDevices": {
+    "description": "Over the device counts on a plan's page; more devices come with more data"
+  },
+  "premiumDeviceCount": "{count, plural, =1{1 device} other{{count} devices}}",
+  "@premiumDeviceCount": {
+    "description": "A device count to buy a plan for",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumDataVolume": "{gb} GB",
+  "@premiumDataVolume": {
+    "description": "The data a device count comes with",
+    "placeholders": {
+      "gb": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "premiumUnlimitedData": "Unlimited",
+  "@premiumUnlimitedData": {
+    "description": "A device count that comes with unlimited data"
+  },
+  "premiumDeviceOption": "{devices}, {volume}",
+  "@premiumDeviceOption": {
+    "description": "Screen-reader label of a device count: the count, then its data",
+    "placeholders": {
+      "devices": {
+        "type": "String"
+      },
+      "volume": {
+        "type": "String"
+      }
+    }
+  },
 
   "choose": "Choose",
   "@choose": {
@@ -2003,19 +2054,60 @@
   },
   "slowConnectionOffer": "This connection is slow. Try the next config for a faster one.",
   "@slowConnectionOffer": {
-    "description": "Toast while connected, when the core found the connection slow: offers the config navigator's next config"
+    "description": "Toast while connected, and Android's VPN notification, when the core found the connection slow: offers the config navigator's next config"
+  },
+  "failingConnectionOffer": "You're connected, but your apps get no answers. Try the next config.",
+  "@failingConnectionOffer": {
+    "description": "Toast while connected, and Android's VPN notification, when the core found that the connection is up but the apps get no answers through it: offers the config navigator's next config"
   },
   "deadConnectionOffer": "This connection stopped working. Try the next config.",
   "@deadConnectionOffer": {
-    "description": "Toast while connected, when the core found that the connection carries nothing any more: offers the config navigator's next config"
+    "description": "Toast while connected, and Android's VPN notification, when the core found that the connection carries nothing any more: offers the config navigator's next config"
+  },
+  "slowConnectionAgain": "This connection is slow. Connecting again may help.",
+  "@slowConnectionAgain": {
+    "description": "slowConnectionOffer when there is no other config: offers to connect again"
+  },
+  "failingConnectionAgain": "You're connected, but your apps get no answers. Connecting again may help.",
+  "@failingConnectionAgain": {
+    "description": "failingConnectionOffer when there is no other config: offers to connect again"
+  },
+  "deadConnectionAgain": "This connection stopped working. Connect again.",
+  "@deadConnectionAgain": {
+    "description": "deadConnectionOffer when there is no other config: offers to connect again"
   },
   "slowConnectionNext": "Next config",
   "@slowConnectionNext": {
-    "description": "Button of the slow and dead connection toasts: moves to the next config, as the config navigator's NEXT does"
+    "description": "Button of the slow, failing and dead connection's toast and notification: moves to the next config, as the config navigator's NEXT does"
+  },
+  "connectAgain": "Connect again",
+  "@connectAgain": {
+    "description": "Button of the slow, failing and dead connection's toast and notification when there is no other config: connects again"
   },
   "slowConnectionNotNow": "Not now",
   "@slowConnectionNotNow": {
-    "description": "Button of the slow and dead connection toasts: keeps this config"
+    "description": "Button of the slow, failing and dead connection's toast: keeps this config"
+  },
+  "vpnNoticeConnected": "Connected by {method}",
+  "@vpnNoticeConnected": {
+    "description": "Android's VPN notification while connected; method is a connection method or a country",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "vpnNoticeFailed": "Connection failed",
+  "@vpnNoticeFailed": {
+    "description": "Android's VPN notification when the VPN could not be set up"
+  },
+  "vpnNoticeNothingConnected": "No config connected. Open Defyx to try again.",
+  "@vpnNoticeNothingConnected": {
+    "description": "Android's notification after Next config in the VPN notification found no config that connects: the VPN is off now"
+  },
+  "vpnNoticeAlerts": "Connection problems",
+  "@vpnNoticeAlerts": {
+    "description": "The name, in Android's settings, of the notifications that pop up when the connection turns bad"
   },
   "supportFormGreeting": "Write everything in one message, press “Send”, then wait for the answer. You don't need to write again.",
   "@supportFormGreeting": {

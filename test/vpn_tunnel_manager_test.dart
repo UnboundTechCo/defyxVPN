@@ -12,6 +12,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeBridge implements VpnBridge {
   final calls = <String>[];
+  bool tunnelRuns = false;
+
+  @override
+  Future<bool> isTunnelRunning() async => tunnelRuns;
+
+  @override
+  Future<void> disconnectVpn() async => calls.add('disconnectVpn');
 
   @override
   Future<void> stopVPN() async => calls.add('stopVPN');
@@ -99,6 +106,24 @@ void main() {
   test('a missing reason is reported as unknown', () async {
     await VpnTunnelManager(vpn).onTunnelFailed(null);
     expect(crashes.vpnErrors.single.$1, endsWith('unknown reason'));
+  });
+
+  group('cancel', () {
+    tearDown(() => VpnTunnelManager.platformOverride = null);
+
+    // On Apple's platforms "VPN cancelled" closes the tunnel.
+    for (final (os, tunnelRuns, call) in [
+      ('android', false, 'stopVPN'),
+      ('android', true, 'disconnectVpn'),
+      ('ios', true, 'stopVPN'),
+    ]) {
+      test('on $os, with a tunnel up: $tunnelRuns', () async {
+        VpnTunnelManager.platformOverride = os;
+        bridge.tunnelRuns = tunnelRuns;
+        await VpnTunnelManager(vpn).cancel();
+        expect(bridge.calls, [call]);
+      });
+    }
   });
 
   group('lastError', () {

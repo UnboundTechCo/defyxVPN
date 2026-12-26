@@ -1,19 +1,25 @@
 import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
 import 'package:defyx_vpn/shared/widgets/buttons/app_button_enums.dart';
 import 'package:defyx_vpn/shared/widgets/dashed_divider.dart';
+import 'package:defyx_vpn/features/premium/data/dtos/device_pricing_dto.dart';
 import 'package:defyx_vpn/features/premium/data/dtos/plans_dto.dart';
 import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/motion/premium_entrance.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/premium_device_picker.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/premium_plan_summary.dart';
 import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/premium/application/register.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:defyx_vpn/features/premium/data/plans_price.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_back_link.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 
+/// A chosen plan's page: what it includes, how many devices it is for when
+/// it is sold per device (as in the bot and the Mini App), its price, and
+/// Pay Now, which waits for a device count on such a plan.
 class PremiumPlanDetails extends StatefulWidget {
   final PlansResponse plan;
   final WidgetRef ref;
@@ -36,9 +42,18 @@ class PremiumPlanDetails extends StatefulWidget {
 
 class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
   bool _isLoading = false;
+
+  /// The plan's device counts; empty when it is sold whole.
+  late final List<DeviceOption> _options =
+      widget.plan.devicePricing?.options ?? const [];
+
+  /// The chosen device count. A plan sold for a single count needs no choice.
+  late DeviceOption? _option = _options.length == 1 ? _options.single : null;
+
   @override
   Widget build(BuildContext context) {
     final plan = widget.plan;
+    final mustChoose = _options.isNotEmpty && _option == null;
 
     return Scaffold(
       body: SafeArea(
@@ -49,7 +64,29 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
             children: [
               PremiumBackLink(onTap: _isLoading ? null : widget.onBack),
               SizedBox(height: 9.h),
-              _buildPlanDetails(plan),
+              PremiumPlanIntro(plan: plan),
+              if (_options.length > 1) ...[
+                SizedBox(height: 20.h),
+                PremiumEntrance(
+                  order: 1,
+                  child: PremiumDevicePicker(
+                    options: _options,
+                    selected: _option?.devices,
+                    onSelect: _isLoading
+                        ? null
+                        : (option) => setState(() => _option = option),
+                  ),
+                ),
+              ],
+              SizedBox(height: 20.h),
+              DashedDivider(
+                color: const Color(0xFFA9A9AA),
+                thickness: 1,
+                dashWidth: 6,
+                dashSpace: 4,
+              ),
+              SizedBox(height: 20.h),
+              PremiumPlanPrice(plan: plan, option: _option),
               SizedBox(height: 24.h),
               AppButton(
                 label: AppLocalizations.of(context).payNow,
@@ -58,91 +95,12 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
                 round: AppButtonRound.circle,
                 size: AppButtonSize.medium,
                 isLoading: _isLoading,
+                isDisabled: mustChoose,
               ),
             ],
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildPlanDetails(PlansResponse plan) {
-    return FutureBuilder<String>(
-      future: calculateInternationalPrice(plan),
-      builder: (context, snapshot) {
-        final price = snapshot.data ?? plan.price.toStringAsFixed(2);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              AppLocalizations.of(context).whatYoullGet,
-              style: TextStyle(
-                color: const Color(0xFFA9A9AA),
-                fontSize: 30.sp,
-                fontWeight: FontWeight.w300,
-              ),
-            ),
-            SizedBox(height: 16.h),
-            Text(
-              plan.name,
-              style: TextStyle(
-                color: Colors.black,
-                fontSize: 20.sp,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            SizedBox(height: 6.h),
-            Text(
-              plan.description,
-              style: TextStyle(color: const Color(0xFF575757), fontSize: 18.sp),
-            ),
-            SizedBox(height: 20.h),
-            DashedDivider(
-              color: const Color(0xFFA9A9AA),
-              thickness: 1,
-              dashWidth: 6,
-              dashSpace: 4,
-            ),
-            SizedBox(height: 20.h),
-            Row(
-              // mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  AppLocalizations.of(context).creditsPrice(price),
-                  style: TextStyle(
-                    color: const Color(0xFF4CAF7F),
-                    fontSize: 34.sp,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                SizedBox(width: 4.w),
-                Text(
-                  '/ ',
-                  style: TextStyle(
-                    color: const Color(0xFF515151),
-                    fontSize: 20.sp,
-                  ),
-                ),
-                Text(
-                  '${(plan.durationDays / 30).round()}',
-                  style: TextStyle(
-                    color: const Color(0xFF515151),
-                    fontSize: 20.sp,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                Text(
-                  ' ${AppLocalizations.of(context).months}',
-                  style: TextStyle(
-                    color: const Color(0xFF515151),
-                    fontSize: 20.sp,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        );
-      },
     );
   }
 
@@ -159,7 +117,7 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
           return;
         }
       }
-      final premiumService = await widget.ref.watch(
+      final premiumService = await widget.ref.read(
         premiumApiServiceProvider.future,
       );
 
@@ -167,7 +125,11 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
           .identifier
           .toLowerCase();
 
-      await premiumService.subscribeToPlan(widget.plan.id, currentTimeZone);
+      await premiumService.subscribeToPlan(
+        widget.plan.id,
+        currentTimeZone,
+        devices: _option?.devices,
+      );
       if (!mounted) return;
       ToastUtil.showToast(
         AppLocalizations.of(context).subscriptionSuccess,

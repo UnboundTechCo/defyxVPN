@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 
 /// Places the config navigator over the nav bar: as wide as the bar and
 /// lined up with it, its lower half tucked behind it, and offers its next
-/// config while the connection is slow (ConfigNavOffer). It stays away while
+/// config while the connection is bad (ConfigNavOffer). It stays away while
 /// an ad shows and rises once the ad is gone; the offer doesn't wait. Fill
 /// the screen with it; everywhere else, touches pass through.
 class ConfigNavLayer extends StatelessWidget {

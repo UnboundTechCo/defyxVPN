@@ -16,7 +16,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PlansResponse {
 
-@JsonKey(name: "id") int get id;@JsonKey(name: "name") String get name;@JsonKey(name: "description") String get description;@JsonKey(name: "duration_days") int get durationDays;@JsonKey(name: "bandwidth_limit") int get bandwidthLimit;@JsonKey(name: "price") double get price;@JsonKey(name: "international_price_multiplier") double get internationalPriceMultiplier;
+@JsonKey(name: "id") int get id;@JsonKey(name: "name") String get name;@JsonKey(name: "description") String get description;@JsonKey(name: "duration_days") int get durationDays;@JsonKey(name: "bandwidth_limit") int get bandwidthLimit;@JsonKey(name: "price") double get price;@JsonKey(name: "international_price_multiplier") double get internationalPriceMultiplier;/// Set when the buyer picks how many devices the plan is for.
+@JsonKey(name: "device_pricing", fromJson: DevicePricing.tryFromJson, includeIfNull: false) DevicePricing? get devicePricing;
 /// Create a copy of PlansResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +31,20 @@ $PlansResponseCopyWith<PlansResponse> get copyWith => _$PlansResponseCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as PlansResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlansResponse&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.durationDays, _this.durationDays) || other.durationDays == _this.durationDays)&&(identical(other.bandwidthLimit, _this.bandwidthLimit) || other.bandwidthLimit == _this.bandwidthLimit)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.internationalPriceMultiplier, _this.internationalPriceMultiplier) || other.internationalPriceMultiplier == _this.internationalPriceMultiplier));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlansResponse&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.durationDays, _this.durationDays) || other.durationDays == _this.durationDays)&&(identical(other.bandwidthLimit, _this.bandwidthLimit) || other.bandwidthLimit == _this.bandwidthLimit)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.internationalPriceMultiplier, _this.internationalPriceMultiplier) || other.internationalPriceMultiplier == _this.internationalPriceMultiplier)&&(identical(other.devicePricing, _this.devicePricing) || other.devicePricing == _this.devicePricing));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PlansResponse;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.description,_this.durationDays,_this.bandwidthLimit,_this.price,_this.internationalPriceMultiplier);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.description,_this.durationDays,_this.bandwidthLimit,_this.price,_this.internationalPriceMultiplier,_this.devicePricing);
 }
 
 @override
 String toString() {
   final _this = this as PlansResponse;
-  return 'PlansResponse(id: ${_this.id}, name: ${_this.name}, description: ${_this.description}, durationDays: ${_this.durationDays}, bandwidthLimit: ${_this.bandwidthLimit}, price: ${_this.price}, internationalPriceMultiplier: ${_this.internationalPriceMultiplier})';
+  return 'PlansResponse(id: ${_this.id}, name: ${_this.name}, description: ${_this.description}, durationDays: ${_this.durationDays}, bandwidthLimit: ${_this.bandwidthLimit}, price: ${_this.price}, internationalPriceMultiplier: ${_this.internationalPriceMultiplier}, devicePricing: ${_this.devicePricing})';
 }
 
 
@@ -54,11 +55,11 @@ abstract mixin class $PlansResponseCopyWith<$Res>  {
   factory $PlansResponseCopyWith(PlansResponse value, $Res Function(PlansResponse) _then) = _$PlansResponseCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: "id") int id,@JsonKey(name: "name") String name,@JsonKey(name: "description") String description,@JsonKey(name: "duration_days") int durationDays,@JsonKey(name: "bandwidth_limit") int bandwidthLimit,@JsonKey(name: "price") double price,@JsonKey(name: "international_price_multiplier") double internationalPriceMultiplier
+@JsonKey(name: "id") int id,@JsonKey(name: "name") String name,@JsonKey(name: "description") String description,@JsonKey(name: "duration_days") int durationDays,@JsonKey(name: "bandwidth_limit") int bandwidthLimit,@JsonKey(name: "price") double price,@JsonKey(name: "international_price_multiplier") double internationalPriceMultiplier,@JsonKey(name: "device_pricing", fromJson: DevicePricing.tryFromJson, includeIfNull: false) DevicePricing? devicePricing
 });
 
 
-
+$DevicePricingCopyWith<$Res>? get devicePricing;
 
 }
 /// @nodoc
@@ -71,7 +72,7 @@ class _$PlansResponseCopyWithImpl<$Res>
 
 /// Create a copy of PlansResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? description = null,Object? durationDays = null,Object? bandwidthLimit = null,Object? price = null,Object? internationalPriceMultiplier = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? description = null,Object? durationDays = null,Object? bandwidthLimit = null,Object? price = null,Object? internationalPriceMultiplier = null,Object? devicePricing = freezed,}) {
   return _then(PlansResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -80,10 +81,23 @@ as String,durationDays: null == durationDays ? _self.durationDays : durationDays
 as int,bandwidthLimit: null == bandwidthLimit ? _self.bandwidthLimit : bandwidthLimit // ignore: cast_nullable_to_non_nullable
 as int,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as double,internationalPriceMultiplier: null == internationalPriceMultiplier ? _self.internationalPriceMultiplier : internationalPriceMultiplier // ignore: cast_nullable_to_non_nullable
-as double,
+as double,devicePricing: freezed == devicePricing ? _self.devicePricing : devicePricing // ignore: cast_nullable_to_non_nullable
+as DevicePricing?,
   ));
 }
+/// Create a copy of PlansResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DevicePricingCopyWith<$Res>? get devicePricing {
+    if (_self.devicePricing == null) {
+    return null;
+  }
 
+  return $DevicePricingCopyWith<$Res>(_self.devicePricing!, (value) {
+    return _then(_self.copyWith(devicePricing: value));
+  });
+}
 }
 
 
@@ -165,10 +179,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: "id")  int id, @JsonKey(name: "name")  String name, @JsonKey(name: "description")  String description, @JsonKey(name: "duration_days")  int durationDays, @JsonKey(name: "bandwidth_limit")  int bandwidthLimit, @JsonKey(name: "price")  double price, @JsonKey(name: "international_price_multiplier")  double internationalPriceMultiplier)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: "id")  int id, @JsonKey(name: "name")  String name, @JsonKey(name: "description")  String description, @JsonKey(name: "duration_days")  int durationDays, @JsonKey(name: "bandwidth_limit")  int bandwidthLimit, @JsonKey(name: "price")  double price, @JsonKey(name: "international_price_multiplier")  double internationalPriceMultiplier, @JsonKey(name: "device_pricing", fromJson: DevicePricing.tryFromJson, includeIfNull: false)  DevicePricing? devicePricing)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PlansResponse() when $default != null:
-return $default(_that.id,_that.name,_that.description,_that.durationDays,_that.bandwidthLimit,_that.price,_that.internationalPriceMultiplier);case _:
+return $default(_that.id,_that.name,_that.description,_that.durationDays,_that.bandwidthLimit,_that.price,_that.internationalPriceMultiplier,_that.devicePricing);case _:
   return orElse();
 
 }
@@ -186,10 +200,10 @@ return $default(_that.id,_that.name,_that.description,_that.durationDays,_that.b
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: "id")  int id, @JsonKey(name: "name")  String name, @JsonKey(name: "description")  String description, @JsonKey(name: "duration_days")  int durationDays, @JsonKey(name: "bandwidth_limit")  int bandwidthLimit, @JsonKey(name: "price")  double price, @JsonKey(name: "international_price_multiplier")  double internationalPriceMultiplier)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: "id")  int id, @JsonKey(name: "name")  String name, @JsonKey(name: "description")  String description, @JsonKey(name: "duration_days")  int durationDays, @JsonKey(name: "bandwidth_limit")  int bandwidthLimit, @JsonKey(name: "price")  double price, @JsonKey(name: "international_price_multiplier")  double internationalPriceMultiplier, @JsonKey(name: "device_pricing", fromJson: DevicePricing.tryFromJson, includeIfNull: false)  DevicePricing? devicePricing)  $default,) {final _that = this;
 switch (_that) {
 case _PlansResponse():
-return $default(_that.id,_that.name,_that.description,_that.durationDays,_that.bandwidthLimit,_that.price,_that.internationalPriceMultiplier);case _:
+return $default(_that.id,_that.name,_that.description,_that.durationDays,_that.bandwidthLimit,_that.price,_that.internationalPriceMultiplier,_that.devicePricing);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +220,10 @@ return $default(_that.id,_that.name,_that.description,_that.durationDays,_that.b
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: "id")  int id, @JsonKey(name: "name")  String name, @JsonKey(name: "description")  String description, @JsonKey(name: "duration_days")  int durationDays, @JsonKey(name: "bandwidth_limit")  int bandwidthLimit, @JsonKey(name: "price")  double price, @JsonKey(name: "international_price_multiplier")  double internationalPriceMultiplier)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: "id")  int id, @JsonKey(name: "name")  String name, @JsonKey(name: "description")  String description, @JsonKey(name: "duration_days")  int durationDays, @JsonKey(name: "bandwidth_limit")  int bandwidthLimit, @JsonKey(name: "price")  double price, @JsonKey(name: "international_price_multiplier")  double internationalPriceMultiplier, @JsonKey(name: "device_pricing", fromJson: DevicePricing.tryFromJson, includeIfNull: false)  DevicePricing? devicePricing)?  $default,) {final _that = this;
 switch (_that) {
 case _PlansResponse() when $default != null:
-return $default(_that.id,_that.name,_that.description,_that.durationDays,_that.bandwidthLimit,_that.price,_that.internationalPriceMultiplier);case _:
+return $default(_that.id,_that.name,_that.description,_that.durationDays,_that.bandwidthLimit,_that.price,_that.internationalPriceMultiplier,_that.devicePricing);case _:
   return null;
 
 }
@@ -221,7 +235,7 @@ return $default(_that.id,_that.name,_that.description,_that.durationDays,_that.b
 @JsonSerializable()
 
 class _PlansResponse implements PlansResponse {
-  const _PlansResponse({@JsonKey(name: "id") required this.id, @JsonKey(name: "name") required this.name, @JsonKey(name: "description") required this.description, @JsonKey(name: "duration_days") required this.durationDays, @JsonKey(name: "bandwidth_limit") required this.bandwidthLimit, @JsonKey(name: "price") required this.price, @JsonKey(name: "international_price_multiplier") required this.internationalPriceMultiplier});
+  const _PlansResponse({@JsonKey(name: "id") required this.id, @JsonKey(name: "name") required this.name, @JsonKey(name: "description") required this.description, @JsonKey(name: "duration_days") required this.durationDays, @JsonKey(name: "bandwidth_limit") required this.bandwidthLimit, @JsonKey(name: "price") required this.price, @JsonKey(name: "international_price_multiplier") required this.internationalPriceMultiplier, @JsonKey(name: "device_pricing", fromJson: DevicePricing.tryFromJson, includeIfNull: false) this.devicePricing});
   factory _PlansResponse.fromJson(Map<String, dynamic> json) => _$PlansResponseFromJson(json);
 
 @override@JsonKey(name: "id") final  int id;
@@ -231,6 +245,8 @@ class _PlansResponse implements PlansResponse {
 @override@JsonKey(name: "bandwidth_limit") final  int bandwidthLimit;
 @override@JsonKey(name: "price") final  double price;
 @override@JsonKey(name: "international_price_multiplier") final  double internationalPriceMultiplier;
+/// Set when the buyer picks how many devices the plan is for.
+@override@JsonKey(name: "device_pricing", fromJson: DevicePricing.tryFromJson, includeIfNull: false) final  DevicePricing? devicePricing;
 
 /// Create a copy of PlansResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -245,18 +261,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlansResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.durationDays, durationDays) || other.durationDays == durationDays)&&(identical(other.bandwidthLimit, bandwidthLimit) || other.bandwidthLimit == bandwidthLimit)&&(identical(other.price, price) || other.price == price)&&(identical(other.internationalPriceMultiplier, internationalPriceMultiplier) || other.internationalPriceMultiplier == internationalPriceMultiplier));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlansResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.durationDays, durationDays) || other.durationDays == durationDays)&&(identical(other.bandwidthLimit, bandwidthLimit) || other.bandwidthLimit == bandwidthLimit)&&(identical(other.price, price) || other.price == price)&&(identical(other.internationalPriceMultiplier, internationalPriceMultiplier) || other.internationalPriceMultiplier == internationalPriceMultiplier)&&(identical(other.devicePricing, devicePricing) || other.devicePricing == devicePricing));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,description,durationDays,bandwidthLimit,price,internationalPriceMultiplier);
+    return Object.hash(runtimeType,id,name,description,durationDays,bandwidthLimit,price,internationalPriceMultiplier,devicePricing);
 }
 
 @override
 String toString() {
-    return 'PlansResponse(id: $id, name: $name, description: $description, durationDays: $durationDays, bandwidthLimit: $bandwidthLimit, price: $price, internationalPriceMultiplier: $internationalPriceMultiplier)';
+    return 'PlansResponse(id: $id, name: $name, description: $description, durationDays: $durationDays, bandwidthLimit: $bandwidthLimit, price: $price, internationalPriceMultiplier: $internationalPriceMultiplier, devicePricing: $devicePricing)';
 }
 
 
@@ -267,11 +283,11 @@ abstract mixin class _$PlansResponseCopyWith<$Res> implements $PlansResponseCopy
   factory _$PlansResponseCopyWith(_PlansResponse value, $Res Function(_PlansResponse) _then) = __$PlansResponseCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: "id") int id,@JsonKey(name: "name") String name,@JsonKey(name: "description") String description,@JsonKey(name: "duration_days") int durationDays,@JsonKey(name: "bandwidth_limit") int bandwidthLimit,@JsonKey(name: "price") double price,@JsonKey(name: "international_price_multiplier") double internationalPriceMultiplier
+@JsonKey(name: "id") int id,@JsonKey(name: "name") String name,@JsonKey(name: "description") String description,@JsonKey(name: "duration_days") int durationDays,@JsonKey(name: "bandwidth_limit") int bandwidthLimit,@JsonKey(name: "price") double price,@JsonKey(name: "international_price_multiplier") double internationalPriceMultiplier,@JsonKey(name: "device_pricing", fromJson: DevicePricing.tryFromJson, includeIfNull: false) DevicePricing? devicePricing
 });
 
 
-
+@override $DevicePricingCopyWith<$Res>? get devicePricing;
 
 }
 /// @nodoc
@@ -284,7 +300,7 @@ class __$PlansResponseCopyWithImpl<$Res>
 
 /// Create a copy of PlansResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? description = null,Object? durationDays = null,Object? bandwidthLimit = null,Object? price = null,Object? internationalPriceMultiplier = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? description = null,Object? durationDays = null,Object? bandwidthLimit = null,Object? price = null,Object? internationalPriceMultiplier = null,Object? devicePricing = freezed,}) {
   return _then(_PlansResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -293,11 +309,24 @@ as String,durationDays: null == durationDays ? _self.durationDays : durationDays
 as int,bandwidthLimit: null == bandwidthLimit ? _self.bandwidthLimit : bandwidthLimit // ignore: cast_nullable_to_non_nullable
 as int,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as double,internationalPriceMultiplier: null == internationalPriceMultiplier ? _self.internationalPriceMultiplier : internationalPriceMultiplier // ignore: cast_nullable_to_non_nullable
-as double,
+as double,devicePricing: freezed == devicePricing ? _self.devicePricing : devicePricing // ignore: cast_nullable_to_non_nullable
+as DevicePricing?,
   ));
 }
 
+/// Create a copy of PlansResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DevicePricingCopyWith<$Res>? get devicePricing {
+    if (_self.devicePricing == null) {
+    return null;
+  }
 
+  return $DevicePricingCopyWith<$Res>(_self.devicePricing!, (value) {
+    return _then(_self.copyWith(devicePricing: value));
+  });
+}
 }
 
 
