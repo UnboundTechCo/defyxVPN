@@ -91,6 +91,7 @@ void main() {
     test('says who signed the build', () async {
       addTearDown(AppIntegrity.reset);
       await AppIntegrity.check(
+        official: const {},
         signers: () async => [List.filled(32, 'AB').join(':')],
       );
       await UsageCount.countToday(now: now);

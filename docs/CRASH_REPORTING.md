@@ -235,21 +235,23 @@ deletes stored reports, and neither the notice nor Settings offers the
 choice, and `CopyBlock` keeps it from connecting and shows where the
 original app is.
 
-The check is off while `officialSigners` is empty. Fill it with the SHA-256
-of every key we sign with:
+`officialSigners` has the SHA-256 of every key we sign with; an empty list
+turns the check off:
 
-- Play's app signing key: Play Console → Test and release → App integrity →
-  App signing.
+- Play's app signing key: Play Console → Protected with Play → Play app
+  signing → App signing key. Not the upload key, which is the GitHub one.
 - The key of the GitHub and website APKs:
   `apksigner verify --print-certs app-release.apk` or `keytool -list -v`.
 
 Leave none out: an install signed with a missing key can't connect and loses
-its reports. If that happens, `"unofficial": false` in the flowline's
-`forceUpdate` map lets every install connect again, without a release.
+its reports. If that happens, set `mayConnect` to `true` in defyxAPI's
+`data/unofficialCopies.json` (on `main`): every install can connect again,
+without a release.
 
 The daily count (`UsageCount`) sends the certificate's SHA-256, so the admin
-panel lists every key in use ("Who signed the Android app"), also while
-`officialSigners` is empty. Check the list there before filling it in.
+panel lists the keys in use (Defyx VPN App → App builds). Check there before
+adding or removing one; the panel's own list is market-backend's
+`official-signers.ts`.
 
 ## Known noise
 

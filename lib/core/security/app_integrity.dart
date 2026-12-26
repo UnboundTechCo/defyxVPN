@@ -13,12 +13,17 @@ class AppIntegrity {
   AppIntegrity._();
 
   /// SHA-256 fingerprints of our signing certificates, as "AA:BB:...":
-  /// Play's app signing key (Play Console > Test and release > App
-  /// integrity > App signing) and the key of the GitHub/website APKs.
+  /// Play's app signing key (Play Console > Protected with Play > Play app
+  /// signing) and the key of the GitHub/website APKs.
   ///
-  /// While empty the check is off and every install counts as ours. Leave
-  /// none out: an install signed with a missing key can't connect.
-  static const officialSigners = <String>{};
+  /// Leave none out: an install signed with a missing key can't connect. An
+  /// empty list turns the check off.
+  static const officialSigners = <String>{
+    // Google Play
+    '4C:0E:E8:75:F6:4C:04:60:74:1C:64:C2:D1:80:B0:49:44:8C:C9:93:B4:73:92:28:F6:77:36:41:66:3B:82:37',
+    // GitHub and website
+    'E8:AB:7E:02:7C:DD:C8:9B:BD:AB:DD:48:4D:04:9E:DE:18:13:45:BF:A8:DE:36:23:44:1B:26:F9:64:68:83:2E',
+  };
 
   static final _sha256 = RegExp(r'^[0-9A-F]{64}$');
 
@@ -30,7 +35,7 @@ class AppIntegrity {
 
   /// SHA-256 of the certificate this Android install is signed with now, as
   /// 64 upper-case hex digits; null when unknown. UsageCount sends it, so
-  /// copies show up even while [officialSigners] is empty.
+  /// the admin panel shows every key in use.
   static String? get signer => _signer;
 
   /// Once at start-up, before TelemetryConsent.load. [signers] looks up the
