@@ -1386,6 +1386,42 @@ abstract class AppLocalizations {
   /// **'{price} Credits'**
   String creditsPrice(String price);
 
+  /// Price of a plan sold per device before a device count is picked: from its fewest devices to its most
+  ///
+  /// In en, this message translates to:
+  /// **'{min} – {max} Credits'**
+  String creditsPriceRange(String min, String max);
+
+  /// Over the device counts on a plan's page; more devices come with more data
+  ///
+  /// In en, this message translates to:
+  /// **'How many devices?'**
+  String get premiumChooseDevices;
+
+  /// A device count to buy a plan for
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 device} other{{count} devices}}'**
+  String premiumDeviceCount(int count);
+
+  /// The data a device count comes with
+  ///
+  /// In en, this message translates to:
+  /// **'{gb} GB'**
+  String premiumDataVolume(String gb);
+
+  /// A device count that comes with unlimited data
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited'**
+  String get premiumUnlimitedData;
+
+  /// Screen-reader label of a device count: the count, then its data
+  ///
+  /// In en, this message translates to:
+  /// **'{devices}, {volume}'**
+  String premiumDeviceOption(String devices, String volume);
+
   /// Button that confirms the selected plan
   ///
   /// In en, this message translates to:

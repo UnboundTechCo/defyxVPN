@@ -704,6 +704,38 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String creditsPriceRange(String min, String max) {
+    return '$min – $max Credits';
+  }
+
+  @override
+  String get premiumChooseDevices => 'How many devices?';
+
+  @override
+  String premiumDeviceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count devices',
+      one: '1 device',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String premiumDataVolume(String gb) {
+    return '$gb GB';
+  }
+
+  @override
+  String get premiumUnlimitedData => 'Unlimited';
+
+  @override
+  String premiumDeviceOption(String devices, String volume) {
+    return '$devices, $volume';
+  }
+
+  @override
   String get choose => 'Choose';
 
   @override

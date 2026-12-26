@@ -1101,6 +1101,57 @@
       }
     }
   },
+  "creditsPriceRange": "{min} – {max} Credits",
+  "@creditsPriceRange": {
+    "description": "Price of a plan sold per device before a device count is picked: from its fewest devices to its most",
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumChooseDevices": "How many devices?",
+  "@premiumChooseDevices": {
+    "description": "Over the device counts on a plan's page; more devices come with more data"
+  },
+  "premiumDeviceCount": "{count, plural, =1{1 device} other{{count} devices}}",
+  "@premiumDeviceCount": {
+    "description": "A device count to buy a plan for",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumDataVolume": "{gb} GB",
+  "@premiumDataVolume": {
+    "description": "The data a device count comes with",
+    "placeholders": {
+      "gb": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "premiumUnlimitedData": "Unlimited",
+  "@premiumUnlimitedData": {
+    "description": "A device count that comes with unlimited data"
+  },
+  "premiumDeviceOption": "{devices}, {volume}",
+  "@premiumDeviceOption": {
+    "description": "Screen-reader label of a device count: the count, then its data",
+    "placeholders": {
+      "devices": {
+        "type": "String"
+      },
+      "volume": {
+        "type": "String"
+      }
+    }
+  },
 
   "choose": "Choose",
   "@choose": {

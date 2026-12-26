@@ -703,6 +703,32 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
+  String creditsPriceRange(String min, String max) {
+    return '$min تا $max اعتبار';
+  }
+
+  @override
+  String get premiumChooseDevices => 'چند تا دستگاه لازم داری؟';
+
+  @override
+  String premiumDeviceCount(int count) {
+    return '$count دستگاه';
+  }
+
+  @override
+  String premiumDataVolume(String gb) {
+    return '$gb گیگ';
+  }
+
+  @override
+  String get premiumUnlimitedData => 'نامحدود';
+
+  @override
+  String premiumDeviceOption(String devices, String volume) {
+    return '$devices، $volume';
+  }
+
+  @override
   String get choose => 'انتخاب';
 
   @override
