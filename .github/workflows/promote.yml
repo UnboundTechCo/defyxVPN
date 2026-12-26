@@ -45,7 +45,7 @@ on:
         type: boolean
         default: true
       replace_review:
-        description: "For promote, Google Play and the App Store: cancel a review in progress and send this version instead. The review starts over."
+        description: "For promote, Google Play, the App Store and TestFlight: cancel a review in progress and send this version instead. The review starts over."
         type: boolean
         default: false
       notes:
