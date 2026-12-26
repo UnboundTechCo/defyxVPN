@@ -23,6 +23,9 @@ pumpMethodSections(
   List<SettingsItem>? methods,
   List<String> disabledPlans = const [],
   Map<String, bool> expanded = const {},
+  List<String> bestMethods = const [],
+  List<String> sortedPlans = const [],
+  bool builtInSorted = false,
   Locale? locale,
 }) async {
   SharedPreferences.setMockInitialValues({});
@@ -56,6 +59,9 @@ pumpMethodSections(
                       isDraggable: true,
                       disabledPlans: disabledPlans,
                       expanded: expanded,
+                      bestMethods: bestMethods,
+                      sortedPlans: sortedPlans,
+                      builtInSorted: builtInSorted,
                     ),
                     onToggle: (groupId, itemId) => toggled.add(itemId),
                     onReorderBlocks: (blocks, from, to) {},

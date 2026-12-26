@@ -811,6 +811,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMethodsSubscription => 'Subscription';
 
   @override
+  String get settingsMethodsBestFirst => 'Sorted by best connection';
+
+  @override
   String get premiumLandingHeadline => 'UNLOCK';
 
   @override
