@@ -652,7 +652,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get privacyNoticeUsageCount =>
-      'روزی یک بار، وقتی وصلی، برنامه یه شمارش ناشناس به سرورهای دیفیکس می‌فرسته: سیستم‌عامل و اینکه تلویزیونه یا نه، نسخه برنامه، جایی که برنامه رو ازش گرفتی و اینکه آمار استفاده رو ارسال می‌کنی یا نه. هیچ شناسه، حساب یا نشانی IP نگه داشته نمیشه؛ فقط می‌فهمیم چند نفر از دیفیکس استفاده می‌کنن.';
+      'روزی یک بار، وقتی وصلی، برنامه یه شمارش ناشناس به سرورهای دیفیکس می‌فرسته: سیستم‌عامل و اینکه تلویزیونه یا نه، نسخه برنامه، جایی که برنامه رو ازش گرفتی، توی اندروید کلیدی که باهاش امضا شده و اینکه آمار استفاده رو ارسال می‌کنی یا نه. هیچ شناسه، حساب یا نشانی IP نگه داشته نمیشه؛ فقط می‌فهمیم چند نفر از دیفیکس استفاده می‌کنن و کدوم نسخه‌ها واقعاً مال خودمونن.';
 
   @override
   String get privacyNoticeOwnTraffic =>
@@ -1317,7 +1317,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'اینترنتت وصل نیست، وای‌فای یا دیتات رو چک کن';
 
   @override
-  String get configFeedbackQuestion => 'این اتصال برات چطوره؟';
+  String get configFeedbackQuestion => 'کیفیت اتصالت چطور بود؟';
 
   @override
   String get configFeedbackLike => 'خوبه';
@@ -1341,4 +1341,98 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get slowConnectionNotNow => 'الان نه';
+
+  @override
+  String get supportFormGreeting =>
+      'همه‌چیز رو توی یه پیام بنویس، «ارسال» رو بزن و منتظر جواب بمون. لازم نیست دوباره پیام بدی.';
+
+  @override
+  String get supportFormSteps => 'چطوری کار می‌کنه';
+
+  @override
+  String get supportFormStepWrite => 'همه‌چیز رو بنویس';
+
+  @override
+  String get supportFormStepSend => '«ارسال» رو بزن';
+
+  @override
+  String get supportFormStepWait => 'منتظر جواب بمون';
+
+  @override
+  String get supportFormStepWaitSupport => 'منتظر جواب پشتیبانی بمون';
+
+  @override
+  String get supportFormTopic => 'موضوع چیه؟';
+
+  @override
+  String get supportFormSkip => 'رد شو';
+
+  @override
+  String get supportFormHints => 'اینا کمک می‌کنه:';
+
+  @override
+  String get supportFormHintWhat => 'چی شده و از کی؟';
+
+  @override
+  String get supportFormHintError => 'متن دقیق خطا، اگه خطایی می‌بینی';
+
+  @override
+  String get supportFormHintTried => 'تا حالا چه کارهایی کردی؟';
+
+  @override
+  String get supportFormMessage => 'همه‌چیز رو اینجا بنویس…';
+
+  @override
+  String get supportFormNotSent =>
+      'هنوز ارسال نشده. اگه چیزی جا مونده اضافه کن، بعد «ارسال» رو بزن.';
+
+  @override
+  String get supportFormTooShort => 'یه کم بیشتر بنویس: چی شده و از کی؟';
+
+  @override
+  String get supportFormQuestionSent =>
+      '✅ سؤالت ارسال شد. جواب همین‌جا میاد و لازم نیست دوباره پیام بدی.';
+
+  @override
+  String get supportFormFollowUp =>
+      'چیزی مونده؟ توی یه پیام بنویس، بعد «ارسال» رو بزن.';
+
+  @override
+  String get supportFormNewQuestion => 'سؤال جدید';
+
+  @override
+  String get supportFormForgot => 'یه چیزی جا موند';
+
+  @override
+  String get supportFormForgotPrompt =>
+      'چی جا موند؟ توی یه پیام بنویس، بعد «ارسال» رو بزن. فقط یه بار می‌تونی این کار رو بکنی.';
+
+  @override
+  String supportFormWaiting(int id) {
+    return 'تیکت #$id دست پشتیبانیه. لطفاً منتظر جواب بمون. جواب همین‌جا میاد و لازم نیست دوباره پیام بدی.';
+  }
+
+  @override
+  String supportFormAnswered(int id) {
+    return 'پشتیبانی جواب تیکت #$id رو داد.';
+  }
+
+  @override
+  String get supportFormReplyPrompt =>
+      'هنوز کمک می‌خوای؟ همه‌چیز رو توی یه پیام بنویس، بعد «ارسال» رو بزن و منتظر جواب پشتیبانی بمون.';
+
+  @override
+  String get supportFormHeldBack =>
+      'این ارسال نشد. تیکتت دست پشتیبانیه، لطفاً منتظر جواب بمون.';
+
+  @override
+  String get supportFormClosed =>
+      'اون تیکت بسته شده. اگه هنوز کمک می‌خوای، یه سؤال جدید بپرس.';
+
+  @override
+  String get supportFormTicketBody =>
+      'سؤالت همون‌طور که نوشتی می‌ره برای تیم پشتیبانی. بعدش همین‌جا منتظر جوابشون بمون؛ لازم نیست دوباره پیام بدی.';
+
+  @override
+  String get supportFormTicketSend => 'ارسال تیکت';
 }

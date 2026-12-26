@@ -1,5 +1,5 @@
-// The COUNTRIES tab of the split tunnel page is offered only in the exclude
-// mode, the one mode a country's sites skip the tunnel in.
+// The COUNTRIES tab of the split tunnel page is always shown, but opens only
+// in the exclude mode, the one mode a country's sites skip the tunnel in.
 
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/features/split_tunnel/application/geo_site_provider.dart';
@@ -65,29 +65,53 @@ Future<ProviderContainer> _pump(
   return container;
 }
 
+double _opacityOf(WidgetTester tester, String tab) => tester
+    .widget<Opacity>(
+      find.ancestor(of: find.text(tab), matching: find.byType(Opacity)).first,
+    )
+    .opacity;
+
+/// Whether the remote can move focus onto [tab].
+bool _canFocus(WidgetTester tester, String tab) =>
+    Focus.of(tester.element(find.text(tab))).canRequestFocus;
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('only the exclude mode offers the Country tab', () {
-    const withCountry = [
-      SplitTunnelTab.addresses,
-      SplitTunnelTab.apps,
-      SplitTunnelTab.country,
-    ];
-    const withoutCountry = [SplitTunnelTab.addresses, SplitTunnelTab.apps];
-    expect(SplitTunnelTab.of(SplitTunnelMode.excludeSelected), withCountry);
-    expect(SplitTunnelTab.of(SplitTunnelMode.onlySelected), withoutCountry);
-    expect(SplitTunnelTab.of(SplitTunnelMode.off), withoutCountry);
+  test('only the exclude mode enables the Country tab', () {
+    for (final mode in SplitTunnelMode.values) {
+      final excludes = mode == SplitTunnelMode.excludeSelected;
+      expect(SplitTunnelTab.country.isEnabledIn(mode), excludes);
+      expect(SplitTunnelTab.addresses.isEnabledIn(mode), isTrue);
+      expect(SplitTunnelTab.apps.isEnabledIn(mode), isTrue);
+    }
   });
 
   for (final mode in [SplitTunnelMode.off, SplitTunnelMode.onlySelected]) {
-    testWidgets('in ${mode.name} there is no COUNTRIES tab', (tester) async {
+    testWidgets('in ${mode.name} COUNTRIES shows, dimmed, and does not open', (
+      tester,
+    ) async {
       await _pump(tester, mode);
       expect(find.text('ADDRESSES'), findsOneWidget);
       expect(find.text('APPS'), findsOneWidget);
-      expect(find.text('COUNTRIES'), findsNothing);
+      expect(find.text('COUNTRIES'), findsOneWidget);
+      expect(_opacityOf(tester, 'COUNTRIES'), lessThan(1));
+      expect(_opacityOf(tester, 'APPS'), 1);
+      expect(_canFocus(tester, 'COUNTRIES'), isFalse);
+      expect(_canFocus(tester, 'APPS'), isTrue);
+
+      await tester.tap(find.text('COUNTRIES'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SplitTunnelGeoSitesTab), findsNothing);
+      expect(find.byType(SplitTunnelAddressesTab), findsOneWidget);
     });
   }
+
+  testWidgets('in exclude COUNTRIES is at full strength', (tester) async {
+    await _pump(tester, SplitTunnelMode.excludeSelected);
+    expect(_opacityOf(tester, 'COUNTRIES'), 1);
+    expect(_canFocus(tester, 'COUNTRIES'), isTrue);
+  });
 
   testWidgets('in exclude the COUNTRIES tab lists the countries', (
     tester,
@@ -111,7 +135,8 @@ void main() {
         .setMode(SplitTunnelMode.onlySelected);
     await tester.pumpAndSettle();
 
-    expect(find.text('COUNTRIES'), findsNothing);
+    expect(find.text('COUNTRIES'), findsOneWidget);
+    expect(_opacityOf(tester, 'COUNTRIES'), lessThan(1));
     expect(find.byType(SplitTunnelGeoSitesTab), findsNothing);
     expect(find.byType(SplitTunnelAddressesTab), findsOneWidget);
   });

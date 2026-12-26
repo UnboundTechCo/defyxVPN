@@ -472,7 +472,7 @@
 
   "splitTunnelTabCountry": "COUNTRIES",
   "@splitTunnelTabCountry": {
-    "description": "Split tunnel tab, shown only in exclude mode - the list of countries; picking one makes its sites skip the VPN"
+    "description": "Split tunnel tab, always shown but enabled only in exclude mode - the list of countries; picking one makes its sites skip the VPN"
   },
 
   "splitTunnelGeoSitesEmpty": "No countries found",
@@ -1020,7 +1020,7 @@
     "description": "Privacy notice item about the speed test. Shown as a list item; the app draws the bullet, so do not add one."
   },
 
-  "privacyNoticeUsageCount": "Once a day while you're connected, the app sends DefyxVPN's servers an anonymous count: the platform and whether it's a TV, the app version, where you got the app, and whether you share usage statistics. No identifier, account or IP address is kept; it only tells us how many people use DefyxVPN.",
+  "privacyNoticeUsageCount": "Once a day while you're connected, the app sends DefyxVPN's servers an anonymous count: the platform and whether it's a TV, the app version, where you got the app, on Android the key it was signed with, and whether you share usage statistics. No identifier, account or IP address is kept; it only tells us how many people use DefyxVPN and which copies of the app are ours.",
   "@privacyNoticeUsageCount": {
     "description": "Privacy notice item about the anonymous daily user count, sent whatever the user chooses below. Shown as a list item; the app draws the bullet, so do not add one."
   },
@@ -1980,7 +1980,7 @@
   "@networkStatusOffline": {
     "description": "Under the status after a failed connect, when the core found the device has no internet at all"
   },
-  "configFeedbackQuestion": "How's this connection working for you?",
+  "configFeedbackQuestion": "How was your connection quality?",
   "@configFeedbackQuestion": {
     "description": "Toast 9 seconds after a connect, asking whether the configuration in use works well"
   },
@@ -2011,5 +2011,125 @@
   "slowConnectionNotNow": "Not now",
   "@slowConnectionNotNow": {
     "description": "Button of the slow and dead connection toasts: keeps this config"
+  },
+  "supportFormGreeting": "Write everything in one message, press “Send”, then wait for the answer. You don't need to write again.",
+  "@supportFormGreeting": {
+    "description": "The assistant's first message once the chat has the support form"
+  },
+  "supportFormSteps": "How it works",
+  "@supportFormSteps": {
+    "description": "For screen readers: names the three steps under the chat"
+  },
+  "supportFormStepWrite": "Write everything",
+  "@supportFormStepWrite": {
+    "description": "Step 1 of 3 under the chat"
+  },
+  "supportFormStepSend": "Press “Send”",
+  "@supportFormStepSend": {
+    "description": "Step 2 of 3 under the chat; the button reads assistantSend"
+  },
+  "supportFormStepWait": "Wait for the answer",
+  "@supportFormStepWait": {
+    "description": "Step 3 of 3 under the chat: the assistant answers"
+  },
+  "supportFormStepWaitSupport": "Wait for support's answer",
+  "@supportFormStepWaitSupport": {
+    "description": "Step 3 of 3 under the chat: the support team answers a ticket"
+  },
+  "supportFormTopic": "What is it about?",
+  "@supportFormTopic": {
+    "description": "The form's first question, over the topics"
+  },
+  "supportFormSkip": "Skip",
+  "@supportFormSkip": {
+    "description": "Passes over a quick question of the form"
+  },
+  "supportFormHints": "Helpful to know:",
+  "@supportFormHints": {
+    "description": "Over what helps to write in the question"
+  },
+  "supportFormHintWhat": "What happened, and since when?",
+  "@supportFormHintWhat": {
+    "description": "What helps to write in the question"
+  },
+  "supportFormHintError": "The exact error text, if there is one",
+  "@supportFormHintError": {
+    "description": "What helps to write in the question"
+  },
+  "supportFormHintTried": "What have you already tried?",
+  "@supportFormHintTried": {
+    "description": "What helps to write in the question"
+  },
+  "supportFormMessage": "Write everything here…",
+  "@supportFormMessage": {
+    "description": "Hint in the form's text field"
+  },
+  "supportFormNotSent": "Not sent yet. Add anything missing, then press “Send”.",
+  "@supportFormNotSent": {
+    "description": "Under the text field while it holds text"
+  },
+  "supportFormTooShort": "Write a little more: what happened, and since when?",
+  "@supportFormTooShort": {
+    "description": "After pressing Send on a question of a few characters"
+  },
+  "supportFormQuestionSent": "✅ Your question is sent. The answer will come here, so you don't need to write again.",
+  "@supportFormQuestionSent": {
+    "description": "Under a sent question, until the assistant answers"
+  },
+  "supportFormFollowUp": "Is something missing? Write it in one message, then press “Send”.",
+  "@supportFormFollowUp": {
+    "description": "Over the text field under an answer"
+  },
+  "supportFormNewQuestion": "New question",
+  "@supportFormNewQuestion": {
+    "description": "Button that opens the form for another question"
+  },
+  "supportFormForgot": "I forgot something",
+  "@supportFormForgot": {
+    "description": "Button on a sent ticket: adds one more message, once"
+  },
+  "supportFormForgotPrompt": "What did you forget? Write it in one message, then press “Send”. You can do this once.",
+  "@supportFormForgotPrompt": {
+    "description": "Over the text field after pressing supportFormForgot"
+  },
+  "supportFormWaiting": "Ticket #{id} is with support. Please wait for the answer. It will come here, so you don't need to write again.",
+  "@supportFormWaiting": {
+    "description": "While support has the ticket",
+    "placeholders": {
+      "id": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "supportFormAnswered": "Support answered ticket #{id}.",
+  "@supportFormAnswered": {
+    "description": "Once support answered the ticket",
+    "placeholders": {
+      "id": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "supportFormReplyPrompt": "Still need help? Write everything in one message, then press “Send” and wait for support's answer.",
+  "@supportFormReplyPrompt": {
+    "description": "Over the text field once support answered"
+  },
+  "supportFormHeldBack": "This wasn't sent. Your ticket is with support, please wait for the answer.",
+  "@supportFormHeldBack": {
+    "description": "Toast: a message or a new ticket was refused, as a ticket waits for support"
+  },
+  "supportFormClosed": "That ticket is closed. If you still need help, ask a new question.",
+  "@supportFormClosed": {
+    "description": "Toast: the message was refused, as the ticket was closed"
+  },
+  "supportFormTicketBody": "Your question goes to our support team as you wrote it. Then wait for their answer here: you don't need to write again.",
+  "@supportFormTicketBody": {
+    "description": "In the dialog before a question becomes a ticket"
+  },
+  "supportFormTicketSend": "Send ticket",
+  "@supportFormTicketSend": {
+    "description": "Button in the dialog before a question becomes a ticket"
   }
 }

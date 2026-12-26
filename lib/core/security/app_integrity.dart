@@ -20,10 +20,18 @@ class AppIntegrity {
   /// none out: an install signed with a missing key loses its reports.
   static const officialSigners = <String>{};
 
+  static final _sha256 = RegExp(r'^[0-9A-F]{64}$');
+
   static bool _official = true;
+  static String? _signer;
 
   /// False only when the install is known to be signed by someone else.
   static bool get isOfficial => _official;
+
+  /// SHA-256 of the certificate this Android install is signed with now, as
+  /// 64 upper-case hex digits; null when unknown. UsageCount sends it, so
+  /// copies show up even while [officialSigners] is empty.
+  static String? get signer => _signer;
 
   /// Once at start-up, before TelemetryConsent.load. [signers] looks up the
   /// install's certificates (Android only; main.dart passes VpnBridge's).
@@ -32,14 +40,26 @@ class AppIntegrity {
     Set<String> official = officialSigners,
     Future<List<String>> Function()? signers,
   }) async {
-    if (official.isEmpty || signers == null) return;
-    final found = await signers();
+    if (signers == null) return;
+    final found = [for (final s in await signers()) s.toUpperCase()];
+    _signer = _currentOf(found);
     // Unknown (the lookup failed): counted as ours.
     _official =
-        found.isEmpty || found.any((s) => official.contains(s.toUpperCase()));
+        official.isEmpty || found.isEmpty || found.any(official.contains);
     if (!_official) AppLog.debug('Signed with an unknown certificate: $found');
   }
 
+  /// Android lists the certificates oldest first. Anything but a SHA-256 is
+  /// left out: the server would refuse the whole count.
+  static String? _currentOf(List<String> fingerprints) {
+    if (fingerprints.isEmpty) return null;
+    final hex = fingerprints.last.replaceAll(':', '');
+    return _sha256.hasMatch(hex) ? hex : null;
+  }
+
   @visibleForTesting
-  static void reset() => _official = true;
+  static void reset() {
+    _official = true;
+    _signer = null;
+  }
 }

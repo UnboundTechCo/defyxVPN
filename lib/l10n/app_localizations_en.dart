@@ -653,7 +653,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyNoticeUsageCount =>
-      'Once a day while you\'re connected, the app sends DefyxVPN\'s servers an anonymous count: the platform and whether it\'s a TV, the app version, where you got the app, and whether you share usage statistics. No identifier, account or IP address is kept; it only tells us how many people use DefyxVPN.';
+      'Once a day while you\'re connected, the app sends DefyxVPN\'s servers an anonymous count: the platform and whether it\'s a TV, the app version, where you got the app, on Android the key it was signed with, and whether you share usage statistics. No identifier, account or IP address is kept; it only tells us how many people use DefyxVPN and which copies of the app are ours.';
 
   @override
   String get privacyNoticeOwnTraffic =>
@@ -1332,8 +1332,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'No internet. Check your Wi-Fi or mobile data.';
 
   @override
-  String get configFeedbackQuestion =>
-      'How\'s this connection working for you?';
+  String get configFeedbackQuestion => 'How was your connection quality?';
 
   @override
   String get configFeedbackLike => 'Like';
@@ -1357,4 +1356,99 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get slowConnectionNotNow => 'Not now';
+
+  @override
+  String get supportFormGreeting =>
+      'Write everything in one message, press “Send”, then wait for the answer. You don\'t need to write again.';
+
+  @override
+  String get supportFormSteps => 'How it works';
+
+  @override
+  String get supportFormStepWrite => 'Write everything';
+
+  @override
+  String get supportFormStepSend => 'Press “Send”';
+
+  @override
+  String get supportFormStepWait => 'Wait for the answer';
+
+  @override
+  String get supportFormStepWaitSupport => 'Wait for support\'s answer';
+
+  @override
+  String get supportFormTopic => 'What is it about?';
+
+  @override
+  String get supportFormSkip => 'Skip';
+
+  @override
+  String get supportFormHints => 'Helpful to know:';
+
+  @override
+  String get supportFormHintWhat => 'What happened, and since when?';
+
+  @override
+  String get supportFormHintError => 'The exact error text, if there is one';
+
+  @override
+  String get supportFormHintTried => 'What have you already tried?';
+
+  @override
+  String get supportFormMessage => 'Write everything here…';
+
+  @override
+  String get supportFormNotSent =>
+      'Not sent yet. Add anything missing, then press “Send”.';
+
+  @override
+  String get supportFormTooShort =>
+      'Write a little more: what happened, and since when?';
+
+  @override
+  String get supportFormQuestionSent =>
+      '✅ Your question is sent. The answer will come here, so you don\'t need to write again.';
+
+  @override
+  String get supportFormFollowUp =>
+      'Is something missing? Write it in one message, then press “Send”.';
+
+  @override
+  String get supportFormNewQuestion => 'New question';
+
+  @override
+  String get supportFormForgot => 'I forgot something';
+
+  @override
+  String get supportFormForgotPrompt =>
+      'What did you forget? Write it in one message, then press “Send”. You can do this once.';
+
+  @override
+  String supportFormWaiting(int id) {
+    return 'Ticket #$id is with support. Please wait for the answer. It will come here, so you don\'t need to write again.';
+  }
+
+  @override
+  String supportFormAnswered(int id) {
+    return 'Support answered ticket #$id.';
+  }
+
+  @override
+  String get supportFormReplyPrompt =>
+      'Still need help? Write everything in one message, then press “Send” and wait for support\'s answer.';
+
+  @override
+  String get supportFormHeldBack =>
+      'This wasn\'t sent. Your ticket is with support, please wait for the answer.';
+
+  @override
+  String get supportFormClosed =>
+      'That ticket is closed. If you still need help, ask a new question.';
+
+  @override
+  String get supportFormTicketBody =>
+      'Your question goes to our support team as you wrote it. Then wait for their answer here: you don\'t need to write again.';
+
+  @override
+  String get supportFormTicketSend => 'Send ticket';
 }

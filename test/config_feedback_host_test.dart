@@ -31,8 +31,8 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('Like and Dislike are icons, side by side, named for screen '
-      'readers', (tester) async {
+  testWidgets('Dislike and Like are icons, in that order, side by side and '
+      'named for screen readers', (tester) async {
     await pumpConfigFeedback(tester);
     await tester.pump(const Duration(seconds: 9));
     await tester.pumpAndSettle();
@@ -43,7 +43,7 @@ void main() {
     final like = tester.getCenter(feedbackLike);
     final dislike = tester.getCenter(feedbackDislike);
     expect(like.dy, dislike.dy);
-    expect(like.dx, lessThan(dislike.dx));
+    expect(dislike.dx, lessThan(like.dx));
     await feedbackTimesOut(tester);
   });
 

@@ -1,18 +1,17 @@
 import 'package:defyx_vpn/features/support/presentation/widgets/chat_colors.dart';
-import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// Over the text field once a person has the ticket: messages now go to
-/// the support team.
+/// What the support team is doing with the open ticket, in their colour.
 class ChatTicketBanner extends StatelessWidget {
-  const ChatTicketBanner({super.key});
+  const ChatTicketBanner({super.key, required this.text});
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       key: const ValueKey('chat-ticket-banner'),
-      margin: EdgeInsets.symmetric(horizontal: 16.w),
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 9.h),
       decoration: BoxDecoration(
         color: ChatColors.staffTint,
@@ -25,7 +24,7 @@ class ChatTicketBanner extends StatelessWidget {
           SizedBox(width: 8.w),
           Expanded(
             child: Text(
-              AppLocalizations.of(context).assistantTicketBanner,
+              text,
               style: TextStyle(
                 color: ChatColors.ink,
                 fontSize: 12.sp,

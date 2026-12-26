@@ -628,7 +628,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get privacyNoticeUsageCount =>
-      '连接期间，应用每天会向 DefyxVPN 的服务器发送一次匿名计数：平台及是否为电视、应用版本、您获取应用的渠道，以及您是否发送使用统计。不会保存任何标识符、账户或 IP 地址，这只是让我们了解有多少人在使用 DefyxVPN。';
+      '连接期间，应用每天会向 DefyxVPN 的服务器发送一次匿名计数：平台及是否为电视、应用版本、您获取应用的渠道、应用的签名密钥（仅 Android），以及您是否发送使用统计。不会保存任何标识符、账户或 IP 地址，这只是让我们了解有多少人在使用 DefyxVPN，以及哪些安装包是我们发布的。';
 
   @override
   String get privacyNoticeOwnTraffic =>
@@ -1262,7 +1262,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get networkStatusOffline => '没有网络连接，请检查 Wi-Fi 或移动数据。';
 
   @override
-  String get configFeedbackQuestion => '这个连接用起来怎么样？';
+  String get configFeedbackQuestion => '您的连接质量如何？';
 
   @override
   String get configFeedbackLike => '喜欢';
@@ -1284,4 +1284,89 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get slowConnectionNotNow => '以后再说';
+
+  @override
+  String get supportFormGreeting => '请把所有内容写在一条消息里，点击“发送”，然后等待回复。无需再次发消息。';
+
+  @override
+  String get supportFormSteps => '流程说明';
+
+  @override
+  String get supportFormStepWrite => '写清所有情况';
+
+  @override
+  String get supportFormStepSend => '点击“发送”';
+
+  @override
+  String get supportFormStepWait => '等待回复';
+
+  @override
+  String get supportFormStepWaitSupport => '等待客服回复';
+
+  @override
+  String get supportFormTopic => '是关于什么的问题？';
+
+  @override
+  String get supportFormSkip => '跳过';
+
+  @override
+  String get supportFormHints => '这些信息很有帮助：';
+
+  @override
+  String get supportFormHintWhat => '发生了什么？从什么时候开始？';
+
+  @override
+  String get supportFormHintError => '如有报错，请写出完整的错误文字';
+
+  @override
+  String get supportFormHintTried => '您已经试过哪些方法？';
+
+  @override
+  String get supportFormMessage => '请在这里写清所有情况…';
+
+  @override
+  String get supportFormNotSent => '尚未发送。请补充遗漏的内容，然后点击“发送”。';
+
+  @override
+  String get supportFormTooShort => '请再多写一点：发生了什么？从什么时候开始？';
+
+  @override
+  String get supportFormQuestionSent => '✅ 问题已发送。回复会显示在这里，无需再次发消息。';
+
+  @override
+  String get supportFormFollowUp => '还有要补充的吗？请写在一条消息里，然后点击“发送”。';
+
+  @override
+  String get supportFormNewQuestion => '新问题';
+
+  @override
+  String get supportFormForgot => '我还有遗漏';
+
+  @override
+  String get supportFormForgotPrompt => '遗漏了什么？请写在一条消息里，然后点击“发送”。只能补充一次。';
+
+  @override
+  String supportFormWaiting(int id) {
+    return '工单 #$id 正在由客服处理。请等待回复，回复会显示在这里，无需再次发消息。';
+  }
+
+  @override
+  String supportFormAnswered(int id) {
+    return '客服已回复工单 #$id。';
+  }
+
+  @override
+  String get supportFormReplyPrompt => '还需要帮助？请把所有内容写在一条消息里，然后点击“发送”，等待客服回复。';
+
+  @override
+  String get supportFormHeldBack => '未发送。您的工单正在由客服处理，请等待回复。';
+
+  @override
+  String get supportFormClosed => '该工单已关闭。如仍需帮助，请提出新问题。';
+
+  @override
+  String get supportFormTicketBody => '您的问题会原样提交给支持团队。之后请在这里等待回复，无需再次发消息。';
+
+  @override
+  String get supportFormTicketSend => '提交工单';
 }

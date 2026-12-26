@@ -100,7 +100,7 @@ void main() {
     expect(find.byType(StoryViewer), findsNothing);
   });
 
-  group('held for a few seconds', () {
+  group('held for 3 seconds', () {
     Future<void> hold(WidgetTester tester, Duration time) async {
       final finger = await tester.startGesture(
         tester.getCenter(find.byType(NavInfoButton)),
@@ -114,7 +114,7 @@ void main() {
 
     FakeSecureStorage marked(String marks) =>
         FakeSecureStorage()..values['story_marks'] = marks;
-    const long = Duration(milliseconds: 2100);
+    const long = Duration(milliseconds: 3100);
 
     testWidgets('it opens the stories already seen', (tester) async {
       await pump(tester, marked('{"seen":["c1"]}'));
@@ -124,9 +124,24 @@ void main() {
       expect(menuOpened, 0);
     });
 
+    testWidgets('a story just watched opens again', (tester) async {
+      await pump(tester, FakeSecureStorage());
+      await tester.tap(find.byType(NavInfoButton));
+      await tester.pump(NavInfoButton.openingTime);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(seconds: 20));
+      await tester.pumpAndSettle();
+      expect(find.byType(StoryViewer), findsNothing);
+
+      await hold(tester, long);
+      expect(find.byType(StoryViewer), findsOneWidget);
+      expect(find.text(_tip.message), findsOneWidget);
+      expect(menuOpened, 0);
+    });
+
     testWidgets('a shorter press opens the menu', (tester) async {
       await pump(tester, marked('{"seen":["c1"]}'));
-      await hold(tester, const Duration(seconds: 1));
+      await hold(tester, const Duration(milliseconds: 2900));
       expect(find.byType(StoryViewer), findsNothing);
       expect(menuOpened, 1);
     });

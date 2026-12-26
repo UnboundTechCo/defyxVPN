@@ -660,7 +660,7 @@ abstract class AppLocalizations {
   /// **'No apps found'**
   String get splitTunnelNoApps;
 
-  /// Split tunnel tab, shown only in exclude mode - the list of countries; picking one makes its sites skip the VPN
+  /// Split tunnel tab, always shown but enabled only in exclude mode - the list of countries; picking one makes its sites skip the VPN
   ///
   /// In en, this message translates to:
   /// **'COUNTRIES'**
@@ -1299,7 +1299,7 @@ abstract class AppLocalizations {
   /// Privacy notice item about the anonymous daily user count, sent whatever the user chooses below. Shown as a list item; the app draws the bullet, so do not add one.
   ///
   /// In en, this message translates to:
-  /// **'Once a day while you\'re connected, the app sends DefyxVPN\'s servers an anonymous count: the platform and whether it\'s a TV, the app version, where you got the app, and whether you share usage statistics. No identifier, account or IP address is kept; it only tells us how many people use DefyxVPN.'**
+  /// **'Once a day while you\'re connected, the app sends DefyxVPN\'s servers an anonymous count: the platform and whether it\'s a TV, the app version, where you got the app, on Android the key it was signed with, and whether you share usage statistics. No identifier, account or IP address is kept; it only tells us how many people use DefyxVPN and which copies of the app are ours.'**
   String get privacyNoticeUsageCount;
 
   /// Privacy notice item: the app's own traffic also goes through the VPN. Shown as a list item; the app draws the bullet, so do not add one.
@@ -2469,7 +2469,7 @@ abstract class AppLocalizations {
   /// Toast 9 seconds after a connect, asking whether the configuration in use works well
   ///
   /// In en, this message translates to:
-  /// **'How\'s this connection working for you?'**
+  /// **'How was your connection quality?'**
   String get configFeedbackQuestion;
 
   /// Toast button: the configuration works well
@@ -2513,6 +2513,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not now'**
   String get slowConnectionNotNow;
+
+  /// The assistant's first message once the chat has the support form
+  ///
+  /// In en, this message translates to:
+  /// **'Write everything in one message, press “Send”, then wait for the answer. You don\'t need to write again.'**
+  String get supportFormGreeting;
+
+  /// For screen readers: names the three steps under the chat
+  ///
+  /// In en, this message translates to:
+  /// **'How it works'**
+  String get supportFormSteps;
+
+  /// Step 1 of 3 under the chat
+  ///
+  /// In en, this message translates to:
+  /// **'Write everything'**
+  String get supportFormStepWrite;
+
+  /// Step 2 of 3 under the chat; the button reads assistantSend
+  ///
+  /// In en, this message translates to:
+  /// **'Press “Send”'**
+  String get supportFormStepSend;
+
+  /// Step 3 of 3 under the chat: the assistant answers
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for the answer'**
+  String get supportFormStepWait;
+
+  /// Step 3 of 3 under the chat: the support team answers a ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for support\'s answer'**
+  String get supportFormStepWaitSupport;
+
+  /// The form's first question, over the topics
+  ///
+  /// In en, this message translates to:
+  /// **'What is it about?'**
+  String get supportFormTopic;
+
+  /// Passes over a quick question of the form
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get supportFormSkip;
+
+  /// Over what helps to write in the question
+  ///
+  /// In en, this message translates to:
+  /// **'Helpful to know:'**
+  String get supportFormHints;
+
+  /// What helps to write in the question
+  ///
+  /// In en, this message translates to:
+  /// **'What happened, and since when?'**
+  String get supportFormHintWhat;
+
+  /// What helps to write in the question
+  ///
+  /// In en, this message translates to:
+  /// **'The exact error text, if there is one'**
+  String get supportFormHintError;
+
+  /// What helps to write in the question
+  ///
+  /// In en, this message translates to:
+  /// **'What have you already tried?'**
+  String get supportFormHintTried;
+
+  /// Hint in the form's text field
+  ///
+  /// In en, this message translates to:
+  /// **'Write everything here…'**
+  String get supportFormMessage;
+
+  /// Under the text field while it holds text
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent yet. Add anything missing, then press “Send”.'**
+  String get supportFormNotSent;
+
+  /// After pressing Send on a question of a few characters
+  ///
+  /// In en, this message translates to:
+  /// **'Write a little more: what happened, and since when?'**
+  String get supportFormTooShort;
+
+  /// Under a sent question, until the assistant answers
+  ///
+  /// In en, this message translates to:
+  /// **'✅ Your question is sent. The answer will come here, so you don\'t need to write again.'**
+  String get supportFormQuestionSent;
+
+  /// Over the text field under an answer
+  ///
+  /// In en, this message translates to:
+  /// **'Is something missing? Write it in one message, then press “Send”.'**
+  String get supportFormFollowUp;
+
+  /// Button that opens the form for another question
+  ///
+  /// In en, this message translates to:
+  /// **'New question'**
+  String get supportFormNewQuestion;
+
+  /// Button on a sent ticket: adds one more message, once
+  ///
+  /// In en, this message translates to:
+  /// **'I forgot something'**
+  String get supportFormForgot;
+
+  /// Over the text field after pressing supportFormForgot
+  ///
+  /// In en, this message translates to:
+  /// **'What did you forget? Write it in one message, then press “Send”. You can do this once.'**
+  String get supportFormForgotPrompt;
+
+  /// While support has the ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket #{id} is with support. Please wait for the answer. It will come here, so you don\'t need to write again.'**
+  String supportFormWaiting(int id);
+
+  /// Once support answered the ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Support answered ticket #{id}.'**
+  String supportFormAnswered(int id);
+
+  /// Over the text field once support answered
+  ///
+  /// In en, this message translates to:
+  /// **'Still need help? Write everything in one message, then press “Send” and wait for support\'s answer.'**
+  String get supportFormReplyPrompt;
+
+  /// Toast: a message or a new ticket was refused, as a ticket waits for support
+  ///
+  /// In en, this message translates to:
+  /// **'This wasn\'t sent. Your ticket is with support, please wait for the answer.'**
+  String get supportFormHeldBack;
+
+  /// Toast: the message was refused, as the ticket was closed
+  ///
+  /// In en, this message translates to:
+  /// **'That ticket is closed. If you still need help, ask a new question.'**
+  String get supportFormClosed;
+
+  /// In the dialog before a question becomes a ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Your question goes to our support team as you wrote it. Then wait for their answer here: you don\'t need to write again.'**
+  String get supportFormTicketBody;
+
+  /// Button in the dialog before a question becomes a ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Send ticket'**
+  String get supportFormTicketSend;
 }
 
 class _AppLocalizationsDelegate

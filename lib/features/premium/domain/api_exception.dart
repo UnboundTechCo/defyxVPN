@@ -1,10 +1,13 @@
 import 'package:flutter/services.dart';
 
 class ApiException implements Exception {
-  const ApiException(this.message, {this.statusCode});
+  const ApiException(this.message, {this.statusCode, this.code});
 
   final String message;
   final int? statusCode;
+
+  /// The server's name for the refusal, e.g. `WAIT_FOR_ANSWER`.
+  final String? code;
 
   @override
   String toString() => message;

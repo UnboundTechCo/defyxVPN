@@ -56,13 +56,35 @@ void main() {
     });
   }
 
-  testWidgets('Delete account is grey, at the foot of the page', (
+  testWidgets('Delete account is a grey outline, at the foot of the page', (
     tester,
   ) async {
     final l10n = await open(tester);
     final link = find.text(l10n.deleteAccount.toUpperCase());
-    expect(tester.getBottomLeft(link).dy, greaterThan(800));
-    expect(tester.widget<Text>(link).style!.color, const Color(0xFF8E8E93));
+    final button = find.ancestor(
+      of: link,
+      matching: find.byType(OutlinedButton),
+    );
+    expect(tester.getBottomLeft(button).dy, greaterThan(800));
+    final style = tester.widget<OutlinedButton>(button).style!;
+    const grey = Color(0xFF7F7F7F);
+    expect(style.foregroundColor!.resolve({}), grey);
+    expect(style.side!.resolve({})!.color, grey);
+  });
+
+  testWidgets('with large text, Sign out moves to its own line', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final l10n = await open(tester);
+    final ask = find.text(l10n.planningToExit.toUpperCase());
+    final signOut = find.text(l10n.signOut.toUpperCase());
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getTopLeft(signOut).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(ask).dy),
+    );
   });
 
   testWidgets('signing out asks in a toast, and says nothing after', (
