@@ -182,6 +182,14 @@ release then waits (re-run its Play jobs once the review is done), a
 pre-release goes to its testers anyway with a warning, since Play may start
 that review again (`review_guard.mjs`).
 
+`replace_review` (off by default) cancels a review in progress so that this
+version takes its place; the review then starts over, it is never skipped. On
+Google Play that is the app's one review: phone, TV and testing changes in it
+are reviewed again together with this one. On the App Store it withdraws the
+other version of that platform (`apple_withdraw.mjs`), but not an approved
+one, a newer one or a review with other items. It changes nothing for the other
+destinations.
+
 The scripts and their tests are in `.github/scripts/stores`. Inputs, logs and
 results are public: versions, tracks, states and notes only.
 
