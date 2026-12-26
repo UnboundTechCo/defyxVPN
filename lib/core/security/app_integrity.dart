@@ -8,7 +8,8 @@ import 'package:flutter/foundation.dart';
 /// our Crashlytics (seen: com.my.dialog.UpdateDialogHelper, an injected
 /// update dialog; a re-signed copy failing GoogleCertificatesRslt). For them
 /// TelemetryConsent keeps crash reports and analytics off, and deletes what
-/// is stored, and CopyBlock keeps them from connecting.
+/// is stored. CopyWarning tells their users where the original is, and
+/// CopyBlock stops the ones the flowline names.
 class AppIntegrity {
   AppIntegrity._();
 
@@ -16,8 +17,8 @@ class AppIntegrity {
   /// Play's app signing key (Play Console > Protected with Play > Play app
   /// signing) and the key of the GitHub/website APKs.
   ///
-  /// Leave none out: an install signed with a missing key can't connect. An
-  /// empty list turns the check off.
+  /// Leave none out: an install signed with a missing key is told it isn't
+  /// the original. An empty list turns the check off.
   static const officialSigners = <String>{
     // Google Play
     '4C:0E:E8:75:F6:4C:04:60:74:1C:64:C2:D1:80:B0:49:44:8C:C9:93:B4:73:92:28:F6:77:36:41:66:3B:82:37',

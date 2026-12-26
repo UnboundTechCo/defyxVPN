@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:defyx_vpn/core/security/app_integrity.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_saver.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_settings_reader.dart';
@@ -76,16 +77,47 @@ void main() {
       expect(without['downloads'], isNull);
     });
 
-    test('copies may connect only while the flowline says so', () async {
-      Future<Object?> allowedBy(Map<String, bool> forceUpdate) async {
-        await saver.savePayload({'forceUpdate': forceUpdate});
-        final saved = jsonDecode(storage.values[apiVersionParametersKey]!);
-        return (saved as Map)[copiesAllowedField];
-      }
+    Future<Object?> savedBy(
+      Map<String, bool>? forceUpdate,
+      String field,
+    ) async {
+      await saver.savePayload({
+        'version': {'appleStore': '2.0.0'},
+        'forceUpdate': forceUpdate,
+      });
+      final saved = jsonDecode(storage.values[apiVersionParametersKey]!);
+      return (saved as Map)[field];
+    }
 
-      expect(await allowedBy({'2.0.0': false}), isFalse);
-      expect(await allowedBy({'unofficial': true}), isFalse);
-      expect(await allowedBy({'unofficial': false}), isTrue);
+    test('copies are warned until the flowline turns it off', () async {
+      Future<Object?> offBy(Map<String, bool>? forceUpdate) =>
+          savedBy(forceUpdate, copyWarningOffField);
+
+      expect(await offBy(null), isFalse);
+      expect(await offBy({'2.0.0': false}), isFalse);
+      expect(await offBy({'unofficial': true}), isFalse);
+      expect(await offBy({'unofficial': false}), isTrue);
+    });
+
+    test('a copy is blocked only by the key it is signed with', () async {
+      final theirs = 'AB' * 32, another = 'CD' * 32;
+      Future<Object?> blockedBy(Map<String, bool>? forceUpdate) =>
+          savedBy(forceUpdate, copyBlockedField);
+      expect(await blockedBy({theirs: true}), isFalse); // Signer unknown.
+
+      addTearDown(AppIntegrity.reset);
+      await AppIntegrity.check(
+        signers: () async => [List.filled(32, 'AB').join(':')],
+      );
+      expect(await blockedBy(null), isFalse);
+      expect(await blockedBy({another: true, 'unofficial': false}), isFalse);
+      expect(await blockedBy({theirs: false}), isFalse);
+      expect(await blockedBy({another: true, theirs: true}), isTrue);
+    });
+
+    test('a blocked key forces no update on anyone', () async {
+      final forced = await savedBy({'AB' * 32: true}, 'minForcedVersion');
+      expect(forced, isNull);
     });
 
     test('a payload without settings or tips saves empty settings', () async {

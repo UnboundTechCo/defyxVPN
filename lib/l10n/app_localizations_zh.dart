@@ -556,10 +556,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get unofficialCopyMessage =>
-      '此副本由他人签名，我们无法得知其中被更改了什么，因此无法连接。请打开官方页面，删除此副本，然后安装官方版本。完全免费。';
+      '此副本不是我们制作的，我们无法得知其中被更改了什么，也不知道它是否安全。官方版本完全免费。';
 
   @override
-  String get unofficialCopyGetOriginal => '获取官方版本';
+  String get unofficialCopyBlocked => '此副本不安全，因此我们已阻止它连接。官方版本完全免费。';
+
+  @override
+  String get unofficialCopyFromGithub => '通过 GitHub：';
+
+  @override
+  String get unofficialCopyGithubSteps => '请先下载文件，再删除此副本，然后打开该文件。';
+
+  @override
+  String get unofficialCopyFromPlay => '通过 Google Play：';
+
+  @override
+  String get unofficialCopyPlaySteps => '请先删除此副本，再安装 Defyx。';
+
+  @override
+  String get unofficialCopyDownload => '从 GitHub 下载';
+
+  @override
+  String get unofficialCopyOpenPlay => '打开 Google Play';
+
+  @override
+  String get unofficialCopyLater => '以后再说';
 
   @override
   String get unofficialCopyDismiss => '关闭';

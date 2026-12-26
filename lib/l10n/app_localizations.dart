@@ -1152,25 +1152,67 @@ abstract class AppLocalizations {
   /// **'Not now'**
   String get privateDnsDismiss;
 
-  /// Title of the notice in a copy of the app that is not signed by us, shown when the user tries to connect
+  /// Title of the notice in a copy of the app that is not signed by us
   ///
   /// In en, this message translates to:
   /// **'This isn\'t the original Defyx'**
   String get unofficialCopyTitle;
 
-  /// Body of the notice in a copy of the app that is not signed by us. Android can't install the original over it, so it has to be deleted first.
+  /// Body of the notice in a copy of the app that is not signed by us, shown after connecting every few days. The ways to get the original follow.
   ///
   /// In en, this message translates to:
-  /// **'Someone else signed this copy, so we can\'t tell what was changed in it, and it can\'t connect. Open the official page, delete this copy, then install the original. It\'s free.'**
+  /// **'We didn\'t make this copy, so we can\'t tell what was changed in it or whether it\'s safe. The original is free.'**
   String get unofficialCopyMessage;
 
-  /// Button of the unofficial copy notice that opens the store or download page
+  /// Body of the notice in a copy of the app that we stopped from connecting because it proved harmful. The ways to get the original follow.
   ///
   /// In en, this message translates to:
-  /// **'Get the original'**
-  String get unofficialCopyGetOriginal;
+  /// **'This copy isn\'t safe, so we stopped it from connecting. The original is free.'**
+  String get unofficialCopyBlocked;
 
-  /// Button that closes the unofficial copy notice
+  /// Start of the line that explains how to get the original from GitHub; unofficialCopyGithubSteps follows on the same line
+  ///
+  /// In en, this message translates to:
+  /// **'From GitHub:'**
+  String get unofficialCopyFromGithub;
+
+  /// The steps after unofficialCopyFromGithub. The order matters: Android can't install the original over the copy, and without the copy there is no VPN to download with.
+  ///
+  /// In en, this message translates to:
+  /// **'download the file now, delete this copy, then open the file.'**
+  String get unofficialCopyGithubSteps;
+
+  /// Start of the line that explains how to get the original from Google Play; unofficialCopyPlaySteps follows on the same line
+  ///
+  /// In en, this message translates to:
+  /// **'From Google Play:'**
+  String get unofficialCopyFromPlay;
+
+  /// The steps after unofficialCopyFromPlay. Google Play can't install the original over the copy.
+  ///
+  /// In en, this message translates to:
+  /// **'delete this copy first, then install Defyx.'**
+  String get unofficialCopyPlaySteps;
+
+  /// Button of the unofficial copy notice that downloads the original app's file from GitHub
+  ///
+  /// In en, this message translates to:
+  /// **'Download from GitHub'**
+  String get unofficialCopyDownload;
+
+  /// Button of the unofficial copy notice that opens the app's page on Google Play
+  ///
+  /// In en, this message translates to:
+  /// **'Open Google Play'**
+  String get unofficialCopyOpenPlay;
+
+  /// Button that closes the unofficial copy notice until the next time
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get unofficialCopyLater;
+
+  /// Button that closes the notice in a copy of the app that can't connect
   ///
   /// In en, this message translates to:
   /// **'Close'**
