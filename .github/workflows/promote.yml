@@ -44,6 +44,10 @@ on:
         description: "App Store: phased release over 7 days"
         type: boolean
         default: true
+      replace_review:
+        description: "For promote, Google Play and the App Store: cancel a review in progress and send this version instead. The review starts over."
+        type: boolean
+        default: false
       notes:
         description: 'For promote: {"en":["First change","Second change"],"fa":["…"]}'
         type: string
@@ -79,6 +83,7 @@ jobs:
           TRACK: ${{ inputs.track }}
           FRACTION: ${{ inputs.fraction }}
           PHASED: ${{ inputs.phased }}
+          REPLACE_REVIEW: ${{ inputs.replace_review }}
           NOTES: ${{ inputs.notes }}
           RESULT: ${{ runner.temp }}/store-status.json
           GH_TOKEN: ${{ github.token }}
