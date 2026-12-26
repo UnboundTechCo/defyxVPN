@@ -4,6 +4,7 @@ import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
 import 'package:defyx_vpn/features/premium/application/premium_tab_provider.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/motion/premium_entrance.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_explore_button.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_landing_content.dart';
 import 'package:defyx_vpn/shared/widgets/pull_down_to_close.dart';
@@ -114,14 +115,18 @@ class _PremiumLandingScreenState extends ConsumerState<PremiumLandingScreen> {
                 left: side + insets.left,
                 right: side + insets.right,
                 bottom: insets.bottom + PremiumExploreButton.bottomGap,
-                child: PremiumExploreButton(
-                  label: hasPremium
-                      ? l10n.premiumUserArea
-                      : isLoggedIn
-                      ? l10n.premiumLetsExplore
-                      : l10n.premiumUnlockAccess,
-                  onTap: () => _openMarketplace(
-                    hasPremium ? PremiumTab.account : PremiumTab.plans,
+                child: PremiumEntrance(
+                  order: 2,
+                  rise: 32,
+                  child: PremiumExploreButton(
+                    label: hasPremium
+                        ? l10n.premiumUserArea
+                        : isLoggedIn
+                        ? l10n.premiumLetsExplore
+                        : l10n.premiumUnlockAccess,
+                    onTap: () => _openMarketplace(
+                      hasPremium ? PremiumTab.account : PremiumTab.plans,
+                    ),
                   ),
                 ),
               ),

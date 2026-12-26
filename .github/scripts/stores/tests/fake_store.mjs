@@ -1,6 +1,6 @@
 import { SELF_UPDATE_FILES } from '../self_update_files.mjs'
 
-/** A stand-in store client: answers from `routes` ("GET /path" → body) and records calls. */
+/** A stand-in store client: answers from `routes` ("GET /path" → body, or a function that gives it) and records calls. */
 export const fakeStore = (routes) => {
   const calls = []
   const client = async (method, path, body) => {
@@ -15,7 +15,7 @@ export const fakeStore = (routes) => {
     }
     const answer = routes[key]
     if (answer instanceof Error) throw answer
-    return answer
+    return typeof answer === 'function' ? answer() : answer
   }
   const sent = (method, start) => calls.filter((c) => c.method === method && c.path.startsWith(start))
   return { client, calls, sent }

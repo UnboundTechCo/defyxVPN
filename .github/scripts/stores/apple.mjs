@@ -1,40 +1,10 @@
-import { jsonClient, StoreError } from './http.mjs'
-import { signJwt } from './jwt.mjs'
+import { APP, findBuild, link, listVersions, PLATFORM, query, stateOf } from './app_store.mjs'
+import { withdraw } from './apple_withdraw.mjs'
+import { StoreError } from './http.mjs'
 import { notesFor } from './notes.mjs'
-
-export const APP = '6746811872'
-export const PLATFORM = { ios: 'IOS', macos: 'MAC_OS' }
 
 const EDITABLE = ['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY']
 const FINISHED = ['READY_FOR_DISTRIBUTION', 'REPLACED_WITH_NEW_VERSION']
-
-export const connectApple = ({ keyId, issuerId, privateKey }) => {
-  const now = Math.floor(Date.now() / 1000)
-  const claims = { iss: issuerId, iat: now, exp: now + 1100, aud: 'appstoreconnect-v1' }
-  const token = signJwt('ES256', { kid: keyId }, claims, privateKey)
-  return jsonClient('App Store', 'https://api.appstoreconnect.apple.com/v1', { Authorization: `Bearer ${token}` })
-}
-
-export const query = (params) => `?${new URLSearchParams(params)}`
-export const link = (type, id) => ({ data: { type, id } })
-
-const listVersions = async (apple, platform) =>
-  (await apple('GET', `/apps/${APP}/appStoreVersions${query({ 'filter[platform]': platform, limit: '20' })}`)).data
-
-const stateOf = (version) => version.attributes.appVersionState
-
-export const findBuild = async (apple, platform, { version, build }) => {
-  const { data } = await apple('GET', `/builds${query({
-    'filter[app]': APP,
-    'filter[version]': String(build),
-    'filter[preReleaseVersion.version]': version,
-    'filter[preReleaseVersion.platform]': platform,
-    'filter[processingState]': 'VALID',
-    'filter[expired]': 'false'
-  })}`)
-  if (data.length === 0) throw new StoreError(`App Store: no processed ${platform} build ${version} (${build})`)
-  return data[0]
-}
 
 /** The version to submit: the one with this number, the open one renamed, or a new one. */
 const openVersion = async (apple, platform, version, versions) => {
@@ -107,16 +77,23 @@ const submit = async (apple, platform, versionId) => {
   })
 }
 
-/** Creates the App Store version from the TestFlight build and submits it for review. */
-export const promoteApple = async (apple, destination, { version, build, notes, phased }) => {
+/**
+ * Creates the App Store version from the TestFlight build and submits it for
+ * review. `replaceReview` first withdraws another version that is in review.
+ */
+export const promoteApple = async (apple, destination, { version, build, notes, phased, replaceReview }, wait) => {
   const platform = PLATFORM[destination]
   const versions = await listVersions(apple, platform)
   const same = versions.find((v) => v.attributes.versionString === version)
   if (same && !EDITABLE.includes(stateOf(same))) return
   const busy = versions.find((v) => ![...EDITABLE, ...FINISHED].includes(stateOf(v)))
-  if (busy) throw new StoreError(`App Store: ${busy.attributes.versionString} is ${stateOf(busy)}; finish it first`)
+  if (busy && !replaceReview) {
+    throw new StoreError(`App Store: ${busy.attributes.versionString} is ${stateOf(busy)}; finish it first`)
+  }
+  // Before the withdrawal, which costs a place in the queue.
   const { id: buildId } = await findBuild(apple, platform, { version, build })
-  const versionId = await openVersion(apple, platform, version, versions)
+  const current = busy ? await withdraw(apple, platform, { busy, version, editable: EDITABLE }, wait) : versions
+  const versionId = await openVersion(apple, platform, version, current)
   await apple('PATCH', `/appStoreVersions/${versionId}/relationships/build`, link('builds', buildId))
   await writeNotes(apple, versionId, notes)
   await setPhased(apple, versionId, phased)

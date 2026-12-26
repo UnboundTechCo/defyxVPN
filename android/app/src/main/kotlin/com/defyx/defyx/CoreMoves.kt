@@ -21,14 +21,18 @@ internal object CoreMoves {
     )
 
     fun move(method: String, result: MethodChannel.Result) {
-        val start = moves[method] ?: return result.notImplemented()
+        if (method !in moves) return result.notImplemented()
         CoroutineScope(Dispatchers.IO).launch {
-            val started = try {
-                start()
-            } catch (e: Exception) {
-                false
-            }
+            val started = start(method)
             withContext(Dispatchers.Main) { result.success(started) }
         }
     }
+
+    /** Starts the move of [method], off the main thread. */
+    fun start(method: String): Boolean =
+        try {
+            moves.getValue(method)()
+        } catch (e: Exception) {
+            false
+        }
 }

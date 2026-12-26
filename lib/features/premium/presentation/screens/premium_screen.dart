@@ -6,6 +6,7 @@ import 'package:defyx_vpn/features/premium/presentation/screens/account_screen.d
 import 'package:defyx_vpn/features/premium/presentation/screens/plans_screen.dart';
 import 'package:defyx_vpn/features/premium/presentation/screens/support_screen.dart';
 import 'package:defyx_vpn/features/premium/presentation/screens/wallet_screen.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/motion/premium_switcher.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_landing_parts.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_tab_bar.dart';
 import 'package:defyx_vpn/features/premium/application/premium_tab_provider.dart';
@@ -88,7 +89,11 @@ class PremiumScreen extends ConsumerWidget {
                         },
                       ),
                     ),
-                    Expanded(child: _buildTabContent(selectedTab)),
+                    Expanded(
+                      child: PremiumSwitcher(
+                        child: _buildTabContent(selectedTab),
+                      ),
+                    ),
                   ],
                 ),
               ),

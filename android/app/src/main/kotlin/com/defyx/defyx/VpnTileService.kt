@@ -88,7 +88,7 @@ class VpnTileService : TileService() {
             try {
                 startService(
                         Intent(this, DefyxVpnService::class.java)
-                                .setAction("ACTION_DISCONNECT_VPN")
+                                .setAction(NoticeAction.DISCONNECT.intent)
                 )
                 true
             } catch (e: IllegalStateException) {

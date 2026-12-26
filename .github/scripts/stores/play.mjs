@@ -39,13 +39,18 @@ export const versionCode = (destination, build) => String(isTv(destination) ? TV
 const path = (track) => `/tracks/${encodeURIComponent(track)}`
 const has = (release, code) => (release.versionCodes ?? []).includes(code)
 
-/** Runs `change` in one edit and commits it, unless a review is in progress. */
-const inEdit = async (play, change) => {
+/**
+ * Runs `change` in one edit and commits it, unless a review is in progress.
+ * `replaceReview` cancels that review instead: Google Play then reviews
+ * everything that was in it again, together with this change.
+ */
+const inEdit = async (play, change, replaceReview = false) => {
+  const behavior = replaceReview ? 'CANCEL_IN_REVIEW_AND_SUBMIT' : 'ERROR_IF_IN_REVIEW'
   const { id } = await play('POST', '/edits', {})
   try {
     await change(`/edits/${id}`)
-    // The default would cancel a review in progress and submit everything again.
-    await play('POST', `/edits/${id}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW`)
+    // Always said: Google Play's default is to cancel.
+    await play('POST', `/edits/${id}:commit?changesInReviewBehavior=${behavior}`)
   } catch (error) {
     await play('DELETE', `/edits/${id}`).catch(() => undefined)
     if (error.reason === 'CHANGES_ALREADY_IN_REVIEW') {
@@ -72,7 +77,7 @@ export const withRelease = (releases, release, fraction) => {
  * second one would have to wait for the first one's review. The share is the
  * phone's in production; TV and beta testers always all get it.
  */
-export const promotePlay = async (play, destinations, { version, build, track, fraction, notes }) => {
+export const promotePlay = async (play, destinations, { version, build, track, fraction, notes, replaceReview }) => {
   await inEdit(play, async (edit) => {
     const { bundles = [] } = (await play('GET', `${edit}/bundles`)) ?? {}
     const { listings = [] } = (await play('GET', `${edit}/listings`)) ?? {}
@@ -89,7 +94,7 @@ export const promotePlay = async (play, destinations, { version, build, track, f
       const releases = withRelease(current.releases ?? [], release, share)
       await play('PUT', `${edit}${path(name)}`, { track: name, releases })
     }
-  })
+  }, replaceReview)
 }
 
 /** Raises the share of a staged rollout, or stops it (`halt`). */

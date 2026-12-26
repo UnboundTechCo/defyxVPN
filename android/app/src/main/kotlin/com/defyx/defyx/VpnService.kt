@@ -2,15 +2,14 @@ package de.unboundtech.defyxvpn
 
 import android.Android
 import android.SocketProtector
-import android.app.*
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import android.util.Log
-import androidx.core.app.NotificationCompat
 import java.util.concurrent.CopyOnWriteArraySet
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
@@ -19,8 +18,6 @@ import kotlinx.coroutines.sync.withLock
 class DefyxVpnService : VpnService() {
     companion object {
         private const val TAG = "DefyxVpnService"
-        private const val NOTIFICATION_ID = 1
-        private const val CHANNEL_ID = "defyx_vpn_channel"
         private const val INSTANCE_TIMEOUT_MS = 5_000L
         private const val CORE_STOP_TIMEOUT_MS = 10_000L
 
@@ -48,7 +45,6 @@ class DefyxVpnService : VpnService() {
         private val tunnel = TunnelHandle<ParcelFileDescriptor>()
         @Volatile private var listener: ((String) -> Unit)? = null
         @Volatile private var isVpnConnected = false
-        private var connectionMethod: String? = ""
 
         // Besides the activity's listener: the Quick Settings tile, while
         // the panel is open.
@@ -74,13 +70,49 @@ class DefyxVpnService : VpnService() {
         fun isConnected(): Boolean = isVpnConnected
     }
 
+    // How the user last had the tunnel opened, to open it so again.
+    @Volatile private var split = SplitTunnel()
+
+    private val notification by lazy { VpnNotification(this) }
+    private val follower =
+            ConnectionFollower(CoreMessages.connection, Host(), SystemClock::elapsedRealtime)
+
+    private inner class Host : ConnectionHost {
+        override val isTunnelUp
+            get() = isVpnConnected
+        override val hasApp
+            get() = CoreMessages.hasApp
+        override val isAppInFront
+            get() = AppInFront.isTrue
+
+        override fun startNextConfig(): Boolean {
+            log("Next config asked for in the notification")
+            return CoreMoves.start("nextConfig")
+        }
+
+        override fun reopenTunnel() {
+            scope.launch {
+                // Not once the user disconnected meanwhile.
+                val stands = lifecycle.withLock { !isVpnConnected || openTunnel(split) }
+                if (!stands) follower.ended()
+            }
+        }
+
+        override fun disconnect() = stopVpn()
+
+        override fun show(notice: Notice) = notification.show(notice)
+
+        override fun showEnded(notice: Notice) = notification.showEnded(notice)
+    }
+
     override fun onCreate() {
         super.onCreate()
         CrashReports.onProcessStart()
         instance = this
         AppProxy.install()
         NetworkWatch.start(this)
-        createNotificationChannel()
+        notification.createChannel()
+        CoreMessages.startService(follower)
         if (!running.complete(this)) {
             running = CompletableDeferred(this)
         }
@@ -88,6 +120,7 @@ class DefyxVpnService : VpnService() {
 
     override fun onDestroy() {
         running = CompletableDeferred()
+        CoreMessages.stopService(follower)
         // The system destroys the service on revoke and when it is stopped.
         // The interface goes here; the core stops in the background because
         // it can take long and this runs on the main thread.
@@ -102,134 +135,50 @@ class DefyxVpnService : VpnService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            "ACTION_DISCONNECT_VPN" -> {
-                stopVpn()
-            }
+            NoticeAction.DISCONNECT.intent -> stopVpn()
+            // Off the main thread: the core can be busy.
+            NoticeAction.NEXT_CONFIG.intent -> scope.launch { follower.nextConfig() }
         }
         return START_STICKY
     }
 
-    private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel =
-                    NotificationChannel(
-                                    CHANNEL_ID,
-                                    "DefyxVPN Service",
-                                    NotificationManager.IMPORTANCE_LOW
-                            )
-                            .apply {
-                                description = "Keep DefyxVPN running in background"
-                                setShowBadge(false)
-                            }
-            (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
-                    .createNotificationChannel(channel)
-        }
-    }
-
     // Returns whether the service became a foreground service. The type must
     // match the manifest; Android lists VPN apps under systemExempted.
-    private fun startAsForeground(title: String, contentText: String): Boolean {
-        val notification = buildNotification(title, contentText, isVpnConnected)
-        return try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                startForeground(
-                        NOTIFICATION_ID,
-                        notification,
-                        ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED
-                )
-            } else {
-                startForeground(NOTIFICATION_ID, notification)
-            }
-            true
-        } catch (e: Exception) {
-            CrashReports.recordNonFatal("startForeground", e)
-            false
-        }
-    }
-
-    private fun updateNotification(title: String, contentText: String) {
-        val notification = buildNotification(title, contentText, isVpnConnected)
-        val notificationManager =
-                getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        notificationManager.notify(NOTIFICATION_ID, notification)
-    }
-
-    private fun buildNotification(
-            title: String,
-            contentText: String,
-            isConnected: Boolean
-    ): Notification {
-        val intent =
-                Intent(this, MainActivity::class.java).apply {
-                    putExtra("unique_id", System.currentTimeMillis())
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                }
-
-        val actionIntent =
-                Intent(this, DefyxVpnService::class.java).apply {
-                    action = if (isConnected) "ACTION_DISCONNECT_VPN" else "ACTION_CONNECT_VPN"
-                }
-
-        val flags =
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+    private fun startAsForeground(notice: Notice): Boolean =
+            try {
+                val built = notification.build(notice)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    startForeground(
+                            VpnNotification.ID,
+                            built,
+                            ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED
+                    )
                 } else {
-                    PendingIntent.FLAG_UPDATE_CURRENT
+                    startForeground(VpnNotification.ID, built)
                 }
+                true
+            } catch (e: Exception) {
+                CrashReports.recordNonFatal("startForeground", e)
+                false
+            }
 
-        val timestamp = System.currentTimeMillis().toInt()
-        val pendingIntent = PendingIntent.getActivity(this, timestamp, intent, flags)
-        val actionPendingIntent = PendingIntent.getService(this, timestamp + 1, actionIntent, flags)
-
-        val actionText = "Disconnect"
-        val actionIcon = android.R.drawable.ic_menu_close_clear_cancel
-
-        val builder =
-                NotificationCompat.Builder(this, CHANNEL_ID)
-                        .setContentTitle(title)
-                        .setContentText(contentText)
-                        .setSmallIcon(R.drawable.ic_stat_vpn)
-                        .setContentIntent(pendingIntent)
-                        .setOngoing(true)
-                        .setAutoCancel(false)
-                        .setCategory(NotificationCompat.CATEGORY_SERVICE)
-                        .setPriority(NotificationCompat.PRIORITY_LOW)
-                        .setForegroundServiceBehavior(
-                                NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE
-                        )
-        if (isConnected) {
-            builder.addAction(actionIcon, actionText, actionPendingIntent)
-        }
-
-        return builder.build()
-    }
-
-    fun startVpn(
-            context: Context,
-            splitMode: String,
-            splitRules: String,
-            splitApps: String,
-            onResult: (Boolean) -> Unit = {}
-    ) {
-        scope.launch {
-            val started =
-                    lifecycle.withLock { openTunnel(context, splitMode, splitRules, splitApps) }
-            onResult(started)
-        }
+    fun startVpn(split: SplitTunnel, onResult: (Boolean) -> Unit) {
+        this.split = split
+        scope.launch { onResult(lifecycle.withLock { openTunnel(split) }) }
     }
 
     // Answers true only once the interface exists and the tunnel reads it.
-    private fun openTunnel(
-            context: Context,
-            splitMode: String,
-            splitRules: String,
-            splitApps: String
-    ): Boolean {
+    private fun openTunnel(split: SplitTunnel): Boolean {
         Log.d(TAG, "startVpn called")
         var previous: ParcelFileDescriptor? = null
         try {
             notifyVpnStatus("connecting")
-            if (!startAsForeground("DefyxVPN", "Connecting...")) {
+            // Opened again, the service is in the foreground already. Android
+            // can refuse to put it there while the app is closed.
+            val notice = follower.connecting()
+            if (isVpnConnected) {
+                notification.show(notice)
+            } else if (!startAsForeground(notice)) {
                 failTunnel()
                 return false
             }
@@ -246,7 +195,7 @@ class DefyxVpnService : VpnService() {
                             .setMtu(TunnelMtu.agree())
                             .setBlocking(false)
 
-            SplitApps.apply(builder, context, splitMode, splitApps)
+            SplitApps.apply(builder, this, split.mode, split.apps)
 
             val opened = builder.establish()
             previous = tunnel.replace(opened)
@@ -264,7 +213,7 @@ class DefyxVpnService : VpnService() {
                                 this@DefyxVpnService.protect(fileDescriptor)
                     }
             )
-            Android.setSplitTunnel(splitMode, splitRules, splitApps)
+            Android.setSplitTunnel(split.mode, split.rules, split.apps)
             if (!Android.startTunnel(fd.toLong())) {
                 Log.e(TAG, "Tunnel start failed")
                 failTunnel()
@@ -273,7 +222,7 @@ class DefyxVpnService : VpnService() {
 
             isVpnConnected = true
             AppProxy.setEnabled(true)
-            updateNotification("DefyxVPN", "Connected by $connectionMethod")
+            notification.show(follower.connected())
             notifyVpnStatus("connected")
             return true
         } catch (e: Exception) {
@@ -287,7 +236,7 @@ class DefyxVpnService : VpnService() {
 
     private fun failTunnel() {
         releaseTunnel()
-        updateNotification("DefyxVPN", "Connection failed")
+        notification.show(Notice(NoticeText.FAILED.text))
         notifyVpnStatus("disconnected")
     }
 
@@ -347,10 +296,7 @@ class DefyxVpnService : VpnService() {
                         val coreStopped = stopCore()
                         withContext(Dispatchers.Main) {
                             stopForeground(STOP_FOREGROUND_REMOVE)
-                            val notificationManager =
-                                    getSystemService(Context.NOTIFICATION_SERVICE) as
-                                            NotificationManager
-                            notificationManager.cancel(NOTIFICATION_ID)
+                            notification.clear()
                             // The next connect starts it again, see awaitRunning.
                             stopSelf()
                         }
@@ -465,10 +411,6 @@ class DefyxVpnService : VpnService() {
         super.onRevoke()
         Log.d("VPN_SERVICE", "Revoked")
         stopVpn()
-    }
-
-    fun setConnectionMethod(method: String) {
-        connectionMethod = method
     }
 
     fun login(email: String, password: String, device: String): String {

@@ -1,5 +1,6 @@
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/motion/premium_switcher.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_plans_details.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_plans_options.dart';
 import 'package:defyx_vpn/features/premium/application/premium_wallet_provider.dart';
@@ -43,6 +44,10 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return PremiumSwitcher(child: _buildStep());
+  }
+
+  Widget _buildStep() {
     final selectedPlan = ref.watch(selectedPlanProvider);
     if (state == PlansScreenState.options) {
       return PremiumPlanSelect(navigateToDetails: _navigateToDetails);

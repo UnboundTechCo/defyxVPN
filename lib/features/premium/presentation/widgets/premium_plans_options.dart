@@ -1,8 +1,8 @@
+import 'package:defyx_vpn/features/premium/presentation/widgets/motion/premium_entrance.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/premium_plan_row.dart';
 import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
 import 'package:defyx_vpn/shared/widgets/buttons/app_button_enums.dart';
-import 'package:defyx_vpn/features/premium/data/plans_price.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -37,89 +37,21 @@ class PremiumPlanSelect extends ConsumerWidget {
           ),
           SizedBox(height: 20.h),
           plans.when(
-            data: (data) {
-              return Column(
-                children: data.map((plan) {
-                  final isSelectedPlan = selectedPlan == plan;
-
-                  return FutureBuilder<String>(
-                    future: calculateInternationalPrice(plan),
-                    builder: (context, snapshot) {
-                      final price =
-                          snapshot.data ?? plan.price.toStringAsFixed(2);
-
-                      return Padding(
-                        padding: EdgeInsets.only(bottom: 12.h),
-                        child: TvFocusable(
-                          onTap: () {
-                            ref.read(selectedPlanProvider.notifier).state =
-                                plan;
-                          },
-                          behavior: HitTestBehavior.deferToChild,
-                          borderRadius: BorderRadius.circular(12.r),
-                          child: Container(
-                            padding: EdgeInsets.all(16.w),
-                            decoration: const BoxDecoration(
-                              color: Colors.transparent,
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 32.w,
-                                  height: 32.h,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: isSelectedPlan
-                                          ? const Color(0xFF2563EB)
-                                          : Colors.grey,
-                                      width: 2,
-                                    ),
-                                    color: isSelectedPlan
-                                        ? const Color(0xFF2563EB)
-                                        : Colors.transparent,
-                                  ),
-                                  child: isSelectedPlan
-                                      ? Icon(
-                                          Icons.check,
-                                          color: Colors.white,
-                                          size: 20.w,
-                                        )
-                                      : null,
-                                ),
-                                SizedBox(width: 12.w),
-                                Expanded(
-                                  child: Text(
-                                    plan.name,
-                                    style: TextStyle(
-                                      color: isSelectedPlan
-                                          ? const Color(0xFF1849D6)
-                                          : Colors.black,
-                                      fontSize: 14.sp,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                                Text(
-                                  l10n.creditsPrice(price),
-                                  style: TextStyle(
-                                    color: isSelectedPlan
-                                        ? const Color(0xFF21AD86)
-                                        : Colors.grey,
-                                    fontSize: 14.sp,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                }).toList(),
-              );
-            },
+            data: (data) => Column(
+              children: [
+                for (final (i, plan) in data.indexed)
+                  PremiumEntrance(
+                    order: i,
+                    child: Padding(
+                      padding: EdgeInsets.only(bottom: 12.h),
+                      child: PremiumPlanRow(
+                        plan: plan,
+                        selected: selectedPlan == plan,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
             loading: () {
               return const Center(child: CircularProgressIndicator());
             },
