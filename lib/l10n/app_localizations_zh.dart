@@ -676,6 +676,32 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String creditsPriceRange(String min, String max) {
+    return '$min–$max 点数';
+  }
+
+  @override
+  String get premiumChooseDevices => '需要几台设备？';
+
+  @override
+  String premiumDeviceCount(int count) {
+    return '$count 台设备';
+  }
+
+  @override
+  String premiumDataVolume(String gb) {
+    return '$gb GB';
+  }
+
+  @override
+  String get premiumUnlimitedData => '无限流量';
+
+  @override
+  String premiumDeviceOption(String devices, String volume) {
+    return '$devices，$volume';
+  }
+
+  @override
   String get choose => '选择';
 
   @override

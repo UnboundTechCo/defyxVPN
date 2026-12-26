@@ -707,6 +707,40 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String creditsPriceRange(String min, String max) {
+    return '$min–$max кредитов';
+  }
+
+  @override
+  String get premiumChooseDevices => 'Сколько устройств?';
+
+  @override
+  String premiumDeviceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count устройства',
+      many: '$count устройств',
+      few: '$count устройства',
+      one: '$count устройство',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String premiumDataVolume(String gb) {
+    return '$gb ГБ';
+  }
+
+  @override
+  String get premiumUnlimitedData => 'Безлимит';
+
+  @override
+  String premiumDeviceOption(String devices, String volume) {
+    return '$devices, $volume';
+  }
+
+  @override
   String get choose => 'Выбрать';
 
   @override
