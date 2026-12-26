@@ -775,6 +775,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsMethodsSubscription => '订阅';
 
   @override
+  String get settingsMethodsBestFirst => '按最佳连接排序';
+
+  @override
   String get premiumLandingHeadline => '解锁';
 
   @override

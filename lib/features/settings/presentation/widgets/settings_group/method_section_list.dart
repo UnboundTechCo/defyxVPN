@@ -1,6 +1,8 @@
+import 'package:defyx_vpn/features/connection_methods/domain/best_first.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/method_layout.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/method_section_models.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/best_first_note.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/method_section_header.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group/method_rows.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group/method_rows_scope.dart';
@@ -87,6 +89,10 @@ class MethodSectionList {
     final keys = [for (final block in blocks) block.key];
     final blockIds = [for (final block in blocks) block.itemIds];
     final onlyPlan = blocks.where((block) => block.isPlan).length == 1;
+    // In the other sections each plan has a list of its own.
+    final bestFirst =
+        section.section == MethodSection.builtIn &&
+        BestFirst.isSorted(scope.widget.group, items, now);
 
     return [
       MethodSectionHeader(
@@ -101,38 +107,43 @@ class MethodSectionList {
       ),
       Collapsible(
         expanded: expanded,
-        child: ReorderableBlockList(
-          groupId: scope.widget.group.id,
-          keys: keys,
-          onReorder: (oldIndex, newIndex) =>
-              scope.onDragReorder(blockIds, oldIndex, newIndex),
-          buildRow: (index) {
-            final block = blocks[index];
-            final isLast = index == blocks.length - 1;
-            if (block.isPlan) {
-              return rows.plan(
-                block,
-                index: index,
-                keys: keys,
-                blocks: blockIds,
-                isLast: isLast,
-                expandedByDefault: onlyPlan,
-                disabledPlans: disabledPlans,
-                now: now,
-                l10n: l10n,
-              );
-            }
-            final item = block.items.single;
-            return rows.methodRow(
-              item,
-              index: index,
+        child: Column(
+          children: [
+            if (bestFirst) const BestFirstNote(),
+            ReorderableBlockList(
+              groupId: scope.widget.group.id,
               keys: keys,
-              blocks: blockIds,
-              isLast: isLast,
-              now: now,
-              caption: methodCaption(item, now, l10n),
-            );
-          },
+              onReorder: (oldIndex, newIndex) =>
+                  scope.onDragReorder(blockIds, oldIndex, newIndex),
+              buildRow: (index) {
+                final block = blocks[index];
+                final isLast = index == blocks.length - 1;
+                if (block.isPlan) {
+                  return rows.plan(
+                    block,
+                    index: index,
+                    keys: keys,
+                    blocks: blockIds,
+                    isLast: isLast,
+                    expandedByDefault: onlyPlan,
+                    disabledPlans: disabledPlans,
+                    now: now,
+                    l10n: l10n,
+                  );
+                }
+                final item = block.items.single;
+                return rows.methodRow(
+                  item,
+                  index: index,
+                  keys: keys,
+                  blocks: blockIds,
+                  isLast: isLast,
+                  now: now,
+                  caption: methodCaption(item, now, l10n),
+                );
+              },
+            ),
+          ],
         ),
       ),
     ];

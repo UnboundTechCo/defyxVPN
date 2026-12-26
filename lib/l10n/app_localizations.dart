@@ -1572,6 +1572,12 @@ abstract class AppLocalizations {
   /// **'Subscription'**
   String get settingsMethodsSubscription;
 
+  /// Small note above the built-in methods or a plan's countries: the user never sorted this list, so the app put the one that connects best on top
+  ///
+  /// In en, this message translates to:
+  /// **'Sorted by best connection'**
+  String get settingsMethodsBestFirst;
+
   /// Premium tab - first line of the headline, in large green letters, above premiumLandingSubheadline
   ///
   /// In en, this message translates to:

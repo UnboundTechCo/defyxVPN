@@ -817,6 +817,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsMethodsSubscription => 'Подписка';
 
   @override
+  String get settingsMethodsBestFirst => 'Лучшее соединение вверху';
+
+  @override
   String get premiumLandingHeadline => 'ОТКРОЙТЕ';
 
   @override

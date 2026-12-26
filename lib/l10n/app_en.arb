@@ -1276,6 +1276,11 @@
     "description": "Under a plan: the row for the plan's own config (its subscription), next to its locations and SOS backup"
   },
 
+  "settingsMethodsBestFirst": "Sorted by best connection",
+  "@settingsMethodsBestFirst": {
+    "description": "Small note above the built-in methods or a plan's countries: the user never sorted this list, so the app put the one that connects best on top"
+  },
+
   "premiumLandingHeadline": "UNLOCK",
   "@premiumLandingHeadline": {
     "description": "Premium tab - first line of the headline, in large green letters, above premiumLandingSubheadline"

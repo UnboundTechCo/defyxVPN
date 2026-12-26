@@ -41,11 +41,8 @@ class SettingsNotifier extends Notifier<SettingsState> {
     await _store.saveGroups(state.groups);
   }
 
-  void _updateGroup(SettingsGroup group) {
-    final updatedGroups = Map<String, SettingsGroup>.from(state.groups);
-    updatedGroups[group.id] = group;
-    state = state.copyWith(groups: updatedGroups);
-  }
+  void _updateGroup(SettingsGroup group) =>
+      state = state.copyWith(groups: {...state.groups, group.id: group});
 
   void _ensureStaticGroups([SettingsText? text]) {
     final updatedGroups = withStaticGroups(
@@ -90,36 +87,39 @@ class SettingsNotifier extends Notifier<SettingsState> {
     }
   }
 
-  void toggleSetting(String groupId, String itemId, [BuildContext? context]) {
-    final group = state.groups[groupId];
-    if (group == null) return;
-    final updated = withItemToggled(group, itemId, DateTime.now());
-    if (updated != null) _commitIfAMethodStaysOn(updated, context);
-  }
+  void toggleSetting(String groupId, String itemId, [BuildContext? context]) =>
+      _edit(groupId, (group) {
+        final toggled = withItemToggled(group, itemId, DateTime.now());
+        return _ifAMethodStaysOn(toggled, context);
+      });
 
   /// Switches a plan with several methods on or off. While it's off, none of
   /// its methods are tried; back on, they follow their own switches again.
-  void togglePlan(String groupId, String planId, [BuildContext? context]) {
-    final group = state.groups[groupId];
-    if (group == null) return;
-    final updated = withPlanToggled(group, planId, DateTime.now());
-    if (updated != null) _commitIfAMethodStaysOn(updated, context);
-  }
+  void togglePlan(String groupId, String planId, [BuildContext? context]) =>
+      _edit(groupId, (group) {
+        final toggled = withPlanToggled(group, planId, DateTime.now());
+        return _ifAMethodStaysOn(toggled, context);
+      });
 
-  /// Saves [group], unless it is the connection methods and none would be
-  /// left for DXcore to try; then it says so instead.
-  void _commitIfAMethodStaysOn(SettingsGroup group, BuildContext? context) {
-    if (!keepsAMethodOn(group)) {
-      if (context != null) {
-        ToastUtil.showToast(SettingsText(context).atLeastOneCoreRequired);
-      }
-      return;
+  /// [group], unless it is the connection methods and none would be left for
+  /// DXcore to try; then it says so and changes nothing.
+  SettingsGroup? _ifAMethodStaysOn(
+    SettingsGroup? group,
+    BuildContext? context,
+  ) {
+    if (group == null || keepsAMethodOn(group)) return group;
+    if (context != null) {
+      ToastUtil.showToast(SettingsText(context).atLeastOneCoreRequired);
     }
-    _commit(group);
+    return null;
   }
 
-  void _commit(SettingsGroup group) {
-    _updateGroup(group);
+  /// Saves what [edit] makes of the group [groupId]; null changes nothing.
+  void _edit(String groupId, SettingsGroup? Function(SettingsGroup) edit) {
+    final group = state.groups[groupId];
+    final edited = group == null ? null : edit(group);
+    if (edited == null) return;
+    _updateGroup(edited);
     _saveSettings();
   }
 
@@ -131,20 +131,28 @@ class SettingsNotifier extends Notifier<SettingsState> {
     List<List<String>> blocks,
     int oldIndex,
     int newIndex,
-  ) {
-    final group = state.groups[groupId];
-    if (group == null || !group.isDraggable) return;
-    final updated = withBlockMoved(group, blocks, oldIndex, newIndex);
-    if (updated != null) _commit(updated);
-  }
+  ) => _edit(
+    groupId,
+    (group) => group.isDraggable
+        ? withBlockMoved(group, blocks, oldIndex, newIndex)
+        : null,
+  );
 
   /// Remembers that the user opened or closed a section or plan.
-  void setExpanded(String groupId, String key, bool expanded) {
-    final group = state.groups[groupId];
-    if (group == null) return;
+  void setExpanded(String groupId, String key, bool expanded) => _edit(
+    groupId,
+    (group) => group.copyWith(expanded: {...group.expanded, key: expanded}),
+  );
 
-    _commit(group.copyWith(expanded: {...group.expanded, key: expanded}));
-  }
+  /// Keeps which methods connect best, the best first, by their titles. No
+  /// list changes until [putBestFirst].
+  void noteBestMethods(List<String> titles) =>
+      _edit(_connection, (group) => group.copyWith(bestMethods: titles));
+
+  /// Puts what connects best first in the lists the user never sorted; not
+  /// while a connection runs, which keeps the order it started with.
+  void putBestFirst() =>
+      _edit(_connection, (group) => withBestFirst(group, DateTime.now()));
 
   String getConnectionMethodPattern() {
     final group = state.groups[SettingsGroupId.connectionMethod];
@@ -159,10 +167,6 @@ class SettingsNotifier extends Notifier<SettingsState> {
   }
 
   String getPattern() => getConnectionMethodPattern();
-
-  /// True until the user sorts the built-in methods.
-  bool hasDefaultMethodOrder() =>
-      state.groups[_connection]?.builtInSorted == false;
 
   Future<void> resetToDefault({BuildContext? context}) async {
     final text = SettingsText(context);
@@ -193,7 +197,4 @@ class SettingsNotifier extends Notifier<SettingsState> {
     await _updateConnectionMethodFromFlowLine(text);
     _ensureStaticGroups(text);
   }
-
-  Future<void> refreshFromFlowLine({BuildContext? context}) =>
-      updateSettingsBasedOnFlowLine(context: context);
 }

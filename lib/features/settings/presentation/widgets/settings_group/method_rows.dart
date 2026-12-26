@@ -1,5 +1,7 @@
+import 'package:defyx_vpn/features/connection_methods/domain/best_first.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/method_section_models.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/best_first_note.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/method_plan_header.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group/method_location.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group/method_rows_scope.dart';
@@ -131,36 +133,42 @@ class MethodRows {
         ),
         Collapsible(
           expanded: expanded,
-          child: ReorderableBlockList(
-            groupId: widget.group.id,
-            keys: locationKeys,
-            onReorder: (oldIndex, newIndex) =>
-                scope.onDragReorder(locationBlocks, oldIndex, newIndex),
-            buildRow: (i) {
-              final location = locations[i];
-              final isMain = location.id == main?.id;
-              return methodRow(
-                location,
-                index: i,
+          child: Column(
+            children: [
+              if (BestFirst.isSorted(widget.group, locations, now))
+                BestFirstNote(indent: 24.w),
+              ReorderableBlockList(
+                groupId: widget.group.id,
                 keys: locationKeys,
-                blocks: locationBlocks,
-                isLast: isLast && i == locations.length - 1,
-                now: now,
-                titleOverride: methodLocationTitle(
-                  scope.context,
-                  location,
-                  isMain: isMain,
-                ),
-                leading: MethodLocationLeading(location, isMain: isMain),
-                caption: location.isExpiredAt(now)
-                    ? l10n.settingsMethodsExpired
-                    : null,
-                compact: true,
-                indent: 24.w,
-                // Off with the plan; back on, each follows its own switch.
-                disabled: !isOn,
-              );
-            },
+                onReorder: (oldIndex, newIndex) =>
+                    scope.onDragReorder(locationBlocks, oldIndex, newIndex),
+                buildRow: (i) {
+                  final location = locations[i];
+                  final isMain = location.id == main?.id;
+                  return methodRow(
+                    location,
+                    index: i,
+                    keys: locationKeys,
+                    blocks: locationBlocks,
+                    isLast: isLast && i == locations.length - 1,
+                    now: now,
+                    titleOverride: methodLocationTitle(
+                      scope.context,
+                      location,
+                      isMain: isMain,
+                    ),
+                    leading: MethodLocationLeading(location, isMain: isMain),
+                    caption: location.isExpiredAt(now)
+                        ? l10n.settingsMethodsExpired
+                        : null,
+                    compact: true,
+                    indent: 24.w,
+                    // Off with the plan; back on, each follows its own switch.
+                    disabled: !isOn,
+                  );
+                },
+              ),
+            ],
           ),
         ),
       ],
