@@ -51,12 +51,9 @@ void main() {
       final methods = h.storage.values[flowLineKey];
       expect(h.lastCall('startVPN').arguments, {
         // The core gets the methods with the analytics consent (off here),
-        // which decides whether it sends connection reports, the link the
-        // device is on (the harness reports Wi-Fi), and that the user hasn't
-        // sorted the methods.
-        'flowLine':
-            '{"methods":$methods,"reports":false,"link":"wifi",'
-            '"defaultOrder":true}',
+        // which decides whether it sends connection reports, and the link
+        // the device is on (the harness reports Wi-Fi).
+        'flowLine': '{"methods":$methods,"reports":false,"link":"wifi"}',
         'pattern': 'A,B',
         'deepScan': 'false',
       });
@@ -75,7 +72,7 @@ void main() {
     expect(arguments['deepScan'], 'true');
   });
 
-  test('methods the user sorted are no longer in the default order', () async {
+  test('the core gets the methods in the order the user sorted them', () async {
     h.answers['connect'] = true;
     h.answers['grantVpnPermission'] = true;
     final settings = h.container.read(settingsProvider.notifier);
@@ -94,7 +91,6 @@ void main() {
     await h.run(() => h.vpn.handleConnectionButton(h.ref));
     final arguments = h.lastCall('startVPN').arguments as Map;
     expect(arguments['pattern'], 'B,A');
-    expect(arguments['flowLine'], isNot(contains('defaultOrder')));
   });
 
   test('no network: noInternet, and nothing is started', () async {

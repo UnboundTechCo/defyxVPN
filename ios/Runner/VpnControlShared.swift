@@ -141,7 +141,8 @@ struct ToggleVpnIntent: SetValueIntent {
 
         // Left before the app opens, so it's there when the app looks.
         VpnControl.leaveRequest(value ? "connect" : "disconnect")
-        if #available(iOS 26.0, macOS 26.0, *) {
+        // The type already requires macOS 26, so only iOS needs checking.
+        if #available(iOS 26.0, *) {
             try await continueInForeground(alwaysConfirm: false)
             return .result()
         }

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// The chevron at the top of the chat card that closes the chat: at its
-/// start corner (left, or right in right-to-left languages). It lies over the
+/// end corner (right, or left in right-to-left languages). It lies over the
 /// messages, which scroll under it, on a shade that keeps it readable.
 class ChatCollapseButton extends StatelessWidget {
   const ChatCollapseButton({super.key, required this.onTap});
@@ -19,9 +19,9 @@ class ChatCollapseButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsetsDirectional.only(top: 6.h, start: 12.w),
+      padding: EdgeInsetsDirectional.only(top: 6.h, end: 12.w),
       child: Align(
-        alignment: AlignmentDirectional.topStart,
+        alignment: AlignmentDirectional.topEnd,
         child: Semantics(
           button: true,
           label: AppLocalizations.of(context).close,

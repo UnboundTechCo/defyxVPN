@@ -133,3 +133,11 @@ test('says so when Google Play is reviewing another change', async () => {
   await assert.rejects(promotePlay(store.client, ['play_phone'], release), /still reviewing another change/)
   assert.equal(store.sent('DELETE', '/edits/e1').length, 1)
 })
+
+test('cancels a review in progress only when asked to replace it', async () => {
+  const store = fakeStore({ ...edit, 'GET /edits/e1/tracks/production': { releases: [old] } })
+  await promotePlay(store.client, ['play_phone'], { ...release, replaceReview: true })
+  assert.deepEqual(store.sent('POST', '/edits/e1:commit').map((c) => c.path), [
+    '/edits/e1:commit?changesInReviewBehavior=CANCEL_IN_REVIEW_AND_SUBMIT'
+  ])
+})

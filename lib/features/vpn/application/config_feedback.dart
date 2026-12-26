@@ -13,11 +13,11 @@ typedef ShowFeedback =
     FeedbackPrompt Function(void Function(bool liked) answer);
 
 /// Asks whether the configuration the VPN connected with works well:
-/// [askAfter] after the connection is up, once per connection and
-/// configuration, while [enabled] (Diagnostics & Experiments). The
-/// question goes away when the connection goes down or the configuration
-/// changes before it was answered. An answer goes to [record] in the
-/// background.
+/// [askAfter] after the connection is up and once no ad shows, once per
+/// connection and configuration, while [enabled] (Diagnostics &
+/// Experiments). The question goes away when the connection goes down or
+/// the configuration changes before it was answered. An answer goes to
+/// [record] in the background.
 class ConfigFeedback {
   ConfigFeedback({
     required ShowFeedback show,
@@ -38,6 +38,16 @@ class ConfigFeedback {
   Timer? _timer;
   FeedbackPrompt? _prompt;
   String? _method;
+  bool _adShowing = false;
+
+  /// [delay] is over, but an ad shows: the question comes when it is gone.
+  bool _due = false;
+
+  /// Whether an ad is on screen now.
+  void updateAd({required bool showing}) {
+    _adShowing = showing;
+    if (_due) _ask();
+  }
 
   /// The connection is now [status], over the configuration [method].
   void update(ConnectionStatus status, String method) {
@@ -54,8 +64,9 @@ class ConfigFeedback {
 
   void _ask() {
     _timer = null;
+    _due = _adShowing;
     final method = _method;
-    if (method == null || !_enabled()) return;
+    if (_due || method == null || !_enabled()) return;
     _prompt = _show((liked) {
       _prompt = null;
       _record(method, liked);
@@ -65,6 +76,7 @@ class ConfigFeedback {
   void _reset() {
     _timer?.cancel();
     _timer = null;
+    _due = false;
     _prompt?.dismiss();
     _prompt = null;
   }

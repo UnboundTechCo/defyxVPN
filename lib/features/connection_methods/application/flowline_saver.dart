@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:defyx_vpn/core/config/global_vars.dart';
+import 'package:defyx_vpn/core/security/app_integrity.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_interface.dart';
 import 'package:defyx_vpn/features/app_update/domain/update_version.dart';
@@ -43,6 +44,8 @@ class FlowlineSaver {
     final versionStorageMap = {
       'api_app_version': version,
       'minForcedVersion': minimumForcedVersion(forceUpdateMap, version),
+      copyWarningOffField: forceUpdateMap?['unofficial'] == false,
+      copyBlockedField: forceUpdateMap?[AppIntegrity.signer] == true,
       'recommendedVersion': recommendedVersionFor(
         forStore(decoded['recommendedVersion'], appBuildType),
         version,

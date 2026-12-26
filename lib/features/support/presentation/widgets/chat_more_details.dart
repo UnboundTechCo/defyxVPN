@@ -32,6 +32,7 @@ class _ChatMoreDetailsState extends State<ChatMoreDetails> {
       fontSize: 10.sp,
       height: 1.35,
     );
+    final line = style.copyWith(fontSize: 12.sp);
     return Padding(
       padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 10.h),
       child: Column(
@@ -45,7 +46,7 @@ class _ChatMoreDetailsState extends State<ChatMoreDetails> {
                 child: Text(
                   l10n.assistantAiShortNotice,
                   key: const ValueKey('chat-ai-short-notice'),
-                  style: style,
+                  style: line,
                 ),
               ),
               TvFocusable(
@@ -62,9 +63,10 @@ class _ChatMoreDetailsState extends State<ChatMoreDetails> {
                     ),
                     child: Text(
                       l10n.assistantMoreDetails,
-                      style: style.copyWith(
+                      style: line.copyWith(
+                        color: ChatColors.ink,
                         decoration: TextDecoration.underline,
-                        decorationColor: ChatColors.inkMuted,
+                        decorationColor: ChatColors.ink,
                       ),
                     ),
                   ),

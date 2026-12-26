@@ -10,7 +10,8 @@ lib/
                        reporting, storage, the native cache dir, consent
   app/                 the app shell: the only place that knows the router
     app.dart, app_frame.dart
-    bootstrap/         app-wide listeners (ad flow, crash context, usage count)
+    bootstrap/         app-wide listeners (ad flow, crash context, usage count,
+                       Telegram channel invite)
     ports/             app/'s implementations of the features' UI ports
     router/            routes, the D-pad-aware shell page, back handling
     shell/             nav bar, desktop platform handling, the VPN tile
@@ -94,6 +95,9 @@ The work is done by parts that share a `VpnContext`, which holds the provider co
 The native side is reached through:
 - the `com.defyx.vpn` method channel, via `VpnBridge`, whose calls are grouped into engine, tunnel, flowline and device mixins
 - the `com.defyx.progress_events` and `com.defyx.crash_events` event channels
+- on Android, the `com.defyx.vpn_notice` method channel, which gives the VPN's notification its texts in the app's language (`VpnNoticeTexts`)
+
+Android's VPN service runs on when the app is closed, so there the core's messages are followed natively too. `CoreMessages` hands them to Flutter and to the service, `CurrentConnection` keeps what they say of the connection, and `ConnectionFollower` decides what the notification shows, when it pops up, and ends a move the app can't: one made from the notification, or while the app is closed. These are plain Kotlin classes, tested in `android/app/src/test` (`./gradlew :app:testDebugUnitTest`, in `android/`).
 
 On Windows and Linux the tunnel runs as a separate elevated copy of the app (`--tun --session <file>`). `DesktopTunnel` talks to it over a loopback socket, one JSON object per line, after a token handshake (`TunnelChannel`, `TunnelRequests`).
 
@@ -104,6 +108,8 @@ On Windows and Linux the tunnel runs as a separate elevated copy of the app (`--
 ### Settings and connection methods
 
 `SettingsNotifier` keeps the settings groups, merges the flowline's connection methods into them (`mergeWithFlowline`) and saves them through `SettingsStore`. The group-editing rules are pure functions, so they're tested without a container. Examples are `withItemToggled` and `withBlockMoved`.
+
+A list the user never sorted (the built-in methods, or the countries of one plan) is sorted for them: the core reports what connects best, and `withBestFirst` moves that row to the top. This happens between connections, never during one. Dragging a row makes the list the user's (`builtInSorted`, `sortedPlans`), and so does switching a country on or off. The app then leaves the list alone until **Reset**, which goes back to the default order with the best on top.
 
 ## Tests
 

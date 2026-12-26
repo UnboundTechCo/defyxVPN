@@ -4,7 +4,10 @@ import 'package:defyx_vpn/core/platform/haptics_provider.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/features/support/application/assistant_chat_provider.dart';
 import 'package:defyx_vpn/features/support/application/assistant_tickets.dart';
+import 'package:defyx_vpn/features/support/application/support_desk_provider.dart';
 import 'package:defyx_vpn/features/support/data/assistant_chat_api.dart';
+import 'package:defyx_vpn/features/support/data/support_desk_api.dart';
+import 'package:defyx_vpn/features/support/domain/chat_device.dart';
 import 'package:defyx_vpn/features/support/presentation/assistant_chat_panel.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -35,9 +38,11 @@ const assistantGreeting =
 /// The chat card alone, over a coloured page, in [locale] (English by
 /// default), for a user with [premium] (who may open tickets) by default.
 /// Under a router, the Premium screen is a page reading "Premium screen".
+/// [desk]: the support form's server; without it the chat has no form.
 Future<void> pumpAssistantPanel(
   WidgetTester tester, {
   required AssistantChatApi? api,
+  SupportDeskApi? desk,
   bool loggedIn = true,
   GuestSignIn? signInGuest,
   Locale? locale,
@@ -78,6 +83,10 @@ Future<void> pumpAssistantPanel(
       overrides: [
         authProvider.overrideWith(() => _FakeAuth(loggedIn)),
         assistantChatApiProvider.overrideWith((ref) async => api),
+        supportDeskApiProvider.overrideWith((ref) async => desk),
+        chatDeviceProvider.overrideWith(
+          (_) async => ChatDevice(platform: 'android'),
+        ),
         assistantTicketsAllowedProvider.overrideWithValue(premium),
         // For Settings › Diagnostics & Experiments, which the chat links to.
         hapticsProvider.overrideWith(() => HapticsNotifier(prefs)),

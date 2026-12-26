@@ -1,16 +1,13 @@
 #include "flutter_window.h"
 
 #include <optional>
-#include <memory>
 
 #include "dxcore_bridge.h"
 #include "system_tray.h"
 #include "registry_manager.h"
+#include "system_proxy.h"
 #include "vpn_channel_handler.h"
 #include "flutter/generated_plugin_registrant.h"
-#include <flutter/method_channel.h>
-#include <flutter/standard_method_codec.h>
-#include <string>
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project,
                              bool tunnel_mode)
@@ -18,8 +15,9 @@ FlutterWindow::FlutterWindow(const flutter::DartProject& project,
 
 FlutterWindow::~FlutterWindow() {}
 
-static DXCoreBridge g_dxcore;
-static SystemTray* g_system_tray = nullptr;
+// Never destroyed: the core's threads run, and may call it, until the process
+// ends.
+static DXCoreBridge& g_dxcore = *new DXCoreBridge();
 
 bool FlutterWindow::OnCreate() {
   if (!Win32Window::OnCreate()) {
@@ -67,69 +65,37 @@ bool FlutterWindow::OnCreate() {
           HandleTrayAction(action);
         });
 
-    g_system_tray = system_tray_.get();
-
     // Update VPN channel handler with system tray reference
     if (vpn_channel_handler_) {
       vpn_channel_handler_ = std::make_unique<VPNChannelHandler>(
-          messenger, GetHandle(), &g_dxcore, g_system_tray);
+          messenger, GetHandle(), &g_dxcore, system_tray_.get());
       vpn_channel_handler_->SetupChannels();
     }
 
     system_tray_->UpdateIcon(SystemTray::TrayIconStatus::Standby);
     system_tray_->UpdateTooltip(L"DefyxVPN - Ready");
+    LoadTrayPreferences();
   }
-
-  // Load preferences from registry using RegistryManager
-  if (system_tray_) {
-    system_tray_->SetLaunchOnStartup(registry.IsLaunchOnStartupEnabled());
-    system_tray_->SetStartMinimized(registry.GetStartMinimized());
-    system_tray_->SetForceClose(registry.GetForceClose());
-
-    bool soundEffect = registry.GetSoundEffect();
-    system_tray_->SetSoundEffect(soundEffect);
-
-    int serviceMode = registry.GetServiceMode();
-    if (serviceMode == 0) {
-      system_tray_->SetProxyService(true);
-      system_tray_->SetSystemProxy(false);
-      system_tray_->SetVPNMode(false);
-    } else if (serviceMode == 1) {
-      system_tray_->SetProxyService(false);
-      system_tray_->SetSystemProxy(true);
-      system_tray_->SetVPNMode(false);
-    } else if (serviceMode == 2) {
-      system_tray_->SetProxyService(false);
-      system_tray_->SetSystemProxy(false);
-      system_tray_->SetVPNMode(true);
-    }
-
-    if (flutter_controller_) {
-      auto sound_channel = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-          messenger, "com.defyx.vpn",
-          &flutter::StandardMethodCodec::GetInstance());
-
-      flutter::EncodableMap args;
-      args[flutter::EncodableValue("value")] = flutter::EncodableValue(soundEffect);
-      sound_channel->InvokeMethod("setSoundEffect", std::make_unique<flutter::EncodableValue>(args));
-    }
-  }
-
 
   return true;
 }
 
 void FlutterWindow::OnDestroy() {
-  g_system_tray = nullptr;
+  // The core runs on, but must not report to what is destroyed below.
+  g_dxcore.SetProgressCallback(nullptr);
 
   if (system_tray_) {
+    if (system_tray_->GetSystemProxy()) {
+      ClearCoreProxy();
+    }
     system_tray_->Cleanup();
-    system_tray_ = nullptr;
   }
 
-  if (flutter_controller_) {
-    flutter_controller_ = nullptr;
-  }
+  flutter_controller_ = nullptr;
+  // Not destroyed, as the process ends next: threads of the handler may still
+  // wait for the core, and then use it and the tray.
+  static_cast<void>(vpn_channel_handler_.release());
+  static_cast<void>(system_tray_.release());
 
   Win32Window::OnDestroy();
 }
@@ -161,6 +127,15 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
         return 0;
       }
       break;
+
+    case WM_ENDSESSION:
+      // Windows needs the app closed: for an update, an uninstall, a sign-out
+      // or a shutdown. An app that stays instead, as in the tray, is killed
+      // after a while (30 seconds for an update) and reported as a hang.
+      if (wparam != FALSE) {
+        DestroyWindow(hwnd);
+      }
+      return 0;
 
     case WM_FONTCHANGE:
       flutter_controller_->engine()->ReloadSystemFonts();
@@ -223,190 +198,3 @@ void FlutterWindow::SetViewVisible(bool visible) {
       flutter_controller_->view()->GetNativeWindow(), WM_SHOWWINDOW,
       visible ? TRUE : FALSE, 0);
 }
-
-void FlutterWindow::HandleTrayAction(SystemTray::TrayAction action) {
-  HWND hwnd = GetHandle();
-
-  switch (action) {
-    case SystemTray::TrayAction::ShowWindow:
-      ShowWindow(hwnd, SW_RESTORE);
-      SetForegroundWindow(hwnd);
-      break;
-
-    case SystemTray::TrayAction::ToggleWindow:
-      if (IsWindowVisible(hwnd)) {
-        ShowWindow(hwnd, SW_HIDE);
-      } else {
-        ShowWindow(hwnd, SW_RESTORE);
-        SetForegroundWindow(hwnd);
-      }
-      break;
-
-    case SystemTray::TrayAction::LaunchOnStartup:
-      {
-        RegistryManager registry;
-        bool isEnabled = registry.IsLaunchOnStartupEnabled();
-        registry.SetLaunchOnStartup(!isEnabled);
-        if (system_tray_) {
-          system_tray_->SetLaunchOnStartup(!isEnabled);
-        }
-      }
-      break;
-
-    case SystemTray::TrayAction::StartMinimized:
-      {
-        RegistryManager registry;
-        bool currentValue = system_tray_->GetStartMinimized();
-        registry.SetStartMinimized(currentValue);
-
-        if (flutter_controller_) {
-          auto messenger = flutter_controller_->engine()->messenger();
-          auto channel = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-              messenger, "com.defyx.vpn",
-              &flutter::StandardMethodCodec::GetInstance());
-
-          flutter::EncodableMap args;
-          args[flutter::EncodableValue("value")] = flutter::EncodableValue(currentValue);
-          channel->InvokeMethod("setStartMinimized", std::make_unique<flutter::EncodableValue>(args));
-        }
-      }
-      break;
-
-    case SystemTray::TrayAction::ForceClose:
-      {
-        RegistryManager registry;
-        bool currentValue = system_tray_->GetForceClose();
-        registry.SetForceClose(currentValue);
-
-        if (flutter_controller_) {
-          auto messenger = flutter_controller_->engine()->messenger();
-          auto channel = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-              messenger, "com.defyx.vpn",
-              &flutter::StandardMethodCodec::GetInstance());
-
-          flutter::EncodableMap args;
-          args[flutter::EncodableValue("value")] = flutter::EncodableValue(currentValue);
-          channel->InvokeMethod("setForceClose", std::make_unique<flutter::EncodableValue>(args));
-        }
-      }
-      break;
-
-    case SystemTray::TrayAction::SoundEffect:
-      {
-        RegistryManager registry;
-        bool currentValue = system_tray_->GetSoundEffect();
-        registry.SetSoundEffect(currentValue);
-
-        if (flutter_controller_) {
-          auto messenger = flutter_controller_->engine()->messenger();
-          auto channel = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-              messenger, "com.defyx.vpn",
-              &flutter::StandardMethodCodec::GetInstance());
-
-          flutter::EncodableMap args;
-          args[flutter::EncodableValue("value")] = flutter::EncodableValue(currentValue);
-          channel->InvokeMethod("setSoundEffect", std::make_unique<flutter::EncodableValue>(args));
-        }
-      }
-      break;
-
-    case SystemTray::TrayAction::ProxyService:
-      {
-        RegistryManager registry;
-        registry.SetServiceMode(0);
-      }
-      break;
-
-    case SystemTray::TrayAction::SystemProxy:
-      {
-        RegistryManager registry;
-        registry.SetServiceMode(1);
-      }
-      break;
-
-    case SystemTray::TrayAction::VPNMode:
-      {
-        RegistryManager registry;
-        registry.SetServiceMode(2);
-      }
-      break;
-
-    case SystemTray::TrayAction::OpenIntroduction:
-      ShowWindow(hwnd, SW_RESTORE);
-      SetForegroundWindow(hwnd);
-      if (flutter_controller_) {
-        auto messenger = flutter_controller_->engine()->messenger();
-        auto channel = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-            messenger, "com.defyx.vpn",
-            &flutter::StandardMethodCodec::GetInstance());
-        channel->InvokeMethod("openIntroduction", nullptr);
-      }
-      break;
-
-    case SystemTray::TrayAction::OpenSpeedTest:
-      ShowWindow(hwnd, SW_RESTORE);
-      SetForegroundWindow(hwnd);
-      if (flutter_controller_) {
-        auto messenger = flutter_controller_->engine()->messenger();
-        auto channel = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-            messenger, "com.defyx.vpn",
-            &flutter::StandardMethodCodec::GetInstance());
-        channel->InvokeMethod("openSpeedTest", nullptr);
-      }
-      break;
-
-    case SystemTray::TrayAction::OpenLogs:
-      ShowWindow(hwnd, SW_RESTORE);
-      SetForegroundWindow(hwnd);
-      if (flutter_controller_) {
-        auto messenger = flutter_controller_->engine()->messenger();
-        auto channel = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-            messenger, "com.defyx.vpn",
-            &flutter::StandardMethodCodec::GetInstance());
-        channel->InvokeMethod("openLogs", nullptr);
-      }
-      break;
-
-    case SystemTray::TrayAction::OpenPreferences:
-      ShowWindow(hwnd, SW_RESTORE);
-      SetForegroundWindow(hwnd);
-      if (flutter_controller_) {
-        auto messenger = flutter_controller_->engine()->messenger();
-        auto channel = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-            messenger, "com.defyx.vpn",
-            &flutter::StandardMethodCodec::GetInstance());
-        channel->InvokeMethod("openPreferences", nullptr);
-      }
-      break;
-
-    case SystemTray::TrayAction::ConnectionStatusClick:
-      ShowWindow(hwnd, SW_RESTORE);
-      SetForegroundWindow(hwnd);
-      if (flutter_controller_) {
-        auto messenger = flutter_controller_->engine()->messenger();
-        auto channel = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-            messenger, "com.defyx.vpn",
-            &flutter::StandardMethodCodec::GetInstance());
-
-        flutter::EncodableMap args;
-        std::wstring wideStatus = system_tray_->GetConnectionStatusText();
-
-        int size_needed = WideCharToMultiByte(CP_UTF8, 0, wideStatus.c_str(),
-                                             (int)wideStatus.length(), NULL, 0, NULL, NULL);
-        std::string statusStr(size_needed, 0);
-        WideCharToMultiByte(CP_UTF8, 0, wideStatus.c_str(), (int)wideStatus.length(),
-                           &statusStr[0], size_needed, NULL, NULL);
-
-        args[flutter::EncodableValue("status")] = flutter::EncodableValue(statusStr);
-        channel->InvokeMethod("handleConnectionStatusClick",
-                             std::make_unique<flutter::EncodableValue>(args));
-      }
-      break;
-
-    case SystemTray::TrayAction::Exit:
-      DestroyWindow(hwnd);
-      break;
-  }
-}
-
-

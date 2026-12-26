@@ -76,6 +76,12 @@ jobs:
         shell: bash
         run: flutter build windows --release
 
+      # As a new Windows user, offline. Before it is packed: a build that doesn't
+      # start or close must not reach anyone.
+      - name: Smoke test
+        shell: powershell
+        run: windows/test/smoke_test.ps1 -AppDir build/windows/x64/runner/Release
+
       - name: Zip Windows Release Output
         shell: pwsh
         run: |

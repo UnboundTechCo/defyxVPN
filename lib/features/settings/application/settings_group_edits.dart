@@ -6,7 +6,8 @@ import 'package:defyx_vpn/features/settings/domain/settings_group.dart';
 
 /// [group] with the switch [itemId] flipped, or null when it can't be: the
 /// item's plan is off. Items that are locked or expired stay as they are.
-/// Switching off the last method of a plan switches the plan off too.
+/// Switching off the last method of a plan switches the plan off too. Any
+/// switch in a plan makes the list of its countries the user's.
 SettingsGroup? withItemToggled(
   SettingsGroup group,
   String itemId,
@@ -17,20 +18,36 @@ SettingsGroup? withItemToggled(
   if (target != null && group.disabledPlans.contains(target.planId)) {
     return null;
   }
-  final toggled = group.copyWith(
-    items: group.items.map((item) {
-      if (item.id == itemId && item.isAccessible && !item.isExpiredAt(now)) {
-        return item.copyWith(isEnabled: !item.isEnabled);
-      }
-      return item;
-    }).toList(),
+  if (target == null || !target.isAccessible || target.isExpiredAt(now)) {
+    return group;
+  }
+  final planId = target.planId;
+  final toggled = _withUsersPlan(
+    group.copyWith(
+      items: [
+        for (final item in group.items)
+          item.id == itemId ? item.copyWith(isEnabled: !item.isEnabled) : item,
+      ],
+    ),
+    planId,
   );
-  final planId = target?.planId;
   if (planId == null || _hasMethodOn(toggled, planId)) return toggled;
   if (!MethodLayout.multiLocationPlans(toggled.items).contains(planId)) {
     return toggled;
   }
   return toggled.copyWith(disabledPlans: [...toggled.disabledPlans, planId]);
+}
+
+/// [group] with the list of the countries of the plan [planId] noted as the
+/// user's. Settings an older version saved have no such notes until they are
+/// synced, which finds out from the list itself.
+SettingsGroup _withUsersPlan(SettingsGroup group, String? planId) {
+  final sorted = group.sortedPlans;
+  if (sorted == null || planId == null || sorted.contains(planId)) return group;
+  if (!MethodLayout.multiLocationPlans(group.items).contains(planId)) {
+    return group;
+  }
+  return group.copyWith(sortedPlans: [...sorted, planId]);
 }
 
 /// [group] with the plan [planId] switched, or null when it isn't a plan
@@ -67,7 +84,8 @@ bool _hasMethodOn(SettingsGroup group, String planId) =>
 
 /// [group] with one block moved from [oldIndex] to [newIndex], or null
 /// when nothing moves. Navigation rows stay at the end. Moving a built-in
-/// method makes their order the user's.
+/// method makes their order the user's, and moving a country that of its
+/// plan's countries.
 SettingsGroup? withBlockMoved(
   SettingsGroup group,
   List<List<String>> blocks,
@@ -82,14 +100,20 @@ SettingsGroup? withBlockMoved(
     newIndex,
   );
   if (identical(reordered, parts.methods)) return null;
-  final movesBuiltIn = parts.methods.any(
-    (item) =>
-        item.section == MethodSection.builtIn &&
-        blocks[oldIndex].contains(item.id),
+  final moved = [
+    for (final item in parts.methods)
+      if (blocks[oldIndex].contains(item.id)) item,
+  ];
+  final movesBuiltIn = moved.any(
+    (item) => item.section == MethodSection.builtIn,
   );
-  return group.copyWith(
-    items: [...reordered, ...parts.navigation],
-    builtInSorted: movesBuiltIn ? true : null,
+  return _withUsersPlan(
+    group.copyWith(
+      items: [...reordered, ...parts.navigation],
+      builtInSorted: movesBuiltIn ? true : null,
+    ),
+    // A whole plan moves with all of its countries.
+    moved.length == 1 ? moved.single.planId : null,
   );
 }
 

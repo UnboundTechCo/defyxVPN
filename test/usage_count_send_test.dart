@@ -2,6 +2,7 @@
 // usage_count_test.dart).
 import 'dart:io';
 
+import 'package:defyx_vpn/core/security/app_integrity.dart';
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:defyx_vpn/core/telemetry/analytics/usage_count.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -87,6 +88,16 @@ void main() {
       expect(sent, hasLength(1));
     });
 
+    test('says who signed the build, also in a copy', () async {
+      addTearDown(AppIntegrity.reset);
+      await AppIntegrity.check(
+        signers: () async => [List.filled(32, 'AB').join(':')],
+      );
+      expect(AppIntegrity.isOfficial, isFalse);
+      await UsageCount.countToday(now: now);
+      expect(sent.single, containsPair('signer', 'AB' * 32));
+    });
+
     test('reports usage statistics turned off', () async {
       SharedPreferences.setMockInitialValues({
         UsageCount.installKey: 'new',
@@ -98,7 +109,7 @@ void main() {
     });
 
     test('nothing goes out when counting is off', () async {
-      UsageCount.isEnabled = () => false; // debug, repackaged or no API URL
+      UsageCount.isEnabled = () => false; // debug or no API URL
       await UsageCount.countToday(now: now);
       expect(sent, isEmpty);
     });

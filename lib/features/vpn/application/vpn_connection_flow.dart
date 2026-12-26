@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:defyx_vpn/core/security/app_integrity.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
@@ -7,6 +8,8 @@ import 'package:defyx_vpn/features/split_tunnel/application/split_tunnel_provide
 import 'package:defyx_vpn/features/vpn/application/config_position_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connect_attempt.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/copy_block.dart';
+import 'package:defyx_vpn/features/vpn/application/copy_warning.dart';
 import 'package:defyx_vpn/features/vpn/application/last_failure_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/private_dns_notice.dart';
 import 'package:defyx_vpn/features/vpn/application/report_consent.dart';
@@ -23,8 +26,14 @@ class VpnConnectionFlow {
 
   final VpnContext _vpn;
   final VpnTunnelManager _tunnels;
+  late final _copyBlock = CopyBlock(
+    _vpn.read(secureStorageProvider),
+    _vpn.read(vpnUiPortProvider),
+  );
 
   Future<void> connect() async {
+    if (!AppIntegrity.isOfficial && await _copyBlock.stopsConnect()) return;
+
     final connectionNotifier = _vpn.connection;
     final loggerNotifier = _vpn.logger;
 
@@ -75,8 +84,9 @@ class VpnConnectionFlow {
       granted: TelemetryConsent.isGranted,
       link: await DeviceState.link(),
       powerSaving: await DeviceState.powerSaving(),
-      defaultOrder: _vpn.settings.hasDefaultMethodOrder(),
     );
+    // Sorted when the last connection ended, unless the app wasn't running.
+    _vpn.settings.putBestFirst();
     final pattern = _vpn.settings.getPattern();
 
     final isDeep = _vpn.settings.isDeepScanEnabled();
@@ -156,12 +166,17 @@ class VpnConnectionFlow {
   Future<void> _afterConnected() async {
     await _vpn.refreshPing();
     _vpn.alertService.success();
-    unawaited(
-      PrivateDnsNotice(_vpn.bridge, _vpn.read(vpnUiPortProvider)).show(),
-    );
+    unawaited(_showNotices());
 
     await _vpn.read(flowlineServiceProvider).saveFlowline(offlineMode: false);
     unawaited(_vpn.read(splitTunnelProvider.notifier).refreshGeoSites());
+  }
+
+  /// One after the other: each waits until the one before is closed.
+  Future<void> _showNotices() async {
+    final ui = _vpn.read(vpnUiPortProvider);
+    await PrivateDnsNotice(_vpn.bridge, ui).show();
+    await CopyWarning(_vpn.read(secureStorageProvider), ui).show();
   }
 
   Future<void> onLoading() async {

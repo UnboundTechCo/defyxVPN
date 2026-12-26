@@ -470,29 +470,9 @@
     "description": "Split tunnel apps tab - empty list message"
   },
 
-  "splitTunnelTabCountry": "COUNTRY",
+  "splitTunnelTabCountry": "COUNTRIES",
   "@splitTunnelTabCountry": {
-    "description": "Split tunnel tab - pick a country whose sites skip the VPN"
-  },
-
-  "splitTunnelGeoSitesNote": "Pick your country and its sites will open without the VPN.",
-  "@splitTunnelGeoSitesNote": {
-    "description": "Split tunnel country tab - what picking a country does"
-  },
-
-  "splitTunnelGeoSitesExcludeOnly": "Your country's sites skip the VPN only in EXCLUDE SELECTED mode. Picking a country switches to it.",
-  "@splitTunnelGeoSitesExcludeOnly": {
-    "description": "Split tunnel country tab - shown when the mode is not exclude: country sites skip the VPN only in that mode, and picking a country switches to it; names the mode as splitTunnelModeExclude does"
-  },
-
-  "splitTunnelGeoSitesCount": "{count, plural, =1{1 site} other{{count} sites}}",
-  "@splitTunnelGeoSitesCount": {
-    "description": "Split tunnel country tab - how many addresses a country's list has",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
+    "description": "Split tunnel tab, always shown but enabled only in exclude mode - the list of countries; picking one makes its sites skip the VPN"
   },
 
   "splitTunnelGeoSitesEmpty": "No countries found",
@@ -747,9 +727,19 @@
     "description": "Premium trouble dialog - text placed directly before the email address, which is followed by a period"
   },
 
-  "signedInAsGuest": "You are currently signed in with a guest account.",
+  "signedInAsGuest": "You are currently signed in with a {account}.",
   "@signedInAsGuest": {
-    "description": "Premium account tab - shown instead of the email address when signed in with an Apple guest account (created automatically when buying without signing in)"
+    "description": "Premium account tab - shown instead of the email address when signed in with a guest account (created automatically when buying without signing in). {account} is guestAccount, in bold",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+
+  "guestAccount": "guest account",
+  "@guestAccount": {
+    "description": "The words for {account} in signedInAsGuest, in the form that sentence needs; shown in bold"
   },
 
   "premiumImportDescription": "If your Premium subscriptions cannot be loaded due to internet restrictions and you're unable to connect using the available methods, you can import the file obtained from the Marketplace into the app.",
@@ -888,6 +878,26 @@
     "description": "TV remote hint while a connection method is being moved: Up/Down move it, OK ends moving"
   },
 
+  "channelInviteTitle": "Join our Telegram channel",
+  "@channelInviteTitle": {
+    "description": "Title of the one-time invitation to our Telegram channel, shown after connecting"
+  },
+
+  "channelInviteMessage": "We post new versions, updates on internet disruptions and tips there. It's the official Defyx channel, so you always know where to get the original app.",
+  "@channelInviteMessage": {
+    "description": "Body of the Telegram channel invitation. The channel is in Persian for Persian users and in English for everyone else."
+  },
+
+  "channelInviteOpen": "Open the channel",
+  "@channelInviteOpen": {
+    "description": "Button of the Telegram channel invitation that opens the channel"
+  },
+
+  "channelInviteDismiss": "No thanks",
+  "@channelInviteDismiss": {
+    "description": "Button that closes the Telegram channel invitation"
+  },
+
   "privateDnsTitle": "Private DNS is on",
   "@privateDnsTitle": {
     "description": "Title of the notice shown after connecting on Android when Private DNS is set to a hostname"
@@ -912,6 +922,61 @@
   "privateDnsDismiss": "Not now",
   "@privateDnsDismiss": {
     "description": "Button that closes the Private DNS notice"
+  },
+
+  "unofficialCopyTitle": "This isn't the original Defyx",
+  "@unofficialCopyTitle": {
+    "description": "Title of the notice in a copy of the app that is not signed by us"
+  },
+
+  "unofficialCopyMessage": "We didn't make this copy, so we can't tell what was changed in it or whether it's safe. The original is free.",
+  "@unofficialCopyMessage": {
+    "description": "Body of the notice in a copy of the app that is not signed by us, shown after connecting every few days. The ways to get the original follow."
+  },
+
+  "unofficialCopyBlocked": "This copy isn't safe, so we stopped it from connecting. The original is free.",
+  "@unofficialCopyBlocked": {
+    "description": "Body of the notice in a copy of the app that we stopped from connecting because it proved harmful. The ways to get the original follow."
+  },
+
+  "unofficialCopyFromGithub": "From GitHub:",
+  "@unofficialCopyFromGithub": {
+    "description": "Start of the line that explains how to get the original from GitHub; unofficialCopyGithubSteps follows on the same line"
+  },
+
+  "unofficialCopyGithubSteps": "download the file now, delete this copy, then open the file.",
+  "@unofficialCopyGithubSteps": {
+    "description": "The steps after unofficialCopyFromGithub. The order matters: Android can't install the original over the copy, and without the copy there is no VPN to download with."
+  },
+
+  "unofficialCopyFromPlay": "From Google Play:",
+  "@unofficialCopyFromPlay": {
+    "description": "Start of the line that explains how to get the original from Google Play; unofficialCopyPlaySteps follows on the same line"
+  },
+
+  "unofficialCopyPlaySteps": "delete this copy first, then install Defyx.",
+  "@unofficialCopyPlaySteps": {
+    "description": "The steps after unofficialCopyFromPlay. Google Play can't install the original over the copy."
+  },
+
+  "unofficialCopyDownload": "Download from GitHub",
+  "@unofficialCopyDownload": {
+    "description": "Button of the unofficial copy notice that downloads the original app's file from GitHub"
+  },
+
+  "unofficialCopyOpenPlay": "Open Google Play",
+  "@unofficialCopyOpenPlay": {
+    "description": "Button of the unofficial copy notice that opens the app's page on Google Play"
+  },
+
+  "unofficialCopyLater": "Later",
+  "@unofficialCopyLater": {
+    "description": "Button that closes the unofficial copy notice until the next time"
+  },
+
+  "unofficialCopyDismiss": "Close",
+  "@unofficialCopyDismiss": {
+    "description": "Button that closes the notice in a copy of the app that can't connect"
   },
 
   "marketplaceInfoDescription": "This premium subscription was purchased directly from Defyx.",
@@ -1030,7 +1095,7 @@
     "description": "Privacy notice item about the speed test. Shown as a list item; the app draws the bullet, so do not add one."
   },
 
-  "privacyNoticeUsageCount": "Once a day while you're connected, the app sends DefyxVPN's servers an anonymous count: the platform and whether it's a TV, the app version, where you got the app, and whether you share usage statistics. No identifier, account or IP address is kept; it only tells us how many people use DefyxVPN.",
+  "privacyNoticeUsageCount": "Once a day while you're connected, the app sends DefyxVPN's servers an anonymous count: the platform and whether it's a TV, the app version, where you got the app, on Android the key it was signed with, and whether you share usage statistics. No identifier, account or IP address is kept; it only tells us how many people use DefyxVPN and which copies of the app are ours.",
   "@privacyNoticeUsageCount": {
     "description": "Privacy notice item about the anonymous daily user count, sent whatever the user chooses below. Shown as a list item; the app draws the bullet, so do not add one."
   },
@@ -1107,6 +1172,57 @@
     "description": "Price label shown next to a plan or top-up amount",
     "placeholders": {
       "price": {
+        "type": "String"
+      }
+    }
+  },
+  "creditsPriceRange": "{min} – {max} Credits",
+  "@creditsPriceRange": {
+    "description": "Price of a plan sold per device before a device count is picked: from its fewest devices to its most",
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumChooseDevices": "How many devices?",
+  "@premiumChooseDevices": {
+    "description": "Over the device counts on a plan's page; more devices come with more data"
+  },
+  "premiumDeviceCount": "{count, plural, =1{1 device} other{{count} devices}}",
+  "@premiumDeviceCount": {
+    "description": "A device count to buy a plan for",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumDataVolume": "{gb} GB",
+  "@premiumDataVolume": {
+    "description": "The data a device count comes with",
+    "placeholders": {
+      "gb": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "premiumUnlimitedData": "Unlimited",
+  "@premiumUnlimitedData": {
+    "description": "A device count that comes with unlimited data"
+  },
+  "premiumDeviceOption": "{devices}, {volume}",
+  "@premiumDeviceOption": {
+    "description": "Screen-reader label of a device count: the count, then its data",
+    "placeholders": {
+      "devices": {
+        "type": "String"
+      },
+      "volume": {
         "type": "String"
       }
     }
@@ -1284,6 +1400,11 @@
   "settingsMethodsSubscription": "Subscription",
   "@settingsMethodsSubscription": {
     "description": "Under a plan: the row for the plan's own config (its subscription), next to its locations and SOS backup"
+  },
+
+  "settingsMethodsBestFirst": "Sorted by best connection",
+  "@settingsMethodsBestFirst": {
+    "description": "Small note above the built-in methods or a plan's countries: the user never sorted this list, so the app put the one that connects best on top"
   },
 
   "premiumLandingHeadline": "UNLOCK",
@@ -1990,7 +2111,7 @@
   "@networkStatusOffline": {
     "description": "Under the status after a failed connect, when the core found the device has no internet at all"
   },
-  "configFeedbackQuestion": "How's this connection working for you?",
+  "configFeedbackQuestion": "How was your connection quality?",
   "@configFeedbackQuestion": {
     "description": "Toast 9 seconds after a connect, asking whether the configuration in use works well"
   },
@@ -2008,18 +2129,207 @@
   },
   "slowConnectionOffer": "This connection is slow. Try the next config for a faster one.",
   "@slowConnectionOffer": {
-    "description": "Toast while connected, when the core found the connection slow: offers the config navigator's next config"
+    "description": "Toast while connected, and Android's VPN notification, when the core found the connection slow: offers the config navigator's next config"
+  },
+  "failingConnectionOffer": "You're connected, but your apps get no answers. Try the next config.",
+  "@failingConnectionOffer": {
+    "description": "Toast while connected, and Android's VPN notification, when the core found that the connection is up but the apps get no answers through it: offers the config navigator's next config"
   },
   "deadConnectionOffer": "This connection stopped working. Try the next config.",
   "@deadConnectionOffer": {
-    "description": "Toast while connected, when the core found that the connection carries nothing any more: offers the config navigator's next config"
+    "description": "Toast while connected, and Android's VPN notification, when the core found that the connection carries nothing any more: offers the config navigator's next config"
+  },
+  "slowConnectionAgain": "This connection is slow. Connecting again may help.",
+  "@slowConnectionAgain": {
+    "description": "slowConnectionOffer when there is no other config: offers to connect again"
+  },
+  "failingConnectionAgain": "You're connected, but your apps get no answers. Connecting again may help.",
+  "@failingConnectionAgain": {
+    "description": "failingConnectionOffer when there is no other config: offers to connect again"
+  },
+  "deadConnectionAgain": "This connection stopped working. Connect again.",
+  "@deadConnectionAgain": {
+    "description": "deadConnectionOffer when there is no other config: offers to connect again"
   },
   "slowConnectionNext": "Next config",
   "@slowConnectionNext": {
-    "description": "Button of the slow and dead connection toasts: moves to the next config, as the config navigator's NEXT does"
+    "description": "Button of the slow, failing and dead connection's toast and notification: moves to the next config, as the config navigator's NEXT does"
+  },
+  "connectAgain": "Connect again",
+  "@connectAgain": {
+    "description": "Button of the slow, failing and dead connection's toast and notification when there is no other config: connects again"
   },
   "slowConnectionNotNow": "Not now",
   "@slowConnectionNotNow": {
-    "description": "Button of the slow and dead connection toasts: keeps this config"
+    "description": "Button of the slow, failing and dead connection's toast: keeps this config"
+  },
+  "vpnNoticeConnected": "Connected by {method}",
+  "@vpnNoticeConnected": {
+    "description": "Android's VPN notification while connected; method is a connection method or a country",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "vpnNoticeFailed": "Connection failed",
+  "@vpnNoticeFailed": {
+    "description": "Android's VPN notification when the VPN could not be set up"
+  },
+  "vpnNoticeNothingConnected": "No config connected. Open Defyx to try again.",
+  "@vpnNoticeNothingConnected": {
+    "description": "Android's notification after Next config in the VPN notification found no config that connects: the VPN is off now"
+  },
+  "vpnNoticeAlerts": "Connection problems",
+  "@vpnNoticeAlerts": {
+    "description": "The name, in Android's settings, of the notifications that pop up when the connection turns bad"
+  },
+  "supportFormGreeting": "Write everything in one message, press “Send”, then wait for the answer. You don't need to write again.",
+  "@supportFormGreeting": {
+    "description": "The assistant's first message once the chat has the support form"
+  },
+  "supportFormSteps": "How it works",
+  "@supportFormSteps": {
+    "description": "For screen readers: names the three steps under the chat"
+  },
+  "supportFormStepWrite": "Write everything",
+  "@supportFormStepWrite": {
+    "description": "Step 1 of 3 under the chat"
+  },
+  "supportFormStepSend": "Press “Send”",
+  "@supportFormStepSend": {
+    "description": "Step 2 of 3 under the chat; the button reads assistantSend"
+  },
+  "supportFormStepWait": "Wait for the answer",
+  "@supportFormStepWait": {
+    "description": "Step 3 of 3 under the chat: the assistant answers"
+  },
+  "supportFormStepWaitSupport": "Wait for support's answer",
+  "@supportFormStepWaitSupport": {
+    "description": "Step 3 of 3 under the chat: the support team answers a ticket"
+  },
+  "supportFormTopic": "What is it about?",
+  "@supportFormTopic": {
+    "description": "The form's first question, over the topics"
+  },
+  "supportFormSkip": "Skip",
+  "@supportFormSkip": {
+    "description": "Passes over a quick question of the form"
+  },
+  "supportFormHints": "Helpful to know:",
+  "@supportFormHints": {
+    "description": "Over what helps to write in the question"
+  },
+  "supportFormHintWhat": "What happened, and since when?",
+  "@supportFormHintWhat": {
+    "description": "What helps to write in the question"
+  },
+  "supportFormHintError": "The exact error text, if there is one",
+  "@supportFormHintError": {
+    "description": "What helps to write in the question"
+  },
+  "supportFormHintTried": "What have you already tried?",
+  "@supportFormHintTried": {
+    "description": "What helps to write in the question"
+  },
+  "supportFormMessage": "Write everything here…",
+  "@supportFormMessage": {
+    "description": "Hint in the form's text field"
+  },
+  "supportFormNotSent": "Not sent yet. Add anything missing, then press “Send”.",
+  "@supportFormNotSent": {
+    "description": "Under the text field while it holds text"
+  },
+  "supportFormTooShort": "Write a little more: what happened, and since when?",
+  "@supportFormTooShort": {
+    "description": "After pressing Send on a question of a few characters"
+  },
+  "supportFormQuestionSent": "✅ Your question is sent. The answer will come here, so you don't need to write again.",
+  "@supportFormQuestionSent": {
+    "description": "Under a sent question, until the assistant answers"
+  },
+  "supportFormFollowUp": "Is something missing? Write it in one message, then press “Send”.",
+  "@supportFormFollowUp": {
+    "description": "Over the text field under an answer"
+  },
+  "supportFormNewQuestion": "New question",
+  "@supportFormNewQuestion": {
+    "description": "Button that opens the form for another question"
+  },
+  "supportFormForgot": "I forgot something",
+  "@supportFormForgot": {
+    "description": "Button on a sent ticket: adds one more message, once"
+  },
+  "supportFormForgotPrompt": "What did you forget? Write it in one message, then press “Send”. You can do this once.",
+  "@supportFormForgotPrompt": {
+    "description": "Over the text field after pressing supportFormForgot"
+  },
+  "supportFormWaiting": "Ticket #{id} is with support. Please wait for the answer. It will come here, so you don't need to write again.",
+  "@supportFormWaiting": {
+    "description": "While support has the ticket",
+    "placeholders": {
+      "id": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "supportFormAnswered": "Support answered ticket #{id}.",
+  "@supportFormAnswered": {
+    "description": "Once support answered the ticket",
+    "placeholders": {
+      "id": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "supportFormReplyPrompt": "Still need help? Write everything in one message, then press “Send” and wait for support's answer.",
+  "@supportFormReplyPrompt": {
+    "description": "Over the text field once support answered"
+  },
+  "supportFormHeldBack": "This wasn't sent. Your ticket is with support, please wait for the answer.",
+  "@supportFormHeldBack": {
+    "description": "Toast: a message or a new ticket was refused, as a ticket waits for support"
+  },
+  "supportFormClosed": "That ticket is closed. If you still need help, ask a new question.",
+  "@supportFormClosed": {
+    "description": "Toast: the message was refused, as the ticket was closed"
+  },
+  "supportFormTicketBody": "Your question goes to our support team as you wrote it. Then wait for their answer here: you don't need to write again.",
+  "@supportFormTicketBody": {
+    "description": "In the dialog before a question becomes a ticket"
+  },
+  "supportFormTicketSend": "Send ticket",
+  "@supportFormTicketSend": {
+    "description": "Button in the dialog before a question becomes a ticket"
+  },
+  "crashLogs": "Crash Logs",
+  "@crashLogs": {
+    "description": "Diagnostics & Experiments row and dialog title: crashes of earlier runs kept on the device"
+  },
+  "crashLogsNote": "Crashes from earlier runs, kept only on this device. Copy them to send to support.",
+  "@crashLogsNote": {
+    "description": "Crash Logs dialog: under the title"
+  },
+  "crashLogsEmpty": "No crashes recorded on this device.",
+  "@crashLogsEmpty": {
+    "description": "Crash Logs dialog: shown when no crash is kept"
+  },
+  "crashLogsCopied": "Crash logs copied to clipboard",
+  "@crashLogsCopied": {
+    "description": "Toast after copying the crash logs"
+  },
+  "crashLogCore": "Core crash",
+  "@crashLogCore": {
+    "description": "Crash Logs dialog: heading of a crash of the VPN core, which ended the app"
+  },
+  "crashLogTunnel": "Tunnel crash",
+  "@crashLogTunnel": {
+    "description": "Crash Logs dialog: heading of a crash of the iOS or macOS VPN tunnel extension"
+  },
+  "crashLogRecovered": "Core error, app kept running",
+  "@crashLogRecovered": {
+    "description": "Crash Logs dialog: heading of an error the VPN core recovered from without ending the app"
   }
 }

@@ -182,6 +182,17 @@ release then waits (re-run its Play jobs once the review is done), a
 pre-release goes to its testers anyway with a warning, since Play may start
 that review again (`review_guard.mjs`).
 
+`replace_review` (off by default) cancels a review in progress so that this
+version takes its place; the review then starts over, it is never skipped. On
+Google Play that is the app's one review: phone, TV and testing changes in it
+are reviewed again together with this one. On the App Store it withdraws the
+other version of that platform (`apple_withdraw.mjs`), but not an approved
+one, a newer one or a review with other items. On TestFlight it expires the
+older build of the same version and platform that is in review
+(`testflight_review.mjs`), since Apple has no other way to end a beta review:
+nobody can install that build again, the team's own testers included. It
+changes nothing for the other destinations.
+
 The scripts and their tests are in `.github/scripts/stores`. Inputs, logs and
 results are public: versions, tracks, states and notes only.
 
@@ -315,7 +326,10 @@ to rebuild DXcore with `MACOS_MIN_VERSION`. TestFlight upload uses `altool`.
 
 Sets `appBuildType = 'github'` in `lib/core/config/global_vars.dart` (otherwise the
 update button points to the store and analytics report the channel as
-`other`), runs `flutter build windows --release`, then produces:
+`other`), runs `flutter build windows --release` and smoke-tests the result
+(`windows/test/smoke_test.ps1`): a new Windows user with a Cyrillic name
+starts it, offline, and closes it as an update would. A failed check fails
+the job. Then it produces:
 
 - `DefyxVPN-Windows-Portable-x64.zip`
 - `DefyxVPN-Windows-Installer-x64.exe`, built with Inno Setup from
@@ -326,7 +340,8 @@ Artifact: `windows-release`. No provenance attestation.
 
 ### Windows Store (`windows-store.yml`, windows-2022)
 
-Sets `appBuildType = 'microsoftStore'`, builds, and packages
+Sets `appBuildType = 'microsoftStore'`, builds, runs the smoke test of the
+GitHub build, and packages
 `DefyxVPN-Windows-Store-x64.msix` with `msix:build` / `msix:pack` at version
 `<version>.0`. Between the two it patches `AppxManifest.xml` to turn off
 MSIX registry and file-system write virtualisation, so the system-proxy

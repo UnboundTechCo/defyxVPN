@@ -2,8 +2,8 @@
 
 Where crashes are captured, what a report contains, and how to read them.
 Crashlytics covers Android, iOS and macOS. Windows and Linux have no
-Crashlytics; they log locally and, while sharing is on, send analytics
-`exception` events.
+Crashlytics; they log locally and, while sharing is on, send reports to Cloud
+Firestore (`firebase/README.md`).
 
 ## Consent
 
@@ -23,7 +23,8 @@ when the user's choice, or the default for their region, allows it.
 - **Crashes** are recorded either way. Until a user who is asked answers,
   they stay on the device, to be sent on a yes. While sharing is off, they
   are deleted at every start, so turning it back on never sends crashes from
-  a time it was off.
+  a time it was off. A copy stays for the user to read, never to send (Crash
+  logs on the device, below).
 - **Non-fatals** are recorded only while sharing is on:
   - Dart: `CrashReportingService.recordError`
   - Kotlin: `CrashReports.recordNonFatal`
@@ -37,6 +38,23 @@ platform, TV or not, version, channel and whether sharing is on, with no
 identifier. It goes out at most once a day: the day is marked before it's
 sent, so a count the server took but whose answer was lost isn't sent again. The privacy notice says so (`privacyNoticeUsageCount`).
 
+## Crash logs on the device
+
+Settings › Diagnostics & Experiments › Crash Logs shows the crashes of earlier
+runs that `PreviousCrashReports` picked up: the core's fatal Go crashes, the
+iOS/macOS tunnel extension's crashes and, on iOS and macOS, recovered Go
+panics (as their stack). Before a report is sent or dropped,
+`CrashLogArchive` copies it to `<cacheDir>/crash-logs/`, whatever the sharing
+choice. The copy leaves the device only when the user copies it, to send to
+support. The newest 10 of the last 30 days stay, up to 256 KB each, and Clear
+deletes them.
+
+- Until this list existed, a crash file was deleted once reported, so crashes
+  from before it aren't in it.
+- On Windows an upgrade clears the core's cache, and the copies with it.
+- Android's recovered Go panics go to Crashlytics natively (`CrashReports`)
+  and aren't in the list.
+
 ## What is captured
 
 | Source | How | Reported as |
@@ -45,11 +63,12 @@ sent, so a count the server took but whose answer was lost isn't sent again. The
 | Failed image downloads | Same handler; `library == 'image resource service'` | non-fatal (the app keeps running) |
 | Java/Kotlin crashes, ANRs | Crashlytics Android SDK | fatal / ANR |
 | Native crashes on Android (signals in the engine, plugins, the core's non-Go code) | Crashlytics NDK library (`firebase-crashlytics-ndk`). Its handler is installed at start-up, before DXcore loads, so the Go runtime keeps its own faults and forwards only others | fatal, with native frames (addresses: no native symbols are uploaded) |
-| Go crash that kills the process (unrecovered panic, `fatal error:`) | DXcore writes Go's crash output to `<cacheDir>/dxcore-crash.tmp` and moves it to `dxcore-crash.log` on the next `SetCacheDir`. `CoreCrashLog.reportPrevious` (`main.dart`) reports it and deletes the file | fatal `GoCrash`, Go output in the log |
+| Go crash that kills the process (unrecovered panic, `fatal error:`) | DXcore writes Go's crash output to `<cacheDir>/dxcore-crash.tmp` and moves it to `dxcore-crash.log` on the next `SetCacheDir`. `PreviousCrashReports` (`main.dart`) reports it and deletes the file | fatal `GoCrash`, with frames and the reason |
 | ... from the iOS/macOS tunnel extension | Same file: the extension shares the app-group directory | same |
 | Recovered Go panics (DXcore `SafeExec`) | Android: `CrashReports`, native, for the whole process. iOS app and tunnel extension: app-group `go_crashes` list → `AppDelegate.getCrashes` → `vpn.dart` → `recordGoPanic` | non-fatal `GoCrash` / `GoPanic` |
-| Crashes in the iOS/macOS tunnel extension: uncaught Objective-C exceptions, Swift traps (SIGTRAP on arm64, SIGILL on Intel), `abort()` | `TunnelCrashRecorder` (`NSSetUncaughtExceptionHandler`, plus handlers for SIGTRAP, SIGILL, SIGABRT; Go only claims SIGSEGV, SIGBUS, SIGFPE, SIGPIPE and its preemption signal) appends to `<app group>/defyx/tunnel-exception.log`. The handler then restores the default action, so the crash still ends the process with Apple's report. `TunnelCrashLog.reportPrevious` (`main.dart`) reports and deletes the file | fatal `TunnelCrash`, backtrace in the log (addresses: symbolicate with `atos` and the build's dSYM) |
-| Desktop tunnel process dying | `DesktopTunnel._reportUnexpectedEnd`: link dropped without the app ending it; last 60 output lines | fatal; local log + analytics |
+| Crashes in the iOS/macOS tunnel extension: uncaught Objective-C exceptions, Swift traps (SIGTRAP on arm64, SIGILL on Intel), `abort()` | `TunnelCrashRecorder` (`NSSetUncaughtExceptionHandler`, plus handlers for SIGTRAP, SIGILL, SIGABRT; Go only claims SIGSEGV, SIGBUS, SIGFPE, SIGPIPE and its preemption signal) appends to `<app group>/defyx/tunnel-exception.log`. The handler then restores the default action, so the crash still ends the process with Apple's report. `PreviousCrashReports` (`main.dart`) reports and deletes the file | fatal `TunnelCrash`, backtrace in the log (addresses: symbolicate with `atos` and the build's dSYM) |
+| Desktop tunnel process dying | `DesktopTunnel._reportUnexpectedEnd`: link dropped without the app ending it; last 60 output lines | fatal; local log + Firestore |
+| Native crashes on Windows (the runner, plugins, the engine) | Windows itself. Go turns that off for the whole process as `DXcore.dll` starts, so `DXCoreBridge::Load` turns it back on; the smoke test checks it | Windows event log (Application, 1000); Partner Center's health report for the Store version |
 | iOS/macOS native crashes in the app | Crashlytics Apple SDK; dSYMs uploaded | fatal |
 
 Go tracebacks are turned into real frames (`GoTrace` in
@@ -69,13 +88,20 @@ What a core crash file holds, and how it is read:
   dropped those frames, keeping only inlined ones and `created by`.
 - A stack overflow is blamed on the outermost recursive call, so one
   recursion is one issue wherever the stack ran out.
-- The output is logged head first, in lines of at most 12,000 characters
-  and 48,000 in all, without the addresses. On Android Crashlytics cuts a
-  longer line to its last 16 KB, which lost the crashing goroutine.
+- Go's output stays on the device. A report carries the frames (function,
+  file, line) and why the core ended, in the Go runtime's own words
+  (`reportedGoReason`): the signal, the fatal error or the runtime error.
+  The text of any other panic can quote an address or a config, so of that
+  one only `panic` is sent.
+- A signal in C code on goroutine 0, a thread's scheduler, leaves that
+  goroutine without frames. The report then shows what the thread was
+  running. When there are no frames at all, Crashlytics blames
+  `PreviousCrashReports._deliver`; the reason still says what happened.
 - On Android a Go fatal error ends in `abort()`, which the NDK reports as a
   SIGABRT in libgojni.so (or "Missing information" on 32-bit). The same
   crash then comes again as the `GoCrash` on the next start, with the
-  frames.
+  frames, but with that start's app and core version, method and state.
+  After an update that is the new version, which may have fixed the crash.
 - `test/fixtures/go_stack_overflow.txt` is a real Go 1.27 crash file
   (`-trimpath`, `GOTRACEBACK=system`).
 
@@ -114,8 +140,24 @@ What a core crash file holds, and how it is read:
   engine is made (`MainFlutterWindow`, `didInitializeImplicitFlutterEngine`,
   `configureFlutterEngine`). Otherwise Dart can listen first and gets
   `MissingPluginException`.
-- **`ref` after an `await` in widgets.** Read providers before the first
-  await. After it, the widget may be gone.
+- **`ref` or `setState` after an `await` in widgets.** The widget may be
+  gone by then: read providers before the first await, check `mounted`
+  before `setState`, and cancel a timer in `dispose`.
+- **Closing one descriptor from two threads (Android).** A disconnect and
+  Android destroying the service release the tunnel at the same moment. Up
+  to Android 11 that closed the interface twice, and Android 11 ends the
+  process for it (`fdsan`, a SIGABRT in `libc.so`). `TunnelHandle` gives the
+  interface to one caller only.
+- **Errors that aren't exceptions (Android).** Without a working WebView,
+  `androidx.webkit` throws an `ExceptionInInitializerError` and then
+  `NoClassDefFoundError`s. `catch (e: Exception)` misses both; `AppProxy`
+  also catches `LinkageError`.
+- **Quick Settings tile (Android 11 and 12).** `TileService.onBind` throws
+  when System UI has just died. `VpnTileService` answers with no binder, as
+  Android 13 does.
+- **A scroll view inside a `MenuAnchor`.** The menu puts its own scroll
+  controller in place, and a nested scroll view takes the same one unless it
+  says `primary: false`.
 
 ## What a report contains
 
@@ -139,9 +181,13 @@ Log lines (Crashlytics keeps the last 64 KB per session):
 - `method: GOOL`
 - `screen: /settings`
 - `app: paused`
-- Go crash output, for core crashes (head first, in several lines)
 
 While analytics is on, analytics events show up as breadcrumbs too.
+
+After a native crash the app runs on until Crashlytics' handler, a process
+of its own, has started: 1 to 1.5 s on a fast emulator, longer on an old
+phone. Log lines and breadcrumbs can be from after the crash, and the
+report's time is late by as much.
 
 Only the app's own state goes into context. No server addresses, accounts or
 traffic, and no raw core logs. A Premium or Market method's title is the name
@@ -173,6 +219,10 @@ JSON-RPC to it over stdio. Useful calls:
 - `crashlytics_batch_get_events` with each issue's `sampleEvent`, for stack
   traces, keys, logs and breadcrumbs.
 
+`firebase crashlytics:events:list --app <id> --issue-id <id> -o events.json`
+writes the whole events, with every thread and the library of each frame. The
+MCP tools leave those out, and they tell a foreign process from ours.
+
 Every call needs the Firebase app ID (`FIREBASE_*_APP_ID` in `.env`).
 
 ## Repackaged copies
@@ -180,19 +230,42 @@ Every call needs the Firebase app ID (`FIREBASE_*_APP_ID` in `.env`).
 Repackaged copies carry our Firebase settings, so their crashes land in our
 project. `AppIntegrity` (`lib/core/security/app_integrity.dart`) compares
 the Android install's signing certificate with `officialSigners`. For any
-other signer, `TelemetryConsent` keeps Crashlytics and Analytics off,
-deletes stored reports, and neither the notice nor Settings offers the
-choice.
+other signer:
 
-The check is off while `officialSigners` is empty. Fill it with the SHA-256
-of every key we sign with:
+- `TelemetryConsent` keeps Crashlytics and Analytics off, deletes stored
+  reports, and neither the notice nor Settings offers the choice.
+- It connects and stays in the daily count. `UsageCount` sends the
+  certificate's SHA-256, so the admin panel shows how many people use each
+  key (Defyx VPN App → App builds). Stopping copies would hide them: the
+  count only goes out while connected.
+- `CopyWarning` tells its user after connecting that it isn't the original
+  and where that is: on the third day with a connection, then every three
+  days.
+- It gets no in-app update, since Android refuses ours over another signer.
 
-- Play's app signing key: Play Console → Test and release → App integrity →
-  App signing.
+A copy that fakes our certificate or has the check removed gets none of
+this, and counts as ours.
+
+`officialSigners` has the SHA-256 of every key we sign with; an empty list
+turns the check off:
+
+- Play's app signing key: Play Console → Protected with Play → Play app
+  signing → App signing key. Not the upload key, which is the GitHub one.
 - The key of the GitHub and website APKs:
   `apksigner verify --print-certs app-release.apk` or `keytool -list -v`.
 
-Leave none out: an install signed with a missing key loses its reports.
+Leave none out: an install signed with a missing key gets the warning and
+loses its reports. Check the panel before adding or removing one; the
+panel's own list is market-backend's `official-signers.ts`.
+
+defyxAPI's `data/unofficialCopies.json` (on `main`) changes this without a
+release, from the next time the app loads the flowline:
+
+- `"warn": false` turns the warning off, for example while a key of ours is
+  missing above.
+- `"blockedSigners"` lists the SHA-256 of keys whose copies may not connect
+  (`CopyBlock`), for one that proves harmful. Its users see why and where
+  the original is, and are no longer counted. Our own keys can't be blocked.
 
 ## Known noise
 
@@ -204,3 +277,8 @@ These issues are not from this app's code:
   re-signed copy.
 - `Could not find 'libflutter.so'`: an install without its native libraries
   (a sideloaded base APK).
+- Memory faults in the Go runtime on 64-bit phones (`runtime.stackpoolalloc`,
+  `runtime.stackcache_clear`), at start-up and again and again: the app runs
+  inside a virtual phone. The threads show a foreign `libvlitecore64.so`, or
+  `libGLES_mali.so` on a model that has a Snapdragon chip.
+- `libGLESv2_enc.so`: the Android emulator, whatever phone it claims to be.

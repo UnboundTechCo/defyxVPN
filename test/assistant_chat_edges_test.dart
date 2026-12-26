@@ -1,4 +1,4 @@
-// The chat card's edges (Figma): one chevron, at the top start corner, and
+// The chat card's edges (Figma): one chevron, at the top end corner, and
 // under the text field "AI Answers can be wrong!" with an underlined
 // "More details" that has no icon.
 
@@ -36,11 +36,13 @@ void main() {
     expect(_chevrons, findsNothing);
   });
 
-  for (final (direction, atStart) in [
-    (TextDirection.ltr, 'left'),
-    (TextDirection.rtl, 'right'),
+  for (final (direction, side) in [
+    (TextDirection.ltr, 'right'),
+    (TextDirection.rtl, 'left'),
   ]) {
-    testWidgets('the close chevron sits at the $atStart', (tester) async {
+    testWidgets('the close chevron sits at the $side in ${direction.name}', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(393, 852);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -59,8 +61,8 @@ void main() {
       );
       final x = tester.getCenter(_close).dx;
       direction == TextDirection.ltr
-          ? expect(x, lessThan(393 / 3))
-          : expect(x, greaterThan(393 * 2 / 3));
+          ? expect(x, greaterThan(393 * 2 / 3))
+          : expect(x, lessThan(393 / 3));
     });
   }
 

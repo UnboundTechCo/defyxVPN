@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/security/app_integrity.dart';
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
+import 'package:defyx_vpn/core/telemetry/crash/crash_log_archive.dart';
 import 'package:defyx_vpn/core/telemetry/crash/crash_report_text.dart';
 import 'package:defyx_vpn/core/telemetry/crash/desktop/crash_frames.dart';
 import 'package:defyx_vpn/core/telemetry/crash/desktop/crash_ids.dart';
@@ -12,6 +13,7 @@ import 'package:defyx_vpn/core/telemetry/crash/desktop/crash_kinds.dart';
 import 'package:defyx_vpn/core/telemetry/crash/desktop/desktop_crash_reporter.dart';
 import 'package:defyx_vpn/core/telemetry/crash/desktop_error_logger.dart';
 import 'package:defyx_vpn/core/telemetry/crash/go_crash.dart';
+import 'package:defyx_vpn/core/telemetry/crash/go_crash_reason.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 /// Reads reports from earlier runs and from the Apple packet tunnel. Each
@@ -35,6 +37,7 @@ class PreviousCrashReports {
 
   Future<void> start(String cacheDir) async {
     _cacheDir = cacheDir;
+    CrashLogArchive.instance.useCacheDir(cacheDir);
     _timer?.cancel();
     if (cacheDir.isEmpty) return;
     _timer = Timer.periodic(const Duration(seconds: 15), (_) => poll());
@@ -104,6 +107,13 @@ class PreviousCrashReports {
   }) async {
     try {
       final modified = await file.lastModified();
+      // The user can read it in Diagnostics & Experiments, sent or not.
+      await CrashLogArchive.instance.keep(
+        file,
+        id: id,
+        kind: CrashLogKind.of(recovered: recovered, tunnel: tunnelException),
+        at: modified,
+      );
       if (!AppIntegrity.isOfficial ||
           (TelemetryConsent.isDecided && !TelemetryConsent.isGranted) ||
           DateTime.now().difference(modified) > _retention) {
@@ -131,19 +141,20 @@ class PreviousCrashReports {
         await file.delete();
         return;
       }
-      final stack = tunnelException
-          ? StackTrace.empty
-          : GoTrace.parse(report?.stack ?? text).stackTrace;
+      final trace = tunnelException
+          ? null
+          : GoTrace.parse(report?.stack ?? text);
+      final stack = trace?.stackTrace ?? StackTrace.empty;
       final reason = recovered
           ? 'Go runtime panic recovered'
           : tunnelException
           ? 'The tunnel extension crashed in an earlier run'
           : 'DXcore crashed in an earlier run';
-      final summary = tunnelException
+      final summary = trace == null
           ? tunnelCrashSummary(text)
           : recovered
           ? 'Go panic recovered'
-          : 'Fatal Go crash';
+          : 'Fatal Go crash: ${reportedGoReason(trace.summary)}';
 
       if (!TelemetryConsent.isGranted) return;
       if (Platform.isWindows || Platform.isLinux) {

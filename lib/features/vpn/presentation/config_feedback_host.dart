@@ -10,22 +10,29 @@ import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dar
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/widgets/defyx_toast.dart';
 import 'package:defyx_vpn/shared/widgets/toast_util.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:toastification/toastification.dart';
 
 /// Runs [ConfigFeedback] while the main screen is up: it follows the
-/// connection and the configuration's label, and asks with the app's
-/// toast. An answer is sent as the `config_feedback` analytics event, so
-/// only with the user's consent. Draws nothing.
+/// connection and the configuration's label, and asks with the app's toast
+/// (Figma "NavMenu v2 - Toast with Feedback"), never while an ad shows. An
+/// answer is sent as the `config_feedback` analytics event, so only with
+/// the user's consent. Draws nothing.
 class ConfigFeedbackHost extends ConsumerStatefulWidget {
-  const ConfigFeedbackHost({super.key, this.analytics});
+  const ConfigFeedbackHost({super.key, this.adShowing = false, this.analytics});
+
+  /// Whether the main screen shows an ad: the question waits until it's gone.
+  final bool adShowing;
 
   /// Gets the answer; the app's own statistics when null.
   final FirebaseAnalyticsService? analytics;
 
   /// How long the question stays when nothing takes it away.
   static const showFor = Duration(seconds: 5);
+
+  static const likeColor = Color(0xFF8FFFDF);
+  static const dislikeColor = Color(0xFFFFD3D3);
 
   @override
   ConsumerState<ConfigFeedbackHost> createState() => _ConfigFeedbackHostState();
@@ -59,22 +66,38 @@ class _ConfigFeedbackHostState extends ConsumerState<ConfigFeedbackHost> {
       duration: ConfigFeedbackHost.showFor,
       actions: [
         DefyxToastAction(
-          label: l10n.configFeedbackLike,
-          onTap: () => answer(true),
+          label: l10n.configFeedbackDislike,
+          icon: 'assets/icons/thumb_down.svg',
+          color: ConfigFeedbackHost.dislikeColor,
+          onTap: () => answer(false),
         ),
         DefyxToastAction(
-          label: l10n.configFeedbackDislike,
-          color: DefyxToast.secondaryActionColor,
-          onTap: () => answer(false),
+          label: l10n.configFeedbackLike,
+          icon: 'assets/icons/thumb_up.svg',
+          color: ConfigFeedbackHost.likeColor,
+          onTap: () => answer(true),
         ),
       ],
     );
     return _ToastPrompt(item);
   }
 
+  // No toast may come up while the screen builds: the question waits until
+  // it is built.
+  void _updateAdLater() => Future.microtask(() {
+    if (mounted) _feedback.updateAd(showing: widget.adShowing);
+  });
+
+  @override
+  void didUpdateWidget(ConfigFeedbackHost oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.adShowing != widget.adShowing) _updateAdLater();
+  }
+
   @override
   void initState() {
     super.initState();
+    _feedback.updateAd(showing: widget.adShowing);
     ref.listenManual(connectionStateProvider, (_, _) => _update());
     ref.listenManual(groupStateProvider, (_, _) => _update());
     ref.listenManual(configFeedbackSettingProvider, (_, on) {

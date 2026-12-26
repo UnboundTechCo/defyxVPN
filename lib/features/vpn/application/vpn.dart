@@ -71,6 +71,7 @@ class VPN {
   bool _initialized = false;
   StreamSubscription<String>? _vpnSub;
   StreamSubscription<Map<dynamic, dynamic>>? _crashSub;
+  ProviderSubscription<ConnectionStatus>? _statusSub;
 
   void _init(ProviderContainer container) {
     if (_initialized) return;
@@ -92,6 +93,13 @@ class VPN {
         .setTimezone(offsetInHours.toString())
         .catchError((Object e) => AppLog.error('setTimezone failed: $e'));
     _vpnSub = vpnUpdates.listen(_updates.add);
+    // No method changes its place under a connection, only once it ended.
+    _statusSub = container.listen(
+      connectionStateProvider.select((state) => state.status),
+      (_, status) {
+        if (!status.isVpnRunning) _vpn.settings.putBestFirst();
+      },
+    );
 
     // Android records these natively and forwards them for the in-app log.
     // The Apple app and extension leave reports in a shared spool instead.
@@ -106,8 +114,10 @@ class VPN {
   void dispose() {
     _vpnSub?.cancel();
     _crashSub?.cancel();
+    _statusSub?.close();
     _vpnSub = null;
     _crashSub = null;
+    _statusSub = null;
   }
 
   void _loadChangeRootListener() {

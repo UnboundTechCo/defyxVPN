@@ -1,4 +1,4 @@
-// The Defyx Assistant's look: liquid-glass button with its hint above it,
+// The Defyx Assistant's look: liquid-glass button with its hint beside it,
 // the send button as tall as the text field, and its switches in Settings
 // mirrored in Persian.
 
@@ -24,8 +24,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('the button is liquid glass; its hint sits above it, clear '
-      'of it', (tester) async {
+  testWidgets('the button is liquid glass; its hint rests a corner on its '
+      'shoulder, clear of the sparkle', (tester) async {
     await pumpAssistantLayer(tester, home: ValueNotifier(true));
     await tester.pump(const Duration(milliseconds: 1500));
     await tester.pumpAndSettle();
@@ -38,8 +38,8 @@ void main() {
     );
     final hint = tester.getRect(assistantHint);
     final button = tester.getRect(assistantButton);
-    expect(hint.bottom, lessThanOrEqualTo(button.top));
-    expect(hint.right, closeTo(button.right, 1));
+    expect(hint.bottom, inExclusiveRange(button.top, button.center.dy - 11));
+    expect(hint.right, inExclusiveRange(button.left, button.center.dx - 11));
     await tester.pump(const Duration(seconds: 6));
     await tester.pumpAndSettle();
   });

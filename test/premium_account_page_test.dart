@@ -1,5 +1,5 @@
-// The account page: sign-out asked in a toast, and Delete account at the
-// foot.
+// The account page: a guest account named in bold, sign-out asked in a
+// toast, and Delete account at the foot.
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/account_confirm_dialogs.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_logged_in.dart';
@@ -24,13 +24,67 @@ void main() {
     return AppLocalizations.of(tester.element(find.byType(PremiumLoggedIn)));
   }
 
-  testWidgets('Delete account is grey, at the foot of the page', (
+  for (final (language, line, bold) in [
+    (
+      'en',
+      'You are currently signed in with a guest account.',
+      'guest account',
+    ),
+    ('fa', 'الان با حساب مهمان وارد شدی.', 'حساب مهمان'),
+    (
+      'ru',
+      'Вы в настоящее время вошли в систему с гостевой учётной записью.',
+      'гостевой учётной записью',
+    ),
+    ('zh', '您当前使用访客账户登录。', '访客账户'),
+  ]) {
+    testWidgets('a guest account is named in bold, $language', (tester) async {
+      await pumpPremiumPage(
+        tester,
+        Consumer(
+          builder: (_, ref, _) =>
+              PremiumLoggedIn(ref: ref, email: '', isGuest: true),
+        ),
+        locale: Locale(language),
+      );
+      final text = tester.widget<Text>(find.text(line)).textSpan! as TextSpan;
+      final heavy = [
+        for (final span in text.children!.cast<TextSpan>())
+          if (span.style?.fontWeight == FontWeight.w700) span.text,
+      ];
+      expect(heavy, [bold]);
+    });
+  }
+
+  testWidgets('Delete account is a grey outline, at the foot of the page', (
     tester,
   ) async {
     final l10n = await open(tester);
     final link = find.text(l10n.deleteAccount.toUpperCase());
-    expect(tester.getBottomLeft(link).dy, greaterThan(800));
-    expect(tester.widget<Text>(link).style!.color, const Color(0xFF8E8E93));
+    final button = find.ancestor(
+      of: link,
+      matching: find.byType(OutlinedButton),
+    );
+    expect(tester.getBottomLeft(button).dy, greaterThan(800));
+    final style = tester.widget<OutlinedButton>(button).style!;
+    const grey = Color(0xFF7F7F7F);
+    expect(style.foregroundColor!.resolve({}), grey);
+    expect(style.side!.resolve({})!.color, grey);
+  });
+
+  testWidgets('with large text, Sign out moves to its own line', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final l10n = await open(tester);
+    final ask = find.text(l10n.planningToExit.toUpperCase());
+    final signOut = find.text(l10n.signOut.toUpperCase());
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getTopLeft(signOut).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(ask).dy),
+    );
   });
 
   testWidgets('signing out asks in a toast, and says nothing after', (

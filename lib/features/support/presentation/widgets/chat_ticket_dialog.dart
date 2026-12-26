@@ -8,11 +8,18 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// "Open a ticket?" with the choice to attach the app's logs (cleaned on the
 /// device). Null when the user cancels, else whether to attach them.
-Future<bool?> askTicketLogs(BuildContext context) =>
-    showDialog<bool>(context: context, builder: (_) => const _TicketDialog());
+/// [waits]: the ticket takes the question as it is, then the user waits for
+/// the answer; else it opens a conversation.
+Future<bool?> askTicketLogs(BuildContext context, {bool waits = false}) =>
+    showDialog<bool>(
+      context: context,
+      builder: (_) => _TicketDialog(waits: waits),
+    );
 
 class _TicketDialog extends StatefulWidget {
-  const _TicketDialog();
+  const _TicketDialog({required this.waits});
+
+  final bool waits;
 
   @override
   State<_TicketDialog> createState() => _TicketDialogState();
@@ -39,7 +46,12 @@ class _TicketDialogState extends State<_TicketDialog> {
         children: [
           Text(l10n.assistantTicketTitle, style: text(17.sp, FontWeight.w600)),
           SizedBox(height: 8.h),
-          Text(l10n.assistantTicketBody, style: text(15.sp, FontWeight.w400)),
+          Text(
+            widget.waits
+                ? l10n.supportFormTicketBody
+                : l10n.assistantTicketBody,
+            style: text(15.sp, FontWeight.w400),
+          ),
           SizedBox(height: 12.h),
           _CheckRow(
             label: l10n.assistantAttachLogs,
@@ -50,7 +62,9 @@ class _TicketDialogState extends State<_TicketDialog> {
           SizedBox(height: 20.h),
           AppButton(
             key: const ValueKey('chat-ticket-confirm'),
-            label: l10n.assistantTicketConfirm,
+            label: widget.waits
+                ? l10n.supportFormTicketSend
+                : l10n.assistantTicketConfirm,
             onPressed: () => Navigator.of(context).pop(_attachLogs),
           ),
           SizedBox(height: 8.h),

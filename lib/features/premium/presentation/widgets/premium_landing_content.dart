@@ -1,4 +1,5 @@
 import 'package:defyx_vpn/core/config/app_features.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/motion/premium_entrance.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_landing_parts.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -7,7 +8,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 /// What the Premium page says, top to bottom (Figma "NavMenu v2 -
 /// Premium"): the × and the title, the lock, "UNLOCK / More Possibilities",
 /// the description and the features. With [hasPremium] it says that Premium
-/// is active instead. It scrolls under the pinned button.
+/// is active instead. It scrolls under the pinned button. When the page
+/// opens the lock grows into place and the words rise in, one after another.
 class PremiumLandingContent extends StatelessWidget {
   const PremiumLandingContent({
     super.key,
@@ -64,36 +66,49 @@ class PremiumLandingContent extends StatelessWidget {
         ),
         SizedBox(height: 27.h),
         // The picture has room around the lock, which shows about 190 tall.
-        Center(
-          child: SizedBox(
-            height: 256.h,
-            child: Image.asset(
-              lockImagePath,
-              fit: BoxFit.contain,
-              cacheHeight: decodeHeight(
-                256.h * MediaQuery.devicePixelRatioOf(context),
+        PremiumEntrance(
+          rise: 0,
+          scale: 0.88,
+          child: Center(
+            child: SizedBox(
+              height: 256.h,
+              child: Image.asset(
+                lockImagePath,
+                fit: BoxFit.contain,
+                cacheHeight: decodeHeight(
+                  256.h * MediaQuery.devicePixelRatioOf(context),
+                ),
               ),
             ),
           ),
         ),
         SizedBox(height: 45.h),
-        Text(
-          hasPremium
-              ? l10n.premiumLandingHeadlineActive
-              : l10n.premiumLandingHeadline,
-          style: headline(_headlineColor, FontWeight.w700),
+        PremiumEntrance(
+          order: 1,
+          child: Text(
+            hasPremium
+                ? l10n.premiumLandingHeadlineActive
+                : l10n.premiumLandingHeadline,
+            style: headline(_headlineColor, FontWeight.w700),
+          ),
         ),
-        Text(
-          l10n.premiumLandingSubheadline,
-          style: headline(Colors.white, FontWeight.w300),
+        PremiumEntrance(
+          order: 2,
+          child: Text(
+            l10n.premiumLandingSubheadline,
+            style: headline(Colors.white, FontWeight.w300),
+          ),
         ),
         SizedBox(height: 14.h),
-        Text(
-          _description(l10n),
-          style: TextStyle(
-            color: _descriptionColor,
-            fontSize: 16.sp,
-            height: 1.35,
+        PremiumEntrance(
+          order: 3,
+          child: Text(
+            _description(l10n),
+            style: TextStyle(
+              color: _descriptionColor,
+              fontSize: 16.sp,
+              height: 1.35,
+            ),
           ),
         ),
         SizedBox(height: 22.h),
@@ -101,7 +116,12 @@ class PremiumLandingContent extends StatelessWidget {
           spacing: 10.w,
           runSpacing: 10.h,
           children: [
-            for (final feature in features) PremiumFeatureBadge(label: feature),
+            for (final (i, feature) in features.indexed)
+              PremiumEntrance(
+                order: 4 + i,
+                rise: 8,
+                child: PremiumFeatureBadge(label: feature),
+              ),
           ],
         ),
       ],

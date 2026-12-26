@@ -1,6 +1,14 @@
 const String connectionStateKey = 'connectionState';
 const String flowLineKey = 'flowLine';
 const String apiVersionParametersKey = 'api_version_parameters';
+
+/// In [apiVersionParametersKey]: true while the flowline turns the warning
+/// in repackaged copies of the app off (CopyWarning).
+const String copyWarningOffField = 'copyWarningOff';
+
+/// In [apiVersionParametersKey]: true while the flowline names the key this
+/// copy of the app is signed with (CopyBlock).
+const String copyBlockedField = 'copyBlocked';
 const String apiVersionForceKey = 'force_update';
 const String apiAvertiseKey = 'api_advertise';
 const String apiTipsKey = 'api_tips';

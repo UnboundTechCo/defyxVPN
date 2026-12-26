@@ -6,65 +6,41 @@ import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart
 import 'package:defyx_vpn/features/premium/application/session_dio.dart';
 import 'package:defyx_vpn/features/premium/application/session_tokens_provider.dart';
 import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
-import 'package:defyx_vpn/features/support/application/chat_poll.dart';
 import 'package:defyx_vpn/features/support/application/assistant_preferences_provider.dart';
+import 'package:defyx_vpn/features/support/application/chat_poll.dart';
+import 'package:defyx_vpn/features/support/application/chat_view.dart';
 import 'package:defyx_vpn/features/support/data/assistant_chat_api.dart';
 import 'package:defyx_vpn/features/support/data/chat_device_reader.dart';
 import 'package:defyx_vpn/features/support/domain/assistant_chat.dart';
 import 'package:defyx_vpn/features/support/domain/chat_device.dart';
 import 'package:defyx_vpn/features/support/domain/log_cleaner.dart';
-import 'package:flutter/foundation.dart';
+import 'package:defyx_vpn/features/support/domain/support_draft.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// This device as the chat tells the assistant, read once per run.
 final chatDeviceProvider = FutureProvider<ChatDevice>((_) => readChatDevice());
 
-/// The chat API for the signed-in customer; null while nobody is signed in.
-/// Rebuilt with the premium service, which signing in or out renews; its
-/// requests take the session's access token, kept fresh, as the service's do.
-final assistantChatApiProvider = FutureProvider.autoDispose<AssistantChatApi?>((
-  ref,
-) async {
+/// A client for the signed-in customer's support requests; null while nobody
+/// is signed in. Rebuilt with the premium service, which signing in or out
+/// renews; its requests take the session's access token, kept fresh, as the
+/// service's do.
+final supportClientProvider = FutureProvider.autoDispose<Dio?>((ref) async {
   final service = await ref.watch(premiumApiServiceProvider.future);
   final tokens = ref.read(sessionTokensProvider);
   if ((await tokens.accessToken()).isEmpty) return null;
-  final device = await ref.watch(chatDeviceProvider.future);
-  return HttpAssistantChatApi(
-    sessionDio(HttpAssistantChatApi.options(service.baseUrl), tokens),
-    device: device,
-  );
+  return sessionDio(HttpAssistantChatApi.options(service.baseUrl), tokens);
 });
 
-/// The chat on screen, and the messages still on their way to the server.
-@immutable
-class ChatView {
-  const ChatView({
-    required this.chat,
-    this.outbox = const [],
-    this.acting = false,
-  });
-
-  final AssistantChat chat;
-
-  /// Sent, not yet stored: shown as the user's messages, greyed.
-  final List<String> outbox;
-
-  /// A button's request (feedback, ticket) is under way.
-  final bool acting;
-
-  /// Whether a new message may go now: not while the assistant answers.
-  bool get canSend => !chat.waiting && outbox.isEmpty;
-
-  ChatView copyWith({
-    AssistantChat? chat,
-    List<String>? outbox,
-    bool? acting,
-  }) => ChatView(
-    chat: chat ?? this.chat,
-    outbox: outbox ?? this.outbox,
-    acting: acting ?? this.acting,
-  );
-}
+/// The chat API for the signed-in customer; null while nobody is signed in.
+final assistantChatApiProvider = FutureProvider.autoDispose<AssistantChatApi?>((
+  ref,
+) async {
+  final client = await ref.watch(supportClientProvider.future);
+  if (client == null) return null;
+  final device = await ref.watch(chatDeviceProvider.future);
+  return HttpAssistantChatApi(client, device: device);
+});
 
 /// Null while nobody is signed in: the screen signs in the device's guest.
 final assistantChatProvider =
@@ -77,9 +53,17 @@ class AssistantChatNotifier extends AutoDisposeAsyncNotifier<ChatView?> {
   Timer? _poll;
   AssistantChatApi? _api;
 
+  /// False once the chat is closed: an answer still on its way then changes
+  /// nothing here, but the message was sent.
+  var _live = true;
+
   @override
   Future<ChatView?> build() async {
-    ref.onDispose(() => _poll?.cancel());
+    _live = true;
+    ref.onDispose(() {
+      _live = false;
+      _poll?.cancel();
+    });
     final api = await ref.watch(assistantChatApiProvider.future);
     _api = api;
     if (api == null) return null;
@@ -89,8 +73,13 @@ class AssistantChatNotifier extends AutoDisposeAsyncNotifier<ChatView?> {
   }
 
   /// Sends [text]; returns why it failed, or null. A message refused because
-  /// the chat was switched off meanwhile turns the chat off.
-  Future<ApiException?> send(String text) async {
+  /// the chat was switched off meanwhile turns the chat off. [requestId]:
+  /// the same when a message is sent again; [form]: what was picked first.
+  Future<ApiException?> send(
+    String text, {
+    String? requestId,
+    ChatForm? form,
+  }) async {
     final api = _api;
     final view = state.value;
     final message = text.trim();
@@ -98,9 +87,10 @@ class AssistantChatNotifier extends AutoDisposeAsyncNotifier<ChatView?> {
     _update((v) => v.copyWith(outbox: [...v.outbox, message]));
     try {
       final chat = await api.send(
-        newRequestId(),
+        requestId ?? newRequestId(),
         message,
         preferences: ref.read(assistantPreferencesProvider),
+        form: form,
       );
       _update(
         (v) => v.copyWith(chat: chat, outbox: _without(v.outbox, message)),
@@ -122,10 +112,18 @@ class AssistantChatNotifier extends AutoDisposeAsyncNotifier<ChatView?> {
       _act((api) => api.feedback(messageId, solved: true));
 
   /// With [attachLogs], the app's logs go along, cleaned on the device.
-  Future<ApiException?> openTicket(int? messageId, {bool attachLogs = false}) {
+  /// [waits]: the ticket follows the support form's turns.
+  Future<ApiException?> openTicket(
+    int? messageId, {
+    bool attachLogs = false,
+    bool waits = false,
+  }) {
     final logs = attachLogs ? cleanLogs(Log().getLogs()) : null;
-    return _act((api) => api.openTicket(messageId, logs: logs));
+    return _act((api) => api.openTicket(messageId, logs: logs, waits: waits));
   }
+
+  /// Reads the chat again now, after something else changed it.
+  Future<ApiException?> refresh() => _act((api) => api.load());
 
   Future<ApiException?> _act(
     Future<AssistantChat> Function(AssistantChatApi api) request,
@@ -147,7 +145,7 @@ class AssistantChatNotifier extends AutoDisposeAsyncNotifier<ChatView?> {
   /// The next silent reload. A failed one keeps what is shown.
   void _schedule(AssistantChat chat) {
     _poll?.cancel();
-    if (!chat.enabled) return;
+    if (!_live || !chat.enabled) return;
     _poll = Timer(chatPollAfter(chat), () async {
       final api = _api;
       if (api == null) return;
@@ -156,12 +154,13 @@ class AssistantChatNotifier extends AutoDisposeAsyncNotifier<ChatView?> {
         _update((v) => v.copyWith(chat: fresh));
         _schedule(fresh);
       } on ApiException {
-        _schedule(state.value?.chat ?? chat);
+        if (_live) _schedule(state.value?.chat ?? chat);
       }
     });
   }
 
   void _update(ChatView Function(ChatView view) change) {
+    if (!_live) return;
     final view = state.value;
     if (view != null) state = AsyncData(change(view));
   }
@@ -175,6 +174,5 @@ class AssistantChatNotifier extends AutoDisposeAsyncNotifier<ChatView?> {
 final _random = Random.secure();
 
 /// A new id for a message, so a retried send is stored once.
-@visibleForTesting
 String newRequestId() =>
     '${DateTime.now().microsecondsSinceEpoch}-${_random.nextInt(1 << 32)}';

@@ -294,18 +294,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get splitTunnelTabCountry => '国家';
 
   @override
-  String get splitTunnelGeoSitesNote => '选择你的国家，该国的网站将不经过 VPN 打开。';
-
-  @override
-  String get splitTunnelGeoSitesExcludeOnly =>
-      '你所在国家的网站仅在“排除所选”模式下不经过 VPN。选择国家后会自动切换到该模式。';
-
-  @override
-  String splitTunnelGeoSitesCount(int count) {
-    return '$count 个网站';
-  }
-
-  @override
   String get splitTunnelGeoSitesEmpty => '未找到国家';
 
   @override
@@ -459,7 +447,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get signedInAs => '您当前登录所用的邮箱地址为';
 
   @override
-  String get signedInAsGuest => '您当前使用访客账户登录。';
+  String signedInAsGuest(String account) {
+    return '您当前使用$account登录。';
+  }
+
+  @override
+  String get guestAccount => '访客账户';
 
   @override
   String get premiumImportDescription =>
@@ -545,6 +538,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tvMoveModeHint => '▲ ▼ 移动 · OK 完成';
 
   @override
+  String get channelInviteTitle => '加入我们的 Telegram 频道';
+
+  @override
+  String get channelInviteMessage =>
+      '我们会在频道发布新版本、网络状况和使用技巧（英文）。这是 Defyx 的官方频道，你随时知道从哪里获取正版应用。';
+
+  @override
+  String get channelInviteOpen => '打开频道';
+
+  @override
+  String get channelInviteDismiss => '不用了';
+
+  @override
   String get privateDnsTitle => '已开启私人 DNS';
 
   @override
@@ -557,6 +563,40 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get privateDnsDismiss => '以后再说';
+
+  @override
+  String get unofficialCopyTitle => '这不是 Defyx 官方应用';
+
+  @override
+  String get unofficialCopyMessage =>
+      '此副本不是我们制作的，我们无法得知其中被更改了什么，也不知道它是否安全。官方版本完全免费。';
+
+  @override
+  String get unofficialCopyBlocked => '此副本不安全，因此我们已阻止它连接。官方版本完全免费。';
+
+  @override
+  String get unofficialCopyFromGithub => '通过 GitHub：';
+
+  @override
+  String get unofficialCopyGithubSteps => '请先下载文件，再删除此副本，然后打开该文件。';
+
+  @override
+  String get unofficialCopyFromPlay => '通过 Google Play：';
+
+  @override
+  String get unofficialCopyPlaySteps => '请先删除此副本，再安装 Defyx。';
+
+  @override
+  String get unofficialCopyDownload => '从 GitHub 下载';
+
+  @override
+  String get unofficialCopyOpenPlay => '打开 Google Play';
+
+  @override
+  String get unofficialCopyLater => '以后再说';
+
+  @override
+  String get unofficialCopyDismiss => '关闭';
 
   @override
   String get marketplaceInfoDescription => '此高级订阅直接购自 Defyx。';
@@ -635,7 +675,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get privacyNoticeUsageCount =>
-      '连接期间，应用每天会向 DefyxVPN 的服务器发送一次匿名计数：平台及是否为电视、应用版本、您获取应用的渠道，以及您是否发送使用统计。不会保存任何标识符、账户或 IP 地址，这只是让我们了解有多少人在使用 DefyxVPN。';
+      '连接期间，应用每天会向 DefyxVPN 的服务器发送一次匿名计数：平台及是否为电视、应用版本、您获取应用的渠道、应用的签名密钥（仅 Android），以及您是否发送使用统计。不会保存任何标识符、账户或 IP 地址，这只是让我们了解有多少人在使用 DefyxVPN，以及哪些安装包是我们发布的。';
 
   @override
   String get privacyNoticeOwnTraffic =>
@@ -680,6 +720,32 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String creditsPrice(String price) {
     return '$price 点数';
+  }
+
+  @override
+  String creditsPriceRange(String min, String max) {
+    return '$min–$max 点数';
+  }
+
+  @override
+  String get premiumChooseDevices => '需要几台设备？';
+
+  @override
+  String premiumDeviceCount(int count) {
+    return '$count 台设备';
+  }
+
+  @override
+  String premiumDataVolume(String gb) {
+    return '$gb GB';
+  }
+
+  @override
+  String get premiumUnlimitedData => '无限流量';
+
+  @override
+  String premiumDeviceOption(String devices, String volume) {
+    return '$devices，$volume';
   }
 
   @override
@@ -780,6 +846,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsMethodsSubscription => '订阅';
+
+  @override
+  String get settingsMethodsBestFirst => '按最佳连接排序';
 
   @override
   String get premiumLandingHeadline => '解锁';
@@ -1269,7 +1338,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get networkStatusOffline => '没有网络连接，请检查 Wi-Fi 或移动数据。';
 
   @override
-  String get configFeedbackQuestion => '这个连接用起来怎么样？';
+  String get configFeedbackQuestion => '您的连接质量如何？';
 
   @override
   String get configFeedbackLike => '喜欢';
@@ -1284,11 +1353,146 @@ class AppLocalizationsZh extends AppLocalizations {
   String get slowConnectionOffer => '当前连接较慢。试试下一个配置，可能会更快。';
 
   @override
+  String get failingConnectionOffer => '已连接，但应用收不到响应。试试下一个配置。';
+
+  @override
   String get deadConnectionOffer => '当前连接已失效。试试下一个配置。';
+
+  @override
+  String get slowConnectionAgain => '当前连接较慢。重新连接可能会改善。';
+
+  @override
+  String get failingConnectionAgain => '已连接，但应用收不到响应。重新连接可能会解决。';
+
+  @override
+  String get deadConnectionAgain => '当前连接已失效。请重新连接。';
 
   @override
   String get slowConnectionNext => '下一个配置';
 
   @override
+  String get connectAgain => '重新连接';
+
+  @override
   String get slowConnectionNotNow => '以后再说';
+
+  @override
+  String vpnNoticeConnected(String method) {
+    return '已通过 $method 连接';
+  }
+
+  @override
+  String get vpnNoticeFailed => '连接失败';
+
+  @override
+  String get vpnNoticeNothingConnected => '没有配置能连接成功。请打开 Defyx 重试。';
+
+  @override
+  String get vpnNoticeAlerts => '连接问题';
+
+  @override
+  String get supportFormGreeting => '请把所有内容写在一条消息里，点击“发送”，然后等待回复。无需再次发消息。';
+
+  @override
+  String get supportFormSteps => '流程说明';
+
+  @override
+  String get supportFormStepWrite => '写清所有情况';
+
+  @override
+  String get supportFormStepSend => '点击“发送”';
+
+  @override
+  String get supportFormStepWait => '等待回复';
+
+  @override
+  String get supportFormStepWaitSupport => '等待客服回复';
+
+  @override
+  String get supportFormTopic => '是关于什么的问题？';
+
+  @override
+  String get supportFormSkip => '跳过';
+
+  @override
+  String get supportFormHints => '这些信息很有帮助：';
+
+  @override
+  String get supportFormHintWhat => '发生了什么？从什么时候开始？';
+
+  @override
+  String get supportFormHintError => '如有报错，请写出完整的错误文字';
+
+  @override
+  String get supportFormHintTried => '您已经试过哪些方法？';
+
+  @override
+  String get supportFormMessage => '请在这里写清所有情况…';
+
+  @override
+  String get supportFormNotSent => '尚未发送。请补充遗漏的内容，然后点击“发送”。';
+
+  @override
+  String get supportFormTooShort => '请再多写一点：发生了什么？从什么时候开始？';
+
+  @override
+  String get supportFormQuestionSent => '✅ 问题已发送。回复会显示在这里，无需再次发消息。';
+
+  @override
+  String get supportFormFollowUp => '还有要补充的吗？请写在一条消息里，然后点击“发送”。';
+
+  @override
+  String get supportFormNewQuestion => '新问题';
+
+  @override
+  String get supportFormForgot => '我还有遗漏';
+
+  @override
+  String get supportFormForgotPrompt => '遗漏了什么？请写在一条消息里，然后点击“发送”。只能补充一次。';
+
+  @override
+  String supportFormWaiting(int id) {
+    return '工单 #$id 正在由客服处理。请等待回复，回复会显示在这里，无需再次发消息。';
+  }
+
+  @override
+  String supportFormAnswered(int id) {
+    return '客服已回复工单 #$id。';
+  }
+
+  @override
+  String get supportFormReplyPrompt => '还需要帮助？请把所有内容写在一条消息里，然后点击“发送”，等待客服回复。';
+
+  @override
+  String get supportFormHeldBack => '未发送。您的工单正在由客服处理，请等待回复。';
+
+  @override
+  String get supportFormClosed => '该工单已关闭。如仍需帮助，请提出新问题。';
+
+  @override
+  String get supportFormTicketBody => '您的问题会原样提交给支持团队。之后请在这里等待回复，无需再次发消息。';
+
+  @override
+  String get supportFormTicketSend => '提交工单';
+
+  @override
+  String get crashLogs => '崩溃日志';
+
+  @override
+  String get crashLogsNote => '之前运行时的崩溃，仅保存在此设备上。复制后可发送给客服。';
+
+  @override
+  String get crashLogsEmpty => '此设备上没有记录到崩溃。';
+
+  @override
+  String get crashLogsCopied => '崩溃日志已复制到剪贴板';
+
+  @override
+  String get crashLogCore => '核心崩溃';
+
+  @override
+  String get crashLogTunnel => '隧道崩溃';
+
+  @override
+  String get crashLogRecovered => '核心错误，应用未退出';
 }

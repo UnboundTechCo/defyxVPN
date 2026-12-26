@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:defyx_vpn/core/config/global_vars.dart';
+import 'package:defyx_vpn/core/security/app_integrity.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_interface.dart';
 import 'package:defyx_vpn/features/app_update/application/app_updater.dart';
 import 'package:defyx_vpn/features/app_update/data/android_apk_installer.dart';
@@ -21,7 +22,8 @@ import 'package:url_launcher/url_launcher.dart';
 /// The updater for the store this build was made for: Google Play builds
 /// use Play's flow; the GitHub APK, Windows installer and AppImage download
 /// and install themselves; every other build opens its store or download
-/// page. [beforeInstall] runs before a desktop installer replaces the app.
+/// page, as a repackaged copy does. [beforeInstall] runs before a desktop
+/// installer replaces the app.
 AppUpdater appUpdaterForThisBuild({
   required ISecureStorage storage,
   required Future<void> Function() beforeInstall,
@@ -38,6 +40,8 @@ InAppUpdateGateway? _gatewayFor(
   ISecureStorage storage,
   Future<void> Function() beforeInstall,
 ) {
+  // Android refuses our update over a repackaged copy, after the download.
+  if (!AppIntegrity.isOfficial) return null;
   if (Platform.isAndroid && buildType == 'googlePlay') {
     return PlayInAppUpdateGateway();
   }

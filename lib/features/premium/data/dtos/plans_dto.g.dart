@@ -16,6 +16,7 @@ _PlansResponse _$PlansResponseFromJson(Map<String, dynamic> json) =>
       price: (json['price'] as num).toDouble(),
       internationalPriceMultiplier:
           (json['international_price_multiplier'] as num).toDouble(),
+      devicePricing: DevicePricing.tryFromJson(json['device_pricing']),
     );
 
 Map<String, dynamic> _$PlansResponseToJson(_PlansResponse instance) =>
@@ -27,6 +28,7 @@ Map<String, dynamic> _$PlansResponseToJson(_PlansResponse instance) =>
       'bandwidth_limit': instance.bandwidthLimit,
       'price': instance.price,
       'international_price_multiplier': instance.internationalPriceMultiplier,
+      'device_pricing': ?instance.devicePricing,
     };
 
 _PlansListResponse _$PlansListResponseFromJson(Map<String, dynamic> json) =>

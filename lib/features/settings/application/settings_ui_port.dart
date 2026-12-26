@@ -7,6 +7,9 @@ abstract interface class SettingsUiPort {
   /// Opens the app logs over the screen.
   void showAppLogs(BuildContext context);
 
+  /// Opens the crashes of earlier runs kept on the device.
+  void showCrashLogs(BuildContext context);
+
   /// Opens Diagnostics & Experiments, where the Defyx Assistant's sharing
   /// switches are.
   void showDiagnostics(BuildContext context);

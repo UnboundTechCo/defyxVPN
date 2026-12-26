@@ -3,23 +3,14 @@
 import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_parts.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_slider.dart';
 import 'package:defyx_vpn/features/vpn/domain/config_move.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/config_nav_harness.dart';
 
-/// PRV's own colour; null when it takes the white of the other words.
-Color? _previousColor(WidgetTester tester) {
-  final previous = tester.widget<Text>(
-    find.byWidgetPredicate(
-      (widget) => widget is Text && widget.textSpan?.toPlainText() == 'PRV',
-    ),
-  );
-  return (previous.textSpan! as TextSpan).style?.color;
-}
-
 void main() {
-  testWidgets('names the moves, PRV greyed out with nowhere to go back', (
+  testWidgets('names the moves, PRV only with somewhere to go back', (
     tester,
   ) async {
     configNavPhone(tester);
@@ -30,41 +21,99 @@ void main() {
     expect(find.text('NEXT CONFIG', findRichText: true), findsOneWidget);
     expect(find.text('OR', findRichText: true), findsOneWidget);
     expect(find.text('GROUP', findRichText: true), findsOneWidget);
-    expect(find.text('PRV', findRichText: true), findsOneWidget);
-    expect(_previousColor(tester), ConfigNavColors.off);
-    expect(configNavThumbAt(tester), closeTo(0, 1));
+    expect(find.text('PRV', findRichText: true), findsNothing);
+    expect(configNavThumbAt(tester), closeTo(configNavHome, 1));
 
     await tester.pumpWidget(
       configNavHost(canGoBack: true, onMove: recordingMoves([])),
     );
     await tester.pumpAndSettle();
 
-    expect(_previousColor(tester), isNull, reason: 'white, as the others');
-    expect(configNavThumbAt(tester), closeTo(configNavTravel / 2, 1));
+    expect(find.text('PRV', findRichText: true), findsOneWidget);
+    expect(configNavThumbAt(tester), closeTo(configNavHome, 1));
   });
 
-  testWidgets('a greyed out PRV goes nowhere', (tester) async {
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('at home the thumb covers no words in $locale', (tester) async {
+      configNavPhone(tester);
+      await tester.pumpWidget(
+        configNavHost(
+          canGoBack: true,
+          onMove: recordingMoves([]),
+          locale: locale,
+        ),
+      );
+
+      final l10n = lookupAppLocalizations(locale);
+      final thumb = tester.getRect(configNavThumb);
+      Rect words(String text) =>
+          tester.getRect(find.text(text, findRichText: true));
+      expect(words(l10n.configNavPrevious).right, lessThan(thumb.left));
+      for (final text in [
+        l10n.nextConfig(l10n.nextConfigAction),
+        l10n.configNavGroup,
+      ]) {
+        expect(words(text).left, greaterThan(thumb.right), reason: text);
+      }
+    });
+  }
+
+  testWidgets('the light end of the track is where the next group starts', (
+    tester,
+  ) async {
+    configNavPhone(tester);
+    final moves = <ConfigMove>[];
+    await tester.pumpWidget(
+      configNavHost(
+        canGoBack: false,
+        onMove: recordingMoves(moves, answer: false),
+      ),
+    );
+
+    // The thumb's middle just short of the light end, then just over it.
+    final light = tester.getRect(find.byKey(ConfigNavTrack.groupZoneKey)).left;
+    for (final past in [-4.0, 4.0]) {
+      final from = tester.getCenter(configNavThumb);
+      await configNavSlide(tester, (light + past - from.dx) / configNavTravel);
+      await tester.pumpAndSettle();
+    }
+
+    expect(moves, [ConfigMove.nextConfig, ConfigMove.nextGroup]);
+  });
+
+  testWidgets('without PRV the thumb can not be dragged to the left', (
+    tester,
+  ) async {
     configNavPhone(tester);
     final moves = <ConfigMove>[];
     await tester.pumpWidget(
       configNavHost(canGoBack: false, onMove: recordingMoves(moves)),
     );
 
-    await configNavSlide(tester, -0.5);
+    final gesture = await tester.startGesture(tester.getCenter(configNavThumb));
+    await gesture.moveBy(const Offset(-20, 0));
+    await gesture.moveBy(const Offset(-60, 0));
+    await tester.pump();
+    expect(
+      configNavThumbAt(tester),
+      closeTo(configNavHome, 1),
+      reason: 'while held',
+    );
+    await gesture.up();
+    await tester.pumpAndSettle();
 
     expect(moves, isEmpty);
-    expect(configNavThumbAt(tester), closeTo(0, 1));
+    expect(configNavThumbAt(tester), closeTo(configNavHome, 1));
   });
 
   for (final (canGoBack, share, expected) in [
-    (false, 0.5, ConfigMove.nextConfig),
-    (false, 1.0, ConfigMove.nextGroup),
-    (true, 0.25, ConfigMove.nextConfig),
-    (true, 0.5, ConfigMove.nextGroup),
-    (true, -0.25, ConfigMove.previousConfig),
-    (true, -0.5, ConfigMove.previousGroup),
+    (false, 0.45, ConfigMove.nextConfig),
+    (false, 0.8, ConfigMove.nextGroup),
+    (true, 0.45, ConfigMove.nextConfig),
+    (true, 0.8, ConfigMove.nextGroup),
+    (true, -0.18, ConfigMove.previousConfig),
   ]) {
-    testWidgets('a slide of $share${canGoBack ? ' from the middle' : ''} '
+    testWidgets('a slide of $share${canGoBack ? ' beside PRV' : ''} '
         'is ${expected.name}', (tester) async {
       configNavPhone(tester);
       final moves = <ConfigMove>[];
@@ -93,7 +142,7 @@ void main() {
     await configNavSlide(tester, 0.08);
 
     expect(moves, isEmpty);
-    expect(configNavThumbAt(tester), closeTo(configNavTravel / 2, 1));
+    expect(configNavThumbAt(tester), closeTo(configNavHome, 1));
   });
 
   testWidgets('a flick is a config move', (tester) async {

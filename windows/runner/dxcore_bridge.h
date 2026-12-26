@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <windows.h>
 
@@ -9,13 +10,12 @@
 
 class DXCoreBridge {
  public:
-  DXCoreBridge();
-  ~DXCoreBridge();
-
+  // Loads DXcore.dll for as long as the process runs. It is a Go library, and
+  // Go can't be unloaded: its threads go on, in code that is no longer there.
   bool Load();
-  void Unload();
 
-  // Register progress callback; will be called from DXcore threads.
+  // Register progress callback; will be called from DXcore threads. nullptr
+  // ends that: once this returns, the callback isn't running and never will.
   void SetProgressCallback(std::function<void(const std::string&)> cb);
 
   // Wrapper APIs
@@ -125,5 +125,6 @@ class DXCoreBridge {
   std::string Take(const char* s) const;
   static void __stdcall ProgressTrampoline(const char* msg);
   static DXCoreBridge* s_instance_;
+  std::mutex progress_mutex_;
   std::function<void(const std::string&)> progress_cb_;
 };

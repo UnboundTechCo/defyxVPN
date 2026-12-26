@@ -1,5 +1,6 @@
 import 'package:defyx_vpn/features/premium/data/dtos/plans_dto.dart';
 import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
+import 'package:defyx_vpn/features/premium/data/plans_price.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final selectedPlanProvider = StateProvider<PlansResponse?>((ref) {
@@ -15,3 +16,9 @@ final plansProvider = FutureProvider<List<PlansResponse>>((ref) async {
     return [];
   }
 });
+
+/// Whether the plans are priced for Iran, read again each time they are
+/// shown. Until it is known, and if it can't be, they are.
+final pricesInIranProvider = FutureProvider.autoDispose<bool>(
+  (ref) => pricesInIran(),
+);

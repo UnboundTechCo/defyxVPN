@@ -51,15 +51,15 @@ abstract class MethodLayout {
     return null;
   }
 
-  /// The plans in [disabledPlans] that still have several methods in
-  /// [items]; a plan's switch only shows while it does.
-  static List<String> liveDisabledPlans(
+  /// The ones of [planIds] that still have several methods in [items]; only
+  /// then a plan has a switch and countries to sort.
+  static List<String> livePlans(
     Iterable<SettingsItem> items,
-    Iterable<String> disabledPlans,
+    Iterable<String> planIds,
   ) {
     final plans = multiLocationPlans(items);
     return [
-      for (final planId in disabledPlans)
+      for (final planId in planIds)
         if (plans.contains(planId)) planId,
     ];
   }

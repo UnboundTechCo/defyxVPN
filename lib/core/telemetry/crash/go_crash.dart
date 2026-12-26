@@ -1,3 +1,5 @@
+import 'package:defyx_vpn/core/telemetry/crash/go_crash_reason.dart';
+
 /// A crash or recovered panic in DXcore, the Go core. Its text is Go's first
 /// line ("panic: ...", "fatal error: ..."), which Crashlytics shows as the
 /// issue title.
@@ -17,7 +19,7 @@ class GoTrace {
   GoTrace._(this.summary, this.stackTrace);
 
   /// The first line, e.g. "panic: runtime error: index out of range". When
-  /// Go's own line is missing (see [_reasonOf]), what the frames show, e.g.
+  /// Go's own line is missing (see [goFatalReason]), what the frames show, e.g.
   /// "fatal error in runtime.newstack: stack overflow".
   final String summary;
 
@@ -33,6 +35,9 @@ class GoTrace {
     r'^\t(.+?):(\d+)(?: \+0x[0-9a-f]+)?'
     r'(?: fp=0x[0-9a-f]+ sp=0x[0-9a-f]+ pc=0x[0-9a-f]+)?$',
   );
+  static final _isRunning = RegExp(
+    r'^goroutine [1-9]\d* .*\[(?:running|syscall)',
+  );
   // A call's argument list, e.g. `(0x1, {0x2, 0x3})` or `(...)`.
   static final _args = RegExp(r'\([^()]*\)$');
 
@@ -45,6 +50,9 @@ class GoTrace {
     final runtimeStack = _framesAfter(lines, (l) => l == 'runtime stack:');
     var frames = _framesAfter(lines, (l) => l.startsWith('goroutine '));
     if (frames.isEmpty) frames = runtimeStack;
+    // A signal in C code on goroutine 0, a thread's scheduler, leaves no
+    // frames there. The goroutine that thread was running comes next.
+    if (frames.isEmpty) frames = _framesAfter(lines, _isRunning.hasMatch);
 
     final first = lines.firstWhere(
       (l) => l.trim().isNotEmpty,
@@ -53,7 +61,10 @@ class GoTrace {
     final summary =
         fallbackSummary ??
         (first == 'runtime stack:' || first.startsWith('goroutine ')
-            ? _reasonOf(runtimeStack.isNotEmpty ? runtimeStack : frames)
+            ? goFatalReason([
+                for (final f in runtimeStack.isNotEmpty ? runtimeStack : frames)
+                  f.function,
+              ])
             : first.trim().isEmpty
             ? 'Go crash'
             : first.trim());
@@ -118,50 +129,6 @@ class GoTrace {
   static bool _isRuntime(_GoFrame f) =>
       f.function.startsWith('runtime.') ||
       f.function.startsWith('internal/runtime/');
-
-  /// What a fatal error was, from the frames it was thrown in. Go prints
-  /// `fatal error: …` before it starts copying its output to the
-  /// crash file (debug.SetCrashOutput), so that line never gets there: the
-  /// file begins at "runtime stack:", or at the crashing goroutine. The
-  /// function that called throw() tells most reasons apart.
-  static String _reasonOf(List<_GoFrame> frames) {
-    final thrown = frames.indexWhere((f) => _throws.contains(f.function));
-    if (thrown < 0 || thrown + 1 >= frames.length) return 'Go fatal error';
-    final thrower = frames[thrown + 1].function;
-    final reason = frames[thrown].function == 'internal/runtime/maps.fatal'
-        ? 'concurrent map access'
-        : _reasons[thrower];
-    return reason == null
-        ? 'fatal error in $thrower'
-        : 'fatal error in $thrower: $reason';
-  }
-
-  static const _throws = {
-    'runtime.throw',
-    'runtime.fatal',
-    'internal/runtime/maps.fatal',
-    'sync.fatal',
-    'sync.throw',
-    'internal/sync.fatal',
-    'internal/sync.throw',
-  };
-
-  // The callers of throw() that have one reason (Go 1.27, Android and iOS).
-  static const _reasons = {
-    'runtime.newstack': 'stack overflow',
-    'runtime.(*mcache).refill': 'out of memory',
-    'runtime.(*mcache).allocLarge': 'out of memory',
-    'runtime.stackalloc': 'out of memory',
-    'runtime.stackpoolalloc': 'out of memory',
-    'runtime.getempty': 'out of memory',
-    'runtime.rawruneslice': 'out of memory',
-    'runtime.persistentalloc1': 'out of memory',
-    'runtime.recordspan': 'out of memory',
-    'runtime.newArenaMayUnlock': 'out of memory',
-    'runtime.newosproc': 'failed to create a new OS thread',
-    'runtime.checkmcount': 'too many OS threads',
-    'runtime.sigpanic': 'unexpected signal during runtime execution',
-  };
 
   /// Where the outermost round of a recursion starts: just inside the
   /// second-outermost call of the outermost function that recurs. 0 when

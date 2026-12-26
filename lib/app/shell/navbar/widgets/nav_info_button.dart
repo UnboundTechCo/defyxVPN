@@ -37,7 +37,7 @@ class NavInfoButton extends ConsumerStatefulWidget {
   /// The dashed ring shows at least this long, so the opening reads.
   static const openingTime = Duration(milliseconds: 400);
 
-  static const holdTime = Duration(seconds: 2);
+  static const holdTime = Duration(seconds: 3);
 
   /// The circle inside the ring, against the ring's size (Figma: 52 in 66).
   static const circleInRing = 52 / 66;

@@ -1,6 +1,7 @@
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/features/support/application/assistant_chat_provider.dart';
 import 'package:defyx_vpn/features/support/application/assistant_tickets.dart';
+import 'package:defyx_vpn/features/support/application/support_desk_provider.dart';
 import 'package:defyx_vpn/features/support/presentation/assistant_layer.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
@@ -54,6 +55,7 @@ Future<ProviderContainer> pumpAssistantLayer(
       assistantChatApiProvider.overrideWith(
         (ref) async => FakeAssistantChatApi(chatOf([])),
       ),
+      supportDeskApiProvider.overrideWith((ref) async => null),
       assistantTicketsAllowedProvider.overrideWithValue(true),
     ],
   );

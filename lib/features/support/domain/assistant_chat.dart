@@ -1,4 +1,7 @@
 import 'package:defyx_vpn/features/support/domain/chat_line.dart';
+import 'package:defyx_vpn/features/support/domain/chat_ticket.dart';
+
+export 'package:defyx_vpn/features/support/domain/chat_ticket.dart';
 
 /// The Defyx Assistant chat as the market backend returns it
 /// (GET /support/assistant, docs/SUPPORT_APP_CHAT.md in market-backend).
@@ -61,26 +64,6 @@ class AssistantChat {
           : const [],
     );
   }
-}
-
-class ChatTicket {
-  const ChatTicket({
-    required this.id,
-    required this.title,
-    required this.status,
-  });
-
-  final int id;
-  final String title;
-
-  /// in_progress, answered or closed.
-  final String status;
-
-  factory ChatTicket.fromJson(Map<String, dynamic> json) => ChatTicket(
-    id: _int(json['id'] ?? json['ticketId']),
-    title: _text(json['title']),
-    status: _text(json['status']),
-  );
 }
 
 /// What the assistant did with a question. Only [answered] has text: the app

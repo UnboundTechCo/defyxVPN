@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -12,20 +14,32 @@ class CopyableLink extends StatefulWidget {
 }
 
 class _CopyableLinkState extends State<CopyableLink> {
+  /// Takes the tick away again.
+  Timer? _untick;
   bool _copied = false;
+
+  @override
+  void dispose() {
+    _untick?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _copy() async {
+    await Clipboard.setData(ClipboardData(text: widget.text));
+    if (!mounted) return;
+    setState(() => _copied = true);
+    _untick?.cancel();
+    _untick = Timer(
+      const Duration(seconds: 1),
+      () => setState(() => _copied = false),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       borderRadius: BorderRadius.circular(8.r),
-      onTap: () async {
-        await Clipboard.setData(ClipboardData(text: widget.text));
-        setState(() => _copied = true);
-        Future.delayed(
-          const Duration(seconds: 1),
-          () => setState(() => _copied = false),
-        );
-      },
+      onTap: _copy,
       child: Container(
         height: 56.h,
         padding: EdgeInsets.symmetric(vertical: 0.h, horizontal: 15.w),

@@ -26,6 +26,7 @@ class AssistantEntry extends StatelessWidget {
   Widget build(BuildContext context) {
     final right = NavBarMetrics.infoButtonMargin.w;
     final bottom = NavBarMetrics.assistantButtonBottom(context);
+    final size = NavBarMetrics.assistantButtonSize.w;
     return Stack(
       children: [
         Positioned(
@@ -39,10 +40,11 @@ class AssistantEntry extends StatelessWidget {
                 : const SizedBox.shrink(),
           ),
         ),
-        // Above the button, clear of it, and drawn over everything else.
+        // Before the button, its square corner over the button's shoulder,
+        // and drawn over everything else.
         Positioned(
-          right: right,
-          bottom: bottom + NavBarMetrics.assistantButtonSize.w + 8.h,
+          right: right + size - 15.w,
+          bottom: bottom + size - 18.w,
           child: AnimatedSwitcher(
             duration: duration,
             child: showHint

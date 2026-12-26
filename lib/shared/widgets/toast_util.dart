@@ -58,8 +58,8 @@ class ToastUtil {
   }
 
   /// Shows [message] as the app's toast at the top of the screen; with
-  /// [actions], such as "Retry", at its end. A tapped action closes it, and
-  /// so does a swipe to the left, to the right or upward. The item returned
+  /// [actions], such as "Retry", at its end. A tapped action closes it at
+  /// once, and so does a swipe to the left, to the right or upward. The item returned
   /// lets the caller close it too (`toastification.dismiss`, or
   /// [dismissLater]). With a null [duration] it stays until one of these
   /// closes it. Another page closes it too ([closePageToast]), unless
@@ -88,8 +88,9 @@ class ToastUtil {
                   DefyxToastAction(
                     label: action.label,
                     color: action.color,
+                    icon: action.icon,
                     onTap: () {
-                      toastification.dismiss(item);
+                      toastification.dismiss(item, showRemoveAnimation: false);
                       action.onTap();
                     },
                   ),

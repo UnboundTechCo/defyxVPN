@@ -1,8 +1,10 @@
 // The config navigator's panel on a phone-sized screen, for its tests.
 
+import 'package:defyx_vpn/features/home/application/config_nav_provider.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_panel.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_parts.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_slider.dart';
+import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_stops.dart';
 import 'package:defyx_vpn/features/vpn/domain/config_move.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -15,8 +17,13 @@ const _panelWidth = 310.0;
 /// paddings and the 64 wide thumb.
 const configNavTravel = _panelWidth - 16 - 22 - 64;
 
+/// Where the thumb waits, from the start of the track.
+const configNavHome = ConfigNavStops.home * configNavTravel;
+
 Widget configNavHost({
   required bool canGoBack,
+  ConfigNavCount? config,
+  ConfigNavCount? group,
   required Future<bool> Function(ConfigMove move) onMove,
   Locale locale = const Locale('en'),
 }) => ScreenUtilInit(
@@ -29,7 +36,16 @@ Widget configNavHost({
       body: Center(
         child: SizedBox(
           width: _panelWidth,
-          child: ConfigNavPanel(canGoBack: canGoBack, onMove: onMove, tuck: 20),
+          child: ConfigNavPanel(
+            nav: ConfigNav(
+              visible: true,
+              canGoBack: canGoBack,
+              config: config,
+              group: group,
+            ),
+            onMove: onMove,
+            tuck: 20,
+          ),
         ),
       ),
     ),

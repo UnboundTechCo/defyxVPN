@@ -295,20 +295,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get splitTunnelNoApps => 'برنامه‌ای پیدا نشد';
 
   @override
-  String get splitTunnelTabCountry => 'کشور';
-
-  @override
-  String get splitTunnelGeoSitesNote =>
-      'کشورت رو انتخاب کن تا سایت‌هاش بدون VPN باز بشن.';
-
-  @override
-  String get splitTunnelGeoSitesExcludeOnly =>
-      'سایت‌های کشورت فقط توی حالت «به‌جز موارد انتخاب‌شده» بدون VPN باز می‌شن. کشور رو که انتخاب کنی، خودکار می‌ره روی همین حالت.';
-
-  @override
-  String splitTunnelGeoSitesCount(int count) {
-    return '$count سایت';
-  }
+  String get splitTunnelTabCountry => 'کشورها';
 
   @override
   String get splitTunnelGeoSitesEmpty => 'کشوری پیدا نشد';
@@ -474,7 +461,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get signedInAs => 'ایمیلی که با اون وارد شدی:';
 
   @override
-  String get signedInAsGuest => 'الان با حساب مهمان وارد شدی.';
+  String signedInAsGuest(String account) {
+    return 'الان با $account وارد شدی.';
+  }
+
+  @override
+  String get guestAccount => 'حساب مهمان';
 
   @override
   String get premiumImportDescription =>
@@ -563,6 +555,19 @@ class AppLocalizationsFa extends AppLocalizations {
   String get tvMoveModeHint => 'با ▲ ▼ جابه‌جا کن· OK برای پایان';
 
   @override
+  String get channelInviteTitle => 'بیا توی کانال تلگراممون';
+
+  @override
+  String get channelInviteMessage =>
+      'خبر نسخه‌های جدید، وضعیت اینترنت و آموزش‌ها رو اونجا می‌ذاریم. کانال رسمی دیفیکسه، پس همیشه می‌دونی نسخه‌ی اصلی رو از کجا بگیری.';
+
+  @override
+  String get channelInviteOpen => 'باز کردن کانال';
+
+  @override
+  String get channelInviteDismiss => 'نه، ممنون';
+
+  @override
   String get privateDnsTitle => 'DNS خصوصی روشنه';
 
   @override
@@ -575,6 +580,43 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get privateDnsDismiss => 'بعداً';
+
+  @override
+  String get unofficialCopyTitle => 'این نسخه‌ی اصلی دیفیکس نیست';
+
+  @override
+  String get unofficialCopyMessage =>
+      'این نسخه رو ما نساختیم و نمی‌دونیم چی توش عوض شده یا امنه یا نه. نسخه‌ی اصلی رایگانه.';
+
+  @override
+  String get unofficialCopyBlocked =>
+      'این نسخه امن نیست، برای همین جلوی وصل شدنش رو گرفتیم. نسخه‌ی اصلی رایگانه.';
+
+  @override
+  String get unofficialCopyFromGithub => 'از گیت‌هاب:';
+
+  @override
+  String get unofficialCopyGithubSteps =>
+      'الان فایل رو دانلود کن، بعد این نسخه رو پاک کن و فایل رو باز کن.';
+
+  @override
+  String get unofficialCopyFromPlay => 'از گوگل پلی:';
+
+  @override
+  String get unofficialCopyPlaySteps =>
+      'اول این نسخه رو پاک کن، بعد دیفیکس رو نصب کن.';
+
+  @override
+  String get unofficialCopyDownload => 'دانلود از گیت‌هاب';
+
+  @override
+  String get unofficialCopyOpenPlay => 'باز کردن گوگل پلی';
+
+  @override
+  String get unofficialCopyLater => 'بعداً';
+
+  @override
+  String get unofficialCopyDismiss => 'بستن';
 
   @override
   String get marketplaceInfoDescription =>
@@ -660,7 +702,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get privacyNoticeUsageCount =>
-      'روزی یک بار، وقتی وصلی، برنامه یه شمارش ناشناس به سرورهای دیفیکس می‌فرسته: سیستم‌عامل و اینکه تلویزیونه یا نه، نسخه برنامه، جایی که برنامه رو ازش گرفتی و اینکه آمار استفاده رو ارسال می‌کنی یا نه. هیچ شناسه، حساب یا نشانی IP نگه داشته نمیشه؛ فقط می‌فهمیم چند نفر از دیفیکس استفاده می‌کنن.';
+      'روزی یک بار، وقتی وصلی، برنامه یه شمارش ناشناس به سرورهای دیفیکس می‌فرسته: سیستم‌عامل و اینکه تلویزیونه یا نه، نسخه برنامه، جایی که برنامه رو ازش گرفتی، توی اندروید کلیدی که باهاش امضا شده و اینکه آمار استفاده رو ارسال می‌کنی یا نه. هیچ شناسه، حساب یا نشانی IP نگه داشته نمیشه؛ فقط می‌فهمیم چند نفر از دیفیکس استفاده می‌کنن و کدوم نسخه‌ها واقعاً مال خودمونن.';
 
   @override
   String get privacyNoticeOwnTraffic =>
@@ -708,6 +750,32 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String creditsPrice(String price) {
     return '$price اعتبار';
+  }
+
+  @override
+  String creditsPriceRange(String min, String max) {
+    return '$min تا $max اعتبار';
+  }
+
+  @override
+  String get premiumChooseDevices => 'چند تا دستگاه لازم داری؟';
+
+  @override
+  String premiumDeviceCount(int count) {
+    return '$count دستگاه';
+  }
+
+  @override
+  String premiumDataVolume(String gb) {
+    return '$gb گیگ';
+  }
+
+  @override
+  String get premiumUnlimitedData => 'نامحدود';
+
+  @override
+  String premiumDeviceOption(String devices, String volume) {
+    return '$devices، $volume';
   }
 
   @override
@@ -810,6 +878,9 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get settingsMethodsSubscription => 'اشتراک';
+
+  @override
+  String get settingsMethodsBestFirst => 'مرتب شده بر اساس بهترین اتصال';
 
   @override
   String get premiumLandingHeadline => 'دسترسی به';
@@ -1325,7 +1396,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'اینترنتت وصل نیست، وای‌فای یا دیتات رو چک کن';
 
   @override
-  String get configFeedbackQuestion => 'این اتصال برات چطوره؟';
+  String get configFeedbackQuestion => 'کیفیت اتصالت چطور بود؟';
 
   @override
   String get configFeedbackLike => 'خوبه';
@@ -1341,12 +1412,161 @@ class AppLocalizationsFa extends AppLocalizations {
       'اتصالت کنده. کانفیگ بعدی رو امتحان کن، شاید سریع‌تر باشه.';
 
   @override
+  String get failingConnectionOffer =>
+      'وصلی، ولی برنامه‌هات جوابی نمی‌گیرن. کانفیگ بعدی رو امتحان کن.';
+
+  @override
   String get deadConnectionOffer =>
       'اتصالت از کار افتاده. کانفیگ بعدی رو امتحان کن.';
+
+  @override
+  String get slowConnectionAgain =>
+      'اتصالت کنده. دوباره وصل شو، شاید بهتر بشه.';
+
+  @override
+  String get failingConnectionAgain =>
+      'وصلی، ولی برنامه‌هات جوابی نمی‌گیرن. دوباره وصل شو، شاید درست بشه.';
+
+  @override
+  String get deadConnectionAgain => 'اتصالت از کار افتاده. دوباره وصل شو.';
 
   @override
   String get slowConnectionNext => 'کانفیگ بعدی';
 
   @override
+  String get connectAgain => 'دوباره وصل شو';
+
+  @override
   String get slowConnectionNotNow => 'الان نه';
+
+  @override
+  String vpnNoticeConnected(String method) {
+    return 'با $method وصلی';
+  }
+
+  @override
+  String get vpnNoticeFailed => 'اتصال برقرار نشد';
+
+  @override
+  String get vpnNoticeNothingConnected =>
+      'هیچ کانفیگی وصل نشد. دیفیکس رو باز کن و دوباره امتحان کن.';
+
+  @override
+  String get vpnNoticeAlerts => 'مشکلات اتصال';
+
+  @override
+  String get supportFormGreeting =>
+      'همه‌چیز رو توی یه پیام بنویس، «ارسال» رو بزن و منتظر جواب بمون. لازم نیست دوباره پیام بدی.';
+
+  @override
+  String get supportFormSteps => 'چطوری کار می‌کنه';
+
+  @override
+  String get supportFormStepWrite => 'همه‌چیز رو بنویس';
+
+  @override
+  String get supportFormStepSend => '«ارسال» رو بزن';
+
+  @override
+  String get supportFormStepWait => 'منتظر جواب بمون';
+
+  @override
+  String get supportFormStepWaitSupport => 'منتظر جواب پشتیبانی بمون';
+
+  @override
+  String get supportFormTopic => 'موضوع چیه؟';
+
+  @override
+  String get supportFormSkip => 'رد شو';
+
+  @override
+  String get supportFormHints => 'اینا کمک می‌کنه:';
+
+  @override
+  String get supportFormHintWhat => 'چی شده و از کی؟';
+
+  @override
+  String get supportFormHintError => 'متن دقیق خطا، اگه خطایی می‌بینی';
+
+  @override
+  String get supportFormHintTried => 'تا حالا چه کارهایی کردی؟';
+
+  @override
+  String get supportFormMessage => 'همه‌چیز رو اینجا بنویس…';
+
+  @override
+  String get supportFormNotSent =>
+      'هنوز ارسال نشده. اگه چیزی جا مونده اضافه کن، بعد «ارسال» رو بزن.';
+
+  @override
+  String get supportFormTooShort => 'یه کم بیشتر بنویس: چی شده و از کی؟';
+
+  @override
+  String get supportFormQuestionSent =>
+      '✅ سؤالت ارسال شد. جواب همین‌جا میاد و لازم نیست دوباره پیام بدی.';
+
+  @override
+  String get supportFormFollowUp =>
+      'چیزی مونده؟ توی یه پیام بنویس، بعد «ارسال» رو بزن.';
+
+  @override
+  String get supportFormNewQuestion => 'سؤال جدید';
+
+  @override
+  String get supportFormForgot => 'یه چیزی جا موند';
+
+  @override
+  String get supportFormForgotPrompt =>
+      'چی جا موند؟ توی یه پیام بنویس، بعد «ارسال» رو بزن. فقط یه بار می‌تونی این کار رو بکنی.';
+
+  @override
+  String supportFormWaiting(int id) {
+    return 'تیکت #$id دست پشتیبانیه. لطفاً منتظر جواب بمون. جواب همین‌جا میاد و لازم نیست دوباره پیام بدی.';
+  }
+
+  @override
+  String supportFormAnswered(int id) {
+    return 'پشتیبانی جواب تیکت #$id رو داد.';
+  }
+
+  @override
+  String get supportFormReplyPrompt =>
+      'هنوز کمک می‌خوای؟ همه‌چیز رو توی یه پیام بنویس، بعد «ارسال» رو بزن و منتظر جواب پشتیبانی بمون.';
+
+  @override
+  String get supportFormHeldBack =>
+      'این ارسال نشد. تیکتت دست پشتیبانیه، لطفاً منتظر جواب بمون.';
+
+  @override
+  String get supportFormClosed =>
+      'اون تیکت بسته شده. اگه هنوز کمک می‌خوای، یه سؤال جدید بپرس.';
+
+  @override
+  String get supportFormTicketBody =>
+      'سؤالت همون‌طور که نوشتی می‌ره برای تیم پشتیبانی. بعدش همین‌جا منتظر جوابشون بمون؛ لازم نیست دوباره پیام بدی.';
+
+  @override
+  String get supportFormTicketSend => 'ارسال تیکت';
+
+  @override
+  String get crashLogs => 'لاگ کرش‌ها';
+
+  @override
+  String get crashLogsNote =>
+      'کرش‌های دفعه‌های قبل، که فقط روی همین دستگاه می‌مونن. برای فرستادن به پشتیبانی کپیشون کن.';
+
+  @override
+  String get crashLogsEmpty => 'هنوز هیچ کرشی روی این دستگاه ثبت نشده.';
+
+  @override
+  String get crashLogsCopied => 'لاگ کرش‌ها کپی شد';
+
+  @override
+  String get crashLogCore => 'کرش هسته';
+
+  @override
+  String get crashLogTunnel => 'کرش تونل';
+
+  @override
+  String get crashLogRecovered => 'خطای هسته، برنامه بسته نشد';
 }

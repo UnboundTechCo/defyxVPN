@@ -53,14 +53,12 @@ class SenderMessage extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 3.h),
-                if (muted)
-                  Text(text, style: style)
-                else
-                  SelectableText(
-                    text,
-                    style: style,
-                    textDirection: chatTextDirection(text),
-                  ),
+                // Plain text: the conversation can't be selected or copied.
+                Text(
+                  text,
+                  style: style,
+                  textDirection: muted ? null : chatTextDirection(text),
+                ),
               ],
             ),
           ),

@@ -5,6 +5,10 @@ directly to Cloud Firestore. Android, Android TV, iOS, and macOS use Firebase
 Crashlytics. Desktop report IDs are stable across retries and documents live in
 `desktopCrashReports`.
 
+`defyx-21c31` has been set up since 2026-12-26: the database is in
+`europe-west3` (Frankfurt), these rules are published and anonymous sign-in is
+on. The steps below are for a new project.
+
 ## Set up the Spark project
 
 1. In `defyx-21c31`, create the free-eligible `(default)` Cloud Firestore

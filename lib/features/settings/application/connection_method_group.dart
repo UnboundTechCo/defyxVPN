@@ -1,6 +1,7 @@
 import 'package:defyx_vpn/features/connection_methods/application/flowline_settings_merger.dart';
-import 'package:defyx_vpn/features/connection_methods/domain/built_in_order.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/best_first.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/method_layout.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/users_order.dart';
 import 'package:defyx_vpn/features/settings/application/settings_factory.dart';
 import 'package:defyx_vpn/features/settings/application/settings_text.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
@@ -19,19 +20,47 @@ import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
       .toList(),
 );
 
-/// The connection method group for [flowline] alone. Keeps which sections
+/// The connection method group for [flowline] alone, with what connects best
+/// first in each list as far as [saved] knows it. Keeps which sections
 /// [saved] had open: that is a view choice, not a setting to reset.
 SettingsGroup defaultConnectionMethodGroup(
   List<dynamic> flowline,
   SettingsText text,
   SettingsGroup? saved,
 ) {
-  final group = SettingsFactory.createConnectionMethodGroup(
-    title: text.connectionMethodTitle,
-    connectionItems: defaultConnectionMethods(flowline),
-    destinationTitle: text.destinationTitle,
-  );
-  return group.copyWith(expanded: saved?.expanded, builtInSorted: false);
+  final group =
+      SettingsFactory.createConnectionMethodGroup(
+        title: text.connectionMethodTitle,
+        connectionItems: defaultConnectionMethods(flowline),
+        destinationTitle: text.destinationTitle,
+      ).copyWith(
+        expanded: saved?.expanded,
+        builtInSorted: false,
+        sortedPlans: const [],
+        bestMethods: saved?.bestMethods,
+      );
+  return withBestFirst(group, DateTime.now()) ?? group;
+}
+
+/// [group] with what connects best first in each list the user never sorted
+/// (BestFirst), or null when nothing moves.
+SettingsGroup? withBestFirst(SettingsGroup group, DateTime now) {
+  final parts = splitNavigation(group.items);
+  var methods = parts.methods;
+  for (final rows in BestFirst.lists(parts.methods)) {
+    final best = BestFirst.of(group, rows, now);
+    if (best == null) continue;
+    methods = MethodLayout.reorderBlocks(
+      methods,
+      [
+        for (final row in rows) [row.id],
+      ],
+      rows.indexOf(best),
+      0,
+    );
+  }
+  if (identical(methods, parts.methods)) return null;
+  return group.copyWith(items: [...methods, ...parts.navigation]);
 }
 
 /// The [saved] connection method group brought up to date with [flowline].
@@ -59,13 +88,18 @@ SettingsGroup syncedConnectionMethodGroup(
     );
   }
 
+  final byDefault = defaultConnectionMethods(flowline);
+  final sortedPlans = saved.sortedPlans;
+  final titles = {for (final item in methods) item.title};
   final synced = saved.copyWith(
     title: text.connectionMethodTitle,
     items: [...methods, ...navigationItems],
-    disabledPlans: MethodLayout.liveDisabledPlans(methods, saved.disabledPlans),
-    builtInSorted:
-        saved.builtInSorted ??
-        builtInSeemSorted(methods, defaultConnectionMethods(flowline)),
+    disabledPlans: MethodLayout.livePlans(methods, saved.disabledPlans),
+    builtInSorted: saved.builtInSorted ?? builtInSeemSorted(methods, byDefault),
+    sortedPlans: sortedPlans == null
+        ? plansThatSeemSorted(methods, byDefault)
+        : MethodLayout.livePlans(methods, sortedPlans),
+    bestMethods: saved.bestMethods.where(titles.contains).toList(),
   );
   return withMethodsToTry(synced, flowline);
 }

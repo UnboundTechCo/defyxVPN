@@ -295,28 +295,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get splitTunnelNoApps => 'Приложения не найдены';
 
   @override
-  String get splitTunnelTabCountry => 'СТРАНА';
-
-  @override
-  String get splitTunnelGeoSitesNote =>
-      'Выберите свою страну, и её сайты будут открываться без VPN.';
-
-  @override
-  String get splitTunnelGeoSitesExcludeOnly =>
-      'Сайты вашей страны открываются без VPN только в режиме «ИСКЛЮЧИТЬ ВЫБРАННЫЕ». При выборе страны он включается сам.';
-
-  @override
-  String splitTunnelGeoSitesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count сайта',
-      many: '$count сайтов',
-      few: '$count сайта',
-      one: '$count сайт',
-    );
-    return '$_temp0';
-  }
+  String get splitTunnelTabCountry => 'СТРАНЫ';
 
   @override
   String get splitTunnelGeoSitesEmpty => 'Страны не найдены';
@@ -484,8 +463,12 @@ class AppLocalizationsRu extends AppLocalizations {
       'Вы в настоящее время вошли в систему с адресом электронной почты';
 
   @override
-  String get signedInAsGuest =>
-      'Вы в настоящее время вошли в систему с гостевой учётной записью.';
+  String signedInAsGuest(String account) {
+    return 'Вы в настоящее время вошли в систему с $account.';
+  }
+
+  @override
+  String get guestAccount => 'гостевой учётной записью';
 
   @override
   String get premiumImportDescription =>
@@ -575,6 +558,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tvMoveModeHint => '▲ ▼ — переместить · OK — готово';
 
   @override
+  String get channelInviteTitle => 'Наш канал в Telegram';
+
+  @override
+  String get channelInviteMessage =>
+      'Там мы пишем о новых версиях, перебоях в интернете и делимся советами (на английском). Это официальный канал Defyx, и вы всегда знаете, где взять оригинальное приложение.';
+
+  @override
+  String get channelInviteOpen => 'Открыть канал';
+
+  @override
+  String get channelInviteDismiss => 'Нет, спасибо';
+
+  @override
   String get privateDnsTitle => 'Включён персональный DNS-сервер';
 
   @override
@@ -587,6 +583,43 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get privateDnsDismiss => 'Не сейчас';
+
+  @override
+  String get unofficialCopyTitle => 'Это не оригинальное приложение Defyx';
+
+  @override
+  String get unofficialCopyMessage =>
+      'Эту копию сделали не мы, поэтому мы не знаем, что в ней изменено и безопасна ли она. Оригинал бесплатный.';
+
+  @override
+  String get unofficialCopyBlocked =>
+      'Эта копия небезопасна, поэтому мы запретили ей подключаться. Оригинал бесплатный.';
+
+  @override
+  String get unofficialCopyFromGithub => 'С GitHub:';
+
+  @override
+  String get unofficialCopyGithubSteps =>
+      'скачайте файл сейчас, удалите эту копию, затем откройте файл.';
+
+  @override
+  String get unofficialCopyFromPlay => 'Из Google Play:';
+
+  @override
+  String get unofficialCopyPlaySteps =>
+      'сначала удалите эту копию, затем установите Defyx.';
+
+  @override
+  String get unofficialCopyDownload => 'Скачать с GitHub';
+
+  @override
+  String get unofficialCopyOpenPlay => 'Открыть Google Play';
+
+  @override
+  String get unofficialCopyLater => 'Позже';
+
+  @override
+  String get unofficialCopyDismiss => 'Закрыть';
 
   @override
   String get marketplaceInfoDescription =>
@@ -673,7 +706,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get privacyNoticeUsageCount =>
-      'Раз в день, пока вы подключены, приложение отправляет на серверы DefyxVPN анонимный подсчёт: платформу и то, телевизор ли это, версию приложения, откуда вы его получили, и отправляете ли вы статистику использования. Никакие идентификаторы, учётные записи и IP-адреса не сохраняются — это лишь показывает, сколько людей пользуется DefyxVPN.';
+      'Раз в день, пока вы подключены, приложение отправляет на серверы DefyxVPN анонимный подсчёт: платформу и то, телевизор ли это, версию приложения, откуда вы его получили, на Android — каким ключом оно подписано, и отправляете ли вы статистику использования. Никакие идентификаторы, учётные записи и IP-адреса не сохраняются — это лишь показывает, сколько людей пользуется DefyxVPN и какие копии приложения действительно наши.';
 
   @override
   String get privacyNoticeOwnTraffic =>
@@ -721,6 +754,40 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String creditsPrice(String price) {
     return '$price кредитов';
+  }
+
+  @override
+  String creditsPriceRange(String min, String max) {
+    return '$min–$max кредитов';
+  }
+
+  @override
+  String get premiumChooseDevices => 'Сколько устройств?';
+
+  @override
+  String premiumDeviceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count устройства',
+      many: '$count устройств',
+      few: '$count устройства',
+      one: '$count устройство',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String premiumDataVolume(String gb) {
+    return '$gb ГБ';
+  }
+
+  @override
+  String get premiumUnlimitedData => 'Безлимит';
+
+  @override
+  String premiumDeviceOption(String devices, String volume) {
+    return '$devices, $volume';
   }
 
   @override
@@ -834,6 +901,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsMethodsSubscription => 'Подписка';
 
   @override
+  String get settingsMethodsBestFirst => 'Лучшее соединение вверху';
+
+  @override
   String get premiumLandingHeadline => 'ОТКРОЙТЕ';
 
   @override
@@ -880,7 +950,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ваша подписка Premium активна. Вам доступны выделенные серверы, выбор локации, работа без рекламы и поддержка нашей команды';
 
   @override
-  String get nextConfigAction => 'СЛЕДУЮЩИЙ';
+  String get nextConfigAction => 'СЛЕД.';
 
   @override
   String nextConfig(String action) {
@@ -1351,7 +1421,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Нет интернета. Проверьте Wi-Fi или мобильные данные.';
 
   @override
-  String get configFeedbackQuestion => 'Как вам это подключение?';
+  String get configFeedbackQuestion => 'Как вам качество соединения?';
 
   @override
   String get configFeedbackLike => 'Нравится';
@@ -1367,12 +1437,163 @@ class AppLocalizationsRu extends AppLocalizations {
       'Подключение медленное. Попробуйте следующий конфиг: он может быть быстрее.';
 
   @override
+  String get failingConnectionOffer =>
+      'Подключение есть, но приложения не получают ответов. Попробуйте следующий конфиг.';
+
+  @override
   String get deadConnectionOffer =>
       'Подключение перестало работать. Попробуйте следующий конфиг.';
+
+  @override
+  String get slowConnectionAgain =>
+      'Подключение медленное. Попробуйте подключиться заново.';
+
+  @override
+  String get failingConnectionAgain =>
+      'Подключение есть, но приложения не получают ответов. Попробуйте подключиться заново.';
+
+  @override
+  String get deadConnectionAgain =>
+      'Подключение перестало работать. Подключитесь заново.';
 
   @override
   String get slowConnectionNext => 'Следующий конфиг';
 
   @override
+  String get connectAgain => 'Подключиться заново';
+
+  @override
   String get slowConnectionNotNow => 'Не сейчас';
+
+  @override
+  String vpnNoticeConnected(String method) {
+    return 'Подключено через $method';
+  }
+
+  @override
+  String get vpnNoticeFailed => 'Не удалось подключиться';
+
+  @override
+  String get vpnNoticeNothingConnected =>
+      'Ни один конфиг не подключился. Откройте Defyx, чтобы попробовать снова.';
+
+  @override
+  String get vpnNoticeAlerts => 'Проблемы с подключением';
+
+  @override
+  String get supportFormGreeting =>
+      'Напишите всё одним сообщением, нажмите «Отправить» и дождитесь ответа. Писать ещё раз не нужно.';
+
+  @override
+  String get supportFormSteps => 'Как это работает';
+
+  @override
+  String get supportFormStepWrite => 'Опишите всё';
+
+  @override
+  String get supportFormStepSend => 'Нажмите «Отправить»';
+
+  @override
+  String get supportFormStepWait => 'Дождитесь ответа';
+
+  @override
+  String get supportFormStepWaitSupport => 'Дождитесь ответа поддержки';
+
+  @override
+  String get supportFormTopic => 'С чем связан вопрос?';
+
+  @override
+  String get supportFormSkip => 'Пропустить';
+
+  @override
+  String get supportFormHints => 'Что поможет:';
+
+  @override
+  String get supportFormHintWhat => 'Что случилось и с какого времени?';
+
+  @override
+  String get supportFormHintError => 'Точный текст ошибки, если она есть';
+
+  @override
+  String get supportFormHintTried => 'Что вы уже пробовали?';
+
+  @override
+  String get supportFormMessage => 'Опишите всё здесь…';
+
+  @override
+  String get supportFormNotSent =>
+      'Ещё не отправлено. Добавьте всё, что забыли, затем нажмите «Отправить».';
+
+  @override
+  String get supportFormTooShort =>
+      'Напишите чуть подробнее: что случилось и с какого времени?';
+
+  @override
+  String get supportFormQuestionSent =>
+      '✅ Вопрос отправлен. Ответ придёт сюда, писать ещё раз не нужно.';
+
+  @override
+  String get supportFormFollowUp =>
+      'Чего-то не хватает? Напишите одним сообщением и нажмите «Отправить».';
+
+  @override
+  String get supportFormNewQuestion => 'Новый вопрос';
+
+  @override
+  String get supportFormForgot => 'Забыл(а) кое-что';
+
+  @override
+  String get supportFormForgotPrompt =>
+      'Что вы забыли? Напишите одним сообщением и нажмите «Отправить». Это можно сделать один раз.';
+
+  @override
+  String supportFormWaiting(int id) {
+    return 'Тикет #$id у поддержки. Пожалуйста, дождитесь ответа. Он придёт сюда, писать ещё раз не нужно.';
+  }
+
+  @override
+  String supportFormAnswered(int id) {
+    return 'Поддержка ответила на тикет #$id.';
+  }
+
+  @override
+  String get supportFormReplyPrompt =>
+      'Ещё нужна помощь? Напишите всё одним сообщением, затем нажмите «Отправить» и дождитесь ответа поддержки.';
+
+  @override
+  String get supportFormHeldBack =>
+      'Это не отправлено. Ваш тикет у поддержки, пожалуйста, дождитесь ответа.';
+
+  @override
+  String get supportFormClosed =>
+      'Тот тикет закрыт. Если помощь ещё нужна, задайте новый вопрос.';
+
+  @override
+  String get supportFormTicketBody =>
+      'Ваш вопрос уйдёт в поддержку так, как вы его написали. Затем дождитесь ответа здесь: писать ещё раз не нужно.';
+
+  @override
+  String get supportFormTicketSend => 'Отправить тикет';
+
+  @override
+  String get crashLogs => 'Логи сбоев';
+
+  @override
+  String get crashLogsNote =>
+      'Сбои прошлых запусков. Хранятся только на этом устройстве; скопируйте их, чтобы отправить в поддержку.';
+
+  @override
+  String get crashLogsEmpty => 'На этом устройстве сбоев не записано.';
+
+  @override
+  String get crashLogsCopied => 'Логи сбоев скопированы в буфер обмена';
+
+  @override
+  String get crashLogCore => 'Сбой ядра';
+
+  @override
+  String get crashLogTunnel => 'Сбой туннеля';
+
+  @override
+  String get crashLogRecovered => 'Ошибка ядра, приложение не закрылось';
 }

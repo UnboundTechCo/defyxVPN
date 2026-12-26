@@ -69,15 +69,22 @@ class PremiumApiService {
         .toList();
   });
 
-  Future<void> subscribeToPlan(int planId, String timezone) => _guard(() async {
-    final response = await _dio.post(
-      '/subscription/subscribe-app-with-balance/',
-      data: {'subscription_plan_id': planId, 'timezone': timezone},
-    );
-    if (response.statusCode != 201) {
-      throw Exception('Failed to subscribe to the plan.');
-    }
-  });
+  /// Buys plan [planId] from the balance, for [devices] when the plan is sold
+  /// per device; without it the whole plan.
+  Future<void> subscribeToPlan(int planId, String timezone, {int? devices}) =>
+      _guard(() async {
+        final response = await _dio.post(
+          '/subscription/subscribe-app-with-balance/',
+          data: {
+            'subscription_plan_id': planId,
+            'timezone': timezone,
+            'devices': ?devices,
+          },
+        );
+        if (response.statusCode != 201) {
+          throw Exception('Failed to subscribe to the plan.');
+        }
+      });
 
   Future<void> deleteAccount() =>
       _guard(() => _dio.post("/customer/delete-account"));

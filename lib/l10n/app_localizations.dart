@@ -660,29 +660,11 @@ abstract class AppLocalizations {
   /// **'No apps found'**
   String get splitTunnelNoApps;
 
-  /// Split tunnel tab - pick a country whose sites skip the VPN
+  /// Split tunnel tab, always shown but enabled only in exclude mode - the list of countries; picking one makes its sites skip the VPN
   ///
   /// In en, this message translates to:
-  /// **'COUNTRY'**
+  /// **'COUNTRIES'**
   String get splitTunnelTabCountry;
-
-  /// Split tunnel country tab - what picking a country does
-  ///
-  /// In en, this message translates to:
-  /// **'Pick your country and its sites will open without the VPN.'**
-  String get splitTunnelGeoSitesNote;
-
-  /// Split tunnel country tab - shown when the mode is not exclude: country sites skip the VPN only in that mode, and picking a country switches to it; names the mode as splitTunnelModeExclude does
-  ///
-  /// In en, this message translates to:
-  /// **'Your country\'s sites skip the VPN only in EXCLUDE SELECTED mode. Picking a country switches to it.'**
-  String get splitTunnelGeoSitesExcludeOnly;
-
-  /// Split tunnel country tab - how many addresses a country's list has
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 site} other{{count} sites}}'**
-  String splitTunnelGeoSitesCount(int count);
 
   /// Split tunnel country tab - empty list message
   ///
@@ -978,11 +960,17 @@ abstract class AppLocalizations {
   /// **'You are currently signed in with the email address'**
   String get signedInAs;
 
-  /// Premium account tab - shown instead of the email address when signed in with an Apple guest account (created automatically when buying without signing in)
+  /// Premium account tab - shown instead of the email address when signed in with a guest account (created automatically when buying without signing in). {account} is guestAccount, in bold
   ///
   /// In en, this message translates to:
-  /// **'You are currently signed in with a guest account.'**
-  String get signedInAsGuest;
+  /// **'You are currently signed in with a {account}.'**
+  String signedInAsGuest(String account);
+
+  /// The words for {account} in signedInAsGuest, in the form that sentence needs; shown in bold
+  ///
+  /// In en, this message translates to:
+  /// **'guest account'**
+  String get guestAccount;
 
   /// Premium trouble dialog - import instructions
   ///
@@ -1140,6 +1128,30 @@ abstract class AppLocalizations {
   /// **'▲ ▼ to move · OK to finish'**
   String get tvMoveModeHint;
 
+  /// Title of the one-time invitation to our Telegram channel, shown after connecting
+  ///
+  /// In en, this message translates to:
+  /// **'Join our Telegram channel'**
+  String get channelInviteTitle;
+
+  /// Body of the Telegram channel invitation. The channel is in Persian for Persian users and in English for everyone else.
+  ///
+  /// In en, this message translates to:
+  /// **'We post new versions, updates on internet disruptions and tips there. It\'s the official Defyx channel, so you always know where to get the original app.'**
+  String get channelInviteMessage;
+
+  /// Button of the Telegram channel invitation that opens the channel
+  ///
+  /// In en, this message translates to:
+  /// **'Open the channel'**
+  String get channelInviteOpen;
+
+  /// Button that closes the Telegram channel invitation
+  ///
+  /// In en, this message translates to:
+  /// **'No thanks'**
+  String get channelInviteDismiss;
+
   /// Title of the notice shown after connecting on Android when Private DNS is set to a hostname
   ///
   /// In en, this message translates to:
@@ -1163,6 +1175,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not now'**
   String get privateDnsDismiss;
+
+  /// Title of the notice in a copy of the app that is not signed by us
+  ///
+  /// In en, this message translates to:
+  /// **'This isn\'t the original Defyx'**
+  String get unofficialCopyTitle;
+
+  /// Body of the notice in a copy of the app that is not signed by us, shown after connecting every few days. The ways to get the original follow.
+  ///
+  /// In en, this message translates to:
+  /// **'We didn\'t make this copy, so we can\'t tell what was changed in it or whether it\'s safe. The original is free.'**
+  String get unofficialCopyMessage;
+
+  /// Body of the notice in a copy of the app that we stopped from connecting because it proved harmful. The ways to get the original follow.
+  ///
+  /// In en, this message translates to:
+  /// **'This copy isn\'t safe, so we stopped it from connecting. The original is free.'**
+  String get unofficialCopyBlocked;
+
+  /// Start of the line that explains how to get the original from GitHub; unofficialCopyGithubSteps follows on the same line
+  ///
+  /// In en, this message translates to:
+  /// **'From GitHub:'**
+  String get unofficialCopyFromGithub;
+
+  /// The steps after unofficialCopyFromGithub. The order matters: Android can't install the original over the copy, and without the copy there is no VPN to download with.
+  ///
+  /// In en, this message translates to:
+  /// **'download the file now, delete this copy, then open the file.'**
+  String get unofficialCopyGithubSteps;
+
+  /// Start of the line that explains how to get the original from Google Play; unofficialCopyPlaySteps follows on the same line
+  ///
+  /// In en, this message translates to:
+  /// **'From Google Play:'**
+  String get unofficialCopyFromPlay;
+
+  /// The steps after unofficialCopyFromPlay. Google Play can't install the original over the copy.
+  ///
+  /// In en, this message translates to:
+  /// **'delete this copy first, then install Defyx.'**
+  String get unofficialCopyPlaySteps;
+
+  /// Button of the unofficial copy notice that downloads the original app's file from GitHub
+  ///
+  /// In en, this message translates to:
+  /// **'Download from GitHub'**
+  String get unofficialCopyDownload;
+
+  /// Button of the unofficial copy notice that opens the app's page on Google Play
+  ///
+  /// In en, this message translates to:
+  /// **'Open Google Play'**
+  String get unofficialCopyOpenPlay;
+
+  /// Button that closes the unofficial copy notice until the next time
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get unofficialCopyLater;
+
+  /// Button that closes the notice in a copy of the app that can't connect
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get unofficialCopyDismiss;
 
   /// Text under the subscription name in the marketplace info sheet
   ///
@@ -1311,7 +1389,7 @@ abstract class AppLocalizations {
   /// Privacy notice item about the anonymous daily user count, sent whatever the user chooses below. Shown as a list item; the app draws the bullet, so do not add one.
   ///
   /// In en, this message translates to:
-  /// **'Once a day while you\'re connected, the app sends DefyxVPN\'s servers an anonymous count: the platform and whether it\'s a TV, the app version, where you got the app, and whether you share usage statistics. No identifier, account or IP address is kept; it only tells us how many people use DefyxVPN.'**
+  /// **'Once a day while you\'re connected, the app sends DefyxVPN\'s servers an anonymous count: the platform and whether it\'s a TV, the app version, where you got the app, on Android the key it was signed with, and whether you share usage statistics. No identifier, account or IP address is kept; it only tells us how many people use DefyxVPN and which copies of the app are ours.'**
   String get privacyNoticeUsageCount;
 
   /// Privacy notice item: the app's own traffic also goes through the VPN. Shown as a list item; the app draws the bullet, so do not add one.
@@ -1397,6 +1475,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{price} Credits'**
   String creditsPrice(String price);
+
+  /// Price of a plan sold per device before a device count is picked: from its fewest devices to its most
+  ///
+  /// In en, this message translates to:
+  /// **'{min} – {max} Credits'**
+  String creditsPriceRange(String min, String max);
+
+  /// Over the device counts on a plan's page; more devices come with more data
+  ///
+  /// In en, this message translates to:
+  /// **'How many devices?'**
+  String get premiumChooseDevices;
+
+  /// A device count to buy a plan for
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 device} other{{count} devices}}'**
+  String premiumDeviceCount(int count);
+
+  /// The data a device count comes with
+  ///
+  /// In en, this message translates to:
+  /// **'{gb} GB'**
+  String premiumDataVolume(String gb);
+
+  /// A device count that comes with unlimited data
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited'**
+  String get premiumUnlimitedData;
+
+  /// Screen-reader label of a device count: the count, then its data
+  ///
+  /// In en, this message translates to:
+  /// **'{devices}, {volume}'**
+  String premiumDeviceOption(String devices, String volume);
 
   /// Button that confirms the selected plan
   ///
@@ -1583,6 +1697,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Subscription'**
   String get settingsMethodsSubscription;
+
+  /// Small note above the built-in methods or a plan's countries: the user never sorted this list, so the app put the one that connects best on top
+  ///
+  /// In en, this message translates to:
+  /// **'Sorted by best connection'**
+  String get settingsMethodsBestFirst;
 
   /// Premium tab - first line of the headline, in large green letters, above premiumLandingSubheadline
   ///
@@ -2481,7 +2601,7 @@ abstract class AppLocalizations {
   /// Toast 9 seconds after a connect, asking whether the configuration in use works well
   ///
   /// In en, this message translates to:
-  /// **'How\'s this connection working for you?'**
+  /// **'How was your connection quality?'**
   String get configFeedbackQuestion;
 
   /// Toast button: the configuration works well
@@ -2502,29 +2622,287 @@ abstract class AppLocalizations {
   /// **'Connection feedback'**
   String get settingsConfigFeedback;
 
-  /// Toast while connected, when the core found the connection slow: offers the config navigator's next config
+  /// Toast while connected, and Android's VPN notification, when the core found the connection slow: offers the config navigator's next config
   ///
   /// In en, this message translates to:
   /// **'This connection is slow. Try the next config for a faster one.'**
   String get slowConnectionOffer;
 
-  /// Toast while connected, when the core found that the connection carries nothing any more: offers the config navigator's next config
+  /// Toast while connected, and Android's VPN notification, when the core found that the connection is up but the apps get no answers through it: offers the config navigator's next config
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re connected, but your apps get no answers. Try the next config.'**
+  String get failingConnectionOffer;
+
+  /// Toast while connected, and Android's VPN notification, when the core found that the connection carries nothing any more: offers the config navigator's next config
   ///
   /// In en, this message translates to:
   /// **'This connection stopped working. Try the next config.'**
   String get deadConnectionOffer;
 
-  /// Button of the slow and dead connection toasts: moves to the next config, as the config navigator's NEXT does
+  /// slowConnectionOffer when there is no other config: offers to connect again
+  ///
+  /// In en, this message translates to:
+  /// **'This connection is slow. Connecting again may help.'**
+  String get slowConnectionAgain;
+
+  /// failingConnectionOffer when there is no other config: offers to connect again
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re connected, but your apps get no answers. Connecting again may help.'**
+  String get failingConnectionAgain;
+
+  /// deadConnectionOffer when there is no other config: offers to connect again
+  ///
+  /// In en, this message translates to:
+  /// **'This connection stopped working. Connect again.'**
+  String get deadConnectionAgain;
+
+  /// Button of the slow, failing and dead connection's toast and notification: moves to the next config, as the config navigator's NEXT does
   ///
   /// In en, this message translates to:
   /// **'Next config'**
   String get slowConnectionNext;
 
-  /// Button of the slow and dead connection toasts: keeps this config
+  /// Button of the slow, failing and dead connection's toast and notification when there is no other config: connects again
+  ///
+  /// In en, this message translates to:
+  /// **'Connect again'**
+  String get connectAgain;
+
+  /// Button of the slow, failing and dead connection's toast: keeps this config
   ///
   /// In en, this message translates to:
   /// **'Not now'**
   String get slowConnectionNotNow;
+
+  /// Android's VPN notification while connected; method is a connection method or a country
+  ///
+  /// In en, this message translates to:
+  /// **'Connected by {method}'**
+  String vpnNoticeConnected(String method);
+
+  /// Android's VPN notification when the VPN could not be set up
+  ///
+  /// In en, this message translates to:
+  /// **'Connection failed'**
+  String get vpnNoticeFailed;
+
+  /// Android's notification after Next config in the VPN notification found no config that connects: the VPN is off now
+  ///
+  /// In en, this message translates to:
+  /// **'No config connected. Open Defyx to try again.'**
+  String get vpnNoticeNothingConnected;
+
+  /// The name, in Android's settings, of the notifications that pop up when the connection turns bad
+  ///
+  /// In en, this message translates to:
+  /// **'Connection problems'**
+  String get vpnNoticeAlerts;
+
+  /// The assistant's first message once the chat has the support form
+  ///
+  /// In en, this message translates to:
+  /// **'Write everything in one message, press “Send”, then wait for the answer. You don\'t need to write again.'**
+  String get supportFormGreeting;
+
+  /// For screen readers: names the three steps under the chat
+  ///
+  /// In en, this message translates to:
+  /// **'How it works'**
+  String get supportFormSteps;
+
+  /// Step 1 of 3 under the chat
+  ///
+  /// In en, this message translates to:
+  /// **'Write everything'**
+  String get supportFormStepWrite;
+
+  /// Step 2 of 3 under the chat; the button reads assistantSend
+  ///
+  /// In en, this message translates to:
+  /// **'Press “Send”'**
+  String get supportFormStepSend;
+
+  /// Step 3 of 3 under the chat: the assistant answers
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for the answer'**
+  String get supportFormStepWait;
+
+  /// Step 3 of 3 under the chat: the support team answers a ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for support\'s answer'**
+  String get supportFormStepWaitSupport;
+
+  /// The form's first question, over the topics
+  ///
+  /// In en, this message translates to:
+  /// **'What is it about?'**
+  String get supportFormTopic;
+
+  /// Passes over a quick question of the form
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get supportFormSkip;
+
+  /// Over what helps to write in the question
+  ///
+  /// In en, this message translates to:
+  /// **'Helpful to know:'**
+  String get supportFormHints;
+
+  /// What helps to write in the question
+  ///
+  /// In en, this message translates to:
+  /// **'What happened, and since when?'**
+  String get supportFormHintWhat;
+
+  /// What helps to write in the question
+  ///
+  /// In en, this message translates to:
+  /// **'The exact error text, if there is one'**
+  String get supportFormHintError;
+
+  /// What helps to write in the question
+  ///
+  /// In en, this message translates to:
+  /// **'What have you already tried?'**
+  String get supportFormHintTried;
+
+  /// Hint in the form's text field
+  ///
+  /// In en, this message translates to:
+  /// **'Write everything here…'**
+  String get supportFormMessage;
+
+  /// Under the text field while it holds text
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent yet. Add anything missing, then press “Send”.'**
+  String get supportFormNotSent;
+
+  /// After pressing Send on a question of a few characters
+  ///
+  /// In en, this message translates to:
+  /// **'Write a little more: what happened, and since when?'**
+  String get supportFormTooShort;
+
+  /// Under a sent question, until the assistant answers
+  ///
+  /// In en, this message translates to:
+  /// **'✅ Your question is sent. The answer will come here, so you don\'t need to write again.'**
+  String get supportFormQuestionSent;
+
+  /// Over the text field under an answer
+  ///
+  /// In en, this message translates to:
+  /// **'Is something missing? Write it in one message, then press “Send”.'**
+  String get supportFormFollowUp;
+
+  /// Button that opens the form for another question
+  ///
+  /// In en, this message translates to:
+  /// **'New question'**
+  String get supportFormNewQuestion;
+
+  /// Button on a sent ticket: adds one more message, once
+  ///
+  /// In en, this message translates to:
+  /// **'I forgot something'**
+  String get supportFormForgot;
+
+  /// Over the text field after pressing supportFormForgot
+  ///
+  /// In en, this message translates to:
+  /// **'What did you forget? Write it in one message, then press “Send”. You can do this once.'**
+  String get supportFormForgotPrompt;
+
+  /// While support has the ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket #{id} is with support. Please wait for the answer. It will come here, so you don\'t need to write again.'**
+  String supportFormWaiting(int id);
+
+  /// Once support answered the ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Support answered ticket #{id}.'**
+  String supportFormAnswered(int id);
+
+  /// Over the text field once support answered
+  ///
+  /// In en, this message translates to:
+  /// **'Still need help? Write everything in one message, then press “Send” and wait for support\'s answer.'**
+  String get supportFormReplyPrompt;
+
+  /// Toast: a message or a new ticket was refused, as a ticket waits for support
+  ///
+  /// In en, this message translates to:
+  /// **'This wasn\'t sent. Your ticket is with support, please wait for the answer.'**
+  String get supportFormHeldBack;
+
+  /// Toast: the message was refused, as the ticket was closed
+  ///
+  /// In en, this message translates to:
+  /// **'That ticket is closed. If you still need help, ask a new question.'**
+  String get supportFormClosed;
+
+  /// In the dialog before a question becomes a ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Your question goes to our support team as you wrote it. Then wait for their answer here: you don\'t need to write again.'**
+  String get supportFormTicketBody;
+
+  /// Button in the dialog before a question becomes a ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Send ticket'**
+  String get supportFormTicketSend;
+
+  /// Diagnostics & Experiments row and dialog title: crashes of earlier runs kept on the device
+  ///
+  /// In en, this message translates to:
+  /// **'Crash Logs'**
+  String get crashLogs;
+
+  /// Crash Logs dialog: under the title
+  ///
+  /// In en, this message translates to:
+  /// **'Crashes from earlier runs, kept only on this device. Copy them to send to support.'**
+  String get crashLogsNote;
+
+  /// Crash Logs dialog: shown when no crash is kept
+  ///
+  /// In en, this message translates to:
+  /// **'No crashes recorded on this device.'**
+  String get crashLogsEmpty;
+
+  /// Toast after copying the crash logs
+  ///
+  /// In en, this message translates to:
+  /// **'Crash logs copied to clipboard'**
+  String get crashLogsCopied;
+
+  /// Crash Logs dialog: heading of a crash of the VPN core, which ended the app
+  ///
+  /// In en, this message translates to:
+  /// **'Core crash'**
+  String get crashLogCore;
+
+  /// Crash Logs dialog: heading of a crash of the iOS or macOS VPN tunnel extension
+  ///
+  /// In en, this message translates to:
+  /// **'Tunnel crash'**
+  String get crashLogTunnel;
+
+  /// Crash Logs dialog: heading of an error the VPN core recovered from without ending the app
+  ///
+  /// In en, this message translates to:
+  /// **'Core error, app kept running'**
+  String get crashLogRecovered;
 }
 
 class _AppLocalizationsDelegate

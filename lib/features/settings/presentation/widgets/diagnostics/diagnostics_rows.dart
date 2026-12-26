@@ -45,19 +45,47 @@ class DiagnosticsAppLogsRow extends ConsumerWidget {
   const DiagnosticsAppLogsRow({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
+  Widget build(BuildContext context, WidgetRef ref) => DiagnosticsLinkRow(
+    label: AppLocalizations.of(context).appLogs,
+    onTap: () => ref.read(settingsUiPortProvider).showAppLogs(context),
+  );
+}
+
+/// Opens the crashes kept on the device.
+class DiagnosticsCrashLogsRow extends ConsumerWidget {
+  const DiagnosticsCrashLogsRow({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => DiagnosticsLinkRow(
+    label: AppLocalizations.of(context).crashLogs,
+    onTap: () => ref.read(settingsUiPortProvider).showCrashLogs(context),
+  );
+}
+
+/// A row that opens something, its label in capitals and a chevron.
+class DiagnosticsLinkRow extends StatelessWidget {
+  const DiagnosticsLinkRow({
+    super.key,
+    required this.label,
+    required this.onTap,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
     return TvFocusRing(
       borderRadius: BorderRadius.circular(6.r),
       ringOutset: 4,
       child: InkWell(
-        onTap: () => ref.read(settingsUiPortProvider).showAppLogs(context),
+        onTap: onTap,
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 6.h),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(l10n.appLogs.toUpperCase(), style: diagnosticsLabelStyle()),
+              Text(label.toUpperCase(), style: diagnosticsLabelStyle()),
               Icon(Icons.chevron_right, size: 20.sp, color: Colors.grey[400]),
             ],
           ),

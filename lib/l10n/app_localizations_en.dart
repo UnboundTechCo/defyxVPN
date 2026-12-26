@@ -295,26 +295,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get splitTunnelNoApps => 'No apps found';
 
   @override
-  String get splitTunnelTabCountry => 'COUNTRY';
-
-  @override
-  String get splitTunnelGeoSitesNote =>
-      'Pick your country and its sites will open without the VPN.';
-
-  @override
-  String get splitTunnelGeoSitesExcludeOnly =>
-      'Your country\'s sites skip the VPN only in EXCLUDE SELECTED mode. Picking a country switches to it.';
-
-  @override
-  String splitTunnelGeoSitesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count sites',
-      one: '1 site',
-    );
-    return '$_temp0';
-  }
+  String get splitTunnelTabCountry => 'COUNTRIES';
 
   @override
   String get splitTunnelGeoSitesEmpty => 'No countries found';
@@ -480,8 +461,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signedInAs => 'You are currently signed in with the email address';
 
   @override
-  String get signedInAsGuest =>
-      'You are currently signed in with a guest account.';
+  String signedInAsGuest(String account) {
+    return 'You are currently signed in with a $account.';
+  }
+
+  @override
+  String get guestAccount => 'guest account';
 
   @override
   String get premiumImportDescription =>
@@ -570,6 +555,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tvMoveModeHint => '▲ ▼ to move · OK to finish';
 
   @override
+  String get channelInviteTitle => 'Join our Telegram channel';
+
+  @override
+  String get channelInviteMessage =>
+      'We post new versions, updates on internet disruptions and tips there. It\'s the official Defyx channel, so you always know where to get the original app.';
+
+  @override
+  String get channelInviteOpen => 'Open the channel';
+
+  @override
+  String get channelInviteDismiss => 'No thanks';
+
+  @override
   String get privateDnsTitle => 'Private DNS is on';
 
   @override
@@ -582,6 +580,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privateDnsDismiss => 'Not now';
+
+  @override
+  String get unofficialCopyTitle => 'This isn\'t the original Defyx';
+
+  @override
+  String get unofficialCopyMessage =>
+      'We didn\'t make this copy, so we can\'t tell what was changed in it or whether it\'s safe. The original is free.';
+
+  @override
+  String get unofficialCopyBlocked =>
+      'This copy isn\'t safe, so we stopped it from connecting. The original is free.';
+
+  @override
+  String get unofficialCopyFromGithub => 'From GitHub:';
+
+  @override
+  String get unofficialCopyGithubSteps =>
+      'download the file now, delete this copy, then open the file.';
+
+  @override
+  String get unofficialCopyFromPlay => 'From Google Play:';
+
+  @override
+  String get unofficialCopyPlaySteps =>
+      'delete this copy first, then install Defyx.';
+
+  @override
+  String get unofficialCopyDownload => 'Download from GitHub';
+
+  @override
+  String get unofficialCopyOpenPlay => 'Open Google Play';
+
+  @override
+  String get unofficialCopyLater => 'Later';
+
+  @override
+  String get unofficialCopyDismiss => 'Close';
 
   @override
   String get marketplaceInfoDescription =>
@@ -668,7 +703,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyNoticeUsageCount =>
-      'Once a day while you\'re connected, the app sends DefyxVPN\'s servers an anonymous count: the platform and whether it\'s a TV, the app version, where you got the app, and whether you share usage statistics. No identifier, account or IP address is kept; it only tells us how many people use DefyxVPN.';
+      'Once a day while you\'re connected, the app sends DefyxVPN\'s servers an anonymous count: the platform and whether it\'s a TV, the app version, where you got the app, on Android the key it was signed with, and whether you share usage statistics. No identifier, account or IP address is kept; it only tells us how many people use DefyxVPN and which copies of the app are ours.';
 
   @override
   String get privacyNoticeOwnTraffic =>
@@ -716,6 +751,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String creditsPrice(String price) {
     return '$price Credits';
+  }
+
+  @override
+  String creditsPriceRange(String min, String max) {
+    return '$min – $max Credits';
+  }
+
+  @override
+  String get premiumChooseDevices => 'How many devices?';
+
+  @override
+  String premiumDeviceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count devices',
+      one: '1 device',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String premiumDataVolume(String gb) {
+    return '$gb GB';
+  }
+
+  @override
+  String get premiumUnlimitedData => 'Unlimited';
+
+  @override
+  String premiumDeviceOption(String devices, String volume) {
+    return '$devices, $volume';
   }
 
   @override
@@ -824,6 +891,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMethodsSubscription => 'Subscription';
+
+  @override
+  String get settingsMethodsBestFirst => 'Sorted by best connection';
 
   @override
   String get premiumLandingHeadline => 'UNLOCK';
@@ -1347,8 +1417,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'No internet. Check your Wi-Fi or mobile data.';
 
   @override
-  String get configFeedbackQuestion =>
-      'How\'s this connection working for you?';
+  String get configFeedbackQuestion => 'How was your connection quality?';
 
   @override
   String get configFeedbackLike => 'Like';
@@ -1364,12 +1433,163 @@ class AppLocalizationsEn extends AppLocalizations {
       'This connection is slow. Try the next config for a faster one.';
 
   @override
+  String get failingConnectionOffer =>
+      'You\'re connected, but your apps get no answers. Try the next config.';
+
+  @override
   String get deadConnectionOffer =>
       'This connection stopped working. Try the next config.';
+
+  @override
+  String get slowConnectionAgain =>
+      'This connection is slow. Connecting again may help.';
+
+  @override
+  String get failingConnectionAgain =>
+      'You\'re connected, but your apps get no answers. Connecting again may help.';
+
+  @override
+  String get deadConnectionAgain =>
+      'This connection stopped working. Connect again.';
 
   @override
   String get slowConnectionNext => 'Next config';
 
   @override
+  String get connectAgain => 'Connect again';
+
+  @override
   String get slowConnectionNotNow => 'Not now';
+
+  @override
+  String vpnNoticeConnected(String method) {
+    return 'Connected by $method';
+  }
+
+  @override
+  String get vpnNoticeFailed => 'Connection failed';
+
+  @override
+  String get vpnNoticeNothingConnected =>
+      'No config connected. Open Defyx to try again.';
+
+  @override
+  String get vpnNoticeAlerts => 'Connection problems';
+
+  @override
+  String get supportFormGreeting =>
+      'Write everything in one message, press “Send”, then wait for the answer. You don\'t need to write again.';
+
+  @override
+  String get supportFormSteps => 'How it works';
+
+  @override
+  String get supportFormStepWrite => 'Write everything';
+
+  @override
+  String get supportFormStepSend => 'Press “Send”';
+
+  @override
+  String get supportFormStepWait => 'Wait for the answer';
+
+  @override
+  String get supportFormStepWaitSupport => 'Wait for support\'s answer';
+
+  @override
+  String get supportFormTopic => 'What is it about?';
+
+  @override
+  String get supportFormSkip => 'Skip';
+
+  @override
+  String get supportFormHints => 'Helpful to know:';
+
+  @override
+  String get supportFormHintWhat => 'What happened, and since when?';
+
+  @override
+  String get supportFormHintError => 'The exact error text, if there is one';
+
+  @override
+  String get supportFormHintTried => 'What have you already tried?';
+
+  @override
+  String get supportFormMessage => 'Write everything here…';
+
+  @override
+  String get supportFormNotSent =>
+      'Not sent yet. Add anything missing, then press “Send”.';
+
+  @override
+  String get supportFormTooShort =>
+      'Write a little more: what happened, and since when?';
+
+  @override
+  String get supportFormQuestionSent =>
+      '✅ Your question is sent. The answer will come here, so you don\'t need to write again.';
+
+  @override
+  String get supportFormFollowUp =>
+      'Is something missing? Write it in one message, then press “Send”.';
+
+  @override
+  String get supportFormNewQuestion => 'New question';
+
+  @override
+  String get supportFormForgot => 'I forgot something';
+
+  @override
+  String get supportFormForgotPrompt =>
+      'What did you forget? Write it in one message, then press “Send”. You can do this once.';
+
+  @override
+  String supportFormWaiting(int id) {
+    return 'Ticket #$id is with support. Please wait for the answer. It will come here, so you don\'t need to write again.';
+  }
+
+  @override
+  String supportFormAnswered(int id) {
+    return 'Support answered ticket #$id.';
+  }
+
+  @override
+  String get supportFormReplyPrompt =>
+      'Still need help? Write everything in one message, then press “Send” and wait for support\'s answer.';
+
+  @override
+  String get supportFormHeldBack =>
+      'This wasn\'t sent. Your ticket is with support, please wait for the answer.';
+
+  @override
+  String get supportFormClosed =>
+      'That ticket is closed. If you still need help, ask a new question.';
+
+  @override
+  String get supportFormTicketBody =>
+      'Your question goes to our support team as you wrote it. Then wait for their answer here: you don\'t need to write again.';
+
+  @override
+  String get supportFormTicketSend => 'Send ticket';
+
+  @override
+  String get crashLogs => 'Crash Logs';
+
+  @override
+  String get crashLogsNote =>
+      'Crashes from earlier runs, kept only on this device. Copy them to send to support.';
+
+  @override
+  String get crashLogsEmpty => 'No crashes recorded on this device.';
+
+  @override
+  String get crashLogsCopied => 'Crash logs copied to clipboard';
+
+  @override
+  String get crashLogCore => 'Core crash';
+
+  @override
+  String get crashLogTunnel => 'Tunnel crash';
+
+  @override
+  String get crashLogRecovered => 'Core error, app kept running';
 }

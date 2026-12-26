@@ -34,17 +34,6 @@ void main() {
       expect(device['powerSaving'], isTrue);
     });
 
-    test('says that the methods are in the default order only when so', () {
-      final sorted = jsonDecode(withReportConsent(methods, granted: true));
-      expect(sorted.containsKey('defaultOrder'), isFalse);
-
-      final untouched = jsonDecode(
-        withReportConsent(methods, granted: true, defaultOrder: true),
-      );
-      expect(untouched['methods'], jsonDecode(methods));
-      expect(untouched['defaultOrder'], isTrue);
-    });
-
     test('passes anything else as it is', () {
       const whole = '{"flowLine":[]}';
       expect(withReportConsent(whole, granted: true), whole);
