@@ -555,6 +555,19 @@ class AppLocalizationsFa extends AppLocalizations {
   String get tvMoveModeHint => 'با ▲ ▼ جابه‌جا کن· OK برای پایان';
 
   @override
+  String get channelInviteTitle => 'بیا توی کانال تلگراممون';
+
+  @override
+  String get channelInviteMessage =>
+      'خبر نسخه‌های جدید، وضعیت اینترنت و آموزش‌ها رو اونجا می‌ذاریم. کانال رسمی دیفیکسه، پس همیشه می‌دونی نسخه‌ی اصلی رو از کجا بگیری.';
+
+  @override
+  String get channelInviteOpen => 'باز کردن کانال';
+
+  @override
+  String get channelInviteDismiss => 'نه، ممنون';
+
+  @override
   String get privateDnsTitle => 'DNS خصوصی روشنه';
 
   @override

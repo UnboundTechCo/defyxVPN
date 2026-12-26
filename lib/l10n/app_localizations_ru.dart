@@ -558,6 +558,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tvMoveModeHint => '▲ ▼ — переместить · OK — готово';
 
   @override
+  String get channelInviteTitle => 'Наш канал в Telegram';
+
+  @override
+  String get channelInviteMessage =>
+      'Там мы пишем о новых версиях, перебоях в интернете и делимся советами (на английском). Это официальный канал Defyx, и вы всегда знаете, где взять оригинальное приложение.';
+
+  @override
+  String get channelInviteOpen => 'Открыть канал';
+
+  @override
+  String get channelInviteDismiss => 'Нет, спасибо';
+
+  @override
   String get privateDnsTitle => 'Включён персональный DNS-сервер';
 
   @override

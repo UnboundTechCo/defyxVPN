@@ -1128,6 +1128,30 @@ abstract class AppLocalizations {
   /// **'▲ ▼ to move · OK to finish'**
   String get tvMoveModeHint;
 
+  /// Title of the one-time invitation to our Telegram channel, shown after connecting
+  ///
+  /// In en, this message translates to:
+  /// **'Join our Telegram channel'**
+  String get channelInviteTitle;
+
+  /// Body of the Telegram channel invitation. The channel is in Persian for Persian users and in English for everyone else.
+  ///
+  /// In en, this message translates to:
+  /// **'We post new versions, updates on internet disruptions and tips there. It\'s the official Defyx channel, so you always know where to get the original app.'**
+  String get channelInviteMessage;
+
+  /// Button of the Telegram channel invitation that opens the channel
+  ///
+  /// In en, this message translates to:
+  /// **'Open the channel'**
+  String get channelInviteOpen;
+
+  /// Button that closes the Telegram channel invitation
+  ///
+  /// In en, this message translates to:
+  /// **'No thanks'**
+  String get channelInviteDismiss;
+
   /// Title of the notice shown after connecting on Android when Private DNS is set to a hostname
   ///
   /// In en, this message translates to:

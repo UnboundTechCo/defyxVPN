@@ -878,6 +878,26 @@
     "description": "TV remote hint while a connection method is being moved: Up/Down move it, OK ends moving"
   },
 
+  "channelInviteTitle": "Join our Telegram channel",
+  "@channelInviteTitle": {
+    "description": "Title of the one-time invitation to our Telegram channel, shown after connecting"
+  },
+
+  "channelInviteMessage": "We post new versions, updates on internet disruptions and tips there. It's the official Defyx channel, so you always know where to get the original app.",
+  "@channelInviteMessage": {
+    "description": "Body of the Telegram channel invitation. The channel is in Persian for Persian users and in English for everyone else."
+  },
+
+  "channelInviteOpen": "Open the channel",
+  "@channelInviteOpen": {
+    "description": "Button of the Telegram channel invitation that opens the channel"
+  },
+
+  "channelInviteDismiss": "No thanks",
+  "@channelInviteDismiss": {
+    "description": "Button that closes the Telegram channel invitation"
+  },
+
   "privateDnsTitle": "Private DNS is on",
   "@privateDnsTitle": {
     "description": "Title of the notice shown after connecting on Android when Private DNS is set to a hostname"
