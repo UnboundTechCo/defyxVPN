@@ -4,12 +4,16 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class AppDialog extends StatelessWidget {
   final Widget child;
   final double maxHeightFactor;
+
+  /// Keeps the dialog from filling a tablet or TV; as wide as fits if null.
+  final double? maxWidth;
   final EdgeInsetsGeometry? padding;
 
   const AppDialog({
     super.key,
     required this.child,
     this.maxHeightFactor = 0.9,
+    this.maxWidth,
     this.padding,
   });
 
@@ -27,6 +31,7 @@ class AppDialog extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxHeight: screenHeight * maxHeightFactor,
+            maxWidth: maxWidth ?? double.infinity,
           ),
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,

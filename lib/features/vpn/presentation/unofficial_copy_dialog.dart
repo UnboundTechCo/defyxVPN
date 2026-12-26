@@ -42,6 +42,7 @@ class UnofficialCopyDialog extends StatelessWidget {
     final offersGithub = !TvSupport.isTv;
 
     return AppDialog(
+      maxWidth: 420, // As the privacy notice.
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

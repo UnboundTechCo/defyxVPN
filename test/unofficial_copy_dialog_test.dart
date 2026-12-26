@@ -84,4 +84,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(UnofficialCopyDialog), findsNothing);
   });
+
+  testWidgets('it does not spread over the width of a TV or tablet', (
+    tester,
+  ) async {
+    await show(tester);
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 2;
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byType(SingleChildScrollView)).width, 420);
+  });
 }
