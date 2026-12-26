@@ -21,6 +21,7 @@ import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:defyx_vpn/core/platform/alert_service.dart';
 import 'package:defyx_vpn/app/bootstrap/crash_context.dart';
 import 'package:defyx_vpn/app/bootstrap/usage_count_trigger.dart';
+import 'package:defyx_vpn/app/shell/vpn_notice_texts.dart';
 import 'package:defyx_vpn/app/shell/vpn_tile.dart';
 import 'package:defyx_vpn/app/router/toasts_follow_page.dart';
 import 'package:defyx_vpn/shared/widgets/toast_util.dart';
@@ -68,6 +69,8 @@ class _AppState extends ConsumerState<App> {
     // Android's Quick Settings tile and the iOS and macOS Control Center
     // control: who is premium, and what they asked for.
     VpnTile.attach(ref);
+    // What Android's notification says, in the app's language.
+    VpnNoticeTexts.attach(ref);
     // A toast goes with the page it came on.
     ToastsFollowPage.attach(ref);
   }

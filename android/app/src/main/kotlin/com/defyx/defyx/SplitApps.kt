@@ -6,6 +6,9 @@ import android.net.VpnService
 import android.os.Build
 import org.json.JSONArray
 
+/** The user's split tunneling, as Flutter sends it and the core reads it. */
+class SplitTunnel(val mode: String = "off", val rules: String = "[]", val apps: String = "[]")
+
 /** Which apps the tunnel takes: split tunneling by app. */
 internal object SplitApps {
     /**

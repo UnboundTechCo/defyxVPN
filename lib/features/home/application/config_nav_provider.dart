@@ -5,8 +5,9 @@ import 'package:defyx_vpn/features/vpn/application/core_connection_quality.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Why the next config is worth a try: the core found the connection slow,
-/// or that it carries nothing any more.
-enum NextConfigReason { slow, dead }
+/// that the apps get no answers through it, or that it carries nothing any
+/// more.
+enum NextConfigReason { slow, failing, dead }
 
 /// Which config or group is in use, out of how many, counting from 1.
 typedef ConfigNavCount = ({int at, int of});
@@ -30,8 +31,8 @@ class ConfigNav {
   /// of the first group; PRV is hidden then.
   final bool canGoBack;
 
-  /// Why to offer the next config, or null for no offer; only while
-  /// [visible].
+  /// Why to offer the next config, or null for no offer. Without another
+  /// config (not [visible]) the same move connects again.
   final NextConfigReason? offerNext;
 
   /// Which config of the group is in use; null when the core didn't say.
@@ -66,12 +67,13 @@ final configNavProvider = Provider<ConfigNav>((ref) {
   final visible = connected && (flowLine.totalSteps != 1 || position.items > 1);
   final reason = switch (ref.watch(coreConnectionQualityProvider)) {
     CoreConnectionQuality.slow => NextConfigReason.slow,
+    CoreConnectionQuality.failing => NextConfigReason.failing,
     CoreConnectionQuality.dead => NextConfigReason.dead,
     CoreConnectionQuality.ok || CoreConnectionQuality.unknown => null,
   };
   return ConfigNav(
     visible: visible,
-    offerNext: visible ? reason : null,
+    offerNext: connected ? reason : null,
     canGoBack: !atTheStart && position.back > 0,
     config: _count(position.item, position.items),
     group: _count(flowLine.step, flowLine.totalSteps),
