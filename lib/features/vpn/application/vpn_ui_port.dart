@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// What the VPN needs from the app's UI: where the user is, and the
-/// Private DNS notice. app/ provides it (AppVpnUi), so the VPN neither
+/// What the VPN needs from the app's UI: where the user is, and its
+/// notices. app/ provides it (AppVpnUi), so the VPN neither
 /// knows the router nor builds dialogs.
 abstract interface class VpnUiPort {
   /// Notifies when the router shows another location.
@@ -14,6 +14,10 @@ abstract interface class VpnUiPort {
   /// Shows the Private DNS notice for [host]. True when the user wants the
   /// network settings.
   Future<bool?> showPrivateDnsDialog(BuildContext context, String host);
+
+  /// Tells the user that this app isn't ours and can't connect, and opens
+  /// the original's page when they want it.
+  Future<void> showUnofficialCopy(BuildContext context);
 }
 
 /// Without the app's UI (tests, a bare container): no route changes and no
@@ -30,6 +34,9 @@ class NoVpnUi implements VpnUiPort {
   @override
   Future<bool?> showPrivateDnsDialog(BuildContext context, String host) async =>
       null;
+
+  @override
+  Future<void> showUnofficialCopy(BuildContext context) async {}
 }
 
 class _Silent implements Listenable {

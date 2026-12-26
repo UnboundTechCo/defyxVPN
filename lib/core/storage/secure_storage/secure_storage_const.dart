@@ -1,6 +1,10 @@
 const String connectionStateKey = 'connectionState';
 const String flowLineKey = 'flowLine';
 const String apiVersionParametersKey = 'api_version_parameters';
+
+/// In [apiVersionParametersKey]: true while the flowline lets repackaged
+/// copies of the app connect (CopyBlock).
+const String copiesAllowedField = 'copiesAllowed';
 const String apiVersionForceKey = 'force_update';
 const String apiAvertiseKey = 'api_advertise';
 const String apiTipsKey = 'api_tips';

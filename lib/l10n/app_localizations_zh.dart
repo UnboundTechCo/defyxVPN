@@ -552,6 +552,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get privateDnsDismiss => '以后再说';
 
   @override
+  String get unofficialCopyTitle => '这不是 Defyx 官方应用';
+
+  @override
+  String get unofficialCopyMessage =>
+      '此副本由他人签名，我们无法得知其中被更改了什么，因此无法连接。请打开官方页面，删除此副本，然后安装官方版本。完全免费。';
+
+  @override
+  String get unofficialCopyGetOriginal => '获取官方版本';
+
+  @override
+  String get unofficialCopyDismiss => '关闭';
+
+  @override
   String get marketplaceInfoDescription => '此高级订阅直接购自 Defyx。';
 
   @override

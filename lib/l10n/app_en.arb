@@ -904,6 +904,26 @@
     "description": "Button that closes the Private DNS notice"
   },
 
+  "unofficialCopyTitle": "This isn't the original Defyx",
+  "@unofficialCopyTitle": {
+    "description": "Title of the notice in a copy of the app that is not signed by us, shown when the user tries to connect"
+  },
+
+  "unofficialCopyMessage": "Someone else signed this copy, so we can't tell what was changed in it, and it can't connect. Open the official page, delete this copy, then install the original. It's free.",
+  "@unofficialCopyMessage": {
+    "description": "Body of the notice in a copy of the app that is not signed by us. Android can't install the original over it, so it has to be deleted first."
+  },
+
+  "unofficialCopyGetOriginal": "Get the original",
+  "@unofficialCopyGetOriginal": {
+    "description": "Button of the unofficial copy notice that opens the store or download page"
+  },
+
+  "unofficialCopyDismiss": "Close",
+  "@unofficialCopyDismiss": {
+    "description": "Button that closes the unofficial copy notice"
+  },
+
   "marketplaceInfoDescription": "This premium subscription was purchased directly from Defyx.",
   "@marketplaceInfoDescription": {
     "description": "Text under the subscription name in the marketplace info sheet"

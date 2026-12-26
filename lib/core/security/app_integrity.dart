@@ -8,7 +8,7 @@ import 'package:flutter/foundation.dart';
 /// our Crashlytics (seen: com.my.dialog.UpdateDialogHelper, an injected
 /// update dialog; a re-signed copy failing GoogleCertificatesRslt). For them
 /// TelemetryConsent keeps crash reports and analytics off, and deletes what
-/// is stored.
+/// is stored, and CopyBlock keeps them from connecting.
 class AppIntegrity {
   AppIntegrity._();
 
@@ -17,7 +17,7 @@ class AppIntegrity {
   /// integrity > App signing) and the key of the GitHub/website APKs.
   ///
   /// While empty the check is off and every install counts as ours. Leave
-  /// none out: an install signed with a missing key loses its reports.
+  /// none out: an install signed with a missing key can't connect.
   static const officialSigners = <String>{};
 
   static final _sha256 = RegExp(r'^[0-9A-F]{64}$');

@@ -1152,6 +1152,30 @@ abstract class AppLocalizations {
   /// **'Not now'**
   String get privateDnsDismiss;
 
+  /// Title of the notice in a copy of the app that is not signed by us, shown when the user tries to connect
+  ///
+  /// In en, this message translates to:
+  /// **'This isn\'t the original Defyx'**
+  String get unofficialCopyTitle;
+
+  /// Body of the notice in a copy of the app that is not signed by us. Android can't install the original over it, so it has to be deleted first.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else signed this copy, so we can\'t tell what was changed in it, and it can\'t connect. Open the official page, delete this copy, then install the original. It\'s free.'**
+  String get unofficialCopyMessage;
+
+  /// Button of the unofficial copy notice that opens the store or download page
+  ///
+  /// In en, this message translates to:
+  /// **'Get the original'**
+  String get unofficialCopyGetOriginal;
+
+  /// Button that closes the unofficial copy notice
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get unofficialCopyDismiss;
+
   /// Text under the subscription name in the marketplace info sheet
   ///
   /// In en, this message translates to:
