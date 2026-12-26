@@ -93,7 +93,7 @@ BEGIN
             VALUE "FileDescription", "DefyxVPN" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "DefyxVPN" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2025 de.unboundtech.defyxvpn. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2025-2026 UnboundTech UG" "\0"
             VALUE "OriginalFilename", "defyx_vpn.exe" "\0"
             VALUE "ProductName", "DefyxVPN" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
