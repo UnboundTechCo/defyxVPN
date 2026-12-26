@@ -187,8 +187,11 @@ version takes its place; the review then starts over, it is never skipped. On
 Google Play that is the app's one review: phone, TV and testing changes in it
 are reviewed again together with this one. On the App Store it withdraws the
 other version of that platform (`apple_withdraw.mjs`), but not an approved
-one, a newer one or a review with other items. It changes nothing for the other
-destinations.
+one, a newer one or a review with other items. On TestFlight it expires the
+older build of the same version and platform that is in review
+(`testflight_review.mjs`), since Apple has no other way to end a beta review:
+nobody can install that build again, the team's own testers included. It
+changes nothing for the other destinations.
 
 The scripts and their tests are in `.github/scripts/stores`. Inputs, logs and
 results are public: versions, tracks, states and notes only.
