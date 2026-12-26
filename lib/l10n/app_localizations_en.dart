@@ -1520,4 +1520,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportFormTicketSend => 'Send ticket';
+
+  @override
+  String get crashLogs => 'Crash Logs';
+
+  @override
+  String get crashLogsNote =>
+      'Crashes from earlier runs, kept only on this device. Copy them to send to support.';
+
+  @override
+  String get crashLogsEmpty => 'No crashes recorded on this device.';
+
+  @override
+  String get crashLogsCopied => 'Crash logs copied to clipboard';
+
+  @override
+  String get crashLogCore => 'Core crash';
+
+  @override
+  String get crashLogTunnel => 'Tunnel crash';
+
+  @override
+  String get crashLogRecovered => 'Core error, app kept running';
 }

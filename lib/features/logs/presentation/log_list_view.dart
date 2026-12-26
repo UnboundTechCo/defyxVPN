@@ -1,7 +1,6 @@
 import 'package:defyx_vpn/core/theme/app_theme.dart';
+import 'package:defyx_vpn/features/logs/presentation/log_clear_button.dart';
 import 'package:defyx_vpn/features/logs/presentation/log_line_color.dart';
-import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/shared/widgets/tv_focus_ring.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -70,38 +69,7 @@ class LogListView extends StatelessWidget {
           Positioned(
             top: 8.h,
             right: 8.w,
-            child: TvFocusRing(
-              borderRadius: BorderRadius.circular(4.r),
-              ringOutset: 2,
-              child: InkWell(
-                onTap: onClear,
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(4.r),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.clear_all,
-                        color: Colors.grey[700],
-                        size: 14.sp,
-                      ),
-                      SizedBox(width: 4.w),
-                      Text(
-                        AppLocalizations.of(context).clear,
-                        style: TextStyle(
-                          color: Colors.grey[700],
-                          fontSize: 10.sp,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+            child: LogClearButton(onClear: onClear),
           ),
         ],
       ),

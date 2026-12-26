@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:defyx_vpn/core/telemetry/crash/desktop/crash_frames.dart';
 import 'package:defyx_vpn/core/telemetry/crash/go_crash.dart';
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
+import 'package:defyx_vpn/core/telemetry/crash/crash_log_archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 // The parser the Crashlytics plugin uses for stack traces.
 // ignore: depend_on_referenced_packages
@@ -52,7 +53,7 @@ void main() {
         ..writeAsStringSync('panic: boom\n\ngoroutine 1 [running]:\n');
       await PreviousCrashReports.instance.start(dir.path);
       expect(file.existsSync(), isFalse);
-      final pending = dir.listSync().single as File;
+      final pending = dir.listSync().whereType<File>().single;
       expect(pending.path, endsWith('.pending'));
       expect(pending.readAsStringSync(), startsWith('panic:'));
       await PreviousCrashReports.instance.poll();
@@ -64,7 +65,10 @@ void main() {
       File('${dir.path}/dxcore-crash.log').writeAsStringSync('panic: boom');
       await TelemetryConsent.set(false);
       await PreviousCrashReports.instance.start(dir.path);
-      expect(dir.listSync(), isEmpty);
+      expect(dir.listSync().whereType<File>(), isEmpty);
+      // The device keeps it for the user to read, never to send.
+      final kept = await CrashLogArchive.instance.crashes();
+      expect(kept.single.text, 'panic: boom');
     });
 
     test('nothing to report without a file or a directory', () async {
