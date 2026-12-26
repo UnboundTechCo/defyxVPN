@@ -24,6 +24,7 @@ launch when recommended).
 | App Store, TestFlight (iOS, macOS) | Opens the store page; Apple doesn't let apps install their own updates. |
 | Microsoft Store | Opens the Store page; the Store updates the app itself. |
 | Windows zip, Linux `.deb` / `.rpm` | Opens the GitHub download page; the app can't replace these itself. |
+| Repackaged copy (Android, see [CRASH_REPORTING.md](CRASH_REPORTING.md#repackaged-copies)) | Opens the store or download page; Android refuses our file over an app someone else signed. |
 
 An optional update only downloads after the user taps **Update now**, and
 the dialog shows the download size first. A required one starts at once;

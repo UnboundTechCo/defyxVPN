@@ -555,6 +555,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tvMoveModeHint => '▲ ▼ to move · OK to finish';
 
   @override
+  String get channelInviteTitle => 'Join our Telegram channel';
+
+  @override
+  String get channelInviteMessage =>
+      'We post new versions, updates on internet disruptions and tips there. It\'s the official Defyx channel, so you always know where to get the original app.';
+
+  @override
+  String get channelInviteOpen => 'Open the channel';
+
+  @override
+  String get channelInviteDismiss => 'No thanks';
+
+  @override
   String get privateDnsTitle => 'Private DNS is on';
 
   @override
@@ -573,10 +586,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unofficialCopyMessage =>
-      'Someone else signed this copy, so we can\'t tell what was changed in it, and it can\'t connect. Open the official page, delete this copy, then install the original. It\'s free.';
+      'We didn\'t make this copy, so we can\'t tell what was changed in it or whether it\'s safe. The original is free.';
 
   @override
-  String get unofficialCopyGetOriginal => 'Get the original';
+  String get unofficialCopyBlocked =>
+      'This copy isn\'t safe, so we stopped it from connecting. The original is free.';
+
+  @override
+  String get unofficialCopyFromGithub => 'From GitHub:';
+
+  @override
+  String get unofficialCopyGithubSteps =>
+      'download the file now, delete this copy, then open the file.';
+
+  @override
+  String get unofficialCopyFromPlay => 'From Google Play:';
+
+  @override
+  String get unofficialCopyPlaySteps =>
+      'delete this copy first, then install Defyx.';
+
+  @override
+  String get unofficialCopyDownload => 'Download from GitHub';
+
+  @override
+  String get unofficialCopyOpenPlay => 'Open Google Play';
+
+  @override
+  String get unofficialCopyLater => 'Later';
 
   @override
   String get unofficialCopyDismiss => 'Close';

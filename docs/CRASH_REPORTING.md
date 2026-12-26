@@ -230,26 +230,42 @@ Every call needs the Firebase app ID (`FIREBASE_*_APP_ID` in `.env`).
 Repackaged copies carry our Firebase settings, so their crashes land in our
 project. `AppIntegrity` (`lib/core/security/app_integrity.dart`) compares
 the Android install's signing certificate with `officialSigners`. For any
-other signer, `TelemetryConsent` keeps Crashlytics and Analytics off,
-deletes stored reports, and neither the notice nor Settings offers the
-choice, and `CopyBlock` keeps it from connecting and shows where the
-original app is.
+other signer:
 
-The check is off while `officialSigners` is empty. Fill it with the SHA-256
-of every key we sign with:
+- `TelemetryConsent` keeps Crashlytics and Analytics off, deletes stored
+  reports, and neither the notice nor Settings offers the choice.
+- It connects and stays in the daily count. `UsageCount` sends the
+  certificate's SHA-256, so the admin panel shows how many people use each
+  key (Defyx VPN App → App builds). Stopping copies would hide them: the
+  count only goes out while connected.
+- `CopyWarning` tells its user after connecting that it isn't the original
+  and where that is: on the third day with a connection, then every three
+  days.
+- It gets no in-app update, since Android refuses ours over another signer.
 
-- Play's app signing key: Play Console → Test and release → App integrity →
-  App signing.
+A copy that fakes our certificate or has the check removed gets none of
+this, and counts as ours.
+
+`officialSigners` has the SHA-256 of every key we sign with; an empty list
+turns the check off:
+
+- Play's app signing key: Play Console → Protected with Play → Play app
+  signing → App signing key. Not the upload key, which is the GitHub one.
 - The key of the GitHub and website APKs:
   `apksigner verify --print-certs app-release.apk` or `keytool -list -v`.
 
-Leave none out: an install signed with a missing key can't connect and loses
-its reports. If that happens, `"unofficial": false` in the flowline's
-`forceUpdate` map lets every install connect again, without a release.
+Leave none out: an install signed with a missing key gets the warning and
+loses its reports. Check the panel before adding or removing one; the
+panel's own list is market-backend's `official-signers.ts`.
 
-The daily count (`UsageCount`) sends the certificate's SHA-256, so the admin
-panel lists every key in use ("Who signed the Android app"), also while
-`officialSigners` is empty. Check the list there before filling it in.
+defyxAPI's `data/unofficialCopies.json` (on `main`) changes this without a
+release, from the next time the app loads the flowline:
+
+- `"warn": false` turns the warning off, for example while a key of ours is
+  missing above.
+- `"blockedSigners"` lists the SHA-256 of keys whose copies may not connect
+  (`CopyBlock`), for one that proves harmful. Its users see why and where
+  the original is, and are no longer counted. Our own keys can't be blocked.
 
 ## Known noise
 

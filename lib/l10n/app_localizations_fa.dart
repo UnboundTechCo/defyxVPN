@@ -555,6 +555,19 @@ class AppLocalizationsFa extends AppLocalizations {
   String get tvMoveModeHint => 'با ▲ ▼ جابه‌جا کن· OK برای پایان';
 
   @override
+  String get channelInviteTitle => 'بیا توی کانال تلگراممون';
+
+  @override
+  String get channelInviteMessage =>
+      'خبر نسخه‌های جدید، وضعیت اینترنت و آموزش‌ها رو اونجا می‌ذاریم. کانال رسمی دیفیکسه، پس همیشه می‌دونی نسخه‌ی اصلی رو از کجا بگیری.';
+
+  @override
+  String get channelInviteOpen => 'باز کردن کانال';
+
+  @override
+  String get channelInviteDismiss => 'نه، ممنون';
+
+  @override
   String get privateDnsTitle => 'DNS خصوصی روشنه';
 
   @override
@@ -569,14 +582,38 @@ class AppLocalizationsFa extends AppLocalizations {
   String get privateDnsDismiss => 'بعداً';
 
   @override
-  String get unofficialCopyTitle => 'این نسخه‌ی اصلی دیفایکس نیست';
+  String get unofficialCopyTitle => 'این نسخه‌ی اصلی دیفیکس نیست';
 
   @override
   String get unofficialCopyMessage =>
-      'این نسخه رو یکی دیگه امضا کرده و ما نمی‌دونیم چی توش عوض شده، برای همین وصل نمیشه. صفحه‌ی رسمی رو باز کن، این نسخه رو پاک کن و بعد نسخه‌ی اصلی رو نصب کن. رایگانه.';
+      'این نسخه رو ما نساختیم و نمی‌دونیم چی توش عوض شده یا امنه یا نه. نسخه‌ی اصلی رایگانه.';
 
   @override
-  String get unofficialCopyGetOriginal => 'گرفتن نسخه‌ی اصلی';
+  String get unofficialCopyBlocked =>
+      'این نسخه امن نیست، برای همین جلوی وصل شدنش رو گرفتیم. نسخه‌ی اصلی رایگانه.';
+
+  @override
+  String get unofficialCopyFromGithub => 'از گیت‌هاب:';
+
+  @override
+  String get unofficialCopyGithubSteps =>
+      'الان فایل رو دانلود کن، بعد این نسخه رو پاک کن و فایل رو باز کن.';
+
+  @override
+  String get unofficialCopyFromPlay => 'از گوگل پلی:';
+
+  @override
+  String get unofficialCopyPlaySteps =>
+      'اول این نسخه رو پاک کن، بعد دیفیکس رو نصب کن.';
+
+  @override
+  String get unofficialCopyDownload => 'دانلود از گیت‌هاب';
+
+  @override
+  String get unofficialCopyOpenPlay => 'باز کردن گوگل پلی';
+
+  @override
+  String get unofficialCopyLater => 'بعداً';
 
   @override
   String get unofficialCopyDismiss => 'بستن';

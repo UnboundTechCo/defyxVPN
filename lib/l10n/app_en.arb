@@ -878,6 +878,26 @@
     "description": "TV remote hint while a connection method is being moved: Up/Down move it, OK ends moving"
   },
 
+  "channelInviteTitle": "Join our Telegram channel",
+  "@channelInviteTitle": {
+    "description": "Title of the one-time invitation to our Telegram channel, shown after connecting"
+  },
+
+  "channelInviteMessage": "We post new versions, updates on internet disruptions and tips there. It's the official Defyx channel, so you always know where to get the original app.",
+  "@channelInviteMessage": {
+    "description": "Body of the Telegram channel invitation. The channel is in Persian for Persian users and in English for everyone else."
+  },
+
+  "channelInviteOpen": "Open the channel",
+  "@channelInviteOpen": {
+    "description": "Button of the Telegram channel invitation that opens the channel"
+  },
+
+  "channelInviteDismiss": "No thanks",
+  "@channelInviteDismiss": {
+    "description": "Button that closes the Telegram channel invitation"
+  },
+
   "privateDnsTitle": "Private DNS is on",
   "@privateDnsTitle": {
     "description": "Title of the notice shown after connecting on Android when Private DNS is set to a hostname"
@@ -906,22 +926,57 @@
 
   "unofficialCopyTitle": "This isn't the original Defyx",
   "@unofficialCopyTitle": {
-    "description": "Title of the notice in a copy of the app that is not signed by us, shown when the user tries to connect"
+    "description": "Title of the notice in a copy of the app that is not signed by us"
   },
 
-  "unofficialCopyMessage": "Someone else signed this copy, so we can't tell what was changed in it, and it can't connect. Open the official page, delete this copy, then install the original. It's free.",
+  "unofficialCopyMessage": "We didn't make this copy, so we can't tell what was changed in it or whether it's safe. The original is free.",
   "@unofficialCopyMessage": {
-    "description": "Body of the notice in a copy of the app that is not signed by us. Android can't install the original over it, so it has to be deleted first."
+    "description": "Body of the notice in a copy of the app that is not signed by us, shown after connecting every few days. The ways to get the original follow."
   },
 
-  "unofficialCopyGetOriginal": "Get the original",
-  "@unofficialCopyGetOriginal": {
-    "description": "Button of the unofficial copy notice that opens the store or download page"
+  "unofficialCopyBlocked": "This copy isn't safe, so we stopped it from connecting. The original is free.",
+  "@unofficialCopyBlocked": {
+    "description": "Body of the notice in a copy of the app that we stopped from connecting because it proved harmful. The ways to get the original follow."
+  },
+
+  "unofficialCopyFromGithub": "From GitHub:",
+  "@unofficialCopyFromGithub": {
+    "description": "Start of the line that explains how to get the original from GitHub; unofficialCopyGithubSteps follows on the same line"
+  },
+
+  "unofficialCopyGithubSteps": "download the file now, delete this copy, then open the file.",
+  "@unofficialCopyGithubSteps": {
+    "description": "The steps after unofficialCopyFromGithub. The order matters: Android can't install the original over the copy, and without the copy there is no VPN to download with."
+  },
+
+  "unofficialCopyFromPlay": "From Google Play:",
+  "@unofficialCopyFromPlay": {
+    "description": "Start of the line that explains how to get the original from Google Play; unofficialCopyPlaySteps follows on the same line"
+  },
+
+  "unofficialCopyPlaySteps": "delete this copy first, then install Defyx.",
+  "@unofficialCopyPlaySteps": {
+    "description": "The steps after unofficialCopyFromPlay. Google Play can't install the original over the copy."
+  },
+
+  "unofficialCopyDownload": "Download from GitHub",
+  "@unofficialCopyDownload": {
+    "description": "Button of the unofficial copy notice that downloads the original app's file from GitHub"
+  },
+
+  "unofficialCopyOpenPlay": "Open Google Play",
+  "@unofficialCopyOpenPlay": {
+    "description": "Button of the unofficial copy notice that opens the app's page on Google Play"
+  },
+
+  "unofficialCopyLater": "Later",
+  "@unofficialCopyLater": {
+    "description": "Button that closes the unofficial copy notice until the next time"
   },
 
   "unofficialCopyDismiss": "Close",
   "@unofficialCopyDismiss": {
-    "description": "Button that closes the unofficial copy notice"
+    "description": "Button that closes the notice in a copy of the app that can't connect"
   },
 
   "marketplaceInfoDescription": "This premium subscription was purchased directly from Defyx.",

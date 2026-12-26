@@ -132,8 +132,9 @@ Read more: [Architecture](https://github.com/UnboundTechCo/defyxVPN/blob/dev/doc
 
 The Defyx VPN client is open source under the [GNU General Public License, version 3](LICENSE) (GPL-3.0-only). You may use, change and share it, but if you publish your own version, you have to release its source code under the same license.
 
+- **Your own version** needs its own name, icon and app ID, and has to say that it's modified. Passing it off as Defyx breaks the license, see [NOTICE](NOTICE).
+- **Name and logo:** the license gives no right to use the names Defyx and DXcore or our logos.
 - **Other terms:** to use the code in something that isn't GPL-3.0, ask us first at [legal@unboundtech.de](mailto:legal@unboundtech.de).
-- **Name and logo:** the license doesn't cover the names Defyx and DXcore or our logos. Give your own version a different name and icon.
 - **Earlier versions:** what we published under the MIT License stays under it, see [NOTICE](NOTICE).
 
 [DXcore](https://github.com/UnboundTechCo/DXcore) is separate and closed source.

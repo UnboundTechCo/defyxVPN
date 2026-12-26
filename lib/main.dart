@@ -104,7 +104,7 @@ void main(List<String> arguments) async {
     await DesktopErrorLogger().logError('setCacheDir', e);
   }
 
-  // Copies don't report or connect. Debug builds have the developer's key.
+  // Copies send no reports. Debug builds have the developer's key.
   await AppIntegrity.check(
     signers: Platform.isAndroid && !kDebugMode
         ? VpnBridge().getSigningCertificates

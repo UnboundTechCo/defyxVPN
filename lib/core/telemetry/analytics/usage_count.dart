@@ -50,12 +50,13 @@ class UsageCount {
 
   static bool _sending = false;
 
-  /// Whether counts may go out: not from debug builds, repackaged copies,
-  /// builds without the API address, or a platform the server doesn't know.
+  /// Whether counts may go out: not from debug builds, builds without the
+  /// API address, or a platform the server doesn't know. Repackaged copies
+  /// do count: the signer in it tells them apart, so the admin panel shows
+  /// how many people use each.
   @visibleForTesting
   static bool Function() isEnabled = () =>
       !kDebugMode &&
-      AppIntegrity.isOfficial &&
       _platforms.contains(Platform.operatingSystem) &&
       (dotenv.isInitialized ? dotenv.env['API_BASE_URL'] ?? '' : '').isNotEmpty;
 
