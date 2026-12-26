@@ -1,10 +1,12 @@
+import 'dart:async';
+
 import 'package:defyx_vpn/app/router/app_router.dart';
-import 'package:defyx_vpn/core/config/global_vars.dart';
-import 'package:defyx_vpn/features/app_update/domain/update_store_url.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ui_port.dart';
+import 'package:defyx_vpn/features/vpn/domain/original_app_source.dart';
 import 'package:defyx_vpn/features/vpn/presentation/private_dns_dialog.dart';
 import 'package:defyx_vpn/features/vpn/presentation/unofficial_copy_dialog.dart';
 import 'package:defyx_vpn/shared/web_view/open_link.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,9 +29,19 @@ class AppVpnUi implements VpnUiPort {
       PrivateDnsDialog.show(context, host);
 
   @override
-  Future<void> showUnofficialCopy(BuildContext context) async {
-    if (await UnofficialCopyDialog.show(context) != true) return;
-    await openLink(updateStoreUrl(GlobalVars.appBuildType));
+  Future<void> showUnofficialCopy(
+    BuildContext context, {
+    required bool blocked,
+  }) => UnofficialCopyDialog.show(
+    context,
+    blocked: blocked,
+    onOpen: (source) => unawaited(_openOriginal(source)),
+  );
+
+  /// Copies are only recognized on Android (AppIntegrity).
+  Future<void> _openOriginal(OriginalAppSource source) async {
+    final device = await DeviceInfoPlugin().androidInfo;
+    await openLink(source.url(device.supportedAbis));
   }
 }
 

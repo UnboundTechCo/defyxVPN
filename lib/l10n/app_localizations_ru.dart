@@ -589,10 +589,34 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get unofficialCopyMessage =>
-      'Эту копию подписал кто-то другой, и мы не знаем, что в ней изменено, поэтому она не подключается. Откройте официальную страницу, удалите эту копию и установите оригинал. Это бесплатно.';
+      'Эту копию сделали не мы, поэтому мы не знаем, что в ней изменено и безопасна ли она. Оригинал бесплатный.';
 
   @override
-  String get unofficialCopyGetOriginal => 'Открыть оригинал';
+  String get unofficialCopyBlocked =>
+      'Эта копия небезопасна, поэтому мы запретили ей подключаться. Оригинал бесплатный.';
+
+  @override
+  String get unofficialCopyFromGithub => 'С GitHub:';
+
+  @override
+  String get unofficialCopyGithubSteps =>
+      'скачайте файл сейчас, удалите эту копию, затем откройте файл.';
+
+  @override
+  String get unofficialCopyFromPlay => 'Из Google Play:';
+
+  @override
+  String get unofficialCopyPlaySteps =>
+      'сначала удалите эту копию, затем установите Defyx.';
+
+  @override
+  String get unofficialCopyDownload => 'Скачать с GitHub';
+
+  @override
+  String get unofficialCopyOpenPlay => 'Открыть Google Play';
+
+  @override
+  String get unofficialCopyLater => 'Позже';
 
   @override
   String get unofficialCopyDismiss => 'Закрыть';

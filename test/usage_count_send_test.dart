@@ -88,11 +88,12 @@ void main() {
       expect(sent, hasLength(1));
     });
 
-    test('says who signed the build', () async {
+    test('says who signed the build, also in a copy', () async {
       addTearDown(AppIntegrity.reset);
       await AppIntegrity.check(
         signers: () async => [List.filled(32, 'AB').join(':')],
       );
+      expect(AppIntegrity.isOfficial, isFalse);
       await UsageCount.countToday(now: now);
       expect(sent.single, containsPair('signer', 'AB' * 32));
     });
@@ -108,7 +109,7 @@ void main() {
     });
 
     test('nothing goes out when counting is off', () async {
-      UsageCount.isEnabled = () => false; // debug, repackaged or no API URL
+      UsageCount.isEnabled = () => false; // debug or no API URL
       await UsageCount.countToday(now: now);
       expect(sent, isEmpty);
     });

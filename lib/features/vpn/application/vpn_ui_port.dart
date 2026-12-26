@@ -15,9 +15,12 @@ abstract interface class VpnUiPort {
   /// network settings.
   Future<bool?> showPrivateDnsDialog(BuildContext context, String host);
 
-  /// Tells the user that this app isn't ours and can't connect, and opens
-  /// the original's page when they want it.
-  Future<void> showUnofficialCopy(BuildContext context);
+  /// Tells the user that this app is a copy, [blocked] from connecting or
+  /// not, and opens the original's page or file when they want it.
+  Future<void> showUnofficialCopy(
+    BuildContext context, {
+    required bool blocked,
+  });
 }
 
 /// Without the app's UI (tests, a bare container): no route changes and no
@@ -36,7 +39,10 @@ class NoVpnUi implements VpnUiPort {
       null;
 
   @override
-  Future<void> showUnofficialCopy(BuildContext context) async {}
+  Future<void> showUnofficialCopy(
+    BuildContext context, {
+    required bool blocked,
+  }) async {}
 }
 
 class _Silent implements Listenable {

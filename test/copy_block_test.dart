@@ -31,14 +31,31 @@ void main() {
     return h.methods.contains('startVPN');
   }
 
-  test('a copy signed by someone else does not connect', () async {
+  /// What the flowline said about this install's key (FlowlineSaver).
+  void keyIsBlocked(bool blocked) => h.storage.values[apiVersionParametersKey] =
+      jsonEncode({copyBlockedField: blocked});
+
+  test('a copy signed by someone else connects', () async {
     await _signedBy('THEIRS');
+    expect(await connects(), isTrue);
+  });
+
+  test('not once the flowline blocks its key', () async {
+    await _signedBy('THEIRS');
+    keyIsBlocked(true);
     expect(await connects(), isFalse);
     expect(h.status, ConnectionStatus.disconnected);
   });
 
-  test('our own build connects', () async {
+  test('and again once the block is lifted', () async {
+    await _signedBy('THEIRS');
+    keyIsBlocked(false);
+    expect(await connects(), isTrue);
+  });
+
+  test('our own build connects, even if its key were blocked', () async {
     await _signedBy('OURS');
+    keyIsBlocked(true);
     expect(await connects(), isTrue);
   });
 
@@ -47,6 +64,7 @@ void main() {
       official: const {'OURS'},
       signers: () async => const [],
     );
+    keyIsBlocked(true);
     expect(await connects(), isTrue);
   });
 
@@ -55,14 +73,7 @@ void main() {
       official: const {},
       signers: () async => const ['THEIRS'],
     );
-    expect(await connects(), isTrue);
-  });
-
-  test('the flowline can lift the block', () async {
-    await _signedBy('THEIRS');
-    h.storage.values[apiVersionParametersKey] = jsonEncode({
-      copiesAllowedField: true,
-    });
+    keyIsBlocked(true);
     expect(await connects(), isTrue);
   });
 }
