@@ -1411,7 +1411,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get configFeedbackDislike => 'خوب نیست';
 
   @override
-  String get settingsConfigFeedback => 'نظرسنجی اتصال';
+  String get settingsConfigFeedback => 'بازخورد اتصال';
 
   @override
   String get slowConnectionOffer =>

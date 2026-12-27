@@ -57,7 +57,7 @@ class ConfigNavBubble extends StatelessWidget {
       children: [
         TextSpan(
           text: '${count.at}',
-          style: const TextStyle(fontWeight: FontWeight.w700),
+          style: const TextStyle(fontWeight: FontWeight.w800),
         ),
         TextSpan(text: '/${count.of}'),
       ],
@@ -68,8 +68,8 @@ class ConfigNavBubble extends StatelessWidget {
     style: TextStyle(
       color: ConfigNavColors.bubbleText,
       fontFamily: AppTheme.fontFamily,
-      fontSize: 10.5.sp,
-      fontWeight: FontWeight.w300,
+      fontSize: 11.5.sp,
+      fontWeight: FontWeight.w400,
       height: 1,
     ),
   );

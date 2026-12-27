@@ -422,7 +422,7 @@
   "configFeedbackQuestion": "کیفیت اتصالت چطور بود؟",
   "configFeedbackLike": "خوبه",
   "configFeedbackDislike": "خوب نیست",
-  "settingsConfigFeedback": "نظرسنجی اتصال",
+  "settingsConfigFeedback": "بازخورد اتصال",
   "slowConnectionOffer": "اتصالت کنده. کانفیگ بعدی رو امتحان کن، شاید سریع‌تر باشه.",
   "failingConnectionOffer": "وصلی، ولی برنامه‌هات جوابی نمی‌گیرن. کانفیگ بعدی رو امتحان کن.",
   "deadConnectionOffer": "اتصالت از کار افتاده. کانفیگ بعدی رو امتحان کن.",

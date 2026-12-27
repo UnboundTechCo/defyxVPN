@@ -34,6 +34,7 @@ void main() {
       nav(),
       const ConfigNav(
         visible: true,
+        waiting: true,
         config: (at: 2, of: 5),
         group: (at: 1, of: 3),
       ),

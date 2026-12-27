@@ -61,7 +61,7 @@ void main() {
   for (final on in [true, false]) {
     testWidgets(
       'the hint is there at once, ${on ? 'with a light' : 'without a'}'
-      ' tick when Haptic Feedback is ${on ? 'on' : 'off'}',
+      ' pulse when Haptic Feedback is ${on ? 'on' : 'off'}',
       (tester) async {
         final ticks = <Object?>[];
         final messenger = tester.binding.defaultBinaryMessenger;
@@ -91,7 +91,7 @@ void main() {
         final place = tester.getRect(_hint);
         await tester.pump(const Duration(milliseconds: 200));
         expect(tester.getRect(_hint), place);
-        expect(ticks, on ? ['HapticFeedbackType.selectionClick'] : isEmpty);
+        expect(ticks, on ? ['HapticFeedbackType.lightImpact'] : isEmpty);
       },
     );
   }

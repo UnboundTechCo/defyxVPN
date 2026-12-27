@@ -78,7 +78,7 @@ class _DiagnosticsExperimentsDialogState
                   children: [
                     const DiagnosticsLanguageRow(),
                     if (_isMobilePlatform) ...[
-                      SizedBox(height: 12.h),
+                      const DiagnosticsRowGap(),
                       DiagnosticsSwitchRow(
                         label: l10n.settingsHapticFeedback,
                         value: hapticsEnabled,
@@ -87,7 +87,7 @@ class _DiagnosticsExperimentsDialogState
                             .setEnabled(value),
                       ),
                     ],
-                    SizedBox(height: 12.h),
+                    const DiagnosticsRowGap(),
                     DiagnosticsSwitchRow(
                       label: l10n.settingsConfigFeedback,
                       value: configFeedbackEnabled,
@@ -96,7 +96,7 @@ class _DiagnosticsExperimentsDialogState
                           .setEnabled(value),
                     ),
                     if (TelemetryConsent.isSupported) ...[
-                      SizedBox(height: 12.h),
+                      const DiagnosticsRowGap(),
                       DiagnosticsSwitchRow(
                         label: l10n.settingsShareDiagnostics,
                         value: _shareDiagnostics,
