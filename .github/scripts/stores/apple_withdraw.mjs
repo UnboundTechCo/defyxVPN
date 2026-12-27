@@ -21,6 +21,18 @@ const submissionOf = async (apple, platform, { id, attributes: { versionString }
   throw new StoreError(`App Store: found no review of ${versionString} to cancel; look in App Store Connect`)
 }
 
+/** Cancels the review of `busy` and answers the platform's versions once Apple lets go of it, or null when that takes too long. */
+const endReview = async (apple, platform, busy, editable, wait) => {
+  const { id, attributes } = await submissionOf(apple, platform, busy)
+  if (attributes?.state !== 'CANCELING') {
+    await apple('PATCH', `/reviewSubmissions/${id}`, { data: { ...link('reviewSubmissions', id).data, attributes: { canceled: true } } })
+  }
+  return untilApple(async () => {
+    const versions = await listVersions(apple, platform)
+    return versions.some((one) => one.id === busy.id && editable.includes(stateOf(one))) && versions
+  }, wait)
+}
+
 /**
  * Cancels the review of `busy` so that `version` can take its place, and
  * answers the platform's versions once Apple lets go of it. Apple takes a
@@ -32,14 +44,18 @@ export const withdraw = async (apple, platform, { busy, version, editable }, wai
     throw new StoreError(`App Store: ${name} is ${stateOf(busy)}, no longer in review; finish it first`)
   }
   if (isNewer(name, version)) throw new StoreError(`App Store: ${name}, in review, is newer than ${version}`)
-  const { id, attributes } = await submissionOf(apple, platform, busy)
-  if (attributes?.state !== 'CANCELING') {
-    await apple('PATCH', `/reviewSubmissions/${id}`, { data: { ...link('reviewSubmissions', id).data, attributes: { canceled: true } } })
-  }
-  const released = await untilApple(async () => {
-    const versions = await listVersions(apple, platform)
-    return versions.some((one) => one.id === busy.id && editable.includes(stateOf(one))) && versions
-  }, wait)
+  const released = await endReview(apple, platform, busy, editable, wait)
   if (released) return released
   throw new StoreError(`App Store: still cancelling the review of ${name}; send ${version} again in a few minutes`)
+}
+
+/** Cancels the review of `version` and sends nothing in its place. It stays in App Store Connect and can be sent again. */
+export const withdrawOnly = async (apple, platform, { version, editable }, wait) => {
+  const found = (await listVersions(apple, platform)).find((one) => one.attributes.versionString === version)
+  if (found && editable.includes(stateOf(found))) return
+  if (!found || !IN_REVIEW.includes(stateOf(found))) {
+    throw new StoreError(`App Store: ${version} is not in review${found ? ` (${stateOf(found)})` : ''}`)
+  }
+  if (await endReview(apple, platform, found, editable, wait)) return
+  throw new StoreError(`App Store: still cancelling the review of ${version}; check again in a few minutes`)
 }

@@ -48,6 +48,15 @@ test('a refused change or a failed status check is still an error', async () => 
   assert.deepEqual(check, { destination: 'play_phone_beta', state: 'unknown', error: 'Google Play 403 PERMISSION_DENIED (GET)' })
 })
 
+test('a status check does not fail over a refusal that passes, a promotion does', async () => {
+  const passing = () => { throw Object.assign(new StoreError('Google Play: try again later'), { passes: true }) }
+  const runPassing = (act) => run({
+    groups: groupsOf('play_phone'), connect: { play: () => 'p' }, act: { play: act }, status: { play: passing }
+  })
+  assert.deepEqual(await runPassing(null), [{ destination: 'play_phone', state: 'unknown', detail: 'Google Play: try again later' }])
+  assert.deepEqual(await runPassing(passing), [{ destination: 'play_phone', state: 'unknown', error: 'Google Play: try again later' }])
+})
+
 /** The first look at the store is refused, the next one answers `state`. */
 const afterRefusedLook = async (state) => {
   let looks = 0

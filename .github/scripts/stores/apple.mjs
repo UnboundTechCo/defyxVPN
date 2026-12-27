@@ -1,5 +1,5 @@
 import { APP, findBuild, link, listVersions, PLATFORM, query, stateOf } from './app_store.mjs'
-import { withdraw } from './apple_withdraw.mjs'
+import { withdraw, withdrawOnly } from './apple_withdraw.mjs'
 import { StoreError } from './http.mjs'
 import { notesFor } from './notes.mjs'
 
@@ -99,6 +99,10 @@ export const promoteApple = async (apple, destination, { version, build, notes, 
   await setPhased(apple, versionId, phased)
   await submit(apple, platform, versionId)
 }
+
+/** Takes this version out of review without sending another one. */
+export const withdrawApple = (apple, destination, { version }, wait) =>
+  withdrawOnly(apple, PLATFORM[destination], { version, editable: EDITABLE }, wait)
 
 const STATE = {
   WAITING_FOR_REVIEW: 'in_review', IN_REVIEW: 'in_review', READY_FOR_REVIEW: 'draft',
