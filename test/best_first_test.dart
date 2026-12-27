@@ -80,6 +80,20 @@ void main() {
     expect(isSorted(dragged(done, 'C', 0)), isFalse);
   });
 
+  test('one method is no list to sort, nor is a plan without countries', () {
+    final alone = defaultConnectionMethodGroup(
+      const [
+        {'label': 'Bronze', 'enabled': true, 'kind': 'premium'},
+        {'label': 'A', 'enabled': true},
+      ],
+      text,
+      null,
+    ).copyWith(bestMethods: ['Bronze', 'A']);
+    final lists = AppsOrder.lists(splitNavigation(alone.items).methods);
+    expect(lists.single.single.title, 'A');
+    expect(AppsOrder.isSorted(alone, lists.single, now), isFalse);
+  });
+
   test('reset puts the best first at once, and sorts by it again', () {
     final users = dragged(fresh, 'C', 0).copyWith(bestMethods: ['B']);
     final reset = defaultConnectionMethodGroup(

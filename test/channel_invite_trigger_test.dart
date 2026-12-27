@@ -38,6 +38,31 @@ void main() {
     expect(rig.invite, findsNothing);
   });
 
+  testWidgets('comes 3 seconds after the last connect', (tester) async {
+    final rig = await pumpChannelInvite(tester);
+    final connection = rig.container.read(connectionStateProvider.notifier);
+    for (final change in [
+      connection.setConnected,
+      connection.setLoading,
+      connection.setConnected,
+    ]) {
+      change();
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await tester.pump();
+    expect(rig.invite, findsNothing);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(rig.invite, findsOneWidget);
+  });
+
+  testWidgets('comes when the app opens with the VPN on', (tester) async {
+    final rig = await pumpChannelInvite(tester, connected: true);
+    await tester.pump(ChannelInviteTrigger.delay);
+    await tester.pumpAndSettle();
+    expect(rig.invite, findsOneWidget);
+  });
+
   testWidgets('not when the connection ends first', (tester) async {
     final rig = await pumpChannelInvite(tester);
     rig.container.read(connectionStateProvider.notifier).setConnected();

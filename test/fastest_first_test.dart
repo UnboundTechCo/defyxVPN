@@ -99,8 +99,10 @@ void main() {
     test('goes after the others for three days', () {
       expect(sorted(failed)!.take(4), behind);
       final later = withAppsOrder(failed, now)!;
-      expect(sorted(later, now.add(const Duration(days: 2))), isNull);
-      final tryAgain = sorted(later, now.add(const Duration(days: 3)))!;
+      final over = now.add(const Duration(days: 3));
+      const minute = Duration(minutes: 1);
+      expect(sorted(later, over.subtract(minute)), isNull);
+      final tryAgain = sorted(later, over)!;
       expect(tryAgain.take(4), _asBefore);
     });
 
@@ -133,6 +135,25 @@ void main() {
       final gone = syncedConnectionMethodGroup(loaded, without, text);
       expect(gone.failedAt, isEmpty);
     });
+
+    test('is left out when the saved date can\'t be read', () {
+      final json = failed.toJson();
+      SettingsGroup loaded(Object? failedAt) =>
+          SettingsGroup.fromJson({...json, 'failedAt': failedAt});
+      final dates = {'Gold DE': 'lately', 'Gold NL': now.toIso8601String()};
+      expect(loaded(dates).failedAt, {'Gold NL': now});
+      expect(loaded('lately').failedAt, isEmpty);
+    });
+  });
+
+  test('the flowline\'s order is saved, for a start without a sync', () {
+    final loaded = SettingsGroup.fromJson(synced(fresh).toJson());
+    expect(sorted(loaded), [..._asNow, ..._silver, ..._builtIn]);
+  });
+
+  test('a country the flowline has no place for leaves its list alone', () {
+    final some = fresh.copyWith(fastest: ['Gold US', 'Gold DE', ..._silver]);
+    expect(sorted(some), isNull);
   });
 
   test('the list is sorted while it has that order, until the user\'s', () {

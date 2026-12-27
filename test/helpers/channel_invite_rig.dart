@@ -73,10 +73,12 @@ class ChannelInviteRig {
   }
 }
 
-/// A new install on the main page, which is in the shell as in the app.
+/// A new install on the main page, which is in the shell as in the app. When
+/// [connected], the VPN is on before the app opens.
 Future<ChannelInviteRig> pumpChannelInvite(
   WidgetTester tester, {
   Locale locale = const Locale('en'),
+  bool connected = false,
 }) async {
   SharedPreferences.setMockInitialValues({});
   tester.view
@@ -107,6 +109,9 @@ Future<ChannelInviteRig> pumpChannelInvite(
   );
   addTearDown(router.dispose);
   addTearDown(container.dispose);
+  if (connected) {
+    container.read(connectionStateProvider.notifier).setConnected();
+  }
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,

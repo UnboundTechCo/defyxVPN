@@ -122,9 +122,9 @@ This happens between connections, never during one. Dragging a row makes the lis
 | Folder | Holds |
 |---|---|
 | `test/characterization/` | Tests that pin the behaviour of the large services through their public API. They were written before the refactoring and must not be edited to make a change pass. An edit there is a behaviour change and needs a review note. |
-| `test/goldens/` | Golden images of the main screen, the connect button, the privacy notice and the settings groups. |
+| `test/goldens/` | Golden images of the main screen, the connect button, the privacy notice, the settings groups and the Premium page. They run on macOS only, so CI skips them: run them before you merge a change to the UI. `GoldenComparator` allows for the way another macOS smooths edges, but not for an icon that is gone. |
 | `test/helpers/` | Shared fakes and harnesses: `VpnHarness` drives the `VPN` through mocked channels, and there are fake storage, flowline, purchase and speed servers. |
-| `test/*_test.dart` | Unit and widget tests, one subject per file. |
+| `test/*_test.dart` | Unit and widget tests, one subject per file. `whole_app_test.dart` starts the real `App` and goes through a customer's first day, so it also notices a part that is no longer hooked up. |
 
 Fakes beat mocks here. Put a new fake in `test/helpers/` when a second test file needs it.
 
