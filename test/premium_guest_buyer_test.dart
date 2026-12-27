@@ -6,7 +6,6 @@ import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
 import 'package:defyx_vpn/features/premium/application/premium_events.dart';
 import 'package:defyx_vpn/features/premium/data/dtos/login_response_dto.dart';
-import 'package:defyx_vpn/features/premium/data/dtos/plans_dto.dart';
 import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_plans_details.dart';
 import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
@@ -15,20 +14,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/fake_secure_storage.dart';
+import 'helpers/plans_on_demand_api.dart';
 import 'helpers/premium_page_harness.dart';
 import 'helpers/recorded_analytics.dart';
 import 'helpers/selling_premium_api.dart';
 import 'helpers/test_device.dart';
-
-const _plan = PlansResponse(
-  id: 7,
-  name: 'Three months',
-  description: 'Every location.',
-  durationDays: 90,
-  bandwidthLimit: 40,
-  price: 10,
-  internationalPriceMultiplier: 1.5,
-);
 
 const _timezone = MethodChannel('flutter_timezone');
 
@@ -80,7 +70,7 @@ void main() {
       tester,
       Consumer(
         builder: (_, ref, _) => PremiumPlanDetails(
-          plan: _plan,
+          plan: threeMonths,
           ref: ref,
           onPaymentSuccess: () => paid++,
           onBack: () {},

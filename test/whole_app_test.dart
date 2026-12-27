@@ -4,12 +4,12 @@
 import 'package:defyx_vpn/app/bootstrap/channel_invite_trigger.dart';
 import 'package:defyx_vpn/app/router/app_screen_provider.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/connection/connection_button.dart';
-import 'package:defyx_vpn/features/premium/data/dtos/plans_dto.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/app_fonts.dart';
+import 'helpers/plans_on_demand_api.dart';
 import 'helpers/sorted_methods.dart';
 import 'helpers/whole_app.dart';
 
@@ -29,16 +29,6 @@ const _secondCountryConnects = [
 ];
 
 const _otherMethods = ['Gold sos', 'Silver FI', 'Silver SE', 'A', 'B'];
-
-const _plan = PlansResponse(
-  id: 7,
-  name: 'Three months',
-  description: 'Every location.',
-  durationDays: 90,
-  bandwidthLimit: 40,
-  price: 10,
-  internationalPriceMultiplier: 1.5,
-);
 
 void main() {
   setUpAll(loadAppFonts);
@@ -100,9 +90,9 @@ void main() {
     await app.wait(const Duration(seconds: 1));
     expect(find.text(l10n.premiumPlansLoadFailed), findsOneWidget);
     await app.tap(find.text(l10n.premiumPlansRetry));
-    app.premium.answer([_plan]);
+    app.premium.answer([threeMonths]);
     await app.wait(const Duration(seconds: 1));
     expect(find.text(l10n.premiumPlansLoadFailed), findsNothing);
-    expect(find.text(_plan.name), findsOneWidget);
+    expect(find.text(threeMonths.name), findsOneWidget);
   });
 }

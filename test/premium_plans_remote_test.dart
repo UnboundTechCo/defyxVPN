@@ -3,7 +3,6 @@ import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
 import 'package:defyx_vpn/features/premium/application/premium_tab_provider.dart';
 import 'package:defyx_vpn/features/premium/application/selected_plan_provider.dart';
-import 'package:defyx_vpn/features/premium/data/dtos/plans_dto.dart';
 import 'package:defyx_vpn/features/premium/presentation/screens/premium_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -13,16 +12,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'helpers/plans_on_demand_api.dart';
 import 'helpers/premium_page_harness.dart';
 import 'helpers/selling_premium_api.dart';
-
-const _plan = PlansResponse(
-  id: 7,
-  name: 'Three months',
-  description: 'Every location.',
-  durationDays: 90,
-  bandwidthLimit: 40,
-  price: 10,
-  internationalPriceMultiplier: 1.5,
-);
 
 void main() {
   testWidgets('it tries again as often as needed, then chooses a plan', (
@@ -73,13 +62,13 @@ void main() {
       expect(api.requests, hasLength(tries + 1));
     }
 
-    api.answer([_plan]);
+    api.answer([threeMonths]);
     await settle();
     await pressLast();
     final container = ProviderScope.containerOf(
       tester.element(find.byType(PremiumScreen)),
     );
-    expect(container.read(selectedPlanProvider), _plan);
+    expect(container.read(selectedPlanProvider), threeMonths);
     await pressLast();
     expect(find.text('Pay Now'), findsOneWidget);
   });
