@@ -1,7 +1,7 @@
 import 'package:defyx_vpn/core/telemetry/analytics/firebase_analytics_service.dart';
 
 /// Records the connection and feedback events, one line each, and the
-/// methods they name.
+/// methods they name; and the generic events with their parameters.
 class RecordedAnalytics implements FirebaseAnalyticsService {
   final events = <String>[];
   final methods = <String>[];
@@ -46,6 +46,12 @@ class RecordedAnalytics implements FirebaseAnalyticsService {
     String connectionMethod, {
     required bool liked,
   }) async => _add('config_feedback liked=$liked', connectionMethod);
+
+  @override
+  Future<void> logEvent({
+    required String name,
+    Map<String, String>? parameters,
+  }) async => events.add('$name ${parameters ?? const {}}');
 
   @override
   dynamic noSuchMethod(Invocation invocation) => Future<void>.value();

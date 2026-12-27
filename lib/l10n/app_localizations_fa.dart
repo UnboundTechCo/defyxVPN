@@ -909,6 +909,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get premiumFeatureHigherSpeeds => 'سرعت بالاتر';
 
   @override
+  String get premiumFeatureFewerDrops => 'قطعی کمتر';
+
+  @override
+  String get premiumFeatureSeveralDevices => 'چند دستگاه هم‌زمان';
+
+  @override
   String get premiumUnlockAccess => 'دریافت دسترسی';
 
   @override

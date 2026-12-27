@@ -1752,6 +1752,18 @@ abstract class AppLocalizations {
   /// **'HIGHER SPEEDS'**
   String get premiumFeatureHigherSpeeds;
 
+  /// Premium tab - feature badge: a connection stops working less often
+  ///
+  /// In en, this message translates to:
+  /// **'FEWER DROPS'**
+  String get premiumFeatureFewerDrops;
+
+  /// Premium tab - feature badge: one plan works on several devices at the same time
+  ///
+  /// In en, this message translates to:
+  /// **'SEVERAL DEVICES AT ONCE'**
+  String get premiumFeatureSeveralDevices;
+
   /// Premium tab - button shown when signed out; opens the Premium sign-in
   ///
   /// In en, this message translates to:

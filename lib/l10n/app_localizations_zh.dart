@@ -877,6 +877,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get premiumFeatureHigherSpeeds => '更快速度';
 
   @override
+  String get premiumFeatureFewerDrops => '更少断线';
+
+  @override
+  String get premiumFeatureSeveralDevices => '多设备同时使用';
+
+  @override
   String get premiumUnlockAccess => '立即解锁';
 
   @override
