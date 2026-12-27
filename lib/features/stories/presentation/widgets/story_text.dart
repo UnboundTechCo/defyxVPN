@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/stories/domain/story.dart';
 import 'package:defyx_vpn/features/stories/domain/story_text_fit.dart';
@@ -16,16 +18,19 @@ class StoryTextLayer extends StatelessWidget {
   /// The smallest size, in design points (below Story#5).
   static const minSize = 14.0;
 
-  /// Where the text may go: below the bars and ✕, above the buttons (they
-  /// sit 55 above the bottom inset and are 66 tall) with 30 to spare, and
-  /// 24 from the sides.
+  /// Where the text may go: between the design's rulers, 157 from the top and
+  /// 184 from the bottom of the screen, and 24 from the sides. Where the
+  /// system's bars or wide buttons need more, it also stays below the bars
+  /// and ✕, and 30 above the buttons (they sit 55 above the bottom inset and
+  /// are 66 tall).
   static EdgeInsets safeArea(BuildContext context) {
     final padding = MediaQuery.paddingOf(context);
+    final buttonsTop = padding.bottom + 55.h + StoryCircleButton.size.w;
     return EdgeInsets.fromLTRB(
       24.w,
-      padding.top + 78.h,
+      math.max(157.h, padding.top + 78.h),
       24.w,
-      padding.bottom + 55.h + StoryCircleButton.size.w + 30.h,
+      math.max(184.h, buttonsTop + 30.h),
     );
   }
 

@@ -32,6 +32,18 @@ const splitTunnelTip =
     'If a site works better without the VPN, choose Exclude selected in '
     'Split tunnel and add its domain in the Addresses tab.';
 
+/// As long as the text of Figma Story#5: three paragraphs, 440 letters.
+const internetReport =
+    'Despite some improvement over the past two days, slow connections, '
+    'high latency and signs of extensive internet filtering persist in many '
+    'places.\n\n'
+    'Over the past week, many more connections than usual were reset or timed '
+    'out without a clear reason. The share went down a little over the latest '
+    'two days, but it is still well above the average of other countries.\n\n'
+    'Some connections were interrupted right after they were established, far '
+    'more often than elsewhere. This pattern is what extensive firewall '
+    'filtering looks like from the outside.';
+
 /// Storage of a user who has held a story once, so no "Hold to pause"
 /// hint shows (as in the goldens, taken before the hint existed).
 FakeSecureStorage storageWithPauseLearned() =>
