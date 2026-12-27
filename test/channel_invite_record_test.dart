@@ -10,4 +10,13 @@ void main() {
     await record.markShown();
     expect(record.isDue, isFalse);
   });
+
+  test('is not due after an update when it was shown before', () async {
+    SharedPreferences.setMockInitialValues({
+      'channel_invite_first_day': '2026-12-26',
+      'channel_invite_shown': true,
+    });
+    final record = ChannelInviteRecord(await SharedPreferences.getInstance());
+    expect(record.isDue, isFalse);
+  });
 }
