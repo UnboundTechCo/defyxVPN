@@ -93,12 +93,9 @@ class VPN {
         .setTimezone(offsetInHours.toString())
         .catchError((Object e) => AppLog.error('setTimezone failed: $e'));
     _vpnSub = vpnUpdates.listen(_updates.add);
-    // No method changes its place under a connection, only once it ended.
     _statusSub = container.listen(
       connectionStateProvider.select((state) => state.status),
-      (_, status) {
-        if (!status.isVpnRunning) _vpn.settings.putBestFirst();
-      },
+      (_, _) => _sortLists(),
     );
 
     // Android records these natively and forwards them for the in-app log.
@@ -118,6 +115,11 @@ class VPN {
     _vpnSub = null;
     _crashSub = null;
     _statusSub = null;
+  }
+
+  /// No method changes its place under a connection, only once it ended.
+  void _sortLists() {
+    if (!_vpn.status.isVpnRunning) _vpn.settings.sortLists();
   }
 
   void _loadChangeRootListener() {
@@ -184,10 +186,11 @@ class VPN {
 
   Future<void> initVPN() async {
     try {
-      await _vpn.read(flowlineServiceProvider).saveFlowline(offlineMode: true);
+      final flowline = _vpn.read(flowlineServiceProvider);
+      await flowline.saveFlowline(offlineMode: true);
       _vpn.bridge.setAsnName();
       unawaited(
-        _vpn.read(flowlineServiceProvider).saveFlowline(offlineMode: false),
+        flowline.saveFlowline(offlineMode: false).whenComplete(_sortLists),
       );
     } catch (e) {
       // A saveFlowline failure must not block splash navigation to the main screen.

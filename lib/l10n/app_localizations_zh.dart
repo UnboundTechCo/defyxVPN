@@ -721,6 +721,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get selectPlanDuration => '请选择您要购买的套餐时长：';
 
   @override
+  String get premiumPlansLoadFailed => '无法加载套餐。请检查网络后重试。';
+
+  @override
+  String get premiumPlansRetry => '重试';
+
+  @override
   String creditsPrice(String price) {
     return '$price 点数';
   }
@@ -852,6 +858,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsMethodsBestFirst => '按最佳连接排序';
+
+  @override
+  String get settingsMethodsFastestFirst => '按速度排序';
 
   @override
   String get premiumLandingHeadline => '解锁';

@@ -755,6 +755,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Выберите длительность плана, который хотите приобрести:';
 
   @override
+  String get premiumPlansLoadFailed =>
+      'Не удалось загрузить планы. Проверьте интернет и попробуйте снова.';
+
+  @override
+  String get premiumPlansRetry => 'Попробовать снова';
+
+  @override
   String creditsPrice(String price) {
     return '$price кредитов';
   }
@@ -905,6 +912,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsMethodsBestFirst => 'Лучшее соединение вверху';
+
+  @override
+  String get settingsMethodsFastestFirst => 'Самые быстрые вверху';
 
   @override
   String get premiumLandingHeadline => 'ОТКРОЙТЕ';

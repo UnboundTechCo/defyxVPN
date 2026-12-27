@@ -751,6 +751,13 @@ class AppLocalizationsFa extends AppLocalizations {
       'مدت‌زمان پلنی که میخوای خریداری کنی رو انتخاب کن:';
 
   @override
+  String get premiumPlansLoadFailed =>
+      'پلن‌ها لود نشدن. اینترنتت رو چک کن و دوباره امتحان کن.';
+
+  @override
+  String get premiumPlansRetry => 'دوباره امتحان کن';
+
+  @override
   String creditsPrice(String price) {
     return '$price اعتبار';
   }
@@ -884,6 +891,9 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get settingsMethodsBestFirst => 'مرتب شده بر اساس بهترین اتصال';
+
+  @override
+  String get settingsMethodsFastestFirst => 'مرتب شده بر اساس سرعت';
 
   @override
   String get premiumLandingHeadline => 'دسترسی به';

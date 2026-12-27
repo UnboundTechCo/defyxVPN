@@ -1,6 +1,6 @@
 // Golden: SettingsGroupWidget with every kind of connection method (a premium
 // plan with locations, a market method, built-ins, one off), the same sorted
-// by what connects best, and the escape mode switches, on a phone and a TV.
+// by the app, and the escape mode switches, on a phone and a TV.
 import 'package:defyx_vpn/features/settings/application/settings_factory.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/method_layout.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_group.dart';
@@ -73,7 +73,8 @@ final _groups = {
     expanded: const {'section:builtIn': true},
     builtInSorted: false,
     sortedPlans: const [],
-    bestMethods: const ['Gold DE', 'Alpha'],
+    bestMethods: const ['Alpha'],
+    fastest: const ['Gold DE', 'Gold NL'],
   ),
   'escape_mode': SettingsFactory.createTrafficControlGroup(
     title: 'ESCAPE MODE',

@@ -1,13 +1,14 @@
-// The note above a list the app sorted by what connects best.
+// The note above a list the app sorted: by what connects best, or by speed.
 import 'package:defyx_vpn/core/tv/tv_support.dart';
-import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/best_first_note.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/apps_order_note.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/method_sections_pump.dart';
 
-const _note = 'Sorted by best connection';
+const _best = 'Sorted by best connection';
+const _speed = 'Sorted by speed';
 const _builtInOpen = {'section:builtIn': true};
 
 void main() {
@@ -18,6 +19,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     List<String> best = const [],
+    List<String> fastest = const [],
     List<String> sortedPlans = const [],
     bool builtInSorted = false,
     Locale? locale,
@@ -30,6 +32,7 @@ void main() {
       above: focus,
       expanded: _builtInOpen,
       bestMethods: best,
+      fastest: fastest,
       sortedPlans: sortedPlans,
       builtInSorted: builtInSorted,
       locale: locale,
@@ -39,37 +42,41 @@ void main() {
   double top(WidgetTester tester, Finder finder) =>
       tester.getTopLeft(finder).dy;
 
-  testWidgets('is above a plan\'s countries and the built-in methods', (
-    tester,
-  ) async {
-    await pump(tester, best: ['Gold DE', 'Alpha']);
-    expect(find.text(_note), findsNWidgets(2));
-    final inPlan = top(tester, find.text(_note).first);
+  testWidgets('says above each list what it is sorted by', (tester) async {
+    await pump(tester, best: ['Alpha'], fastest: ['Gold DE', 'Gold NL']);
+    final inPlan = top(tester, find.text(_speed));
     expect(inPlan, greaterThan(top(tester, find.text('GOLD'))));
     expect(inPlan, lessThan(top(tester, find.text('GERMANY'))));
-    final inBuiltIn = top(tester, find.text(_note).last);
+    final inBuiltIn = top(tester, find.text(_best));
     expect(inBuiltIn, greaterThan(top(tester, find.text('BUILT-IN'))));
     expect(inBuiltIn, lessThan(top(tester, find.text('ALPHA'))));
   });
 
-  testWidgets('is only where the best is on top and the user sorted nothing', (
+  testWidgets('is only above a list in that order, not the user\'s', (
     tester,
   ) async {
+    const inOrder = ['Gold DE', 'Gold NL'];
     await pump(tester);
-    expect(find.text(_note), findsNothing);
-    await pump(tester, best: ['Gold NL', 'Alpha']);
-    expect(find.text(_note), findsOneWidget);
-    await pump(tester, best: ['Gold DE', 'Alpha'], builtInSorted: true);
-    expect(find.text(_note), findsOneWidget);
-    await pump(tester, best: ['Gold DE'], sortedPlans: ['g']);
-    expect(find.text(_note), findsNothing);
+    expect(find.byType(AppsOrderNote), findsNothing);
+    await pump(tester, best: ['Alpha'], fastest: ['Gold NL', 'Gold DE']);
+    expect(find.text(_best), findsOneWidget);
+    expect(find.text(_speed), findsNothing);
+    await pump(tester, best: ['Alpha'], fastest: inOrder, builtInSorted: true);
+    expect(find.text(_best), findsNothing);
+    expect(find.text(_speed), findsOneWidget);
+    await pump(tester, fastest: inOrder, sortedPlans: ['g']);
+    expect(find.byType(AppsOrderNote), findsNothing);
   });
 
   testWidgets('is there in Persian', (tester) async {
-    await pump(tester, best: ['Alpha'], locale: const Locale('fa'));
-    expect(find.text(_note), findsNothing);
-    expect(find.byType(BestFirstNote), findsOneWidget);
+    await pump(
+      tester,
+      best: ['Alpha'],
+      fastest: ['Gold DE', 'Gold NL'],
+      locale: const Locale('fa'),
+    );
     expect(find.text('مرتب شده بر اساس بهترین اتصال'), findsOneWidget);
+    expect(find.text('مرتب شده بر اساس سرعت'), findsOneWidget);
   });
 
   testWidgets('a remote passes it by', (tester) async {
@@ -78,7 +85,12 @@ void main() {
     FocusManager.instance.highlightStrategy =
         FocusHighlightStrategy.alwaysTraditional;
     final above = FocusNode();
-    await pump(tester, best: ['Gold DE', 'Alpha'], above: above);
+    await pump(
+      tester,
+      best: ['Alpha'],
+      fastest: ['Gold DE', 'Gold NL'],
+      above: above,
+    );
     above.requestFocus();
     await tester.pump();
 

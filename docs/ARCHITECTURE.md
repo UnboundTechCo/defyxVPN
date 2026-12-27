@@ -110,7 +110,12 @@ On Windows and Linux the tunnel runs as a separate elevated copy of the app (`--
 
 `SettingsNotifier` keeps the settings groups, merges the flowline's connection methods into them (`mergeWithFlowline`) and saves them through `SettingsStore`. The group-editing rules are pure functions, so they're tested without a container. Examples are `withItemToggled` and `withBlockMoved`.
 
-A list the user never sorted (the built-in methods, or the countries of one plan) is sorted for them: the core reports what connects best, and `withBestFirst` moves that row to the top. This happens between connections, never during one. Dragging a row makes the list the user's (`builtInSorted`, `sortedPlans`), and so does switching a country on or off. The app then leaves the list alone until **Reset**, which goes back to the default order with the best on top.
+A list the user never sorted (the built-in methods, or the countries of one plan) is sorted for them (`AppsOrder`):
+
+- **Built-in methods:** the core reports what connects best, and that row goes to the top (`BestFirst`).
+- **A plan's countries:** the fastest first (`FastestFirst`). The backend measures that and sends the countries in this order. One that failed to connect in the last 3 days goes after the others, unless the core knows it to connect well.
+
+This happens between connections, never during one. Dragging a row makes the list the user's (`builtInSorted`, `sortedPlans`), and so does switching a country on or off. The app then leaves the list alone until **Reset**, which puts every list back in the order above.
 
 ## Tests
 

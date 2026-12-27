@@ -26,6 +26,13 @@ class SettingsGroup {
   /// as the core ranked them after the last connection.
   final List<String> bestMethods;
 
+  /// The titles of the plans' countries in the order the flowline has them:
+  /// the fastest first.
+  final List<String> fastest;
+
+  /// When a country that lately failed to connect did so, by its title.
+  final Map<String, DateTime> failedAt;
+
   SettingsGroup({
     required this.id,
     required this.title,
@@ -36,6 +43,8 @@ class SettingsGroup {
     this.builtInSorted,
     this.sortedPlans,
     this.bestMethods = const [],
+    this.fastest = const [],
+    this.failedAt = const {},
   });
 
   SettingsGroup copyWith({
@@ -48,6 +57,8 @@ class SettingsGroup {
     bool? builtInSorted,
     List<String>? sortedPlans,
     List<String>? bestMethods,
+    List<String>? fastest,
+    Map<String, DateTime>? failedAt,
   }) {
     return SettingsGroup(
       id: id ?? this.id,
@@ -59,11 +70,14 @@ class SettingsGroup {
       builtInSorted: builtInSorted ?? this.builtInSorted,
       sortedPlans: sortedPlans ?? this.sortedPlans,
       bestMethods: bestMethods ?? this.bestMethods,
+      fastest: fastest ?? this.fastest,
+      failedAt: failedAt ?? this.failedAt,
     );
   }
 
   factory SettingsGroup.fromJson(Map<String, dynamic> json) {
     final expanded = json['expanded'];
+    final failedAt = json['failedAt'];
     return SettingsGroup(
       id: json['id'] as String,
       title: json['title'] as String,
@@ -81,6 +95,13 @@ class SettingsGroup {
       builtInSorted: json['builtInSorted'] as bool?,
       sortedPlans: _strings(json['sortedPlans']),
       bestMethods: _strings(json['bestMethods']) ?? const [],
+      fastest: _strings(json['fastest']) ?? const [],
+      failedAt: {
+        if (failedAt is Map)
+          for (final entry in failedAt.entries)
+            if (DateTime.tryParse('${entry.value}') case final DateTime at)
+              entry.key as String: at,
+      },
     );
   }
 
@@ -99,6 +120,12 @@ class SettingsGroup {
       if (builtInSorted != null) 'builtInSorted': builtInSorted,
       if (sortedPlans != null) 'sortedPlans': sortedPlans,
       if (bestMethods.isNotEmpty) 'bestMethods': bestMethods,
+      if (fastest.isNotEmpty) 'fastest': fastest,
+      if (failedAt.isNotEmpty)
+        'failedAt': {
+          for (final entry in failedAt.entries)
+            entry.key: entry.value.toIso8601String(),
+        },
     };
   }
 }

@@ -752,6 +752,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Select the plan duration you\'d like to purchase:';
 
   @override
+  String get premiumPlansLoadFailed =>
+      'Couldn\'t load the plans. Check your internet and try again.';
+
+  @override
+  String get premiumPlansRetry => 'Try again';
+
+  @override
   String creditsPrice(String price) {
     return '$price Credits';
   }
@@ -897,6 +904,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMethodsBestFirst => 'Sorted by best connection';
+
+  @override
+  String get settingsMethodsFastestFirst => 'Sorted by speed';
 
   @override
   String get premiumLandingHeadline => 'UNLOCK';

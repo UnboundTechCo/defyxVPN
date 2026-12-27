@@ -1,7 +1,7 @@
-import 'package:defyx_vpn/features/connection_methods/domain/best_first.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/apps_order.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/method_section_models.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
-import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/best_first_note.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/apps_order_note.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/method_plan_header.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group/method_location.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group/method_rows_scope.dart';
@@ -135,8 +135,8 @@ class MethodRows {
           expanded: expanded,
           child: Column(
             children: [
-              if (BestFirst.isSorted(widget.group, locations, now))
-                BestFirstNote(indent: 24.w),
+              if (AppsOrder.isSorted(widget.group, locations, now))
+                AppsOrderNote(l10n.settingsMethodsFastestFirst, indent: 24.w),
               ReorderableBlockList(
                 groupId: widget.group.id,
                 keys: locationKeys,
