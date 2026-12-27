@@ -20,9 +20,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "What to do. status changes nothing."
+        description: "What to do. status changes nothing. withdraw takes the release out of App Store review and sends nothing in its place."
         type: choice
-        options: [status, promote, rollout, halt]
+        options: [status, promote, rollout, halt, withdraw]
         default: status
       tag:
         description: "The release, vX.Y.Z, or for beta testers a pre-release, vX.Y.Z-pre.N"
