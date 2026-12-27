@@ -114,6 +114,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get appLogs => 'لاگ‌های برنامه';
 
   @override
+  String get appLogsEmpty => 'هنوز لاگی ثبت نشده.';
+
+  @override
   String get autoRefresh => 'تازه‌سازی خودکار';
 
   @override

@@ -113,6 +113,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appLogs => '应用日志';
 
   @override
+  String get appLogsEmpty => '暂无日志。';
+
+  @override
   String get autoRefresh => '自动刷新';
 
   @override

@@ -114,6 +114,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appLogs => 'Логи приложения';
 
   @override
+  String get appLogsEmpty => 'Логов пока нет.';
+
+  @override
   String get autoRefresh => 'Автообновление';
 
   @override

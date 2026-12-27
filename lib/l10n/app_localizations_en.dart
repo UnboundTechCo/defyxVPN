@@ -114,6 +114,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLogs => 'App Logs';
 
   @override
+  String get appLogsEmpty => 'No logs yet.';
+
+  @override
   String get autoRefresh => 'Auto-refresh';
 
   @override
