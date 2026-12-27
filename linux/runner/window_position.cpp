@@ -1,6 +1,10 @@
 #include "window_position.h"
 
 #include <glib.h>
+#include <gdk/gdk.h>
+#ifdef GDK_WINDOWING_X11
+#include <gdk/gdkx.h>
+#endif
 #include <algorithm>
 #include <fstream>
 #include <string>
@@ -12,10 +16,20 @@ std::string ConfigPath() {
 }
 
 void SavePosition(GtkWindow* window) {
-  GdkWindow* native = gtk_widget_get_window(GTK_WIDGET(window));
-  if (!native) return;
+  GdkDisplay* display = gtk_widget_get_display(GTK_WIDGET(window));
+  if (!GDK_IS_DISPLAY(display) ||
+#ifdef GDK_WINDOWING_X11
+      !GDK_IS_X11_DISPLAY(display)
+#else
+      true
+#endif
+  ) {
+    return;
+  }
   int x = 0, y = 0;
-  gdk_window_get_position(native, &x, &y);
+G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+  gtk_window_get_position(window, &x, &y);
+G_GNUC_END_IGNORE_DEPRECATIONS
   std::string config_dir =
       std::string(g_get_user_config_dir()) + "/defyx";
   g_mkdir_with_parents(config_dir.c_str(), 0700);
@@ -56,27 +70,48 @@ bool ReadPosition(int* x, int* y) {
 }
 
 bool IsVisibleOnAnyMonitor(GtkWindow* window, int x, int y) {
-  GdkScreen* screen = gtk_window_get_screen(window);
-  for (int i = 0; i < gdk_screen_get_n_monitors(screen); ++i) {
-    GdkRectangle monitor{};
-    gdk_screen_get_monitor_geometry(screen, i, &monitor);
-    const int left = std::max(x, monitor.x);
-    const int top = std::max(y, monitor.y);
-    const int right = std::min(x + 400, monitor.x + monitor.width);
-    const int bottom = std::min(y + 700, monitor.y + monitor.height);
+  GdkDisplay* display = gtk_widget_get_display(GTK_WIDGET(window));
+  for (int i = 0; i < gdk_display_get_n_monitors(display); ++i) {
+    GdkMonitor* monitor = gdk_display_get_monitor(display, i);
+    GdkRectangle monitor_geometry{};
+    gdk_monitor_get_workarea(monitor, &monitor_geometry);
+    const int left = std::max(x, monitor_geometry.x);
+    const int top = std::max(y, monitor_geometry.y);
+    const int right =
+        std::min(x + 400, monitor_geometry.x + monitor_geometry.width);
+    const int bottom =
+        std::min(y + 700, monitor_geometry.y + monitor_geometry.height);
+    if (y < monitor_geometry.y || y >= monitor_geometry.y + monitor_geometry.height) {
+      continue;
+    }
     if (right - left >= 100 && bottom - top >= 100) return true;
   }
   return false;
 }
 
-gboolean RestoreIdle(gpointer data) {
-  GtkWindow* window = GTK_WINDOW(data);
+void RestoreSavedPosition(GtkWindow* window) {
+  GdkDisplay* display = gtk_widget_get_display(GTK_WIDGET(window));
+  if (!GDK_IS_DISPLAY(display) ||
+#ifdef GDK_WINDOWING_X11
+      !GDK_IS_X11_DISPLAY(display)
+#else
+      true
+#endif
+  ) {
+    gtk_window_set_position(window, GTK_WIN_POS_CENTER);
+    return;
+  }
   int x = 0, y = 0;
   if (!ReadPosition(&x, &y) || !IsVisibleOnAnyMonitor(window, x, y)) {
     gtk_window_set_position(window, GTK_WIN_POS_CENTER);
   } else {
     gtk_window_move(window, x, y);
   }
+}
+
+gboolean RestoreIdle(gpointer data) {
+  GtkWindow* window = GTK_WINDOW(data);
+  RestoreSavedPosition(window);
   g_object_set_data(G_OBJECT(window), "defyx-position-restored",
                     GINT_TO_POINTER(TRUE));
   g_object_unref(window);
@@ -90,4 +125,9 @@ void SetupWindowPosition(GtkWindow* window) {
                    nullptr);
   g_object_ref(window);
   g_idle_add(RestoreIdle, window);
+}
+
+void PresentWindowAtSavedPosition(GtkWindow* window) {
+  RestoreSavedPosition(window);
+  gtk_window_present(window);
 }

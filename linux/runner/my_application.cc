@@ -39,7 +39,7 @@ static void HandleTrayAction(SystemTray::TrayAction action)
   switch (action)
   {
   case SystemTray::TrayAction::ShowWindow:
-    gtk_window_present(g_main_window);
+    PresentWindowAtSavedPosition(g_main_window);
     break;
 
   case SystemTray::TrayAction::ToggleWindow:
@@ -49,7 +49,7 @@ static void HandleTrayAction(SystemTray::TrayAction action)
     }
     else
     {
-      gtk_window_present(g_main_window);
+      PresentWindowAtSavedPosition(g_main_window);
     }
     break;
 
@@ -150,7 +150,7 @@ static void HandleTrayAction(SystemTray::TrayAction action)
     break;
 
   case SystemTray::TrayAction::OpenIntroduction:
-    gtk_window_present(g_main_window);
+    PresentWindowAtSavedPosition(g_main_window);
     if (g_vpn_channel_handler)
     {
       g_vpn_channel_handler->InvokeMethod("openIntroduction", nullptr);
@@ -158,7 +158,7 @@ static void HandleTrayAction(SystemTray::TrayAction action)
     break;
 
   case SystemTray::TrayAction::OpenSpeedTest:
-    gtk_window_present(g_main_window);
+    PresentWindowAtSavedPosition(g_main_window);
     if (g_vpn_channel_handler)
     {
       g_vpn_channel_handler->InvokeMethod("openSpeedTest", nullptr);
@@ -166,7 +166,7 @@ static void HandleTrayAction(SystemTray::TrayAction action)
     break;
 
   case SystemTray::TrayAction::OpenLogs:
-    gtk_window_present(g_main_window);
+    PresentWindowAtSavedPosition(g_main_window);
     if (g_vpn_channel_handler)
     {
       g_vpn_channel_handler->InvokeMethod("openLogs", nullptr);
@@ -174,7 +174,7 @@ static void HandleTrayAction(SystemTray::TrayAction action)
     break;
 
   case SystemTray::TrayAction::OpenPreferences:
-    gtk_window_present(g_main_window);
+    PresentWindowAtSavedPosition(g_main_window);
     if (g_vpn_channel_handler)
     {
       g_vpn_channel_handler->InvokeMethod("openPreferences", nullptr);
@@ -182,7 +182,7 @@ static void HandleTrayAction(SystemTray::TrayAction action)
     break;
 
   case SystemTray::TrayAction::ConnectionStatusClick:
-    gtk_window_present(g_main_window);
+    PresentWindowAtSavedPosition(g_main_window);
     if (g_vpn_channel_handler && g_system_tray)
     {
       g_autoptr(FlValue) args = fl_value_new_map();

@@ -29,19 +29,18 @@ class MainFlutterWindow: NSWindow {
     let defaults = UserDefaults.standard
     let x = defaults.object(forKey: "window.x") as? Double
     let y = defaults.object(forKey: "window.y") as? Double
-    let width = defaults.object(forKey: "window.width") as? Double
-    let height = defaults.object(forKey: "window.height") as? Double
 
-    if let x, let y, let width, let height,
-       width > 0, height > 0,
+    if let x, let y,
        NSScreen.screens.contains(where: { screen in
          let visible = screen.visibleFrame
-         let saved = NSRect(x: x, y: y, width: width, height: height)
+         let saved = NSRect(x: x, y: y, width: frame.width, height: frame.height)
          let intersection = visible.intersection(saved)
-         return intersection.width >= 100 && intersection.height >= 100
+         return intersection.width >= 100 &&
+           intersection.height >= 100 &&
+           saved.maxY <= visible.maxY &&
+           saved.minY >= visible.minY
        }) {
-      setFrame(NSRect(x: x, y: y, width: width, height: height),
-               display: true)
+      setFrameOrigin(NSPoint(x: x, y: y))
       return
     }
 
@@ -59,11 +58,6 @@ class MainFlutterWindow: NSWindow {
       selector: #selector(savePosition),
       name: NSWindow.didMoveNotification,
       object: self)
-    center.addObserver(
-      self,
-      selector: #selector(savePosition),
-      name: NSWindow.didResizeNotification,
-      object: self)
   }
 
   @objc private func savePosition() {
@@ -72,8 +66,6 @@ class MainFlutterWindow: NSWindow {
     let defaults = UserDefaults.standard
     defaults.set(frame.origin.x, forKey: "window.x")
     defaults.set(frame.origin.y, forKey: "window.y")
-    defaults.set(frame.size.width, forKey: "window.width")
-    defaults.set(frame.size.height, forKey: "window.height")
   }
 
   private func fittedPhoneContentSize() -> NSSize {
