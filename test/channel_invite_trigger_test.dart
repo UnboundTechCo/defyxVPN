@@ -14,7 +14,9 @@ void main() {
     ('en', 'https://t.me/defyxvpn'),
     ('fa', 'https://t.me/defyxvpn_fa'),
   ]) {
-    testWidgets('$code: comes after a connect and opens $url', (tester) async {
+    testWidgets('$code: comes after the first connect and opens $url', (
+      tester,
+    ) async {
       final rig = await pumpChannelInvite(tester, locale: Locale(code));
       await rig.connect();
       expect(rig.invite, findsOneWidget);
@@ -32,12 +34,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(rig.launched, isEmpty);
     await rig.disconnect();
-    await rig.connect();
-    expect(rig.invite, findsNothing);
-  });
-
-  testWidgets('not on the first day', (tester) async {
-    final rig = await pumpChannelInvite(tester, secondDay: false);
     await rig.connect();
     expect(rig.invite, findsNothing);
   });

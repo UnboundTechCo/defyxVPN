@@ -11,8 +11,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Shows the invitation to our Telegram channel, once, after a connect:
-/// Telegram opens through the VPN then, also where it is blocked.
+/// Shows the invitation to our Telegram channel, once, after the first
+/// connect: Telegram opens through the VPN then, also where it is blocked.
 ///
 /// It never interrupts: with another page or dialog open, or the app in the
 /// background, it waits for a later connect.
@@ -45,7 +45,7 @@ class ChannelInviteTrigger {
   Future<void> _invite() async {
     try {
       final record = ChannelInviteRecord(await SharedPreferences.getInstance());
-      if (!await record.isDue(DateTime.now()) || !_isUndisturbed) return;
+      if (!record.isDue || !_isUndisturbed) return;
       await record.markShown();
 
       final context = rootNavigatorKey.currentContext;
