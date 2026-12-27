@@ -176,7 +176,8 @@ temporary store error (429 or 5xx, and 403 from Google Play, which can refuse a
 read it allows seconds later), changes never. After an upload or a promotion
 Google Play can refuse reads for minutes, so `promote`, `rollout` and `halt` wait up
 to 25 minutes before they send their change (`play_upload_wait.mjs`); a `status` run
-doesn't, and neither does the look at the state afterwards. When the first look at Google Play
+doesn't, and neither does the look at the state afterwards. A `status` run that
+Google Play refuses this way only warns, and the panel keeps the last state it knew. When the first look at Google Play
 fails, nothing is sent, and the run fails unless the build turns out to be
 there already. Play changes are sent
 with `changesInReviewBehavior=ERROR_IF_IN_REVIEW`, so they never cancel a

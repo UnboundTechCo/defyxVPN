@@ -9,7 +9,7 @@ export const UPLOAD_WAIT_MS = 25 * 60_000
 const refused = () =>
   Object.assign(
     new StoreError('Google Play refuses reads for a while after an upload or promotion (403 PERMISSION_DENIED); try again in 30 minutes'),
-    { status: 403 }
+    { status: 403, passes: true }
   )
 
 /**
