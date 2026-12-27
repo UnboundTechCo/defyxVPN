@@ -45,7 +45,9 @@ void main() {
     expect(find.byType(DefyxNavItem), findsNWidgets(5));
   });
 
-  testWidgets('it leads with fewer drops', (tester) async {
+  testWidgets('it leads with fewer drops, and promises no higher speeds', (
+    tester,
+  ) async {
     await pumpPremium(
       tester,
       premiumRouter(DefyxVPNRoutes.premium.route),
@@ -55,8 +57,15 @@ void main() {
         .widgetList<PremiumFeatureBadge>(find.byType(PremiumFeatureBadge))
         .map((badge) => badge.label)
         .toList();
-    expect(badges.first, 'FEWER DROPS');
-    expect(badges, contains('SEVERAL DEVICES AT ONCE'));
+    expect(badges, [
+      'FEWER DROPS',
+      'DEDICATED SERVERS',
+      'CHOOSE YOUR LOCATION',
+      'SEVERAL DEVICES AT ONCE',
+      'AD-FREE',
+      'PRIORITY AI SUPPORT',
+      'SUPPORT TICKETS',
+    ]);
   });
 
   for (final premium in [false, true]) {

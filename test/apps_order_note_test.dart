@@ -1,10 +1,15 @@
 // The note above a list the app sorted: by what connects best, or by speed.
 import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/apps_order_note.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/settings_item/settings_item_handle.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/settings_item_widget.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/app_fonts.dart';
 import 'helpers/method_sections_pump.dart';
 
 const _best = 'Sorted by best connection';
@@ -68,16 +73,62 @@ void main() {
     expect(find.byType(AppsOrderNote), findsNothing);
   });
 
-  testWidgets('is there in Persian', (tester) async {
-    await pump(
+  for (final (language, best, speed) in [
+    ('en', _best, _speed),
+    ('fa', 'مرتب شده بر اساس بهترین اتصال', 'مرتب شده بر اساس سرعت'),
+  ]) {
+    testWidgets('starts where the rows under it start, $language', (
       tester,
-      best: ['Alpha'],
-      fastest: ['Gold DE', 'Gold NL'],
-      locale: const Locale('fa'),
-    );
-    expect(find.text('مرتب شده بر اساس بهترین اتصال'), findsOneWidget);
-    expect(find.text('مرتب شده بر اساس سرعت'), findsOneWidget);
-  });
+    ) async {
+      await pump(
+        tester,
+        best: ['Alpha'],
+        fastest: ['Gold DE', 'Gold NL'],
+        locale: Locale(language),
+      );
+
+      /// How far [finder] is from the side the language starts at.
+      double start(Finder finder) => language == 'fa'
+          ? tester.getRect(find.byType(Scaffold)).right -
+                tester.getRect(finder).right
+          : tester.getRect(finder).left;
+      Finder handleOf(String method) => find.descendant(
+        of: find.byWidgetPredicate(
+          (widget) => widget is SettingsItemWidget && widget.item.id == method,
+        ),
+        matching: find.byType(SettingsItemDragHandle),
+      );
+      final inPlan = start(find.text(speed));
+      final inBuiltIn = start(find.text(best));
+      expect(inPlan, moreOrLessEquals(start(handleOf('Gold DE'))));
+      expect(inBuiltIn, moreOrLessEquals(start(handleOf('Alpha'))));
+      expect(inPlan, greaterThan(inBuiltIn));
+    });
+  }
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('fits on a small phone, $locale', (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await loadAppFonts();
+      useAppFontFor(locale.languageCode);
+      await pump(
+        tester,
+        best: ['Alpha'],
+        fastest: ['Gold DE', 'Gold NL'],
+        locale: locale,
+      );
+      final notes = find.descendant(
+        of: find.byType(AppsOrderNote),
+        matching: find.byType(RichText),
+      );
+      expect(notes, findsNWidgets(2));
+      for (final note in tester.renderObjectList<RenderParagraph>(notes)) {
+        expect(note.didExceedMaxLines, isFalse);
+      }
+    });
+  }
 
   testWidgets('a remote passes it by', (tester) async {
     TvSupport.debugIsTv = true;

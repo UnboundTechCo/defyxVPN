@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:defyx_vpn/app/app_frame.dart';
 import 'package:defyx_vpn/app/router/premium_route.dart';
 import 'package:defyx_vpn/app/shell/navbar/defyx_navbar.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
@@ -70,7 +71,7 @@ GoRouter premiumRouter(String initialLocation) => GoRouter(
   ],
 );
 
-/// Pumps [router] on a [size] phone, signed in or not, with or without
+/// Pumps [router] on a [size] screen, signed in or not, with or without
 /// Premium as [premium] says (null: not known yet), and the lock picture as
 /// a single pixel. [overrides] come on top.
 Future<ProviderContainer> pumpPremium(
@@ -102,7 +103,7 @@ Future<ProviderContainer> pumpPremium(
       child: DefaultAssetBundle(
         bundle: _LockImageBundle(),
         child: ScreenUtilInit(
-          designSize: const Size(393, 852),
+          designSize: appDesignSize(size),
           builder: (_, _) => MaterialApp.router(
             locale: locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
