@@ -104,6 +104,8 @@ void main() {
           _option(1, 12.5, 1, 1),
           _option(3, 16.67, 2, 2),
           _option(5, 0, 3, 3),
+          _option(7, 1140, 4, 4),
+          _option(9, 12345.25, 5, 5),
         ],
       },
     }).devicePricing!.options;
@@ -111,11 +113,15 @@ void main() {
       '1 device',
       '3 devices',
       '5 devices',
+      '7 devices',
+      '9 devices',
     ]);
     expect(options.map((o) => o.volumeText(en)), [
       '12.5 GB',
       '16.67 GB',
       'Unlimited',
+      '1,140 GB',
+      '12,345.25 GB',
     ]);
     expect(options.first.volumeText(fa), '12.5 گیگ');
     expect(

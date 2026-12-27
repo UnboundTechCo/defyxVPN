@@ -23,13 +23,14 @@ Hint _tip(String message, [List<String>? tags]) =>
 
 void main() {
   test('platform and language tags limit where a tip shows', () {
-    expect(tipFits(null, _context()), isTrue);
-    expect(tipFits(['platform:ios'], _context()), isFalse);
-    expect(tipFits(['platform:ios', 'platform:android'], _context()), isTrue);
-    expect(tipFits(['lang:ru'], _context()), isFalse);
-    expect(tipFits(['platform:android', 'lang:fa'], _context()), isTrue);
+    bool fits(List<String>? tags) => tipFits(_tip('x', tags), _context());
+    expect(fits(null), isTrue);
+    expect(fits(['platform:ios']), isFalse);
+    expect(fits(['platform:ios', 'platform:android']), isTrue);
+    expect(fits(['lang:ru']), isFalse);
+    expect(fits(['platform:android', 'lang:fa']), isTrue);
     // An unknown tag never hides a tip.
-    expect(tipFits(['someday:new'], _context()), isTrue);
+    expect(fits(['someday:new']), isTrue);
   });
 
   test('after_failure tips come first only for a while after a failure', () {

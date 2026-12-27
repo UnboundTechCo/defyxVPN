@@ -1,8 +1,8 @@
 import 'package:defyx_vpn/features/premium/presentation/widgets/motion/premium_motion.dart';
 import 'package:flutter/widgets.dart';
 
-/// Cross-fades from one page of the Premium section to the next (a tab, a
-/// step), the new one rising a little into place. Both fill the space given,
+/// Cross-fades from one step of a Premium tab to the next (the plans to a
+/// plan's details, say), the new one rising a little into place. Both fill the space given,
 /// as [child] alone would. The page leaving takes no taps, focus or
 /// screen-reader attention while it fades.
 ///

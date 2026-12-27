@@ -1,4 +1,5 @@
 import 'package:defyx_vpn/features/connection_methods/application/flow_line_provider.dart';
+import 'package:defyx_vpn/features/home/application/config_nav_due_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/config_position_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/core_connection_quality.dart';
@@ -16,6 +17,7 @@ typedef ConfigNavCount = ({int at, int of});
 class ConfigNav {
   const ConfigNav({
     this.visible = false,
+    this.waiting = false,
     this.canGoBack = false,
     this.offerNext,
     this.config,
@@ -25,6 +27,10 @@ class ConfigNav {
   /// Connected, with somewhere to move to: another group (step), or another
   /// config in the connected one.
   final bool visible;
+
+  /// Just connected: the navigator holds back until an ad has had the time
+  /// to show ([configNavDelay]).
+  final bool waiting;
 
   /// There is somewhere to go back to: where it was connected before a move
   /// of this connection. Never right after a connect, nor at the first config
@@ -45,13 +51,15 @@ class ConfigNav {
   bool operator ==(Object other) =>
       other is ConfigNav &&
       other.visible == visible &&
+      other.waiting == waiting &&
       other.canGoBack == canGoBack &&
       other.offerNext == offerNext &&
       other.config == config &&
       other.group == group;
 
   @override
-  int get hashCode => Object.hash(visible, canGoBack, offerNext, config, group);
+  int get hashCode =>
+      Object.hash(visible, waiting, canGoBack, offerNext, config, group);
 }
 
 final configNavProvider = Provider<ConfigNav>((ref) {
@@ -73,6 +81,7 @@ final configNavProvider = Provider<ConfigNav>((ref) {
   };
   return ConfigNav(
     visible: visible,
+    waiting: connected && !ref.watch(configNavDueProvider),
     offerNext: connected ? reason : null,
     canGoBack: !atTheStart && position.back > 0,
     config: _count(position.item, position.items),

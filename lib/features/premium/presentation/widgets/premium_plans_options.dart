@@ -1,4 +1,3 @@
-import 'package:defyx_vpn/features/premium/presentation/widgets/motion/premium_entrance.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_plan_row.dart';
 import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
 import 'package:defyx_vpn/shared/widgets/buttons/app_button_enums.dart';
@@ -39,15 +38,12 @@ class PremiumPlanSelect extends ConsumerWidget {
           plans.when(
             data: (data) => Column(
               children: [
-                for (final (i, plan) in data.indexed)
-                  PremiumEntrance(
-                    order: i,
-                    child: Padding(
-                      padding: EdgeInsets.only(bottom: 12.h),
-                      child: PremiumPlanRow(
-                        plan: plan,
-                        selected: selectedPlan == plan,
-                      ),
+                for (final plan in data)
+                  Padding(
+                    padding: EdgeInsets.only(bottom: 12.h),
+                    child: PremiumPlanRow(
+                      plan: plan,
+                      selected: selectedPlan == plan,
                     ),
                   ),
               ],

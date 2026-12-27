@@ -72,6 +72,36 @@ void main() {
     expect(shown.map((s) => s.id), ['a']);
   });
 
+  group('an emergency story', () {
+    Story story(String id, {bool emergency = false}) => Story(
+      Hint(
+        message: id,
+        campaign: id,
+        topic: const HintTopic(id: 't', name: 'T'),
+        emergency: emergency,
+      ),
+    );
+
+    test('shows although its topic is muted, but only once', () {
+      final stories = [story('a'), story('b', emergency: true)];
+      List<String> shown(StoryMarks marks) =>
+          storiesFrom(stories, marks).map((s) => s.id).toList();
+      expect(shown(const StoryMarks(mutedTopics: {'t'})), ['b']);
+      expect(shown(const StoryMarks(mutedTopics: {'t'}, seen: {'b'})), isEmpty);
+    });
+
+    test('still plays after the bell stopped its topic', () {
+      final stories = [story('a'), story('b'), story('c', emergency: true)];
+      final (:left, :next) = storiesAfterMute(stories, 0);
+      expect(left.map((s) => s.id), ['c']);
+      expect(next, 0);
+      // The bell on the emergency story itself takes it away too.
+      final own = storiesAfterMute(stories, 2);
+      expect(own.left, isEmpty);
+      expect(own.next, 0);
+    });
+  });
+
   test('a set of marks keeps the newest ${StoryMarks.maxIds} ids', () {
     var ids = <String>{};
     for (var i = 0; i < StoryMarks.maxIds + 5; i++) {

@@ -7,6 +7,7 @@ import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/features/ads/application/ad_readiness_coordinator.dart';
 import 'package:defyx_vpn/features/ads/domain/ad_readiness_state.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
+import 'package:defyx_vpn/features/home/application/config_nav_due_provider.dart';
 import 'package:defyx_vpn/features/home/presentation/dialogs/privacy_notice_dialog.dart';
 import 'package:defyx_vpn/features/home/presentation/screens/main_screen.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
@@ -32,7 +33,10 @@ class _FixedStatus extends ConnectionStateNotifier {
     super.build();
     return state = ConnectionState(
       status: status,
-      connectedAt: status == ConnectionStatus.connected ? DateTime.now() : null,
+      // Long enough ago for the server panel to be up.
+      connectedAt: status == ConnectionStatus.connected
+          ? DateTime.now().subtract(configNavDelay)
+          : null,
     );
   }
 }

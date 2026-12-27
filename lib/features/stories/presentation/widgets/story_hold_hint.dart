@@ -10,7 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// "Hold to pause", under a story's bars: it comes [delay] after the story
-/// starts ([running]), at once and with a light tick (unless Haptic Feedback
+/// starts ([running]), at once and with a light pulse (unless Haptic Feedback
 /// is off), and goes after [stay]. It shows once per install, and never to a
 /// user who has already held a story. Touches go through it to
 /// the story, so holding on it pauses too.
@@ -59,7 +59,7 @@ class _StoryHoldHintState extends ConsumerState<StoryHoldHint> {
     final marks = ref.read(storyMarksProvider).valueOrNull;
     if (marks == null || marks.pauseLearned || marks.pauseHintShown) return;
     ref.read(storyMarksProvider.notifier).markPauseHintShown();
-    if (ref.read(hapticsProvider)) HapticFeedback.selectionClick();
+    if (ref.read(hapticsProvider)) HapticFeedback.lightImpact();
     setState(() => _visible = true);
     _timer = Timer(StoryHoldHint.stay, () => setState(() => _visible = false));
   }
