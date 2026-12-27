@@ -33,9 +33,11 @@ when the user's choice, or the default for their region, allows it.
 
 Separate from crash reporting, and not covered by this choice: the
 anonymous daily user count (`lib/core/telemetry/analytics/usage_count.dart`). Once a
-UTC day while connected, each official install tells DefyxVPN's servers its
-platform, TV or not, version, channel and whether sharing is on, with no
-identifier. It goes out at most once a day: the day is marked before it's
+UTC day while connected, each install tells DefyxVPN's servers its platform,
+TV or not, version, channel and whether sharing is on, with no identifier. On
+Android it adds the certificate it's signed with and the store it was installed
+from, as one of the few names in `install_source.dart`. The channel is the build
+type set when we built it, so a copy keeps it wherever it is shared. It goes out at most once a day: the day is marked before it's
 sent, so a count the server took but whose answer was lost isn't sent again. The privacy notice says so (`privacyNoticeUsageCount`).
 
 ## Crash logs on the device
