@@ -116,6 +116,8 @@ class WholeApp {
         return switch (call.method) {
           'getFlowLine' => jsonEncode({'flowLine': methods}),
           'prepareVPN' || 'grantVpnPermission' || 'connect' => true,
+          // Asked on Linux and Windows only, before anything else.
+          'verifyGateway' => true,
           'calculatePing' => 85,
           'getFlag' => 'nl',
           _ => null,
