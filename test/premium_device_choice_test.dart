@@ -2,10 +2,11 @@
 // the bot and the Mini App do, and pays for that count. Plans sold whole pay
 // as before.
 import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
+import 'package:defyx_vpn/features/premium/application/premium_events.dart';
 import 'package:defyx_vpn/features/premium/application/selected_plan_provider.dart';
-import 'package:defyx_vpn/features/premium/data/api/premium_api_service.dart';
 import 'package:defyx_vpn/features/premium/data/dtos/device_pricing_dto.dart';
 import 'package:defyx_vpn/features/premium/data/dtos/plans_dto.dart';
+import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_plans_details.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_plans_options.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
@@ -16,6 +17,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/premium_page_harness.dart';
+import 'helpers/recorded_analytics.dart';
+import 'helpers/selling_premium_api.dart';
 
 const _whole = PlansResponse(
   id: 7,
@@ -39,34 +42,16 @@ PlansResponse _perDevice(List<DeviceOption> options) =>
 
 final _two = _perDevice([_option(1, 6), _option(2, 9.75)]);
 
-/// Records what is bought.
-class _Api extends PremiumApiService {
-  _Api() : super(baseUrl: 'http://localhost');
-
-  final bought = <(int, int?)>[];
-
-  @override
-  Future<void> subscribeToPlan(int planId, String timezone, {int? devices}) =>
-      Future.sync(() => bought.add((planId, devices)));
-}
-
-class _ApiNotifier extends PremiumApiServiceNotifier {
-  _ApiNotifier(this.api);
-
-  final PremiumApiService api;
-
-  @override
-  Future<PremiumApiService> build() async => api;
-}
-
 const _timezone = MethodChannel('flutter_timezone');
 
 void main() {
-  late _Api api;
+  late SellingPremiumApi api;
+  late RecordedAnalytics analytics;
   late int paid;
 
   setUp(() {
-    api = _Api();
+    api = SellingPremiumApi();
+    analytics = RecordedAnalytics();
     paid = 0;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_timezone, (_) async => 'Europe/Berlin');
@@ -86,7 +71,10 @@ void main() {
       Scaffold(body: page),
       locale: Locale(language),
       overrides: [
-        premiumApiServiceProvider.overrideWith(() => _ApiNotifier(api)),
+        premiumApiServiceProvider.overrideWith(
+          () => SellingPremiumApiNotifier(api),
+        ),
+        premiumEventsProvider.overrideWithValue(PremiumEvents(analytics)),
         plansProvider.overrideWith((ref) async => [_whole, _two]),
       ],
     );
@@ -158,6 +146,21 @@ void main() {
 
     await pay(tester, l10n);
     expect(api.bought, [(7, null)]);
+    expect(analytics.events, [
+      'premium_pay_started {months: 3}',
+      'premium_paid {months: 3}',
+    ]);
+  });
+
+  testWidgets('a refused payment is counted as failed', (tester) async {
+    api.refusal = const ApiException('Not enough balance.', statusCode: 403);
+    final l10n = await openDetails(tester, _whole);
+    await pay(tester, l10n);
+    expect(paid, 0);
+    expect(analytics.events, [
+      'premium_pay_started {months: 3}',
+      'premium_pay_failed {months: 3, reason: status_403}',
+    ]);
   });
 
   testWidgets('a plan sold for one count needs no choice', (tester) async {

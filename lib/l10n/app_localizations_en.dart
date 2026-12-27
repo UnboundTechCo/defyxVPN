@@ -922,6 +922,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get premiumFeatureHigherSpeeds => 'HIGHER SPEEDS';
 
   @override
+  String get premiumFeatureFewerDrops => 'FEWER DROPS';
+
+  @override
+  String get premiumFeatureSeveralDevices => 'SEVERAL DEVICES AT ONCE';
+
+  @override
   String get premiumUnlockAccess => 'UNLOCK ACCESS';
 
   @override

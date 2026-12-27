@@ -1,6 +1,7 @@
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/core/theme/app_colors.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
+import 'package:defyx_vpn/features/premium/application/premium_events.dart';
 import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
 import 'package:defyx_vpn/features/premium/application/premium_tab_provider.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
@@ -47,6 +48,13 @@ class PremiumLandingScreen extends ConsumerStatefulWidget {
 
 class _PremiumLandingScreenState extends ConsumerState<PremiumLandingScreen> {
   final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    final hasPremium = ref.read(premiumStatusProvider) ?? false;
+    ref.read(premiumEventsProvider).opened(hasPremium: hasPremium);
+  }
 
   @override
   void dispose() {

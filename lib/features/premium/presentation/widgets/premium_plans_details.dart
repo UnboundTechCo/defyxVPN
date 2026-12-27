@@ -4,6 +4,7 @@ import 'package:defyx_vpn/shared/widgets/dashed_divider.dart';
 import 'package:defyx_vpn/features/premium/data/dtos/device_pricing_dto.dart';
 import 'package:defyx_vpn/features/premium/data/dtos/plans_dto.dart';
 import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
+import 'package:defyx_vpn/features/premium/application/premium_events.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/motion/premium_entrance.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_device_picker.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_plan_summary.dart';
@@ -105,6 +106,10 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
   }
 
   Future<void> _handlePayNow() async {
+    final plan = widget.plan;
+    final devices = _option?.devices;
+    final events = widget.ref.read(premiumEventsProvider);
+    events.payStarted(plan, devices);
     setState(() {
       _isLoading = true;
     });
@@ -114,6 +119,7 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
       if (!auth.isLoggedIn) {
         final registered = await Register(ref: widget.ref).guestModeLogin();
         if (!registered) {
+          events.signInFailed(plan, devices);
           return;
         }
       }
@@ -126,10 +132,11 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
           .toLowerCase();
 
       await premiumService.subscribeToPlan(
-        widget.plan.id,
+        plan.id,
         currentTimeZone,
-        devices: _option?.devices,
+        devices: devices,
       );
+      events.paid(plan, devices);
       if (!mounted) return;
       ToastUtil.showToast(
         AppLocalizations.of(context).subscriptionSuccess,
@@ -137,6 +144,7 @@ class _PremiumPlanDetailsState extends State<PremiumPlanDetails> {
       );
       widget.onPaymentSuccess();
     } catch (error) {
+      events.payFailed(plan, devices, error);
       ToastUtil.showToast(error.toString());
     } finally {
       if (mounted) {

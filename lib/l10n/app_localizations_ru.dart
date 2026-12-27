@@ -930,6 +930,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get premiumFeatureHigherSpeeds => 'ВЫСОКАЯ СКОРОСТЬ';
 
   @override
+  String get premiumFeatureFewerDrops => 'МЕНЬШЕ ОБРЫВОВ';
+
+  @override
+  String get premiumFeatureSeveralDevices => 'НЕСКОЛЬКО УСТРОЙСТВ СРАЗУ';
+
+  @override
   String get premiumUnlockAccess => 'ПОЛУЧИТЬ ДОСТУП';
 
   @override
