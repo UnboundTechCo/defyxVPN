@@ -173,7 +173,9 @@ run leaves `store-status.json`. Repeating one is safe: `promote` skips a store
 that already has the build in review or live. When a store accepts a change
 but its state can't be read afterwards, the run warns instead of failing. Reads are repeated after a
 temporary store error (429 or 5xx, and 403 from Google Play, which can refuse a
-read it allows seconds later), changes never. When the first look at Google Play
+read it allows seconds later), changes never. After an upload Google Play can
+refuse reads for minutes, so `promote`, `rollout` and `halt` wait up to 8 minutes
+for it (`play_upload_wait.mjs`); a `status` run doesn't. When the first look at Google Play
 fails, nothing is sent, and the run fails unless the build turns out to be
 there already. Play changes are sent
 with `changesInReviewBehavior=ERROR_IF_IN_REVIEW`, so they never cancel a

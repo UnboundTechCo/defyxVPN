@@ -22,6 +22,7 @@ import { StoreError } from './http.mjs'
 import { connectMicrosoft, microsoftStatus } from './microsoft.mjs'
 import { parseNotes } from './notes.mjs'
 import { changeRollout, connectPlay, isPlayPromoted, playStatus, promotePlay } from './play.mjs'
+import { UPLOAD_WAIT_MS } from './play_upload_wait.mjs'
 import { requirePromotable } from './promotion_rules.mjs'
 import { groupsOf, run } from './run.mjs'
 import { promoteTestFlight, testFlightStatus } from './testflight.mjs'
@@ -33,7 +34,8 @@ const appStoreConnect = () => connectApple({
 })
 
 const stores = {
-  play: () => connectPlay(env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON),
+  // A status check is repeated by the panel anyway, so it doesn't wait.
+  play: () => connectPlay(env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON, { uploadWaitMs: env.ACTION === 'status' ? 0 : UPLOAD_WAIT_MS }),
   apple: appStoreConnect,
   testflight: appStoreConnect,
   microsoft: () => connectMicrosoft({
