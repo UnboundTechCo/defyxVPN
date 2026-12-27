@@ -306,6 +306,12 @@ abstract class AppLocalizations {
   /// **'App Logs'**
   String get appLogs;
 
+  /// App logs panel: shown when the log is empty, such as after clearing it
+  ///
+  /// In en, this message translates to:
+  /// **'No logs yet.'**
+  String get appLogsEmpty;
+
   /// Auto-refresh toggle label
   ///
   /// In en, this message translates to:
