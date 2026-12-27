@@ -59,6 +59,12 @@ Map<String, dynamic> _appJson() => {
         'name': 'Tutorials',
         'translate': {'fa': 'آموزش'},
       },
+      'audience': {
+        'platforms': ['android'],
+        'min_build': 390,
+      },
+      'until': '2027-01-27T00:00:00.000Z',
+      'emergency': true,
     },
   ],
 };
