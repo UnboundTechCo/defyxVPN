@@ -59,7 +59,8 @@ deletes them.
 
 | Source | How | Reported as |
 |---|---|---|
-| Uncaught Dart errors | `FlutterError.onError`, `PlatformDispatcher.onError` (`main.dart`); installed right after `.env` loads | fatal |
+| Uncaught Dart errors | `FlutterError.onError`, `PlatformDispatcher.onError` (`app/bootstrap/error_reporting.dart`); installed right after `.env` loads | fatal |
+| Start-up steps with no answer within 5 seconds | `StartSteps` (`app/bootstrap/start_steps.dart`): the app starts without them instead of staying black | non-fatal `StartStepsLate`, with the names of the steps |
 | Failed image downloads | Same handler; `library == 'image resource service'` | non-fatal (the app keeps running) |
 | Java/Kotlin crashes, ANRs | Crashlytics Android SDK | fatal / ANR |
 | Native crashes on Android (signals in the engine, plugins, the core's non-Go code) | Crashlytics NDK library (`firebase-crashlytics-ndk`). Its handler is installed at start-up, before DXcore loads, so the Go runtime keeps its own faults and forwards only others | fatal, with native frames (addresses: no native symbols are uploaded) |
