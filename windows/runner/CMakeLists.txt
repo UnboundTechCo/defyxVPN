@@ -62,6 +62,19 @@ else()
   message(WARNING "DXcore.dll not found at ${DXCORE_DLL_PATH}; skipping copy. Build the DLL first.")
 endif()
 
+# The network driver of the VPN and its license come with DXcore, from a later
+# version on. Both go next to the executable, unchanged: the license asks for it.
+foreach(DRIVER_FILE wintun.dll wintun-LICENSE.txt)
+  set(DRIVER_FILE_PATH "${CMAKE_CURRENT_LIST_DIR}/${DRIVER_FILE}")
+  if(EXISTS "${DRIVER_FILE_PATH}")
+    add_custom_command(TARGET ${BINARY_NAME} POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${DRIVER_FILE_PATH}"
+        "$<TARGET_FILE_DIR:${BINARY_NAME}>/${DRIVER_FILE}"
+    )
+  endif()
+endforeach()
+
 # Embed Windows gateway key from WINDOWS_KEY.txt into a generated header
 set(GATEWAY_KEY_FILE "${CMAKE_CURRENT_LIST_DIR}/WINDOWS_KEY.txt")
 if(EXISTS "${GATEWAY_KEY_FILE}")

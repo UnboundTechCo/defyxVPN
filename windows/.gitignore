@@ -21,3 +21,5 @@ runner/DXcore.dll
 runner/DXcore.h
 runner/WINDOWS_KEY.txt
 runner/dxcore_windows.h
+runner/wintun.dll
+runner/wintun-LICENSE.txt
