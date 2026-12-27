@@ -10,7 +10,8 @@ lib/
                        reporting, storage, the native cache dir, consent
   app/                 the app shell: the only place that knows the router
     app.dart, app_frame.dart
-    bootstrap/         app-wide listeners (ad flow, crash context, usage count,
+    bootstrap/         error reporting, the time limits on start-up steps, and
+                       app-wide listeners (ad flow, crash context, usage count,
                        Telegram channel invite)
     ports/             app/'s implementations of the features' UI ports
     router/            routes, the D-pad-aware shell page, back handling
