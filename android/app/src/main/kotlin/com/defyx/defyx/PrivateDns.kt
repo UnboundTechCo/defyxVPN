@@ -35,6 +35,15 @@ object PrivateDns {
     }
 
     /**
+     * For the log when a hostname is set, to explain reports of apps that look
+     * offline. Null otherwise.
+     */
+    fun warning(context: Context): String? =
+            host(context)?.let {
+                "Private DNS is set to $it, DNS of other apps goes to it through the VPN"
+            }
+
+    /**
      * Opens the network settings, where Private DNS is. Android has no public
      * screen for Private DNS itself, and Android TV may have neither.
      */
