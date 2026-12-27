@@ -6,8 +6,9 @@ import { UPLOAD_WAIT_MS, waitingOutUploads } from '../play_upload_wait.mjs'
 /** A client that is refused with `status` until `settledAt`, on a clock that only waiting moves. */
 const settling = ({ settledAt = Infinity, waitMs = UPLOAD_WAIT_MS, status = 403 }) => {
   const seen = { requests: 0, time: 0 }
-  const play = async () => {
+  const play = async (_, path) => {
     seen.requests++
+    if (path.includes(':commit')) return {}
     if (seen.time >= settledAt) return { ok: true }
     throw Object.assign(new StoreError(`Google Play ${status}`), { status })
   }
@@ -25,9 +26,16 @@ test('all reads of a run share one wait, then say what to do', async () => {
   const { client, seen } = settling({})
   for (let read = 0; read < 3; read++) {
     await assert.rejects(client('GET', '/a'), (error) =>
-      error instanceof StoreError && error.status === 403 && /after an upload \(403 PERMISSION_DENIED\); try again in 30 minutes/.test(error.message))
+      error instanceof StoreError && error.status === 403 && /after an upload or promotion \(403 PERMISSION_DENIED\); try again in 30 minutes/.test(error.message))
   }
   assert.equal(seen.time, UPLOAD_WAIT_MS)
+})
+
+test('once a change is committed, a refused read no longer waits', async () => {
+  const { client, seen } = settling({})
+  await client('POST', '/edits/e1:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW')
+  await assert.rejects(client('GET', '/a'), { status: 403 })
+  assert.equal(seen.time, 0)
 })
 
 test('without a wait a refused read fails at once, with the same advice', async () => {

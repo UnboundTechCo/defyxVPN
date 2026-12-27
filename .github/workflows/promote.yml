@@ -64,7 +64,7 @@ jobs:
   stores:
     name: ${{ inputs.action }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 40 # Google Play alone can take 25 (play_upload_wait.mjs)
     environment: store-production
     permissions:
       contents: write # make the GitHub release the latest one
