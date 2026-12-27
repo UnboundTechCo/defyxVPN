@@ -1,6 +1,7 @@
 import { accessToken, jsonClient, StoreError } from './http.mjs'
 import { signJwt } from './jwt.mjs'
 import { notesFor } from './notes.mjs'
+import { waitingOutUploads } from './play_upload_wait.mjs'
 
 const API = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications'
 const PACKAGE = 'de.unboundtech.defyxvpn'
@@ -8,7 +9,8 @@ const TOKEN_URL = 'https://oauth2.googleapis.com/token'
 /** android/app/build.gradle.kts adds this to the TV bundle's version code. */
 export const TV_CODE_OFFSET = 1_000_000
 
-export const connectPlay = async (serviceAccountJson) => {
+/** `uploadWaitMs`: how long reads may wait for Google Play to settle after an upload. */
+export const connectPlay = async (serviceAccountJson, { uploadWaitMs = 0 } = {}) => {
   const account = JSON.parse(serviceAccountJson)
   const now = Math.floor(Date.now() / 1000)
   const assertion = signJwt('RS256', {}, {
@@ -23,7 +25,8 @@ export const connectPlay = async (serviceAccountJson) => {
     assertion
   })
   // Google Play sometimes refuses a read (403) that it allows seconds later.
-  return jsonClient('Google Play', `${API}/${PACKAGE}`, { Authorization: `Bearer ${token}` }, { alsoTemporary: [403] })
+  const play = jsonClient('Google Play', `${API}/${PACKAGE}`, { Authorization: `Bearer ${token}` }, { alsoTemporary: [403] })
+  return waitingOutUploads(play, uploadWaitMs)
 }
 
 const BETA_TRACK = 'beta'
