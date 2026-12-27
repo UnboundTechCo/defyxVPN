@@ -9,6 +9,7 @@ project(runner LANGUAGES CXX)
 add_executable(${BINARY_NAME}
   "main.cc"
   "my_application.cc"
+  "window_position.cpp"
   "core_data_dir.cpp"
   "core_moves.cpp"
   "core_network.cpp"

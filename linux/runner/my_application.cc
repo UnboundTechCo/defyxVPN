@@ -13,14 +13,13 @@
 #include "vpn_channel_handler.h"
 #include "defyx_core.h"
 #include "proxy_manager.h"
-
+#include "window_position.h"
 // Global instances
 static SystemTray *g_system_tray = nullptr;
 static VPNChannelHandler *g_vpn_channel_handler = nullptr;
 static SettingsManager *g_settings_manager = nullptr;
 static GtkWindow *g_main_window = nullptr;
 static FlView *g_flutter_view = nullptr;
-
 struct _MyApplication
 {
   GtkApplication parent_instance;
@@ -284,6 +283,7 @@ static void my_application_activate(GApplication *application)
     geometry.min_height = 700;
     gtk_window_set_geometry_hints(window, nullptr, &geometry,
                                   static_cast<GdkWindowHints>(GDK_HINT_MIN_SIZE | GDK_HINT_MAX_SIZE));
+    SetupWindowPosition(window);
   }
 
   if (!self->tunnel_mode)
