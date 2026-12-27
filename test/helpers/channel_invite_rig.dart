@@ -73,14 +73,12 @@ class ChannelInviteRig {
   }
 }
 
+/// A new install on the main page, which is in the shell as in the app.
 Future<ChannelInviteRig> pumpChannelInvite(
   WidgetTester tester, {
   Locale locale = const Locale('en'),
-  bool secondDay = true,
 }) async {
-  SharedPreferences.setMockInitialValues({
-    if (secondDay) 'channel_invite_first_day': '2026-01-01',
-  });
+  SharedPreferences.setMockInitialValues({});
   tester.view
     ..physicalSize = const Size(393, 852)
     ..devicePixelRatio = 1;
@@ -95,8 +93,13 @@ Future<ChannelInviteRig> pumpChannelInvite(
     navigatorKey: rootNavigatorKey,
     initialLocation: DefyxVPNRoutes.main.route,
     routes: [
-      for (final page in [DefyxVPNRoutes.main, DefyxVPNRoutes.settings])
-        GoRoute(path: page.route, builder: (_, _) => const Scaffold()),
+      ShellRoute(
+        builder: (_, _, child) => child,
+        routes: [
+          for (final page in [DefyxVPNRoutes.main, DefyxVPNRoutes.settings])
+            GoRoute(path: page.route, builder: (_, _) => const Scaffold()),
+        ],
+      ),
     ],
   );
   final container = ProviderContainer(
