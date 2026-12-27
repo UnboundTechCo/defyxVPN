@@ -31,6 +31,9 @@ class Story {
   /// The topic the user can stop all at once; null for a lone tip.
   HintTopic? get topic => hint.topic;
 
+  /// So important that muting its topic doesn't stop it.
+  bool get isEmergency => hint.emergency;
+
   String? get video => safeMediaUrl(hint.story?.video);
   String? get image => safeMediaUrl(hint.story?.image);
 
@@ -78,14 +81,16 @@ String storyIdFor(Hint hint) {
 
 /// [stories] after the user muted the one at [index]: without its topic
 /// (or without it alone, when it has none), with where the story after it
-/// now is.
+/// now is. Emergency stories of the topic still to come stay.
 ({List<Story> left, int next}) storiesAfterMute(
   List<Story> stories,
   int index,
 ) {
   final muted = stories[index];
   final topic = muted.topic?.id;
-  bool goes(Story s) => topic == null ? s.id == muted.id : s.topic?.id == topic;
+  bool goes(Story s) =>
+      s.id == muted.id ||
+      (topic != null && s.topic?.id == topic && !s.isEmergency);
   return (
     left: [
       for (final s in stories)

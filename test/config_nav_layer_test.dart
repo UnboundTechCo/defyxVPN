@@ -25,9 +25,7 @@ Future<void> _pump(
   final nav = ConfigNav(visible: connected, waiting: waiting);
   return tester.pumpWidget(
     ProviderScope(
-      overrides: [
-        configNavProvider.overrideWithValue(nav),
-      ],
+      overrides: [configNavProvider.overrideWithValue(nav)],
       child: ScreenUtilInit(
         designSize: const Size(393, 852),
         builder: (_, _) => MaterialApp(
