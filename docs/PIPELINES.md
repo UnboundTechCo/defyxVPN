@@ -11,18 +11,20 @@ CI.
 | --- | --- | --- | --- |
 | Release a New Version | `release-new-version.yml` | Manual, on `release` or `pre-release` | Bumps `pubspec.yaml`; on `release` opens a pull request, on `pre-release` pushes and starts `build.yml` with publish on |
 | Build (orchestrator) | `build.yml` | Push to `release` or `pre-release`, or manual | Checks the DXcore lock, builds every platform, publishes (pre-releases to testers only) |
+| Test | `test.yml` | Every pull request, and every push except to `release` | Checks generated code, the release scripts, the 200-line limit, the layer rules, the analyzer, the tests and formatting |
 | Update DXcore lock | `update-dxcore-lock.yml` | Called by `build.yml`, or manual (pick `into`: `pre-release` or `release`) | Pins the newest DXcore that branch takes (on `pre-release` pre-releases too) through a pull request into it |
 | Android | `android.yml` | Called by `build.yml` | Play AABs (phone + TV) and GitHub APKs |
-| iOS | `ios.yml` | Called by `build.yml` | Signed IPA, optional TestFlight upload |
-| macOS | `macos.yml` | Called by `build.yml` | Signed `.pkg`, optional TestFlight upload |
+| iOS | `ios.yml` | Called by `build.yml` | Signed IPA |
+| macOS | `macos.yml` | Called by `build.yml` | Signed `.pkg` |
 | Windows (GitHub) | `windows.yml` | Called by `build.yml` | Portable zip and Inno Setup installer |
-| Windows Store | `windows-store.yml` | Called by `build.yml` | MSIX, optional Partner Center submission |
+| Windows Store | `windows-store.yml` | Called by `build.yml` | MSIX |
 | Linux | `linux.yml` | Called by `build.yml` | AppImage, `.deb`, `.rpm` via fastforge |
 | Snap | `snap.yml` | Called by `build.yml` | Snap Store package (`snap/snapcraft.yaml`) |
 | Snap Store | `snap-store.yml` | Called by `build.yml` when it publishes | Uploads the snap: pre-releases to `beta`, releases to `candidate` |
 | TestFlight | `testflight.yml` | Called by `build.yml` when it publishes, once for iOS and once for macOS | Uploads the IPA or `.pkg` to TestFlight |
 | Report failure | `report-failure.yml` | Called by `build.yml` when a run on `release` or `pre-release` fails | Posts the failed jobs to Telegram |
 | GitHub release | `github-release.yml` | Called by `build.yml` when it publishes | Puts the APKs, Windows and Linux files on the GitHub release: published as a pre-release (not latest) on `release`, a draft on `pre-release` |
+| Promote a release | `promote.yml` | Manual or from the admin panel, on `main` | Moves a finished build to beta testers and to the stores' users |
 | Telegram | `telegram.yml` | Called by `build.yml` | Posts the build files to the Telegram channel |
 
 Repository housekeeping outside Actions: `.github/dependabot.yml` (monthly
@@ -34,9 +36,8 @@ days, close 7 days later; `discussion` and `security` are exempt) and
 
 ```mermaid
 flowchart TD
-    A[Release a New Version<br/>manual, bump patch/minor/major] -->|commit version to release| B
-    A -->|gh workflow run build.yml publish=true| B[build.yml]
-    P[Push to release] --> B
+    A[Release a New Version<br/>manual, on release] -->|opens a pull request<br/>with the new version| R[merge it]
+    R -->|push to release| B[build.yml]
     B --> V{plan: new version above the newest release,<br/>build number above every published build?}
     V -- no --> N[nothing is built]
     V -- yes --> L{lock pins newest DXcore?}
@@ -46,34 +47,46 @@ flowchart TD
     AND & IOS & MAC & WIN & WS & LIN & SNAP --> PUB[one upload job per destination]
 ```
 
-1. Run **Release a New Version** on the `release` branch and pick
-   `patch`, `minor` or `major`. It refuses any other branch. It raises the
-   semantic version, always adds 1 to the build number (Play needs a higher
-   `versionCode` every time), commits `🚀 Build & Release | Defyx v<version>`
-   to `release`, and dispatches `build.yml` with `publish=true`. The dispatch
-   is needed because a push made with `GITHUB_TOKEN` starts no workflow.
-2. `build.yml` runs. Its first job, `plan`, decides whether anything is
-   built at all: the version rules below, then the DXcore lock (see
-   [DXcore lock](#dxcore-lock)).
-3. The `version` job reads the version from `pubspec.yaml` (without `+build`)
-   and checks whether tag `v<version>` already exists. A new tag means a new
-   release.
-4. All platform builds run in parallel.
-5. `release` and `release-to-telegram` collect the artifacts and publish.
+1. Run **Release a New Version** on the `release` branch and pick `patch`,
+   `minor` or `major`. It raises the version and the build number (Play needs
+   a higher `versionCode` every time) and opens a pull request into `release`,
+   titled `🚀 Build & Release | Defyx v<version>`. On `pre-release` it works
+   differently, see [Pre-release track](#pre-release-track).
+2. Merge the pull request. That push starts `build.yml`.
+3. Its first job, `plan`, decides whether anything is built at all: the
+   version rules below, then the DXcore lock (see
+   [DXcore lock](#dxcore-lock)). It tags `v<version>` at the commit before
+   anything is built.
+4. All platform builds run in parallel. They only build.
+5. Each destination has an upload job of its own, which waits only for the
+   build it ships: `github-release`, `google-play` (phone, then TV),
+   `testflight-ios`, `testflight-macos`, `snap-store` and `telegram`.
+6. Testers have the release now. [Promoting](#promoting-a-release-to-the-stores)
+   it brings it to everyone, and to the Microsoft Store.
+
+**An upload failed?** Choose "Re-run failed jobs" in the run: it sends the
+same files again. Avoid "Re-run all jobs", because Play and TestFlight refuse
+a build number they already have.
 
 ### When does it publish?
 
-`build.yml` takes one input, `publish` (default off). On a push to `release`
-it behaves as if `publish` were on.
+By hand, `build.yml` takes three inputs: `publish` (default off), `from-run`
+(send an earlier run's files instead of building) and `only` (one
+destination). On a push to `release` or `pre-release` it behaves as if
+`publish` were on.
 
-| Job | Runs when | Publishes when |
+The build jobs (android, ios, macos, windows, windows-store, linux, snap) run
+when `plan` says so, and publish nothing. These jobs publish, when `plan`
+allows it and the build they ship succeeded:
+
+| Job | From `release` | From `pre-release` |
 | --- | --- | --- |
-| android, windows, linux | lock is current | never themselves; they only produce artifacts |
-| ios, macos | lock is current | `publish` (or push) **and** the version tag is new → TestFlight |
-| windows-store | lock is current | never itself; `promote.yml` sends its package to Partner Center |
-| snap | lock is current | never itself; `snap-store` uploads it: `candidate` from `release`, `beta` from `pre-release`. Moving it on to `stable` is done in the Snapcraft dashboard |
-| release | `publish` (or push) | new tag → tag, GitHub release published as a pre-release (not latest), Play internal release (live). Existing tag → replaces the pre-release's assets until it is promoted |
-| release-to-telegram | `publish` (or push) **and** tag is new | always, when it runs |
+| github-release | a GitHub pre-release, not latest | a draft |
+| google-play | `internal`, then `tv:internal`, live for testers | the same |
+| testflight-ios, testflight-macos | TestFlight | TestFlight |
+| snap-store | `candidate` | `beta` |
+| telegram | a post with the files | the same, marked as a pre-release |
+| microsoft-store | only when asked for, which `promote.yml` does | never |
 
 Running `build.yml` manually with `publish` off is a build-only check: every
 platform builds and uploads artifacts to the run, nothing leaves GitHub.
@@ -320,11 +333,10 @@ Both attest build provenance.
 
 ### iOS (`ios.yml`, macos-26)
 
-Checks the required secrets first (App Store Connect keys only when
-publishing), unpacks `IosDXcore.xcframework` into `ios/`, sets up signing,
+Checks the required secrets first, unpacks `IosDXcore.xcframework` into `ios/`, sets up signing,
 builds the IPA through `build_release.sh` (App Store), attests it and uploads
-`ios-release` and `ios-dsyms`. With `publish`, uploads to TestFlight without
-waiting for processing.
+`ios-release` and `ios-dsyms`. The upload is a job of its own, see
+[`testflight.yml`](#testflightyml).
 
 ### macOS (`macos.yml`, macos-26)
 
@@ -333,7 +345,7 @@ Same pattern, producing a signed `.pkg` (artifacts `macos-release`,
 core's minimum macOS (`minos`) is not newer than the app's single
 `MACOSX_DEPLOYMENT_TARGET` (the Controls extension, which needs macOS 26 and
 does not link the core, is ignored). If it is, the build fails and tells you
-to rebuild DXcore with `MACOS_MIN_VERSION`. TestFlight upload uses `altool`.
+to rebuild DXcore with `MACOS_MIN_VERSION`.
 
 ### Windows, GitHub build (`windows.yml`, windows-2022)
 
@@ -361,11 +373,6 @@ MSIX registry and file-system write virtualisation, so the system-proxy
 writes to `HKCU\...\Internet Settings` reach the real hive. It fails if the
 packaged version does not match `pubspec.yaml`. Artifact: `windows-store`.
 
-With `publish`, it submits to Partner Center (`msstore publish`, app ID
-`9N0QTBZZ4KX4`, 45-minute timeout). The submission is committed, which sends
-it to certification; whether it goes live straight after follows the
-publishing-hold option copied from the last published submission.
-
 ### Linux (`linux.yml`, ubuntu-24.04)
 
 Uses `linux-flutter-setup` with `appBuildType = 'github'` (plus `rpm`,
@@ -390,19 +397,41 @@ attestation.
 
 ## Publishing
 
-### `release.yml`
+Each destination is a job of `build.yml`. `google-play` and `microsoft-store`
+are written there; the others call a workflow of their own.
 
-- **New tag**: creates and pushes `v<version>`, writes the body from
-  `.github/release_message.md`, creates the GitHub release as a **pre-release** (not latest; promote it by hand) with the
-  Android APKs, Windows and Linux files, and uploads the phone AAB to Play
-  track `internal` and the TV AAB to `tv:internal`, both rolled out live to testers (package
-  `de.unboundtech.defyxvpn`).
-- **Existing tag**: deletes every asset of that release and uploads the
-  Android APKs and Windows files again. It fails if the release has no
-  assets. Play is not touched.
+### `github-release.yml`
 
-iOS and macOS are not part of it; their TestFlight uploads happen inside
-`ios.yml` and `macos.yml`, which have the macOS runner they need.
+Puts the Android APKs and the Windows and Linux files on the GitHub release of
+the tag that `plan` made. It creates the release as a draft with the text of
+`.github/release_message.md`, uploads the files, and then publishes it as a
+**pre-release** that isn't marked latest. A build from `pre-release` stays a
+draft.
+
+A re-run replaces the files. Once the release has been promoted to a full
+release, its files are left as they are, with a warning.
+
+### Google Play (job `google-play`)
+
+Uploads the phone AAB to the track `internal`, then the TV AAB to
+`tv:internal`, both live for testers (package `de.unboundtech.defyxvpn`). One
+at a time, because Play refuses a change while another one is made. It checks
+for a review in progress first, and tries a failed upload once more after two
+minutes.
+
+### `testflight.yml`
+
+Uploads the IPA or the `.pkg` to TestFlight, without waiting for Apple to
+process it. The `.pkg` goes through `altool`, because the App Store Connect
+API takes only an IPA.
+
+### Microsoft Store (job `microsoft-store`)
+
+Submits the MSIX to Partner Center (`msstore publish`, app ID `9N0QTBZZ4KX4`,
+45-minute timeout). The submission is committed, which sends it to
+certification. Whether it goes live straight after follows the
+publishing-hold option copied from the last published submission. If somebody
+started a submission in Partner Center by hand, delete it there first.
 
 ### `snap-store.yml`
 
@@ -458,10 +487,6 @@ Other scripts:
 
 Things the pipeline does today that are worth knowing before relying on it:
 
-- No tests or `flutter analyze` run in CI, and nothing runs on pull requests.
-- `release.yml` re-uploads Android and Windows files when the tag exists,
-  but not the Linux files, so a rebuild of an existing version leaves the
-  GitHub pre-release without Linux assets.
 - The Telegram message lists Android, Windows and Linux only; iOS and macOS
   builds are not sent there.
 - Windows (GitHub) and Linux artifacts get no build-provenance attestation;
