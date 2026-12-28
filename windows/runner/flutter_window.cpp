@@ -8,6 +8,7 @@
 #include "system_proxy.h"
 #include "vpn_channel_handler.h"
 #include "flutter/generated_plugin_registrant.h"
+#include "window_size.h"
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project,
                              bool tunnel_mode)
@@ -22,6 +23,9 @@ static DXCoreBridge& g_dxcore = *new DXCoreBridge();
 bool FlutterWindow::OnCreate() {
   if (!Win32Window::OnCreate()) {
     return false;
+  }
+  if (!tunnel_mode_) {
+    RestoreWindowSize(GetHandle());
   }
 
   RECT frame = GetClientArea();
@@ -40,7 +44,7 @@ bool FlutterWindow::OnCreate() {
 
   flutter_controller_->engine()->SetNextFrameCallback([&, shouldShowWindow]() {
     if (shouldShowWindow) {
-      this->Show();
+      ShowWindowAsSaved(GetHandle());
     }
   });
 
@@ -118,6 +122,14 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   }
 
   switch (message) {
+    case WM_SIZE:
+      if (!tunnel_mode_) {
+        SaveWindowSize(hwnd);
+      }
+      break;
+    case WM_GETMINMAXINFO:
+      LimitWindowSize(hwnd, reinterpret_cast<MINMAXINFO*>(lparam));
+      return 0;
     case WM_CLOSE:
       if (system_tray_ && !system_tray_->GetForceClose()) {
         ShowWindow(hwnd, SW_HIDE);
@@ -182,19 +194,4 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   }
 
   return Win32Window::MessageHandler(hwnd, message, wparam, lparam);
-}
-
-// Hiding the window hides only the top-level window. The engine counts the
-// Flutter view's child window as visible until it is resized to nothing (as on
-// a real minimize, which this app turns into hiding) or destroyed. So the app
-// stayed "inactive" rather than "hidden" in the tray, and went on drawing
-// frames, the animations included, for a window no one could see. The view's
-// visibility is reported here as the engine's own handling of a window does.
-void FlutterWindow::SetViewVisible(bool visible) {
-  if (!flutter_controller_ || !flutter_controller_->view()) {
-    return;
-  }
-  flutter_controller_->engine()->ProcessExternalWindowMessage(
-      flutter_controller_->view()->GetNativeWindow(), WM_SHOWWINDOW,
-      visible ? TRUE : FALSE, 0);
 }

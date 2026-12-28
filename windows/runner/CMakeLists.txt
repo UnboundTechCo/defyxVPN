@@ -9,6 +9,7 @@ project(runner LANGUAGES CXX)
 add_executable(${BINARY_NAME} WIN32
   "flutter_window.cpp"
   "flutter_window_tray.cpp"
+  "flutter_window_view.cpp"
   "dxcore_bridge.cpp"
   "dxcore_gateway.cpp"
   "core_moves.cpp"
@@ -18,6 +19,10 @@ add_executable(${BINARY_NAME} WIN32
   "main.cpp"
   "utils.cpp"
   "win32_window.cpp"
+  "win32_window_messages.cpp"
+  "window_class_registrar.cpp"
+  "window_size.cpp"
+  "window_store.cpp"
   "system_proxy.cpp"
   "system_tray.cpp"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
