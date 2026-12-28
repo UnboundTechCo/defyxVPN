@@ -118,7 +118,7 @@ lib/
 
 Dependencies point one way: `app → features → core`, and `shared → core`.
 
-Read more: [Architecture](https://github.com/UnboundTechCo/defyxVPN/blob/dev/docs/ARCHITECTURE.md) · [Builds and releases](https://github.com/UnboundTechCo/defyxVPN/blob/dev/docs/PIPELINES.md) · [`.env` and secrets](https://github.com/UnboundTechCo/defyxVPN/blob/dev/docs/ENV_AND_SECRETS.md) · [Crash reporting](https://github.com/UnboundTechCo/defyxVPN/blob/dev/docs/CRASH_REPORTING.md) · [App updates](https://github.com/UnboundTechCo/defyxVPN/blob/dev/docs/AUTO_UPDATE.md)
+Read more: [Architecture](https://github.com/UnboundTechCo/defyxVPN/blob/dev/docs/ARCHITECTURE.md) · [Builds and releases](https://github.com/UnboundTechCo/defyxVPN/blob/dev/docs/PIPELINES.md) · [`.env` and secrets](https://github.com/UnboundTechCo/defyxVPN/blob/dev/docs/ENV_AND_SECRETS.md) · [Crash reporting](https://github.com/UnboundTechCo/defyxVPN/blob/dev/docs/CRASH_REPORTING.md) · [App updates](https://github.com/UnboundTechCo/defyxVPN/blob/dev/docs/AUTO_UPDATE.md) · [Known problems and plans](https://github.com/UnboundTechCo/defyxVPN/blob/dev/docs/PLAN.md)
 
 ## Support
 
