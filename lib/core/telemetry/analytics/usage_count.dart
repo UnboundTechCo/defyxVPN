@@ -11,6 +11,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:defyx_vpn/core/telemetry/analytics/usage_count_state.dart';
+import 'package:defyx_vpn/core/telemetry/analytics/copy_name.dart';
 import 'package:defyx_vpn/core/telemetry/analytics/due_count.dart';
 import 'package:defyx_vpn/core/telemetry/analytics/install_source.dart';
 
@@ -24,7 +25,8 @@ import 'package:defyx_vpn/core/telemetry/analytics/install_source.dart';
 /// the store it was installed from (Android, to tell our builds from copies
 /// and where those are shared) and whether usage statistics are
 /// shared (on unless turned off in Settings), plus whether this is its first count this week, this
-/// month and ever. No identifier, account or token goes with it, and only
+/// month and ever. A repackaged copy adds what it calls itself (CopyName).
+/// No identifier, account or token goes with it, and only
 /// while connected, so it leaves through the tunnel. The privacy notice says
 /// so (privacyNoticeUsageCount).
 class UsageCount {
@@ -165,6 +167,7 @@ class UsageCount {
       'signer': ?AppIntegrity.signer,
       if (system == 'android')
         'installer': InstallSource.of(info.installerStore),
+      ...CopyName.of(info),
     };
   }
 

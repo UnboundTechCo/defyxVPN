@@ -36,7 +36,8 @@ daily user count (`lib/core/telemetry/analytics/usage_count.dart`). Once a UTC
 day while connected, each install tells DefyxVPN's servers its platform, TV or
 not, version, channel and whether sharing is on, with no identifier. On Android
 it adds the certificate it's signed with and the store it was installed from, as
-one of the few names in `install_source.dart`. The channel is the build type set
+one of the few names in `install_source.dart`. A repackaged copy also sends its
+app name and package name (`copy_name.dart`); our own builds never do. The channel is the build type set
 when we built it, so a copy keeps it wherever it is shared. It goes out at most
 once a day: the day is marked before it's sent, so a count the server took but
 whose answer was lost isn't sent again. The privacy notice says so
@@ -242,7 +243,9 @@ other signer:
 - It connects and stays in the daily count. `UsageCount` sends the
   certificate's SHA-256, so the admin panel shows how many people use each
   key (Defyx VPN App → App builds). Stopping copies would hide them: the
-  count only goes out while connected.
+  count only goes out while connected. The copy's app name and package name go
+  with it, so the panel shows which ones were renamed; it leaves out names
+  only a few people have.
 - `CopyWarning` tells its user after connecting that it isn't the original
   and where that is: on the third day with a connection, then every three
   days.

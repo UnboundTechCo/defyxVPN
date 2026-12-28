@@ -96,6 +96,11 @@ void main() {
       expect(AppIntegrity.isOfficial, isFalse);
       await UsageCount.countToday(now: now);
       expect(sent.single, containsPair('signer', 'AB' * 32));
+      expect(sent.single, containsPair('app_name', 'Defyx'));
+      expect(
+        sent.single,
+        containsPair('package_name', 'de.unboundtech.defyxvpn'),
+      );
     });
 
     test('says which store an Android install came from', () async {
