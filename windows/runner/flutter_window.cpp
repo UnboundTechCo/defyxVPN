@@ -8,20 +8,21 @@
 #include "system_proxy.h"
 #include "vpn_channel_handler.h"
 #include "flutter/generated_plugin_registrant.h"
-
+#include "window_position.h"
 FlutterWindow::FlutterWindow(const flutter::DartProject& project,
                              bool tunnel_mode)
     : project_(project), tunnel_mode_(tunnel_mode) {}
-
 FlutterWindow::~FlutterWindow() {}
 
 // Never destroyed: the core's threads run, and may call it, until the process
 // ends.
 static DXCoreBridge& g_dxcore = *new DXCoreBridge();
-
 bool FlutterWindow::OnCreate() {
   if (!Win32Window::OnCreate()) {
     return false;
+  }
+  if (!tunnel_mode_) {
+    RestoreWindowPosition(GetHandle());
   }
 
   RECT frame = GetClientArea();
@@ -118,6 +119,12 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   }
 
   switch (message) {
+    case WM_MOVE:
+    case WM_SIZE:
+      if (!tunnel_mode_) {
+        SaveWindowPosition(hwnd);
+      }
+      break;
     case WM_CLOSE:
       if (system_tray_ && !system_tray_->GetForceClose()) {
         ShowWindow(hwnd, SW_HIDE);
