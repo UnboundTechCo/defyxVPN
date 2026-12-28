@@ -14,6 +14,7 @@ What is wrong or unfinished in this repository, the most urgent first. Last comp
 | [The Windows installer isn't signed](#the-windows-installer-isnt-signed) | Next | the owner |
 | [GitHub still offers 6.6.2](#github-still-offers-662) | Next | the owner |
 | [Like and Dislike don't help the next connection](#like-and-dislike-dont-help-the-next-connection) | Next | the owner decides |
+| [After a failed connection, the app doesn't say what helps](#after-a-failed-connection-the-app-doesnt-say-what-helps) | Next | anyone |
 | [Nobody gets the Snap](#nobody-gets-the-snap) | Later | the owner |
 | [The speed test shows no ads](#the-speed-test-shows-no-ads) | Later | the owner decides |
 | [Pull requests from outside wait without an answer](#pull-requests-from-outside-wait-without-an-answer) | Later | a maintainer |
@@ -51,6 +52,14 @@ After connecting, the app asks *How was your connection quality?* The answer goe
 - **Where:** `lib/features/vpn/presentation/config_feedback_host.dart`.
 - **Fix:** Hand the answer to the core as well, once the core takes one. It stays on the device.
 - **Done when:** after a Dislike, the next connection on the same network tries something else first.
+
+### After a failed connection, the app doesn't say what helps
+
+It says *failed*, and gives a reason only when there is no internet or the way abroad is cut. On a weak line *Deep Scan* often connects where the normal way fails, and *RESET* switches the built-in methods back on. Few people know either.
+
+- **Where:** `lib/features/home/presentation/widgets/header/network_status_note.dart`.
+- **Fix:** Suggest Deep Scan there when it is off, and RESET when no built-in method is on. Until then, staff can publish a tip with the tag `after_failure`. The app shows it first for 10 minutes after a failed connection.
+- **Done when:** somebody whose connection failed sees what to try next.
 
 ### Nobody gets the Snap
 
