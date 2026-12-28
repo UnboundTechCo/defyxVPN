@@ -8,13 +8,7 @@ final selectedPlanProvider = StateProvider<PlansResponse?>((ref) {
 });
 final plansProvider = FutureProvider<List<PlansResponse>>((ref) async {
   final premiumService = await ref.watch(premiumApiServiceProvider.future);
-
-  try {
-    // Try to fetch fresh configs
-    return await premiumService.getConfigs();
-  } catch (e) {
-    return [];
-  }
+  return premiumService.getConfigs();
 });
 
 /// Whether the plans are priced for Iran, read again each time they are

@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 /// the places they already have: at rest each page looks exactly as without
 /// them.
 abstract final class PremiumMotion {
-  /// A page, a tab or a step changing.
+  /// A step changing.
   static const page = Duration(milliseconds: 280);
 
   /// Something chosen: a plan, a device count, a tab.

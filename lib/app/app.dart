@@ -65,7 +65,7 @@ class _AppState extends ConsumerState<App> {
     CrashContext.attach(ref);
     // The anonymous once-a-day user count, on connect.
     UsageCountTrigger.attach(ref);
-    // The one invitation to our Telegram channel, after a connect.
+    // The one invitation to our Telegram channel, after the first connect.
     ChannelInviteTrigger.attach(ref);
     // Each connection, kept on the device for the Insights screen.
     UsageRecorder.attach(ref);

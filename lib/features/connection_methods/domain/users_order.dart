@@ -1,7 +1,16 @@
 import 'package:defyx_vpn/features/connection_methods/domain/method_layout.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/method_section_models.dart';
+import 'package:defyx_vpn/features/settings/domain/settings_group.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
 import 'package:flutter/foundation.dart';
+
+/// Whether the list of [group] that [row] is in is the user's own: they
+/// sorted it. Until settings an older version saved are synced, nobody
+/// knows, so it counts as theirs.
+bool isUsersList(SettingsGroup group, SettingsItem row) =>
+    row.section == MethodSection.builtIn
+    ? group.builtInSorted ?? true
+    : group.sortedPlans?.contains(row.planId) ?? true;
 
 // Which lists the user sorted, for settings saved before the app noted it. A
 // method's id ends in the place it had when the app first saw it, so in an

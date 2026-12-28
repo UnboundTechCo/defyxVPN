@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
+import 'package:defyx_vpn/features/premium/application/premium_events.dart';
 import 'package:defyx_vpn/features/premium/application/selected_plan_provider.dart';
 import 'package:defyx_vpn/features/premium/data/dtos/plans_dto.dart';
 import 'package:defyx_vpn/features/premium/data/api/premium_api_service.dart';
@@ -18,6 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/premium_page_harness.dart';
+import 'helpers/recorded_analytics.dart';
 
 const _plan = PlansResponse(
   id: 1,
@@ -44,6 +46,10 @@ Finder _button(String label) =>
     find.byWidgetPredicate((w) => w is AppButton && w.label == label);
 
 void main() {
+  late RecordedAnalytics analytics;
+
+  setUp(() => analytics = RecordedAnalytics());
+
   Future<AppLocalizations> openDetails(
     WidgetTester tester, [
     String language = 'en',
@@ -66,6 +72,7 @@ void main() {
         plansProvider.overrideWith((ref) async => [_plan]),
         selectedPlanProvider.overrideWith((ref) => _plan),
         premiumApiServiceProvider.overrideWith(_SlowApi.new),
+        premiumEventsProvider.overrideWithValue(PremiumEvents(analytics)),
       ],
     );
     await tester.pumpAndSettle();
@@ -75,6 +82,11 @@ void main() {
     expect(find.byType(PremiumPlanDetails), findsOneWidget);
     return l10n;
   }
+
+  testWidgets('going on with a plan is counted', (tester) async {
+    await openDetails(tester);
+    expect(analytics.events, ['premium_plan_chosen {months: 3}']);
+  });
 
   for (final language in ['en', 'fa']) {
     testWidgets('Back returns to the plans, the plan still chosen, $language', (

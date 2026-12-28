@@ -114,6 +114,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appLogs => 'Логи приложения';
 
   @override
+  String get appLogsEmpty => 'Логов пока нет.';
+
+  @override
   String get autoRefresh => 'Автообновление';
 
   @override
@@ -752,6 +755,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Выберите длительность плана, который хотите приобрести:';
 
   @override
+  String get premiumPlansLoadFailed =>
+      'Не удалось загрузить планы. Проверьте интернет и попробуйте снова.';
+
+  @override
+  String get premiumPlansRetry => 'Попробовать снова';
+
+  @override
   String creditsPrice(String price) {
     return '$price кредитов';
   }
@@ -904,6 +914,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsMethodsBestFirst => 'Лучшее соединение вверху';
 
   @override
+  String get settingsMethodsFastestFirst => 'Самые быстрые вверху';
+
+  @override
   String get premiumLandingHeadline => 'ОТКРОЙТЕ';
 
   @override
@@ -928,6 +941,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get premiumFeatureHigherSpeeds => 'ВЫСОКАЯ СКОРОСТЬ';
+
+  @override
+  String get premiumFeatureFewerDrops => 'МЕНЬШЕ ОБРЫВОВ';
+
+  @override
+  String get premiumFeatureSeveralDevices => 'НЕСКОЛЬКО УСТРОЙСТВ СРАЗУ';
 
   @override
   String get premiumUnlockAccess => 'ПОЛУЧИТЬ ДОСТУП';

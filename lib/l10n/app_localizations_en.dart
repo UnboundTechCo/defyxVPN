@@ -114,6 +114,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLogs => 'App Logs';
 
   @override
+  String get appLogsEmpty => 'No logs yet.';
+
+  @override
   String get autoRefresh => 'Auto-refresh';
 
   @override
@@ -749,6 +752,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Select the plan duration you\'d like to purchase:';
 
   @override
+  String get premiumPlansLoadFailed =>
+      'Couldn\'t load the plans. Check your internet and try again.';
+
+  @override
+  String get premiumPlansRetry => 'Try again';
+
+  @override
   String creditsPrice(String price) {
     return '$price Credits';
   }
@@ -896,6 +906,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMethodsBestFirst => 'Sorted by best connection';
 
   @override
+  String get settingsMethodsFastestFirst => 'Sorted by speed';
+
+  @override
   String get premiumLandingHeadline => 'UNLOCK';
 
   @override
@@ -920,6 +933,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumFeatureHigherSpeeds => 'HIGHER SPEEDS';
+
+  @override
+  String get premiumFeatureFewerDrops => 'FEWER DROPS';
+
+  @override
+  String get premiumFeatureSeveralDevices => 'SEVERAL DEVICES AT ONCE';
 
   @override
   String get premiumUnlockAccess => 'UNLOCK ACCESS';

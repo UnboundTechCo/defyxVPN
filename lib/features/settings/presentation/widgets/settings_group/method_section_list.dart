@@ -1,8 +1,8 @@
-import 'package:defyx_vpn/features/connection_methods/domain/best_first.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/apps_order.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/method_layout.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/method_section_models.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
-import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/best_first_note.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/apps_order_note.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/method_section_header.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group/method_rows.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group/method_rows_scope.dart';
@@ -92,7 +92,7 @@ class MethodSectionList {
     // In the other sections each plan has a list of its own.
     final bestFirst =
         section.section == MethodSection.builtIn &&
-        BestFirst.isSorted(scope.widget.group, items, now);
+        AppsOrder.isSorted(scope.widget.group, items, now);
 
     return [
       MethodSectionHeader(
@@ -109,7 +109,7 @@ class MethodSectionList {
         expanded: expanded,
         child: Column(
           children: [
-            if (bestFirst) const BestFirstNote(),
+            if (bestFirst) AppsOrderNote(l10n.settingsMethodsBestFirst),
             ReorderableBlockList(
               groupId: scope.widget.group.id,
               keys: keys,

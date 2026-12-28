@@ -174,6 +174,10 @@
   "@appLogs": {
     "description": "App logs panel title"
   },
+  "appLogsEmpty": "No logs yet.",
+  "@appLogsEmpty": {
+    "description": "App logs panel: shown when the log is empty, such as after clearing it"
+  },
 
   "autoRefresh": "Auto-refresh",
   "@autoRefresh": {
@@ -1167,6 +1171,16 @@
     "description": "Plans screen - prompt to pick a plan duration"
   },
 
+  "premiumPlansLoadFailed": "Couldn't load the plans. Check your internet and try again.",
+  "@premiumPlansLoadFailed": {
+    "description": "Plans screen - shown instead of the plans when they couldn't be loaded"
+  },
+
+  "premiumPlansRetry": "Try again",
+  "@premiumPlansRetry": {
+    "description": "Plans screen - the button that loads the plans again after they couldn't be loaded"
+  },
+
   "creditsPrice": "{price} Credits",
   "@creditsPrice": {
     "description": "Price label shown next to a plan or top-up amount",
@@ -1404,7 +1418,12 @@
 
   "settingsMethodsBestFirst": "Sorted by best connection",
   "@settingsMethodsBestFirst": {
-    "description": "Small note above the built-in methods or a plan's countries: the user never sorted this list, so the app put the one that connects best on top"
+    "description": "Small note above the built-in methods: the user never sorted this list, so the app put the one that connects best on top"
+  },
+
+  "settingsMethodsFastestFirst": "Sorted by speed",
+  "@settingsMethodsFastestFirst": {
+    "description": "Small note above a plan's countries: the user never sorted this list, so the app has the fastest country on top"
   },
 
   "premiumLandingHeadline": "UNLOCK",
@@ -1445,6 +1464,16 @@
   "premiumFeatureHigherSpeeds": "HIGHER SPEEDS",
   "@premiumFeatureHigherSpeeds": {
     "description": "Premium tab - feature badge"
+  },
+
+  "premiumFeatureFewerDrops": "FEWER DROPS",
+  "@premiumFeatureFewerDrops": {
+    "description": "Premium tab - feature badge: a connection stops working less often"
+  },
+
+  "premiumFeatureSeveralDevices": "SEVERAL DEVICES AT ONCE",
+  "@premiumFeatureSeveralDevices": {
+    "description": "Premium tab - feature badge: one plan works on several devices at the same time"
   },
 
   "premiumUnlockAccess": "UNLOCK ACCESS",

@@ -1,5 +1,5 @@
-// The config navigator's place over the nav bar: away while an ad shows, and
-// unseen at first as it slides up, with nothing below the middle of the bar.
+// The config navigator's place over the nav bar: away just after a connect
+// and while an ad shows, and unseen at first as it slides up, with nothing below the middle of the bar.
 import 'package:defyx_vpn/features/home/application/config_nav_provider.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_layer.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/config_nav/config_nav_panel.dart';
@@ -19,20 +19,20 @@ Future<void> _pump(
   WidgetTester tester, {
   required bool connected,
   required bool adShowing,
+  bool waiting = false,
 }) {
   configNavPhone(tester);
+  final nav = ConfigNav(visible: connected, waiting: waiting);
   return tester.pumpWidget(
     ProviderScope(
-      overrides: [
-        configNavProvider.overrideWithValue(ConfigNav(visible: connected)),
-      ],
+      overrides: [configNavProvider.overrideWithValue(nav)],
       child: ScreenUtilInit(
         designSize: const Size(393, 852),
         builder: (_, _) => MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: ConfigNavLayer(
-            nav: ConfigNav(visible: connected),
+            nav: nav,
             adShowing: adShowing,
             onMove: recordingMoves([]),
           ),
@@ -64,6 +64,16 @@ void main() {
     await _pump(tester, connected: true, adShowing: true);
     await tester.pumpAndSettle();
     expect(_panel, findsNothing);
+  });
+
+  testWidgets('holds back just after a connect, then rises', (tester) async {
+    await _pump(tester, connected: true, adShowing: false, waiting: true);
+    await tester.pumpAndSettle();
+    expect(_panel, findsNothing);
+
+    await _pump(tester, connected: true, adShowing: false);
+    await tester.pumpAndSettle();
+    expect(_panel, findsOneWidget);
   });
 
   testWidgets('slides up unseen at first, cut off at the middle of the bar', (

@@ -38,6 +38,7 @@ void main() {
       false,
     ),
     ('long', 'en', storyWithLook(StoryLook.light, _longText), false),
+    ('report', 'en', storyWithLook(StoryLook.light, internetReport), false),
     (
       'mute_question',
       'en',

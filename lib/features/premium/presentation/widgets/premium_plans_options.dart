@@ -1,4 +1,3 @@
-import 'package:defyx_vpn/features/premium/presentation/widgets/motion/premium_entrance.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_plan_row.dart';
 import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
 import 'package:defyx_vpn/shared/widgets/buttons/app_button_enums.dart';
@@ -8,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:defyx_vpn/features/premium/application/selected_plan_provider.dart';
 
+/// The Premium plans to choose from. When they don't load, it says so and
+/// its button tries again.
 class PremiumPlanSelect extends ConsumerWidget {
   final VoidCallback navigateToDetails;
 
@@ -17,10 +18,10 @@ class PremiumPlanSelect extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final selectedPlan = ref.watch(selectedPlanProvider);
-
-    final planIsSelected = selectedPlan != null;
-
-    final plans = ref.watch(plansProvider);
+    final request = ref.watch(plansProvider);
+    // Plans already on the page stay while they load anew.
+    final plans = request.valueOrNull ?? const [];
+    final failed = plans.isEmpty && !request.isLoading;
 
     return SingleChildScrollView(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
@@ -36,37 +37,30 @@ class PremiumPlanSelect extends ConsumerWidget {
             textAlign: TextAlign.center,
           ),
           SizedBox(height: 20.h),
-          plans.when(
-            data: (data) => Column(
-              children: [
-                for (final (i, plan) in data.indexed)
-                  PremiumEntrance(
-                    order: i,
-                    child: Padding(
-                      padding: EdgeInsets.only(bottom: 12.h),
-                      child: PremiumPlanRow(
-                        plan: plan,
-                        selected: selectedPlan == plan,
-                      ),
-                    ),
-                  ),
-              ],
+          for (final plan in plans)
+            Padding(
+              padding: EdgeInsets.only(bottom: 12.h),
+              child: PremiumPlanRow(plan: plan, selected: selectedPlan == plan),
             ),
-            loading: () {
-              return const Center(child: CircularProgressIndicator());
-            },
-            error: (error, stackTrace) =>
-                Center(child: Text('${l10n.error}: $error')),
-          ),
+          if (failed)
+            Text(
+              l10n.premiumPlansLoadFailed,
+              style: TextStyle(color: Colors.grey[700], fontSize: 16.sp),
+              textAlign: TextAlign.center,
+            )
+          else if (plans.isEmpty)
+            const Center(child: CircularProgressIndicator()),
           SizedBox(height: 32.h),
           AppButton(
-            label: l10n.choose,
-            onPressed: navigateToDetails,
+            label: failed ? l10n.premiumPlansRetry : l10n.choose,
+            onPressed: failed
+                ? () => ref.invalidate(plansProvider)
+                : navigateToDetails,
             variant: AppButtonVariant.outline,
             round: AppButtonRound.circle,
             size: AppButtonSize.medium,
             // While the plans load, only their list shows a spinner.
-            isDisabled: !planIsSelected || plans.isLoading,
+            isDisabled: !failed && (selectedPlan == null || request.isLoading),
           ),
           SizedBox(height: 20.h),
         ],

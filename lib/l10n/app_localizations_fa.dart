@@ -114,6 +114,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get appLogs => 'لاگ‌های برنامه';
 
   @override
+  String get appLogsEmpty => 'هنوز لاگی ثبت نشده.';
+
+  @override
   String get autoRefresh => 'تازه‌سازی خودکار';
 
   @override
@@ -748,6 +751,13 @@ class AppLocalizationsFa extends AppLocalizations {
       'مدت‌زمان پلنی که میخوای خریداری کنی رو انتخاب کن:';
 
   @override
+  String get premiumPlansLoadFailed =>
+      'پلن‌ها لود نشدن. اینترنتت رو چک کن و دوباره امتحان کن.';
+
+  @override
+  String get premiumPlansRetry => 'دوباره امتحان کن';
+
+  @override
   String creditsPrice(String price) {
     return '$price اعتبار';
   }
@@ -883,6 +893,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get settingsMethodsBestFirst => 'مرتب شده بر اساس بهترین اتصال';
 
   @override
+  String get settingsMethodsFastestFirst => 'مرتب شده بر اساس سرعت';
+
+  @override
   String get premiumLandingHeadline => 'دسترسی به';
 
   @override
@@ -907,6 +920,12 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get premiumFeatureHigherSpeeds => 'سرعت بالاتر';
+
+  @override
+  String get premiumFeatureFewerDrops => 'قطعی کمتر';
+
+  @override
+  String get premiumFeatureSeveralDevices => 'چند دستگاه هم‌زمان';
 
   @override
   String get premiumUnlockAccess => 'دریافت دسترسی';
@@ -1405,7 +1424,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get configFeedbackDislike => 'خوب نیست';
 
   @override
-  String get settingsConfigFeedback => 'نظرسنجی اتصال';
+  String get settingsConfigFeedback => 'بازخورد اتصال';
 
   @override
   String get slowConnectionOffer =>

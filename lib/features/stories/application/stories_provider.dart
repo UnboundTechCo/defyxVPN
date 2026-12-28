@@ -23,6 +23,7 @@ final seenStoriesProvider = FutureProvider<List<Story>>((ref) async {
 
 /// The [stories] not seen yet, or with [seen] those already seen, without
 /// repeats and without those [marks] rule out: muted, or of a muted topic.
+/// An emergency story shows whatever topics are muted.
 List<Story> storiesFrom(
   Iterable<Story> stories,
   StoryMarks marks, {
@@ -33,7 +34,7 @@ List<Story> storiesFrom(
     for (final story in stories)
       if (marks.seen.contains(story.id) == seen &&
           !marks.muted.contains(story.id) &&
-          !marks.mutedTopics.contains(story.topic?.id) &&
+          (story.isEmergency || !marks.mutedTopics.contains(story.topic?.id)) &&
           ids.add(story.id))
         story,
   ];

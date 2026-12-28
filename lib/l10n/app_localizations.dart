@@ -306,6 +306,12 @@ abstract class AppLocalizations {
   /// **'App Logs'**
   String get appLogs;
 
+  /// App logs panel: shown when the log is empty, such as after clearing it
+  ///
+  /// In en, this message translates to:
+  /// **'No logs yet.'**
+  String get appLogsEmpty;
+
   /// Auto-refresh toggle label
   ///
   /// In en, this message translates to:
@@ -1470,6 +1476,18 @@ abstract class AppLocalizations {
   /// **'Select the plan duration you\'d like to purchase:'**
   String get selectPlanDuration;
 
+  /// Plans screen - shown instead of the plans when they couldn't be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the plans. Check your internet and try again.'**
+  String get premiumPlansLoadFailed;
+
+  /// Plans screen - the button that loads the plans again after they couldn't be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get premiumPlansRetry;
+
   /// Price label shown next to a plan or top-up amount
   ///
   /// In en, this message translates to:
@@ -1698,11 +1716,17 @@ abstract class AppLocalizations {
   /// **'Subscription'**
   String get settingsMethodsSubscription;
 
-  /// Small note above the built-in methods or a plan's countries: the user never sorted this list, so the app put the one that connects best on top
+  /// Small note above the built-in methods: the user never sorted this list, so the app put the one that connects best on top
   ///
   /// In en, this message translates to:
   /// **'Sorted by best connection'**
   String get settingsMethodsBestFirst;
+
+  /// Small note above a plan's countries: the user never sorted this list, so the app has the fastest country on top
+  ///
+  /// In en, this message translates to:
+  /// **'Sorted by speed'**
+  String get settingsMethodsFastestFirst;
 
   /// Premium tab - first line of the headline, in large green letters, above premiumLandingSubheadline
   ///
@@ -1751,6 +1775,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'HIGHER SPEEDS'**
   String get premiumFeatureHigherSpeeds;
+
+  /// Premium tab - feature badge: a connection stops working less often
+  ///
+  /// In en, this message translates to:
+  /// **'FEWER DROPS'**
+  String get premiumFeatureFewerDrops;
+
+  /// Premium tab - feature badge: one plan works on several devices at the same time
+  ///
+  /// In en, this message translates to:
+  /// **'SEVERAL DEVICES AT ONCE'**
+  String get premiumFeatureSeveralDevices;
 
   /// Premium tab - button shown when signed out; opens the Premium sign-in
   ///

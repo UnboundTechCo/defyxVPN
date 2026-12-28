@@ -70,6 +70,18 @@ dart format . && flutter analyze && flutter test
 - When you change an existing formal string, make it informal. Don't bulk-rewrite untouched
   strings unless asked. Never leave a key missing in `fa`.
 
+**Central documentation** (`UnboundTechCo/docs`, private)
+- When you add, change, move or delete a document here (`README.md`, `AGENTS.md`, `docs/`, runbooks),
+  pass it on to `UnboundTechCo/docs` in the same task, after your push to `dev`: clone it, run
+  `python3 tools/sync.py --only defyxVPN` and `python3 tools/check.py`, commit, push to its `main`
+  (its only branch; nothing is deployed from it).
+- A new document needs a line in its `sources.yml` first. When you change what this repo does,
+  talks to or runs on, correct `repos/defyxVPN.md` there, and `architecture/` if others need to know.
+  Steps: its `guides/keeping-this-up-to-date.md`.
+- Edit the document here, never its copy in `library/`.
+- If you can't reach that repo, finish your task and name the documents to pass on in your report.
+- This repo is public and that one is private: copy nothing from there into this one.
+
 **Git flow** (this repo: `dev`, never `main` or `release`)
 1. Branch from an up-to-date `dev`: `feat/…`, `fix/…`, `chore/…`, `docs/…`.
    One branch per task at most: if the task already has a branch, continue on it, and put small

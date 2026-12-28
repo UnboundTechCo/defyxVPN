@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:defyx_vpn/app/shell/navbar/widgets/story_ring.dart';
 import 'package:defyx_vpn/core/config/app_features.dart';
+import 'package:defyx_vpn/core/platform/haptics_provider.dart';
 import 'package:defyx_vpn/features/stories/application/stories_provider.dart';
 import 'package:defyx_vpn/features/stories/domain/story.dart';
 import 'package:defyx_vpn/features/stories/presentation/show_stories.dart';
@@ -10,6 +11,7 @@ import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:defyx_vpn/shared/widgets/tinted_svg.dart';
@@ -21,7 +23,8 @@ import 'package:defyx_vpn/shared/widgets/tinted_svg.dart';
 /// ([onOpenMenu]). [menuOpen] marks it while the quick menu is open.
 ///
 /// Holding it for [holdTime] plays the stories already seen that are still
-/// valid: a hidden extra, so without any nothing happens.
+/// valid, with a light pulse as they open (unless Haptic Feedback is off):
+/// a hidden extra, so without any nothing happens.
 class NavInfoButton extends ConsumerStatefulWidget {
   const NavInfoButton({
     super.key,
@@ -37,7 +40,7 @@ class NavInfoButton extends ConsumerStatefulWidget {
   /// The dashed ring shows at least this long, so the opening reads.
   static const openingTime = Duration(milliseconds: 400);
 
-  static const holdTime = Duration(seconds: 3);
+  static const holdTime = Duration(seconds: 1);
 
   /// The circle inside the ring, against the ring's size (Figma: 52 in 66).
   static const circleInRing = 52 / 66;
@@ -66,16 +69,18 @@ class _NavInfoButtonState extends ConsumerState<NavInfoButton> {
   Future<void> _onHold() async {
     if (_opening || !AppFeatures.stories) return;
     final stories = await ref.read(seenStoriesProvider.future);
-    if (mounted && stories.isNotEmpty) await _play(stories);
+    if (mounted && stories.isNotEmpty) await _play(stories, pulse: true);
   }
 
-  /// Turns the dashed ring for a moment, then opens [stories].
-  Future<void> _play(List<Story> stories) async {
+  /// Turns the dashed ring for a moment, then opens [stories], with a light
+  /// [pulse] if asked for.
+  Future<void> _play(List<Story> stories, {bool pulse = false}) async {
     if (_opening) return;
     setState(() => _opening = true);
     await Future<void>.delayed(NavInfoButton.openingTime);
     if (!mounted) return;
     setState(() => _opening = false);
+    if (pulse && ref.read(hapticsProvider)) HapticFeedback.lightImpact();
     await showStories(context, stories: stories);
   }
 

@@ -1,6 +1,6 @@
 // Promotes a release to the stores and says how far it is. promote.yml runs it:
 //
-//   ACTION        promote, rollout, halt or status
+//   ACTION        promote, rollout, halt, withdraw or status
 //   TAG           the release, vX.Y.Z, or a pre-release, vX.Y.Z-pre.N, which
 //                 goes to beta testers only
 //   DESTINATIONS  play_phone, play_tv, ios, macos, microsoft, github, and for beta
@@ -15,13 +15,14 @@
 //   RESULT        the file for the result, one entry per destination
 import { writeFileSync } from 'node:fs'
 import { connectApple } from './app_store.mjs'
-import { appleStatus, changePhasedRelease, promoteApple } from './apple.mjs'
+import { appleStatus, changePhasedRelease, promoteApple, withdrawApple } from './apple.mjs'
 import { connectGitHub, githubStatus, promoteGitHub, readRelease, submitMicrosoft } from './github.mjs'
 import { preReleaseStatus, publishPreRelease } from './github_beta.mjs'
 import { StoreError } from './http.mjs'
 import { connectMicrosoft, microsoftStatus } from './microsoft.mjs'
 import { parseNotes } from './notes.mjs'
 import { changeRollout, connectPlay, isPlayPromoted, playStatus, promotePlay } from './play.mjs'
+import { UPLOAD_WAIT_MS } from './play_upload_wait.mjs'
 import { requirePromotable } from './promotion_rules.mjs'
 import { groupsOf, run } from './run.mjs'
 import { promoteTestFlight, testFlightStatus } from './testflight.mjs'
@@ -33,7 +34,10 @@ const appStoreConnect = () => connectApple({
 })
 
 const stores = {
-  play: () => connectPlay(env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON),
+  // Only what sends a change is worth the wait; the panel repeats a status check anyway.
+  play: () => connectPlay(env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON, {
+    uploadWaitMs: ['promote', 'rollout', 'halt'].includes(env.ACTION) ? UPLOAD_WAIT_MS : 0
+  }),
   apple: appStoreConnect,
   testflight: appStoreConnect,
   microsoft: () => connectMicrosoft({
@@ -63,9 +67,10 @@ if (env.ACTION === 'promote') {
   await requirePromotable(github, release, groups.flatMap((group) => group.destinations))
 }
 
-const unsupported = (store) => async () => {
-  throw new StoreError(`${store} has no staged rollout here`)
+const refuse = (message) => async () => {
+  throw new StoreError(message)
 }
+const unsupported = (store) => refuse(`${store} has no staged rollout here`)
 
 const actions = {
   promote: {
@@ -86,6 +91,14 @@ const actions = {
     microsoft: unsupported('Microsoft Store'),
     github: unsupported('GitHub'),
     github_beta: unsupported('GitHub')
+  },
+  withdraw: {
+    play: refuse('Google Play can only do this in Play Console: Publishing overview, Changes in review, Remove changes'),
+    apple: (apple, [destination]) => withdrawApple(apple, destination, release),
+    testflight: refuse('TestFlight has no way to end a beta review without expiring the build for good'),
+    microsoft: refuse('Microsoft Store: cancel the certification in Partner Center'),
+    github: refuse('GitHub has no review'),
+    github_beta: refuse('GitHub has no review')
   },
   status: { play: null, apple: null, testflight: null, microsoft: null, github: null, github_beta: null }
 }

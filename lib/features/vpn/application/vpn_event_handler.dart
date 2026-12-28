@@ -23,6 +23,9 @@ class VpnEventHandler {
   final VpnTelemetry _telemetry;
   final _tokenExpiry = TokenExpiryDebounce();
 
+  /// The label of the method or country the core tries, or connected with.
+  String _tried = '';
+
   /// Acts on [msg]; done once every step it started has finished.
   Future<void> handle(String msg) async {
     final loggerNotifier = _vpn.logger;
@@ -65,6 +68,7 @@ class VpnEventHandler {
     }
     if (msg.startsWith("Data: VPN group failed")) {
       loggerNotifier.setSwitchingMethod();
+      _vpn.settings.noteFailed(_tried);
     }
     if (msg.startsWith("Data: VPN stopped")) {
       await _tunnels.onProxyStopped(
@@ -75,9 +79,9 @@ class VpnEventHandler {
       await _flow.onLoading();
     }
     if (msg.startsWith("Data: Config label: ")) {
-      final configLabel = msg.replaceAll("Data: Config label: ", "");
-      _vpn.bridge.setConnectionMethod(configLabel);
-      groupNotifier.setGroupName(configLabel);
+      _tried = msg.replaceAll("Data: Config label: ", "");
+      _vpn.bridge.setConnectionMethod(_tried);
+      groupNotifier.setGroupName(_tried);
     }
 
     _notePosition(msg);

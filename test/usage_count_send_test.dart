@@ -98,6 +98,22 @@ void main() {
       expect(sent.single, containsPair('signer', 'AB' * 32));
     });
 
+    test('says which store an Android install came from', () async {
+      final platform = UsageCount.platform;
+      addTearDown(() => UsageCount.platform = platform);
+      UsageCount.platform = () => 'android';
+      PackageInfo.setMockInitialValues(
+        appName: 'Defyx',
+        packageName: 'de.unboundtech.defyxvpn',
+        version: '6.9.3',
+        buildNumber: '386',
+        buildSignature: '',
+        installerStore: 'com.android.vending',
+      );
+      await UsageCount.countToday(now: now);
+      expect(sent.single, containsPair('installer', 'googlePlay'));
+    });
+
     test('reports usage statistics turned off', () async {
       SharedPreferences.setMockInitialValues({
         UsageCount.installKey: 'new',

@@ -9,5 +9,6 @@ object AppChannels {
         BatteryChannel.register(context, messenger)
         UpdateInstallChannel.register(context, messenger)
         NoticeText.register(messenger)
+        AppBuildChannel.register(messenger)
     }
 }

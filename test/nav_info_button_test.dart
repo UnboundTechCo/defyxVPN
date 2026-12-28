@@ -11,6 +11,7 @@ import 'package:defyx_vpn/features/home/domain/hint.dart';
 import 'package:defyx_vpn/features/stories/presentation/story_viewer.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,12 +38,13 @@ void main() {
     WidgetTester tester,
     FakeSecureStorage storage, {
     List<Hint> hints = const [_tip],
+    bool haptics = true,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           secureStorageProvider.overrideWithValue(storage),
-          hapticsProvider.overrideWith(FakeHaptics.new),
+          hapticsProvider.overrideWith(() => FakeHaptics(on: haptics)),
           selectedHintsProvider.overrideWith((ref) async => hints),
         ],
         child: ScreenUtilInit(
@@ -100,7 +102,7 @@ void main() {
     expect(find.byType(StoryViewer), findsNothing);
   });
 
-  group('held for 3 seconds', () {
+  group('held for a second', () {
     Future<void> hold(WidgetTester tester, Duration time) async {
       final finger = await tester.startGesture(
         tester.getCenter(find.byType(NavInfoButton)),
@@ -114,7 +116,7 @@ void main() {
 
     FakeSecureStorage marked(String marks) =>
         FakeSecureStorage()..values['story_marks'] = marks;
-    const long = Duration(milliseconds: 3100);
+    const long = Duration(milliseconds: 1100);
 
     testWidgets('it opens the stories already seen', (tester) async {
       await pump(tester, marked('{"seen":["c1"]}'));
@@ -123,6 +125,30 @@ void main() {
       expect(find.text(_tip.message), findsOneWidget);
       expect(menuOpened, 0);
     });
+
+    for (final on in [true, false]) {
+      testWidgets('it opens ${on ? 'with one light' : 'without a'} pulse when '
+          'Haptic Feedback is ${on ? 'on' : 'off'}', (tester) async {
+        final pulses = <Object?>[];
+        final messenger = tester.binding.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(SystemChannels.platform, (
+          call,
+        ) async {
+          if (call.method == 'HapticFeedback.vibrate') {
+            pulses.add(call.arguments);
+          }
+          return null;
+        });
+        addTearDown(
+          () =>
+              messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+        );
+        await pump(tester, marked('{"seen":["c1"]}'), haptics: on);
+        await hold(tester, long);
+        expect(find.byType(StoryViewer), findsOneWidget);
+        expect(pulses, on ? ['HapticFeedbackType.lightImpact'] : isEmpty);
+      });
+    }
 
     testWidgets('a story just watched opens again', (tester) async {
       await pump(tester, FakeSecureStorage());
@@ -141,7 +167,7 @@ void main() {
 
     testWidgets('a shorter press opens the menu', (tester) async {
       await pump(tester, marked('{"seen":["c1"]}'));
-      await hold(tester, const Duration(milliseconds: 2900));
+      await hold(tester, const Duration(milliseconds: 900));
       expect(find.byType(StoryViewer), findsNothing);
       expect(menuOpened, 1);
     });

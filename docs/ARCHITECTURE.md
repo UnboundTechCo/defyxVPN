@@ -10,7 +10,8 @@ lib/
                        reporting, storage, the native cache dir, consent
   app/                 the app shell: the only place that knows the router
     app.dart, app_frame.dart
-    bootstrap/         app-wide listeners (ad flow, crash context, usage count,
+    bootstrap/         error reporting, the time limits on start-up steps, and
+                       app-wide listeners (ad flow, crash context, usage count,
                        Telegram channel invite)
     ports/             app/'s implementations of the features' UI ports
     router/            routes, the D-pad-aware shell page, back handling
@@ -109,16 +110,21 @@ On Windows and Linux the tunnel runs as a separate elevated copy of the app (`--
 
 `SettingsNotifier` keeps the settings groups, merges the flowline's connection methods into them (`mergeWithFlowline`) and saves them through `SettingsStore`. The group-editing rules are pure functions, so they're tested without a container. Examples are `withItemToggled` and `withBlockMoved`.
 
-A list the user never sorted (the built-in methods, or the countries of one plan) is sorted for them: the core reports what connects best, and `withBestFirst` moves that row to the top. This happens between connections, never during one. Dragging a row makes the list the user's (`builtInSorted`, `sortedPlans`), and so does switching a country on or off. The app then leaves the list alone until **Reset**, which goes back to the default order with the best on top.
+A list the user never sorted (the built-in methods, or the countries of one plan) is sorted for them (`AppsOrder`):
+
+- **Built-in methods:** the core reports what connects best, and that row goes to the top (`BestFirst`).
+- **A plan's countries:** the fastest first (`FastestFirst`). The backend measures that and sends the countries in this order. One that failed to connect in the last 3 days goes after the others, unless the core knows it to connect well.
+
+This happens between connections, never during one. Dragging a row makes the list the user's (`builtInSorted`, `sortedPlans`), and so does switching a country on or off. The app then leaves the list alone until **Reset**, which puts every list back in the order above.
 
 ## Tests
 
 | Folder | Holds |
 |---|---|
 | `test/characterization/` | Tests that pin the behaviour of the large services through their public API. They were written before the refactoring and must not be edited to make a change pass. An edit there is a behaviour change and needs a review note. |
-| `test/goldens/` | Golden images of the main screen, the connect button, the privacy notice and the settings groups. |
+| `test/goldens/` | Golden images of the main screen, the connect button, the privacy notice, the settings groups and the Premium page. They run on macOS only, so CI skips them: run them before you merge a change to the UI. `GoldenComparator` allows for the way another macOS smooths edges, but not for an icon that is gone. |
 | `test/helpers/` | Shared fakes and harnesses: `VpnHarness` drives the `VPN` through mocked channels, and there are fake storage, flowline, purchase and speed servers. |
-| `test/*_test.dart` | Unit and widget tests, one subject per file. |
+| `test/*_test.dart` | Unit and widget tests, one subject per file. `whole_app_test.dart` starts the real `App` and goes through a customer's first day, so it also notices a part that is no longer hooked up. |
 
 Fakes beat mocks here. Put a new fake in `test/helpers/` when a second test file needs it.
 

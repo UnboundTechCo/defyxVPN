@@ -86,7 +86,7 @@ class VpnConnectionFlow {
       powerSaving: await DeviceState.powerSaving(),
     );
     // Sorted when the last connection ended, unless the app wasn't running.
-    _vpn.settings.putBestFirst();
+    _vpn.settings.sortLists();
     final pattern = _vpn.settings.getPattern();
 
     final isDeep = _vpn.settings.isDeepScanEnabled();

@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.os.Build
 import android.util.Log
 import kotlinx.coroutines.CoroutineDispatcher
@@ -21,8 +22,10 @@ import kotlinx.coroutines.launch
  * "wifi", "ethernet", "cellular", "" for any other kind, or "none" without a
  * network.
  *
- * The app's package is left out of the tunnel, so its default network is the
- * one under the tunnel, never the tunnel itself.
+ * It watches the best network that is no VPN. The app's default network would
+ * be the wrong one: to an app that runs a VPN, Android names this VPN as the
+ * default, even when the VPN leaves the app out, and it stays the same
+ * whatever happens under it.
  */
 internal object NetworkWatch {
     private const val TAG = "NetworkWatch"
@@ -42,21 +45,27 @@ internal object NetworkWatch {
         val connectivity =
                 context.applicationContext.getSystemService(ConnectivityManager::class.java)
                         ?: return
+        // Android asks for the same network itself, so this brings up none
+        // that isn't up already.
+        val underVpn =
+                NetworkRequest.Builder()
+                        .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                        .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+                        .build()
         try {
-            connectivity.registerDefaultNetworkCallback(Changes(connectivity))
+            connectivity.requestNetwork(underVpn, Changes(connectivity))
             watching = true
         } catch (e: RuntimeException) {
             // Some Android 11 devices refuse with a SecurityException. The core
             // then learns of a change at the next connect, as before.
-            CrashReports.recordNonFatal("registerDefaultNetworkCallback", e)
+            CrashReports.recordNonFatal("requestNetwork", e)
         }
     }
 
-    // Called on one thread. The first network it hears of is a change only if
-    // it isn't the one the device was on when the watch started.
+    // Called on one thread.
     private class Changes(private val connectivity: ConnectivityManager) :
             ConnectivityManager.NetworkCallback() {
-        private var current: Network? = connectivity.activeNetwork
+        private val moves = NetworkMoves<Network>(offline = connectivity.activeNetwork == null)
 
         override fun onAvailable(network: Network) {
             // From Android 8 on, onCapabilitiesChanged always follows.
@@ -65,15 +74,11 @@ internal object NetworkWatch {
         }
 
         override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
-            if (network == current) return
-            current = network
-            tellCore(kindOf(capabilities))
+            if (moves.on(network)) tellCore(kindOf(capabilities))
         }
 
         override fun onLost(network: Network) {
-            if (network != current) return
-            current = null
-            tellCore("none")
+            if (moves.lost(network)) tellCore("none")
         }
     }
 

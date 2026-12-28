@@ -12,7 +12,7 @@ const errorCode = (body) =>
 
 const TEMPORARY = [429, 500, 502, 503, 504]
 const RETRY_DELAYS_MS = [2_000, 5_000, 10_000]
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /** Repeats a read after a temporary error. A write may have worked, so it is never repeated. */
 const withRetry = (send, wait, temporary) => async (method, path, body) => {

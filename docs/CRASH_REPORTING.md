@@ -31,12 +31,16 @@ when the user's choice, or the default for their region, allows it.
 - **Context** (custom keys and log lines) is written either way. It only
   travels inside reports, so the same rule applies to it.
 
-Separate from crash reporting, and not covered by this choice: the
-anonymous daily user count (`lib/core/telemetry/analytics/usage_count.dart`). Once a
-UTC day while connected, each official install tells DefyxVPN's servers its
-platform, TV or not, version, channel and whether sharing is on, with no
-identifier. It goes out at most once a day: the day is marked before it's
-sent, so a count the server took but whose answer was lost isn't sent again. The privacy notice says so (`privacyNoticeUsageCount`).
+Separate from crash reporting, and not covered by this choice: the anonymous
+daily user count (`lib/core/telemetry/analytics/usage_count.dart`). Once a UTC
+day while connected, each install tells DefyxVPN's servers its platform, TV or
+not, version, channel and whether sharing is on, with no identifier. On Android
+it adds the certificate it's signed with and the store it was installed from, as
+one of the few names in `install_source.dart`. The channel is the build type set
+when we built it, so a copy keeps it wherever it is shared. It goes out at most
+once a day: the day is marked before it's sent, so a count the server took but
+whose answer was lost isn't sent again. The privacy notice says so
+(`privacyNoticeUsageCount`).
 
 ## Crash logs on the device
 
@@ -59,7 +63,8 @@ deletes them.
 
 | Source | How | Reported as |
 |---|---|---|
-| Uncaught Dart errors | `FlutterError.onError`, `PlatformDispatcher.onError` (`main.dart`); installed right after `.env` loads | fatal |
+| Uncaught Dart errors | `FlutterError.onError`, `PlatformDispatcher.onError` (`app/bootstrap/error_reporting.dart`); installed right after `.env` loads | fatal |
+| Start-up steps with no answer within 5 seconds | `StartSteps` (`app/bootstrap/start_steps.dart`): the app starts without them instead of staying black | non-fatal `StartStepsLate`, with the names of the steps |
 | Failed image downloads | Same handler; `library == 'image resource service'` | non-fatal (the app keeps running) |
 | Java/Kotlin crashes, ANRs | Crashlytics Android SDK | fatal / ANR |
 | Native crashes on Android (signals in the engine, plugins, the core's non-Go code) | Crashlytics NDK library (`firebase-crashlytics-ndk`). Its handler is installed at start-up, before DXcore loads, so the Go runtime keeps its own faults and forwards only others | fatal, with native frames (addresses: no native symbols are uploaded) |

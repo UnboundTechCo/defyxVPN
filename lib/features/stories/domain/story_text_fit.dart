@@ -4,7 +4,7 @@ import 'package:flutter/painting.dart';
 typedef StoryTextFit = ({double size, double height});
 
 /// Line height for [size]: 1.05 from 50 up (a slogan, Figma Story#3), 1.3
-/// from 30 down (a tip, #4 and #5), in between on a straight line.
+/// from 30 down (a tip, #4, and a report, #5), in between on a straight line.
 double storyLineHeightFor(double size) {
   if (size >= 50) return 1.05;
   if (size <= 30) return 1.3;
@@ -12,14 +12,14 @@ double storyLineHeightFor(double size) {
 }
 
 /// The size [text] is meant to have, in design points, by how long it is:
-/// a short slogan 50 (Figma Story#3), a tip of a sentence or two 30 (#4,
-/// #5), longer text smaller still, down to 22. Between those lengths the
-/// size eases on a straight line, so two tips of nearly the same length
-/// look alike. Letters are counted without spaces, so line breaks and
-/// spacing don't change it.
+/// a short slogan 50 (Figma Story#3), a tip of a sentence or two 30 (#4), a
+/// report of three paragraphs 20 (#5). Between those lengths the size eases
+/// on straight lines, so two tips of nearly the same length look alike.
+/// Letters are counted without spaces, so line breaks and spacing don't
+/// change it.
 double storyTextSizeFor(String text) {
   final letters = text.replaceAll(RegExp(r'\s+'), '').runes.length;
-  return _ease(letters, const [(30, 50), (90, 30), (240, 22)]);
+  return _ease(letters, const [(30, 50), (90, 30), (240, 22), (440, 20)]);
 }
 
 /// [x] on the line through [points], level before the first and after the
