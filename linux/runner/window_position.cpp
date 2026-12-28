@@ -39,7 +39,8 @@ G_GNUC_END_IGNORE_DEPRECATIONS
 
 gboolean ConfigureEvent(GtkWidget* widget, GdkEventConfigure*,
                         gpointer) {
-  if (!g_object_get_data(G_OBJECT(widget), "defyx-position-restored")) {
+  if (!gtk_widget_get_mapped(widget) ||
+      !g_object_get_data(G_OBJECT(widget), "defyx-position-restored")) {
     return FALSE;
   }
   SavePosition(GTK_WINDOW(widget));
