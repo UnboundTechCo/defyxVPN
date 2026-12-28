@@ -85,6 +85,6 @@ internal class ProgressStreamHandler : EventChannel.StreamHandler, CoreMessageLi
 
         /** Messages the app acts on (see VpnEventHandler in Dart). */
         fun isState(message: String) =
-                message.startsWith("Data: ") || message.contains("VPN Service Destroyed")
+                message.startsWith("Data: ") || message.contains(ServiceEnd.UNASKED)
     }
 }

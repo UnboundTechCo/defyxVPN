@@ -409,7 +409,7 @@ class MainActivity : FlutterActivity() {
     // app never shows disconnected while the tunnel still exists.
     private fun disconnectVpn(result: MethodChannel.Result) =
             try {
-                DefyxVpnService.getInstance().stopVpn { coreStopped ->
+                DefyxVpnService.getInstance().stopVpn(byApp = true) { coreStopped ->
                     result.success(coreStopped)
                 }
             } catch (e: Exception) {
