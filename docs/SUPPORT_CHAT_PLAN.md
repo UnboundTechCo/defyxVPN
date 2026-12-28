@@ -1,6 +1,6 @@
 # In-app support chat: Defyx Assistant
 
-Status as of 2026-12-17: **built.** The app part is this branch; the backend part is market-backend #98 (`docs/SUPPORT_APP_CHAT.md` there).
+Status as of 2026-12-28: **live**, in the app since 6.9.0 (2026-12-25). 6.6.2 already had it, switched off (`lib/core/config/app_features.dart`). The backend part is described in market-backend, `docs/SUPPORT_APP_CHAT.md`.
 
 ## What the user sees
 
@@ -35,7 +35,7 @@ The server enforces the turns (market-backend `docs/SUPPORT_FORM.md`). It also s
 
 - **Direct when safe.** The backend shows a reply at once only when the assistant didn't escalate, raised no warning, and is at least 0.75 sure. That threshold is a setting.
 - **Everyone can chat.** A user who isn't signed in gets the device's guest account when the chat opens (`Register.guestModeLogin`).
-- **Staff see only tickets.** Chats are stored by the backend. Staff see one only when the user opens a ticket from it, with the conversation as its first message.
+- **Staff see only tickets.** Chats are stored by the backend. Staff see one only when the user opens a ticket from it, with the conversation as its first message. *Changed on 2026-12-26:* when the assistant's reply to a Premium user, or to someone who paid in the last 30 days, is held back, staff get that question too (`forwarded` above).
 
 ## How it works
 
@@ -48,7 +48,7 @@ The server enforces the turns (market-backend `docs/SUPPORT_FORM.md`). It also s
   - `application/assistant_panel.dart`: whether the chat is open, and whether this install ever opened it.
   - `presentation/assistant_layer.dart`: the button, the hint and the chat card. The app shell puts it over the screens and under the nav bar.
   - `presentation/assistant_chat_panel.dart` and `widgets/`: the chat card.
-- **Switched off.** The server setting "Chat in the app" (Server settings → Defyx Assistant chat) switches the chat off without an app release. The chat then shows "Open the ticket form" (`SupportEntry.openForm`) to Premium users, and "Get Premium" to others.
+- **Switched off.** The server setting "Chat in the app" (admin panel: Support → Support settings) switches the chat off without an app release. The chat then shows "Open the ticket form" (`SupportEntry.openForm`) to Premium users, and "Get Premium" to others.
 - **Strings.** The chat's text is in `lib/l10n/app_{en,fa,ru,zh}.arb`, under keys starting with `assistant` and `supportForm`.
 
 ## Later

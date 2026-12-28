@@ -52,9 +52,9 @@ Free to use, with no account and no manual setup.
 
 Defyx is free and shows ads. **Defyx Premium** removes the ads and adds dedicated servers and a choice of location. The app shows how much data and time you have left, and lets you switch to another server in the same location. Premium plans have data, time and device limits.
 
-### In beta
+### New in version 6.9
 
-Our pre-release builds also have the features below. They may still change before everyone gets them.
+These came with version 6.9. If a store or the download page still offers you an older version, you get them with its next update.
 
 - **Insights** checks that your IP address, location and DNS lookups are hidden, and shows your last 14 days of use. That history stays on your device.
 - **Defyx Assistant** is an AI chat in the app that answers questions about Defyx.
@@ -62,7 +62,7 @@ Our pre-release builds also have the features below. They may still change befor
 - **Country split tunneling** opens your own country's sites without the VPN.
 - **In-app updates** work for Google Play, the GitHub APKs, the Windows installer and the AppImage.
 
-To try them, join the [beta community on Telegram](https://t.me/+KuigyCHadIpiNDhi).
+To try new versions before everyone else, join the [beta community on Telegram](https://t.me/+KuigyCHadIpiNDhi).
 
 ## Privacy
 
@@ -118,7 +118,7 @@ lib/
 
 Dependencies point one way: `app → features → core`, and `shared → core`.
 
-Read more: [Architecture](https://github.com/UnboundTechCo/defyxVPN/blob/dev/docs/ARCHITECTURE.md) · [Builds and releases](https://github.com/UnboundTechCo/defyxVPN/blob/dev/docs/PIPELINES.md) · [`.env` and secrets](https://github.com/UnboundTechCo/defyxVPN/blob/dev/docs/ENV_AND_SECRETS.md) · [Crash reporting](https://github.com/UnboundTechCo/defyxVPN/blob/dev/docs/CRASH_REPORTING.md) · [App updates](https://github.com/UnboundTechCo/defyxVPN/blob/dev/docs/AUTO_UPDATE.md)
+Read more: [Architecture](https://github.com/UnboundTechCo/defyxVPN/blob/dev/docs/ARCHITECTURE.md) · [Builds and releases](https://github.com/UnboundTechCo/defyxVPN/blob/dev/docs/PIPELINES.md) · [`.env` and secrets](https://github.com/UnboundTechCo/defyxVPN/blob/dev/docs/ENV_AND_SECRETS.md) · [Crash reporting](https://github.com/UnboundTechCo/defyxVPN/blob/dev/docs/CRASH_REPORTING.md) · [App updates](https://github.com/UnboundTechCo/defyxVPN/blob/dev/docs/AUTO_UPDATE.md) · [Known problems and plans](https://github.com/UnboundTechCo/defyxVPN/blob/dev/docs/PLAN.md)
 
 ## Support
 

@@ -40,6 +40,10 @@ A feature has only the layers it needs. The features are:
 | `premium` | Account, plans, purchases, the marketplace |
 | `home` | The main screen and the connect button |
 | `speed_test` | The speed test |
+| `insights` | Usage history, top connection methods and security checks |
+| `support` | The support chat |
+| `notifications` | The notices from `api.json` |
+| `stories` | Tips from `api.json`, shown full screen |
 | `logs` | The log viewer |
 | `app_update` | Update checks and dialogs |
 | `splash` | The splash screen |

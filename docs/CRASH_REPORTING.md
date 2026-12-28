@@ -71,9 +71,9 @@ deletes them.
 | Native crashes on Android (signals in the engine, plugins, the core's non-Go code) | Crashlytics NDK library (`firebase-crashlytics-ndk`). Its handler is installed at start-up, before DXcore loads, so the Go runtime keeps its own faults and forwards only others | fatal, with native frames (addresses: no native symbols are uploaded) |
 | Go crash that kills the process (unrecovered panic, `fatal error:`) | DXcore writes Go's crash output to `<cacheDir>/dxcore-crash.tmp` and moves it to `dxcore-crash.log` on the next `SetCacheDir`. `PreviousCrashReports` (`main.dart`) reports it and deletes the file | fatal `GoCrash`, with frames and the reason |
 | ... from the iOS/macOS tunnel extension | Same file: the extension shares the app-group directory | same |
-| Recovered Go panics (DXcore `SafeExec`) | Android: `CrashReports`, native, for the whole process. iOS app and tunnel extension: app-group `go_crashes` list → `AppDelegate.getCrashes` → `vpn.dart` → `recordGoPanic` | non-fatal `GoCrash` / `GoPanic` |
-| Crashes in the iOS/macOS tunnel extension: uncaught Objective-C exceptions, Swift traps (SIGTRAP on arm64, SIGILL on Intel), `abort()` | `TunnelCrashRecorder` (`NSSetUncaughtExceptionHandler`, plus handlers for SIGTRAP, SIGILL, SIGABRT; Go only claims SIGSEGV, SIGBUS, SIGFPE, SIGPIPE and its preemption signal) appends to `<app group>/defyx/tunnel-exception.log`. The handler then restores the default action, so the crash still ends the process with Apple's report. `PreviousCrashReports` (`main.dart`) reports and deletes the file | fatal `TunnelCrash`, backtrace in the log (addresses: symbolicate with `atos` and the build's dSYM) |
-| Desktop tunnel process dying | `DesktopTunnel._reportUnexpectedEnd`: link dropped without the app ending it; last 60 output lines | fatal; local log + Firestore |
+| Recovered Go panics (DXcore `SafeExec`) | Android: `CrashReports`, native, for the whole process. iOS and macOS, app and tunnel extension: `AppleGoCrashQueue` writes one file each to `<app group>/defyx/go-panics/`; `PreviousCrashReports` reports and deletes it | non-fatal: `GoPanic` on Android, `GoCrash` on iOS and macOS |
+| Crashes in the iOS/macOS tunnel extension: uncaught Objective-C exceptions, Swift traps (SIGTRAP on arm64, SIGILL on Intel), `abort()` | `TunnelCrashRecorder` (`NSSetUncaughtExceptionHandler`, plus handlers for SIGTRAP, SIGILL, SIGABRT; Go only claims SIGSEGV, SIGBUS, SIGFPE, SIGPIPE and its preemption signal) appends to `<app group>/defyx/tunnel-exception.log`. The handler then restores the default action, so the crash still ends the process with Apple's report. `PreviousCrashReports` (`main.dart`) reports and deletes the file | fatal `GoCrash` with the reason "The tunnel extension crashed in an earlier run", backtrace in the log (addresses: symbolicate with `atos` and the build's dSYM) |
+| Desktop tunnel process dying | `TunnelOutputLog.reportUnexpectedEnd`: link dropped without the app ending it; last 60 output lines, or the Go crash it printed | fatal; local log + Firestore |
 | Native crashes on Windows (the runner, plugins, the engine) | Windows itself. Go turns that off for the whole process as `DXcore.dll` starts, so `DXCoreBridge::Load` turns it back on; the smoke test checks it | Windows event log (Application, 1000); Partner Center's health report for the Store version |
 | iOS/macOS native crashes in the app | Crashlytics Apple SDK; dSYMs uploaded | fatal |
 
@@ -113,13 +113,8 @@ What a core crash file holds, and how it is read:
 
 ### Not captured
 
-- Recovered Go panics on macOS: the macOS core's exports aren't wrapped in
-  `SafeExec`, so a panic in one isn't recovered. It crashes the process,
-  and is captured as a Go crash (above). Recovering it needs a DXcore change:
-  `SafeExec` around the macOS exports plus a `SetCrashCallback` export, like
-  iOS has.
-- Repackaged copies: once `AppIntegrity.officialSigners` lists our signing
-  keys, copies signed by someone else don't report at all (see below).
+- Repackaged copies: signed by someone else than `AppIntegrity.officialSigners`
+  lists, they don't report at all (see below).
 - Go crashes in the desktop tunnel process are seen only through its output
   (above). It runs elevated, so it doesn't write the shared crash log.
 
