@@ -2140,6 +2140,26 @@
   "@networkStatusOffline": {
     "description": "Under the status after a failed connect, when the core found the device has no internet at all"
   },
+  "failedTryDeepScan": "Weak internet? Turn on {deepScan} in the settings and try again.",
+  "@failedTryDeepScan": {
+    "description": "Under the status after a failed connect, while Deep Scan is off: it gives every method more time and goes on trying. deepScan is settingsDeepScan, the switch's name in the settings.",
+    "placeholders": {
+      "deepScan": {
+        "type": "String",
+        "example": "DEEP SCAN"
+      }
+    }
+  },
+  "failedBuiltInOff": "The built-in methods are off. Tap {reset} in the settings to turn them on.",
+  "@failedBuiltInOff": {
+    "description": "Under the status after a failed connect, when the user has switched off every built-in connection method. reset is settingsResetToDefault, the button under the methods in the settings.",
+    "placeholders": {
+      "reset": {
+        "type": "String",
+        "example": "RESET"
+      }
+    }
+  },
   "configFeedbackQuestion": "How was your connection quality?",
   "@configFeedbackQuestion": {
     "description": "Toast 9 seconds after a connect, asking whether the configuration in use works well"

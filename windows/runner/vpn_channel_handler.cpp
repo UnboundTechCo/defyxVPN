@@ -573,23 +573,14 @@ void VPNChannelHandler::SetupMethodChannel() {
         if (CoreMoves::IsMove(method)) {
           const bool switching = dxcore_->Move(method);
           if (switching) {
-            {
-              std::lock_guard<std::mutex> lock(status_mutex_);
-              vpn_status_ = "connecting";
-            }
+            std::lock_guard<std::mutex> lock(status_mutex_);
+            vpn_status_ = "connecting";
           }
           result->Success(flutter::EncodableValue(switching));
           return;
         }
 
-        if (method == "networkChanged") {
-          if (call.arguments() && std::holds_alternative<flutter::EncodableMap>(*call.arguments())) {
-            dxcore_->NetworkChanged(
-                get_string_arg(std::get<flutter::EncodableMap>(*call.arguments()), "link"));
-          }
-          result->Success(flutter::EncodableValue(true));
-          return;
-        }
+        if (TellCore(call, *result)) return;
 
         if (method == "stopVPN") {
           {

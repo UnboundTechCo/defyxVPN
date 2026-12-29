@@ -2634,6 +2634,18 @@ abstract class AppLocalizations {
   /// **'No internet. Check your Wi-Fi or mobile data.'**
   String get networkStatusOffline;
 
+  /// Under the status after a failed connect, while Deep Scan is off: it gives every method more time and goes on trying. deepScan is settingsDeepScan, the switch's name in the settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak internet? Turn on {deepScan} in the settings and try again.'**
+  String failedTryDeepScan(String deepScan);
+
+  /// Under the status after a failed connect, when the user has switched off every built-in connection method. reset is settingsResetToDefault, the button under the methods in the settings.
+  ///
+  /// In en, this message translates to:
+  /// **'The built-in methods are off. Tap {reset} in the settings to turn them on.'**
+  String failedBuiltInOff(String reset);
+
   /// Toast 9 seconds after a connect, asking whether the configuration in use works well
   ///
   /// In en, this message translates to:

@@ -1436,6 +1436,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'No internet. Check your Wi-Fi or mobile data.';
 
   @override
+  String failedTryDeepScan(String deepScan) {
+    return 'Weak internet? Turn on $deepScan in the settings and try again.';
+  }
+
+  @override
+  String failedBuiltInOff(String reset) {
+    return 'The built-in methods are off. Tap $reset in the settings to turn them on.';
+  }
+
+  @override
   String get configFeedbackQuestion => 'How was your connection quality?';
 
   @override

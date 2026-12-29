@@ -124,7 +124,7 @@ class VpnConnectionFlow {
     _vpn.logAttemptFailed('core_failed', withoutAttempt: true);
     _vpn.read(lastConnectFailureProvider.notifier).state = DateTime.now();
 
-    _vpn.connection.setError();
+    _vpn.connection.setError(everyMethodFailed: true);
     await _vpn.bridge.disconnectVpn();
     _vpn.alertService.error();
 

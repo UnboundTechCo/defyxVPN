@@ -15,7 +15,8 @@ class VpnBridgePorts
         AccountLoginPort,
         FlowlineSourcePort,
         InstalledAppsPort,
-        SecurityReportPort {
+        SecurityReportPort,
+        ConnectionRatingPort {
   VpnBridgePorts([VpnBridge? bridge]) : _bridge = bridge ?? VpnBridge();
 
   final VpnBridge _bridge;
@@ -59,4 +60,8 @@ class VpnBridgePorts
 
   @override
   Future<SecurityReport> getSecurityReport() => _bridge.getSecurityReport();
+
+  @override
+  Future<bool> rateConnection({required bool good}) =>
+      _bridge.rateConnection(good: good);
 }
