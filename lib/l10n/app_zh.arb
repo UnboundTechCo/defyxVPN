@@ -205,6 +205,7 @@
   "marketplaceInfoUsageError": "无法加载用量信息。请检查网络连接后重试。",
   "marketplaceInfoRetry": "重试",
   "marketplaceInfoJumpDescription": "在不更改位置的情况下切换服务器。",
+  "marketplaceInfoJumpNoServer": "这个国家目前没有其他服务器。请换一个国家或连接方式试试。",
   "marketplaceInfoJump": "切换",
   "marketplaceInfoJumpSuccess": "服务器切换成功。",
   "marketplaceInfoJumpFailed": "无法切换服务器",

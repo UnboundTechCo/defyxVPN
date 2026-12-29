@@ -645,6 +645,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marketplaceInfoJumpDescription => '在不更改位置的情况下切换服务器。';
 
   @override
+  String get marketplaceInfoJumpNoServer => '这个国家目前没有其他服务器。请换一个国家或连接方式试试。';
+
+  @override
   String get marketplaceInfoJump => '切换';
 
   @override

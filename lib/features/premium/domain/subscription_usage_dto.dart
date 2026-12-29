@@ -11,6 +11,10 @@ class SubscriptionUsageResponse {
   /// How many devices may use it at once; null from an older backend.
   final int? devices;
 
+  /// Whether a jump would find another server in this country; null when the
+  /// backend can't tell, or is older.
+  final bool? canJump;
+
   const SubscriptionUsageResponse({
     required this.usedVolumeGb,
     required this.remainingVolumeGb,
@@ -19,6 +23,7 @@ class SubscriptionUsageResponse {
     required this.totalDays,
     required this.expireAt,
     this.devices,
+    this.canJump,
   });
 
   factory SubscriptionUsageResponse.fromJson(Map<String, dynamic> json) {
@@ -34,6 +39,7 @@ class SubscriptionUsageResponse {
       totalDays: (json['total_days'] as num).toInt(),
       expireAt: DateTime.parse(json['expire_at'] as String),
       devices: (json['devices'] as num?)?.toInt(),
+      canJump: json['can_jump'] as bool?,
     );
   }
 

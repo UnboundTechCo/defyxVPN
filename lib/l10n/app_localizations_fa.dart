@@ -667,6 +667,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get marketplaceInfoJumpDescription => 'تغییر سرور، بدون تغییر موقعیت.';
 
   @override
+  String get marketplaceInfoJumpNoServer =>
+      'فعلاً سرور دیگه‌ای توی این کشور نیست. یه کشور یا روش دیگه رو امتحان کن.';
+
+  @override
   String get marketplaceInfoJump => 'پرش';
 
   @override

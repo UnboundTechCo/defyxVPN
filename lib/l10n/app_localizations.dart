@@ -1326,6 +1326,12 @@ abstract class AppLocalizations {
   /// **'Switch server without changing location.'**
   String get marketplaceInfoJumpDescription;
 
+  /// Jump card in the marketplace info sheet, and toast after a tap on it, when a jump would find no other server: the button is off. 'Method' is one of the connection methods in the settings.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no other server in this country right now. Try another country or method.'**
+  String get marketplaceInfoJumpNoServer;
+
   /// Button that moves the subscription to another server in the same location
   ///
   /// In en, this message translates to:

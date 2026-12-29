@@ -205,6 +205,7 @@
   "marketplaceInfoUsageError": "Не удалось загрузить данные об использовании. Проверьте соединение и повторите попытку.",
   "marketplaceInfoRetry": "Повторить",
   "marketplaceInfoJumpDescription": "Смените сервер, не меняя локацию.",
+  "marketplaceInfoJumpNoServer": "Сейчас в этой стране нет другого сервера. Попробуйте другую страну или другой метод.",
   "marketplaceInfoJump": "Сменить",
   "marketplaceInfoJumpSuccess": "Сервер успешно изменён.",
   "marketplaceInfoJumpFailed": "Не удалось сменить сервер",

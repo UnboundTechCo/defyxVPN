@@ -674,6 +674,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Switch server without changing location.';
 
   @override
+  String get marketplaceInfoJumpNoServer =>
+      'There\'s no other server in this country right now. Try another country or method.';
+
+  @override
   String get marketplaceInfoJump => 'Jump';
 
   @override

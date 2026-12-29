@@ -679,6 +679,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Смените сервер, не меняя локацию.';
 
   @override
+  String get marketplaceInfoJumpNoServer =>
+      'Сейчас в этой стране нет другого сервера. Попробуйте другую страну или другой метод.';
+
+  @override
   String get marketplaceInfoJump => 'Сменить';
 
   @override
