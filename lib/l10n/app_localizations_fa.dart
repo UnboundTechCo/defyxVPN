@@ -476,6 +476,22 @@ class AppLocalizationsFa extends AppLocalizations {
       'اگر به‌دلیل محدودیت‌های اینترنت، اشتراک‌های پریمیومت بارگیری نمیشن و با روش‌های موجود هم نمی‌تونی وصل بشی، می‌تونی فایلی رو که از مارکت‌پلیس گرفتی توی برنامه وارد کنی.';
 
   @override
+  String accountPlanValidUntil(String date) {
+    return 'تا $date اعتبار داره';
+  }
+
+  @override
+  String accountPlanLocations(int count) {
+    return '$count لوکیشن';
+  }
+
+  @override
+  String get accountNoActivePlan => 'پلن فعالی پیدا نشد.';
+
+  @override
+  String get accountSeePlans => 'دیدن پلن‌ها';
+
+  @override
   String get planningToExit => 'قصد خروج داری؟';
 
   @override

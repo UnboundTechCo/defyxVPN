@@ -751,6 +751,24 @@
     "description": "Premium trouble dialog - import instructions"
   },
 
+  "accountPlanValidUntil": "Valid until {date}",
+  "@accountPlanValidUntil": {
+    "description": "Account page, on an active plan: the date it ends, such as Mar 3, 2027",
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "accountPlanLocations": "{count, plural, =1{1 location} other{{count} locations}}",
+  "@accountPlanLocations": {
+    "description": "Account page, on an active plan: how many countries it connects through",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "accountNoActivePlan": "No active plan found.",
+  "@accountNoActivePlan": {
+    "description": "Account page, when the signed-in account has no plan that works now"
+  },
+  "accountSeePlans": "See plans",
+  "@accountSeePlans": {
+    "description": "Account page, after accountNoActivePlan: a link to the Plans tab"
+  },
   "planningToExit": "Planning to exit?",
   "@planningToExit": {
     "description": "Premium trouble dialog - sign out prompt"

@@ -36,6 +36,15 @@ void main() {
       expect(usage.remainingDays, 3);
     });
 
+    test('gets the usage of a plan by its subscription id', () async {
+      final usage = await api.getPlanUsage(42);
+
+      expect(server.requests.single, 'GET /subscription/42/usage');
+      expect(server.authorizations.single, 'Bearer test-token');
+      expect(usage.totalVolumeGb, 300);
+      expect(usage.devices, 5);
+    });
+
     test('reports the server message when the usage is not found', () async {
       server.failStatus = 404;
       server.failBody = {

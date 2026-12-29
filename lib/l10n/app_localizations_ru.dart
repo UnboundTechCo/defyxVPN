@@ -478,6 +478,30 @@ class AppLocalizationsRu extends AppLocalizations {
       'Если ваши премиум-подписки не загружаются из-за интернет-ограничений и вы не можете подключиться доступными методами, импортируйте в приложение файл, полученный в Магазине.';
 
   @override
+  String accountPlanValidUntil(String date) {
+    return 'Действует до $date';
+  }
+
+  @override
+  String accountPlanLocations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count локации',
+      many: '$count локаций',
+      few: '$count локации',
+      one: '$count локация',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountNoActivePlan => 'Активный план не найден.';
+
+  @override
+  String get accountSeePlans => 'Посмотреть планы';
+
+  @override
   String get planningToExit => 'Планируете выйти?';
 
   @override

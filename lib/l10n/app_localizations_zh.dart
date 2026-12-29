@@ -462,6 +462,22 @@ class AppLocalizationsZh extends AppLocalizations {
       '如果由于网络限制无法加载您的高级订阅，且无法通过现有连接方式连接，您可以将从商店获取的文件导入应用。';
 
   @override
+  String accountPlanValidUntil(String date) {
+    return '有效期至 $date';
+  }
+
+  @override
+  String accountPlanLocations(int count) {
+    return '$count 个位置';
+  }
+
+  @override
+  String get accountNoActivePlan => '未找到有效套餐。';
+
+  @override
+  String get accountSeePlans => '查看套餐';
+
+  @override
   String get planningToExit => '打算退出？';
 
   @override
