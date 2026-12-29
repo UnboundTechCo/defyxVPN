@@ -1,5 +1,6 @@
 import 'package:defyx_vpn/shared/widgets/dpad_text_field_scope.dart';
 import 'package:flutter/material.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 
 enum AppTextFieldVariant { outlined, standard }
 
@@ -67,20 +68,25 @@ class _AppTextFieldState extends State<AppTextField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (widget.label != null && widget.label!.isNotEmpty) ...[
-          Text(
-            widget.label!,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
-              color: Colors.grey[600],
+          ExcludeSemantics(
+            child: Text(
+              widget.label!,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+                color: Colors.grey[600],
+              ),
             ),
           ),
           const SizedBox(height: 8),
         ],
         // Lets remote users move past the field and shows its focus.
-        DpadTextFieldScope(
-          focusRingRadius: BorderRadius.circular(8),
-          child: _buildField(isStandard, verticalPadding, fontSize, border),
+        Semantics(
+          label: widget.label,
+          child: DpadTextFieldScope(
+            focusRingRadius: BorderRadius.circular(8),
+            child: _buildField(isStandard, verticalPadding, fontSize, border),
+          ),
         ),
       ],
     );
@@ -118,6 +124,9 @@ class _AppTextFieldState extends State<AppTextField> {
 
         suffixIcon: widget.obscureText
             ? IconButton(
+                tooltip: _obscureText
+                    ? AppLocalizations.of(context).spokenShowPassword
+                    : AppLocalizations.of(context).spokenHidePassword,
                 icon: Icon(
                   _obscureText ? Icons.visibility_off : Icons.visibility,
                   size: fontSize + 5,

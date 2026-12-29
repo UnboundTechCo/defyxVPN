@@ -1647,4 +1647,95 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get crashLogRecovered => 'Core error, app kept running';
+
+  @override
+  String get spokenDisconnecting => 'Disconnecting';
+
+  @override
+  String get spokenCoreDown => 'The VPN isn\'t working';
+
+  @override
+  String get spokenStopConnecting => 'Stop connecting';
+
+  @override
+  String spokenConfigStep(int step, int total) {
+    return 'Config $step of $total';
+  }
+
+  @override
+  String spokenConfigStepOnly(int step) {
+    return 'Config $step';
+  }
+
+  @override
+  String spokenConnectedFor(int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours hours and ',
+      one: '1 hour and ',
+      zero: '',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return 'Connected for $_temp0$_temp1';
+  }
+
+  @override
+  String spokenLocation(String country) {
+    return 'Location: $country';
+  }
+
+  @override
+  String spokenPing(String ms) {
+    return 'Ping: $ms milliseconds';
+  }
+
+  @override
+  String get spokenPingMeasuring => 'Measuring the ping';
+
+  @override
+  String get spokenPingAgain => 'Measures it again';
+
+  @override
+  String get spokenStartSpeedTest => 'Start the speed test';
+
+  @override
+  String get spokenStopSpeedTest => 'Stops the speed test';
+
+  @override
+  String get spokenRefresh => 'Refresh';
+
+  @override
+  String get spokenAdd => 'Add';
+
+  @override
+  String spokenRemove(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get spokenShowPassword => 'Show password';
+
+  @override
+  String get spokenHidePassword => 'Hide password';
+
+  @override
+  String get spokenNextStory => 'Next story';
+
+  @override
+  String get spokenPreviousStory => 'Previous story';
+
+  @override
+  String get spokenAd => 'Ad';
+
+  @override
+  String get spokenCopies => 'Copies it';
+
+  @override
+  String get spokenCopied => 'Copied';
 }

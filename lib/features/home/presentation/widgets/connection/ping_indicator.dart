@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/widgets/shimmer.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focus_ring.dart';
 
@@ -32,39 +33,48 @@ class PingIndicator extends ConsumerWidget {
         onTap: onRefresh,
         child: Consumer(
           builder: (context, ref, child) {
+            final l10n = AppLocalizations.of(context);
             final ping = ref.watch(pingProvider);
             final pingLoading = ref.watch(pingLoadingProvider);
             final isLoading = pingLoading || ping.isEmpty || ping == "0";
-            if (isLoading) {
-              return _pingLoading();
-            }
-
-            return Row(
-              children: [
-                SizedBox(width: 10.w),
-                Text(
-                  ping,
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontFamily: AppTheme.fontFamily,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white,
-                  ),
-                ),
-                Text(
-                  ' ms',
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontFamily: AppTheme.fontFamily,
-                    fontWeight: FontWeight.w300,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
+            return Semantics(
+              button: true,
+              label: isLoading
+                  ? l10n.spokenPingMeasuring
+                  : l10n.spokenPing(ping),
+              hint: l10n.spokenPingAgain,
+              excludeSemantics: true,
+              child: isLoading ? _pingLoading() : _pingValue(ping),
             );
           },
         ),
       ),
+    );
+  }
+
+  Widget _pingValue(String ping) {
+    return Row(
+      children: [
+        SizedBox(width: 10.w),
+        Text(
+          ping,
+          style: TextStyle(
+            fontSize: 16.sp,
+            fontFamily: AppTheme.fontFamily,
+            fontWeight: FontWeight.w500,
+            color: Colors.white,
+          ),
+        ),
+        Text(
+          ' ms',
+          style: TextStyle(
+            fontSize: 16.sp,
+            fontFamily: AppTheme.fontFamily,
+            fontWeight: FontWeight.w300,
+            color: Colors.white,
+          ),
+        ),
+      ],
     );
   }
 

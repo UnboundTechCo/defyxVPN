@@ -5,6 +5,7 @@ import 'package:defyx_vpn/features/home/application/config_nav_provider.dart';
 import 'package:defyx_vpn/features/home/application/home_ui_port.dart';
 import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
 import 'package:defyx_vpn/features/home/presentation/secret_tap_handler.dart';
+import 'package:defyx_vpn/features/home/presentation/spoken_connection.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/dino/dino_game.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/main_screen_layout.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/main_screen/main_screen_startup.dart';
@@ -168,12 +169,9 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       child: SafeArea(
         bottom: false,
         child: MainScreenLayout(
-          onConnect:
-              connectionState.status == ConnectionStatus.loading ||
-                  connectionState.status == ConnectionStatus.disconnecting ||
-                  connectionState.status == ConnectionStatus.coreDown
-              ? () {}
-              : _logic.connectOrDisconnect,
+          onConnect: connectionState.status.shieldWorks
+              ? _logic.connectOrDisconnect
+              : () {},
           onSecretTap: _handleSecretTap,
           onPingRefresh: _logic.refreshPing,
           dinoGame:

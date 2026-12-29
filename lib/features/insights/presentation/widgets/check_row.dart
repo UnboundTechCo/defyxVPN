@@ -59,7 +59,6 @@ class CheckRow extends StatelessWidget {
     final state = stateText(l10n, result, measuring: measuring);
     final row = Semantics(
       label: '$text: $state',
-      button: onTap != null,
       excludeSemantics: true,
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: pitch.w),

@@ -33,14 +33,17 @@ class FailedConnectText extends ConsumerWidget {
           ? const SizedBox.shrink()
           : Padding(
               padding: EdgeInsets.only(top: 6.h),
-              child: Text(
-                _textOf(note, AppLocalizations.of(context)),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  fontFamily: AppTheme.fontFamily,
-                  color: const Color(0xFFFFC0C0),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  _textOf(note, AppLocalizations.of(context)),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontFamily: AppTheme.fontFamily,
+                    color: const Color(0xFFFFC0C0),
+                  ),
                 ),
               ),
             ),

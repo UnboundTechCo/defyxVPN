@@ -91,6 +91,7 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
                         vpnSelected: currentScreen == AppScreen.home,
                         vpn: (expansion) => DefyxNavItem(
                           screen: AppScreen.home,
+                          name: AppLocalizations.of(context).navVpn,
                           icon: "nav_vpn",
                           label: AppLocalizations.of(context).navVpn,
                           expansion: expansion,
@@ -102,6 +103,7 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
                         tabs: [
                           DefyxNavItem(
                             screen: AppScreen.settings,
+                            name: AppLocalizations.of(context).settings,
                             icon: "nav_preference",
                             isLoading: settingsLoading,
                             current: currentScreen,
@@ -112,6 +114,7 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
                           if (AppFeatures.insights)
                             DefyxNavItem(
                               screen: AppScreen.insights,
+                              name: AppLocalizations.of(context).insightsTitle,
                               icon: "nav_insights",
                               current: currentScreen,
                               outlined: menuOpen,
@@ -120,6 +123,7 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
                             ),
                           DefyxNavItem(
                             screen: AppScreen.speedTest,
+                            name: AppLocalizations.of(context).speedTest,
                             icon: "nav_speed",
                             current: currentScreen,
                             outlined: menuOpen,
@@ -128,6 +132,7 @@ class _DefyxNavBarState extends ConsumerState<DefyxNavBar> {
                           ),
                           DefyxNavItem(
                             screen: AppScreen.premium,
+                            name: AppLocalizations.of(context).premiumTitle,
                             icon: "nav_premium",
                             current: currentScreen,
                             outlined: menuOpen,

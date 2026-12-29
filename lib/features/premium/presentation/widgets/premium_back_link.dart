@@ -44,6 +44,7 @@ class PremiumBackLink extends StatelessWidget {
                     width: 8.w,
                     height: 14.w,
                     matchTextDirection: true,
+                    excludeFromSemantics: true,
                   ),
                   SizedBox(width: 10.w),
                   Text(

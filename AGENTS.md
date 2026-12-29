@@ -40,6 +40,8 @@ dart format . && flutter analyze && flutter test
   right, switch left, via `LabeledSwitch(followLocale: true)`). When a design card asks for RTL in content, follow it.
   Check every UI change in `fa` and `en`.
 - Every user-facing string goes through `AppLocalizations`, added to all four `.arb` files.
+- Blind people use the app with VoiceOver and TalkBack: every control you add has a name for them,
+  and nothing works by a gesture alone. How: *Screen readers* in `docs/ARCHITECTURE.md`.
 - Public repo: no secrets, internal hosts, server lists or DXcore internals in code or commits.
 - Don't edit `.github/dxcore.lock` or the `pubspec.yaml` version by hand; workflows own them.
 - Keep D-pad (TV) navigation working; never send IPs, configs or traffic data to analytics.

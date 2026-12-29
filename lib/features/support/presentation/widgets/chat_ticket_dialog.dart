@@ -115,20 +115,22 @@ class _CheckRow extends StatelessWidget {
     final textDirection = Directionality.of(context);
     return Directionality(
       textDirection: TextDirection.ltr,
-      child: Row(
-        children: [
-          Expanded(
-            child: GestureDetector(
-              onTap: () => onChanged(!value),
-              child: Text(label, textDirection: textDirection, style: style),
+      child: MergeSemantics(
+        child: Row(
+          children: [
+            Expanded(
+              child: GestureDetector(
+                onTap: () => onChanged(!value),
+                child: Text(label, textDirection: textDirection, style: style),
+              ),
             ),
-          ),
-          Checkbox(
-            key: const ValueKey('chat-attach-logs'),
-            value: value,
-            onChanged: (checked) => onChanged(checked ?? false),
-          ),
-        ],
+            Checkbox(
+              key: const ValueKey('chat-attach-logs'),
+              value: value,
+              onChanged: (checked) => onChanged(checked ?? false),
+            ),
+          ],
+        ),
       ),
     );
   }

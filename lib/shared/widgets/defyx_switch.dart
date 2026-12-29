@@ -14,6 +14,10 @@ class DefyxSwitch extends StatelessWidget {
   /// focus stop (the row toggles the switch), so the row stays a single stop.
   final bool focusable;
 
+  /// What it switches, for screen readers; leave it out where the label
+  /// beside it is merged with it.
+  final String? semanticLabel;
+
   const DefyxSwitch({
     super.key,
     required this.value,
@@ -22,11 +26,13 @@ class DefyxSwitch extends StatelessWidget {
     this.width,
     this.height,
     this.focusable = true,
+    this.semanticLabel,
   });
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    final label = semanticLabel;
+    final control = SizedBox(
       width: width ?? 48.w,
       height: height ?? 24.h,
       child: ExcludeFocus(
@@ -43,6 +49,10 @@ class DefyxSwitch extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (label == null) return control;
+    return MergeSemantics(
+      child: Semantics(label: label, child: control),
     );
   }
 }

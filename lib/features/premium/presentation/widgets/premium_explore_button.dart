@@ -106,6 +106,7 @@ class _PremiumExploreButtonState extends State<PremiumExploreButton> {
                           PremiumExploreButton.arrowIcon,
                           width: 16.w,
                           height: 16.w,
+                          excludeFromSemantics: true,
                         ),
                       ),
                     ],

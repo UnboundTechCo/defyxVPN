@@ -22,7 +22,10 @@ class PremiumHeader extends StatelessWidget {
         // Full width, so the title is centred on the page.
         SizedBox(
           width: double.infinity,
-          child: Center(heightFactor: 1, child: PremiumHeading(title: title)),
+          child: Center(
+            heightFactor: 1,
+            child: Semantics(header: true, child: PremiumHeading(title: title)),
+          ),
         ),
         Positioned.fill(
           child: Align(alignment: Alignment.centerLeft, child: leading),

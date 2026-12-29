@@ -1,6 +1,7 @@
 import 'package:defyx_vpn/core/theme/app_icons.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_item/method_title.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -50,12 +51,18 @@ class MethodPlanTitle extends StatelessWidget {
               InkWell(
                 canRequestFocus: false,
                 onTap: onInfo,
-                child: AppIcons.info(
-                  height: 22,
-                  width: 20,
-                  colorFilter: const ColorFilter.mode(
-                    Color(0xFF8C8C8C),
-                    BlendMode.srcIn,
+                child: Semantics(
+                  button: true,
+                  label: AppLocalizations.of(
+                    context,
+                  ).insightsAboutPart(methodTitle(title)),
+                  child: AppIcons.info(
+                    height: 22,
+                    width: 20,
+                    colorFilter: const ColorFilter.mode(
+                      Color(0xFF8C8C8C),
+                      BlendMode.srcIn,
+                    ),
                   ),
                 ),
               ),

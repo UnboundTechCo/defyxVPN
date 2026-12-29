@@ -52,39 +52,45 @@ class _LanguageOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-        margin: EdgeInsets.only(bottom: 8.h),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? const Color(0xFFFFC927).withValues(alpha: 0.1)
-              : Colors.white,
-          border: Border.all(
-            color: isSelected ? const Color(0xFFFFC927) : Colors.grey.shade300,
-            width: isSelected ? 2 : 1,
-          ),
-          borderRadius: BorderRadius.circular(8.r),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              language.nativeName,
-              style: TextStyle(
-                fontSize: 14.sp,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                color: isSelected ? const Color(0xFFFFC927) : Colors.black87,
-              ),
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+          margin: EdgeInsets.only(bottom: 8.h),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? const Color(0xFFFFC927).withValues(alpha: 0.1)
+                : Colors.white,
+            border: Border.all(
+              color: isSelected
+                  ? const Color(0xFFFFC927)
+                  : Colors.grey.shade300,
+              width: isSelected ? 2 : 1,
             ),
-            if (isSelected)
-              Icon(
-                Icons.check_circle,
-                color: const Color(0xFFFFC927),
-                size: 20.sp,
+            borderRadius: BorderRadius.circular(8.r),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                language.nativeName,
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFFFFC927) : Colors.black87,
+                ),
               ),
-          ],
+              if (isSelected)
+                Icon(
+                  Icons.check_circle,
+                  color: const Color(0xFFFFC927),
+                  size: 20.sp,
+                ),
+            ],
+          ),
         ),
       ),
     );

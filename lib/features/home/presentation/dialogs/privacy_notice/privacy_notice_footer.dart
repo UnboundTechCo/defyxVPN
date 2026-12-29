@@ -88,7 +88,8 @@ class PrivacyNoticeFooter extends StatelessWidget {
   }
 
   // One focus stop for the remote: the whole panel toggles, the checkbox
-  // itself does not take focus. The hint sits under the label it explains.
+  // itself does not take focus and a screen reader hears one checkbox. The
+  // hint sits under the label it explains.
   Widget _buildConsent(AppLocalizations l10n) {
     final label = TextStyle(
       fontFamily: AppTheme.fontFamily,
@@ -102,38 +103,46 @@ class PrivacyNoticeFooter extends StatelessWidget {
     return Material(
       color: PrivacyNoticeStyle.panelColor,
       borderRadius: BorderRadius.circular(12),
-      child: TvFocusable(
-        onTap: () => onShareDiagnosticsChanged(!shareDiagnostics),
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(2, 0, 14, 10),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ExcludeFocus(
-                child: Checkbox(
-                  value: shareDiagnostics,
-                  activeColor: PrivacyNoticeStyle.accent,
-                  side: const BorderSide(color: Color(0xFF8A8A8A), width: 1.5),
-                  onChanged: (value) =>
-                      onShareDiagnosticsChanged(value ?? false),
-                ),
-              ),
-              SizedBox(width: 2),
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(top: labelTop),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l10n.privacyNoticeShareDiagnostics, style: label),
-                      SizedBox(height: 2),
-                      Text(l10n.privacyNoticeChangeLater, style: hint),
-                    ],
+      child: Semantics(
+        checked: shareDiagnostics,
+        child: TvFocusable(
+          onTap: () => onShareDiagnosticsChanged(!shareDiagnostics),
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(2, 0, 14, 10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ExcludeSemantics(
+                  child: ExcludeFocus(
+                    child: Checkbox(
+                      value: shareDiagnostics,
+                      activeColor: PrivacyNoticeStyle.accent,
+                      side: const BorderSide(
+                        color: Color(0xFF8A8A8A),
+                        width: 1.5,
+                      ),
+                      onChanged: (value) =>
+                          onShareDiagnosticsChanged(value ?? false),
+                    ),
                   ),
                 ),
-              ),
-            ],
+                SizedBox(width: 2),
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(top: labelTop),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.privacyNoticeShareDiagnostics, style: label),
+                        SizedBox(height: 2),
+                        Text(l10n.privacyNoticeChangeLater, style: hint),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -1,6 +1,7 @@
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 
 void showWebViewBottomSheet(BuildContext context, String url) {
   final webViewController = WebViewController()
@@ -34,6 +35,7 @@ void showWebViewBottomSheet(BuildContext context, String url) {
                     ),
                   ),
                   IconButton(
+                    tooltip: AppLocalizations.of(context).close,
                     icon: Icon(Icons.close),
                     onPressed: () {
                       Navigator.pop(context);

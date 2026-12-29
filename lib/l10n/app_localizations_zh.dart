@@ -1543,4 +1543,93 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get crashLogRecovered => '核心错误，应用未退出';
+
+  @override
+  String get spokenDisconnecting => '正在断开连接';
+
+  @override
+  String get spokenCoreDown => 'VPN 无法工作';
+
+  @override
+  String get spokenStopConnecting => '停止连接';
+
+  @override
+  String spokenConfigStep(int step, int total) {
+    return '第 $step 个配置，共 $total 个';
+  }
+
+  @override
+  String spokenConfigStepOnly(int step) {
+    return '第 $step 个配置';
+  }
+
+  @override
+  String spokenConnectedFor(int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours 小时 ',
+      zero: '',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes 分钟',
+    );
+    return '已连接 $_temp0$_temp1';
+  }
+
+  @override
+  String spokenLocation(String country) {
+    return '位置：$country';
+  }
+
+  @override
+  String spokenPing(String ms) {
+    return '延迟：$ms 毫秒';
+  }
+
+  @override
+  String get spokenPingMeasuring => '正在测量延迟';
+
+  @override
+  String get spokenPingAgain => '重新测量';
+
+  @override
+  String get spokenStartSpeedTest => '开始速度测试';
+
+  @override
+  String get spokenStopSpeedTest => '停止速度测试';
+
+  @override
+  String get spokenRefresh => '刷新';
+
+  @override
+  String get spokenAdd => '添加';
+
+  @override
+  String spokenRemove(String name) {
+    return '移除 $name';
+  }
+
+  @override
+  String get spokenShowPassword => '显示密码';
+
+  @override
+  String get spokenHidePassword => '隐藏密码';
+
+  @override
+  String get spokenNextStory => '下一个故事';
+
+  @override
+  String get spokenPreviousStory => '上一个故事';
+
+  @override
+  String get spokenAd => '广告';
+
+  @override
+  String get spokenCopies => '复制';
+
+  @override
+  String get spokenCopied => '已复制';
 }

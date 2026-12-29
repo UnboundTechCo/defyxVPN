@@ -39,6 +39,7 @@ class AppIcons {
       width: width,
       height: height,
       colorFilter: colorFilter,
+      excludeFromSemantics: true,
     );
   }
 
@@ -62,6 +63,7 @@ class AppIcons {
       AppIconPaths.chevronLeftPath,
       width: width,
       height: height,
+      excludeFromSemantics: true,
     );
   }
 
@@ -75,6 +77,7 @@ class AppIcons {
       width: width,
       height: height,
       colorFilter: colorFilter,
+      excludeFromSemantics: true,
     );
   }
 
@@ -94,6 +97,7 @@ class AppIcons {
       width: width,
       height: height,
       colorFilter: colorFilter,
+      excludeFromSemantics: true,
     );
   }
 
@@ -125,6 +129,7 @@ class AppIcons {
       width: width,
       height: height,
       colorFilter: colorFilter,
+      excludeFromSemantics: true,
     );
   }
 
@@ -140,6 +145,7 @@ class AppIcons {
           AppIconPaths.shieldAnimePath,
           width: width,
           height: height,
+          excludeFromSemantics: true,
         ),
         if (children != null) ...children,
       ],
@@ -147,5 +153,10 @@ class AppIcons {
   }
 
   static SvgPicture _svg(String path, double? width, double? height) =>
-      SvgPicture.asset(path, width: width, height: height);
+      SvgPicture.asset(
+        path,
+        width: width,
+        height: height,
+        excludeFromSemantics: true,
+      );
 }

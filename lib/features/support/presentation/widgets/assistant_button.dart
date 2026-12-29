@@ -17,7 +17,6 @@ class AssistantButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = NavBarMetrics.assistantButtonSize.w;
     return Semantics(
-      button: true,
       label: AppLocalizations.of(context).assistantTitle,
       child: TvFocusable(
         key: const ValueKey('assistant-button'),
@@ -29,6 +28,7 @@ class AssistantButton extends StatelessWidget {
             'assets/icons/sparkle.svg',
             width: 22.w,
             height: 22.w,
+            excludeFromSemantics: true,
           ),
         ),
       ),
@@ -45,22 +45,25 @@ class AssistantHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      key: const ValueKey('assistant-hint'),
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 220.w),
-        child: GlassBox(
-          borderRadius: BorderRadius.circular(
-            21.r,
-          ).copyWith(bottomRight: Radius.zero),
-          tint: 0.2,
-          blur: 16,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 11.5.w),
-            child: Text(
-              AppLocalizations.of(context).assistantHint,
-              style: TextStyle(color: Colors.white, fontSize: 13.sp),
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        key: const ValueKey('assistant-hint'),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: 220.w),
+          child: GlassBox(
+            borderRadius: BorderRadius.circular(
+              21.r,
+            ).copyWith(bottomRight: Radius.zero),
+            tint: 0.2,
+            blur: 16,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 11.5.w),
+              child: Text(
+                AppLocalizations.of(context).assistantHint,
+                style: TextStyle(color: Colors.white, fontSize: 13.sp),
+              ),
             ),
           ),
         ),
