@@ -8,6 +8,9 @@ class SubscriptionUsageResponse {
   final int totalDays;
   final DateTime expireAt;
 
+  /// How many devices may use it at once; null from an older backend.
+  final int? devices;
+
   const SubscriptionUsageResponse({
     required this.usedVolumeGb,
     required this.remainingVolumeGb,
@@ -15,6 +18,7 @@ class SubscriptionUsageResponse {
     required this.remainingDays,
     required this.totalDays,
     required this.expireAt,
+    this.devices,
   });
 
   factory SubscriptionUsageResponse.fromJson(Map<String, dynamic> json) {
@@ -29,6 +33,7 @@ class SubscriptionUsageResponse {
       remainingDays: (json['remaining_days'] as num).toInt(),
       totalDays: (json['total_days'] as num).toInt(),
       expireAt: DateTime.parse(json['expire_at'] as String),
+      devices: (json['devices'] as num?)?.toInt(),
     );
   }
 

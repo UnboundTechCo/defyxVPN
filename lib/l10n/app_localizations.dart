@@ -984,6 +984,30 @@ abstract class AppLocalizations {
   /// **'If your Premium subscriptions cannot be loaded due to internet restrictions and you\'re unable to connect using the available methods, you can import the file obtained from the Marketplace into the app.'**
   String get premiumImportDescription;
 
+  /// Account page, on an active plan: the date it ends, such as Mar 3, 2027
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String accountPlanValidUntil(String date);
+
+  /// Account page, on an active plan: how many countries it connects through
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 location} other{{count} locations}}'**
+  String accountPlanLocations(int count);
+
+  /// Account page, when the signed-in account has no plan that works now
+  ///
+  /// In en, this message translates to:
+  /// **'No active plan found.'**
+  String get accountNoActivePlan;
+
+  /// Account page, after accountNoActivePlan: a link to the Plans tab
+  ///
+  /// In en, this message translates to:
+  /// **'See plans'**
+  String get accountSeePlans;
+
   /// Premium trouble dialog - sign out prompt
   ///
   /// In en, this message translates to:

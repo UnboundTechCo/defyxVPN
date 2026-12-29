@@ -53,6 +53,7 @@ void main() {
       expect(usage.remainingDays, 3);
       expect(usage.totalDays, 60);
       expect(usage.expireAt, DateTime.utc(2026, 11, 27, 18, 2, 55, 918));
+      expect(usage.devices, isNull);
       expect(usage.usedVolumeFraction, closeTo(0.67, 0.001));
       expect(usage.usedDaysFraction, closeTo(0.95, 0.001));
     });

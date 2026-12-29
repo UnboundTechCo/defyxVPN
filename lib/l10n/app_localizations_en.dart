@@ -476,6 +476,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'If your Premium subscriptions cannot be loaded due to internet restrictions and you\'re unable to connect using the available methods, you can import the file obtained from the Marketplace into the app.';
 
   @override
+  String accountPlanValidUntil(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String accountPlanLocations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count locations',
+      one: '1 location',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountNoActivePlan => 'No active plan found.';
+
+  @override
+  String get accountSeePlans => 'See plans';
+
+  @override
   String get planningToExit => 'Planning to exit?';
 
   @override
