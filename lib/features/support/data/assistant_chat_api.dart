@@ -23,11 +23,13 @@ abstract interface class AssistantChatApi {
   Future<AssistantChat> feedback(int messageId, {required bool solved});
 
   /// "Not solved, open a ticket" under the reply to [messageId], with app
-  /// [logs] the user chose to attach (already cleaned). [waits]: the ticket
-  /// follows the support form's turns.
+  /// [logs] the user chose to attach (already cleaned) and the app's
+  /// [settings] in words, both for staff only. [waits]: the ticket follows
+  /// the support form's turns.
   Future<AssistantChat> openTicket(
     int? messageId, {
     String? logs,
+    String? settings,
     bool waits = false,
   });
 }
@@ -81,6 +83,7 @@ class HttpAssistantChatApi implements AssistantChatApi {
   Future<AssistantChat> openTicket(
     int? messageId, {
     String? logs,
+    String? settings,
     bool waits = false,
   }) => _chat(
     () => _dio.post(
@@ -88,6 +91,7 @@ class HttpAssistantChatApi implements AssistantChatApi {
       data: {
         'messageId': ?messageId,
         if (logs?.isNotEmpty == true) 'logs': logs,
+        if (settings?.isNotEmpty == true) 'settings': settings,
         if (waits) 'waits': true,
       },
     ),

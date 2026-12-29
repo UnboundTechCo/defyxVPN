@@ -9,6 +9,7 @@ import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
 import 'package:defyx_vpn/features/support/application/assistant_preferences_provider.dart';
 import 'package:defyx_vpn/features/support/application/chat_poll.dart';
 import 'package:defyx_vpn/features/support/application/chat_view.dart';
+import 'package:defyx_vpn/features/support/application/ticket_settings_provider.dart';
 import 'package:defyx_vpn/features/support/data/assistant_chat_api.dart';
 import 'package:defyx_vpn/features/support/data/chat_device_reader.dart';
 import 'package:defyx_vpn/features/support/domain/assistant_chat.dart';
@@ -64,6 +65,8 @@ class AssistantChatNotifier extends AutoDisposeAsyncNotifier<ChatView?> {
       _live = false;
       _poll?.cancel();
     });
+    // Loads what the user turned off before anything can be sent.
+    ref.read(assistantPreferencesProvider);
     final api = await ref.watch(assistantChatApiProvider.future);
     _api = api;
     if (api == null) return null;
@@ -111,7 +114,13 @@ class AssistantChatNotifier extends AutoDisposeAsyncNotifier<ChatView?> {
   Future<ApiException?> markSolved(int messageId) =>
       _act((api) => api.feedback(messageId, solved: true));
 
-  /// With [attachLogs], the app's logs go along, cleaned on the device.
+  /// Whether a ticket carries the app's settings: unless the user turned
+  /// "Share device info" off.
+  bool get sharesSettings =>
+      ref.read(assistantPreferencesProvider).shareDetails;
+
+  /// The app's settings go along when [sharesSettings]. With [attachLogs],
+  /// its logs do too, cleaned on the device.
   /// [waits]: the ticket follows the support form's turns.
   Future<ApiException?> openTicket(
     int? messageId, {
@@ -119,7 +128,17 @@ class AssistantChatNotifier extends AutoDisposeAsyncNotifier<ChatView?> {
     bool waits = false,
   }) {
     final logs = attachLogs ? cleanLogs(Log().getLogs()) : null;
-    return _act((api) => api.openTicket(messageId, logs: logs, waits: waits));
+    final readSettings = sharesSettings
+        ? ref.read(ticketSettingsProvider)
+        : null;
+    return _act(
+      (api) async => api.openTicket(
+        messageId,
+        logs: logs,
+        settings: await readSettings?.call(),
+        waits: waits,
+      ),
+    );
   }
 
   /// Reads the chat again now, after something else changed it.

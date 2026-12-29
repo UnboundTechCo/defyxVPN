@@ -1385,6 +1385,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Служба поддержки прочитает этот чат и ответит вам здесь.';
 
   @override
+  String get assistantTicketSettings =>
+      'Вместе с ним отправятся настройки приложения, чтобы мы помогли быстрее. Выбранные приложения и сайты не называются, только их число.';
+
+  @override
   String get assistantAttachLogs =>
       'Приложить логи приложения (IP, серверы и ключи удаляются)';
 

@@ -16,6 +16,12 @@ List<String> splitTunnelLogLines(
   if (saved.excludesGeoSite) _geoSite(saved, sent),
 ];
 
+/// The user's split tunneling in one line, for a support ticket: counts and
+/// countries only, like the log.
+String splitTunnelInWords(SplitTunnelConfig config) => config.excludesGeoSite
+    ? '${_what(config)}, and sites of ${config.geoSite!.toUpperCase()}'
+    : _what(config);
+
 String _what(SplitTunnelConfig config) => switch (config.mode) {
   SplitTunnelMode.off => 'off',
   SplitTunnelMode.excludeSelected => 'skipping the VPN: ${_picked(config)}',

@@ -2526,6 +2526,12 @@ abstract class AppLocalizations {
   /// **'Our support team will read this chat and answer you here.'**
   String get assistantTicketBody;
 
+  /// In the ticket dialog, under its text: the app's settings are sent too, without names of apps or websites
+  ///
+  /// In en, this message translates to:
+  /// **'Your app settings go along, so we can help faster. Apps and sites you picked are only counted, not named.'**
+  String get assistantTicketSettings;
+
   /// Checkbox in the ticket dialog: attach the app's logs, cleaned on the device
   ///
   /// In en, this message translates to:
