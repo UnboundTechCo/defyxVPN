@@ -27,18 +27,16 @@ class FlowlineSaver {
         (decoded['settings'] as Map<String, dynamic>?) ?? <String, dynamic>{};
     await _storage.writeMap(apiAvertiseKey, advertiseStorageMap);
     await _storage.writeMap(flowlineSettingsKey, settingsStorageMap);
-    // Before onSettingsSaved: its revision makes the app read them again.
+    // Before onSettingsSaved: its revision makes the app read both again.
     await _storage.write(
       apiNotificationsKey,
       json.encode(notificationsOf(decoded)),
     );
-    onSettingsSaved();
-
     // Save tips if available
     if (decoded['tips'] != null) {
-      final tipsJson = json.encode(decoded['tips']);
-      await _storage.write(apiTipsKey, tipsJson);
+      await _storage.write(apiTipsKey, json.encode(decoded['tips']));
     }
+    onSettingsSaved();
 
     final forceUpdateMap = decoded['forceUpdate'] as Map?;
     final versionStorageMap = {

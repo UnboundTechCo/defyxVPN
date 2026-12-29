@@ -14,7 +14,9 @@ void main() {
     ('en', 'https://t.me/defyxvpn'),
     ('fa', 'https://t.me/defyxvpn_fa'),
   ]) {
-    testWidgets('$code: comes after a connect and opens $url', (tester) async {
+    testWidgets('$code: comes after the first connect and opens $url', (
+      tester,
+    ) async {
       final rig = await pumpChannelInvite(tester, locale: Locale(code));
       await rig.connect();
       expect(rig.invite, findsOneWidget);
@@ -36,10 +38,29 @@ void main() {
     expect(rig.invite, findsNothing);
   });
 
-  testWidgets('not on the first day', (tester) async {
-    final rig = await pumpChannelInvite(tester, secondDay: false);
-    await rig.connect();
+  testWidgets('comes 3 seconds after the last connect', (tester) async {
+    final rig = await pumpChannelInvite(tester);
+    final connection = rig.container.read(connectionStateProvider.notifier);
+    for (final change in [
+      connection.setConnected,
+      connection.setLoading,
+      connection.setConnected,
+    ]) {
+      change();
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await tester.pump();
     expect(rig.invite, findsNothing);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(rig.invite, findsOneWidget);
+  });
+
+  testWidgets('comes when the app opens with the VPN on', (tester) async {
+    final rig = await pumpChannelInvite(tester, connected: true);
+    await tester.pump(ChannelInviteTrigger.delay);
+    await tester.pumpAndSettle();
+    expect(rig.invite, findsOneWidget);
   });
 
   testWidgets('not when the connection ends first', (tester) async {

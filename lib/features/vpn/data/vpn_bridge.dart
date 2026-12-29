@@ -2,6 +2,7 @@ import 'package:defyx_vpn/features/vpn/data/bridge/vpn_device_calls.dart';
 import 'package:defyx_vpn/features/vpn/data/bridge/vpn_engine_calls.dart';
 import 'package:defyx_vpn/features/vpn/data/bridge/vpn_flowline_calls.dart';
 import 'package:defyx_vpn/features/vpn/data/bridge/vpn_move_calls.dart';
+import 'package:defyx_vpn/features/vpn/data/bridge/vpn_rating_calls.dart';
 import 'package:defyx_vpn/features/vpn/data/bridge/vpn_security_calls.dart';
 import 'package:defyx_vpn/features/vpn/data/bridge/vpn_tunnel_calls.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +13,7 @@ class VpnBridge
     with
         VpnEngineCalls,
         VpnMoveCalls,
+        VpnRatingCalls,
         VpnTunnelCalls,
         VpnFlowlineCalls,
         VpnDeviceCalls,

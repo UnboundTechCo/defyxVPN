@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:defyx_vpn/app/app_frame.dart';
+import 'package:defyx_vpn/app/desktop/desktop_fit.dart';
 import 'package:defyx_vpn/app/bootstrap/app_ad_flow.dart';
 import 'package:defyx_vpn/app/router/app_router.dart';
 import 'package:defyx_vpn/app/shell/desktop/desktop_platform_handler.dart';
@@ -65,7 +66,7 @@ class _AppState extends ConsumerState<App> {
     CrashContext.attach(ref);
     // The anonymous once-a-day user count, on connect.
     UsageCountTrigger.attach(ref);
-    // The one invitation to our Telegram channel, after a connect.
+    // The one invitation to our Telegram channel, after the first connect.
     ChannelInviteTrigger.attach(ref);
     // Each connection, kept on the device for the Insights screen.
     UsageRecorder.attach(ref);
@@ -128,14 +129,23 @@ class _AppState extends ConsumerState<App> {
   Widget _buildApp(BuildContext context) {
     final routerConfig = ref.watch(routerConfigProvider);
     final languageState = ref.watch(languageProvider);
-    final designSize = appDesignSize(MediaQuery.of(context).size);
+    final media = MediaQuery.of(context);
+    final pixelRatio = media.devicePixelRatio;
 
     AppTheme.updateFontFamilyForLocale(languageState.language.locale);
 
     return ToastificationWrapper(
-      config: ToastUtil.config,
+      // Toasts show over the whole window: as wide as the app's column.
+      config: DesktopFit.applies
+          ? ToastUtil.config.copyWith(
+              itemWidth: DesktopFit.columnWidth(
+                media.size,
+                pixelRatio: pixelRatio,
+              ),
+            )
+          : ToastUtil.config,
       child: ScreenUtilInit(
-        designSize: designSize,
+        designSize: appDesignSize(media.size, pixelRatio: pixelRatio),
         minTextAdapt: true,
         splitScreenMode: true,
         builder: (_, __) {

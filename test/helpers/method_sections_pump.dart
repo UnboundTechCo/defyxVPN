@@ -15,7 +15,12 @@ import 'method_sections_fixtures.dart';
 /// Pumps the connection-method group under a focusable box [above];
 /// returns what it reports.
 Future<
-  ({List<String> plans, List<(String, bool)> expansions, List<String> toggled})
+  ({
+    List<String> plans,
+    List<(String, bool)> expansions,
+    List<String> toggled,
+    List<(int from, int to)> moves,
+  })
 >
 pumpMethodSections(
   WidgetTester tester, {
@@ -24,6 +29,7 @@ pumpMethodSections(
   List<String> disabledPlans = const [],
   Map<String, bool> expanded = const {},
   List<String> bestMethods = const [],
+  List<String> fastest = const [],
   List<String> sortedPlans = const [],
   bool builtInSorted = false,
   Locale? locale,
@@ -32,6 +38,7 @@ pumpMethodSections(
   final prefs = await SharedPreferences.getInstance();
   final plans = <String>[];
   final toggled = <String>[];
+  final moves = <(int, int)>[];
   final expansions = <(String, bool)>[];
   await tester.pumpWidget(
     ProviderScope(
@@ -60,11 +67,12 @@ pumpMethodSections(
                       disabledPlans: disabledPlans,
                       expanded: expanded,
                       bestMethods: bestMethods,
+                      fastest: fastest,
                       sortedPlans: sortedPlans,
                       builtInSorted: builtInSorted,
                     ),
                     onToggle: (groupId, itemId) => toggled.add(itemId),
-                    onReorderBlocks: (blocks, from, to) {},
+                    onReorderBlocks: (_, from, to) => moves.add((from, to)),
                     onTogglePlan: plans.add,
                     onExpandedChange: (key, expanded) =>
                         expansions.add((key, expanded)),
@@ -78,5 +86,5 @@ pumpMethodSections(
     ),
   );
   await tester.pumpAndSettle();
-  return (plans: plans, expansions: expansions, toggled: toggled);
+  return (plans: plans, expansions: expansions, toggled: toggled, moves: moves);
 }

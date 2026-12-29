@@ -1,19 +1,11 @@
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/premium/domain/subscription_usage_dto.dart';
+import 'package:defyx_vpn/features/premium/domain/usage_volume.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/marketplace/subscription_usage_ring.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-/// [volume] without a needless ".0": 5, 2.5.
-String formatVolume(double volume) => volume == volume.roundToDouble()
-    ? volume.toInt().toString()
-    : volume.toStringAsFixed(1);
-
-/// Whether [usage]'s volumes read better in MB: a plan under 1 GB.
-bool usesMegabytes(SubscriptionUsageResponse usage) =>
-    usage.totalVolumeGb > 0 && usage.totalVolumeGb < 1;
 
 /// A subscription's remaining data and days as two rings; shimmering while
 /// they load, and empty with a retry panel when they can't be fetched.

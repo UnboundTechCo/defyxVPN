@@ -3,6 +3,7 @@ import 'package:defyx_vpn/shared/widgets/dpad_text_field_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focus_ring.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 
 const Color _addIconColor = Color(0xFF7CF0A9);
 const Color _errorColor = Color(0xFFFF6B6B);
@@ -73,12 +74,15 @@ class _SplitTunnelAddRowState extends State<SplitTunnelAddRow> {
           if (error != null)
             Padding(
               padding: EdgeInsets.only(top: 4.h, bottom: 4.h),
-              child: Text(
-                error,
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  fontFamily: AppTheme.fontFamily,
-                  color: _errorColor,
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  error,
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    fontFamily: AppTheme.fontFamily,
+                    color: _errorColor,
+                  ),
                 ),
               ),
             ),
@@ -128,12 +132,16 @@ class _SplitTunnelAddRowState extends State<SplitTunnelAddRow> {
         ...widget.actions,
         TvFocusRing(
           shape: BoxShape.circle,
-          child: InkWell(
-            onTap: _submit,
-            customBorder: const CircleBorder(),
-            child: Padding(
-              padding: EdgeInsets.all(4.r),
-              child: Icon(Icons.add, size: 28.sp, color: _addIconColor),
+          child: Semantics(
+            button: true,
+            label: AppLocalizations.of(context).spokenAdd,
+            child: InkWell(
+              onTap: _submit,
+              customBorder: const CircleBorder(),
+              child: Padding(
+                padding: EdgeInsets.all(4.r),
+                child: Icon(Icons.add, size: 28.sp, color: _addIconColor),
+              ),
             ),
           ),
         ),

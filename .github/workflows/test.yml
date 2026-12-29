@@ -2,7 +2,8 @@ name: Test
 
 # Checks every change before it lands: analyzer (no new issues compared with
 # tool/analyzer_baseline.txt), tests with coverage, the release scripts'
-# tests, the 200-line file limit, the layer rules and formatting. Builds and releases live in build.yml.
+# tests, the 200-line file limit, the layer rules and formatting, and builds
+# and tests the Linux command line (linux/cli). Builds and releases live in build.yml.
 
 on:
   pull_request:
@@ -92,3 +93,49 @@ jobs:
 
       - name: Format
         run: dart format --output=none --set-exit-if-changed lib test tool
+
+  # The command line for Linux without a desktop (linux/cli): a plain CMake
+  # project with its own tests. It needs no Flutter and no DXcore to build.
+  linux-cli:
+    name: Linux command line
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake ninja-build g++ libssl-dev nlohmann-json3-dev
+
+      - name: File length (max 200 lines)
+        run: |
+          too_long=$(find linux/cli -type f \( -name '*.cpp' -o -name '*.h' \
+            -o -name CMakeLists.txt \) -print0 \
+            | xargs -0 wc -l | awk '$2 != "total" && $1 > 200')
+          if [ -n "$too_long" ]; then
+            echo "$too_long"
+            echo "::error::Split these files to 200 lines or fewer."
+            exit 1
+          fi
+
+      - name: Build
+        run: |
+          cmake -S linux/cli -B build-cli -G Ninja -DDEFYX_CLI_WERROR=ON
+          cmake --build build-cli
+
+      - name: Test
+        run: ctest --test-dir build-cli --output-on-failure
+
+      # The runner's kernel randomizes mmap too widely for ASan; narrow it.
+      - name: Test with sanitizers
+        run: |
+          sudo sysctl vm.mmap_rnd_bits=28
+          cmake -S linux/cli -B build-cli-san -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+            -DDEFYX_CLI_WERROR=ON -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined \
+            -fno-omit-frame-pointer -fno-sanitize-recover=all"
+          cmake --build build-cli-san
+          ctest --test-dir build-cli-san --output-on-failure

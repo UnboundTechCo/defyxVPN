@@ -162,15 +162,20 @@ class PremiumApiService {
     return LoginResponse.fromJson(response.data as Map<String, dynamic>);
   });
 
+  /// What is left of the subscription with [link].
   Future<SubscriptionUsageResponse> getSubscriptionUsage(String link) =>
-      _guard(() async {
-        final response = await _dio.get(
-          '/subscription/usage-link/${Uri.encodeComponent(link)}',
-        );
-        return SubscriptionUsageResponse.fromJson(
-          response.data as Map<String, dynamic>,
-        );
-      });
+      _usage('/subscription/usage-link/${Uri.encodeComponent(link)}');
+
+  /// What is left of subscription [id], over all of its locations.
+  Future<SubscriptionUsageResponse> getPlanUsage(int id) =>
+      _usage('/subscription/$id/usage');
+
+  Future<SubscriptionUsageResponse> _usage(String path) => _guard(() async {
+    final response = await _dio.get(path);
+    return SubscriptionUsageResponse.fromJson(
+      response.data as Map<String, dynamic>,
+    );
+  });
 
   Future<void> transferServer(String link) => _guard(
     () => _dio.patch('/subscription/transfer-server', data: {'link': link}),

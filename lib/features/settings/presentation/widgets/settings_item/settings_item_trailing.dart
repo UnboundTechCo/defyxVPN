@@ -34,12 +34,15 @@ class SettingsItemTrailing extends StatelessWidget {
       );
     }
 
-    // The row is the focus stop and toggles this switch with OK.
-    return DefyxSwitch(
-      value: item.isEnabled,
-      onChanged: item.isAccessible ? (_) => onToggle?.call() : null,
-      enabled: item.isAccessible,
-      focusable: false,
+    // The row is the focus stop and toggles this switch with OK; to screen
+    // readers the row is the switch.
+    return ExcludeSemantics(
+      child: DefyxSwitch(
+        value: item.isEnabled,
+        onChanged: item.isAccessible ? (_) => onToggle?.call() : null,
+        enabled: item.isAccessible,
+        focusable: false,
+      ),
     );
   }
 }

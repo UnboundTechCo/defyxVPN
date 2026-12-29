@@ -41,6 +41,14 @@ final sortedMethodsFlowline = <Map<String, Object>>[
   {'label': 'C', 'enabled': false},
 ];
 
+/// The same, with the methods of the plan Gold named in [gold] alone, in
+/// that order.
+List<Map<String, Object>> flowlineWithGold(List<String> gold) => [
+  for (final label in gold)
+    sortedMethodsFlowline.firstWhere((flow) => flow['label'] == label),
+  ...sortedMethodsFlowline.where((flow) => flow['planId'] != 'g'),
+];
+
 /// The titles of [group]'s methods in order.
 List<String> methodTitles(SettingsGroup group) => [
   for (final item in MethodLayout.normalize(
@@ -80,7 +88,8 @@ SettingsGroup olderSave(SettingsGroup group, {bool numbered = true}) {
   final json = group.toJson()
     ..remove('builtInSorted')
     ..remove('sortedPlans')
-    ..remove('bestMethods');
+    ..remove('bestMethods')
+    ..remove('fastest');
   final saved = SettingsGroup.fromJson(json);
   if (numbered) return saved;
   return saved.copyWith(

@@ -4,6 +4,7 @@ import 'package:defyx_vpn/features/connection_methods/domain/method_section_mode
 import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/marketplace/marketplace_info_sheet.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_item/method_title.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -39,6 +40,14 @@ class SettingsItemTitle extends StatelessWidget {
     // and, inside a plan, from each location's info icon. The SOS backup has
     // no subscription link to show them for.
     final showsUsage = isPremium && !(compact && item.isSos);
+    final title = methodTitle(titleOverride ?? item.title);
+
+    /// The icons' name for screen readers: "About Germany".
+    Widget about(Widget icon) => Semantics(
+      button: true,
+      label: AppLocalizations.of(context).insightsAboutPart(title),
+      child: icon,
+    );
 
     return _withCaption(
       Row(
@@ -56,19 +65,19 @@ class SettingsItemTitle extends StatelessWidget {
             InkWell(
               key: premiumBadgeKey,
               canRequestFocus: false,
-              child: AppIcons.premium(height: 18, width: 18),
+              child: about(AppIcons.premium(height: 18, width: 18)),
               onTap: () => MarketplaceInfoSheet.show(context, item),
             ),
           if (isMarket && !compact)
             InkWell(
               canRequestFocus: false,
-              child: AppIcons.market(height: 18, width: 18),
+              child: about(AppIcons.market(height: 18, width: 18)),
               onTap: () => ToastUtil.showToast(item.description ?? ""),
             ),
           Flexible(
             fit: showsUsage ? FlexFit.tight : FlexFit.loose,
             child: Text(
-              methodTitle(titleOverride ?? item.title),
+              title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -83,6 +92,7 @@ class SettingsItemTitle extends StatelessWidget {
             Padding(
               padding: EdgeInsetsDirectional.only(end: 12.w),
               child: _infoIcon(
+                about,
                 onTap: () => MarketplaceInfoSheet.show(context, item),
               ),
             )
@@ -91,7 +101,10 @@ class SettingsItemTitle extends StatelessWidget {
               !isPremium &&
               item.description != null &&
               item.description!.isNotEmpty)
-            _infoIcon(onTap: () => ToastUtil.showToast(item.description ?? "")),
+            _infoIcon(
+              about,
+              onTap: () => ToastUtil.showToast(item.description ?? ""),
+            ),
         ],
       ),
     );
@@ -118,14 +131,22 @@ class SettingsItemTitle extends StatelessWidget {
     );
   }
 
-  Widget _infoIcon({required VoidCallback onTap}) {
+  Widget _infoIcon(
+    Widget Function(Widget icon) about, {
+    required VoidCallback onTap,
+  }) {
     return InkWell(
       canRequestFocus: false,
       onTap: onTap,
-      child: AppIcons.info(
-        height: 22,
-        width: 20,
-        colorFilter: const ColorFilter.mode(Color(0xFF8C8C8C), BlendMode.srcIn),
+      child: about(
+        AppIcons.info(
+          height: 22,
+          width: 20,
+          colorFilter: const ColorFilter.mode(
+            Color(0xFF8C8C8C),
+            BlendMode.srcIn,
+          ),
+        ),
       ),
     );
   }

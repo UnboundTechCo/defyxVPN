@@ -84,6 +84,7 @@ Future<(ProviderContainer, SettingsNotifier)> startSettingsNotifier(
   FakeSecureStorage storage, {
   required List<Map<String, dynamic>> flowline,
   List<SettingsItem>? saved,
+  List<Override> overrides = const [],
 }) async {
   storage.values[flowLineKey] = jsonEncode(flowline);
   if (saved != null) {
@@ -110,7 +111,7 @@ Future<(ProviderContainer, SettingsNotifier)> startSettingsNotifier(
     });
   }
   final container = ProviderContainer(
-    overrides: [secureStorageProvider.overrideWithValue(storage)],
+    overrides: [secureStorageProvider.overrideWithValue(storage), ...overrides],
   );
   addTearDown(container.dispose);
   final notifier = container.read(settingsProvider.notifier);

@@ -5,6 +5,7 @@ import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/features/support/application/assistant_chat_provider.dart';
 import 'package:defyx_vpn/features/support/application/assistant_tickets.dart';
 import 'package:defyx_vpn/features/support/application/support_desk_provider.dart';
+import 'package:defyx_vpn/features/support/application/ticket_settings_provider.dart';
 import 'package:defyx_vpn/features/support/data/assistant_chat_api.dart';
 import 'package:defyx_vpn/features/support/data/support_desk_api.dart';
 import 'package:defyx_vpn/features/support/domain/chat_device.dart';
@@ -35,10 +36,14 @@ const assistantGreeting =
     'and which connection method you use. One complete message gets you the '
     'best answer, fastest.';
 
+/// The app settings a ticket carries here.
+const testSettings = 'Kill switch: on';
+
 /// The chat card alone, over a coloured page, in [locale] (English by
 /// default), for a user with [premium] (who may open tickets) by default.
 /// Under a router, the Premium screen is a page reading "Premium screen".
 /// [desk]: the support form's server; without it the chat has no form.
+/// [sharesDetails]: "Share device info", as an earlier run saved it.
 Future<void> pumpAssistantPanel(
   WidgetTester tester, {
   required AssistantChatApi? api,
@@ -47,9 +52,12 @@ Future<void> pumpAssistantPanel(
   GuestSignIn? signInGuest,
   Locale? locale,
   bool premium = true,
+  bool sharesDetails = true,
   VoidCallback? onClose,
 }) async {
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues({
+    if (!sharesDetails) 'assistant_share_details': false,
+  });
   final prefs = await SharedPreferences.getInstance();
   final page = Scaffold(
     backgroundColor: Colors.indigo,
@@ -87,6 +95,7 @@ Future<void> pumpAssistantPanel(
         chatDeviceProvider.overrideWith(
           (_) async => ChatDevice(platform: 'android'),
         ),
+        ticketSettingsProvider.overrideWithValue(() async => testSettings),
         assistantTicketsAllowedProvider.overrideWithValue(premium),
         // For Settings › Diagnostics & Experiments, which the chat links to.
         hapticsProvider.overrideWith(() => HapticsNotifier(prefs)),

@@ -74,7 +74,11 @@ class ChatActions {
   /// A ticket about the reply [messageId], or the latest question, once the
   /// dialog is confirmed. [waits]: it follows the support form's turns.
   Future<void> openTicket(int? messageId, {required bool waits}) async {
-    final attachLogs = await askTicketLogs(_context, waits: waits);
+    final attachLogs = await askTicketLogs(
+      _context,
+      waits: waits,
+      sharesSettings: _chat.sharesSettings,
+    );
     if (attachLogs == null || !_context.mounted) return;
     final error = await _chat.openTicket(
       messageId,

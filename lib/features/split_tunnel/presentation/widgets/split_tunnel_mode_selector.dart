@@ -77,33 +77,37 @@ class _ModeRow extends StatelessWidget {
   }
 
   Widget _buildInkWell() {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8.r),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 11.h),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 17.sp,
-                  fontFamily: AppTheme.fontFamily,
-                  fontWeight: FontWeight.w400,
-                  color: Colors.white,
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: isSelected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8.r),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 11.h),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 17.sp,
+                    fontFamily: AppTheme.fontFamily,
+                    fontWeight: FontWeight.w400,
+                    color: Colors.white,
+                  ),
                 ),
               ),
-            ),
-            if (isSelected)
-              Icon(
-                Icons.check,
-                size: 24.sp,
-                color: AppColors.bottomGradientConnected,
-              )
-            else
-              SizedBox(height: 24.sp),
-          ],
+              if (isSelected)
+                Icon(
+                  Icons.check,
+                  size: 24.sp,
+                  color: AppColors.bottomGradientConnected,
+                )
+              else
+                SizedBox(height: 24.sp),
+            ],
+          ),
         ),
       ),
     );

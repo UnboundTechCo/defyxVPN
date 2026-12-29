@@ -46,6 +46,7 @@ android {
         versionName = flutter.versionName
         manifestPlaceholders["leanbackRequired"] = tvBuild.toString()
         buildConfigField("String", "DXCORE_VERSION", "\"$dxcoreVersion\"")
+        buildConfigField("int", "BUILD_NUMBER", "${flutter.versionCode}")
     }
 
     buildFeatures { buildConfig = true }

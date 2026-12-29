@@ -59,6 +59,7 @@ class DefyxToast extends StatelessWidget {
               'assets/icons/story_toast_glow.svg',
               width: 212.w,
               height: 212.w,
+              excludeFromSemantics: true,
             ),
           ),
           Padding(
@@ -82,17 +83,21 @@ class DefyxToast extends StatelessWidget {
                     'assets/icons/story_toast_info.svg',
                     width: 24.w,
                     height: 24.w,
+                    excludeFromSemantics: true,
                   ),
                 ),
                 SizedBox(width: 16.w),
                 Expanded(
-                  child: Text(
-                    message,
-                    style: TextStyle(
-                      fontFamily: AppTheme.fontFamily,
-                      color: _textColor,
-                      fontSize: 15.sp,
-                      height: 20 / 15,
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      message,
+                      style: TextStyle(
+                        fontFamily: AppTheme.fontFamily,
+                        color: _textColor,
+                        fontSize: 15.sp,
+                        height: 20 / 15,
+                      ),
                     ),
                   ),
                 ),
@@ -142,6 +147,7 @@ class _ActionButton extends StatelessWidget {
               width: 24.w,
               height: 24.w,
               colorFilter: ColorFilter.mode(action.color, BlendMode.srcIn),
+              excludeFromSemantics: true,
             ),
           ),
         ),

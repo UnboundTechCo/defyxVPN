@@ -1,5 +1,6 @@
 import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/fastest_first.dart';
 import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:defyx_vpn/features/settings/application/connection_method_group.dart';
 import 'package:defyx_vpn/features/settings/application/settings_group_edits.dart';
@@ -144,27 +145,26 @@ class SettingsNotifier extends Notifier<SettingsState> {
     (group) => group.copyWith(expanded: {...group.expanded, key: expanded}),
   );
 
-  /// Keeps which methods connect best, the best first, by their titles. No
-  /// list changes until [putBestFirst].
+  /// Keeps which methods connect best, the best first, by their titles.
   void noteBestMethods(List<String> titles) =>
       _edit(_connection, (group) => group.copyWith(bestMethods: titles));
 
-  /// Puts what connects best first in the lists the user never sorted; not
-  /// while a connection runs, which keeps the order it started with.
-  void putBestFirst() =>
-      _edit(_connection, (group) => withBestFirst(group, DateTime.now()));
+  /// Keeps that [title] just failed to connect, if it is a plan's country.
+  void noteFailed(String title) =>
+      _edit(_connection, (group) => FastestFirst.withFailure(group, title));
+
+  /// Puts the lists the user never sorted in the app's order (AppsOrder).
+  void sortLists() =>
+      _edit(_connection, (group) => withAppsOrder(group, DateTime.now()));
 
   String getConnectionMethodPattern() {
-    final group = state.groups[SettingsGroupId.connectionMethod];
+    final group = state.groups[_connection];
     if (group == null) return '';
     return activeConnectionMethods(group).map((item) => item.title).join(',');
   }
 
-  bool isPremiumCustomer() {
-    final group = state.groups[SettingsGroupId.connectionMethod];
-    if (group == null) return false;
-    return group.items.any((item) => item.isPremium);
-  }
+  bool isPremiumCustomer() =>
+      state.groups[_connection]?.items.any((item) => item.isPremium) ?? false;
 
   String getPattern() => getConnectionMethodPattern();
 

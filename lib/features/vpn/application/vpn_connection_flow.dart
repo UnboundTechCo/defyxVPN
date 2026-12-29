@@ -86,7 +86,7 @@ class VpnConnectionFlow {
       powerSaving: await DeviceState.powerSaving(),
     );
     // Sorted when the last connection ended, unless the app wasn't running.
-    _vpn.settings.putBestFirst();
+    _vpn.settings.sortLists();
     final pattern = _vpn.settings.getPattern();
 
     final isDeep = _vpn.settings.isDeepScanEnabled();
@@ -124,7 +124,7 @@ class VpnConnectionFlow {
     _vpn.logAttemptFailed('core_failed', withoutAttempt: true);
     _vpn.read(lastConnectFailureProvider.notifier).state = DateTime.now();
 
-    _vpn.connection.setError();
+    _vpn.connection.setError(everyMethodFailed: true);
     await _vpn.bridge.disconnectVpn();
     _vpn.alertService.error();
 

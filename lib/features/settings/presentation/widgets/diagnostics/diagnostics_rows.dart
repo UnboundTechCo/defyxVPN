@@ -16,6 +16,14 @@ TextStyle diagnosticsLabelStyle() => TextStyle(
   letterSpacing: 0.3,
 );
 
+/// The space between two switch rows, the same in every section.
+class DiagnosticsRowGap extends StatelessWidget {
+  const DiagnosticsRowGap({super.key});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(height: 12.h);
+}
+
 /// A labelled switch, mirrored in right-to-left languages like the rest of
 /// the dialog: the label on the right, the switch on the left.
 class DiagnosticsSwitchRow extends StatelessWidget {
@@ -78,16 +86,19 @@ class DiagnosticsLinkRow extends StatelessWidget {
     return TvFocusRing(
       borderRadius: BorderRadius.circular(6.r),
       ringOutset: 4,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 6.h),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(label.toUpperCase(), style: diagnosticsLabelStyle()),
-              Icon(Icons.chevron_right, size: 20.sp, color: Colors.grey[400]),
-            ],
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: 6.h),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(label.toUpperCase(), style: diagnosticsLabelStyle()),
+                Icon(Icons.chevron_right, size: 20.sp, color: Colors.grey[400]),
+              ],
+            ),
           ),
         ),
       ),

@@ -5,6 +5,7 @@ import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/active_plans.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_account_parts.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/account_confirm_dialogs.dart';
 import 'package:flutter/material.dart';
@@ -136,6 +137,7 @@ class _PremiumLoggedInState extends State<PremiumLoggedIn> {
                       accountLine,
                       SizedBox(height: 22.h),
                     ],
+                    const ActivePlans(),
                     Text(
                       l10n.premiumImportDescription,
                       style: _textStyle(17.sp),

@@ -8,9 +8,10 @@ import 'package:flutter/material.dart';
 
 /// Places the config navigator over the nav bar: as wide as the bar and
 /// lined up with it, its lower half tucked behind it, and offers its next
-/// config while the connection is bad (ConfigNavOffer). It stays away while
-/// an ad shows and rises once the ad is gone; the offer doesn't wait. Fill
-/// the screen with it; everywhere else, touches pass through.
+/// config while the connection is bad (ConfigNavOffer). It stays away just
+/// after a connect ([ConfigNav.waiting]) and while an ad shows, and rises
+/// once the ad is gone; the offer doesn't wait. Fill the screen with it;
+/// everywhere else, touches pass through.
 class ConfigNavLayer extends StatelessWidget {
   const ConfigNavLayer({
     super.key,
@@ -43,7 +44,7 @@ class ConfigNavLayer extends StatelessWidget {
                   const Duration(milliseconds: 300),
                 ),
                 transitionBuilder: _riseFromTheBar,
-                child: nav.visible && !adShowing
+                child: nav.visible && !nav.waiting && !adShowing
                     ? ConfigNavPanel(
                         key: const ValueKey('configNav'),
                         nav: nav,

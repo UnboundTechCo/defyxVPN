@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/app/app_frame.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
@@ -21,15 +22,16 @@ class SignedInAuth extends FakeAuth {
   Future<void> logout() async => logouts++;
 }
 
-/// Pumps [child], a marketplace page, on a phone for a signed-in user, with
-/// the app's fonts and toasts.
+/// Pumps [child], a marketplace page, on a [size] screen (a phone) for a
+/// signed-in user, with the app's fonts and toasts.
 Future<SignedInAuth> pumpPremiumPage(
   WidgetTester tester,
   Widget child, {
   List<Override> overrides = const [],
   Locale locale = const Locale('en'),
+  Size size = const Size(393, 852),
 }) async {
-  tester.view.physicalSize = const Size(393, 852);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await loadAppFonts();
@@ -49,7 +51,7 @@ Future<SignedInAuth> pumpPremiumPage(
       container: container,
       child: ToastificationWrapper(
         child: ScreenUtilInit(
-          designSize: const Size(393, 852),
+          designSize: appDesignSize(size),
           builder: (_, _) => MaterialApp(
             locale: locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,

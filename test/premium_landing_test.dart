@@ -2,6 +2,8 @@ import 'package:defyx_vpn/core/config/app_features.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/premium/presentation/screens/premium_landing_screen.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_landing_content.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/premium_landing_parts.dart';
+import 'package:defyx_vpn/features/premium/application/premium_events.dart';
 import 'package:defyx_vpn/features/premium/application/premium_tab_provider.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/defyx_nav_item.dart';
 import 'package:defyx_vpn/app/router/app_screen_provider.dart';
@@ -9,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/premium_landing_harness.dart';
+import 'helpers/recorded_analytics.dart';
 
 final _close = find.byKey(const ValueKey('premium-close'));
 
@@ -41,6 +44,46 @@ void main() {
     expect(find.text('home'), findsOneWidget);
     expect(find.byType(DefyxNavItem), findsNWidgets(5));
   });
+
+  testWidgets('it leads with fewer drops, and promises no higher speeds', (
+    tester,
+  ) async {
+    await pumpPremium(
+      tester,
+      premiumRouter(DefyxVPNRoutes.premium.route),
+      loggedIn: false,
+    );
+    final badges = tester
+        .widgetList<PremiumFeatureBadge>(find.byType(PremiumFeatureBadge))
+        .map((badge) => badge.label)
+        .toList();
+    expect(badges, [
+      'FEWER DROPS',
+      'DEDICATED SERVERS',
+      'CHOOSE YOUR LOCATION',
+      'SEVERAL DEVICES AT ONCE',
+      'AD-FREE',
+      'PRIORITY AI SUPPORT',
+      'SUPPORT TICKETS',
+    ]);
+  });
+
+  for (final premium in [false, true]) {
+    testWidgets('opening it is counted, has Premium: $premium', (tester) async {
+      final analytics = RecordedAnalytics();
+      final events = PremiumEvents(analytics);
+      await pumpPremium(
+        tester,
+        premiumRouter(DefyxVPNRoutes.premium.route),
+        loggedIn: true,
+        premium: premium,
+        overrides: [premiumEventsProvider.overrideWithValue(events)],
+      );
+      expect(analytics.events, [
+        'premium_opened {has_premium: ${premium ? 'yes' : 'no'}}',
+      ]);
+    });
+  }
 
   testWidgets('Insights is not listed as a Premium feature', (tester) async {
     await pumpPremium(

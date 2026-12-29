@@ -1,12 +1,15 @@
 import 'package:defyx_vpn/features/connection_methods/application/flowline_settings_merger.dart';
-import 'package:defyx_vpn/features/connection_methods/domain/best_first.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/apps_order.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/method_block_reorder.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/method_layout.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/method_section_models.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/users_order.dart';
 import 'package:defyx_vpn/features/settings/application/settings_factory.dart';
 import 'package:defyx_vpn/features/settings/application/settings_text.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_group.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
+import 'package:flutter/foundation.dart';
 
 /// [items] split into connection methods and navigation rows.
 ({List<SettingsItem> methods, List<SettingsItem> navigation}) splitNavigation(
@@ -20,47 +23,52 @@ import 'package:defyx_vpn/features/settings/domain/settings_item.dart';
       .toList(),
 );
 
-/// The connection method group for [flowline] alone, with what connects best
-/// first in each list as far as [saved] knows it. Keeps which sections
-/// [saved] had open: that is a view choice, not a setting to reset.
+/// The connection method group for [flowline] alone, in the app's order: the
+/// fastest country of each plan first, and what connects best first among the
+/// built-in methods, as far as [saved] knows it. Keeps which sections [saved]
+/// had open: that is a view choice, not a setting to reset.
 SettingsGroup defaultConnectionMethodGroup(
   List<dynamic> flowline,
   SettingsText text,
   SettingsGroup? saved,
 ) {
+  final methods = defaultConnectionMethods(flowline);
   final group =
       SettingsFactory.createConnectionMethodGroup(
         title: text.connectionMethodTitle,
-        connectionItems: defaultConnectionMethods(flowline),
+        connectionItems: methods,
         destinationTitle: text.destinationTitle,
       ).copyWith(
         expanded: saved?.expanded,
         builtInSorted: false,
         sortedPlans: const [],
         bestMethods: saved?.bestMethods,
+        fastest: _countriesOfPlans(methods),
       );
-  return withBestFirst(group, DateTime.now()) ?? group;
+  return withAppsOrder(group, DateTime.now()) ?? group;
 }
 
-/// [group] with what connects best first in each list the user never sorted
-/// (BestFirst), or null when nothing moves.
-SettingsGroup? withBestFirst(SettingsGroup group, DateTime now) {
+/// [group] with the lists the user never sorted in the app's order
+/// (AppsOrder), or null when nothing moves.
+SettingsGroup? withAppsOrder(SettingsGroup group, DateTime now) {
   final parts = splitNavigation(group.items);
   var methods = parts.methods;
-  for (final rows in BestFirst.lists(parts.methods)) {
-    final best = BestFirst.of(group, rows, now);
-    if (best == null) continue;
-    methods = MethodLayout.reorderBlocks(
-      methods,
-      [
-        for (final row in rows) [row.id],
-      ],
-      rows.indexOf(best),
-      0,
-    );
+  for (final rows in AppsOrder.lists(parts.methods)) {
+    final sorted = AppsOrder.of(group, rows, now);
+    if (sorted == null || listEquals(sorted, rows)) continue;
+    methods = withRowsInOrder(methods, [for (final row in sorted) row.id]);
   }
   if (identical(methods, parts.methods)) return null;
   return group.copyWith(items: [...methods, ...parts.navigation]);
+}
+
+/// The titles of the countries of the plans among [methods].
+List<String> _countriesOfPlans(List<SettingsItem> methods) {
+  final plans = MethodLayout.multiLocationPlans(methods);
+  return [
+    for (final item in methods)
+      if (!item.isSos && plans.contains(item.planId)) item.title,
+  ];
 }
 
 /// The [saved] connection method group brought up to date with [flowline].
@@ -100,6 +108,11 @@ SettingsGroup syncedConnectionMethodGroup(
         ? plansThatSeemSorted(methods, byDefault)
         : MethodLayout.livePlans(methods, sortedPlans),
     bestMethods: saved.bestMethods.where(titles.contains).toList(),
+    fastest: _countriesOfPlans(byDefault),
+    failedAt: {
+      for (final entry in saved.failedAt.entries)
+        if (titles.contains(entry.key)) entry.key: entry.value,
+    },
   );
   return withMethodsToTry(synced, flowline);
 }
@@ -137,3 +150,10 @@ List<SettingsItem> activeConnectionMethods(SettingsGroup group) {
       .toList()
     ..sort((a, b) => (a.sortOrder ?? 0).compareTo(b.sortOrder ?? 0));
 }
+
+/// Whether [group] has built-in methods and DXcore may try none of them.
+bool builtInMethodsOff(SettingsGroup group) =>
+    splitNavigation(group.items).methods.any(_isBuiltIn) &&
+    !activeConnectionMethods(group).any(_isBuiltIn);
+
+bool _isBuiltIn(SettingsItem item) => item.section == MethodSection.builtIn;

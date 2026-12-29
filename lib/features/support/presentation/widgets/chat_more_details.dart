@@ -54,7 +54,6 @@ class _ChatMoreDetailsState extends State<ChatMoreDetails> {
                 onTap: () => setState(() => _open = !_open),
                 borderRadius: BorderRadius.circular(8.r),
                 child: Semantics(
-                  button: true,
                   expanded: _open,
                   child: Padding(
                     padding: EdgeInsets.symmetric(
@@ -95,24 +94,27 @@ class _ChatMoreDetailsState extends State<ChatMoreDetails> {
         style: style,
       ),
       Center(
-        child: InkWell(
-          key: const ValueKey('chat-privacy-policy'),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => CustomWebViewScreen(
-                url: assistantPrivacyUrl,
-                title: l10n.privacyPolicy,
+        child: Semantics(
+          link: true,
+          child: InkWell(
+            key: const ValueKey('chat-privacy-policy'),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => CustomWebViewScreen(
+                  url: assistantPrivacyUrl,
+                  title: l10n.privacyPolicy,
+                ),
               ),
             ),
-          ),
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 4.h),
-            child: Text(
-              l10n.privacyPolicy,
-              style: style.copyWith(
-                color: ChatColors.ink,
-                decoration: TextDecoration.underline,
-                decorationColor: ChatColors.ink,
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 4.h),
+              child: Text(
+                l10n.privacyPolicy,
+                style: style.copyWith(
+                  color: ChatColors.ink,
+                  decoration: TextDecoration.underline,
+                  decorationColor: ChatColors.ink,
+                ),
               ),
             ),
           ),

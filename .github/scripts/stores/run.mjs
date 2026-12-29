@@ -39,7 +39,8 @@ const pendingOf = async (client, destinations, status, isDone) => {
  * it, which destinations need no action; an error of the action is not theirs.
  * When that first look fails nothing is sent, which is no failure for a
  * destination that turns out to be done. Once a store took an action, not being
- * able to read its state is no failure.
+ * able to read its state is no failure; nor is it for a mere status check when
+ * the store's refusal passes by itself (`error.passes`).
  */
 export const run = async ({ groups, connect, act, isDone = {}, status }) => {
   const results = []
@@ -66,6 +67,7 @@ export const run = async ({ groups, connect, act, isDone = {}, status }) => {
           if (!looked && isDone[store](destination, state)) problem = null
         } catch (error) {
           if (accepted) state.detail = `accepted, but its state could not be read: ${describe(error)}`
+          else if (!act[store] && error.passes) state.detail = describe(error)
           else problem ??= describe(error)
         }
       }

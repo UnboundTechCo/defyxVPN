@@ -1,3 +1,5 @@
+import 'package:defyx_vpn/app/desktop/desktop_column.dart';
+import 'package:defyx_vpn/app/desktop/desktop_fit.dart';
 import 'package:defyx_vpn/app/router/dpad_shell_page.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/core/tv/dpad_traversal_policy.dart';
@@ -14,8 +16,11 @@ final FocusTraversalPolicy _dpadTraversalPolicy = DpadTraversalPolicy(
 );
 
 /// The ScreenUtil design size for a screen of [size]: phone, tablet,
-/// large tablet or desktop.
-Size appDesignSize(Size size) {
+/// large tablet or desktop; in a desktop window, see [DesktopFit].
+Size appDesignSize(Size size, {double pixelRatio = 1}) {
+  if (DesktopFit.applies) {
+    return DesktopFit.designSize(size, pixelRatio: pixelRatio);
+  }
   final isTablet = size.width > 600;
   final isLargeTablet = size.width > 900;
   final isDesktop = size.width > 1200;
@@ -26,8 +31,8 @@ Size appDesignSize(Size size) {
   return const Size(393, 852);
 }
 
-/// Wraps every route: fixed text scale, dark system bar icons and D-pad
-/// traversal.
+/// Wraps every route: fixed text scale, dark system bar icons, D-pad
+/// traversal and, on desktop, the column the app is drawn in.
 Widget appFrameBuilder(BuildContext context, Widget? child) {
   return MediaQuery(
     data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(1.0)),
@@ -35,7 +40,7 @@ Widget appFrameBuilder(BuildContext context, Widget? child) {
       value: AppTheme.darkSystemBarIcons,
       child: FocusTraversalGroup(
         policy: _dpadTraversalPolicy,
-        child: child ?? const SizedBox.shrink(),
+        child: DesktopColumn(child: child ?? const SizedBox.shrink()),
       ),
     ),
   );

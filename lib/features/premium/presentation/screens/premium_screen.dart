@@ -6,7 +6,6 @@ import 'package:defyx_vpn/features/premium/presentation/screens/account_screen.d
 import 'package:defyx_vpn/features/premium/presentation/screens/plans_screen.dart';
 import 'package:defyx_vpn/features/premium/presentation/screens/support_screen.dart';
 import 'package:defyx_vpn/features/premium/presentation/screens/wallet_screen.dart';
-import 'package:defyx_vpn/features/premium/presentation/widgets/motion/premium_switcher.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_landing_parts.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_tab_bar.dart';
 import 'package:defyx_vpn/features/premium/application/premium_tab_provider.dart';
@@ -51,17 +50,20 @@ class PremiumScreen extends ConsumerWidget {
                 title: AppLocalizations.of(context).premiumTitle,
                 // The nav bar is hidden here, so on TV focus starts on
                 // the back button.
-                leading: TvFocusable(
-                  onTap: () => _back(context),
-                  autofocus: TvSupport.isTv,
-                  behavior: HitTestBehavior.deferToChild,
-                  borderRadius: BorderRadius.circular(12.r),
-                  child: AppIcons.arrowLeft(
-                    width: 50.w,
-                    height: 50.h,
-                    colorFilter: const ColorFilter.mode(
-                      Color(0xFFFFC927),
-                      BlendMode.srcIn,
+                leading: Semantics(
+                  label: AppLocalizations.of(context).back,
+                  child: TvFocusable(
+                    onTap: () => _back(context),
+                    autofocus: TvSupport.isTv,
+                    behavior: HitTestBehavior.deferToChild,
+                    borderRadius: BorderRadius.circular(12.r),
+                    child: AppIcons.arrowLeft(
+                      width: 50.w,
+                      height: 50.h,
+                      colorFilter: const ColorFilter.mode(
+                        Color(0xFFFFC927),
+                        BlendMode.srcIn,
+                      ),
                     ),
                   ),
                 ),
@@ -89,11 +91,8 @@ class PremiumScreen extends ConsumerWidget {
                         },
                       ),
                     ),
-                    Expanded(
-                      child: PremiumSwitcher(
-                        child: _buildTabContent(selectedTab),
-                      ),
-                    ),
+                    // At once, as the app's other tabs do: no fade.
+                    Expanded(child: _buildTabContent(selectedTab)),
                   ],
                 ),
               ),

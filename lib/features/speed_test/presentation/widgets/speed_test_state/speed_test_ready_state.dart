@@ -57,16 +57,20 @@ class SpeedTestReadyState extends ConsumerWidget {
                     onTap: handleStartTest,
                     // The start button below is the D-pad focus stop.
                     canRequestFocus: false,
+                    // To screen readers too, the button below is the one.
+                    excludeFromSemantics: true,
                     child: Column(
                       spacing: 8.h,
                       children: [
-                        Text(
-                          AppLocalizations.of(context).tapHere,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: const Color(0xFFABABAB),
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w600,
+                        ExcludeSemantics(
+                          child: Text(
+                            AppLocalizations.of(context).tapHere,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: const Color(0xFFABABAB),
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                         SpeedTestStartButton(

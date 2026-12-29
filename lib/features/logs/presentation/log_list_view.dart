@@ -1,10 +1,12 @@
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/logs/presentation/log_clear_button.dart';
 import 'package:defyx_vpn/features/logs/presentation/log_line_color.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// The shown log lines, coloured by kind, with a clear button over them.
+/// The shown log lines, coloured by kind, with a clear button over them, or a
+/// note that there are none.
 class LogListView extends StatelessWidget {
   const LogListView({
     super.key,
@@ -19,11 +21,27 @@ class LogListView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final box = BoxDecoration(
+      color: const Color(0xFFF5F5F5),
+      borderRadius: BorderRadius.circular(12.r),
+    );
+    if (logs.isEmpty) {
+      return Container(
+        decoration: box,
+        padding: EdgeInsets.all(16.w),
+        child: Text(
+          AppLocalizations.of(context).appLogsEmpty,
+          style: TextStyle(
+            color: Colors.black54,
+            fontFamily: AppTheme.fontFamily,
+            fontSize: 12.sp,
+          ),
+        ),
+      );
+    }
+
     return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFFF5F5F5),
-        borderRadius: BorderRadius.circular(12.r),
-      ),
+      decoration: box,
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.6,
       ),
@@ -36,15 +54,6 @@ class LogListView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (logs.isEmpty)
-                    Text(
-                      'Sample log: [INFO] Connection initialized',
-                      style: TextStyle(
-                        color: Colors.green[700],
-                        fontFamily: AppTheme.fontFamily,
-                        fontSize: 12.sp,
-                      ),
-                    ),
                   ...logs.map((log) {
                     final textColor = logLineColor(log);
 

@@ -137,14 +137,17 @@ class _SettingsGroupWidgetState extends ConsumerState<SettingsGroupWidget> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  widget.group.title,
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    fontFamily: AppTheme.fontFamily,
-                    fontWeight: FontWeight.w400,
-                    color: Colors.grey[400],
-                    letterSpacing: 0.5,
+                Semantics(
+                  header: true,
+                  child: Text(
+                    widget.group.title,
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      fontFamily: AppTheme.fontFamily,
+                      fontWeight: FontWeight.w400,
+                      color: Colors.grey[400],
+                      letterSpacing: 0.5,
+                    ),
                   ),
                 ),
               ],

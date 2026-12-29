@@ -114,6 +114,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get appLogs => 'لاگ‌های برنامه';
 
   @override
+  String get appLogsEmpty => 'هنوز لاگی ثبت نشده.';
+
+  @override
   String get autoRefresh => 'تازه‌سازی خودکار';
 
   @override
@@ -473,6 +476,22 @@ class AppLocalizationsFa extends AppLocalizations {
       'اگر به‌دلیل محدودیت‌های اینترنت، اشتراک‌های پریمیومت بارگیری نمیشن و با روش‌های موجود هم نمی‌تونی وصل بشی، می‌تونی فایلی رو که از مارکت‌پلیس گرفتی توی برنامه وارد کنی.';
 
   @override
+  String accountPlanValidUntil(String date) {
+    return 'تا $date اعتبار داره';
+  }
+
+  @override
+  String accountPlanLocations(int count) {
+    return '$count لوکیشن';
+  }
+
+  @override
+  String get accountNoActivePlan => 'پلن فعالی پیدا نشد.';
+
+  @override
+  String get accountSeePlans => 'دیدن پلن‌ها';
+
+  @override
   String get planningToExit => 'قصد خروج داری؟';
 
   @override
@@ -648,6 +667,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get marketplaceInfoJumpDescription => 'تغییر سرور، بدون تغییر موقعیت.';
 
   @override
+  String get marketplaceInfoJumpNoServer =>
+      'فعلاً سرور دیگه‌ای توی این کشور نیست. یه کشور یا روش دیگه رو امتحان کن.';
+
+  @override
   String get marketplaceInfoJump => 'پرش';
 
   @override
@@ -702,7 +725,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get privacyNoticeUsageCount =>
-      'روزی یک بار، وقتی وصلی، برنامه یه شمارش ناشناس به سرورهای دیفیکس می‌فرسته: سیستم‌عامل و اینکه تلویزیونه یا نه، نسخه برنامه، جایی که برنامه رو ازش گرفتی، توی اندروید کلیدی که باهاش امضا شده و اینکه آمار استفاده رو ارسال می‌کنی یا نه. هیچ شناسه، حساب یا نشانی IP نگه داشته نمیشه؛ فقط می‌فهمیم چند نفر از دیفیکس استفاده می‌کنن و کدوم نسخه‌ها واقعاً مال خودمونن.';
+      'روزی یک بار، وقتی وصلی، برنامه یه شمارش ناشناس به سرورهای دیفیکس می‌فرسته: سیستم‌عامل و اینکه تلویزیونه یا نه، نسخه برنامه، جایی که برنامه رو ازش گرفتی، توی اندروید کلیدی که باهاش امضا شده و اینکه آمار استفاده رو ارسال می‌کنی یا نه. هیچ شناسه، حساب یا نشانی IP نگه داشته نمیشه؛ فقط می‌فهمیم چند نفر از دیفیکس استفاده می‌کنن و کدوم نسخه‌ها واقعاً مال خودمونن. نسخه‌ای که مال ما نباشه، اسم برنامه و اسم بسته‌ش رو هم می‌فرسته.';
 
   @override
   String get privacyNoticeOwnTraffic =>
@@ -746,6 +769,13 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get selectPlanDuration =>
       'مدت‌زمان پلنی که میخوای خریداری کنی رو انتخاب کن:';
+
+  @override
+  String get premiumPlansLoadFailed =>
+      'پلن‌ها لود نشدن. اینترنتت رو چک کن و دوباره امتحان کن.';
+
+  @override
+  String get premiumPlansRetry => 'دوباره امتحان کن';
 
   @override
   String creditsPrice(String price) {
@@ -883,6 +913,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get settingsMethodsBestFirst => 'مرتب شده بر اساس بهترین اتصال';
 
   @override
+  String get settingsMethodsFastestFirst => 'مرتب شده بر اساس سرعت';
+
+  @override
   String get premiumLandingHeadline => 'دسترسی به';
 
   @override
@@ -907,6 +940,12 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get premiumFeatureHigherSpeeds => 'سرعت بالاتر';
+
+  @override
+  String get premiumFeatureFewerDrops => 'قطعی کمتر';
+
+  @override
+  String get premiumFeatureSeveralDevices => 'چند دستگاه هم‌زمان';
 
   @override
   String get premiumUnlockAccess => 'دریافت دسترسی';
@@ -1318,6 +1357,10 @@ class AppLocalizationsFa extends AppLocalizations {
       'تیم پشتیبانی این گفتگو رو می‌خونه و همین‌جا جوابت رو می‌ده.';
 
   @override
+  String get assistantTicketSettings =>
+      'تنظیمات اپت هم همراهش می‌ره تا سریع‌تر کمکت کنیم. اسم اپ‌ها و سایت‌هایی که انتخاب کردی نمیاد، فقط تعدادشون.';
+
+  @override
   String get assistantAttachLogs =>
       'لاگ‌های اپ رو هم بفرست (آی‌پی، سرورها و کلیدها پاک می‌شن)';
 
@@ -1396,6 +1439,16 @@ class AppLocalizationsFa extends AppLocalizations {
       'اینترنتت وصل نیست، وای‌فای یا دیتات رو چک کن';
 
   @override
+  String failedTryDeepScan(String deepScan) {
+    return 'اینترنتت ضعیفه؟ «$deepScan» رو توی ترجیحات روشن کن و دوباره وصل شو';
+  }
+
+  @override
+  String failedBuiltInOff(String reset) {
+    return 'متدهای پیشفرض خاموشن. توی ترجیحات «$reset» رو بزن تا روشن بشن';
+  }
+
+  @override
   String get configFeedbackQuestion => 'کیفیت اتصالت چطور بود؟';
 
   @override
@@ -1405,7 +1458,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get configFeedbackDislike => 'خوب نیست';
 
   @override
-  String get settingsConfigFeedback => 'نظرسنجی اتصال';
+  String get settingsConfigFeedback => 'بازخورد اتصال';
 
   @override
   String get slowConnectionOffer =>
@@ -1569,4 +1622,93 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get crashLogRecovered => 'خطای هسته، برنامه بسته نشد';
+
+  @override
+  String get spokenDisconnecting => 'درحال قطع اتصال';
+
+  @override
+  String get spokenCoreDown => 'وی‌پی‌ان کار نمی‌کنه';
+
+  @override
+  String get spokenStopConnecting => 'توقف اتصال';
+
+  @override
+  String spokenConfigStep(int step, int total) {
+    return 'کانفیگ $step از $total';
+  }
+
+  @override
+  String spokenConfigStepOnly(int step) {
+    return 'کانفیگ $step';
+  }
+
+  @override
+  String spokenConnectedFor(int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours ساعت و ',
+      zero: '',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes دقیقه',
+    );
+    return '$_temp0$_temp1 است که وصلی';
+  }
+
+  @override
+  String spokenLocation(String country) {
+    return 'موقعیت: $country';
+  }
+
+  @override
+  String spokenPing(String ms) {
+    return 'پینگ: $ms میلی‌ثانیه';
+  }
+
+  @override
+  String get spokenPingMeasuring => 'درحال اندازه‌گیری پینگ';
+
+  @override
+  String get spokenPingAgain => 'دوباره اندازه می‌گیره';
+
+  @override
+  String get spokenStartSpeedTest => 'شروع تست سرعت';
+
+  @override
+  String get spokenStopSpeedTest => 'تست سرعت رو متوقف می‌کنه';
+
+  @override
+  String get spokenRefresh => 'تازه‌سازی';
+
+  @override
+  String get spokenAdd => 'افزودن';
+
+  @override
+  String spokenRemove(String name) {
+    return 'حذف $name';
+  }
+
+  @override
+  String get spokenShowPassword => 'نمایش رمز عبور';
+
+  @override
+  String get spokenHidePassword => 'پنهان کردن رمز عبور';
+
+  @override
+  String get spokenNextStory => 'استوری بعدی';
+
+  @override
+  String get spokenPreviousStory => 'استوری قبلی';
+
+  @override
+  String get spokenAd => 'تبلیغ';
+
+  @override
+  String get spokenCopies => 'کپیش می‌کنه';
+
+  @override
+  String get spokenCopied => 'کپی شد';
 }

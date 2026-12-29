@@ -87,7 +87,7 @@ void main() {
         'It stopped connecting',
         form: const ChatForm(topic: 'connection', details: {'network': 'mci'}),
       );
-      await api.openTicket(3, waits: true);
+      await api.openTicket(3, settings: 'Kill switch: on', waits: true);
       await api.openTicket(3);
 
       final [question, ticket, older] = server.requests;
@@ -95,7 +95,11 @@ void main() {
         'topic': 'connection',
         'details': {'network': 'mci'},
       });
-      expect(ticket.data, {'messageId': 3, 'waits': true});
+      expect(ticket.data, {
+        'messageId': 3,
+        'settings': 'Kill switch: on',
+        'waits': true,
+      });
       expect(older.data, {'messageId': 3});
     },
   );

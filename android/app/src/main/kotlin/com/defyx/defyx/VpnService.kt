@@ -72,6 +72,7 @@ class DefyxVpnService : VpnService() {
 
     // How the user last had the tunnel opened, to open it so again.
     @Volatile private var split = SplitTunnel()
+    private val end = ServiceEnd()
 
     private val notification by lazy { VpnNotification(this) }
     private val follower =
@@ -130,7 +131,7 @@ class DefyxVpnService : VpnService() {
             notifyVpnStatus("disconnected")
         }
         super.onDestroy()
-        log("VPN Service Destroyed")
+        log(end.message)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -172,6 +173,7 @@ class DefyxVpnService : VpnService() {
         Log.d(TAG, "startVpn called")
         var previous: ParcelFileDescriptor? = null
         try {
+            end.opening()
             notifyVpnStatus("connecting")
             // Opened again, the service is in the foreground already. Android
             // can refuse to put it there while the app is closed.
@@ -182,7 +184,7 @@ class DefyxVpnService : VpnService() {
                 failTunnel()
                 return false
             }
-            logPrivateDns()
+            PrivateDns.warning(this)?.let(::log)
 
             val builder =
                     Builder()
@@ -272,20 +274,13 @@ class DefyxVpnService : VpnService() {
         return stopped == true
     }
 
-    // A Private DNS hostname makes Android send all DNS to that server through
-    // the VPN. Servers that only accept local addresses then fail, so the
-    // setting is logged to explain such reports.
-    private fun logPrivateDns() {
-        val server = PrivateDns.host(this) ?: return
-        log("Private DNS is set to $server, DNS of other apps goes to it through the VPN")
-    }
-
     /**
      * Closes the tunnel, then stops the core. [onDone] runs once the
      * interface is gone and the core has stopped or [CORE_STOP_TIMEOUT_MS]
-     * passed, with whether the core stopped in time.
+     * passed, with whether the core stopped in time. [byApp]: see [ServiceEnd].
      */
-    fun stopVpn(onDone: (Boolean) -> Unit = {}) {
+    fun stopVpn(byApp: Boolean = false, onDone: (Boolean) -> Unit = {}) {
+        if (byApp) end.appAsked()
         scope.launch {
             val stopped =
                     lifecycle.withLock {

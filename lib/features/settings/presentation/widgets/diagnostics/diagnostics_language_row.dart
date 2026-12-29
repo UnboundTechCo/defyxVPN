@@ -77,12 +77,14 @@ class _DiagnosticsLanguageRowState
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          GestureDetector(
-            onTap: _toggleLanguageMenu,
-            behavior: HitTestBehavior.opaque,
-            child: Text(
-              l10n.language.toUpperCase(),
-              style: diagnosticsLabelStyle(),
+          ExcludeSemantics(
+            child: GestureDetector(
+              onTap: _toggleLanguageMenu,
+              behavior: HitTestBehavior.opaque,
+              child: Text(
+                l10n.language.toUpperCase(),
+                style: diagnosticsLabelStyle(),
+              ),
             ),
           ),
           MenuAnchor(
@@ -143,13 +145,16 @@ class _DiagnosticsLanguageRowState
             ],
             builder: (context, controller, child) {
               // First control in the dialog, so it gets focus on TV.
-              return TvFocusable(
-                focusNode: _languageTriggerFocusNode,
-                autofocus: TvSupport.isTv,
-                onTap: _toggleLanguageMenu,
-                borderRadius: BorderRadius.circular(6.r),
-                ringOutset: 4,
-                child: child!,
+              return Semantics(
+                label: l10n.language,
+                child: TvFocusable(
+                  focusNode: _languageTriggerFocusNode,
+                  autofocus: TvSupport.isTv,
+                  onTap: _toggleLanguageMenu,
+                  borderRadius: BorderRadius.circular(6.r),
+                  ringOutset: 4,
+                  child: child!,
+                ),
               );
             },
             child: Text(

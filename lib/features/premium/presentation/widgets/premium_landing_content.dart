@@ -41,10 +41,11 @@ class PremiumLandingContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final features = [
+      l10n.premiumFeatureFewerDrops,
       l10n.premiumFeatureDedicatedServers,
-      l10n.premiumFeatureAdFree,
       l10n.premiumFeatureChooseLocation,
-      l10n.premiumFeatureHigherSpeeds,
+      l10n.premiumFeatureSeveralDevices,
+      l10n.premiumFeatureAdFree,
       if (AppFeatures.assistant) ...[
         l10n.premiumFeatureAiAssistant,
         l10n.premiumFeatureSupportTickets,
@@ -78,6 +79,7 @@ class PremiumLandingContent extends StatelessWidget {
                 cacheHeight: decodeHeight(
                   256.h * MediaQuery.devicePixelRatioOf(context),
                 ),
+                excludeFromSemantics: true,
               ),
             ),
           ),

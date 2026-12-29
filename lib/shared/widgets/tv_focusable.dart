@@ -22,6 +22,9 @@ import 'package:defyx_vpn/shared/widgets/select_press_tracker.dart';
 /// * Touch goes through a [GestureDetector]. Set [handleTaps] to false when
 ///   the child already handles taps itself (e.g. an [InkWell] for its ripple);
 ///   such a child should not take focus (`canRequestFocus: false`).
+/// * A screen reader calls it a button. An icon needs a `Semantics(label:)`
+///   around it for its name; don't set `button` there again, as two buttons
+///   don't merge into one.
 class TvFocusable extends StatefulWidget {
   const TvFocusable({
     super.key,
@@ -178,7 +181,11 @@ class _TvFocusableState extends State<TvFocusable> {
         cursor: widget.enabled && widget.onTap != null
             ? SystemMouseCursors.click
             : MouseCursor.defer,
-        child: result,
+        child: Semantics(
+          button: widget.onTap != null,
+          enabled: widget.enabled || widget.onTap == null ? null : false,
+          child: result,
+        ),
       ),
     );
   }

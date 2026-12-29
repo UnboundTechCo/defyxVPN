@@ -4,15 +4,18 @@ import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// Explains the server jump, with its button (a spinner while jumping).
+/// Explains the server jump, with its button (a spinner while jumping), or
+/// says that there is no other server to jump to.
 class MarketplaceJumpCard extends StatelessWidget {
   const MarketplaceJumpCard({
     super.key,
     required this.isJumping,
+    required this.canJump,
     required this.onJump,
   });
 
   final bool isJumping;
+  final bool canJump;
   final VoidCallback onJump;
 
   @override
@@ -39,7 +42,9 @@ class MarketplaceJumpCard extends StatelessWidget {
           SizedBox(width: 16.w),
           Expanded(
             child: Text(
-              l10n.marketplaceInfoJumpDescription,
+              canJump
+                  ? l10n.marketplaceInfoJumpDescription
+                  : l10n.marketplaceInfoJumpNoServer,
               style: TextStyle(
                 fontSize: 14.sp,
                 fontFamily: AppTheme.fontFamily,
@@ -62,7 +67,7 @@ class MarketplaceJumpCard extends StatelessWidget {
     return SizedBox(
       height: 41.h,
       child: TextButton(
-        onPressed: isJumping ? null : onJump,
+        onPressed: isJumping || !canJump ? null : onJump,
         style: TextButton.styleFrom(
           minimumSize: Size(60.w, 41.h),
           padding: EdgeInsets.symmetric(horizontal: 10.w),
@@ -88,7 +93,9 @@ class MarketplaceJumpCard extends StatelessWidget {
                   fontSize: 14.sp,
                   fontFamily: AppTheme.fontFamily,
                   fontWeight: FontWeight.w500,
-                  color: foregroundColor,
+                  color: canJump
+                      ? foregroundColor
+                      : foregroundColor.withValues(alpha: 0.4),
                 ),
               ),
       ),

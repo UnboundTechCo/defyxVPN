@@ -1,7 +1,6 @@
 import 'package:defyx_vpn/features/settings/presentation/widgets/diagnostics/diagnostics_rows.dart';
 import 'package:defyx_vpn/features/support/application/assistant_preferences_provider.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/shared/widgets/labeled_switch.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -33,21 +32,18 @@ class DiagnosticsAssistantRows extends ConsumerWidget {
             ),
           ),
         ),
-        LabeledSwitch(
+        DiagnosticsSwitchRow(
           key: const ValueKey('settings-share-details'),
           label: l10n.assistantShareDetails,
           value: preferences.shareDetails,
           onChanged: notifier.setShareDetails,
-          style: diagnosticsLabelStyle(),
-          followLocale: true,
         ),
-        LabeledSwitch(
+        const DiagnosticsRowGap(),
+        DiagnosticsSwitchRow(
           key: const ValueKey('settings-help-improve'),
           label: l10n.assistantHelpImprove,
           value: preferences.training,
           onChanged: notifier.setTraining,
-          style: diagnosticsLabelStyle(),
-          followLocale: true,
         ),
       ],
     );

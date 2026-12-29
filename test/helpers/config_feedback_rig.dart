@@ -5,7 +5,9 @@ import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/features/connection_methods/application/group_provider.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_rating_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
+import 'package:defyx_vpn/features/vpn/domain/vpn_ports.dart';
 import 'package:defyx_vpn/features/vpn/presentation/config_feedback_host.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/widgets/toast_util.dart';
@@ -19,6 +21,17 @@ import 'package:toastification/toastification.dart';
 
 import 'fake_secure_storage.dart';
 import 'recorded_analytics.dart';
+
+/// Notes what the core would be told.
+class RecordedRating implements ConnectionRatingPort {
+  final ratings = <bool>[];
+
+  @override
+  Future<bool> rateConnection({required bool good}) async {
+    ratings.add(good);
+    return true;
+  }
+}
 
 class FakeConnection extends ConnectionStateNotifier {
   @override
@@ -43,6 +56,7 @@ Future<ProviderContainer> pumpConfigFeedback(
   WidgetTester tester, {
   Map<String, Object> method = const {'label': 'Warp', 'enabled': true},
   RecordedAnalytics? analytics,
+  RecordedRating? rating,
   ValueNotifier<bool>? hostShown,
   ValueNotifier<bool>? adShowing,
 }) async {
@@ -60,6 +74,9 @@ Future<ProviderContainer> pumpConfigFeedback(
     overrides: [
       connectionStateProvider.overrideWith(FakeConnection.new),
       secureStorageProvider.overrideWithValue(storage),
+      connectionRatingPortProvider.overrideWithValue(
+        rating ?? RecordedRating(),
+      ),
     ],
   );
   addTearDown(container.dispose);
