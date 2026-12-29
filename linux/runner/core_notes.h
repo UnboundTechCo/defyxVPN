@@ -1,8 +1,9 @@
 #pragma once
 
 namespace defyx_core {
-// Finds the core library's export for a network change, or forgets it for
-// nullptr. It isn't required: a library without it learns of a change at the
-// next connect.
-void LoadNetwork(void* library);
+// Finds the core library's exports for a network change and a rating, or
+// forgets them for nullptr. Neither is required: a library without the first
+// learns of a change at the next connect, one without the second takes no
+// ratings.
+void LoadNotes(void* library);
 } // namespace defyx_core

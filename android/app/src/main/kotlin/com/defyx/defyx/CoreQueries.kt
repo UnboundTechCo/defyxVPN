@@ -9,8 +9,9 @@ import kotlinx.coroutines.withContext
 
 /**
  * The core's answers about the connection for the Flutter side: the exit
- * country and the security report. Each is asked off the main thread and
- * answered on it; a failure gives its "don't know" answer.
+ * country, the security report, and whether it took the user's rating. Each
+ * is asked off the main thread and answered on it; a failure gives its
+ * "don't know" answer.
  */
 internal object CoreQueries {
     /** The security report with nothing measured. */
@@ -24,7 +25,10 @@ internal object CoreQueries {
     fun getSecurityReport(result: MethodChannel.Result) =
         answer(result, UNMEASURED_REPORT) { Android.securityReport() }
 
-    private fun answer(result: MethodChannel.Result, fallback: String, query: () -> String) {
+    fun rateConnection(good: Boolean, result: MethodChannel.Result) =
+        answer(result, false) { CoreRating.rate(good) }
+
+    private fun <T> answer(result: MethodChannel.Result, fallback: T, query: () -> T) {
         CoroutineScope(Dispatchers.IO).launch {
             val answer = try {
                 query()

@@ -13,7 +13,7 @@ What is wrong or unfinished in this repository, the most urgent first. Last comp
 | [Android's always-on VPN doesn't connect after a restart](#androids-always-on-vpn-doesnt-connect-after-a-restart) | Next | the owner decides |
 | [The Windows installer isn't signed](#the-windows-installer-isnt-signed) | Next | the owner |
 | [GitHub still offers 6.6.2](#github-still-offers-662) | Next | the owner |
-| [Like and Dislike don't help the next connection](#like-and-dislike-dont-help-the-next-connection) | Next | the owner decides |
+| [Like and Dislike don't reach the core on iPhone and Mac](#like-and-dislike-dont-reach-the-core-on-iphone-and-mac) | Next | anyone, after the next core |
 | [Nobody gets the Snap](#nobody-gets-the-snap) | Later | the owner |
 | [The speed test shows no ads](#the-speed-test-shows-no-ads) | Later | the owner decides |
 | [Pull requests from outside wait without an answer](#pull-requests-from-outside-wait-without-an-answer) | Later | a maintainer |
@@ -44,13 +44,13 @@ Google Play and the Microsoft Store have 6.9.2. On GitHub the latest release is 
 - **Fix:** Promote a 6.9 release to GitHub. The owner decides when.
 - **Done when:** the latest release on GitHub is the version in the stores.
 
-### Like and Dislike don't help the next connection
+### Like and Dislike don't reach the core on iPhone and Mac
 
-After connecting, the app asks *How was your connection quality?* The answer goes only into our statistics, and only from people who share them. So somebody who disliked a connection can get the same one again next time.
+After connecting, the app asks *How was your connection quality?* and hands the answer to the core, so that it chooses better the next time. The core in today's builds can't take it yet. With a newer one it works by itself on Android, Windows and Linux; iPhone and Mac need a call of their own, which only builds with that newer core.
 
-- **Where:** `lib/features/vpn/presentation/config_feedback_host.dart`.
-- **Fix:** Hand the answer to the core as well, once the core takes one. It stays on the device.
-- **Done when:** after a Dislike, the next connection on the same network tries something else first.
+- **Where:** `TunnelCommands.swift` and `VPNPlugin.swift`, for iOS and for macOS.
+- **Fix:** Once `.github/dxcore.lock` names a core that has `RateConnection`, pass the channel method `rateConnection` on to it, as `CoreMoves.swift` does for *Next*. Android's `CoreRating.kt` can then call it directly instead of by name.
+- **Done when:** after a Dislike, the next connection on the same network tries something else first, on every system.
 
 ### Nobody gets the Snap
 

@@ -278,6 +278,8 @@ class MainActivity : FlutterActivity() {
                 "stopVPN" -> stopVPN(result)
                 "nextStep", "previousStep", "nextConfig", "previousConfig" ->
                     CoreMoves.move(call.method, result)
+                "rateConnection" ->
+                    CoreQueries.rateConnection(call.argument<String>("good") == "true", result)
                 "getInstalledApps" -> getInstalledApps(result)
                 "getAppIcon" -> getAppIcon(call.argument<String>("packageName"), result)
                 "grantVpnPermission" -> grantVpnPermission(result)
@@ -293,11 +295,9 @@ class MainActivity : FlutterActivity() {
                 "login" -> login(call.arguments as? Map<String, Any>, result)
                 "loginByCode" -> loginByCode(call.arguments as? Map<String, Any>, result)
                 "getPrivateDnsHost" -> result.success(PrivateDns.host(this) ?: "")
-                "getSigningCertificates" -> {
-                    // A binder call: off the main thread.
-                    val certificates = withContext(Dispatchers.IO) { signingCertificates() }
-                    result.success(certificates)
-                }
+                // A binder call: off the main thread.
+                "getSigningCertificates" ->
+                    result.success(withContext(Dispatchers.IO) { signingCertificates() })
                 "openNetworkSettings" -> result.success(PrivateDns.openSettings(this))
                 "takeTileAction" -> {
                     result.success(pendingTileAction)

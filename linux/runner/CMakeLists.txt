@@ -12,7 +12,7 @@ add_executable(${BINARY_NAME}
   "window_position.cpp"
   "core_data_dir.cpp"
   "core_moves.cpp"
-  "core_network.cpp"
+  "core_notes.cpp"
   "defyx_core.cpp"
   "proxy_manager.cpp"
   "settings_manager.cpp"

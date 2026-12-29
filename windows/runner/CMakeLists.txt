@@ -14,6 +14,7 @@ add_executable(${BINARY_NAME} WIN32
   "core_moves.cpp"
   "registry_manager.cpp"
   "vpn_channel_handler.cpp"
+  "vpn_channel_handler_core.cpp"
   "vpn_channel_handler_tray.cpp"
   "main.cpp"
   "utils.cpp"
