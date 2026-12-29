@@ -50,17 +50,20 @@ class PremiumScreen extends ConsumerWidget {
                 title: AppLocalizations.of(context).premiumTitle,
                 // The nav bar is hidden here, so on TV focus starts on
                 // the back button.
-                leading: TvFocusable(
-                  onTap: () => _back(context),
-                  autofocus: TvSupport.isTv,
-                  behavior: HitTestBehavior.deferToChild,
-                  borderRadius: BorderRadius.circular(12.r),
-                  child: AppIcons.arrowLeft(
-                    width: 50.w,
-                    height: 50.h,
-                    colorFilter: const ColorFilter.mode(
-                      Color(0xFFFFC927),
-                      BlendMode.srcIn,
+                leading: Semantics(
+                  label: AppLocalizations.of(context).back,
+                  child: TvFocusable(
+                    onTap: () => _back(context),
+                    autofocus: TvSupport.isTv,
+                    behavior: HitTestBehavior.deferToChild,
+                    borderRadius: BorderRadius.circular(12.r),
+                    child: AppIcons.arrowLeft(
+                      width: 50.w,
+                      height: 50.h,
+                      colorFilter: const ColorFilter.mode(
+                        Color(0xFFFFC927),
+                        BlendMode.srcIn,
+                      ),
                     ),
                   ),
                 ),

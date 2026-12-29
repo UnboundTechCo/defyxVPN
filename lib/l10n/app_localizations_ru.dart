@@ -1653,4 +1653,99 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get crashLogRecovered => 'Ошибка ядра, приложение не закрылось';
+
+  @override
+  String get spokenDisconnecting => 'Отключение';
+
+  @override
+  String get spokenCoreDown => 'VPN не работает';
+
+  @override
+  String get spokenStopConnecting => 'Остановить подключение';
+
+  @override
+  String spokenConfigStep(int step, int total) {
+    return 'Конфиг $step из $total';
+  }
+
+  @override
+  String spokenConfigStepOnly(int step) {
+    return 'Конфиг $step';
+  }
+
+  @override
+  String spokenConnectedFor(int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours часа ',
+      many: '$hours часов ',
+      few: '$hours часа ',
+      one: '$hours час ',
+      zero: '',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes минуты',
+      many: '$minutes минут',
+      few: '$minutes минуты',
+      one: '$minutes минуту',
+    );
+    return 'Подключено уже $_temp0$_temp1';
+  }
+
+  @override
+  String spokenLocation(String country) {
+    return 'Местоположение: $country';
+  }
+
+  @override
+  String spokenPing(String ms) {
+    return 'Пинг в миллисекундах: $ms';
+  }
+
+  @override
+  String get spokenPingMeasuring => 'Измеряем пинг';
+
+  @override
+  String get spokenPingAgain => 'Измерить ещё раз';
+
+  @override
+  String get spokenStartSpeedTest => 'Начать тест скорости';
+
+  @override
+  String get spokenStopSpeedTest => 'Останавливает тест скорости';
+
+  @override
+  String get spokenRefresh => 'Обновить';
+
+  @override
+  String get spokenAdd => 'Добавить';
+
+  @override
+  String spokenRemove(String name) {
+    return 'Удалить $name';
+  }
+
+  @override
+  String get spokenShowPassword => 'Показать пароль';
+
+  @override
+  String get spokenHidePassword => 'Скрыть пароль';
+
+  @override
+  String get spokenNextStory => 'Следующая история';
+
+  @override
+  String get spokenPreviousStory => 'Предыдущая история';
+
+  @override
+  String get spokenAd => 'Реклама';
+
+  @override
+  String get spokenCopies => 'Скопировать';
+
+  @override
+  String get spokenCopied => 'Скопировано';
 }

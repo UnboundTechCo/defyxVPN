@@ -29,6 +29,7 @@ class RoundCloseButton extends StatelessWidget {
       button: true,
       label: AppLocalizations.of(context).close,
       excludeSemantics: true,
+      onTap: onTap,
       child: TvFocusable(
         onTap: onTap,
         autofocus: autofocus,

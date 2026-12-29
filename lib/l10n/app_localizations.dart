@@ -2981,6 +2981,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Core error, app kept running'**
   String get crashLogRecovered;
+
+  /// Screen readers: the VPN is disconnecting
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnecting'**
+  String get spokenDisconnecting;
+
+  /// Screen readers: the app's VPN part stopped working
+  ///
+  /// In en, this message translates to:
+  /// **'The VPN isn\'t working'**
+  String get spokenCoreDown;
+
+  /// Screen readers: name of the shield button while the app is trying to connect
+  ///
+  /// In en, this message translates to:
+  /// **'Stop connecting'**
+  String get spokenStopConnecting;
+
+  /// Screen readers: which config is being tried, out of how many
+  ///
+  /// In en, this message translates to:
+  /// **'Config {step} of {total}'**
+  String spokenConfigStep(int step, int total);
+
+  /// Screen readers: which config is being tried, when there is no telling how many there are
+  ///
+  /// In en, this message translates to:
+  /// **'Config {step}'**
+  String spokenConfigStepOnly(int step);
+
+  /// Screen readers: how long the VPN has been connected
+  ///
+  /// In en, this message translates to:
+  /// **'Connected for {hours, plural, =0{} =1{1 hour and } other{{hours} hours and }}{minutes, plural, =1{1 minute} other{{minutes} minutes}}'**
+  String spokenConnectedFor(int hours, int minutes);
+
+  /// Screen readers: the country the flag on the home screen shows
+  ///
+  /// In en, this message translates to:
+  /// **'Location: {country}'**
+  String spokenLocation(String country);
+
+  /// Screen readers: the ping on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'Ping: {ms} milliseconds'**
+  String spokenPing(String ms);
+
+  /// Screen readers: the ping on the home screen while it is measured
+  ///
+  /// In en, this message translates to:
+  /// **'Measuring the ping'**
+  String get spokenPingMeasuring;
+
+  /// Screen readers: what pressing the ping does
+  ///
+  /// In en, this message translates to:
+  /// **'Measures it again'**
+  String get spokenPingAgain;
+
+  /// Screen readers: name of the speed test's start button
+  ///
+  /// In en, this message translates to:
+  /// **'Start the speed test'**
+  String get spokenStartSpeedTest;
+
+  /// Screen readers: what pressing the speed gauge does while a test runs
+  ///
+  /// In en, this message translates to:
+  /// **'Stops the speed test'**
+  String get spokenStopSpeedTest;
+
+  /// Screen readers: name of a button with only a refresh icon
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get spokenRefresh;
+
+  /// Screen readers: name of a button with only a plus icon
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get spokenAdd;
+
+  /// Screen readers: name of the × button beside an entry
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String spokenRemove(String name);
+
+  /// Screen readers: name of the eye button in a password field
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get spokenShowPassword;
+
+  /// Screen readers: name of the eye button in a password field that shows the password
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get spokenHidePassword;
+
+  /// Screen readers: pressing a story opens the next one
+  ///
+  /// In en, this message translates to:
+  /// **'Next story'**
+  String get spokenNextStory;
+
+  /// Screen readers: action on a story that opens the one before it
+  ///
+  /// In en, this message translates to:
+  /// **'Previous story'**
+  String get spokenPreviousStory;
+
+  /// Screen readers: the ad on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'Ad'**
+  String get spokenAd;
+
+  /// Screen readers: what pressing a link to copy does
+  ///
+  /// In en, this message translates to:
+  /// **'Copies it'**
+  String get spokenCopies;
+
+  /// Screen readers: said once the link is copied
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get spokenCopied;
 }
 
 class _AppLocalizationsDelegate

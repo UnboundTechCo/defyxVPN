@@ -1618,4 +1618,93 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get crashLogRecovered => 'خطای هسته، برنامه بسته نشد';
+
+  @override
+  String get spokenDisconnecting => 'درحال قطع اتصال';
+
+  @override
+  String get spokenCoreDown => 'وی‌پی‌ان کار نمی‌کنه';
+
+  @override
+  String get spokenStopConnecting => 'توقف اتصال';
+
+  @override
+  String spokenConfigStep(int step, int total) {
+    return 'کانفیگ $step از $total';
+  }
+
+  @override
+  String spokenConfigStepOnly(int step) {
+    return 'کانفیگ $step';
+  }
+
+  @override
+  String spokenConnectedFor(int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours ساعت و ',
+      zero: '',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes دقیقه',
+    );
+    return '$_temp0$_temp1 است که وصلی';
+  }
+
+  @override
+  String spokenLocation(String country) {
+    return 'موقعیت: $country';
+  }
+
+  @override
+  String spokenPing(String ms) {
+    return 'پینگ: $ms میلی‌ثانیه';
+  }
+
+  @override
+  String get spokenPingMeasuring => 'درحال اندازه‌گیری پینگ';
+
+  @override
+  String get spokenPingAgain => 'دوباره اندازه می‌گیره';
+
+  @override
+  String get spokenStartSpeedTest => 'شروع تست سرعت';
+
+  @override
+  String get spokenStopSpeedTest => 'تست سرعت رو متوقف می‌کنه';
+
+  @override
+  String get spokenRefresh => 'تازه‌سازی';
+
+  @override
+  String get spokenAdd => 'افزودن';
+
+  @override
+  String spokenRemove(String name) {
+    return 'حذف $name';
+  }
+
+  @override
+  String get spokenShowPassword => 'نمایش رمز عبور';
+
+  @override
+  String get spokenHidePassword => 'پنهان کردن رمز عبور';
+
+  @override
+  String get spokenNextStory => 'استوری بعدی';
+
+  @override
+  String get spokenPreviousStory => 'استوری قبلی';
+
+  @override
+  String get spokenAd => 'تبلیغ';
+
+  @override
+  String get spokenCopies => 'کپیش می‌کنه';
+
+  @override
+  String get spokenCopied => 'کپی شد';
 }

@@ -1,6 +1,6 @@
 # Plan
 
-What is wrong or unfinished in this repository, the most urgent first. Last compared with the code on 28 December 2026.
+What is wrong or unfinished in this repository, the most urgent first. Last compared with the code on 29 December 2026.
 
 **Keep it true.** You found a problem and don't fix it now: add it. You fixed one: delete it in the same commit. Then pass this page on to the central docs (`UnboundTechCo/docs`), as [AGENTS.md](../AGENTS.md) says.
 
@@ -15,6 +15,7 @@ What is wrong or unfinished in this repository, the most urgent first. Last comp
 | [GitHub still offers 6.6.2](#github-still-offers-662) | Next | the owner |
 | [Like and Dislike don't reach the core on iPhone and Mac](#like-and-dislike-dont-reach-the-core-on-iphone-and-mac) | Next | anyone, after the next core |
 | [Nobody gets the Snap](#nobody-gets-the-snap) | Later | the owner |
+| [The app ignores the phone's larger text](#the-app-ignores-the-phones-larger-text) | Later | anyone |
 | [The speed test shows no ads](#the-speed-test-shows-no-ads) | Later | the owner decides |
 | [Pull requests from outside wait without an answer](#pull-requests-from-outside-wait-without-an-answer) | Later | a maintainer |
 
@@ -59,6 +60,14 @@ The Snap is built, but not uploaded: the pipeline has no login for the Snap Stor
 - **Where:** `.github/workflows/snap-store.yml`, [ENV_AND_SECRETS.md](ENV_AND_SECRETS.md).
 - **Fix:** Create the login as that document says and save it as `SNAPCRAFT_STORE_CREDENTIALS`.
 - **Done when:** a pre-release shows up in the Snap Store.
+
+### The app ignores the phone's larger text
+
+People who see badly set a larger text size on their phone. Every page of the app stays at the normal size, because the app turns that setting off for all of them. VoiceOver and TalkBack work since [#88](https://github.com/UnboundTechCo/defyxVPN/issues/88).
+
+- **Where:** `TextScaler.linear(1.0)` in `lib/app/app_frame.dart`.
+- **Fix:** Let the text grow to a limit, 1.3 times to begin with, and make room for it on the pages where it doesn't fit: many have fixed heights.
+- **Done when:** with the phone's text at its largest, the app's text is larger too and nothing is cut off.
 
 ### The speed test shows no ads
 

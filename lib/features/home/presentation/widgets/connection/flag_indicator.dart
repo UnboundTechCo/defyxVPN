@@ -5,6 +5,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
+import 'package:defyx_vpn/features/settings/domain/country_names.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/widgets/shimmer.dart';
 
 class FlagIndicator extends ConsumerWidget {
@@ -12,15 +14,21 @@ class FlagIndicator extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final flagAsync = ref.watch(flagProvider);
     return flagAsync.when(
       data: (flag) {
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(6.r),
-          child: SvgPicture.asset(
-            'assets/flags/$flag.svg',
-            height: 30.h,
-            fit: BoxFit.fitHeight,
+        final country = CountryNames.of(flag, l10n.localeName);
+        return Semantics(
+          label: country == null ? null : l10n.spokenLocation(country),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(6.r),
+            child: SvgPicture.asset(
+              'assets/flags/$flag.svg',
+              height: 30.h,
+              fit: BoxFit.fitHeight,
+              excludeFromSemantics: true,
+            ),
           ),
         );
       },
@@ -41,6 +49,11 @@ class FlagIndicator extends ConsumerWidget {
   }
 
   Widget _errorFlag() {
-    return SvgPicture.asset('assets/flags/xx.svg', width: 40.w, height: 30.h);
+    return SvgPicture.asset(
+      'assets/flags/xx.svg',
+      width: 40.w,
+      height: 30.h,
+      excludeFromSemantics: true,
+    );
   }
 }

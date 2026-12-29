@@ -86,16 +86,19 @@ class DiagnosticsLinkRow extends StatelessWidget {
     return TvFocusRing(
       borderRadius: BorderRadius.circular(6.r),
       ringOutset: 4,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 6.h),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(label.toUpperCase(), style: diagnosticsLabelStyle()),
-              Icon(Icons.chevron_right, size: 20.sp, color: Colors.grey[400]),
-            ],
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: 6.h),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(label.toUpperCase(), style: diagnosticsLabelStyle()),
+                Icon(Icons.chevron_right, size: 20.sp, color: Colors.grey[400]),
+              ],
+            ),
           ),
         ),
       ),

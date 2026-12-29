@@ -2403,5 +2403,129 @@
   "crashLogRecovered": "Core error, app kept running",
   "@crashLogRecovered": {
     "description": "Crash Logs dialog: heading of an error the VPN core recovered from without ending the app"
+  },
+  "spokenDisconnecting": "Disconnecting",
+  "@spokenDisconnecting": {
+    "description": "Screen readers: the VPN is disconnecting"
+  },
+  "spokenCoreDown": "The VPN isn't working",
+  "@spokenCoreDown": {
+    "description": "Screen readers: the app's VPN part stopped working"
+  },
+  "spokenStopConnecting": "Stop connecting",
+  "@spokenStopConnecting": {
+    "description": "Screen readers: name of the shield button while the app is trying to connect"
+  },
+  "spokenConfigStep": "Config {step} of {total}",
+  "@spokenConfigStep": {
+    "description": "Screen readers: which config is being tried, out of how many",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "spokenConfigStepOnly": "Config {step}",
+  "@spokenConfigStepOnly": {
+    "description": "Screen readers: which config is being tried, when there is no telling how many there are",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "spokenConnectedFor": "Connected for {hours, plural, =0{} =1{1 hour and } other{{hours} hours and }}{minutes, plural, =1{1 minute} other{{minutes} minutes}}",
+  "@spokenConnectedFor": {
+    "description": "Screen readers: how long the VPN has been connected",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "spokenLocation": "Location: {country}",
+  "@spokenLocation": {
+    "description": "Screen readers: the country the flag on the home screen shows",
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "spokenPing": "Ping: {ms} milliseconds",
+  "@spokenPing": {
+    "description": "Screen readers: the ping on the home screen",
+    "placeholders": {
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "spokenPingMeasuring": "Measuring the ping",
+  "@spokenPingMeasuring": {
+    "description": "Screen readers: the ping on the home screen while it is measured"
+  },
+  "spokenPingAgain": "Measures it again",
+  "@spokenPingAgain": {
+    "description": "Screen readers: what pressing the ping does"
+  },
+  "spokenStartSpeedTest": "Start the speed test",
+  "@spokenStartSpeedTest": {
+    "description": "Screen readers: name of the speed test's start button"
+  },
+  "spokenStopSpeedTest": "Stops the speed test",
+  "@spokenStopSpeedTest": {
+    "description": "Screen readers: what pressing the speed gauge does while a test runs"
+  },
+  "spokenRefresh": "Refresh",
+  "@spokenRefresh": {
+    "description": "Screen readers: name of a button with only a refresh icon"
+  },
+  "spokenAdd": "Add",
+  "@spokenAdd": {
+    "description": "Screen readers: name of a button with only a plus icon"
+  },
+  "spokenRemove": "Remove {name}",
+  "@spokenRemove": {
+    "description": "Screen readers: name of the × button beside an entry",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "spokenShowPassword": "Show password",
+  "@spokenShowPassword": {
+    "description": "Screen readers: name of the eye button in a password field"
+  },
+  "spokenHidePassword": "Hide password",
+  "@spokenHidePassword": {
+    "description": "Screen readers: name of the eye button in a password field that shows the password"
+  },
+  "spokenNextStory": "Next story",
+  "@spokenNextStory": {
+    "description": "Screen readers: pressing a story opens the next one"
+  },
+  "spokenPreviousStory": "Previous story",
+  "@spokenPreviousStory": {
+    "description": "Screen readers: action on a story that opens the one before it"
+  },
+  "spokenAd": "Ad",
+  "@spokenAd": {
+    "description": "Screen readers: the ad on the home screen"
+  },
+  "spokenCopies": "Copies it",
+  "@spokenCopies": {
+    "description": "Screen readers: what pressing a link to copy does"
+  },
+  "spokenCopied": "Copied",
+  "@spokenCopied": {
+    "description": "Screen readers: said once the link is copied"
   }
 }

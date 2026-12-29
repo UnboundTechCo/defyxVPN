@@ -3,6 +3,7 @@ import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focus_ring.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 
 const Color _accentColor = Color(0xFFFFC927);
 const double _backIconSize = 38;
@@ -35,28 +36,35 @@ class SplitTunnelHeader extends StatelessWidget {
           ),
           child: TvFocusRing(
             shape: BoxShape.circle,
-            child: InkWell(
-              onTap: onBack,
-              autofocus: TvSupport.isTv,
-              customBorder: const CircleBorder(),
-              child: Padding(
-                padding: EdgeInsets.all(_backTapPadding.r),
-                child: Icon(
-                  Icons.chevron_left,
-                  size: _backIconSize.sp,
-                  color: _accentColor,
+            child: Semantics(
+              button: true,
+              label: AppLocalizations.of(context).back,
+              child: InkWell(
+                onTap: onBack,
+                autofocus: TvSupport.isTv,
+                customBorder: const CircleBorder(),
+                child: Padding(
+                  padding: EdgeInsets.all(_backTapPadding.r),
+                  child: Icon(
+                    Icons.chevron_left,
+                    size: _backIconSize.sp,
+                    color: _accentColor,
+                  ),
                 ),
               ),
             ),
           ),
         ),
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: AppTheme.statusHeadlineFontSize.sp,
-            fontFamily: AppTheme.fontFamily,
-            fontWeight: FontWeight.w400,
-            color: Colors.white,
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: TextStyle(
+              fontSize: AppTheme.statusHeadlineFontSize.sp,
+              fontFamily: AppTheme.fontFamily,
+              fontWeight: FontWeight.w400,
+              color: Colors.white,
+            ),
           ),
         ),
       ],

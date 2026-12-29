@@ -94,7 +94,6 @@ class InsightsLabel extends StatelessWidget {
           onTap: onInfo,
           borderRadius: BorderRadius.circular(6.r),
           child: Semantics(
-            button: true,
             label: AppLocalizations.of(context).insightsAboutPart(text),
             excludeSemantics: true,
             child: Padding(

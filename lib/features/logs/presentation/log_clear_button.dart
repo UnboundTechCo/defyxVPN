@@ -14,24 +14,27 @@ class LogClearButton extends StatelessWidget {
     return TvFocusRing(
       borderRadius: BorderRadius.circular(4.r),
       ringOutset: 2,
-      child: InkWell(
-        onTap: onClear,
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-          decoration: BoxDecoration(
-            color: Colors.grey[300],
-            borderRadius: BorderRadius.circular(4.r),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.clear_all, color: Colors.grey[700], size: 14.sp),
-              SizedBox(width: 4.w),
-              Text(
-                AppLocalizations.of(context).clear,
-                style: TextStyle(color: Colors.grey[700], fontSize: 10.sp),
-              ),
-            ],
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          onTap: onClear,
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+            decoration: BoxDecoration(
+              color: Colors.grey[300],
+              borderRadius: BorderRadius.circular(4.r),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.clear_all, color: Colors.grey[700], size: 14.sp),
+                SizedBox(width: 4.w),
+                Text(
+                  AppLocalizations.of(context).clear,
+                  style: TextStyle(color: Colors.grey[700], fontSize: 10.sp),
+                ),
+              ],
+            ),
           ),
         ),
       ),

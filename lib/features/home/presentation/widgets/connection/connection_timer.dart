@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:defyx_vpn/core/theme/app_theme.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -46,9 +47,14 @@ class _ConnectionTimerState extends State<ConnectionTimer> {
 
   @override
   Widget build(BuildContext context) {
-    final elapsed = DateTime.now().difference(widget.connectedAt);
+    final since = DateTime.now().difference(widget.connectedAt);
+    final elapsed = since.isNegative ? Duration.zero : since;
     return Text(
-      formatElapsed(elapsed.isNegative ? 0 : elapsed.inSeconds),
+      formatElapsed(elapsed.inSeconds),
+      // In minutes: a text that changes each second is never read to its end.
+      semanticsLabel: AppLocalizations.of(
+        context,
+      ).spokenConnectedFor(elapsed.inHours, elapsed.inMinutes % 60),
       style: TextStyle(
         color: Colors.white,
         fontSize: 16.sp,

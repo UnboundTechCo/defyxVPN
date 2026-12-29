@@ -10,31 +10,34 @@ class IntroLinkItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => CustomWebViewScreen(url: url, title: title),
-          ),
-        );
-      },
-      borderRadius: BorderRadius.circular(8.r),
-      child: Container(
-        height: 56.h,
-        padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 15.w),
-        decoration: BoxDecoration(
-          border: Border.all(color: Colors.grey[300]!),
-          borderRadius: BorderRadius.circular(8.r),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              title,
-              style: TextStyle(fontSize: 14.sp, color: Colors.black),
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => CustomWebViewScreen(url: url, title: title),
             ),
-            Icon(Icons.chevron_right, size: 20.w, color: Colors.grey),
-          ],
+          );
+        },
+        borderRadius: BorderRadius.circular(8.r),
+        child: Container(
+          height: 56.h,
+          padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 15.w),
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey[300]!),
+            borderRadius: BorderRadius.circular(8.r),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                title,
+                style: TextStyle(fontSize: 14.sp, color: Colors.black),
+              ),
+              Icon(Icons.chevron_right, size: 20.w, color: Colors.grey),
+            ],
+          ),
         ),
       ),
     );

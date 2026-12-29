@@ -93,7 +93,6 @@ class _NavInfoButtonState extends ConsumerState<NavInfoButton> {
     final circle = ring ? ringSize * NavInfoButton.circleInRing : size;
     final l10n = AppLocalizations.of(context);
     return Semantics(
-      button: true,
       label: ring ? l10n.stories : l10n.quickMenu,
       child: _HoldDetector(
         onHold: _onHold,

@@ -30,6 +30,7 @@ class TintedSvg extends StatelessWidget {
     width: width,
     height: height,
     colorMapper: SvgTint(color),
+    excludeFromSemantics: true,
   );
 }
 

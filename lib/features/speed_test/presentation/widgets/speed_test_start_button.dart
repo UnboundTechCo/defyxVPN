@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:math' as math;
 import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 
 class SpeedTestStartButton extends StatefulWidget {
   final SpeedTestStep currentStep;
@@ -83,64 +84,67 @@ class _SpeedTestStartButtonState extends State<SpeedTestStartButton>
 
   @override
   Widget build(BuildContext context) {
-    return TvFocusable(
-      onTap: widget.onTap,
-      enabled: widget.isEnabled,
-      autofocus: widget.autofocus,
-      behavior: HitTestBehavior.deferToChild,
-      shape: BoxShape.circle,
-      child: Container(
-        width: 60.w,
-        height: 60.w,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.transparent,
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            if (widget.currentStep == SpeedTestStep.ready &&
-                widget.previousStep == null)
-              // Own layer: the pulse does not repaint the page around it.
-              RepaintBoundary(
-                child: AnimatedBuilder(
-                  animation: _animation,
-                  builder: (context, child) {
-                    return CustomPaint(
-                      size: Size(50.w, 50.w),
-                      painter: RadialLinesPainter(
-                        progress: _animation.value,
-                        color: Colors.white,
-                      ),
-                    );
-                  },
+    return Semantics(
+      label: AppLocalizations.of(context).spokenStartSpeedTest,
+      child: TvFocusable(
+        onTap: widget.onTap,
+        enabled: widget.isEnabled,
+        autofocus: widget.autofocus,
+        behavior: HitTestBehavior.deferToChild,
+        shape: BoxShape.circle,
+        child: Container(
+          width: 60.w,
+          height: 60.w,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.transparent,
+          ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              if (widget.currentStep == SpeedTestStep.ready &&
+                  widget.previousStep == null)
+                // Own layer: the pulse does not repaint the page around it.
+                RepaintBoundary(
+                  child: AnimatedBuilder(
+                    animation: _animation,
+                    builder: (context, child) {
+                      return CustomPaint(
+                        size: Size(50.w, 50.w),
+                        painter: RadialLinesPainter(
+                          progress: _animation.value,
+                          color: Colors.white,
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-            Positioned(
-              right: 15.h,
-              bottom:
-                  widget.currentStep == SpeedTestStep.ready &&
-                      widget.previousStep == null
-                  ? 15.h
-                  : 0,
-              child: Transform.rotate(
-                angle:
+              Positioned(
+                right: 15.h,
+                bottom:
                     widget.currentStep == SpeedTestStep.ready &&
                         widget.previousStep == null
-                    ? 15 / 3.14
+                    ? 15.h
                     : 0,
-                child: Icon(
-                  _getIcon(),
-                  color: Colors.white,
-                  size:
+                child: Transform.rotate(
+                  angle:
                       widget.currentStep == SpeedTestStep.ready &&
                           widget.previousStep == null
-                      ? 20.sp
-                      : 36.sp,
+                      ? 15 / 3.14
+                      : 0,
+                  child: Icon(
+                    _getIcon(),
+                    color: Colors.white,
+                    size:
+                        widget.currentStep == SpeedTestStep.ready &&
+                            widget.previousStep == null
+                        ? 20.sp
+                        : 36.sp,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

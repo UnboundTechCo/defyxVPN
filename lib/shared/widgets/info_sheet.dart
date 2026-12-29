@@ -64,15 +64,18 @@ class InfoSheetTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = Text(
-      text,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-      style: TextStyle(
-        fontSize: 18.sp,
-        fontFamily: AppTheme.fontFamily,
-        fontWeight: FontWeight.w700,
-        color: Colors.black,
+    final title = Semantics(
+      header: true,
+      child: Text(
+        text,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: 18.sp,
+          fontFamily: AppTheme.fontFamily,
+          fontWeight: FontWeight.w700,
+          color: Colors.black,
+        ),
       ),
     );
     if (leading == null) return title;

@@ -80,41 +80,48 @@ class _PremiumTabBarState extends State<PremiumTabBar> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          TvFocusable(
-            onTap: () => widget.onTabChanged(tab),
-            enabled: !isDisabled,
-            behavior: HitTestBehavior.deferToChild,
-            borderRadius: BorderRadius.circular(16.r),
-            child: AnimatedContainer(
-              duration: PremiumMotion.of(context, PremiumMotion.select),
-              curve: PremiumMotion.curve,
-              padding: EdgeInsets.all(12.w),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16.r),
-                color: isSelected
-                    ? const Color(0xFF21AD86)
-                    : const Color(0xFFEAEBEB),
-              ),
-              child: Center(
-                child: PremiumColor(
-                  color: isSelected ? Colors.white : Colors.black,
-                  builder: (_, color) => SvgPicture.asset(
-                    path,
-                    width: 24.w,
-                    height: 24.h,
-                    colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+          Semantics(
+            label: label,
+            selected: isSelected,
+            child: TvFocusable(
+              onTap: () => widget.onTabChanged(tab),
+              enabled: !isDisabled,
+              behavior: HitTestBehavior.deferToChild,
+              borderRadius: BorderRadius.circular(16.r),
+              child: AnimatedContainer(
+                duration: PremiumMotion.of(context, PremiumMotion.select),
+                curve: PremiumMotion.curve,
+                padding: EdgeInsets.all(12.w),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16.r),
+                  color: isSelected
+                      ? const Color(0xFF21AD86)
+                      : const Color(0xFFEAEBEB),
+                ),
+                child: Center(
+                  child: PremiumColor(
+                    color: isSelected ? Colors.white : Colors.black,
+                    builder: (_, color) => SvgPicture.asset(
+                      path,
+                      width: 24.w,
+                      height: 24.h,
+                      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+                      excludeFromSemantics: true,
+                    ),
                   ),
                 ),
               ),
             ),
           ),
           SizedBox(height: 9.h),
-          Text(
-            label,
-            style: TextStyle(
-              color: Colors.black,
-              fontSize: 10.sp,
-              fontWeight: FontWeight.w400,
+          ExcludeSemantics(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: Colors.black,
+                fontSize: 10.sp,
+                fontWeight: FontWeight.w400,
+              ),
             ),
           ),
         ],

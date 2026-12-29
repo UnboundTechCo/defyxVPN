@@ -59,7 +59,6 @@ class ShieldControl extends ConsumerWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(12.r),
           child: Semantics(
-            button: true,
             hint: connect ? l10n.insightsTapToConnect : null,
             child: SecurityShield(secure: secure),
           ),
