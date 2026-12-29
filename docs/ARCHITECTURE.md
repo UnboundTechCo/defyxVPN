@@ -130,7 +130,7 @@ Blind users hear the app through VoiceOver (iPhone, Mac) or TalkBack (Android). 
 - **Pictures that only decorate say nothing:** `excludeFromSemantics: true`.
 - **The connection state is said in plain words.** The headline ("is chilling", "powered up") is a joke in two halves, so the header says `spokenState` instead ("Connected"), and says it by itself each time it changes. The shield's name is what pressing it does (`spokenAction`), with the state as its value. Both are in `features/home/presentation/spoken_connection.dart`.
 - **Strings that are only heard** start with `spoken` in the `.arb` files.
-- **No gesture is the only way.** The rows of a list the user can sort have "Move up" and "Move down" in the screen reader's menu, a story has "Previous story".
+- **No gesture is the only way.** The rows of a list the user can sort have "Move up" and "Move down" in the screen reader's menu, a story has "Previous story", and the info button has "Quick Menu" while a story waits, which others open with a double click.
 
 `test/helpers/screen_reader.dart` reads a screen the way a screen reader does. `screen_reader_test.dart` walks through the whole app with it and fails on a control that has no name, can't be pressed, or is read as one with a heading.
 
