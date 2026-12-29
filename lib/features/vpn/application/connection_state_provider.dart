@@ -38,9 +38,13 @@ class ConnectionState {
   final ConnectionStatus status;
   final DateTime? connectedAt;
 
+  /// Whether the error is that no method connected; it can have other causes.
+  final bool everyMethodFailed;
+
   const ConnectionState({
     this.status = ConnectionStatus.disconnected,
     this.connectedAt,
+    this.everyMethodFailed = false,
   });
 }
 
@@ -156,7 +160,8 @@ class ConnectionStateNotifier extends Notifier<ConnectionState> {
 
   void setDisconnecting() => _setStatus(ConnectionStatus.disconnecting);
 
-  void setError() => _setStatus(ConnectionStatus.error);
+  void setError({bool everyMethodFailed = false}) =>
+      _setStatus(ConnectionStatus.error, everyMethodFailed: everyMethodFailed);
 
   void setNoInternet() => _setStatus(ConnectionStatus.noInternet);
 
@@ -166,8 +171,16 @@ class ConnectionStateNotifier extends Notifier<ConnectionState> {
     state = const ConnectionState(status: ConnectionStatus.coreDown);
   }
 
-  void _setStatus(ConnectionStatus status, {DateTime? connectedAt}) {
-    state = ConnectionState(status: status, connectedAt: connectedAt);
+  void _setStatus(
+    ConnectionStatus status, {
+    DateTime? connectedAt,
+    bool everyMethodFailed = false,
+  }) {
+    state = ConnectionState(
+      status: status,
+      connectedAt: connectedAt,
+      everyMethodFailed: everyMethodFailed,
+    );
     _saveState();
   }
 }

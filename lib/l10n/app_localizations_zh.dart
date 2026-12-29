@@ -1356,6 +1356,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get networkStatusOffline => '没有网络连接，请检查 Wi-Fi 或移动数据。';
 
   @override
+  String failedTryDeepScan(String deepScan) {
+    return '网络较弱？请在设置中打开“$deepScan”后重试。';
+  }
+
+  @override
+  String failedBuiltInOff(String reset) {
+    return '内置方式已全部关闭。请在设置中点击“$reset”重新开启。';
+  }
+
+  @override
   String get configFeedbackQuestion => '您的连接质量如何？';
 
   @override

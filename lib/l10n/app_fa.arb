@@ -423,6 +423,8 @@
   "assistantInLineFree": "سؤالای کاربرای پریمیوم زودتر جواب می‌گیرن.",
   "networkStatusCut": "اینترنت خارج الان قطعه، مشکل از گوشیت نیست",
   "networkStatusOffline": "اینترنتت وصل نیست، وای‌فای یا دیتات رو چک کن",
+  "failedTryDeepScan": "اینترنتت ضعیفه؟ «{deepScan}» رو توی ترجیحات روشن کن و دوباره وصل شو",
+  "failedBuiltInOff": "متدهای پیشفرض خاموشن. توی ترجیحات «{reset}» رو بزن تا روشن بشن",
   "configFeedbackQuestion": "کیفیت اتصالت چطور بود؟",
   "configFeedbackLike": "خوبه",
   "configFeedbackDislike": "خوب نیست",

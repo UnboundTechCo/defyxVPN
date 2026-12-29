@@ -1415,6 +1415,16 @@ class AppLocalizationsFa extends AppLocalizations {
       'اینترنتت وصل نیست، وای‌فای یا دیتات رو چک کن';
 
   @override
+  String failedTryDeepScan(String deepScan) {
+    return 'اینترنتت ضعیفه؟ «$deepScan» رو توی ترجیحات روشن کن و دوباره وصل شو';
+  }
+
+  @override
+  String failedBuiltInOff(String reset) {
+    return 'متدهای پیشفرض خاموشن. توی ترجیحات «$reset» رو بزن تا روشن بشن';
+  }
+
+  @override
   String get configFeedbackQuestion => 'کیفیت اتصالت چطور بود؟';
 
   @override

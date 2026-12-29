@@ -1440,6 +1440,16 @@ class AppLocalizationsRu extends AppLocalizations {
       'Нет интернета. Проверьте Wi-Fi или мобильные данные.';
 
   @override
+  String failedTryDeepScan(String deepScan) {
+    return 'Слабый интернет? Включите «$deepScan» в настройках.';
+  }
+
+  @override
+  String failedBuiltInOff(String reset) {
+    return 'Встроенные методы выключены. Нажмите «$reset» в настройках, чтобы включить их.';
+  }
+
+  @override
   String get configFeedbackQuestion => 'Как вам качество соединения?';
 
   @override

@@ -423,6 +423,8 @@
   "assistantInLineFree": "高级版用户的问题会优先回答。",
   "networkStatusCut": "目前境外网络已被切断，不是你设备的问题。",
   "networkStatusOffline": "没有网络连接，请检查 Wi-Fi 或移动数据。",
+  "failedTryDeepScan": "网络较弱？请在设置中打开“{deepScan}”后重试。",
+  "failedBuiltInOff": "内置方式已全部关闭。请在设置中点击“{reset}”重新开启。",
   "configFeedbackQuestion": "您的连接质量如何？",
   "configFeedbackLike": "喜欢",
   "configFeedbackDislike": "不喜欢",
