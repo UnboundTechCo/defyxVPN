@@ -45,6 +45,7 @@ Free to use, with no account and no manual setup.
 - **Speed test.** Measure download, upload, latency, jitter and packet loss, with or without the VPN.
 - **Shortcuts.** Connect from the Quick Settings tile on Android, from Control Center on iPhone, iPad and Mac (iOS 18.2 or macOS 26 and later), or from the tray on Windows and Linux.
 - **Desktop modes.** On Windows and Linux, run Defyx as a full VPN, as the system proxy or as a local proxy only.
+- **Linux servers.** The `defyx` command line runs without a desktop: connect from scripts or over SSH, and manage methods, settings and Premium sign-in. See [linux/cli](linux/cli/README.md).
 - **TV remote.** The Android TV app works with the remote's arrow keys.
 - **Four languages.** English, Persian, Russian and Chinese.
 
