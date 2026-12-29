@@ -1,53 +1,11 @@
 #include "window_position.h"
 
 #include <cstdint>
-#include <cstring>
+
+#include "window_store.h"
 
 namespace {
-constexpr wchar_t kPreferencesPath[] = L"Software\\DefyxVPN";
 bool g_position_initialized = false;
-
-bool ReadDword(const wchar_t* name, DWORD* value) {
-  HKEY key = nullptr;
-  if (RegOpenKeyExW(HKEY_CURRENT_USER, kPreferencesPath, 0, KEY_QUERY_VALUE,
-                    &key) != ERROR_SUCCESS) {
-    return false;
-  }
-  DWORD size = sizeof(DWORD);
-  DWORD type = 0;
-  const bool ok =
-      RegQueryValueExW(key, name, nullptr, &type, reinterpret_cast<LPBYTE>(value),
-                       &size) == ERROR_SUCCESS &&
-      type == REG_DWORD && size == sizeof(DWORD);
-  RegCloseKey(key);
-  return ok;
-}
-
-void WriteDword(const wchar_t* name, DWORD value) {
-  HKEY key = nullptr;
-  if (RegCreateKeyExW(HKEY_CURRENT_USER, kPreferencesPath, 0, nullptr, 0,
-                      KEY_SET_VALUE, nullptr, &key, nullptr) != ERROR_SUCCESS) {
-    return;
-  }
-  RegSetValueExW(key, name, 0, REG_DWORD,
-                 reinterpret_cast<const BYTE*>(&value), sizeof(value));
-  RegCloseKey(key);
-}
-
-bool ReadCoordinate(const wchar_t* name, LONG* value) {
-  DWORD encoded = 0;
-  if (!ReadDword(name, &encoded)) {
-    return false;
-  }
-  std::memcpy(value, &encoded, sizeof(*value));
-  return true;
-}
-
-void WriteCoordinate(const wchar_t* name, LONG value) {
-  DWORD encoded = 0;
-  std::memcpy(&encoded, &value, sizeof(encoded));
-  WriteDword(name, encoded);
-}
 
 bool IntersectsAnyMonitor(const RECT& window_rect) {
   struct Context {
@@ -99,8 +57,8 @@ void CenterOnPrimaryMonitor(HWND window) {
 
 void RestoreWindowPosition(HWND window) {
   LONG x = 0, y = 0;
-  if (!ReadCoordinate(L"WindowX", &x) ||
-      !ReadCoordinate(L"WindowY", &y)) {
+  if (!ReadWindowValue(L"WindowX", &x) ||
+      !ReadWindowValue(L"WindowY", &y)) {
     g_position_initialized = true;
     CenterOnPrimaryMonitor(window);
     return;
@@ -128,13 +86,14 @@ void RestoreWindowPosition(HWND window) {
 }
 
 void SaveWindowPosition(HWND window) {
-  if (!g_position_initialized || IsIconic(window)) return;
+  // Maximized, it keeps the place it had before, as its size does.
+  if (!g_position_initialized || IsIconic(window) || IsZoomed(window)) return;
   WINDOWPLACEMENT placement{};
   placement.length = sizeof(placement);
   if (!GetWindowPlacement(window, &placement)) return;
   RECT rect{};
   if (!GetWindowRect(window, &rect)) return;
   if (rect.right <= rect.left || rect.bottom <= rect.top) return;
-  WriteCoordinate(L"WindowX", rect.left);
-  WriteCoordinate(L"WindowY", rect.top);
+  WriteWindowValue(L"WindowX", rect.left);
+  WriteWindowValue(L"WindowY", rect.top);
 }

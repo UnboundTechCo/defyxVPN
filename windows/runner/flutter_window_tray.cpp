@@ -12,6 +12,7 @@
 #include "system_proxy.h"
 #include "system_tray.h"
 #include "utils.h"
+#include "window_size.h"
 
 namespace {
 
@@ -59,7 +60,7 @@ void FlutterWindow::LoadTrayPreferences() {
 }
 
 void FlutterWindow::OpenWindow() {
-  ShowWindow(GetHandle(), SW_RESTORE);
+  ShowWindowAsSaved(GetHandle());
   SetForegroundWindow(GetHandle());
 }
 
