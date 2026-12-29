@@ -27,6 +27,15 @@ List<String> deadButtons(WidgetTester tester) => [
       '${_spoken(node)} at ${_place(node)}',
 ];
 
+/// Buttons that are read as one with the heading beside them. A
+/// `Semantics(container: true)` around the button keeps them apart.
+List<String> blurredButtons(WidgetTester tester) => [
+  for (final node in _spokenNodes(tester))
+    if (node.getSemanticsData().flagsCollection case final flags
+        when flags.isButton && flags.isHeader)
+      '${_spoken(node)} at ${_place(node)}',
+];
+
 /// Does what [action] in the screen reader's menu for the element that
 /// starts with [name] does.
 void chooseAction(WidgetTester tester, String name, String action) {

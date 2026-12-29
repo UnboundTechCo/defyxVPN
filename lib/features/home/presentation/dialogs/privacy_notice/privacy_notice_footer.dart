@@ -104,6 +104,8 @@ class PrivacyNoticeFooter extends StatelessWidget {
       color: PrivacyNoticeStyle.panelColor,
       borderRadius: BorderRadius.circular(12),
       child: Semantics(
+        // Else it is read as one with the notice's title.
+        container: true,
         checked: shareDiagnostics,
         child: TvFocusable(
           onTap: () => onShareDiagnosticsChanged(!shareDiagnostics),

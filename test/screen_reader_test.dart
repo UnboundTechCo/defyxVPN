@@ -39,6 +39,7 @@ void main() {
       expect(readScreen(tester), isNotEmpty, reason: page);
       expect(namelessControls(tester), isEmpty, reason: page);
       expect(deadButtons(tester), isEmpty, reason: page);
+      expect(blurredButtons(tester), isEmpty, reason: page);
     }
 
     final app = await WholeApp.open(tester, methods: sortedMethodsFlowline);

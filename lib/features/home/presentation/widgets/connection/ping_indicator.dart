@@ -42,7 +42,7 @@ class PingIndicator extends ConsumerWidget {
               label: isLoading
                   ? l10n.spokenPingMeasuring
                   : l10n.spokenPing(ping),
-              hint: l10n.spokenPingAgain,
+              hint: isLoading ? null : l10n.spokenPingAgain,
               excludeSemantics: true,
               child: isLoading ? _pingLoading() : _pingValue(ping),
             );

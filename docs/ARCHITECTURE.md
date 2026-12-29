@@ -125,14 +125,14 @@ This happens between connections, never during one. Dragging a row makes the lis
 
 Blind users hear the app through VoiceOver (iPhone, Mac) or TalkBack (Android). What they hear is the semantics tree, and these rules keep it useful:
 
-- **Every control has a name.** `TvFocusable` already makes its child a button. An icon also needs `Semantics(label: …)` around it, or a `tooltip` on an `IconButton`. Don't set `button: true` around a `TvFocusable` again: Flutter doesn't merge two buttons, and one of them ends up without a name.
+- **Every control has a name.** `TvFocusable` already makes its child a button. An icon also needs `Semantics(label: …)` around it, or a `tooltip` on an `IconButton`. Don't set `button: true` around a `TvFocusable` again: Flutter doesn't merge two buttons, and one of them ends up without a name. If a button is read as one with the text beside it, `Semantics(container: true)` around it keeps them apart.
 - **A row with a switch is one switch**, named by its title: `Semantics(toggled: …)` around the row, `ExcludeSemantics` around the drawn switch. `LabeledSwitch` does this by itself. A switch that stands alone takes a `semanticLabel`.
 - **Pictures that only decorate say nothing:** `excludeFromSemantics: true`.
 - **The connection state is said in plain words.** The headline ("is chilling", "powered up") is a joke in two halves, so the header says `spokenState` instead ("Connected"), and says it by itself each time it changes. The shield's name is what pressing it does (`spokenAction`), with the state as its value. Both are in `features/home/presentation/spoken_connection.dart`.
 - **Strings that are only heard** start with `spoken` in the `.arb` files.
 - **No gesture is the only way.** The rows of a list the user can sort have "Move up" and "Move down" in the screen reader's menu, a story has "Previous story".
 
-`test/helpers/screen_reader.dart` reads a screen the way a screen reader does. `screen_reader_test.dart` walks through the whole app with it and fails on a control without a name, or one that can't be pressed.
+`test/helpers/screen_reader.dart` reads a screen the way a screen reader does. `screen_reader_test.dart` walks through the whole app with it and fails on a control that has no name, can't be pressed, or is read as one with a heading.
 
 ## Tests
 
