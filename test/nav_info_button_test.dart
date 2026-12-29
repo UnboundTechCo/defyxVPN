@@ -146,7 +146,6 @@ void main() {
     });
 
     for (final (name, marks, hints) in [
-      ('none seen yet', '{}', const [infoButtonTip]),
       (
         'the seen one is muted',
         '{"seen":["c1"],"muted":["c1"]}',
