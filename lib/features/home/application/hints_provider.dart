@@ -6,23 +6,10 @@ import 'package:defyx_vpn/features/home/domain/hint.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/core/l10n/language_provider.dart';
+import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
 import 'package:defyx_vpn/features/home/application/tip_tags.dart';
 import 'package:defyx_vpn/features/vpn/application/last_failure_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-// Default fallback hints
-final _defaultHints = [
-  const Hint(
-    title: 'Hello 👋',
-    message:
-        'DEFYX can provide you with a safer and more private browsing experience.',
-  ),
-  const Hint(
-    title: null,
-    message:
-        'It\'s recommended to protect your sensitive information and stay cautious about the websites you visit.',
-  ),
-];
 
 /// The company's domains a tip's mail link may write to.
 const tipMailDomains = {'unboundtech.de', 'defyxvpn.com'};
@@ -100,8 +87,12 @@ Hint _applyTranslation(Hint hint, String localeCode) {
   return hint;
 }
 
-// Provider that loads ALL hints from flowline API
+/// The tips saved from the last flowline that fit this phone, in the app's
+/// language; none when nothing was loaded yet or nothing fits: the app has no
+/// tips of its own. Read again whenever a new flowline is saved, so on a
+/// first start they show as soon as they are loaded.
 final selectedHintsProvider = FutureProvider<List<Hint>>((ref) async {
+  ref.watch(flowlineSettingsRevisionProvider);
   final secureStorage = ref.watch(secureStorageProvider);
   final languageState = ref.watch(languageProvider);
   final currentLocale = languageState.language.code;
@@ -120,7 +111,7 @@ final selectedHintsProvider = FutureProvider<List<Hint>>((ref) async {
     final hintsJson = await secureStorage.read(apiTipsKey);
 
     if (hintsJson == null || hintsJson.isEmpty) {
-      return _defaultHints;
+      return const [];
     }
 
     // Parse hints from JSON
@@ -134,19 +125,12 @@ final selectedHintsProvider = FutureProvider<List<Hint>>((ref) async {
     // after a failed connection.
     final fitting = chooseTips(allHints, tipContext);
 
-    // If no hints or empty list, use defaults
-    if (fitting.isEmpty) {
-      return _defaultHints;
-    }
     // Apply translations based on current locale
-    final localizedHints = fitting
+    return fitting
         .map((hint) => _applyTranslation(hint, currentLocale))
         .toList();
-
-    return localizedHints;
   } catch (e) {
-    // On any error, return default hints
     AppLog.error('Error loading hints: $e');
-    return _defaultHints;
+    return const [];
   }
 });
