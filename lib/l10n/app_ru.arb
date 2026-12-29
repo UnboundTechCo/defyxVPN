@@ -405,6 +405,7 @@
   "assistantMoreDetails": "Подробнее",
   "assistantTicketTitle": "Открыть тикет?",
   "assistantTicketBody": "Служба поддержки прочитает этот чат и ответит вам здесь.",
+  "assistantTicketSettings": "Вместе с ним отправятся настройки приложения, чтобы мы помогли быстрее. Выбранные приложения и сайты не называются, только их число.",
   "assistantAttachLogs": "Приложить логи приложения (IP, серверы и ключи удаляются)",
   "assistantTicketConfirm": "Открыть",
   "premiumFeatureAiAssistant": "ПРИОРИТЕТНЫЙ ИИ-АССИСТЕНТ",

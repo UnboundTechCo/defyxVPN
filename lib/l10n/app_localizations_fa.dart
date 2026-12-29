@@ -1353,6 +1353,10 @@ class AppLocalizationsFa extends AppLocalizations {
       'تیم پشتیبانی این گفتگو رو می‌خونه و همین‌جا جوابت رو می‌ده.';
 
   @override
+  String get assistantTicketSettings =>
+      'تنظیمات اپت هم همراهش می‌ره تا سریع‌تر کمکت کنیم. اسم اپ‌ها و سایت‌هایی که انتخاب کردی نمیاد، فقط تعدادشون.';
+
+  @override
   String get assistantAttachLogs =>
       'لاگ‌های اپ رو هم بفرست (آی‌پی، سرورها و کلیدها پاک می‌شن)';
 

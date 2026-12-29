@@ -1299,6 +1299,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get assistantTicketBody => '支持团队会阅读此聊天，并在这里回复您。';
 
   @override
+  String get assistantTicketSettings =>
+      '应用设置会一并发送，方便我们更快帮您。您选择的应用和网站只计数量，不会列出名称。';
+
+  @override
   String get assistantAttachLogs => '附上应用日志（IP、服务器和密钥会被删除）';
 
   @override

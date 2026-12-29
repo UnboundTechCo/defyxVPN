@@ -1374,6 +1374,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Our support team will read this chat and answer you here.';
 
   @override
+  String get assistantTicketSettings =>
+      'Your app settings go along, so we can help faster. Apps and sites you picked are only counted, not named.';
+
+  @override
   String get assistantAttachLogs =>
       'Attach app logs (IPs, servers and keys are removed)';
 

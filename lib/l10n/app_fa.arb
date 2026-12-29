@@ -405,6 +405,7 @@
   "assistantMoreDetails": "جزئیات بیشتر",
   "assistantTicketTitle": "تیکت باز کنیم؟",
   "assistantTicketBody": "تیم پشتیبانی این گفتگو رو می‌خونه و همین‌جا جوابت رو می‌ده.",
+  "assistantTicketSettings": "تنظیمات اپت هم همراهش می‌ره تا سریع‌تر کمکت کنیم. اسم اپ‌ها و سایت‌هایی که انتخاب کردی نمیاد، فقط تعدادشون.",
   "assistantAttachLogs": "لاگ‌های اپ رو هم بفرست (آی‌پی، سرورها و کلیدها پاک می‌شن)",
   "assistantTicketConfirm": "باز کن",
   "premiumFeatureAiAssistant": "دستیار هوشمند با اولویت",

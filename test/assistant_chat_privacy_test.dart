@@ -117,6 +117,34 @@ void main() {
     expect(logs, isNot(contains('185.12')));
   });
 
+  testWidgets('a ticket carries the app settings by default, and says so', (
+    tester,
+  ) async {
+    final api = FakeAssistantChatApi(
+      chatOf([question(1, 'VPN?'), reply(1, solved: true)]),
+    );
+    await pumpAssistantPanel(tester, api: api);
+    await tester.tap(find.byKey(const ValueKey('chat-open-ticket')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Your app settings go along'), findsOneWidget);
+    await confirmTicket(tester);
+    expect(api.ticketSettings, [testSettings]);
+    expect(api.ticketLogs, [null]);
+  });
+
+  testWidgets('"Share device info" turned off in an earlier run: a ticket has '
+      'no app settings', (tester) async {
+    final api = FakeAssistantChatApi(
+      chatOf([question(1, 'VPN?'), reply(1, solved: true)]),
+    );
+    await pumpAssistantPanel(tester, api: api, sharesDetails: false);
+    await tester.tap(find.byKey(const ValueKey('chat-open-ticket')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('chat-ticket-settings')), findsNothing);
+    await confirmTicket(tester);
+    expect(api.ticketSettings, [null]);
+  });
+
   testWidgets('a question refused for no Premium says so', (tester) async {
     final api = FakeAssistantChatApi(chatOf([]))
       ..sendError = const ApiException('', statusCode: 403);

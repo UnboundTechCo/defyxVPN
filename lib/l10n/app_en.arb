@@ -2060,6 +2060,11 @@
     "description": "Text of the dialog before a ticket is opened from the chat"
   },
 
+  "assistantTicketSettings": "Your app settings go along, so we can help faster. Apps and sites you picked are only counted, not named.",
+  "@assistantTicketSettings": {
+    "description": "In the ticket dialog, under its text: the app's settings are sent too, without names of apps or websites"
+  },
+
   "assistantAttachLogs": "Attach app logs (IPs, servers and keys are removed)",
   "@assistantAttachLogs": {
     "description": "Checkbox in the ticket dialog: attach the app's logs, cleaned on the device"
