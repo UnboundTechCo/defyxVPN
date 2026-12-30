@@ -195,7 +195,8 @@ fails, nothing is sent, and the run fails unless the build turns out to be
 there already. Play changes are sent
 with `changesInReviewBehavior=ERROR_IF_IN_REVIEW`, so they never cancel a
 review. `build.yml` checks for one before it uploads to the testers: a
-release then waits (re-run its Play jobs once the review is done), a
+release then waits (re-run its Play jobs once the review is done, or use
+`restart-review` below), a
 pre-release goes to its testers anyway with a warning, since Play may start
 that review again (`review_guard.mjs`).
 
@@ -418,6 +419,13 @@ Uploads the phone AAB to the track `internal`, then the TV AAB to
 at a time, because Play refuses a change while another one is made. It checks
 for a review in progress first, and tries a failed upload once more after two
 minutes.
+
+The TV app's review takes long and holds every release meanwhile. To upload
+without waiting for it, use Run workflow on `release` with `publish` and
+`restart-review` ticked, `from-run` set to the run that built the release, and
+`google-play` under `only`. Play then cancels that review and sends the same
+changes in again, so it starts over; users keep the version they have. To drop
+the reviewed release instead, remove it in Play Console first.
 
 ### `testflight.yml`
 

@@ -13,8 +13,8 @@ test('stops a release while a review is in progress', () => {
   assert.match(verdict.message, /reviewing tv:production\. Uploading now would restart that review/)
 })
 
-test('sends a pre-release to testers anyway, with a warning', () => {
+test('uploads anyway when it may, with a warning', () => {
   const verdict = reviewVerdict(['production', 'tv:production'], true)
   assert.equal(verdict.stop, false)
-  assert.match(verdict.message, /reviewing production, tv:production\. Uploading this pre-release to testers anyway/)
+  assert.match(verdict.message, /reviewing production, tv:production\. Uploading to the testers anyway: that review starts over/)
 })
