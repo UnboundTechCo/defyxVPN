@@ -39,7 +39,7 @@ export const trackOf = (destination, track) => {
 }
 export const versionCode = (destination, build) => String(isTv(destination) ? TV_CODE_OFFSET + build : build)
 
-export const trackPath = (track) => `/tracks/${encodeURIComponent(track)}`
+const path = (track) => `/tracks/${encodeURIComponent(track)}`
 const has = (release, code) => (release.versionCodes ?? []).includes(code)
 
 /**
@@ -47,7 +47,7 @@ const has = (release, code) => (release.versionCodes ?? []).includes(code)
  * `replaceReview` cancels that review instead: Google Play then reviews
  * everything that was in it again, together with this change.
  */
-export const inEdit = async (play, change, replaceReview = false) => {
+const inEdit = async (play, change, replaceReview = false) => {
   const behavior = replaceReview ? 'CANCEL_IN_REVIEW_AND_SUBMIT' : 'ERROR_IF_IN_REVIEW'
   const { id } = await play('POST', '/edits', {})
   try {
@@ -90,12 +90,12 @@ export const promotePlay = async (play, destinations, { version, build, track, f
         throw new StoreError(`Google Play has no build ${code}`)
       }
       const name = trackOf(destination, track)
-      const current = await play('GET', `${edit}${trackPath(name)}`)
+      const current = await play('GET', `${edit}${path(name)}`)
       const releaseNotes = listings.map(({ language }) => ({ language, text: notesFor(notes, language) }))
       const release = { name: version, versionCodes: [code], releaseNotes }
       const share = isTv(destination) || isBeta(destination) ? 1 : fraction
       const releases = withRelease(current.releases ?? [], release, share)
-      await play('PUT', `${edit}${trackPath(name)}`, { track: name, releases })
+      await play('PUT', `${edit}${path(name)}`, { track: name, releases })
     }
   }, replaceReview)
 }
@@ -106,7 +106,7 @@ export const changeRollout = async (play, destinations, { build, track, fraction
     for (const destination of destinations) {
       const code = versionCode(destination, build)
       const name = trackOf(destination, track)
-      const { releases = [] } = await play('GET', `${edit}${trackPath(name)}`)
+      const { releases = [] } = await play('GET', `${edit}${path(name)}`)
       const release = releases.find((r) => has(r, code) && ['inProgress', 'halted'].includes(r.status))
       if (!release) throw new StoreError(`Google Play: build ${code} is not in a staged rollout`)
       const { userFraction, ...rest } = release
@@ -114,7 +114,7 @@ export const changeRollout = async (play, destinations, { build, track, fraction
         ? { ...rest, userFraction, status: 'halted' }
         : fraction >= 1 ? { ...rest, status: 'completed' } : { ...rest, status: 'inProgress', userFraction: fraction }
       const others = !halt && fraction >= 1 ? [] : releases.filter((r) => r !== release)
-      await play('PUT', `${edit}${trackPath(name)}`, { track: name, releases: [changed, ...others] })
+      await play('PUT', `${edit}${path(name)}`, { track: name, releases: [changed, ...others] })
     }
   })
 }
@@ -124,10 +124,8 @@ const LIFECYCLE = {
   APPROVED_NOT_PUBLISHED: 'approved', NOT_APPROVED: 'rejected', PUBLISHED: 'live'
 }
 
-/** The track's releases, each with its name, version codes and state. */
-export const summaries = async (play, track) =>
-  ((await play('GET', `${trackPath(track)}/releases`))?.releases ?? []).map((release) => ({
-    name: release.releaseName,
+const summaries = async (play, track) =>
+  ((await play('GET', `${path(track)}/releases`))?.releases ?? []).map((release) => ({
     codes: (release.activeArtifacts ?? []).map((artifact) => String(artifact.versionCode)),
     state: LIFECYCLE[release.releaseLifecycleState?.replace('RELEASE_LIFECYCLE_STATE_', '')] ?? 'unknown'
   }))
@@ -136,7 +134,7 @@ export const summaries = async (play, track) =>
 const rollout = async (play, track, code) => {
   const { id } = await play('POST', '/edits', {})
   try {
-    const { releases = [] } = await play('GET', `/edits/${id}${trackPath(track)}`)
+    const { releases = [] } = await play('GET', `/edits/${id}${path(track)}`)
     return releases.find((release) => has(release, code))
   } finally {
     await play('DELETE', `/edits/${id}`).catch(() => undefined)

@@ -1,13 +1,13 @@
 // What a Google Play upload does while Play is reviewing a production or
 // open-testing release: committing any edit cancels that review and submits
-// it again. A release waits for the review; a pre-release reaches its testers
-// anyway and only warns.
+// it again. A release waits for the review, unless build.yml's restart-review
+// is ticked; a pre-release reaches its testers anyway. Both then only warn.
 
 /** null when nothing is in review; otherwise `{ stop, message }`. */
-export const reviewVerdict = (busy, prerelease) => {
+export const reviewVerdict = (busy, anyway) => {
   if (busy.length === 0) return null
   const tracks = busy.join(', ')
-  return prerelease
-    ? { stop: false, message: `Google Play is reviewing ${tracks}. Uploading this pre-release to testers anyway: Play may start that review again.` }
+  return anyway
+    ? { stop: false, message: `Google Play is reviewing ${tracks}. Uploading to the testers anyway: that review starts over.` }
     : { stop: true, message: `Google Play is reviewing ${tracks}. Uploading now would restart that review: re-run this job once it is done.` }
 }
