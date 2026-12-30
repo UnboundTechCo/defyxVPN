@@ -82,6 +82,7 @@ test('takes whatever is in review on a track out of it, if anything', async () =
   const busy = playWith(tv(release(1000385, 'IN_REVIEW'), release(1000354, 'PUBLISHED')))
   assert.deepEqual(await withdrawTrack(busy.client, TV), ['1000385'])
   assert.equal(busy.sent('POST', '/edits/e1:commit').length, 1)
+  assert.equal(busy.sent('GET', '/tracks').length, 4, 'every track is read once')
   const idle = playWith(tv(release(1000354, 'PUBLISHED')))
   assert.deepEqual(await withdrawTrack(idle.client, TV), [])
   nothingSent(idle)
