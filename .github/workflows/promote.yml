@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "What to do. status changes nothing. withdraw takes the release out of App Store review and sends nothing in its place."
+        description: "What to do. status changes nothing. withdraw takes the release out of review on Google Play or the App Store and sends nothing in its place."
         type: choice
         options: [status, promote, rollout, halt, withdraw]
         default: status

@@ -21,8 +21,9 @@ import { preReleaseStatus, publishPreRelease } from './github_beta.mjs'
 import { StoreError } from './http.mjs'
 import { connectMicrosoft, microsoftStatus } from './microsoft.mjs'
 import { parseNotes } from './notes.mjs'
-import { changeRollout, connectPlay, isPlayPromoted, playStatus, promotePlay } from './play.mjs'
+import { changeRollout, connectPlay, isPlayPromoted, playStatus, promotePlay, trackOf, versionCode } from './play.mjs'
 import { UPLOAD_WAIT_MS } from './play_upload_wait.mjs'
+import { withdrawPlay } from './play_withdraw.mjs'
 import { requirePromotable } from './promotion_rules.mjs'
 import { groupsOf, run } from './run.mjs'
 import { promoteTestFlight, testFlightStatus } from './testflight.mjs'
@@ -36,7 +37,7 @@ const appStoreConnect = () => connectApple({
 const stores = {
   // Only what sends a change is worth the wait; the panel repeats a status check anyway.
   play: () => connectPlay(env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON, {
-    uploadWaitMs: ['promote', 'rollout', 'halt'].includes(env.ACTION) ? UPLOAD_WAIT_MS : 0
+    uploadWaitMs: ['promote', 'rollout', 'halt', 'withdraw'].includes(env.ACTION) ? UPLOAD_WAIT_MS : 0
   }),
   apple: appStoreConnect,
   testflight: appStoreConnect,
@@ -93,7 +94,9 @@ const actions = {
     github_beta: unsupported('GitHub')
   },
   withdraw: {
-    play: refuse('Google Play can only do this in Play Console: Publishing overview, Changes in review, Remove changes'),
+    play: (play, destinations) => withdrawPlay(play, destinations.map((destination) => (
+      { track: trackOf(destination, release.track), code: versionCode(destination, release.build) }
+    ))),
     apple: (apple, [destination]) => withdrawApple(apple, destination, release),
     testflight: refuse('TestFlight has no way to end a beta review without expiring the build for good'),
     microsoft: refuse('Microsoft Store: cancel the certification in Partner Center'),

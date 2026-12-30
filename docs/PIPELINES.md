@@ -195,18 +195,20 @@ fails, nothing is sent, and the run fails unless the build turns out to be
 there already. Play changes are sent
 with `changesInReviewBehavior=ERROR_IF_IN_REVIEW`, so they never cancel a
 review. `build.yml` checks for one before it uploads to the testers: a
-release then waits (re-run its Play jobs once the review is done), a
+release then waits (re-run its Play jobs once the review is done, or see
+`drop-tv-review` below), a
 pre-release goes to its testers anyway with a warning, since Play may start
 that review again (`review_guard.mjs`).
 
-`withdraw` cancels the App Store review of this version (`ios`, `macos`) and
-sends nothing in its place (`apple_withdraw.mjs`). The version stays in App
-Store Connect and can be promoted again, but its review then starts over. The
-other stores refuse it and say where to do it: Google Play's API can only cancel
-a review by sending the changes again, so there it takes Play Console
-(Publishing overview, Changes in review, Remove changes); TestFlight could only
-expire the build for good; Microsoft's certification is cancelled in Partner
-Center.
+`withdraw` takes this version out of review and sends nothing in its place. It
+stays in the store's console and can be promoted again, but its review then
+starts over. On the App Store (`ios`, `macos`) it cancels the review
+(`apple_withdraw.mjs`). Google Play's API can only cancel a review by sending
+the changes in it again, so there the release becomes a draft in the same edit,
+next to the one users have (`play_withdraw.mjs`). It refuses while another track
+is in review, which would start over, and when a staged rollout is live, whose
+share it can't tell. The other stores refuse it: TestFlight could only expire
+the build for good, and Microsoft's certification is cancelled in Partner Center.
 
 `replace_review` (off by default) cancels a review in progress so that this
 version takes its place; the review then starts over, it is never skipped. On
@@ -418,6 +420,13 @@ Uploads the phone AAB to the track `internal`, then the TV AAB to
 at a time, because Play refuses a change while another one is made. It checks
 for a review in progress first, and tries a failed upload once more after two
 minutes.
+
+The TV app's review takes long and holds every release meanwhile. To upload
+without waiting for it, use Run workflow on `release` with `publish` and
+`drop-tv-review` ticked, `from-run` set to the run that built the release, and
+`google-play` under `only`. It first takes the TV release out of review, like
+`withdraw` above; if it can't, nothing is uploaded. TV users keep the version
+they have until a build is promoted again.
 
 ### `testflight.yml`
 
