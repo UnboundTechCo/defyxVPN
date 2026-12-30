@@ -93,6 +93,8 @@ const actions = {
     github_beta: unsupported('GitHub')
   },
   withdraw: {
+    // Its API refuses to put the live release back in place of a newer one, as a
+    // downgrade, and a track sent without the live release might lose it.
     play: refuse('Google Play can only do this in Play Console: Publishing overview, Changes in review, Remove changes'),
     apple: (apple, [destination]) => withdrawApple(apple, destination, release),
     testflight: refuse('TestFlight has no way to end a beta review without expiring the build for good'),
