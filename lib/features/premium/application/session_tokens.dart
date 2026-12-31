@@ -74,6 +74,15 @@ class SessionTokens implements AccessTokenSource {
     return fresh.isEmpty || fresh == token ? null : fresh;
   }
 
+  /// Lifts the pause after a refresh that could not reach the server: the VPN
+  /// may reach it now. True if there was one, so what was asked for meanwhile
+  /// went out with a token that had run out.
+  bool resume() {
+    final missed = _pausedUntil != null;
+    _pausedUntil = null;
+    return missed;
+  }
+
   /// Keeps the tokens of a sign-in or a refresh.
   Future<void> save(SignInTokens tokens) async {
     await _storage.write(premiumTokenKey, tokens.accessToken);
