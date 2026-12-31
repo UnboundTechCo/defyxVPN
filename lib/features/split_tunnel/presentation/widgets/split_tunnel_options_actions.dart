@@ -1,7 +1,7 @@
-import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_divider.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_selection_actions.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
+import 'package:defyx_vpn/shared/widgets/quick_menu_divider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
