@@ -4,6 +4,7 @@ import 'package:defyx_vpn/core/security/app_integrity.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
+import 'package:defyx_vpn/features/premium/application/session_tokens_provider.dart';
 import 'package:defyx_vpn/features/settings/application/quality_checks_setting.dart';
 import 'package:defyx_vpn/features/split_tunnel/application/split_tunnel_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/config_position_provider.dart';
@@ -172,7 +173,12 @@ class VpnConnectionFlow {
     _vpn.alertService.success();
     unawaited(_showNotices());
 
-    await _vpn.read(flowlineServiceProvider).saveFlowline(offlineMode: false);
+    await _vpn
+        .read(flowlineServiceProvider)
+        .saveFlowline(
+          offlineMode: false,
+          forceUpdate: _vpn.read(sessionTokensProvider).resume(),
+        );
     unawaited(_vpn.read(splitTunnelProvider.notifier).refreshGeoSites());
   }
 

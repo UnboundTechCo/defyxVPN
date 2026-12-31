@@ -1,17 +1,16 @@
 import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:defyx_vpn/core/platform/haptics_provider.dart';
-import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_group.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group/focused_method_description.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group/method_rows_scope.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group/method_section_list.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group/settings_group_dpad.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group/settings_group_footer.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/settings_group/settings_group_frame.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_item_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// Moves `blocks[oldIndex]` so it ends up at [newIndex]. [blocks] holds the
 /// item ids of each block in the list being reordered.
@@ -126,62 +125,25 @@ class _SettingsGroupWidgetState extends ConsumerState<SettingsGroupWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final content = Container(
-      margin: EdgeInsets.only(bottom: 16.h),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Group title
-          Padding(
-            padding: EdgeInsetsDirectional.only(bottom: 12.h, start: 4.w),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    widget.group.title,
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      fontFamily: AppTheme.fontFamily,
-                      fontWeight: FontWeight.w400,
-                      color: Colors.grey[400],
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+    final group = widget.group;
+    final content = SettingsGroupFrame(
+      title: group.title,
+      below: [
+        if (group.isDraggable)
+          FocusedMethodDescription(
+            items: group.items,
+            focusedKey: _dpad.focusedKey,
+            highlightMode: _dpad.highlightMode,
           ),
-
-          // Settings items container with dark background
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(16.r),
-            ),
-            padding: EdgeInsets.fromLTRB(2.w, 1.h, 2.w, 1.h),
-            child: AnimatedContainer(
-              duration: _animationService.adjustDuration(
-                const Duration(milliseconds: 200),
-              ),
-              child: widget.group.isDraggable
-                  ? _buildDraggableItems()
-                  : _buildStaticItems(),
-            ),
-          ),
-
-          if (widget.group.isDraggable)
-            FocusedMethodDescription(
-              items: widget.group.items,
-              focusedKey: _dpad.focusedKey,
-              highlightMode: _dpad.highlightMode,
-            ),
-
-          // Reset button for connection method
-          if (widget.group.isDraggable && widget.onReset != null)
-            SettingsGroupFooter(onReset: widget.onReset!),
-        ],
+        // Reset button for connection method
+        if (group.isDraggable && widget.onReset != null)
+          SettingsGroupFooter(onReset: widget.onReset!),
+      ],
+      child: AnimatedContainer(
+        duration: _animationService.adjustDuration(
+          const Duration(milliseconds: 200),
+        ),
+        child: group.isDraggable ? _buildDraggableItems() : _buildStaticItems(),
       ),
     );
 

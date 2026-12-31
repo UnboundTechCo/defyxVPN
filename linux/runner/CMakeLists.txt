@@ -14,10 +14,12 @@ add_executable(${BINARY_NAME}
   "core_moves.cpp"
   "core_notes.cpp"
   "defyx_core.cpp"
+  "method_replies.cpp"
   "proxy_manager.cpp"
   "settings_manager.cpp"
   "system_tray.cpp"
   "vpn_channel_handler.cpp"
+  "vpn_channel_handler_core.cpp"
   "vpn_channel_handler_tray.cpp"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
 )

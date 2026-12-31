@@ -8,6 +8,7 @@ import 'package:defyx_vpn/app/router/app_router.dart';
 import 'package:defyx_vpn/app/shell/desktop/desktop_platform_handler.dart';
 import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
+import 'package:defyx_vpn/features/insights/application/data_use_recorder.dart';
 import 'package:defyx_vpn/features/insights/application/usage_recorder.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn.dart';
 import 'package:defyx_vpn/features/vpn/data/desktop/desktop_network_watch.dart';
@@ -70,6 +71,7 @@ class _AppState extends ConsumerState<App> {
     ChannelInviteTrigger.attach(ref);
     // Each connection, kept on the device for the Insights screen.
     UsageRecorder.attach(ref);
+    DataUseRecorder.attach(ref);
     // Android's Quick Settings tile and the iOS and macOS Control Center
     // control: who is premium, and what they asked for.
     VpnTile.attach(ref);

@@ -1,6 +1,6 @@
 import 'package:defyx_vpn/core/l10n/language_provider.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
-import 'package:defyx_vpn/features/settings/presentation/widgets/settings_screen/diagnostics_experiments_row.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/app_group/app_settings_group.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_screen/settings_cards_slider.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_screen/settings_groups_list.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/settings_screen/settings_header.dart';
@@ -147,8 +147,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               const SettingsCardsSlider(),
                               SizedBox(height: 30.h),
                               const SettingsGroupsList(),
-                              SizedBox(height: 8.h),
-                              const DiagnosticsExperimentsRow(),
+                              const AppSettingsGroup(),
                               SizedBox(
                                 height:
                                     NavBarMetrics.coveredHeight(context) + 48.h,

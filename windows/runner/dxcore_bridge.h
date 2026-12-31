@@ -40,6 +40,11 @@ class DXCoreBridge {
   bool RateConnection(bool good) const {
     return lib_ && pRateConnection_ && pRateConnection_(good ? 1 : 0) != 0;
   }
+  // How much went through since the core started, as JSON; empty when the DLL
+  // is too old to count.
+  std::string GetDataUse() const {
+    return lib_ && pDataUse_ ? Take(pDataUse_()) : std::string();
+  }
   int StartTunnel();
   void SetSplitTunnel(const std::string& mode, const std::string& rules,
                       const std::string& apps);
@@ -79,6 +84,7 @@ class DXCoreBridge {
   using WinStopVPN_t = int (*)();
   using WinNetworkChanged_t = void (*)(const char*);
   using WinRateConnection_t = int (*)(int);
+  using WinDataUse_t = const char* (*)();
   using WinStartTunnel_t = int (*)();
   using WinSetSplitTunnel_t = void (*)(const char*, const char*, const char*);
   using WinStopTunnel_t = void (*)();
@@ -109,6 +115,7 @@ class DXCoreBridge {
   CoreMoves moves_;
   WinNetworkChanged_t pNetworkChanged_ = nullptr;
   WinRateConnection_t pRateConnection_ = nullptr;
+  WinDataUse_t pDataUse_ = nullptr;
   WinStartTunnel_t pStartTunnel_ = nullptr;
   WinSetSplitTunnel_t pSetSplitTunnel_ = nullptr;
   WinStopTunnel_t pStopTunnel_ = nullptr;

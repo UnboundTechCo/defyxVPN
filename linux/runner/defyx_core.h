@@ -20,6 +20,9 @@ void NetworkChanged(const std::string& link);
 // The user's Like or Dislike of the connection in use (core_notes.cpp); true
 // when the core took it.
 bool RateConnection(bool good);
+// How much went through since the core started, as JSON (core_notes.cpp);
+// empty when the library is too old to count.
+std::string GetDataUse();
 void StartTun2Socks(long long fd, const std::string& addr);
 void StopTun2Socks();
 

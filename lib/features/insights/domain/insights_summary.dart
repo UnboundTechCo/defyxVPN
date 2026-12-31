@@ -6,6 +6,10 @@ import 'package:defyx_vpn/features/insights/domain/protocol_name.dart';
 /// through it. A null [name] stands for all the rest together ("Other").
 typedef UsageShare = ({String? name, Duration time});
 
+/// Bytes that went through Defyx: what the apps received and sent, and what
+/// Defyx needed for itself, at least.
+typedef UsedData = ({int apps, int own});
+
 /// What the Insights screen shows from an [InsightsHistory].
 class InsightsSummary {
   const InsightsSummary({
@@ -13,6 +17,7 @@ class InsightsSummary {
     required this.daily,
     required this.protocols,
     required this.locations,
+    this.data = (apps: 0, own: 0),
   });
 
   static const int dayCount = InsightsHistory.keepDays;
@@ -32,6 +37,9 @@ class InsightsSummary {
 
   /// Exit countries by time protected, most first.
   final List<UsageShare> locations;
+
+  /// The data of all [days] together.
+  final UsedData data;
 
   Duration get protectedTotal => daily.fold(Duration.zero, (a, b) => a + b);
 
@@ -53,6 +61,10 @@ class InsightsSummary {
         for (final d in recent) d.methods,
       ], nameOf: protocolName),
       locations: _top([for (final d in recent) d.exits]),
+      data: (
+        apps: recent.fold(0, (sum, d) => sum + d.appsBytes),
+        own: recent.fold(0, (sum, d) => sum + d.ownBytes),
+      ),
     );
   }
 

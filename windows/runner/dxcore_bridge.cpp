@@ -55,6 +55,7 @@ bool DXCoreBridge::Load() {
   moves_.Load(lib_);
   load(pNetworkChanged_, "WinNetworkChanged");
   load(pRateConnection_, "WinRateConnection");
+  load(pDataUse_, "WinDataUse");
   load(pSecurityReport_, "WinSecurityReport");
   ok &= load(pLogin_, "WinLogin");
   ok &= load(pLoginByCode_, "WinLoginByCode");

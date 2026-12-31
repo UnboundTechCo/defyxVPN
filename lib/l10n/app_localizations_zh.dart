@@ -110,7 +110,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get logsCopied => '日志已复制到剪贴板';
 
   @override
-  String get appLogs => '应用日志';
+  String get appLogs => '日志';
 
   @override
   String get appLogsEmpty => '暂无日志。';
@@ -339,7 +339,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsResetToDefault => '重置';
 
   @override
-  String get settingsDiagnosticsExperiments => '诊断与实验';
+  String get settingsAppGroup => '应用';
+
+  @override
+  String get settingsHealthChecks => '连接检查';
+
+  @override
+  String get settingsPrivacy => '隐私';
 
   @override
   String get settingsAutoDetect => '自动检测';
@@ -451,6 +457,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get loginFailed => '登录失败。请检查您的凭据并重试。';
+
+  @override
+  String get loginServerUnreachable => '无法连接到我们的服务器。请检查网络，或先连接 VPN，再登录。';
 
   @override
   String get loginSuccess => '登录成功！';
@@ -711,7 +720,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get privacyNoticeTelemetry =>
-      '使用统计和崩溃报告会发送至 Google Firebase，其中包括您的网络服务提供商名称、连接方式以及 VPN 出口所在国家。如不希望发送，可在“设置”>“诊断与实验”中关闭“发送诊断数据”。 在 Windows 和 Linux 上，DefyxVPN 会将崩溃诊断数据转发至 Cloud Firestore。';
+      '使用统计和崩溃报告会发送至 Google Firebase，其中包括您的网络服务提供商名称、连接方式以及 VPN 出口所在国家。如不希望发送，可在“设置”>“隐私”中关闭“发送诊断数据”。 在 Windows 和 Linux 上，DefyxVPN 会将崩溃诊断数据转发至 Cloud Firestore。';
 
   @override
   String get privacyNoticeTelemetryOptIn =>
@@ -721,7 +730,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get privacyNoticeShareDiagnostics => '发送使用统计和崩溃报告';
 
   @override
-  String get privacyNoticeChangeLater => '您可以随时在“设置”>“诊断与实验”中更改此选择。';
+  String get privacyNoticeChangeLater => '您可以随时在“设置”>“隐私”中更改此选择。';
 
   @override
   String get privacyNoticeAds => '广告由 Google AdMob 提供，它可能会征求您对个性化广告的同意。';
@@ -748,6 +757,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsShareDiagnostics => '发送诊断数据';
+
+  @override
+  String get settingsShareDiagnosticsNote =>
+      '使用统计和崩溃报告，包括您的网络服务提供商名称、连接方式以及 VPN 出口所在国家。';
 
   @override
   String get adTapToLearnMore => '点按了解更多';
@@ -1207,6 +1220,25 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get insightsDataUse => '流量使用';
+
+  @override
+  String get insightsDataUseApps => '你的应用';
+
+  @override
+  String get insightsDataUseOwn => 'Defyx 自身';
+
+  @override
+  String insightsDataUseAtLeast(String amount) {
+    return '至少 $amount';
+  }
+
+  @override
+  String insightsDataUseInfo(int days) {
+    return '过去 $days 天里你的应用通过 Defyx 接收和发送的流量。Defyx 自身寻找和保持连接也需要流量，但无法全部统计，所以显示“至少”。';
+  }
+
+  @override
   String get insightsTopProtocols => '常用协议';
 
   @override
@@ -1312,16 +1344,19 @@ class AppLocalizationsZh extends AppLocalizations {
       'Defyx 助手是高级版功能：由我们的 AI 快速解答，需要人工时还可以向支持团队提交工单。';
 
   @override
-  String get assistantShareDetails => '共享设备信息';
+  String get assistantShareDetails => '共享账户和设备信息';
+
+  @override
+  String get assistantShareDetailsNote => '您向助手提问时，它会看到您的余额、订单、付款、工单和设备信息。';
 
   @override
   String get assistantHelpImprove => '帮助改进 AI';
 
   @override
-  String get settingsAssistantSection => '助手';
+  String get assistantHelpImproveNote => '匿名化的聊天有助于我们改进助手。';
 
   @override
-  String get assistantSharingSettings => '共享设置';
+  String get settingsAssistantSection => '助手';
 
   @override
   String get assistantAiShortNotice => 'AI 回答可能有误！';
@@ -1432,7 +1467,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get configFeedbackDislike => '不喜欢';
 
   @override
-  String get settingsQualityChecks => '连接质量检测';
+  String get settingsQualityChecks => '自动检查';
 
   @override
   String get settingsQualityChecksNote =>
@@ -1440,6 +1475,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsConfigFeedback => '连接反馈';
+
+  @override
+  String get settingsConfigFeedbackNote => '连接后不久会询问您的连接质量如何。';
 
   @override
   String get slowConnectionOffer => '当前连接较慢。试试下一个配置，可能会更快。';

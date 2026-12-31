@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/features/vpn/data/bridge/vpn_data_use_calls.dart';
 import 'package:defyx_vpn/features/vpn/data/bridge/vpn_device_calls.dart';
 import 'package:defyx_vpn/features/vpn/data/bridge/vpn_engine_calls.dart';
 import 'package:defyx_vpn/features/vpn/data/bridge/vpn_flowline_calls.dart';
@@ -17,7 +18,8 @@ class VpnBridge
         VpnTunnelCalls,
         VpnFlowlineCalls,
         VpnDeviceCalls,
-        VpnSecurityCalls {
+        VpnSecurityCalls,
+        VpnDataUseCalls {
   VpnBridge._internal();
   static final VpnBridge _instance = VpnBridge._internal();
   factory VpnBridge() => _instance;

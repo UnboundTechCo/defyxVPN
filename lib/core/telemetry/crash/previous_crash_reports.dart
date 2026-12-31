@@ -107,7 +107,7 @@ class PreviousCrashReports {
   }) async {
     try {
       final modified = await file.lastModified();
-      // The user can read it in Diagnostics & Experiments, sent or not.
+      // The user can read it in Settings › Logs, sent or not.
       await CrashLogArchive.instance.keep(
         file,
         id: id,

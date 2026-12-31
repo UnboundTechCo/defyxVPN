@@ -1,5 +1,6 @@
 import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/activity_chart.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/data_use_card.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/history_footer.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_explainer.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_style.dart';
@@ -8,8 +9,9 @@ import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// The days on this device: time protected each day, the methods and the
-/// countries it went through, then where it is kept and how to clear it.
+/// The days on this device: time protected each day, how much data went
+/// through, the methods and the countries it went through, then where it is
+/// kept and how to clear it.
 class InsightsUsage extends StatelessWidget {
   const InsightsUsage({
     super.key,
@@ -45,6 +47,10 @@ class InsightsUsage extends StatelessWidget {
           ],
         ),
         SizedBox(height: 22.h),
+        if (DataUseCard.shows(summary.data)) ...[
+          DataUseCard(data: summary.data),
+          SizedBox(height: 22.h),
+        ],
         // Protocols left, locations right, in every locale.
         Row(
           textDirection: TextDirection.ltr,

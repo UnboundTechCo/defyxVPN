@@ -14,7 +14,8 @@ What is wrong or unfinished in this repository, the most urgent first. Last comp
 | [An iPhone has no internet when the user leaves the app while it connects](#an-iphone-has-no-internet-when-the-user-leaves-the-app-while-it-connects) | Next | anyone |
 | [The Windows installer isn't signed](#the-windows-installer-isnt-signed) | Next | the owner |
 | [GitHub still offers 6.6.2](#github-still-offers-662) | Next | the owner |
-| [Like and Dislike don't reach the core on iPhone and Mac](#like-and-dislike-dont-reach-the-core-on-iphone-and-mac) | Next | anyone, after the next core |
+| [Like and Dislike don't reach the core on iPhone and Mac](#like-and-dislike-dont-reach-the-core-on-iphone-and-mac) | Next | anyone |
+| [Some error messages are always English](#some-error-messages-are-always-english) | Next | anyone |
 | [Nobody gets the Snap](#nobody-gets-the-snap) | Later | the owner |
 | [The app ignores the phone's larger text](#the-app-ignores-the-phones-larger-text) | Later | anyone |
 | [The speed test shows no ads](#the-speed-test-shows-no-ads) | Later | the owner decides |
@@ -56,11 +57,19 @@ Google Play and the Microsoft Store have 6.9.2. On GitHub the latest release is 
 
 ### Like and Dislike don't reach the core on iPhone and Mac
 
-After connecting, the app asks *How was your connection quality?* and hands the answer to the core, so that it chooses better the next time. The core in today's builds can't take it yet. With a newer one it works by itself on Android, Windows and Linux; iPhone and Mac need a call of their own, which only builds with that newer core.
+After connecting, the app asks *How was your connection quality?* and hands the answer to the core, so that it chooses better the next time. Since 6.11.0 it gets there on Android, Windows and Linux. iPhone and Mac still need a call of their own, because the core runs in the tunnel's process there.
 
 - **Where:** `TunnelCommands.swift` and `VPNPlugin.swift`, for iOS and for macOS.
-- **Fix:** Once `.github/dxcore.lock` names a core that has `RateConnection`, pass the channel method `rateConnection` on to it, as `CoreMoves.swift` does for *Next*. Android's `CoreRating.kt` can then call it directly instead of by name.
+- **Fix:** Pass the channel method `rateConnection` on to the core's `RateConnection`, as `CoreMoves.swift` does for *Next*. Android's `CoreRating.kt` can then call it directly instead of by name.
 - **Done when:** after a Dislike, the next connection on the same network tries something else first, on every system.
+
+### Some error messages are always English
+
+When a login or a Premium page gets no proper answer, the app shows a fixed English sentence such as *Connection timeout. Please check your connection.*, also to people who read Persian. Only a login that reaches no server says it in the app's language.
+
+- **Where:** `lib/features/premium/data/api/premium_api_errors.dart`, `premium_api_service.dart` beside it, `lib/features/premium/application/register.dart`.
+- **Fix:** Give each case a name, as `ApiException.serverUnreachable` has one, and take its words from the `.arb` files, as `login_error_text.dart` does. What the server itself says stays as it is.
+- **Done when:** in Persian and with the network off, every Premium page says in Persian what is wrong.
 
 ### Nobody gets the Snap
 
@@ -101,7 +110,8 @@ The code for them is commented out in four places, *after fixing ads issue*. Nob
 | Six secrets and a variable that nothing reads | [ENV_AND_SECRETS.md](ENV_AND_SECRETS.md#set-on-github-but-unused) | The owner deletes them |
 | Apple's certificates and profiles expire on 27 November 2027 | [ENV_AND_SECRETS.md](ENV_AND_SECRETS.md#expiry-and-rotation) | Renew them in October 2027 |
 | The Windows build removes Firebase by editing generated files | `windows/CMakeLists.txt`, the TODO | Find a cleaner way |
-| 7 native files are longer than 200 lines, the longest 800 | `MainActivity.kt`, `vpn_channel_handler.cpp`, `AppDelegate.swift` | Split one when you touch it |
+| 14 native files are longer than 200 lines, the longest 840 | `MainActivity.kt`, `vpn_channel_handler.cpp`, `AppDelegate.swift` | Split one when you touch it |
+| A file that no build uses | `linux/runner/defyx_linux_plugin.cc` | Delete it |
 
 ## Other plans
 

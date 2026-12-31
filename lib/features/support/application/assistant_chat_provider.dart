@@ -115,7 +115,7 @@ class AssistantChatNotifier extends AutoDisposeAsyncNotifier<ChatView?> {
       _act((api) => api.feedback(messageId, solved: true));
 
   /// Whether a ticket carries the app's settings: unless the user turned
-  /// "Share device info" off.
+  /// "Share account & device info" off.
   bool get sharesSettings =>
       ref.read(assistantPreferencesProvider).shareDetails;
 

@@ -272,14 +272,12 @@ class MainActivity : FlutterActivity() {
                 "moveToBackground" -> result.success(moveTaskToBack(true))
                 "isTunnelRunning" -> isTunnelRunning(result)
                 "calculatePing" -> calculatePing(result)
-                "getFlag" -> CoreQueries.getFlag(result)
-                "getSecurityReport" -> CoreQueries.getSecurityReport(result)
+                "getFlag", "getSecurityReport", "getDataUse", "rateConnection" ->
+                    CoreQueries.take(call, this, result)
                 "startVPN" -> startVPN(call.arguments as? Map<String, Any>, result)
                 "stopVPN" -> stopVPN(result)
                 "nextStep", "previousStep", "nextConfig", "previousConfig" ->
                     CoreMoves.move(call.method, result)
-                "rateConnection" ->
-                    CoreQueries.rateConnection(call.argument<String>("good") == "true", result)
                 "getInstalledApps" -> getInstalledApps(result)
                 "getAppIcon" -> getAppIcon(call.argument<String>("packageName"), result)
                 "grantVpnPermission" -> grantVpnPermission(result)

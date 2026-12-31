@@ -14,6 +14,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
 
     private var appliedSettings: NEPacketTunnelNetworkSettings?
     private let progress = ProgressStreamHandler()
+    private let dataUse = DataUseKeeper(count: IosDataUse)
     private var networkWatch: NetworkWatch?
     private lazy var commands = TunnelCommands { [weak self] done in
         guard let self else { return done() }
@@ -32,6 +33,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     ) {
         os_log("Starting sing-box tunnel...")
         networkWatch = NetworkWatch()
+        dataUse.start()
 
         let settings = tunnelSettings()
 
@@ -108,9 +110,10 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         networkWatch = nil
         // After the commands already queued, so a start still running can't
         // bring the core back up once it has stopped.
-        commands.lifecycle.async { [progress] in
+        commands.lifecycle.async { [dataUse, progress] in
             IosStopTunnel()
             IosStopVPN()
+            dataUse.stop()
             progress.flush()
             os_log("Tunnel stopped successfully.")
             completionHandler()
