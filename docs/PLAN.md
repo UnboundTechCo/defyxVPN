@@ -11,6 +11,7 @@ What is wrong or unfinished in this repository, the most urgent first. Last comp
 | Problem | When | Who |
 |---|---|---|
 | [Android's always-on VPN doesn't connect after a restart](#androids-always-on-vpn-doesnt-connect-after-a-restart) | Next | the owner decides |
+| [An iPhone has no internet when the user leaves the app while it connects](#an-iphone-has-no-internet-when-the-user-leaves-the-app-while-it-connects) | Next | anyone |
 | [The Windows installer isn't signed](#the-windows-installer-isnt-signed) | Next | the owner |
 | [GitHub still offers 6.6.2](#github-still-offers-662) | Next | the owner |
 | [Like and Dislike don't reach the core on iPhone and Mac](#like-and-dislike-dont-reach-the-core-on-iphone-and-mac) | Next | anyone, after the next core |
@@ -28,6 +29,14 @@ When the phone starts, Android starts our service, and the app does nothing with
 - **Where:** `onStartCommand` in `android/app/src/main/kotlin/com/defyx/defyx/VpnService.kt`.
 - **Fix:** One of two ways. Connect when Android asks for it, as its documentation says. Or tell Android that the app can't do always-on (`SUPPORTS_ALWAYS_ON` in the manifest). The second also takes away *Block connections without VPN*.
 - **Done when:** after a restart the VPN is up, or Android doesn't offer the switch.
+
+### An iPhone has no internet when the user leaves the app while it connects
+
+iOS sends everything into the VPN from the moment the user taps *Connect*. But the tunnel only starts to read it once the app heard "connected" and says so, and iOS stops an app some seconds after the user left it. Until they come back to the app, no page loads. Read in the code, not tried on a phone yet.
+
+- **Where:** `startTunnel` in `ios/PacketTunnel/PacketTunnelProvider.swift`; `onConnected` in `lib/features/vpn/application/vpn_connection_flow.dart`.
+- **Fix:** Send the split tunnel's settings along with `START_VPN`, and let the extension start the tunnel itself once it is connected. The Mac has the same code.
+- **Done when:** with a slow connection, the user taps *Connect*, goes to Safari at once, and pages load there as soon as the VPN is connected.
 
 ### The Windows installer isn't signed
 
