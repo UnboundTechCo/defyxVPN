@@ -1146,6 +1146,18 @@ abstract class AppLocalizations {
   /// **'Your connection seems slow or unstable.'**
   String get speedTestConnectionUnstable;
 
+  /// Speed test: the most data one test uses, shown under the headline before and during a test
+  ///
+  /// In en, this message translates to:
+  /// **'Uses up to about {megabytes} MB'**
+  String speedTestMayUse(int megabytes);
+
+  /// Speed test: the data the finished test used, shown under the headline after it
+  ///
+  /// In en, this message translates to:
+  /// **'This test used about {megabytes} MB'**
+  String speedTestUsed(int megabytes);
+
   /// TV remote hint under the connection method list: hold the remote's OK button on a method to start moving it
   ///
   /// In en, this message translates to:

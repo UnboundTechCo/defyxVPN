@@ -29,8 +29,9 @@ class DownloadMeasurement extends DirectionMeasurement {
           stop: stop,
         ),
     ]).timeout(limits.time - elapsed, onTimeout: () {});
+    // Nothing came, or all of it at once, which can't be timed.
     if (throughput.time == Duration.zero) {
-      throw const SpeedTestException('Nothing arrived.');
+      throw const SpeedTestException('Too little arrived to measure.');
     }
   }
 

@@ -175,6 +175,8 @@
   "connectionRequiredDescription": "Чтобы завершить безопасный процесс входа или регистрации, вы должны сначала установить соединение, используя один из доступных методов подключения.",
   "speedTestFailed": "Тест скорости не удался. Пожалуйста, попробуйте снова.",
   "speedTestConnectionUnstable": "Похоже, ваше соединение медленное или нестабильное.",
+  "speedTestMayUse": "Расходует примерно до {megabytes} МБ",
+  "speedTestUsed": "Тест израсходовал около {megabytes} МБ",
   "tvHoldOkToReorder": "Удерживайте OK, чтобы изменить порядок",
   "tvMoveModeHint": "▲ ▼ — переместить · OK — готово",
   "channelInviteTitle": "Наш канал в Telegram",

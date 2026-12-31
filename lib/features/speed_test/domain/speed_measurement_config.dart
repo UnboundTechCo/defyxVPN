@@ -33,6 +33,14 @@ class SpeedMeasurementConfig {
     bytes: 12000000,
   );
 
+  /// What a whole test uses at most, as the page says before one: both
+  /// limits and all that travels around them.
+  static const int mostMegabytes = 50;
+
+  /// Bytes on the line for each byte a test received or sent: headers,
+  /// handshakes and what was still on its way when a direction ended.
+  static const double lineOverhead = 1.15;
+
   /// An upload goes out in pieces, because the server says what it got only
   /// at the end of each. A piece answered within [quickAnswer], not counting
   /// the round trip, is followed by one twice its size.

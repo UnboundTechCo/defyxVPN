@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
 import 'package:defyx_vpn/features/speed_test/domain/speed_measurement_config.dart';
 import 'package:defyx_vpn/features/speed_test/application/services/speed_test_samples.dart';
@@ -15,8 +17,13 @@ class ResultsCalculatorService {
       packetLoss: samples.latencyAttempts == 0
           ? 0.0
           : samples.latencyFailures / samples.latencyAttempts * 100,
+      usedMegabytes: usedMegabytes(samples.transferredBytes),
     );
   }
+
+  /// About what the line carried for a test that moved [bytes], at least 1.
+  static int usedMegabytes(int bytes) =>
+      max(1, (bytes * SpeedMeasurementConfig.lineOverhead / 1000000).round());
 
   /// The usual round trip in milliseconds, 0 when none was measured.
   static int medianLatency(SpeedTestSamples samples) => percentile(

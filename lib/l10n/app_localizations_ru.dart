@@ -579,6 +579,16 @@ class AppLocalizationsRu extends AppLocalizations {
       'Похоже, ваше соединение медленное или нестабильное.';
 
   @override
+  String speedTestMayUse(int megabytes) {
+    return 'Расходует примерно до $megabytes МБ';
+  }
+
+  @override
+  String speedTestUsed(int megabytes) {
+    return 'Тест израсходовал около $megabytes МБ';
+  }
+
+  @override
   String get tvHoldOkToReorder => 'Удерживайте OK, чтобы изменить порядок';
 
   @override

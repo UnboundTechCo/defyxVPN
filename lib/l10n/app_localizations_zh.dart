@@ -551,6 +551,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speedTestConnectionUnstable => '您的网络连接似乎较慢或不稳定。';
 
   @override
+  String speedTestMayUse(int megabytes) {
+    return '最多约使用 $megabytes MB 流量';
+  }
+
+  @override
+  String speedTestUsed(int megabytes) {
+    return '本次测试约使用了 $megabytes MB 流量';
+  }
+
+  @override
   String get tvHoldOkToReorder => '长按 OK 键调整顺序';
 
   @override

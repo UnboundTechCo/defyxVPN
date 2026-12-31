@@ -574,6 +574,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your connection seems slow or unstable.';
 
   @override
+  String speedTestMayUse(int megabytes) {
+    return 'Uses up to about $megabytes MB';
+  }
+
+  @override
+  String speedTestUsed(int megabytes) {
+    return 'This test used about $megabytes MB';
+  }
+
+  @override
   String get tvHoldOkToReorder => 'Hold OK to reorder';
 
   @override

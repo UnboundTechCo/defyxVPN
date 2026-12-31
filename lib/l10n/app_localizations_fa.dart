@@ -568,6 +568,16 @@ class AppLocalizationsFa extends AppLocalizations {
       'اتصالت کند یا ناپایدار به نظر می‌رسه.';
 
   @override
+  String speedTestMayUse(int megabytes) {
+    return 'حداکثر حدود $megabytes مگابایت مصرف می‌کنه';
+  }
+
+  @override
+  String speedTestUsed(int megabytes) {
+    return 'این تست حدود $megabytes مگابایت مصرف کرد';
+  }
+
+  @override
   String get tvHoldOkToReorder => 'برای جابه‌جایی، دکمه OK رو نگه‌دار';
 
   @override
