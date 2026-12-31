@@ -50,8 +50,8 @@ class VPNChannelHandler {
   void SetupProgressChannel();
   void SetupMethodChannel();
   bool UpdateTrayState(const std::string& status);
-  // Passes what call tells the core on and answers it; false for any other
-  // call.
+  // Passes on what call tells or asks the core beside the commands, and
+  // answers it; false for any other call.
   bool TellCore(const flutter::MethodCall<flutter::EncodableValue>& call,
                 flutter::MethodResult<flutter::EncodableValue>& result);
 

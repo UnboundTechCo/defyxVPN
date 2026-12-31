@@ -1,7 +1,10 @@
+import 'dart:math' show max;
+
 import 'package:defyx_vpn/features/insights/domain/day_usage.dart';
+import 'package:defyx_vpn/features/vpn/domain/data_use.dart';
 
 /// What the device keeps for the Insights screen: the last [keepDays] days'
-/// protected time. Everything older is dropped.
+/// protected time and data. Everything older is dropped.
 class InsightsHistory {
   const InsightsHistory({this.days = const []});
 
@@ -29,6 +32,28 @@ class InsightsHistory {
         (d) => d.addProtected(seconds, method: method, exit: exit),
       );
       from = until;
+    }
+    return history;
+  }
+
+  /// Adds what the core's [runs] carried beyond [counted], their sums that
+  /// are in here already: of an ended run on the day it ended, of the running
+  /// one on [now]'s.
+  InsightsHistory addData(
+    List<DataUse> runs, {
+    required List<DataUse> counted,
+    required DateTime now,
+  }) {
+    var history = this;
+    for (final run in runs) {
+      final before = counted.where((c) => c.since == run.since).firstOrNull;
+      final apps = max(0, run.apps - (before?.apps ?? 0));
+      final own = max(0, (run.ownDown ?? 0) - (before?.ownDown ?? 0));
+      if (apps + own == 0) continue;
+      history = history._updateDay(
+        run.until ?? now,
+        (d) => d.addData(apps: apps, own: own),
+      );
     }
     return history;
   }

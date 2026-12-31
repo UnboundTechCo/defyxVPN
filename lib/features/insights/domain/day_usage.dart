@@ -1,12 +1,15 @@
-/// One day's protected time for the Insights screen: the total, and how it
-/// split over connection methods and exit countries. No times of day, no
-/// addresses, no servers: only country codes and method names.
+/// One day for the Insights screen: the protected time, how it split over
+/// connection methods and exit countries, and how much data went through. No
+/// times of day, no addresses, no servers: only country codes, method names
+/// and sums.
 class DayUsage {
   const DayUsage({
     required this.day,
     this.protectedSeconds = 0,
     this.methods = const {},
     this.exits = const {},
+    this.appsBytes = 0,
+    this.ownBytes = 0,
   });
 
   /// The day as `yyyy-mm-dd`, in local time.
@@ -18,6 +21,11 @@ class DayUsage {
 
   /// Seconds protected per exit country code.
   final Map<String, int> exits;
+
+  /// What the apps received and sent, and what Defyx needed for itself, at
+  /// least: 0 also where that isn't known.
+  final int appsBytes;
+  final int ownBytes;
 
   static String keyOf(DateTime time) =>
       '${time.year.toString().padLeft(4, '0')}-'
@@ -32,7 +40,18 @@ class DayUsage {
         protectedSeconds: protectedSeconds + seconds,
         methods: _add(methods, method, seconds),
         exits: _add(exits, exit, seconds),
+        appsBytes: appsBytes,
+        ownBytes: ownBytes,
       );
+
+  DayUsage addData({required int apps, required int own}) => DayUsage(
+    day: day,
+    protectedSeconds: protectedSeconds,
+    methods: methods,
+    exits: exits,
+    appsBytes: appsBytes + apps,
+    ownBytes: ownBytes + own,
+  );
 
   static Map<String, int> _add(Map<String, int> map, String key, int value) {
     if (key.isEmpty) return map;
@@ -44,18 +63,25 @@ class DayUsage {
     'p': protectedSeconds,
     'm': methods,
     'x': exits,
+    'a': appsBytes,
+    'o': ownBytes,
   };
 
   /// Null for an entry that isn't a day, so one bad entry drops alone.
   /// Reads the first version too, whose per-method counts it drops.
   static DayUsage? fromJson(Object? json) {
     if (json is! Map || json['d'] is! String) return null;
-    final protected = json['p'];
+    int number(String key) => switch (json[key]) {
+      final int value => value,
+      _ => 0,
+    };
     return DayUsage(
       day: json['d'] as String,
-      protectedSeconds: protected is int ? protected : 0,
+      protectedSeconds: number('p'),
       methods: _seconds(json['m']),
       exits: _seconds(json['x']),
+      appsBytes: number('a'),
+      ownBytes: number('o'),
     );
   }
 

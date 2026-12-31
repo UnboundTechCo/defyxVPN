@@ -1,6 +1,8 @@
 package de.unboundtech.defyxvpn
 
 import android.Android
+import android.content.Context
+import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -9,24 +11,28 @@ import kotlinx.coroutines.withContext
 
 /**
  * The core's answers about the connection for the Flutter side: the exit
- * country, the security report, and whether it took the user's rating. Each
- * is asked off the main thread and answered on it; a failure gives its
- * "don't know" answer.
+ * country, the security report, the data that went through, and whether it
+ * took the user's rating. Each is asked off the main thread and answered on
+ * it; a failure gives its "don't know" answer.
  */
 internal object CoreQueries {
     /** The security report with nothing measured. */
     private const val UNMEASURED_REPORT =
         "{\"dnsActive\":null,\"noDnsLeaks\":null,\"locationHidden\":null,\"ipHidden\":null}"
 
-    fun getFlag(result: MethodChannel.Result) =
-        answer(result, "xx") { DefyxVpnService.getInstance().getFlag() }
-
-    /** JSON booleans, each null when the core didn't measure it. */
-    fun getSecurityReport(result: MethodChannel.Result) =
-        answer(result, UNMEASURED_REPORT) { Android.securityReport() }
-
-    fun rateConnection(good: Boolean, result: MethodChannel.Result) =
-        answer(result, false) { CoreRating.rate(good) }
+    fun take(call: MethodCall, context: Context, result: MethodChannel.Result) {
+        when (call.method) {
+            "getFlag" -> answer(result, "xx") { DefyxVpnService.getInstance().getFlag() }
+            // JSON booleans, each null when the core didn't measure it.
+            "getSecurityReport" -> answer(result, UNMEASURED_REPORT) { Android.securityReport() }
+            "getDataUse" -> answer(result, "") { DataUse.tell(context) }
+            "rateConnection" -> {
+                val good = call.argument<String>("good") == "true"
+                answer(result, false) { CoreRating.rate(good) }
+            }
+            else -> result.notImplemented()
+        }
+    }
 
     private fun <T> answer(result: MethodChannel.Result, fallback: T, query: () -> T) {
         CoroutineScope(Dispatchers.IO).launch {

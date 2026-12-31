@@ -15,6 +15,7 @@ What is wrong or unfinished in this repository, the most urgent first. Last comp
 | [The Windows installer isn't signed](#the-windows-installer-isnt-signed) | Next | the owner |
 | [GitHub still offers 6.6.2](#github-still-offers-662) | Next | the owner |
 | [Like and Dislike don't reach the core on iPhone and Mac](#like-and-dislike-dont-reach-the-core-on-iphone-and-mac) | Next | anyone, after the next core |
+| [iPhone and Mac don't show how much data went through](#iphone-and-mac-dont-show-how-much-data-went-through) | Next | anyone, after the next core |
 | [Nobody gets the Snap](#nobody-gets-the-snap) | Later | the owner |
 | [The app ignores the phone's larger text](#the-app-ignores-the-phones-larger-text) | Later | anyone |
 | [The speed test shows no ads](#the-speed-test-shows-no-ads) | Later | the owner decides |
@@ -62,6 +63,14 @@ After connecting, the app asks *How was your connection quality?* and hands the 
 - **Fix:** Once `.github/dxcore.lock` names a core that has `RateConnection`, pass the channel method `rateConnection` on to it, as `CoreMoves.swift` does for *Next*. Android's `CoreRating.kt` can then call it directly instead of by name.
 - **Done when:** after a Dislike, the next connection on the same network tries something else first, on every system.
 
+### iPhone and Mac don't show how much data went through
+
+Insights has a card *Data use*: what the apps received and sent in the last 14 days, and what Defyx needed for itself. Android, Windows and Linux ask the core for it by name, so an older core only leaves the card out. iPhone and Mac link the core when the app is built, so there the call only builds with a core that has it.
+
+- **Where:** `CoreReplies.swift` and `VPNPlugin+Tunnel.swift`, for iOS and for macOS.
+- **Fix:** Once `.github/dxcore.lock` names a core with `DataUse` on `dev`, `pre-release` and `release`, ask the tunnel for it as for the security report and answer the channel method `getDataUse` with it. The core ends with the tunnel there, so the app also has to ask right before it disconnects.
+- **Done when:** the card shows on an iPhone and on a Mac, and its sum grows with a download.
+
 ### Nobody gets the Snap
 
 The Snap is built, but not uploaded: the pipeline has no login for the Snap Store and only warns.
@@ -101,7 +110,8 @@ The code for them is commented out in four places, *after fixing ads issue*. Nob
 | Six secrets and a variable that nothing reads | [ENV_AND_SECRETS.md](ENV_AND_SECRETS.md#set-on-github-but-unused) | The owner deletes them |
 | Apple's certificates and profiles expire on 27 November 2027 | [ENV_AND_SECRETS.md](ENV_AND_SECRETS.md#expiry-and-rotation) | Renew them in October 2027 |
 | The Windows build removes Firebase by editing generated files | `windows/CMakeLists.txt`, the TODO | Find a cleaner way |
-| 7 native files are longer than 200 lines, the longest 800 | `MainActivity.kt`, `vpn_channel_handler.cpp`, `AppDelegate.swift` | Split one when you touch it |
+| 14 native files are longer than 200 lines, the longest 840 | `MainActivity.kt`, `vpn_channel_handler.cpp`, `AppDelegate.swift` | Split one when you touch it |
+| A file that no build uses | `linux/runner/defyx_linux_plugin.cc` | Delete it |
 
 ## Other plans
 

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:defyx_vpn/features/premium/domain/sign_in_tokens.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/installed_app.dart';
+import 'package:defyx_vpn/features/vpn/domain/data_use.dart';
 import 'package:defyx_vpn/features/vpn/domain/security_report.dart';
 
 // Narrow views of the platform bridge (VpnBridge) and the network checks
@@ -56,6 +57,13 @@ abstract interface class NetworkProbePort {
 /// What the VPN core measured about the connection.
 abstract interface class SecurityReportPort {
   Future<SecurityReport> getSecurityReport();
+}
+
+/// How much the connections carried, as the VPN core counts it.
+abstract interface class DataUsePort {
+  /// The core's runs this device still knows of, the running one last;
+  /// empty where nothing counts.
+  Future<List<DataUse>> getDataUse();
 }
 
 /// The core's memory of which connections work well.

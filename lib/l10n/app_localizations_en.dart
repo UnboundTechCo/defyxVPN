@@ -1274,6 +1274,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get insightsDataUse => 'Data use';
+
+  @override
+  String get insightsDataUseApps => 'Your apps';
+
+  @override
+  String get insightsDataUseOwn => 'Defyx itself';
+
+  @override
+  String insightsDataUseAtLeast(String amount) {
+    return 'at least $amount';
+  }
+
+  @override
+  String insightsDataUseInfo(int days) {
+    return 'What your apps received and sent through Defyx in the last $days days. Defyx itself needs data too, to find a connection and keep it. It can\'t count all of that, so it says \"at least\".';
+  }
+
+  @override
   String get insightsTopProtocols => 'Top protocols';
 
   @override

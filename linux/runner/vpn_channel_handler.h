@@ -55,6 +55,9 @@ private:
     void SetupProgressChannel();
     void SetupMethodChannel();
     bool UpdateTrayState(const std::string &status);
+    // Passes on what method_call tells or asks the core beside the commands,
+    // and answers it; false for any other call.
+    static bool TellCore(FlMethodCall *method_call);
 
     FlBinaryMessenger *messenger_;
     SystemTray *system_tray_;

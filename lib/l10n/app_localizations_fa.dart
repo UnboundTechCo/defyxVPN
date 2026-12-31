@@ -1255,6 +1255,25 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
+  String get insightsDataUse => 'مصرف اینترنت';
+
+  @override
+  String get insightsDataUseApps => 'برنامه‌هات';
+
+  @override
+  String get insightsDataUseOwn => 'خود دیفیکس';
+
+  @override
+  String insightsDataUseAtLeast(String amount) {
+    return 'حداقل $amount';
+  }
+
+  @override
+  String insightsDataUseInfo(int days) {
+    return 'حجمی که برنامه‌هات توی $days روز گذشته از طریق دیفیکس دریافت و ارسال کردن. خود دیفیکس هم برای پیدا کردن اتصال و نگه داشتنش حجم مصرف می‌کنه. همه‌ش رو نمی‌تونه بشمره، واسه همین می‌گه «حداقل».';
+  }
+
+  @override
   String get insightsTopProtocols => 'پروتکل‌های برتر';
 
   @override

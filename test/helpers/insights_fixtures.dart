@@ -1,4 +1,5 @@
 import 'package:defyx_vpn/features/insights/domain/insights_history.dart';
+import 'package:defyx_vpn/features/vpn/domain/data_use.dart';
 
 /// Two made-up weeks, oldest day first as a device would record them: a
 /// session most mornings over six methods and six exit countries, one
@@ -25,3 +26,19 @@ InsightsHistory sampleHistory(DateTime now) {
     exit: 'us',
   );
 }
+
+/// [history] with what went through on [now]'s day: 12 GB of the apps and at
+/// least 35 MB of Defyx itself.
+InsightsHistory withData(InsightsHistory history, DateTime now) =>
+    history.addData(
+      const [
+        DataUse(
+          since: 1,
+          appsDown: 11200000000,
+          appsUp: 1100000000,
+          ownDown: 34600000,
+        ),
+      ],
+      counted: const [],
+      now: now,
+    );

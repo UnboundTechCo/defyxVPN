@@ -1207,6 +1207,25 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get insightsDataUse => '流量使用';
+
+  @override
+  String get insightsDataUseApps => '你的应用';
+
+  @override
+  String get insightsDataUseOwn => 'Defyx 自身';
+
+  @override
+  String insightsDataUseAtLeast(String amount) {
+    return '至少 $amount';
+  }
+
+  @override
+  String insightsDataUseInfo(int days) {
+    return '过去 $days 天里你的应用通过 Defyx 接收和发送的流量。Defyx 自身寻找和保持连接也需要流量，但无法全部统计，所以显示“至少”。';
+  }
+
+  @override
   String get insightsTopProtocols => '常用协议';
 
   @override

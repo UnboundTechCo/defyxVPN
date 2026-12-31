@@ -5,6 +5,7 @@ import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/activity_chart.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/check_mark.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/check_row.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/data_use_card.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/security_checklist.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/security_shield.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/top_shares_card.dart';
@@ -30,7 +31,7 @@ const _screens = <(String, Size)>[
 
 void main() {
   final now = DateTime.now();
-  final weeks = InsightsSummary.from(sampleHistory(now), now);
+  final weeks = InsightsSummary.from(withData(sampleHistory(now), now), now);
 
   for (final (name, size) in _screens) {
     for (final language in ['en', 'fa']) {
@@ -48,6 +49,7 @@ void main() {
             locale: Locale(language),
           );
           expect(tester.takeException(), isNull);
+          expect(find.byType(DataUseCard), findsOneWidget);
         }
       });
     }
@@ -99,6 +101,7 @@ void main() {
     expect(find.byType(CheckRow), findsNWidgets(5));
     expect(find.byType(SecurityShield), findsOneWidget);
     expect(find.byType(ActivityChart), findsNothing);
+    expect(find.byType(DataUseCard), findsNothing);
     expect(find.byType(TopSharesCard), findsNothing);
     expect(find.text('Clear history'), findsNothing);
   });

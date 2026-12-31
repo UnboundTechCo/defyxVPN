@@ -2364,6 +2364,36 @@ abstract class AppLocalizations {
   /// **'Last {days} days activity'**
   String insightsActivityDays(int days);
 
+  /// Insights: label over the card with the data that went through Defyx in the last days, and title of the sheet explaining it
+  ///
+  /// In en, this message translates to:
+  /// **'Data use'**
+  String get insightsDataUse;
+
+  /// Insights, data use: the row with what the apps on this device received and sent through the VPN
+  ///
+  /// In en, this message translates to:
+  /// **'Your apps'**
+  String get insightsDataUseApps;
+
+  /// Insights, data use: the row with what Defyx needed for itself, to find a connection and keep it
+  ///
+  /// In en, this message translates to:
+  /// **'Defyx itself'**
+  String get insightsDataUseOwn;
+
+  /// Insights, data use: the amount in the row insightsDataUseOwn, which is never fully known
+  ///
+  /// In en, this message translates to:
+  /// **'at least {amount}'**
+  String insightsDataUseAtLeast(String amount);
+
+  /// Insights: sheet explaining insightsDataUse. The quoted word is the one of insightsDataUseAtLeast
+  ///
+  /// In en, this message translates to:
+  /// **'What your apps received and sent through Defyx in the last {days} days. Defyx itself needs data too, to find a connection and keep it. It can\'t count all of that, so it says \"at least\".'**
+  String insightsDataUseInfo(int days);
+
   /// Insights: label of the card listing the methods used most
   ///
   /// In en, this message translates to:

@@ -1286,6 +1286,25 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get insightsDataUse => 'Расход трафика';
+
+  @override
+  String get insightsDataUseApps => 'Ваши приложения';
+
+  @override
+  String get insightsDataUseOwn => 'Сам Defyx';
+
+  @override
+  String insightsDataUseAtLeast(String amount) {
+    return 'не меньше $amount';
+  }
+
+  @override
+  String insightsDataUseInfo(int days) {
+    return 'Сколько ваши приложения получили и отправили через Defyx за последние $days дней. Сам Defyx тоже расходует трафик, чтобы найти соединение и удержать его. Посчитать всё он не может, поэтому пишет «не меньше».';
+  }
+
+  @override
   String get insightsTopProtocols => 'Топ протоколов';
 
   @override

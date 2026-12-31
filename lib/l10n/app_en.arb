@@ -1933,6 +1933,38 @@
       }
     }
   },
+  "insightsDataUse": "Data use",
+  "@insightsDataUse": {
+    "description": "Insights: label over the card with the data that went through Defyx in the last days, and title of the sheet explaining it"
+  },
+  "insightsDataUseApps": "Your apps",
+  "@insightsDataUseApps": {
+    "description": "Insights, data use: the row with what the apps on this device received and sent through the VPN"
+  },
+  "insightsDataUseOwn": "Defyx itself",
+  "@insightsDataUseOwn": {
+    "description": "Insights, data use: the row with what Defyx needed for itself, to find a connection and keep it"
+  },
+  "insightsDataUseAtLeast": "at least {amount}",
+  "@insightsDataUseAtLeast": {
+    "description": "Insights, data use: the amount in the row insightsDataUseOwn, which is never fully known",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "3.2 MB"
+      }
+    }
+  },
+  "insightsDataUseInfo": "What your apps received and sent through Defyx in the last {days} days. Defyx itself needs data too, to find a connection and keep it. It can't count all of that, so it says \"at least\".",
+  "@insightsDataUseInfo": {
+    "description": "Insights: sheet explaining insightsDataUse. The quoted word is the one of insightsDataUseAtLeast",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
   "insightsTopProtocols": "Top protocols",
   "@insightsTopProtocols": {
     "description": "Insights: label of the card listing the methods used most"
