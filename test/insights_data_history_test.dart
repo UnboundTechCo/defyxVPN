@@ -54,6 +54,19 @@ void main() {
     expect(await data(), (apps: 135, own: 0));
   });
 
+  // On iPhone and Mac the tunnel keeps the sums and tells the time with each.
+  test('a running one with a time counts on that day', () async {
+    await store.countData([run(1, 100, until: now)]);
+    now = DateTime(2026, 12, 19, 8);
+    await store.countData([run(1, 160, until: now)]);
+    await store.countData([run(1, 160, until: now), run(2, 5, until: now)]);
+    final days = (await store.load()).days;
+    expect(
+      [for (final d in days) (d.day, d.appsBytes)],
+      [('2026-12-18', 100), ('2026-12-19', 65)],
+    );
+  });
+
   test('after 14 days the data goes with its day', () async {
     await store.countData([run(1, 100)]);
     now = DateTime(2026, 12, 31, 10);

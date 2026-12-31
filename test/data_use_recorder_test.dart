@@ -9,8 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // When the app asks the core how much data went through: as it starts, every
-// five minutes while connected, as it leaves the screen, and when the
-// connection ends. Never where Insights keeps no history.
+// five minutes while connected, as it leaves the screen and comes back, and
+// when the connection ends. Never where Insights keeps no history.
 class _Port implements DataUsePort {
   int asked = 0;
 
@@ -97,7 +97,7 @@ void main() {
     expect(history.days.single.appsBytes, 40);
   });
 
-  testWidgets('as the app leaves the screen', (tester) async {
+  testWidgets('as the app leaves the screen and comes back', (tester) async {
     await start(tester);
     addTearDown(
       () => tester.binding.handleAppLifecycleStateChanged(
@@ -112,6 +112,9 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
     await tester.pump();
     expect(port.asked, 2);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    expect(port.asked, 3);
   });
 
   testWidgets('never without a history, as on a TV', (tester) async {

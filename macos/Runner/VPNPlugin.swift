@@ -76,6 +76,8 @@ class VpnPlugin: VpnStatusDelegate {
             getFlag(reply)
         case "getSecurityReport":
             getSecurityReport(reply)
+        case "getDataUse":
+            reply(DataUseRuns()?.read())
         case "startVPN":
             startVPN(args, reply)
         case "stopVPN":

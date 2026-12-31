@@ -23,8 +23,8 @@ class DataUse {
   /// What came in and no app got, at least; null while nothing is known.
   final int? ownDown;
 
-  /// When the run was last asked, for one that has ended since; null for the
-  /// one that is running.
+  /// When the run was last asked, for one that has ended since, and on iPhone
+  /// and Mac for the running one too; else null.
   final DateTime? until;
 
   /// Received and sent together.

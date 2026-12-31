@@ -19,7 +19,8 @@ class DataUseRecorder {
     // One count at a time: an older answer must not follow a newer one.
     var counting = Future<void>.value();
     void count() => counting = counting.then((_) => _count(ref));
-    AppLifecycleListener(onHide: count, onPause: count);
+    // An iPhone stops the app while it isn't open, and the VPN goes on.
+    AppLifecycleListener(onShow: count, onHide: count, onPause: count);
     Timer? timer;
     ref.listenManual(connectionStateProvider.select((s) => s.status), (
       _,
