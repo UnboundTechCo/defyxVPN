@@ -568,6 +568,16 @@ class AppLocalizationsFa extends AppLocalizations {
       'اتصالت کند یا ناپایدار به نظر می‌رسه.';
 
   @override
+  String speedTestMayUse(int megabytes) {
+    return 'حداکثر حدود $megabytes مگابایت مصرف می‌کنه';
+  }
+
+  @override
+  String speedTestUsed(int megabytes) {
+    return 'این تست حدود $megabytes مگابایت مصرف کرد';
+  }
+
+  @override
   String get tvHoldOkToReorder => 'برای جابه‌جایی، دکمه OK رو نگه‌دار';
 
   @override
@@ -1456,6 +1466,13 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get configFeedbackDislike => 'خوب نیست';
+
+  @override
+  String get settingsQualityChecks => 'بررسی کیفیت اتصال';
+
+  @override
+  String get settingsQualityChecksNote =>
+      'یه کم حجم اضافه مصرف می‌کنه تا زودتر بفهمه اتصالت کند شده یا از کار افتاده، و کانفیگ بعدی رو بهت پیشنهاد بده. روزی حداکثر چند مگابایت. روی دیتای موبایل خودش خاموش می‌شه.';
 
   @override
   String get settingsConfigFeedback => 'بازخورد اتصال';

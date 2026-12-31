@@ -574,6 +574,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your connection seems slow or unstable.';
 
   @override
+  String speedTestMayUse(int megabytes) {
+    return 'Uses up to about $megabytes MB';
+  }
+
+  @override
+  String speedTestUsed(int megabytes) {
+    return 'This test used about $megabytes MB';
+  }
+
+  @override
   String get tvHoldOkToReorder => 'Hold OK to reorder';
 
   @override
@@ -1483,6 +1493,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get configFeedbackDislike => 'Dislike';
+
+  @override
+  String get settingsQualityChecks => 'Quality checks';
+
+  @override
+  String get settingsQualityChecksNote =>
+      'Uses a little extra data to notice sooner when your connection gets slow or stops working, and offers the next config. At most a few MB a day. Pauses by itself on mobile data.';
 
   @override
   String get settingsConfigFeedback => 'Connection feedback';

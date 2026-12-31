@@ -1146,6 +1146,18 @@ abstract class AppLocalizations {
   /// **'Your connection seems slow or unstable.'**
   String get speedTestConnectionUnstable;
 
+  /// Speed test: the most data one test uses, shown under the headline before and during a test
+  ///
+  /// In en, this message translates to:
+  /// **'Uses up to about {megabytes} MB'**
+  String speedTestMayUse(int megabytes);
+
+  /// Speed test: the data the finished test used, shown under the headline after it
+  ///
+  /// In en, this message translates to:
+  /// **'This test used about {megabytes} MB'**
+  String speedTestUsed(int megabytes);
+
   /// TV remote hint under the connection method list: hold the remote's OK button on a method to start moving it
   ///
   /// In en, this message translates to:
@@ -2699,6 +2711,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dislike'**
   String get configFeedbackDislike;
+
+  /// Diagnostics & Experiments switch: let the core check the connection's quality by itself, which uses a little data
+  ///
+  /// In en, this message translates to:
+  /// **'Quality checks'**
+  String get settingsQualityChecks;
+
+  /// Under the Quality checks switch: what the checks are good for and what they cost
+  ///
+  /// In en, this message translates to:
+  /// **'Uses a little extra data to notice sooner when your connection gets slow or stops working, and offers the next config. At most a few MB a day. Pauses by itself on mobile data.'**
+  String get settingsQualityChecksNote;
 
   /// Diagnostics & Experiments switch: ask for feedback on the configuration after a connect
   ///

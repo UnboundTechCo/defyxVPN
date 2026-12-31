@@ -890,6 +890,28 @@
     "description": "Speed test message shown after a completed test when the connection was too slow or unstable"
   },
 
+  "speedTestMayUse": "Uses up to about {megabytes} MB",
+  "@speedTestMayUse": {
+    "description": "Speed test: the most data one test uses, shown under the headline before and during a test",
+    "placeholders": {
+      "megabytes": {
+        "type": "int",
+        "example": "50"
+      }
+    }
+  },
+
+  "speedTestUsed": "This test used about {megabytes} MB",
+  "@speedTestUsed": {
+    "description": "Speed test: the data the finished test used, shown under the headline after it",
+    "placeholders": {
+      "megabytes": {
+        "type": "int",
+        "example": "31"
+      }
+    }
+  },
+
   "tvHoldOkToReorder": "Hold OK to reorder",
   "@tvHoldOkToReorder": {
     "description": "TV remote hint under the connection method list: hold the remote's OK button on a method to start moving it"
@@ -2199,6 +2221,14 @@
   "configFeedbackDislike": "Dislike",
   "@configFeedbackDislike": {
     "description": "Toast button: the configuration doesn't work well"
+  },
+  "settingsQualityChecks": "Quality checks",
+  "@settingsQualityChecks": {
+    "description": "Diagnostics & Experiments switch: let the core check the connection's quality by itself, which uses a little data"
+  },
+  "settingsQualityChecksNote": "Uses a little extra data to notice sooner when your connection gets slow or stops working, and offers the next config. At most a few MB a day. Pauses by itself on mobile data.",
+  "@settingsQualityChecksNote": {
+    "description": "Under the Quality checks switch: what the checks are good for and what they cost"
   },
   "settingsConfigFeedback": "Connection feedback",
   "@settingsConfigFeedback": {

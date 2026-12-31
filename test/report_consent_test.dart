@@ -34,6 +34,17 @@ void main() {
       expect(device['powerSaving'], isTrue);
     });
 
+    test('asks for the quality checks only when the user wants them', () {
+      final off = jsonDecode(withReportConsent(methods, granted: true));
+      expect(off.containsKey('qualityChecks'), isFalse);
+
+      final on = jsonDecode(
+        withReportConsent(methods, granted: true, qualityChecks: true),
+      );
+      expect(on['methods'], jsonDecode(methods));
+      expect(on['qualityChecks'], isTrue);
+    });
+
     test('passes anything else as it is', () {
       const whole = '{"flowLine":[]}';
       expect(withReportConsent(whole, granted: true), whole);

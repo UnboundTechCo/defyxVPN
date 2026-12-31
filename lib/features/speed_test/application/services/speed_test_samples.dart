@@ -1,9 +1,7 @@
-import 'package:defyx_vpn/features/speed_test/data/transfer_sample.dart';
-
 /// Everything measured during one run.
 class SpeedTestSamples {
-  final List<TransferSample> downloads = [];
-  final List<TransferSample> uploads = [];
+  double downloadMbps = 0;
+  double uploadMbps = 0;
 
   /// Ping samples in milliseconds, without the warm-up probe.
   final List<int> latenciesMs = [];
@@ -12,7 +10,11 @@ class SpeedTestSamples {
   int latencyAttempts = 0;
   int latencyFailures = 0;
 
-  /// All requests of the run, for the stability check.
+  /// All requests of the run, for the stability check: one for each latency
+  /// probe and one for each connection of a direction.
   int requestAttempts = 0;
   int requestFailures = 0;
+
+  /// What the measurements of both directions received and sent.
+  int transferredBytes = 0;
 }

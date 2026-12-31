@@ -579,6 +579,16 @@ class AppLocalizationsRu extends AppLocalizations {
       'Похоже, ваше соединение медленное или нестабильное.';
 
   @override
+  String speedTestMayUse(int megabytes) {
+    return 'Расходует примерно до $megabytes МБ';
+  }
+
+  @override
+  String speedTestUsed(int megabytes) {
+    return 'Тест израсходовал около $megabytes МБ';
+  }
+
+  @override
   String get tvHoldOkToReorder => 'Удерживайте OK, чтобы изменить порядок';
 
   @override
@@ -1489,6 +1499,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get configFeedbackDislike => 'Не нравится';
+
+  @override
+  String get settingsQualityChecks => 'Проверка качества';
+
+  @override
+  String get settingsQualityChecksNote =>
+      'Расходует немного трафика, чтобы раньше заметить, что подключение стало медленным или перестало работать, и предложить следующий конфиг. Не больше нескольких МБ в день. На мобильных данных приостанавливается сама.';
 
   @override
   String get settingsConfigFeedback => 'Отзыв о подключении';

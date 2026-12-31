@@ -49,8 +49,17 @@ class SpeedTestClient {
     return SpeedTestClient._(dio, cancelToken, useProxy);
   }
 
+  /// A token that ends some of the run's requests alone. Cancelling the run
+  /// cancels it too.
+  CancelToken branch() {
+    final token = CancelToken();
+    cancelToken.whenCancel.then(token.cancel);
+    return token;
+  }
+
   /// Round-trip time of an empty download, minus the server's processing time.
-  Future<Duration> measureLatency(String measurementId) {
+  /// [stop] ends the request, like [cancelToken]; see [branch].
+  Future<Duration> measureLatency(String measurementId, {CancelToken? stop}) {
     return _retryIfRateLimited(() async {
       final stopwatch = Stopwatch()..start();
       final response = await _dio.get<ResponseBody>(
@@ -60,7 +69,7 @@ class SpeedTestClient {
           responseType: ResponseType.stream,
           receiveTimeout: SpeedMeasurementConfig.latencyTimeout,
         ),
-        cancelToken: cancelToken,
+        cancelToken: stop ?? cancelToken,
       );
       final ttfb = stopwatch.elapsed;
       await response.data!.stream.drain<void>();
@@ -77,6 +86,7 @@ class SpeedTestClient {
     int bytes,
     String measurementId, {
     void Function(int chunkBytes)? onChunk,
+    CancelToken? stop,
   }) {
     return _retryIfRateLimited(() async {
       final stopwatch = Stopwatch()..start();
@@ -84,7 +94,7 @@ class SpeedTestClient {
         '/__down',
         queryParameters: {'bytes': bytes, 'measId': measurementId},
         options: Options(responseType: ResponseType.stream),
-        cancelToken: cancelToken,
+        cancelToken: stop ?? cancelToken,
       );
 
       var received = 0;
@@ -108,15 +118,13 @@ class SpeedTestClient {
     });
   }
 
-  /// Uploads [payload]. [onSent] gets the number of bytes handed to the
-  /// socket since the previous call, and the time since the request started.
+  /// Uploads [payload].
   Future<TransferSample> upload(
     Uint8List payload,
     String measurementId, {
-    void Function(int sentBytes, Duration sinceStart)? onSent,
+    CancelToken? stop,
   }) {
     return _retryIfRateLimited(() async {
-      var reported = 0;
       final stopwatch = Stopwatch()..start();
       final response = await _dio.post<ResponseBody>(
         '/__up',
@@ -127,12 +135,7 @@ class SpeedTestClient {
           contentType: 'application/octet-stream',
           headers: {Headers.contentLengthHeader: payload.length},
         ),
-        cancelToken: cancelToken,
-        onSendProgress: (sent, _) {
-          if (sent <= reported) return;
-          onSent?.call(sent - reported, stopwatch.elapsed);
-          reported = sent;
-        },
+        cancelToken: stop ?? cancelToken,
       );
       // The server answers once it has the whole body.
       final elapsed = stopwatch.elapsed;

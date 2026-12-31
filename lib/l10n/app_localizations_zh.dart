@@ -551,6 +551,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speedTestConnectionUnstable => '您的网络连接似乎较慢或不稳定。';
 
   @override
+  String speedTestMayUse(int megabytes) {
+    return '最多约使用 $megabytes MB 流量';
+  }
+
+  @override
+  String speedTestUsed(int megabytes) {
+    return '本次测试约使用了 $megabytes MB 流量';
+  }
+
+  @override
   String get tvHoldOkToReorder => '长按 OK 键调整顺序';
 
   @override
@@ -1396,6 +1406,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get configFeedbackDislike => '不喜欢';
+
+  @override
+  String get settingsQualityChecks => '连接质量检测';
+
+  @override
+  String get settingsQualityChecksNote =>
+      '会多用一点流量，以便更早发现连接变慢或失效，并建议下一个配置。每天最多几 MB。使用移动数据时会自动暂停。';
 
   @override
   String get settingsConfigFeedback => '连接反馈';
