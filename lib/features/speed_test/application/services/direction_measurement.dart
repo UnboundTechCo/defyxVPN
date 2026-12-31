@@ -64,7 +64,7 @@ abstract class DirectionMeasurement {
     run.samples.transferredBytes += bytes;
   }
 
-  /// The speed in Mbps. A cancelled run returns early with whatever there is.
+  /// The speed in Mbps; what a cancelled run returns means nothing.
   Future<double> measure() async {
     for (var failures = 0; !run.isCancelled;) {
       final stop = client.branch();
@@ -90,10 +90,12 @@ abstract class DirectionMeasurement {
       }
       await Future<void>.delayed(SpeedMeasurementConfig.transferGap);
     }
-    AppLog.debug(
-      'Speed test ${type.name}: ${speed.toStringAsFixed(2)} Mbps, '
-      '$_used bytes in ${elapsed.inMilliseconds} ms',
-    );
+    if (!run.isCancelled) {
+      AppLog.debug(
+        'Speed test ${type.name}: ${speed.toStringAsFixed(2)} Mbps, '
+        '$_used bytes in ${elapsed.inMilliseconds} ms',
+      );
+    }
     return speed;
   }
 

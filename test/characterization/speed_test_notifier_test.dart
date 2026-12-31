@@ -2,6 +2,7 @@
 // before speed_test_provider.dart is split. The measurements themselves are
 // covered by speed_test_calculations_test and speed_test_client_test; here
 // every request fails (the test binding answers all HTTP with 400).
+import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/speed_test/application/speed_test_provider.dart';
 import 'package:defyx_vpn/features/speed_test/application/speed_test_state.dart';
 import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
@@ -28,7 +29,11 @@ void main() {
         MockStreamHandler.inline(onListen: (_, _) {}),
       );
     }
-    container = ProviderContainer();
+    container = ProviderContainer(
+      overrides: [
+        currentRouteProvider.overrideWithValue(DefyxVPNRoutes.speedTest.route),
+      ],
+    );
     addTearDown(container.dispose);
   });
 

@@ -33,34 +33,6 @@ class _SpeedTestScreenState extends ConsumerState<SpeedTestScreen> {
     // Initialization complete - all state management is handled by providers
   }
 
-  /*
-  // If needed, stop and reset the speed test
-  @override
-  void deactivate() {
-    Future.microtask(() {
-      if (mounted) {
-        ref.read(speedTestProvider.notifier).stopAndResetTest();
-      }
-    });
-    super.deactivate();
-  }
-  */
-
-  /*
-  @override
-  void dispose() {
-    // If needed, stop and reset the speed test
-    Future.microtask(() {
-      try {
-        ref.read(speedTestProvider.notifier).stopAndResetTest();
-      } catch (e) {
-        AppLog.error('Speed test provider already disposed: $e');
-      }
-    });
-    super.dispose();
-  }
-  */
-
   @override
   Widget build(BuildContext context) {
     final speedTestState = ref.watch(speedTestProvider);
