@@ -24,11 +24,14 @@ void main() {
   });
 
   test('downloads share the data limit and ask for no more', () async {
-    final mbps = await rig.download(connections: 4, bytes: 4000000).measure();
+    // In pieces over some time: a share that comes at once can't be timed.
+    rig.server.slow = true;
+    final mbps = await rig.download(connections: 4, bytes: 80000).measure();
 
-    expect(rig.server.downloads, List.filled(4, 1000000));
-    expect(rig.run.samples.transferredBytes, lessThanOrEqualTo(4000000));
+    expect(rig.server.downloads, List.filled(4, 20000));
+    expect(rig.run.samples.transferredBytes, lessThanOrEqualTo(80000));
     expect(mbps, greaterThan(0));
+    await rig.server.idle();
   });
 
   test('a download ends when its time is up, and so do its requests', () async {

@@ -63,15 +63,9 @@ void main() {
     // In pieces over some time: a share that comes at once can't be timed.
     rig.server.slow = true;
     rig.server.failNext.add(500);
-    await rig
-        .download(
-          connections: 4,
-          bytes: 3000000,
-          time: const Duration(seconds: 1),
-        )
-        .measure();
+    await rig.download(connections: 4, bytes: 60000).measure();
 
-    expect(rig.server.downloads, List.filled(3, 1000000));
+    expect(rig.server.downloads, List.filled(3, 20000));
     expect(rig.run.samples.requestFailures, 1);
   });
 
