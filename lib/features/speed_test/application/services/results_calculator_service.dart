@@ -1,20 +1,16 @@
 import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
 import 'package:defyx_vpn/features/speed_test/domain/speed_measurement_config.dart';
 import 'package:defyx_vpn/features/speed_test/application/services/speed_test_samples.dart';
-import 'package:defyx_vpn/features/speed_test/data/transfer_sample.dart';
 
 class ResultsCalculatorService {
   static SpeedTestResult calculate(SpeedTestSamples samples) {
     final latencies = samples.latenciesMs;
 
     return SpeedTestResult(
-      downloadSpeed: bandwidth(samples.downloads),
-      uploadSpeed: bandwidth(samples.uploads),
+      downloadSpeed: samples.downloadMbps,
+      uploadSpeed: samples.uploadMbps,
       ping: latencies.isEmpty ? 0 : latencies.reduce((a, b) => a < b ? a : b),
-      latency: percentile(
-        latencies.map((e) => e.toDouble()).toList(),
-        SpeedMeasurementConfig.latencyPercentile,
-      ).round(),
+      latency: medianLatency(samples),
       jitter: jitter(latencies),
       packetLoss: samples.latencyAttempts == 0
           ? 0.0
@@ -22,18 +18,11 @@ class ResultsCalculatorService {
     );
   }
 
-  /// 90th percentile of the transfer speeds. Transfers too short to measure
-  /// are skipped, unless nothing else is left.
-  static double bandwidth(List<TransferSample> transfers) {
-    final measurable = transfers
-        .where((t) => t.duration >= SpeedMeasurementConfig.minRequestDuration)
-        .toList();
-    final source = measurable.isNotEmpty ? measurable : transfers;
-    return percentile(
-      source.map((t) => t.mbps).toList(),
-      SpeedMeasurementConfig.bandwidthPercentile,
-    );
-  }
+  /// The usual round trip in milliseconds, 0 when none was measured.
+  static int medianLatency(SpeedTestSamples samples) => percentile(
+    samples.latenciesMs.map((e) => e.toDouble()).toList(),
+    SpeedMeasurementConfig.latencyPercentile,
+  ).round();
 
   /// Average change between consecutive pings.
   static int jitter(List<int> latenciesMs) {

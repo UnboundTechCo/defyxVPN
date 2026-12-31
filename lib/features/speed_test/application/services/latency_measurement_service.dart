@@ -23,11 +23,12 @@ class LatencyMeasurementService {
   /// Called after every new ping sample.
   final VoidCallback onSample;
 
-  Future<void> run(MeasurementStep step) async {
-    if (step.warmUp) return _warmUp(step.count);
+  Future<void> run() async {
+    await _warmUp(SpeedMeasurementConfig.latencyWarmUps);
 
+    const count = SpeedMeasurementConfig.latencyProbes;
     var consecutiveFailures = 0;
-    for (var i = 0; i < step.count; i++) {
+    for (var i = 0; i < count; i++) {
       if (isCancelled()) return;
       samples.latencyAttempts++;
       samples.requestAttempts++;
@@ -39,15 +40,13 @@ class LatencyMeasurementService {
         samples.latenciesMs.add((ping.inMicroseconds / 1000).round());
         consecutiveFailures = 0;
         onSample();
-        AppLog.debug(
-          'Latency ${i + 1}/${step.count}: ${ping.inMilliseconds} ms',
-        );
+        AppLog.debug('Latency ${i + 1}/$count: ${ping.inMilliseconds} ms');
       } catch (e) {
         if (isCancelled()) return;
         samples.latencyFailures++;
         samples.requestFailures++;
         consecutiveFailures++;
-        AppLog.error('Latency ${i + 1}/${step.count} failed: $e');
+        AppLog.error('Latency ${i + 1}/$count failed: $e');
 
         if (consecutiveFailures >=
             SpeedMeasurementConfig.maxConsecutiveFailures) {

@@ -2,12 +2,17 @@
 // HTTP proxy and a port nobody listens on.
 import 'dart:io';
 import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 
 /// Minimal stand-in for speed.cloudflare.com.
 class FakeSpeedServer {
   late final HttpServer _server;
   final List<String> requests = [];
+
+  /// The size of every download asked for and of every upload received.
+  final List<int> downloads = [];
+  final List<int> uploads = [];
 
   /// Status codes to answer with before serving normally.
   final List<int> failNext = [];
@@ -17,6 +22,24 @@ class FakeSpeedServer {
 
   /// When set, downloads trickle out slowly (for cancellation tests).
   bool slow = false;
+
+  /// How many of the next slow downloads break off, and after how long.
+  int breaks = 0;
+  Duration breakAfter = const Duration(milliseconds: 100);
+
+  /// How long the server takes to answer an upload it has received.
+  Duration uploadAnswerDelay = Duration.zero;
+
+  /// Slow downloads that somebody still receives.
+  int _receiving = 0;
+
+  /// Ends once nobody receives a slow download any more; fails after a second.
+  Future<void> idle() async {
+    for (var i = 0; _receiving > 0 && i < 50; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    expect(_receiving, 0, reason: 'downloads that go on after the end');
+  }
 
   String get baseUrl => 'http://127.0.0.1:${_server.port}';
 
@@ -43,26 +66,42 @@ class FakeSpeedServer {
     response.headers.set('server-timing', 'cfRequestDuration;dur=2');
     if (request.uri.path == '/__down') {
       final requested = int.parse(request.uri.queryParameters['bytes']!);
+      if (requested > 0) downloads.add(requested);
       final bytes = (requested * bodyShare).round();
       response.contentLength = bytes;
-      if (slow) {
-        for (var sent = 0; sent < bytes; sent += 1000) {
-          response.add(Uint8List(1000));
-          await response.flush();
-          await Future<void>.delayed(const Duration(milliseconds: 50));
-        }
-      } else {
-        response.add(Uint8List(bytes));
-      }
+      if (slow && bytes > 0) return _trickle(response, bytes);
+      response.add(Uint8List(bytes));
       await response.close();
     } else if (request.uri.path == '/__up') {
       final received = await request.fold<int>(0, (n, c) => n + c.length);
+      uploads.add(received);
+      await Future<void>.delayed(uploadAnswerDelay);
       response.write('$received');
       await response.close();
     } else {
       response.statusCode = 404;
       await response.close();
     }
+  }
+
+  /// Sends [bytes] in small chunks with pauses, until the client hangs up. It
+  /// breaks off on the way if this is one of the [breaks].
+  Future<void> _trickle(HttpResponse response, int bytes) async {
+    final breaksOff = breaks > 0;
+    if (breaksOff) breaks--;
+    final clock = Stopwatch()..start();
+    final socket = await response.detachSocket();
+    _receiving++;
+    var isOpen = true;
+    socket.listen((_) {}, onError: (_) {}, onDone: () => isOpen = false);
+    socket.done.ignore();
+    for (var sent = 0; isOpen && sent < bytes; sent += 1000) {
+      if (breaksOff && clock.elapsed >= breakAfter) break;
+      socket.add(Uint8List(1000));
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    socket.destroy();
+    _receiving--;
   }
 }
 
