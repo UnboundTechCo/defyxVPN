@@ -472,6 +472,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Login failed. Please check your credentials and try again.';
 
   @override
+  String get loginServerUnreachable =>
+      'Our server can\'t be reached. Check your internet, or connect first and then log in.';
+
+  @override
   String get loginSuccess => 'Login successful!';
 
   @override

@@ -984,6 +984,12 @@ abstract class AppLocalizations {
   /// **'Login failed. Please check your credentials and try again.'**
   String get loginFailed;
 
+  /// Toast when a login could not reach the server at all. 'Connect' is what the app's main button does: some networks block the server, and through the VPN it can be reached
+  ///
+  /// In en, this message translates to:
+  /// **'Our server can\'t be reached. Check your internet, or connect first and then log in.'**
+  String get loginServerUnreachable;
+
   /// Login success toast message
   ///
   /// In en, this message translates to:

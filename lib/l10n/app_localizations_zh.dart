@@ -459,6 +459,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loginFailed => '登录失败。请检查您的凭据并重试。';
 
   @override
+  String get loginServerUnreachable => '无法连接到我们的服务器。请检查网络，或先连接 VPN，再登录。';
+
+  @override
   String get loginSuccess => '登录成功！';
 
   @override

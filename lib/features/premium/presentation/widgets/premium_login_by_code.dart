@@ -8,8 +8,8 @@ import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ports.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
-import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
 import 'package:defyx_vpn/features/premium/application/register.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/login_error_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -61,7 +61,7 @@ class _PremiumLoginByCodeState extends ConsumerState<PremiumLoginByCode> {
       if (mounted) Navigator.of(context).pop();
     } catch (e, stackTrace) {
       AppLog.error('Login by code failed: $e', stackTrace);
-      ToastUtil.showToast(errorMessage(e, l10n.loginFailed));
+      ToastUtil.showToast(loginErrorText(e, l10n));
     } finally {
       if (mounted) setState(() => isSubmitting = false);
     }

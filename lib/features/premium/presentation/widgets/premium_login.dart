@@ -5,13 +5,13 @@ import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
 import 'package:defyx_vpn/shared/widgets/buttons/app_button_enums.dart';
 import 'package:defyx_vpn/shared/widgets/app_text_field.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
-import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/premium/application/register.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ports.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/login_error_text.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/login_validators.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_sign_up_row.dart';
 import 'package:defyx_vpn/shared/web_view/custom_webview_screen.dart';
@@ -79,7 +79,7 @@ class _PremiumLoginState extends State<PremiumLogin> {
       if (mounted) Navigator.of(context).pop();
     } catch (e, stack) {
       AppLog.error('$e\n$stack');
-      ToastUtil.showToast(errorMessage(e, l10n.loginFailed));
+      ToastUtil.showToast(loginErrorText(e, l10n));
     } finally {
       if (mounted) setState(() => _pending = null);
     }

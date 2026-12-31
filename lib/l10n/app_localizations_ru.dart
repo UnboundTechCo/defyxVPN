@@ -473,6 +473,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ошибка входа. Проверьте свои учетные данные и попробуйте снова.';
 
   @override
+  String get loginServerUnreachable =>
+      'Не удалось связаться с нашим сервером. Проверьте интернет или сначала подключитесь, а затем войдите.';
+
+  @override
   String get loginSuccess => 'Вход выполнен успешно!';
 
   @override

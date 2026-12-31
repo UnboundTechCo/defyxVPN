@@ -473,6 +473,10 @@ class AppLocalizationsFa extends AppLocalizations {
       'ورود ناموفق بود. لطفاً اطلاعات ورودت رو بررسی کن و دوباره تلاش کن.';
 
   @override
+  String get loginServerUnreachable =>
+      'به سرورمون نرسیدیم. اینترنتت رو چک کن، یا اول وصل شو و بعد وارد شو.';
+
+  @override
   String get loginSuccess => 'با موفقیت وارد شدی!';
 
   @override

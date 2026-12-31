@@ -738,6 +738,11 @@
     "description": "Login failed toast message"
   },
 
+  "loginServerUnreachable": "Our server can't be reached. Check your internet, or connect first and then log in.",
+  "@loginServerUnreachable": {
+    "description": "Toast when a login could not reach the server at all. 'Connect' is what the app's main button does: some networks block the server, and through the VPN it can be reached"
+  },
+
   "loginSuccess": "Login successful!",
   "@loginSuccess": {
     "description": "Login success toast message"

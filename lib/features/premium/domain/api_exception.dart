@@ -3,10 +3,13 @@ import 'package:flutter/services.dart';
 class ApiException implements Exception {
   const ApiException(this.message, {this.statusCode, this.code});
 
+  /// The [code] of a login that never reached the server, so nothing was sent.
+  static const serverUnreachable = 'SERVER_UNREACHABLE';
+
   final String message;
   final int? statusCode;
 
-  /// The server's name for the refusal, e.g. `WAIT_FOR_ANSWER`.
+  /// The name of the refusal, e.g. the server's `WAIT_FOR_ANSWER`.
   final String? code;
 
   @override

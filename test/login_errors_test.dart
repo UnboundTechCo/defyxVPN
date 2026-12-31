@@ -1,8 +1,12 @@
 // Login errors: the core's login answer, the server's messages and what
 // the user is shown.
 
+import 'dart:ui';
+
 import 'package:defyx_vpn/features/premium/domain/api_exception.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/login_error_text.dart';
 import 'package:defyx_vpn/features/vpn/data/core_login.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -36,6 +40,20 @@ void main() {
         () => coreLoginTokens('{"error":"Invalid login code"}'),
         _apiError('Invalid login code'),
       );
+    });
+
+    test('keeps the code an error comes with', () {
+      Matcher withCode(String? code) => throwsA(
+        isA<ApiException>().having((error) => error.code, 'code', code),
+      );
+      expect(
+        () => coreLoginTokens(
+          '{"error":"No way there","code":"SERVER_UNREACHABLE"}',
+        ),
+        withCode(ApiException.serverUnreachable),
+      );
+      expect(() => coreLoginTokens('{"error":"No"}'), withCode(null));
+      expect(() => coreLoginTokens('{"error":"No","code":5}'), withCode(null));
     });
 
     test('keeps working with a core that returns a bare token', () {
@@ -97,6 +115,32 @@ void main() {
 
     test('ignores a bare string body', () {
       expect(serverMessageFrom('<html>bad gateway</html>'), isNull);
+    });
+  });
+
+  group('loginErrorText', () {
+    test('says in every language what to do when no server is reached', () {
+      const error = ApiException(
+        'No way there',
+        code: ApiException.serverUnreachable,
+      );
+      for (final locale in AppLocalizations.supportedLocales) {
+        final l10n = lookupAppLocalizations(locale);
+        expect(loginErrorText(error, l10n), l10n.loginServerUnreachable);
+      }
+      expect(
+        lookupAppLocalizations(const Locale('fa')).loginServerUnreachable,
+        contains('اول وصل شو'),
+      );
+    });
+
+    test("shows the server's own words for a refusal", () {
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      expect(
+        loginErrorText(const ApiException('Invalid login code'), l10n),
+        'Invalid login code',
+      );
+      expect(loginErrorText(StateError('x'), l10n), l10n.loginFailed);
     });
   });
 

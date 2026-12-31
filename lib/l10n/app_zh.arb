@@ -148,6 +148,7 @@
   "noAccount": "没有账户？",
   "signUp": "注册",
   "loginFailed": "登录失败。请检查您的凭据并重试。",
+  "loginServerUnreachable": "无法连接到我们的服务器。请检查网络，或先连接 VPN，再登录。",
   "loginSuccess": "登录成功！",
   "code": "代码",
   "codeHint": "输入您的访问代码",

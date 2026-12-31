@@ -16,6 +16,7 @@ What is wrong or unfinished in this repository, the most urgent first. Last comp
 | [GitHub still offers 6.6.2](#github-still-offers-662) | Next | the owner |
 | [Like and Dislike don't reach the core on iPhone and Mac](#like-and-dislike-dont-reach-the-core-on-iphone-and-mac) | Next | anyone, after the next core |
 | [iPhone and Mac don't show how much data went through](#iphone-and-mac-dont-show-how-much-data-went-through) | Next | anyone, after the next core |
+| [Some error messages are always English](#some-error-messages-are-always-english) | Next | anyone |
 | [Nobody gets the Snap](#nobody-gets-the-snap) | Later | the owner |
 | [The app ignores the phone's larger text](#the-app-ignores-the-phones-larger-text) | Later | anyone |
 | [The speed test shows no ads](#the-speed-test-shows-no-ads) | Later | the owner decides |
@@ -70,6 +71,14 @@ Insights has a card *Data use*: what the apps received and sent in the last 14 d
 - **Where:** `CoreReplies.swift` and `VPNPlugin+Tunnel.swift`, for iOS and for macOS.
 - **Fix:** Once `.github/dxcore.lock` names a core with `DataUse` on `dev`, `pre-release` and `release`, ask the tunnel for it as for the security report and answer the channel method `getDataUse` with it. The core ends with the tunnel there, so the app also has to ask right before it disconnects.
 - **Done when:** the card shows on an iPhone and on a Mac, and its sum grows with a download.
+
+### Some error messages are always English
+
+When a login or a Premium page gets no proper answer, the app shows a fixed English sentence such as *Connection timeout. Please check your connection.*, also to people who read Persian. Only a login that reaches no server says it in the app's language.
+
+- **Where:** `lib/features/premium/data/api/premium_api_errors.dart`, `premium_api_service.dart` beside it, `lib/features/premium/application/register.dart`.
+- **Fix:** Give each case a name, as `ApiException.serverUnreachable` has one, and take its words from the `.arb` files, as `login_error_text.dart` does. What the server itself says stays as it is.
+- **Done when:** in Persian and with the network off, every Premium page says in Persian what is wrong.
 
 ### Nobody gets the Snap
 
