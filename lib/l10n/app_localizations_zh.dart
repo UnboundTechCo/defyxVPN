@@ -272,6 +272,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get splitTunnelSearch => '搜索';
 
   @override
+  String get splitTunnelOptions => '选项';
+
+  @override
+  String get splitTunnelImportApps => '导入';
+
+  @override
+  String get splitTunnelExportApps => '导出';
+
+  @override
+  String get splitTunnelAppsCopied => '设置已复制';
+
+  @override
+  String get splitTunnelAppsImported => '设置已导入';
+
+  @override
+  String get splitTunnelAppsClipboardEmpty => '剪贴板没有列表';
+
+  @override
+  String get splitTunnelAppsClipboardFailed => '剪贴板不可用';
+
+  @override
+  String get splitTunnelAppsParseFailed => '无法导入此列表';
+
+  @override
   String get splitTunnelAddressHint => '在此输入 ...';
 
   @override

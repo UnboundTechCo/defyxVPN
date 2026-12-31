@@ -275,6 +275,30 @@ class AppLocalizationsRu extends AppLocalizations {
   String get splitTunnelSearch => 'Поиск';
 
   @override
+  String get splitTunnelOptions => 'ПАРАМЕТРЫ';
+
+  @override
+  String get splitTunnelImportApps => 'Импорт';
+
+  @override
+  String get splitTunnelExportApps => 'Экспорт';
+
+  @override
+  String get splitTunnelAppsCopied => 'Настройки скопированы';
+
+  @override
+  String get splitTunnelAppsImported => 'Настройки импортированы';
+
+  @override
+  String get splitTunnelAppsClipboardEmpty => 'В буфере нет списка';
+
+  @override
+  String get splitTunnelAppsClipboardFailed => 'Буфер обмена недоступен';
+
+  @override
+  String get splitTunnelAppsParseFailed => 'Нельзя импортировать этот список';
+
+  @override
   String get splitTunnelAddressHint => 'введите здесь ...';
 
   @override

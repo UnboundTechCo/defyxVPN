@@ -439,6 +439,40 @@
     "description": "Split tunnel search field hint"
   },
 
+  "splitTunnelOptions": "OPTIONS",
+  "@splitTunnelOptions": {
+    "description": "Split tunnel options dropdown button"
+  },
+
+  "splitTunnelImportApps": "Import",
+  "@splitTunnelImportApps": {
+    "description": "Split tunnel options menu - import split tunnel selection"
+  },
+  "splitTunnelExportApps": "Export",
+  "@splitTunnelExportApps": {
+    "description": "Split tunnel options menu - export split tunnel selection"
+  },
+  "splitTunnelAppsCopied": "Settings copied",
+  "@splitTunnelAppsCopied": {
+    "description": "Toast shown after split tunnel selection is copied"
+  },
+  "splitTunnelAppsImported": "Settings imported",
+  "@splitTunnelAppsImported": {
+    "description": "Toast shown after split tunnel selection is imported"
+  },
+  "splitTunnelAppsClipboardEmpty": "No list on clipboard",
+  "@splitTunnelAppsClipboardEmpty": {
+    "description": "Error shown when clipboard contains no split tunnel selection"
+  },
+  "splitTunnelAppsClipboardFailed": "Clipboard unavailable",
+  "@splitTunnelAppsClipboardFailed": {
+    "description": "Error shown when clipboard read or write fails"
+  },
+  "splitTunnelAppsParseFailed": "Can't import this list",
+  "@splitTunnelAppsParseFailed": {
+    "description": "Error shown when import text cannot be parsed"
+  },
+
   "splitTunnelAddressHint": "type here ...",
   "@splitTunnelAddressHint": {
     "description": "Split tunnel address input hint"

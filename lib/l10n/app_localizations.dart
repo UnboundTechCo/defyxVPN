@@ -624,6 +624,54 @@ abstract class AppLocalizations {
   /// **'Search'**
   String get splitTunnelSearch;
 
+  /// Split tunnel options dropdown button
+  ///
+  /// In en, this message translates to:
+  /// **'OPTIONS'**
+  String get splitTunnelOptions;
+
+  /// Split tunnel options menu - import split tunnel selection
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get splitTunnelImportApps;
+
+  /// Split tunnel options menu - export split tunnel selection
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get splitTunnelExportApps;
+
+  /// Toast shown after split tunnel selection is copied
+  ///
+  /// In en, this message translates to:
+  /// **'Settings copied'**
+  String get splitTunnelAppsCopied;
+
+  /// Toast shown after split tunnel selection is imported
+  ///
+  /// In en, this message translates to:
+  /// **'Settings imported'**
+  String get splitTunnelAppsImported;
+
+  /// Error shown when clipboard contains no split tunnel selection
+  ///
+  /// In en, this message translates to:
+  /// **'No list on clipboard'**
+  String get splitTunnelAppsClipboardEmpty;
+
+  /// Error shown when clipboard read or write fails
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard unavailable'**
+  String get splitTunnelAppsClipboardFailed;
+
+  /// Error shown when import text cannot be parsed
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t import this list'**
+  String get splitTunnelAppsParseFailed;
+
   /// Split tunnel address input hint
   ///
   /// In en, this message translates to:
