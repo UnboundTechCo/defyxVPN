@@ -32,6 +32,9 @@ class VpnTunnelManager {
         return await _vpn.bridge.grantVpnPermission();
       case "ios":
       case "macos":
+        // This starts a new tunnel process, so no tunnel is up in it yet.
+        // The system can end the one before without a word from the core.
+        _vpn.isReconnectMode = false;
         return await _vpn.bridge.connectVpn();
       case "windows":
       case "linux":
