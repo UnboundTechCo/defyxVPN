@@ -10,6 +10,7 @@ import 'package:defyx_vpn/core/l10n/language_provider.dart';
 import 'package:defyx_vpn/core/platform/haptics_provider.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
+import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_tunnel_manager.dart';
 import 'package:defyx_vpn/features/vpn/data/desktop/desktop_address.dart';
@@ -78,6 +79,7 @@ class WholeApp {
     // The same on every computer the tests run on.
     VpnTunnelManager.platformOverride = 'android';
     addTearDown(() => VpnTunnelManager.platformOverride = null);
+    TelemetryConsent.isDesktopOverride = false;
     DesktopTrayStateSync.platformOverride = false;
     DesktopAddress.platformOverride = false;
     _tester.view

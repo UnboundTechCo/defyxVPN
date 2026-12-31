@@ -8,7 +8,7 @@ Firestore (`firebase/README.md`).
 ## Consent
 
 Crash reports and analytics are on by default. The user turns them off with
-Share Diagnostics in Settings › Diagnostics & Experiments (`TelemetryConsent`),
+Share Diagnostics in Settings › Privacy (`TelemetryConsent`),
 and the privacy notice says so.
 
 In the EU, the EEA, the UK and Switzerland they are off until the user
@@ -45,14 +45,16 @@ whose answer was lost isn't sent again. The privacy notice says so
 
 ## Crash logs on the device
 
-Settings › Diagnostics & Experiments › Crash Logs shows the crashes of earlier
-runs that `PreviousCrashReports` picked up: the core's fatal Go crashes, the
-iOS/macOS tunnel extension's crashes and, on iOS and macOS, recovered Go
-panics (as their stack). Before a report is sent or dropped,
-`CrashLogArchive` copies it to `<cacheDir>/crash-logs/`, whatever the sharing
-choice. The copy leaves the device only when the user copies it, to send to
-support. The newest 10 of the last 30 days stay, up to 256 KB each, and Clear
-deletes them.
+Settings › Logs › Crash Logs shows the crashes of earlier runs that
+`PreviousCrashReports` picked up: the core's fatal Go crashes, the iOS/macOS
+tunnel extension's crashes and, on iOS and macOS, recovered Go panics (as their
+stack). Before a report is sent or dropped, `CrashLogArchive` copies it to
+`<cacheDir>/crash-logs/`, whatever the sharing choice. The copy leaves the
+device only when the user copies it, to send to support: *Copy Logs* takes the
+newest 150 KB of the log and the three newest crashes with it, *Copy Logs* over
+the crashes all of them, each its first 16 KB (`copiedLogsText`), because
+Android has less than 1 MB for copied text. The newest 10 of the last 30 days
+stay, up to 256 KB each, and Clear deletes them.
 
 - Until this list existed, a crash file was deleted once reported, so crashes
   from before it aren't in it.

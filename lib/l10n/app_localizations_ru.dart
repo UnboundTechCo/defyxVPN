@@ -111,7 +111,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get logsCopied => 'Логи скопированы в буфер обмена';
 
   @override
-  String get appLogs => 'Логи приложения';
+  String get appLogs => 'Логи';
 
   @override
   String get appLogsEmpty => 'Логов пока нет.';
@@ -345,7 +345,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsResetToDefault => 'Сбросить';
 
   @override
-  String get settingsDiagnosticsExperiments => 'Диагностика и эксперименты';
+  String get settingsAppGroup => 'ПРИЛОЖЕНИЕ';
+
+  @override
+  String get settingsHealthChecks => 'Проверка подключения';
+
+  @override
+  String get settingsPrivacy => 'Конфиденциальность';
 
   @override
   String get settingsAutoDetect => 'Автоопределение';
@@ -747,7 +753,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get privacyNoticeTelemetry =>
-      'Статистика использования и отчёты о сбоях отправляются в Google Firebase. Они включают название вашего интернет-провайдера, способ подключения и страну выхода VPN. Чтобы отключить это, выключите «Отправка диагностики» в настройках, в разделе «Диагностика и эксперименты». На Windows и Linux DefyxVPN передаёт отчёты о сбоях в Cloud Firestore.';
+      'Статистика использования и отчёты о сбоях отправляются в Google Firebase. Они включают название вашего интернет-провайдера, способ подключения и страну выхода VPN. Чтобы отключить это, выключите «Отправка диагностики» в настройках, в разделе «Конфиденциальность». На Windows и Linux DefyxVPN передаёт отчёты о сбоях в Cloud Firestore.';
 
   @override
   String get privacyNoticeTelemetryOptIn =>
@@ -759,7 +765,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get privacyNoticeChangeLater =>
-      'Изменить выбор можно в любое время в настройках, в разделе «Диагностика и эксперименты».';
+      'Изменить выбор можно в любое время в настройках, в разделе «Конфиденциальность».';
 
   @override
   String get privacyNoticeAds =>
@@ -790,6 +796,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsShareDiagnostics => 'Отправка диагностики';
+
+  @override
+  String get settingsShareDiagnosticsNote =>
+      'Статистика использования и отчёты о сбоях с названием вашего интернет-провайдера, способом подключения и страной выхода VPN.';
 
   @override
   String get adTapToLearnMore => 'Нажмите, чтобы узнать больше';
@@ -1417,16 +1427,21 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ассистент Defyx входит в премиум: быстрые ответы от нашего ИИ и тикет в поддержку, когда нужен человек.';
 
   @override
-  String get assistantShareDetails => 'Передавать данные устройства';
+  String get assistantShareDetails => 'Передавать данные аккаунта и устройства';
+
+  @override
+  String get assistantShareDetailsNote =>
+      'Когда вы пишете ассистенту, он видит ваш баланс, заказы, платежи, тикеты и данные устройства.';
 
   @override
   String get assistantHelpImprove => 'Помогать улучшать ИИ';
 
   @override
-  String get settingsAssistantSection => 'Ассистент';
+  String get assistantHelpImproveNote =>
+      'Обезличенные чаты помогают нам улучшать ассистента.';
 
   @override
-  String get assistantSharingSettings => 'Настройки передачи данных';
+  String get settingsAssistantSection => 'Ассистент';
 
   @override
   String get assistantAiShortNotice => 'Ответы ИИ могут быть ошибочными!';
@@ -1544,7 +1559,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get configFeedbackDislike => 'Не нравится';
 
   @override
-  String get settingsQualityChecks => 'Проверка качества';
+  String get settingsQualityChecks => 'Автоматическая проверка';
 
   @override
   String get settingsQualityChecksNote =>
@@ -1552,6 +1567,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsConfigFeedback => 'Отзыв о подключении';
+
+  @override
+  String get settingsConfigFeedbackNote =>
+      'Вскоре после подключения спрашивает, как вам качество соединения.';
 
   @override
   String get slowConnectionOffer =>

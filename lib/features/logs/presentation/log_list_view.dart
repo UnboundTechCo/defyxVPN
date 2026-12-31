@@ -6,7 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// The shown log lines, coloured by kind, with a clear button over them, or a
-/// note that there are none.
+/// note that there are none. The lines are the core's and the app's own words
+/// and read left to right in every language.
 class LogListView extends StatelessWidget {
   const LogListView({
     super.key,
@@ -46,32 +47,34 @@ class LogListView extends StatelessWidget {
         maxHeight: MediaQuery.of(context).size.height * 0.6,
       ),
       child: Stack(
+        // Lines shorter than the box start on its left, too.
+        alignment: Alignment.topLeft,
         children: [
-          SingleChildScrollView(
-            controller: controller,
-            child: Padding(
-              padding: EdgeInsets.all(12.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ...logs.map((log) {
-                    final textColor = logLineColor(log);
-
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Text(
-                        log,
-                        style: TextStyle(
-                          color: textColor,
-                          fontFamily: AppTheme.fontFamily,
-                          fontSize: 12.sp,
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: SingleChildScrollView(
+              controller: controller,
+              child: Padding(
+                padding: EdgeInsets.all(12.w),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final log in logs)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text(
+                          log,
+                          style: TextStyle(
+                            color: logLineColor(log),
+                            fontFamily: AppTheme.fontFamily,
+                            fontSize: 12.sp,
+                          ),
                         ),
                       ),
-                    );
-                  }),
-                  // Add extra space at the bottom for better visibility of last log
-                  SizedBox(height: 16.h),
-                ],
+                    // Add extra space at the bottom for better visibility of last log
+                    SizedBox(height: 16.h),
+                  ],
+                ),
               ),
             ),
           ),

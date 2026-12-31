@@ -2,12 +2,10 @@ import 'package:defyx_vpn/features/ads/presentation/ads_widget.dart';
 import 'package:defyx_vpn/features/app_update/domain/update_version.dart';
 import 'package:defyx_vpn/features/app_update/presentation/update_dialog_handler.dart';
 import 'package:defyx_vpn/features/home/application/home_ui_port.dart';
-import 'package:defyx_vpn/features/logs/presentation/crash_logs_dialog.dart';
-import 'package:defyx_vpn/features/logs/presentation/log_screen.dart';
+import 'package:defyx_vpn/features/logs/presentation/log_popup_content.dart';
 import 'package:defyx_vpn/features/notifications/domain/app_notification.dart';
 import 'package:defyx_vpn/features/notifications/presentation/notification_dialog.dart';
 import 'package:defyx_vpn/features/settings/application/settings_ui_port.dart';
-import 'package:defyx_vpn/features/settings/presentation/widgets/diagnostics_experiments_dialog.dart';
 import 'package:defyx_vpn/features/vpn/presentation/config_feedback_host.dart';
 import 'package:flutter/widgets.dart';
 
@@ -43,14 +41,7 @@ class AppFeatureUi implements HomeUiPort, SettingsUiPort {
   ) => NotificationDialog.show(context, notification);
 
   @override
-  void showAppLogs(BuildContext context) => showAppLogsOverlay(context);
-
-  @override
-  void showCrashLogs(BuildContext context) => CrashLogsDialog.show(context);
-
-  @override
-  void showDiagnostics(BuildContext context) =>
-      DiagnosticsExperimentsDialog.show(context);
+  void showAppLogs(BuildContext context) => LogPopupContent.show(context);
 }
 
 /// For main.dart's ProviderScope.

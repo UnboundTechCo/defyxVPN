@@ -111,7 +111,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get logsCopied => 'لاگ‌ها در کلیپ‌بورد کپی شد';
 
   @override
-  String get appLogs => 'لاگ‌های برنامه';
+  String get appLogs => 'لاگ‌ها';
 
   @override
   String get appLogsEmpty => 'هنوز لاگی ثبت نشده.';
@@ -346,7 +346,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get settingsResetToDefault => 'ریست';
 
   @override
-  String get settingsDiagnosticsExperiments => 'عیب‌یابی و آزمایش‌ها';
+  String get settingsAppGroup => 'برنامه';
+
+  @override
+  String get settingsHealthChecks => 'بررسی سلامت اتصال';
+
+  @override
+  String get settingsPrivacy => 'حریم خصوصی';
 
   @override
   String get settingsAutoDetect => 'تشخیص خودکار';
@@ -736,11 +742,11 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get privacyNoticeTelemetry =>
-      'آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره. اگه نخوای، می‌تونی «ارسال داده‌های عیب‌یابی» رو توی ترجیحات، بخش «عیب‌یابی و آزمایش‌ها»، خاموش کنی. در ویندوز و لینوکس، دیفیکس گزارش‌های خرابی را به سرویس Cloud Firestore می‌فرستد.';
+      'آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره. اگه نخوای، می‌تونی «ارسال داده‌های عیب‌یابی» رو توی ترجیحات، بخش «حریم خصوصی»، خاموش کنی. توی ویندوز و لینوکس، دیفیکس گزارش‌های خرابی رو به سرویس Cloud Firestore می‌فرسته.';
 
   @override
   String get privacyNoticeTelemetryOptIn =>
-      'فقط اگر پایین اجازه بدی: آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره. در ویندوز و لینوکس، دیفیکس گزارش‌های خرابی را به سرویس Cloud Firestore می‌فرستد.';
+      'فقط اگر پایین اجازه بدی: آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره. توی ویندوز و لینوکس، دیفیکس گزارش‌های خرابی رو به سرویس Cloud Firestore می‌فرسته.';
 
   @override
   String get privacyNoticeShareDiagnostics =>
@@ -748,7 +754,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get privacyNoticeChangeLater =>
-      'هر وقت خواستی می‌تونی این انتخاب رو توی ترجیحات، بخش «عیب‌یابی و آزمایش‌ها»، عوض کنی.';
+      'هر وقت خواستی می‌تونی این انتخاب رو توی ترجیحات، بخش «حریم خصوصی»، عوض کنی.';
 
   @override
   String get privacyNoticeAds =>
@@ -779,6 +785,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get settingsShareDiagnostics => 'ارسال داده‌های عیب‌یابی';
+
+  @override
+  String get settingsShareDiagnosticsNote =>
+      'آمار استفاده و گزارش‌های خرابی، همراه با اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN.';
 
   @override
   String get adTapToLearnMore => 'برای اطلاعات بیشتر ضربه بزن';
@@ -1386,16 +1396,21 @@ class AppLocalizationsFa extends AppLocalizations {
       'دستیار دیفیکس جزو پریمیومه: جواب سریع از هوش مصنوعی‌مون، و هر وقت لازم شد تیکت به تیم پشتیبانی.';
 
   @override
-  String get assistantShareDetails => 'اطلاعات دستگاه رو بفرست';
+  String get assistantShareDetails => 'اطلاعات حساب و دستگاه رو بفرست';
+
+  @override
+  String get assistantShareDetailsNote =>
+      'وقتی از دستیار سؤال می‌پرسی، موجودی، سفارش‌ها، پرداخت‌ها، تیکت‌ها و مشخصات دستگاهت رو می‌بینه.';
 
   @override
   String get assistantHelpImprove => 'به بهتر شدن هوش مصنوعی کمک کن';
 
   @override
-  String get settingsAssistantSection => 'دستیار';
+  String get assistantHelpImproveNote =>
+      'گفتگوهای بی‌نام‌شده کمکمون می‌کنن دستیار رو بهتر کنیم.';
 
   @override
-  String get assistantSharingSettings => 'تنظیمات اشتراک‌گذاری';
+  String get settingsAssistantSection => 'دستیار';
 
   @override
   String get assistantAiShortNotice => 'جواب‌های هوش مصنوعی ممکنه اشتباه باشن!';
@@ -1512,7 +1527,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get configFeedbackDislike => 'خوب نیست';
 
   @override
-  String get settingsQualityChecks => 'بررسی کیفیت اتصال';
+  String get settingsQualityChecks => 'بررسی خودکار';
 
   @override
   String get settingsQualityChecksNote =>
@@ -1520,6 +1535,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get settingsConfigFeedback => 'بازخورد اتصال';
+
+  @override
+  String get settingsConfigFeedbackNote =>
+      'کمی بعد از وصل شدن می‌پرسه کیفیت اتصالت چطوره.';
 
   @override
   String get slowConnectionOffer =>

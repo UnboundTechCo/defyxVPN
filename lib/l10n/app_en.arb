@@ -170,9 +170,9 @@
     "description": "Message shown when logs are copied"
   },
 
-  "appLogs": "App Logs",
+  "appLogs": "Logs",
   "@appLogs": {
-    "description": "App logs panel title"
+    "description": "Settings page row, and title of the log it opens"
   },
   "appLogsEmpty": "No logs yet.",
   "@appLogsEmpty": {
@@ -543,19 +543,27 @@
     "description": "Settings button - reset to default"
   },
 
-  "settingsDiagnosticsExperiments": "Diagnostics & Experiments",
-  "@settingsDiagnosticsExperiments": {
-    "description": "Settings entry - diagnostics and experiments"
+  "settingsAppGroup": "APP",
+  "@settingsAppGroup": {
+    "description": "Settings page: title of the last group, with the language, haptic feedback and the ways to Health checks, Privacy and Logs. In capitals like the titles above it"
+  },
+  "settingsHealthChecks": "Health checks",
+  "@settingsHealthChecks": {
+    "description": "Settings page row, and title of the panel it opens: the checks of the connection. Not a visit to the doctor"
+  },
+  "settingsPrivacy": "Privacy",
+  "@settingsPrivacy": {
+    "description": "Settings page row, and title of the panel it opens: what the app shares"
   },
 
   "settingsAutoDetect": "Auto Detect",
   "@settingsAutoDetect": {
-    "description": "Diagnostics dialog - automatic language detection option"
+    "description": "Language menu: follow the language of the device"
   },
 
   "settingsHapticFeedback": "Haptic Feedback",
   "@settingsHapticFeedback": {
-    "description": "Diagnostics dialog - haptic feedback toggle label"
+    "description": "Settings page: haptic feedback switch"
   },
 
   "offlineFlowlineMessage": "Flowline updates have been paused because the offline version is currently being used.",
@@ -1151,7 +1159,7 @@
     "description": "Privacy notice item about the app's own requests. Shown as a list item; the app draws the bullet, so do not add one."
   },
 
-  "privacyNoticeTelemetry": "Usage statistics and crash reports go to Google Firebase. They include your internet provider's name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.",
+  "privacyNoticeTelemetry": "Usage statistics and crash reports go to Google Firebase. They include your internet provider's name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Privacy. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.",
   "@privacyNoticeTelemetry": {
     "description": "Privacy notice item about Firebase: on by default, turned off in Settings. Shown outside the EU, EEA, UK and Switzerland. Shown as a list item; the app draws the bullet, so do not add one."
   },
@@ -1163,9 +1171,9 @@
   "@privacyNoticeShareDiagnostics": {
     "description": "Label of the consent checkbox in the privacy notice (EU, EEA, UK and Switzerland only)"
   },
-  "privacyNoticeChangeLater": "You can change this at any time in Settings › Diagnostics & Experiments.",
+  "privacyNoticeChangeLater": "You can change this at any time in Settings › Privacy.",
   "@privacyNoticeChangeLater": {
-    "description": "Privacy notice hint under the consent checkbox. Use the names shown for Settings and for the Diagnostics & Experiments entry in this language."
+    "description": "Privacy notice hint under the consent checkbox. Use the names shown for Settings and for the Privacy row in this language."
   },
 
   "privacyNoticeAds": "Ads come from Google AdMob, which may ask for your consent to personalize them.",
@@ -1207,7 +1215,11 @@
 
   "settingsShareDiagnostics": "Share Diagnostics",
   "@settingsShareDiagnostics": {
-    "description": "Diagnostics dialog - toggle for sending usage statistics and crash reports"
+    "description": "Privacy: switch for sending usage statistics and crash reports"
+  },
+  "settingsShareDiagnosticsNote": "Usage statistics and crash reports, with your internet provider's name, the connection method and the exit country.",
+  "@settingsShareDiagnosticsNote": {
+    "description": "Privacy: under the Share Diagnostics switch, what is sent"
   },
 
   "adTapToLearnMore": "Tap to learn more",
@@ -2117,22 +2129,26 @@
     "description": "In place of the chat for users without Premium, with a Get Premium button"
   },
 
-  "assistantShareDetails": "Share device info",
+  "assistantShareDetails": "Share account & device info",
   "@assistantShareDetails": {
-    "description": "Switch under the chat: send the account (orders, payments, tickets) and device with each question"
+    "description": "Privacy: switch that sends the account (balance, orders, payments, tickets) and device with each question to the assistant"
+  },
+  "assistantShareDetailsNote": "When you ask the assistant, it sees your balance, orders, payments, tickets and device.",
+  "@assistantShareDetailsNote": {
+    "description": "Privacy: under the assistant's switch for account and device info, what it sees with each question"
   },
 
   "assistantHelpImprove": "Help improve AI",
   "@assistantHelpImprove": {
-    "description": "Switch under the chat: allow anonymized chats to improve the assistant"
+    "description": "Privacy: switch that allows anonymized chats to improve the assistant"
+  },
+  "assistantHelpImproveNote": "Anonymized chats help us improve the assistant.",
+  "@assistantHelpImproveNote": {
+    "description": "Privacy: under the Help improve AI switch"
   },
   "settingsAssistantSection": "Assistant",
   "@settingsAssistantSection": {
-    "description": "Diagnostics & Experiments: heading over the assistant's share and help-improve switches, shown in capitals"
-  },
-  "assistantSharingSettings": "Sharing settings",
-  "@assistantSharingSettings": {
-    "description": "Link under the assistant chat; opens Settings > Diagnostics & Experiments, where the assistant's share and help-improve switches are"
+    "description": "Privacy: heading over the assistant's two switches, shown in capitals"
   },
   "assistantAiShortNotice": "AI Answers can be wrong!",
   "@assistantAiShortNotice": {
@@ -2288,17 +2304,21 @@
   "@configFeedbackDislike": {
     "description": "Toast button: the configuration doesn't work well"
   },
-  "settingsQualityChecks": "Quality checks",
+  "settingsQualityChecks": "Automatic checks",
   "@settingsQualityChecks": {
-    "description": "Diagnostics & Experiments switch: let the core check the connection's quality by itself, which uses a little data"
+    "description": "Health checks: switch that lets the core check the connection's quality by itself, which uses a little data"
   },
   "settingsQualityChecksNote": "Uses a little extra data to notice sooner when your connection gets slow or stops working, and offers the next config. At most a few MB a day. Pauses by itself on mobile data.",
   "@settingsQualityChecksNote": {
-    "description": "Under the Quality checks switch: what the checks are good for and what they cost"
+    "description": "Under the Automatic checks switch: what the checks are good for and what they cost"
   },
   "settingsConfigFeedback": "Connection feedback",
   "@settingsConfigFeedback": {
-    "description": "Diagnostics & Experiments switch: ask for feedback on the configuration after a connect"
+    "description": "Health checks: switch for the question how good the configuration is, after a connect"
+  },
+  "settingsConfigFeedbackNote": "Asks how good your connection is, shortly after you connect.",
+  "@settingsConfigFeedbackNote": {
+    "description": "Health checks: under the Connection feedback switch"
   },
   "slowConnectionOffer": "This connection is slow. Try the next config for a faster one.",
   "@slowConnectionOffer": {
@@ -2479,7 +2499,7 @@
   },
   "crashLogs": "Crash Logs",
   "@crashLogs": {
-    "description": "Diagnostics & Experiments row and dialog title: crashes of earlier runs kept on the device"
+    "description": "Row under the title of the log, and dialog title: crashes of earlier runs kept on the device"
   },
   "crashLogsNote": "Crashes from earlier runs, kept only on this device. Copy them to send to support.",
   "@crashLogsNote": {

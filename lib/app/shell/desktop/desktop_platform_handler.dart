@@ -87,13 +87,7 @@ class DesktopPlatformHandler {
     await Future.delayed(const Duration(milliseconds: 300));
 
     if (context.mounted) {
-      showDialog(
-        context: context,
-        builder: (ctx) => const Dialog(
-          backgroundColor: Colors.transparent,
-          child: LogPopupContent(),
-        ),
-      );
+      LogPopupContent.show(context);
     }
   }
 

@@ -33,8 +33,8 @@ Map<String, SettingsGroup> withStaticGroups(
     groups[SettingsGroupId.trafficControl],
     text,
   );
-  // Share Diagnostics moved to the Diagnostics & Experiments dialog; drop
-  // the privacy group that dev builds saved for it.
+  // Share Diagnostics has a panel of its own; drop the privacy group that dev
+  // builds saved for it.
   updatedGroups.remove('privacy');
   return updatedGroups;
 }

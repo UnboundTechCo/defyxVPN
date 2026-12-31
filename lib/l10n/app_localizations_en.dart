@@ -111,7 +111,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logsCopied => 'Logs copied to clipboard';
 
   @override
-  String get appLogs => 'App Logs';
+  String get appLogs => 'Logs';
 
   @override
   String get appLogsEmpty => 'No logs yet.';
@@ -345,7 +345,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsResetToDefault => 'RESET';
 
   @override
-  String get settingsDiagnosticsExperiments => 'Diagnostics & Experiments';
+  String get settingsAppGroup => 'APP';
+
+  @override
+  String get settingsHealthChecks => 'Health checks';
+
+  @override
+  String get settingsPrivacy => 'Privacy';
 
   @override
   String get settingsAutoDetect => 'Auto Detect';
@@ -742,7 +748,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyNoticeTelemetry =>
-      'Usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.';
+      'Usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Privacy. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.';
 
   @override
   String get privacyNoticeTelemetryOptIn =>
@@ -754,7 +760,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyNoticeChangeLater =>
-      'You can change this at any time in Settings › Diagnostics & Experiments.';
+      'You can change this at any time in Settings › Privacy.';
 
   @override
   String get privacyNoticeAds =>
@@ -785,6 +791,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsShareDiagnostics => 'Share Diagnostics';
+
+  @override
+  String get settingsShareDiagnosticsNote =>
+      'Usage statistics and crash reports, with your internet provider\'s name, the connection method and the exit country.';
 
   @override
   String get adTapToLearnMore => 'Tap to learn more';
@@ -1406,16 +1416,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Defyx Assistant is part of Premium: quick answers from our AI, and a support ticket to our team when you need a person.';
 
   @override
-  String get assistantShareDetails => 'Share device info';
+  String get assistantShareDetails => 'Share account & device info';
+
+  @override
+  String get assistantShareDetailsNote =>
+      'When you ask the assistant, it sees your balance, orders, payments, tickets and device.';
 
   @override
   String get assistantHelpImprove => 'Help improve AI';
 
   @override
-  String get settingsAssistantSection => 'Assistant';
+  String get assistantHelpImproveNote =>
+      'Anonymized chats help us improve the assistant.';
 
   @override
-  String get assistantSharingSettings => 'Sharing settings';
+  String get settingsAssistantSection => 'Assistant';
 
   @override
   String get assistantAiShortNotice => 'AI Answers can be wrong!';
@@ -1538,7 +1553,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get configFeedbackDislike => 'Dislike';
 
   @override
-  String get settingsQualityChecks => 'Quality checks';
+  String get settingsQualityChecks => 'Automatic checks';
 
   @override
   String get settingsQualityChecksNote =>
@@ -1546,6 +1561,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsConfigFeedback => 'Connection feedback';
+
+  @override
+  String get settingsConfigFeedbackNote =>
+      'Asks how good your connection is, shortly after you connect.';
 
   @override
   String get slowConnectionOffer =>

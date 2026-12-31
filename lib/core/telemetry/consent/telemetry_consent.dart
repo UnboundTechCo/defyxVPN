@@ -13,8 +13,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Whether usage statistics and crash reports are shared.
 ///
-/// On unless the user turns it off, in Settings › Diagnostics & Experiments;
-/// the privacy notice says so. In the EU, the EEA, the UK and Switzerland
+/// On unless the user turns it off, in Settings › Privacy; the privacy
+/// notice says so. In the EU, the EEA, the UK and Switzerland
 /// (ConsentRegion) it starts off and the notice asks, with a checkbox. Only
 /// a choice the user made is stored.
 ///

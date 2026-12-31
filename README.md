@@ -70,7 +70,7 @@ To try new versions before everyone else, join the [beta community on Telegram](
 What the app sends, and where:
 
 - **Connection settings.** When it starts and when you connect, the app fetches its settings from our servers. It also looks up your internet provider from your IP address, with services such as freeipapi.com and ip.sb.
-- **Statistics and crash reports** go to Google Firebase, with your internet provider's name, the connection method and the country of the VPN exit. In the EU, the EEA, the UK and Switzerland they stay off until you allow them. Everywhere else you can turn them off in **Settings › Diagnostics & Experiments**.
+- **Statistics and crash reports** go to Google Firebase, with your internet provider's name, the connection method and the country of the VPN exit. In the EU, the EEA, the UK and Switzerland they stay off until you allow them. Everywhere else you can turn them off in **Settings › Privacy**.
 - **Ads** in the Android and iOS apps come from Google AdMob.
 - **Speed tests** run against Cloudflare.
 - **An anonymous count,** once a day while you're connected, tells us how many people use Defyx: the platform, the app version, where you got the app and whether you share statistics. We keep no identifier, account or IP address from it.
