@@ -275,6 +275,31 @@ class AppLocalizationsFa extends AppLocalizations {
   String get splitTunnelSearch => 'جستجو';
 
   @override
+  String get splitTunnelOptions => 'گزینه‌ها';
+
+  @override
+  String get splitTunnelImportApps => 'وارد کردن';
+
+  @override
+  String get splitTunnelExportApps => 'خروجی گرفتن';
+
+  @override
+  String get splitTunnelAppsCopied => 'تنظیمات کپی شد';
+
+  @override
+  String get splitTunnelAppsImported => 'تنظیمات وارد شد';
+
+  @override
+  String get splitTunnelAppsClipboardEmpty =>
+      'کلیپ‌بورد لیست تفکیک ترافیک نداره';
+
+  @override
+  String get splitTunnelAppsClipboardFailed => 'کلیپ‌بورد در دسترس نیست';
+
+  @override
+  String get splitTunnelAppsParseFailed => 'این لیست رو نمی‌تونم وارد کنم';
+
+  @override
   String get splitTunnelAddressHint => 'اینجا تایپ کن ...';
 
   @override

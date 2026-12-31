@@ -275,6 +275,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get splitTunnelSearch => 'Search';
 
   @override
+  String get splitTunnelOptions => 'OPTIONS';
+
+  @override
+  String get splitTunnelImportApps => 'Import';
+
+  @override
+  String get splitTunnelExportApps => 'Export';
+
+  @override
+  String get splitTunnelAppsCopied => 'Settings copied';
+
+  @override
+  String get splitTunnelAppsImported => 'Settings imported';
+
+  @override
+  String get splitTunnelAppsClipboardEmpty => 'No list on clipboard';
+
+  @override
+  String get splitTunnelAppsClipboardFailed => 'Clipboard unavailable';
+
+  @override
+  String get splitTunnelAppsParseFailed => 'Can\'t import this list';
+
+  @override
   String get splitTunnelAddressHint => 'type here ...';
 
   @override
