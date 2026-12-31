@@ -24,18 +24,13 @@ class LiveSpeedMeter {
   bool _hasValue = false;
   Duration? _windowStart;
   int _windowBytes = 0;
-  int _readingsThisRequest = 0;
 
   /// The smoothed speed in Mbps.
   double get mbps => _mbps;
 
-  /// Whether the current request produced at least one full window.
-  bool get measuredThisRequest => _readingsThisRequest > 0;
-
   void beginRequest() {
     _windowStart = null;
     _windowBytes = 0;
-    _readingsThisRequest = 0;
   }
 
   /// Records [bytes] that just arrived (or left). Returns true when this
@@ -56,13 +51,12 @@ class LiveSpeedMeter {
 
     // bits per microsecond == megabits per second
     _add(_windowBytes * 8 / elapsed.inMicroseconds);
-    _readingsThisRequest++;
     _windowStart = now;
     _windowBytes = 0;
     return true;
   }
 
-  /// Adds a whole-request speed, for requests too short to fill a window.
+  /// Adds a speed that was measured elsewhere.
   void addSample(double mbps) => _add(mbps);
 
   void _add(double mbps) {

@@ -1,54 +1,59 @@
 enum MeasurementType { latency, download, upload }
 
-/// One step of the speed test: [count] latency probes, or [count] transfers
-/// of [bytes] each.
-class MeasurementStep {
-  final MeasurementType type;
+/// What one direction of a test may use. It ends when the time or the data is
+/// used up, whichever comes first.
+class DirectionLimits {
+  const DirectionLimits({
+    required this.connections,
+    required this.bytes,
+    this.time = const Duration(seconds: 6),
+  });
+
+  /// Connections used at once. One alone spends most of a short test ramping
+  /// up over a VPN's long round trip and reports a fraction of the speed.
+  final int connections;
   final int bytes;
-  final int count;
-
-  /// Latency probes whose samples are thrown away. The first request of a run
-  /// also pays for DNS, TCP, TLS and the proxy CONNECT, so it is not a ping.
-  final bool warmUp;
-
-  const MeasurementStep.latency(this.count, {this.warmUp = false})
-    : type = MeasurementType.latency,
-      bytes = 0;
-
-  const MeasurementStep.download(this.bytes, this.count)
-    : type = MeasurementType.download,
-      warmUp = false;
-
-  const MeasurementStep.upload(this.bytes, this.count)
-    : type = MeasurementType.upload,
-      warmUp = false;
+  final Duration time;
 }
 
-/// Tuning for the speed test. Timing and result rules follow Cloudflare's own
-/// engine (https://github.com/cloudflare/speedtest).
+/// Tuning for the speed test. Endpoints and latency rules follow Cloudflare's
+/// own engine (https://github.com/cloudflare/speedtest).
 class SpeedMeasurementConfig {
-  /// Grouped by direction so the screen moves through latency, download and
-  /// upload once each. Bandwidth steps grow in size; a direction stops early
-  /// once its requests get slow (see [finishRequestDuration]). Each transfer
-  /// of a bandwidth step runs [parallelStreams] times at once. Few small
-  /// transfers: through a VPN they only measure the round trip, and they
-  /// would use up [phaseTimeBudget] before the large ones run.
-  static const List<MeasurementStep> measurements = [
-    MeasurementStep.latency(1, warmUp: true),
-    MeasurementStep.latency(20),
-    MeasurementStep.download(100000, 2),
-    MeasurementStep.download(1000000, 3),
-    MeasurementStep.download(5000000, 3),
-    MeasurementStep.download(25000000, 2),
-    MeasurementStep.upload(100000, 2),
-    MeasurementStep.upload(1000000, 3),
-    MeasurementStep.upload(5000000, 3),
-  ];
+  /// Latency probes; [latencyProbes] count, the ones before them don't: the
+  /// first request of a run also pays for DNS, TCP, TLS and the proxy CONNECT.
+  static const int latencyWarmUps = 1;
+  static const int latencyProbes = 20;
 
-  /// Connections each bandwidth transfer uses at once. One TCP connection
-  /// over a VPN's long round trip spends most of a transfer ramping up, so
-  /// alone it reports a fraction of the real speed.
-  static const int parallelStreams = 4;
+  static const DirectionLimits download = DirectionLimits(
+    connections: 4,
+    bytes: 25000000,
+  );
+  static const DirectionLimits upload = DirectionLimits(
+    connections: 12,
+    bytes: 12000000,
+  );
+
+  /// What a whole test uses at most, as the page says before one: both
+  /// limits and all that travels around them.
+  static const int mostMegabytes = 50;
+
+  /// Bytes on the line for each byte a test received or sent: headers,
+  /// handshakes and what was still on its way when a direction ended.
+  static const double lineOverhead = 1.15;
+
+  /// An upload goes out in pieces, because the server says what it got only
+  /// at the end of each. A piece answered within [quickAnswer], not counting
+  /// the round trip, is followed by one twice its size.
+  static const int firstUploadPiece = 50000;
+  static const int largestUploadPiece = 1000000;
+  static const Duration quickAnswer = Duration(seconds: 1);
+
+  /// Connections an upload starts with. The others join after the first quick
+  /// answer; on a slow line their pieces would only wait in a queue.
+  static const int firstUploadConnections = 4;
+
+  /// What a direction measured before a connection failed counts from here on.
+  static const Duration minMeasuredTime = Duration(seconds: 1);
 
   static const String baseUrl = 'https://speed.cloudflare.com';
   static const String userAgent = 'Defyx VPN Speed Test';
@@ -69,8 +74,8 @@ class SpeedMeasurementConfig {
   /// Longest wait for the answer to one latency probe: a slower one is lost.
   static const Duration latencyTimeout = Duration(seconds: 4);
 
-  /// Longest time allowed to send a whole upload body.
-  static const Duration sendTimeout = Duration(seconds: 60);
+  /// Longest time allowed to send one piece of an upload.
+  static const Duration sendTimeout = Duration(seconds: 15);
 
   /// How long to wait before the single retry of a rate-limited (429) request.
   static const Duration rateLimitRetryDelay = Duration(seconds: 1);
@@ -84,24 +89,7 @@ class SpeedMeasurementConfig {
   /// Bytes on the wire per payload byte (HTTP headers and framing).
   static const double transferOverhead = 1.005;
 
-  static const double bandwidthPercentile = 0.9;
   static const double latencyPercentile = 0.5;
-
-  /// Transfers shorter than this are too short to measure bandwidth and are
-  /// left out of the result.
-  static const Duration minRequestDuration = Duration(milliseconds: 10);
-
-  /// Once [finishMinSamples] transfers of a step all took longer than this,
-  /// the link is saturated and larger steps in that direction are skipped.
-  static const Duration finishRequestDuration = Duration(seconds: 3);
-  static const int finishMinSamples = 3;
-
-  /// No new transfer starts after a direction has run this long.
-  static const Duration phaseTimeBudget = Duration(seconds: 15);
-
-  /// The first bytes of an upload only fill the socket buffer. Progress
-  /// events from this early part of a request don't feed the live value.
-  static const Duration uploadBufferFillTime = Duration(milliseconds: 100);
 
   /// Live speed: bytes are counted over windows of at least this length and
   /// smoothed with an exponential moving average.
@@ -117,11 +105,4 @@ class SpeedMeasurementConfig {
   static const double unstableMinSpeedMbps = 0.1;
   static const double unstableFailureRate = 0.2;
   static const int unstableJitterMs = 150;
-
-  static String formatBytes(int bytes) {
-    if (bytes < 1000) return '${bytes}B';
-    if (bytes < 1000000) return '${(bytes / 1000).toStringAsFixed(0)}KB';
-    if (bytes < 1000000000) return '${(bytes / 1000000).toStringAsFixed(0)}MB';
-    return '${(bytes / 1000000000).toStringAsFixed(0)}GB';
-  }
 }

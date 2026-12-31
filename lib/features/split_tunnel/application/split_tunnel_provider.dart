@@ -11,9 +11,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
 import 'package:defyx_vpn/features/split_tunnel/application/geo_site_provider.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/geo_site_list.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_selection_import.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/installed_app.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/popular_apps.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_config.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_path_validation.dart';
 
 class SplitTunnelNotifier extends Notifier<SplitTunnelConfig> {
   late ISecureStorage _storage;
@@ -115,7 +117,11 @@ class SplitTunnelNotifier extends Notifier<SplitTunnelConfig> {
   Future<bool> addApp(String value) async {
     await _ready;
     final entry = _normalizeAppEntry(value);
-    if (entry.isEmpty || state.apps.contains(entry)) return false;
+    if (entry.isEmpty ||
+        !_isValidAppPath(entry) ||
+        state.apps.contains(entry)) {
+      return false;
+    }
 
     await _update(state.copyWith(apps: [...state.apps, entry]));
     return true;
@@ -137,10 +143,25 @@ class SplitTunnelNotifier extends Notifier<SplitTunnelConfig> {
     }
   }
 
+  Future<void> importSelection(SplitTunnelSelectionImport selection) async {
+    await _ready;
+    final apps = selection.hasAppsSection
+        ? selection.apps
+              .map(_normalizeAppEntry)
+              .where((a) => a.isNotEmpty)
+              .toList()
+        : null;
+    final next = applySplitTunnelSelection(state, selection, apps: apps);
+    await _update(next);
+  }
+
   String _normalizeAppEntry(String value) {
     final trimmed = value.trim();
     return Platform.isWindows ? trimmed.replaceAll('\\', '/') : trimmed;
   }
+
+  bool _isValidAppPath(String value) =>
+      Platform.isWindows ? isValidWindowsPath(value) : isValidLinuxPath(value);
 }
 
 final splitTunnelProvider =

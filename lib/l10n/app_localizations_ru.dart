@@ -275,6 +275,30 @@ class AppLocalizationsRu extends AppLocalizations {
   String get splitTunnelSearch => 'Поиск';
 
   @override
+  String get splitTunnelOptions => 'ПАРАМЕТРЫ';
+
+  @override
+  String get splitTunnelImportApps => 'Импорт';
+
+  @override
+  String get splitTunnelExportApps => 'Экспорт';
+
+  @override
+  String get splitTunnelAppsCopied => 'Настройки скопированы';
+
+  @override
+  String get splitTunnelAppsImported => 'Настройки импортированы';
+
+  @override
+  String get splitTunnelAppsClipboardEmpty => 'В буфере нет списка';
+
+  @override
+  String get splitTunnelAppsClipboardFailed => 'Буфер обмена недоступен';
+
+  @override
+  String get splitTunnelAppsParseFailed => 'Нельзя импортировать этот список';
+
+  @override
   String get splitTunnelAddressHint => 'введите здесь ...';
 
   @override
@@ -577,6 +601,16 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get speedTestConnectionUnstable =>
       'Похоже, ваше соединение медленное или нестабильное.';
+
+  @override
+  String speedTestMayUse(int megabytes) {
+    return 'Расходует примерно до $megabytes МБ';
+  }
+
+  @override
+  String speedTestUsed(int megabytes) {
+    return 'Тест израсходовал около $megabytes МБ';
+  }
 
   @override
   String get tvHoldOkToReorder => 'Удерживайте OK, чтобы изменить порядок';
@@ -1489,6 +1523,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get configFeedbackDislike => 'Не нравится';
+
+  @override
+  String get settingsQualityChecks => 'Проверка качества';
+
+  @override
+  String get settingsQualityChecksNote =>
+      'Расходует немного трафика, чтобы раньше заметить, что подключение стало медленным или перестало работать, и предложить следующий конфиг. Не больше нескольких МБ в день. На мобильных данных приостанавливается сама.';
 
   @override
   String get settingsConfigFeedback => 'Отзыв о подключении';

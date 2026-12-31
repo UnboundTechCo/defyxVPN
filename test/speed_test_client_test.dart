@@ -51,15 +51,10 @@ void main() {
     expect(chunks.fold<int>(0, (a, b) => a + b), 200000);
     expect(download.mbps, greaterThan(0));
 
-    var sent = 0;
     final payload = SpeedTestClient.createPayload(300000);
-    final upload = await c.upload(
-      payload,
-      'm1',
-      onSent: (bytes, _) => sent += bytes,
-    );
+    final upload = await c.upload(payload, 'm1');
     expect(upload.bytes, 300000);
-    expect(sent, 300000);
+    expect(server.uploads, [300000]);
 
     final ping = await c.measureLatency('m1');
     expect(ping, greaterThan(Duration.zero));
@@ -131,6 +126,28 @@ void main() {
     await expectLater(download, throwsA(anything));
     expect(stopwatch.elapsed, lessThan(const Duration(seconds: 2)));
     expect(received, lessThan(1000000));
+  });
+
+  test('a branch ends its own requests and no others', () async {
+    server.slow = true;
+    final c = await client();
+    final stop = c.branch();
+    final download = c.download(1000000, 'm8', stop: stop);
+    final ended = expectLater(download, throwsA(isA<DioException>()));
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    stop.cancel();
+    await ended;
+    await server.idle();
+
+    expect(await c.measureLatency('m8'), greaterThan(Duration.zero));
+  });
+
+  test('cancelling the run cancels its branches', () async {
+    final token = CancelToken();
+    final stop = (await client(cancelToken: token)).branch();
+    token.cancel();
+    await pumpEventQueue();
+    expect(stop.isCancelled, isTrue);
   });
 
   test('createPayload builds bodies of the exact size', () {

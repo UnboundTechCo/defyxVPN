@@ -275,6 +275,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get splitTunnelSearch => 'Search';
 
   @override
+  String get splitTunnelOptions => 'OPTIONS';
+
+  @override
+  String get splitTunnelImportApps => 'Import';
+
+  @override
+  String get splitTunnelExportApps => 'Export';
+
+  @override
+  String get splitTunnelAppsCopied => 'Settings copied';
+
+  @override
+  String get splitTunnelAppsImported => 'Settings imported';
+
+  @override
+  String get splitTunnelAppsClipboardEmpty => 'No list on clipboard';
+
+  @override
+  String get splitTunnelAppsClipboardFailed => 'Clipboard unavailable';
+
+  @override
+  String get splitTunnelAppsParseFailed => 'Can\'t import this list';
+
+  @override
   String get splitTunnelAddressHint => 'type here ...';
 
   @override
@@ -572,6 +596,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get speedTestConnectionUnstable =>
       'Your connection seems slow or unstable.';
+
+  @override
+  String speedTestMayUse(int megabytes) {
+    return 'Uses up to about $megabytes MB';
+  }
+
+  @override
+  String speedTestUsed(int megabytes) {
+    return 'This test used about $megabytes MB';
+  }
 
   @override
   String get tvHoldOkToReorder => 'Hold OK to reorder';
@@ -1483,6 +1517,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get configFeedbackDislike => 'Dislike';
+
+  @override
+  String get settingsQualityChecks => 'Quality checks';
+
+  @override
+  String get settingsQualityChecksNote =>
+      'Uses a little extra data to notice sooner when your connection gets slow or stops working, and offers the next config. At most a few MB a day. Pauses by itself on mobile data.';
 
   @override
   String get settingsConfigFeedback => 'Connection feedback';

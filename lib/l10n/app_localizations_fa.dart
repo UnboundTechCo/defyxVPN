@@ -275,6 +275,31 @@ class AppLocalizationsFa extends AppLocalizations {
   String get splitTunnelSearch => 'جستجو';
 
   @override
+  String get splitTunnelOptions => 'گزینه‌ها';
+
+  @override
+  String get splitTunnelImportApps => 'وارد کردن';
+
+  @override
+  String get splitTunnelExportApps => 'خروجی گرفتن';
+
+  @override
+  String get splitTunnelAppsCopied => 'تنظیمات کپی شد';
+
+  @override
+  String get splitTunnelAppsImported => 'تنظیمات وارد شد';
+
+  @override
+  String get splitTunnelAppsClipboardEmpty =>
+      'کلیپ‌بورد لیست تفکیک ترافیک نداره';
+
+  @override
+  String get splitTunnelAppsClipboardFailed => 'کلیپ‌بورد در دسترس نیست';
+
+  @override
+  String get splitTunnelAppsParseFailed => 'این لیست رو نمی‌تونم وارد کنم';
+
+  @override
   String get splitTunnelAddressHint => 'اینجا تایپ کن ...';
 
   @override
@@ -566,6 +591,16 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get speedTestConnectionUnstable =>
       'اتصالت کند یا ناپایدار به نظر می‌رسه.';
+
+  @override
+  String speedTestMayUse(int megabytes) {
+    return 'حداکثر حدود $megabytes مگابایت مصرف می‌کنه';
+  }
+
+  @override
+  String speedTestUsed(int megabytes) {
+    return 'این تست حدود $megabytes مگابایت مصرف کرد';
+  }
 
   @override
   String get tvHoldOkToReorder => 'برای جابه‌جایی، دکمه OK رو نگه‌دار';
@@ -1456,6 +1491,13 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get configFeedbackDislike => 'خوب نیست';
+
+  @override
+  String get settingsQualityChecks => 'بررسی کیفیت اتصال';
+
+  @override
+  String get settingsQualityChecksNote =>
+      'یه کم حجم اضافه مصرف می‌کنه تا زودتر بفهمه اتصالت کند شده یا از کار افتاده، و کانفیگ بعدی رو بهت پیشنهاد بده. روزی حداکثر چند مگابایت. روی دیتای موبایل خودش خاموش می‌شه.';
 
   @override
   String get settingsConfigFeedback => 'بازخورد اتصال';

@@ -7,13 +7,6 @@ import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:defyx_vpn/features/speed_test/data/transfer_sample.dart';
 
-TransferSample _sample(double mbps, {int ms = 500}) {
-  final duration = Duration(milliseconds: ms);
-  // Inverse of TransferSample.mbps, overhead included.
-  final bytes = (mbps * duration.inMicroseconds / 8 / 1.005).round();
-  return TransferSample(bytes: bytes, duration: duration);
-}
-
 void main() {
   group('ResultsCalculatorService', () {
     test('percentile interpolates between values', () {
@@ -26,23 +19,6 @@ void main() {
       );
     });
 
-    test('bandwidth leaves out transfers under 10 ms', () {
-      final transfers = [
-        _sample(900, ms: 2), // too short to mean anything
-        _sample(50),
-        _sample(52),
-        _sample(48),
-      ];
-      expect(ResultsCalculatorService.bandwidth(transfers), closeTo(51.6, 0.1));
-    });
-
-    test('bandwidth uses short transfers when nothing else exists', () {
-      expect(
-        ResultsCalculatorService.bandwidth([_sample(30, ms: 5)]),
-        closeTo(30, 0.1),
-      );
-    });
-
     test('jitter is the average change between consecutive pings', () {
       expect(ResultsCalculatorService.jitter([]), 0);
       expect(ResultsCalculatorService.jitter([100]), 0);
@@ -51,19 +27,25 @@ void main() {
 
     test('calculate fills every field', () {
       final samples = SpeedTestSamples()
-        ..downloads.addAll([_sample(40), _sample(50)])
-        ..uploads.addAll([_sample(10), _sample(12)])
+        ..downloadMbps = 49
+        ..uploadMbps = 11.8
         ..latenciesMs.addAll([120, 100, 110, 140])
         ..latencyAttempts = 5
         ..latencyFailures = 1;
 
       final result = ResultsCalculatorService.calculate(samples);
-      expect(result.downloadSpeed, closeTo(49, 0.1));
-      expect(result.uploadSpeed, closeTo(11.8, 0.1));
+      expect(result.downloadSpeed, 49);
+      expect(result.uploadSpeed, 11.8);
       expect(result.ping, 100);
       expect(result.latency, 115);
       expect(result.jitter, 20);
       expect(result.packetLoss, closeTo(20, 1e-9));
+    });
+
+    test('the usual round trip is the middle one', () {
+      expect(ResultsCalculatorService.medianLatency(SpeedTestSamples()), 0);
+      final samples = SpeedTestSamples()..latenciesMs.addAll([900, 100, 120]);
+      expect(ResultsCalculatorService.medianLatency(samples), 120);
     });
 
     group('isStable', () {

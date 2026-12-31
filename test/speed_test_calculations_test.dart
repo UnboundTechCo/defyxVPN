@@ -94,7 +94,6 @@ void main() {
       meter.beginRequest();
       stream(40, const Duration(seconds: 2));
       expect(meter.mbps, closeTo(40, 0.5));
-      expect(meter.measuredThisRequest, isTrue);
     });
 
     test('the wait between requests does not drag the value down', () {
@@ -119,14 +118,11 @@ void main() {
       expect(meter.mbps, greaterThan(25));
     });
 
-    test('short requests fall back to their whole-request speed', () {
-      meter.beginRequest();
-      now += const Duration(milliseconds: 30);
-      meter.addBytes(50000);
-      expect(meter.measuredThisRequest, isFalse);
-
+    test('takes speeds that were measured elsewhere', () {
       meter.addSample(12);
       expect(meter.mbps, 12);
+      meter.addSample(22);
+      expect(meter.mbps, closeTo(15, 1e-9));
     });
 
     test('ignores invalid samples', () {

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
+import 'package:defyx_vpn/shared/layout/collapsing_header_scroll_view.dart';
 import 'package:defyx_vpn/shared/layout/main_screen_background.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
@@ -14,9 +15,9 @@ import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/split_tunnel/application/split_tunnel_provider.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_config.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_addresses_tab.dart';
+import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_options_actions.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_desktop_apps_list.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_geo_sites_tab.dart';
-import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_header.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_installed_apps_list.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_mode_selector.dart';
 import 'package:defyx_vpn/features/split_tunnel/presentation/widgets/split_tunnel_search_field.dart';
@@ -65,11 +66,10 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
       tone: connectionState.status.backgroundTone,
       child: SafeArea(
         bottom: false,
-        child: CustomScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          physics: const BouncingScrollPhysics(
-            parent: AlwaysScrollableScrollPhysics(),
-          ),
+        child: CollapsingHeaderScrollView(
+          title: l10n.splitTunnelPreferences,
+          onBack: _goBack,
+          tone: connectionState.status.backgroundTone,
           slivers: [
             SliverPadding(
               padding: EdgeInsets.symmetric(horizontal: 24.w),
@@ -79,11 +79,6 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(height: 37.h),
-                        SplitTunnelHeader(
-                          title: l10n.splitTunnelPreferences,
-                          onBack: _goBack,
-                        ),
                         SizedBox(height: 30.h),
                         _buildSectionTitle(l10n.settingsSplitTunnel),
                         SplitTunnelModeSelector(
@@ -91,6 +86,16 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
                           onChanged: ref
                               .read(splitTunnelProvider.notifier)
                               .setMode,
+                        ),
+                        SizedBox(height: 10.h),
+                        Padding(
+                          padding: EdgeInsets.only(
+                            top: 10.h,
+                            bottom: 10.h,
+                            left: 14.w,
+                            right: 14.w,
+                          ),
+                          child: const SplitTunnelOptionsActions(),
                         ),
                         Padding(
                           padding: EdgeInsets.only(

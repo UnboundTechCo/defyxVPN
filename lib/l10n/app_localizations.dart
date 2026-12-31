@@ -624,6 +624,54 @@ abstract class AppLocalizations {
   /// **'Search'**
   String get splitTunnelSearch;
 
+  /// Split tunnel options dropdown button
+  ///
+  /// In en, this message translates to:
+  /// **'OPTIONS'**
+  String get splitTunnelOptions;
+
+  /// Split tunnel options menu - import split tunnel selection
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get splitTunnelImportApps;
+
+  /// Split tunnel options menu - export split tunnel selection
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get splitTunnelExportApps;
+
+  /// Toast shown after split tunnel selection is copied
+  ///
+  /// In en, this message translates to:
+  /// **'Settings copied'**
+  String get splitTunnelAppsCopied;
+
+  /// Toast shown after split tunnel selection is imported
+  ///
+  /// In en, this message translates to:
+  /// **'Settings imported'**
+  String get splitTunnelAppsImported;
+
+  /// Error shown when clipboard contains no split tunnel selection
+  ///
+  /// In en, this message translates to:
+  /// **'No list on clipboard'**
+  String get splitTunnelAppsClipboardEmpty;
+
+  /// Error shown when clipboard read or write fails
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard unavailable'**
+  String get splitTunnelAppsClipboardFailed;
+
+  /// Error shown when import text cannot be parsed
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t import this list'**
+  String get splitTunnelAppsParseFailed;
+
   /// Split tunnel address input hint
   ///
   /// In en, this message translates to:
@@ -1145,6 +1193,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your connection seems slow or unstable.'**
   String get speedTestConnectionUnstable;
+
+  /// Speed test: the most data one test uses, shown under the headline before and during a test
+  ///
+  /// In en, this message translates to:
+  /// **'Uses up to about {megabytes} MB'**
+  String speedTestMayUse(int megabytes);
+
+  /// Speed test: the data the finished test used, shown under the headline after it
+  ///
+  /// In en, this message translates to:
+  /// **'This test used about {megabytes} MB'**
+  String speedTestUsed(int megabytes);
 
   /// TV remote hint under the connection method list: hold the remote's OK button on a method to start moving it
   ///
@@ -2699,6 +2759,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dislike'**
   String get configFeedbackDislike;
+
+  /// Diagnostics & Experiments switch: let the core check the connection's quality by itself, which uses a little data
+  ///
+  /// In en, this message translates to:
+  /// **'Quality checks'**
+  String get settingsQualityChecks;
+
+  /// Under the Quality checks switch: what the checks are good for and what they cost
+  ///
+  /// In en, this message translates to:
+  /// **'Uses a little extra data to notice sooner when your connection gets slow or stops working, and offers the next config. At most a few MB a day. Pauses by itself on mobile data.'**
+  String get settingsQualityChecksNote;
 
   /// Diagnostics & Experiments switch: ask for feedback on the configuration after a connect
   ///
