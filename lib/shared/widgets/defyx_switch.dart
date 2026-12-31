@@ -29,12 +29,14 @@ class DefyxSwitch extends StatelessWidget {
     this.semanticLabel,
   });
 
+  static double get defaultHeight => 24.h;
+
   @override
   Widget build(BuildContext context) {
     final label = semanticLabel;
     final control = SizedBox(
       width: width ?? 48.w,
-      height: height ?? 24.h,
+      height: height ?? defaultHeight,
       child: ExcludeFocus(
         excluding: !focusable,
         child: Directionality(

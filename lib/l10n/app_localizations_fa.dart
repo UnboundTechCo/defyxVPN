@@ -1458,6 +1458,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get configFeedbackDislike => 'خوب نیست';
 
   @override
+  String get settingsQualityChecks => 'بررسی کیفیت اتصال';
+
+  @override
+  String get settingsQualityChecksNote =>
+      'یه کم حجم اضافه مصرف می‌کنه تا زودتر بفهمه اتصالت کند شده یا از کار افتاده، و کانفیگ بعدی رو بهت پیشنهاد بده. روزی حداکثر چند مگابایت. روی دیتای موبایل خودش خاموش می‌شه.';
+
+  @override
   String get settingsConfigFeedback => 'بازخورد اتصال';
 
   @override

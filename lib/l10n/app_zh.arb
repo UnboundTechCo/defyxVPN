@@ -434,6 +434,8 @@
   "configFeedbackQuestion": "您的连接质量如何？",
   "configFeedbackLike": "喜欢",
   "configFeedbackDislike": "不喜欢",
+  "settingsQualityChecks": "连接质量检测",
+  "settingsQualityChecksNote": "会多用一点流量，以便更早发现连接变慢或失效，并建议下一个配置。每天最多几 MB。使用移动数据时会自动暂停。",
   "settingsConfigFeedback": "连接反馈",
   "slowConnectionOffer": "当前连接较慢。试试下一个配置，可能会更快。",
   "failingConnectionOffer": "已连接，但应用收不到响应。试试下一个配置。",

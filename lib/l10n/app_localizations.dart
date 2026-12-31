@@ -2700,6 +2700,18 @@ abstract class AppLocalizations {
   /// **'Dislike'**
   String get configFeedbackDislike;
 
+  /// Diagnostics & Experiments switch: let the core check the connection's quality by itself, which uses a little data
+  ///
+  /// In en, this message translates to:
+  /// **'Quality checks'**
+  String get settingsQualityChecks;
+
+  /// Under the Quality checks switch: what the checks are good for and what they cost
+  ///
+  /// In en, this message translates to:
+  /// **'Uses a little extra data to notice sooner when your connection gets slow or stops working, and offers the next config. At most a few MB a day. Pauses by itself on mobile data.'**
+  String get settingsQualityChecksNote;
+
   /// Diagnostics & Experiments switch: ask for feedback on the configuration after a connect
   ///
   /// In en, this message translates to:

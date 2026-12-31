@@ -1398,6 +1398,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get configFeedbackDislike => '不喜欢';
 
   @override
+  String get settingsQualityChecks => '连接质量检测';
+
+  @override
+  String get settingsQualityChecksNote =>
+      '会多用一点流量，以便更早发现连接变慢或失效，并建议下一个配置。每天最多几 MB。使用移动数据时会自动暂停。';
+
+  @override
   String get settingsConfigFeedback => '连接反馈';
 
   @override

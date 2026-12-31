@@ -5,6 +5,7 @@ import 'package:defyx_vpn/core/platform/haptics_provider.dart';
 import 'package:defyx_vpn/core/telemetry/consent/telemetry_consent.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/features/settings/application/config_feedback_setting.dart';
+import 'package:defyx_vpn/features/settings/application/quality_checks_setting.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/diagnostics/diagnostics_assistant_rows.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/diagnostics/diagnostics_language_row.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/diagnostics/diagnostics_rows.dart';
@@ -44,6 +45,7 @@ class _DiagnosticsExperimentsDialogState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final hapticsEnabled = ref.watch(hapticsProvider);
+    final qualityChecksEnabled = ref.watch(qualityChecksSettingProvider);
     final configFeedbackEnabled = ref.watch(configFeedbackSettingProvider);
 
     return Dialog(
@@ -87,6 +89,15 @@ class _DiagnosticsExperimentsDialogState
                             .setEnabled(value),
                       ),
                     ],
+                    const DiagnosticsRowGap(),
+                    DiagnosticsSwitchRow(
+                      label: l10n.settingsQualityChecks,
+                      note: l10n.settingsQualityChecksNote,
+                      value: qualityChecksEnabled,
+                      onChanged: (value) => ref
+                          .read(qualityChecksSettingProvider.notifier)
+                          .setEnabled(value),
+                    ),
                     const DiagnosticsRowGap(),
                     DiagnosticsSwitchRow(
                       label: l10n.settingsConfigFeedback,

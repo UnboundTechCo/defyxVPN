@@ -2200,6 +2200,14 @@
   "@configFeedbackDislike": {
     "description": "Toast button: the configuration doesn't work well"
   },
+  "settingsQualityChecks": "Quality checks",
+  "@settingsQualityChecks": {
+    "description": "Diagnostics & Experiments switch: let the core check the connection's quality by itself, which uses a little data"
+  },
+  "settingsQualityChecksNote": "Uses a little extra data to notice sooner when your connection gets slow or stops working, and offers the next config. At most a few MB a day. Pauses by itself on mobile data.",
+  "@settingsQualityChecksNote": {
+    "description": "Under the Quality checks switch: what the checks are good for and what they cost"
+  },
   "settingsConfigFeedback": "Connection feedback",
   "@settingsConfigFeedback": {
     "description": "Diagnostics & Experiments switch: ask for feedback on the configuration after a connect"

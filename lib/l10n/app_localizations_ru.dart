@@ -1491,6 +1491,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get configFeedbackDislike => 'Не нравится';
 
   @override
+  String get settingsQualityChecks => 'Проверка качества';
+
+  @override
+  String get settingsQualityChecksNote =>
+      'Расходует немного трафика, чтобы раньше заметить, что подключение стало медленным или перестало работать, и предложить следующий конфиг. Не больше нескольких МБ в день. На мобильных данных приостанавливается сама.';
+
+  @override
   String get settingsConfigFeedback => 'Отзыв о подключении';
 
   @override

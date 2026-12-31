@@ -434,6 +434,8 @@
   "configFeedbackQuestion": "کیفیت اتصالت چطور بود؟",
   "configFeedbackLike": "خوبه",
   "configFeedbackDislike": "خوب نیست",
+  "settingsQualityChecks": "بررسی کیفیت اتصال",
+  "settingsQualityChecksNote": "یه کم حجم اضافه مصرف می‌کنه تا زودتر بفهمه اتصالت کند شده یا از کار افتاده، و کانفیگ بعدی رو بهت پیشنهاد بده. روزی حداکثر چند مگابایت. روی دیتای موبایل خودش خاموش می‌شه.",
   "settingsConfigFeedback": "بازخورد اتصال",
   "slowConnectionOffer": "اتصالت کنده. کانفیگ بعدی رو امتحان کن، شاید سریع‌تر باشه.",
   "failingConnectionOffer": "وصلی، ولی برنامه‌هات جوابی نمی‌گیرن. کانفیگ بعدی رو امتحان کن.",

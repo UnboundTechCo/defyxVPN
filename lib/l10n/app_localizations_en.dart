@@ -1485,6 +1485,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get configFeedbackDislike => 'Dislike';
 
   @override
+  String get settingsQualityChecks => 'Quality checks';
+
+  @override
+  String get settingsQualityChecksNote =>
+      'Uses a little extra data to notice sooner when your connection gets slow or stops working, and offers the next config. At most a few MB a day. Pauses by itself on mobile data.';
+
+  @override
   String get settingsConfigFeedback => 'Connection feedback';
 
   @override

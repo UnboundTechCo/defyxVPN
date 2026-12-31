@@ -16,6 +16,14 @@ TextStyle diagnosticsLabelStyle() => TextStyle(
   letterSpacing: 0.3,
 );
 
+/// The style of the note under a label.
+TextStyle diagnosticsNoteStyle() => TextStyle(
+  fontSize: 12.sp,
+  fontFamily: AppTheme.fontFamily,
+  color: Colors.grey[600],
+  height: 17 / 12,
+);
+
 /// The space between two switch rows, the same in every section.
 class DiagnosticsRowGap extends StatelessWidget {
   const DiagnosticsRowGap({super.key});
@@ -25,16 +33,19 @@ class DiagnosticsRowGap extends StatelessWidget {
 }
 
 /// A labelled switch, mirrored in right-to-left languages like the rest of
-/// the dialog: the label on the right, the switch on the left.
+/// the dialog: the label on the right, the switch on the left. A [note] under
+/// the label says what the label can't.
 class DiagnosticsSwitchRow extends StatelessWidget {
   const DiagnosticsSwitchRow({
     super.key,
     required this.label,
     required this.value,
     required this.onChanged,
+    this.note,
   });
 
   final String label;
+  final String? note;
   final bool value;
   final ValueChanged<bool> onChanged;
 
@@ -44,6 +55,8 @@ class DiagnosticsSwitchRow extends StatelessWidget {
     value: value,
     onChanged: onChanged,
     style: diagnosticsLabelStyle(),
+    note: note,
+    noteStyle: diagnosticsNoteStyle(),
     followLocale: true,
   );
 }
