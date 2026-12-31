@@ -2,6 +2,9 @@
 
 The open-source Defyx VPN client (public repository). These instructions apply to every AI agent and every task in this repo.
 
+**Before you finish any task**, bring `docs/PLAN.md` (what is wrong or unfinished here) and the central
+docs (`UnboundTechCo/docs`) up to date: see *Plan and central documentation* below.
+
 ## This repo
 
 - **`dev` is the current code; `main` is old.** Read, check and answer from an up-to-date `dev`
@@ -37,6 +40,8 @@ dart format . && flutter analyze && flutter test
   right, switch left, via `LabeledSwitch(followLocale: true)`). When a design card asks for RTL in content, follow it.
   Check every UI change in `fa` and `en`.
 - Every user-facing string goes through `AppLocalizations`, added to all four `.arb` files.
+- Blind people use the app with VoiceOver and TalkBack: every control you add has a name for them,
+  and nothing works by a gesture alone. How: *Screen readers* in `docs/ARCHITECTURE.md`.
 - Public repo: no secrets, internal hosts, server lists or DXcore internals in code or commits.
 - Don't edit `.github/dxcore.lock` or the `pubspec.yaml` version by hand; workflows own them.
 - Keep D-pad (TV) navigation working; never send IPs, configs or traffic data to analytics.
@@ -70,17 +75,22 @@ dart format . && flutter analyze && flutter test
 - When you change an existing formal string, make it informal. Don't bulk-rewrite untouched
   strings unless asked. Never leave a key missing in `fa`.
 
-**Central documentation** (`UnboundTechCo/docs`, private)
+**Plan and central documentation**: keep `docs/PLAN.md` and `UnboundTechCo/docs` (private) up to date
+- A task isn't done while one of the two is out of date. Check both before you finish, also when
+  you changed only code.
+- **Problems belong in `docs/PLAN.md`.** You found one and don't fix it now: add it (what is wrong,
+  where, the fix, done when). You fixed one: delete its entry in the same commit.
+- This repo is public and that one is private: copy nothing from there into this one. A security
+  problem never goes into the plan here: write it into `reference/known-issues.md` there.
 - When you add, change, move or delete a document here (`README.md`, `AGENTS.md`, `docs/`, runbooks),
   pass it on to `UnboundTechCo/docs` in the same task, after your push to `dev`: clone it, run
   `python3 tools/sync.py --only defyxVPN` and `python3 tools/check.py`, commit, push to its `main`
-  (its only branch; nothing is deployed from it).
+  (its only branch; nothing is deployed from it). The sync also renews its list of all known issues.
 - A new document needs a line in its `sources.yml` first. When you change what this repo does,
   talks to or runs on, correct `repos/defyxVPN.md` there, and `architecture/` if others need to know.
   Steps: its `guides/keeping-this-up-to-date.md`.
 - Edit the document here, never its copy in `library/`.
 - If you can't reach that repo, finish your task and name the documents to pass on in your report.
-- This repo is public and that one is private: copy nothing from there into this one.
 
 **Git flow** (this repo: `dev`, never `main` or `release`)
 1. Branch from an up-to-date `dev`: `feat/…`, `fix/…`, `chore/…`, `docs/…`.
@@ -98,8 +108,8 @@ dart format . && flutter analyze && flutter test
 7. Never keep work only on this machine. Commit as you go and push everything before you stop,
    without waiting to be asked. Unfinished or failing work goes to the task's one branch on
    origin, never to `dev`, with a note on what is missing. Leave nothing in stashes, worktrees
-   or temp clones: done means `git status` is clean and every commit is on origin. Secrets are
-   the exception: they never go into git.
+   or temp clones: done means `git status` is clean, every commit is on origin, and the
+   plan and the central docs are up to date. Secrets are the exception: they never go into git.
 
 ## Product and mission
 

@@ -782,11 +782,7 @@ void VPNChannelHandler::HandleMethodCall(FlMethodChannel *channel,
 
             defyx_core::StartVPN(cache_dir, flow, pattern, deepScan);
 
-            {
-                std::lock_guard<std::mutex> lock(self->status_mutex_);
-                self->vpn_status_ = "connecting";
-            }
-
+            self->SetVPNStatus("connecting");
             FinishWithBool(method_call, true);
         }
         else if (defyx_core::IsMove(method))
@@ -801,13 +797,14 @@ void VPNChannelHandler::HandleMethodCall(FlMethodChannel *channel,
             defyx_core::NetworkChanged(LookupString(fl_method_call_get_args(method_call), "link"));
             FinishWithBool(method_call, true);
         }
+        else if (strcmp(method, "rateConnection") == 0)
+        {
+            const bool good = LookupString(fl_method_call_get_args(method_call), "good") == "true";
+            FinishWithBool(method_call, defyx_core::RateConnection(good));
+        }
         else if (strcmp(method, "stopVPN") == 0)
         {
-            {
-                std::lock_guard<std::mutex> lock(self->status_mutex_);
-                self->vpn_status_ = "disconnecting";
-            }
-
+            self->SetVPNStatus("disconnecting");
             self->SendStatus("disconnecting");
 
             defyx_core::StopVPN();

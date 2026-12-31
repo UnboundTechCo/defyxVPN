@@ -6,6 +6,7 @@ import 'package:defyx_vpn/features/connection_methods/application/reported_metho
 import 'package:defyx_vpn/features/settings/application/config_feedback_setting.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/config_feedback.dart';
+import 'package:defyx_vpn/features/vpn/application/connection_rating_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/widgets/defyx_toast.dart';
@@ -17,8 +18,9 @@ import 'package:toastification/toastification.dart';
 /// Runs [ConfigFeedback] while the main screen is up: it follows the
 /// connection and the configuration's label, and asks with the app's toast
 /// (Figma "NavMenu v2 - Toast with Feedback"), never while an ad shows. An
-/// answer is sent as the `config_feedback` analytics event, so only with
-/// the user's consent. Draws nothing.
+/// answer goes to the core, which keeps it on this device, and is sent as
+/// the `config_feedback` analytics event only with the user's consent. Draws
+/// nothing.
 class ConfigFeedbackHost extends ConsumerStatefulWidget {
   const ConfigFeedbackHost({super.key, this.adShowing = false, this.analytics});
 
@@ -42,13 +44,21 @@ class _ConfigFeedbackHostState extends ConsumerState<ConfigFeedbackHost> {
   late final ConfigFeedback _feedback = ConfigFeedback(
     show: _show,
     enabled: () => _onScreen && ref.read(configFeedbackSettingProvider),
-    record: (method, liked) => unawaited(
+    record: _record,
+  );
+
+  /// The core learns from the answer on this device; the statistics only get
+  /// it from users who share them.
+  void _record(String method, bool liked) {
+    final rating = ref.read(connectionRatingPortProvider);
+    unawaited(rating.rateConnection(good: liked));
+    unawaited(
       (widget.analytics ?? FirebaseAnalyticsService()).logConfigFeedback(
         ref.read(settingsProvider).reportedMethod(method),
         liked: liked,
       ),
-    ),
-  );
+    );
+  }
 
   // A page over the main screen, such as Premium, stops its tickers: the
   // question would come up on that page.

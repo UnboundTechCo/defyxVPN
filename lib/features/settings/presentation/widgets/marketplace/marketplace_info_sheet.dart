@@ -31,41 +31,72 @@ class MarketplaceInfoSheet extends ConsumerStatefulWidget {
       _MarketplaceInfoSheetState();
 }
 
+/// Where a jump is: finding out whether there is a server to go to, or on
+/// its way there.
+enum _JumpStep { asking, jumping }
+
 class _MarketplaceInfoSheetState extends ConsumerState<MarketplaceInfoSheet> {
-  bool _isJumping = false;
+  /// How long a tap on Jump waits for the backend's answer.
+  static const Duration _answerWait = Duration(seconds: 5);
+
+  _JumpStep? _step;
 
   String get _label => widget.item.title;
 
   Future<void> _handleJump() async {
-    if (_isJumping) return;
+    if (_step != null) return;
 
     final l10n = AppLocalizations.of(context);
     final container = ProviderScope.containerOf(context, listen: false);
-    final isVpnRunning = ref.read(connectionStateProvider).status.isVpnRunning;
 
+    // Asked first: without another server the VPN would be cut for nothing.
+    final canJump = await _during(_JumpStep.asking, _canJump);
+    if (!mounted) return;
+    if (canJump == false) {
+      ToastUtil.showToast(l10n.marketplaceInfoJumpNoServer);
+      return;
+    }
+
+    final isVpnRunning = ref.read(connectionStateProvider).status.isVpnRunning;
     if (isVpnRunning) {
       final confirmed = await JumpServerDialog.show(context);
       if (confirmed != true || !mounted) return;
     }
 
-    setState(() => _isJumping = true);
+    await _during(_JumpStep.jumping, () async {
+      try {
+        if (isVpnRunning) await VPN(container).disconnectIfRunning(ref);
+        await ref.read(marketplaceInfoServiceProvider).jumpServer(_label);
+        ToastUtil.showToast(l10n.marketplaceInfoJumpSuccess);
+        if (mounted) ref.invalidate(subscriptionUsageProvider(_label));
+      } catch (error) {
+        ToastUtil.showToast(
+          '${l10n.marketplaceInfoJumpFailed}: ${_errorMessage(error)}',
+        );
+      }
+    });
+  }
+
+  /// Whether a jump would find another server. Null when nobody can tell in
+  /// time: it is then worth a try.
+  Future<bool?> _canJump() async {
     try {
-      if (isVpnRunning) {
-        await VPN(container).disconnectIfRunning(ref);
-      }
-      await ref.read(marketplaceInfoServiceProvider).jumpServer(_label);
-      ToastUtil.showToast(l10n.marketplaceInfoJumpSuccess);
-      if (mounted) {
-        ref.invalidate(subscriptionUsageProvider(_label));
-      }
-    } catch (error) {
-      ToastUtil.showToast(
-        '${l10n.marketplaceInfoJumpFailed}: ${_errorMessage(error)}',
-      );
+      final usage = await ref
+          .read(subscriptionUsageProvider(_label).future)
+          .timeout(_answerWait);
+      return usage.canJump;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Shows the spinner until [work] is done.
+  Future<T> _during<T>(_JumpStep step, Future<T> Function() work) async {
+    setState(() => _step = step);
+    try {
+      return await work();
     } finally {
-      if (mounted) {
-        setState(() => _isJumping = false);
-      }
+      if (mounted) setState(() => _step = null);
     }
   }
 
@@ -78,7 +109,7 @@ class _MarketplaceInfoSheetState extends ConsumerState<MarketplaceInfoSheet> {
     final usage = ref.watch(subscriptionUsageProvider(_label));
 
     return PopScope(
-      canPop: !_isJumping,
+      canPop: _step != _JumpStep.jumping,
       child: InfoSheetFrame(
         children: [
           InfoSheetTitle(
@@ -93,7 +124,11 @@ class _MarketplaceInfoSheetState extends ConsumerState<MarketplaceInfoSheet> {
             onRetry: () => ref.invalidate(subscriptionUsageProvider(_label)),
           ),
           SizedBox(height: 25.h),
-          MarketplaceJumpCard(isJumping: _isJumping, onJump: _handleJump),
+          MarketplaceJumpCard(
+            isJumping: _step != null,
+            canJump: usage.valueOrNull?.canJump ?? true,
+            onJump: _handleJump,
+          ),
           SizedBox(height: 20.h),
           const InfoSheetDoneButton(),
         ],

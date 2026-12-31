@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:defyx_vpn/core/tv/pinned_header_scope.dart';
 import 'package:flutter/widgets.dart';
 
 /// How much of the bottom of the screen floating UI (such as the nav bar)
@@ -8,9 +11,9 @@ typedef DpadBottomObstruction = double Function(BuildContext context);
 ///
 /// It keeps the order of [ReadingOrderTraversalPolicy]. When traversal focuses
 /// a widget that isn't fully visible — off-screen in its scrollable, or hidden
-/// behind the floating nav bar — the widget is scrolled to the middle of its
-/// scrollable. Widgets that are already visible cause no scrolling, so
-/// non-scrolling screens stay still.
+/// behind the floating nav bar or a pinned header — the widget is scrolled to
+/// the middle of its scrollable. Widgets that are already visible cause no
+/// scrolling, so non-scrolling screens stay still.
 class DpadTraversalPolicy extends ReadingOrderTraversalPolicy {
   DpadTraversalPolicy({DpadBottomObstruction? bottomObstruction})
     : super(
@@ -21,13 +24,41 @@ class DpadTraversalPolicy extends ReadingOrderTraversalPolicy {
 
   static const Duration _revealDuration = Duration(milliseconds: 200);
 
+  /// Up reaches a pinned header only from the page's first row: until then
+  /// the rows hidden behind the header come first.
+  @override
+  bool inDirection(FocusNode currentNode, TraversalDirection direction) {
+    final header = direction == TraversalDirection.up
+        ? PinnedHeaderScope.headerOver(currentNode)
+        : null;
+    if (header == null || !_hasRowAbove(currentNode, header)) {
+      return super.inDirection(currentNode, direction);
+    }
+    header.descendantsAreTraversable = false;
+    try {
+      return super.inDirection(currentNode, direction);
+    } finally {
+      header.descendantsAreTraversable = true;
+    }
+  }
+
+  static bool _hasRowAbove(FocusNode node, FocusNode header) {
+    final top = node.rect.top;
+    return node.nearestScope!.traversalDescendants.any(
+      (other) =>
+          other != node &&
+          other.rect.center.dy <= top &&
+          PinnedHeaderScope.headerOver(other) == header,
+    );
+  }
+
   static void _focusAndReveal(
     FocusNode node,
     DpadBottomObstruction? bottomObstruction,
   ) {
     final context = node.context;
     final needsReveal =
-        context != null && !_isFullyVisible(context, bottomObstruction);
+        context != null && !_isFullyVisible(node, context, bottomObstruction);
     node.requestFocus();
     if (needsReveal && context.mounted) {
       Scrollable.ensureVisible(
@@ -40,6 +71,7 @@ class DpadTraversalPolicy extends ReadingOrderTraversalPolicy {
   }
 
   static bool _isFullyVisible(
+    FocusNode node,
     BuildContext context,
     DpadBottomObstruction? bottomObstruction,
   ) {
@@ -55,6 +87,16 @@ class DpadTraversalPolicy extends ReadingOrderTraversalPolicy {
       final covered = bottomObstruction?.call(context) ?? 0;
       visible = visible.intersect(
         Rect.fromLTRB(0, 0, media.size.width, media.size.height - covered),
+      );
+    }
+
+    final header = PinnedHeaderScope.headerOver(node);
+    if (header != null) {
+      visible = Rect.fromLTRB(
+        visible.left,
+        math.max(visible.top, header.rect.bottom),
+        visible.right,
+        visible.bottom,
       );
     }
 

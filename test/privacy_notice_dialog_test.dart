@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'helpers/screen_reader.dart';
+
 void main() {
   late AppLocalizations l10n;
   // The Firebase path, on every host: the Linux runner would go desktop.
@@ -62,6 +64,15 @@ void main() {
     );
     final box = find.byType(Checkbox);
     expect(tester.widget<Checkbox>(box).value, isFalse);
+    // A screen reader hears the title and the question apart.
+    expect(
+      readScreen(tester),
+      containsAllInOrder([
+        'Privacy Notice [heading]',
+        allOf(startsWith('Share usage statistics'), contains('not checked')),
+        'Got it [button, press]',
+      ]),
+    );
 
     await tester.tap(find.text(l10n.privacyNoticeShareDiagnostics));
     await tester.pump();

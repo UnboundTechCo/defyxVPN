@@ -58,6 +58,7 @@ class _ShieldFace extends StatelessWidget {
           secure ? SecurityShield.lockCheckIcon : SecurityShield.lockOpenIcon,
           width: 30.w,
           height: 30.w,
+          excludeFromSemantics: true,
         ),
       ),
     );

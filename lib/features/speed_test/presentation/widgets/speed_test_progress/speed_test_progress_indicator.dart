@@ -1,16 +1,15 @@
 import 'package:defyx_vpn/core/theme/app_colors.dart';
 import 'package:defyx_vpn/core/platform/animation_service.dart';
-import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/shared/widgets/low_frame_rate_ticker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_metrics/speed_test_metrics.dart';
+import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_progress/components/gauge_stop_area.dart';
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_progress/components/progress_arc_stack.dart';
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_progress/components/progress_arc_targets.dart';
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_progress/components/speed_value_display.dart';
-import 'package:defyx_vpn/shared/widgets/tv_focus_ring.dart';
 
 class SpeedTestProgressIndicator extends StatefulWidget {
   final double progress;
@@ -135,29 +134,20 @@ class _SpeedTestProgressIndicatorState extends State<SpeedTestProgressIndicator>
             bottom: 100.h,
             left: 0.w,
             right: 0.w,
-            child: TvFocusRing(
-              // Only while a test runs; before that the start button
-              // inside this area is the focus target and has its own ring.
-              enabled: widget.onStop != null,
-              borderRadius: BorderRadius.circular(24.r),
-              fillWhenFocused: false,
-              child: InkWell(
-                onTap: widget.onStop,
-                // While a test runs, OK on the remote stops it.
-                autofocus: TvSupport.isTv && widget.onStop != null,
-                child: ProgressArcStack(
-                  uploadProgress: _uploadProgress,
-                  downloadProgress: _downloadProgress,
-                  color: widget.color,
-                  uploadProgressAnimation: _uploadArc,
-                  downloadProgressAnimation: _downloadArc,
-                  gridAnimation: _gridAnimation,
-                  showLoadingIndicator: widget.showLoadingIndicator,
-                  showButton: widget.showButton,
-                  button: widget.button,
-                  currentStep: widget.currentStep,
-                  centerContent: _buildCenterContent(),
-                ),
+            child: GaugeStopArea(
+              onStop: widget.onStop,
+              child: ProgressArcStack(
+                uploadProgress: _uploadProgress,
+                downloadProgress: _downloadProgress,
+                color: widget.color,
+                uploadProgressAnimation: _uploadArc,
+                downloadProgressAnimation: _downloadArc,
+                gridAnimation: _gridAnimation,
+                showLoadingIndicator: widget.showLoadingIndicator,
+                showButton: widget.showButton,
+                button: widget.button,
+                currentStep: widget.currentStep,
+                centerContent: _buildCenterContent(),
               ),
             ),
           ),

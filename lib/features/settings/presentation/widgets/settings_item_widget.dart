@@ -177,14 +177,20 @@ class SettingsItemWidget extends StatelessWidget {
       ],
     );
 
-    return TvFocusable(
-      focusNode: focusNode,
-      onTap: _handleTap,
-      onSelectLongPress: onSelectLongPress,
-      onKeyEvent: _handleMoveKeys,
-      onFocusChange: onFocusChange,
-      borderRadius: BorderRadius.circular(8.r),
-      child: content,
+    final isSwitch = item.itemType != SettingsItemType.navigation;
+    // To a screen reader the row is the switch, named by its title.
+    return Semantics(
+      toggled: isSwitch ? item.isEnabled : null,
+      enabled: isSwitch && !item.isAccessible ? false : null,
+      child: TvFocusable(
+        focusNode: focusNode,
+        onTap: _handleTap,
+        onSelectLongPress: onSelectLongPress,
+        onKeyEvent: _handleMoveKeys,
+        onFocusChange: onFocusChange,
+        borderRadius: BorderRadius.circular(8.r),
+        child: content,
+      ),
     );
   }
 }

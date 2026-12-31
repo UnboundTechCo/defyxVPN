@@ -1,7 +1,7 @@
 # DefyxVPN refactoring plan
 
 Branch: `refactor/structure-and-solid` (from `main` @ `1c0f6af`)
-Status: **planned, not started**. Every phase below ends green (`flutter analyze`, `flutter test`, size check) before the next one begins.
+Status: **done**. [`progress.md`](progress.md) says what each phase changed and what is still open, [`regression_report.md`](regression_report.md) how it was tested. The plan below is kept as it was written.
 
 ---
 

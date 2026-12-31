@@ -60,6 +60,7 @@ class LogPopupHeader extends ConsumerWidget {
               ),
               SizedBox(width: 4.w),
               IconButton(
+                tooltip: AppLocalizations.of(context).spokenRefresh,
                 icon: Icon(Icons.refresh, color: Colors.grey[700]),
                 iconSize: 20,
                 padding: EdgeInsets.zero,

@@ -54,9 +54,13 @@ class _QuickMenuDialogState extends State<QuickMenuDialog> {
         child: Stack(
           children: [
             Positioned.fill(
-              child: GestureDetector(
-                onTap: () => Navigator.of(context).pop(),
-                child: Container(color: Colors.transparent),
+              child: Semantics(
+                button: true,
+                label: l10n.close,
+                child: GestureDetector(
+                  onTap: () => Navigator.of(context).pop(),
+                  child: Container(color: Colors.transparent),
+                ),
               ),
             ),
             Positioned(

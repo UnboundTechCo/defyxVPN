@@ -26,61 +26,65 @@ class MetricItemCompact extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final animationService = AnimationService();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      spacing: 6.h,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 12.sp,
-            fontFamily: AppTheme.fontFamily,
-            color: Colors.grey.shade500,
-            fontWeight: FontWeight.w600,
-            height: 1.0,
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6.h,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12.sp,
+              fontFamily: AppTheme.fontFamily,
+              color: Colors.grey.shade500,
+              fontWeight: FontWeight.w600,
+              height: 1.0,
+            ),
           ),
-        ),
-        value > 0
-            ? RichText(
-                text: TextSpan(
-                  children: [
-                    TextSpan(
-                      text: format(value),
-                      style: TextStyle(
-                        fontSize: 26.sp,
-                        fontFamily: AppTheme.fontFamily,
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        height: 1.0,
+          value > 0
+              ? RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: format(value),
+                        style: TextStyle(
+                          fontSize: 26.sp,
+                          fontFamily: AppTheme.fontFamily,
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          height: 1.0,
+                        ),
                       ),
-                    ),
-                    TextSpan(
-                      text: " $unit",
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontFamily: AppTheme.fontFamily,
-                        color: Colors.grey.shade500,
-                        height: 1.0,
+                      TextSpan(
+                        text: " $unit",
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontFamily: AppTheme.fontFamily,
+                          color: Colors.grey.shade500,
+                          height: 1.0,
+                        ),
                       ),
+                    ],
+                  ),
+                )
+              : Shimmer.fromColors(
+                  baseColor: MetricStatusColors.base(connectionStatus),
+                  highlightColor: MetricStatusColors.highlight(
+                    connectionStatus,
+                  ),
+                  enabled: animationService.shouldAnimate(),
+                  child: Container(
+                    width: 75.w,
+                    height: 20.h,
+                    decoration: BoxDecoration(
+                      color: MetricStatusColors.base(connectionStatus),
+                      borderRadius: BorderRadius.circular(15.r),
                     ),
-                  ],
-                ),
-              )
-            : Shimmer.fromColors(
-                baseColor: MetricStatusColors.base(connectionStatus),
-                highlightColor: MetricStatusColors.highlight(connectionStatus),
-                enabled: animationService.shouldAnimate(),
-                child: Container(
-                  width: 75.w,
-                  height: 20.h,
-                  decoration: BoxDecoration(
-                    color: MetricStatusColors.base(connectionStatus),
-                    borderRadius: BorderRadius.circular(15.r),
                   ),
                 ),
-              ),
-      ],
+        ],
+      ),
     );
   }
 }

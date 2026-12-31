@@ -2,6 +2,7 @@ import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focus_ring.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 
 class SplitTunnelEntryRow extends StatelessWidget {
   final String label;
@@ -35,12 +36,20 @@ class SplitTunnelEntryRow extends StatelessWidget {
           SizedBox(width: 8.w),
           TvFocusRing(
             shape: BoxShape.circle,
-            child: InkWell(
-              onTap: onRemove,
-              customBorder: const CircleBorder(),
-              child: Padding(
-                padding: EdgeInsets.all(4.r),
-                child: Icon(Icons.close, size: 22.sp, color: Colors.grey[400]),
+            child: Semantics(
+              button: true,
+              label: AppLocalizations.of(context).spokenRemove(label),
+              child: InkWell(
+                onTap: onRemove,
+                customBorder: const CircleBorder(),
+                child: Padding(
+                  padding: EdgeInsets.all(4.r),
+                  child: Icon(
+                    Icons.close,
+                    size: 22.sp,
+                    color: Colors.grey[400],
+                  ),
+                ),
               ),
             ),
           ),

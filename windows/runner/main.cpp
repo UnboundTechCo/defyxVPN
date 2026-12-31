@@ -8,6 +8,7 @@
 
 #include "flutter_window.h"
 #include "utils.h"
+#include "window_size.h"
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command)
@@ -28,7 +29,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
       HWND hwnd = FindWindowW(nullptr, L"DefyxVPN");
       if (hwnd)
       {
-        ShowWindow(hwnd, SW_RESTORE);
+        ShowWindowAsSaved(hwnd);
         SetForegroundWindow(hwnd);
       }
     }
@@ -51,7 +52,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   FlutterWindow window(project, tunnel_mode);
   Win32Window::Point origin(10, 10);
-  Win32Window::Size size(400, 700);
+  Win32Window::Size size(kWindowWidth, kWindowHeight);
   if (!window.Create(tunnel_mode ? L"DefyxVPN Tunnel" : L"DefyxVPN", origin,
                      size))
   {

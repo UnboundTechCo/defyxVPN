@@ -478,6 +478,30 @@ class AppLocalizationsRu extends AppLocalizations {
       'Если ваши премиум-подписки не загружаются из-за интернет-ограничений и вы не можете подключиться доступными методами, импортируйте в приложение файл, полученный в Магазине.';
 
   @override
+  String accountPlanValidUntil(String date) {
+    return 'Действует до $date';
+  }
+
+  @override
+  String accountPlanLocations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count локации',
+      many: '$count локаций',
+      few: '$count локации',
+      one: '$count локация',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountNoActivePlan => 'Активный план не найден.';
+
+  @override
+  String get accountSeePlans => 'Посмотреть планы';
+
+  @override
   String get planningToExit => 'Планируете выйти?';
 
   @override
@@ -653,6 +677,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get marketplaceInfoJumpDescription =>
       'Смените сервер, не меняя локацию.';
+
+  @override
+  String get marketplaceInfoJumpNoServer =>
+      'Сейчас в этой стране нет другого сервера. Попробуйте другую страну или другой метод.';
 
   @override
   String get marketplaceInfoJump => 'Сменить';
@@ -1361,6 +1389,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Служба поддержки прочитает этот чат и ответит вам здесь.';
 
   @override
+  String get assistantTicketSettings =>
+      'Вместе с ним отправятся настройки приложения, чтобы мы помогли быстрее. Выбранные приложения и сайты не называются, только их число.';
+
+  @override
   String get assistantAttachLogs =>
       'Приложить логи приложения (IP, серверы и ключи удаляются)';
 
@@ -1438,6 +1470,16 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get networkStatusOffline =>
       'Нет интернета. Проверьте Wi-Fi или мобильные данные.';
+
+  @override
+  String failedTryDeepScan(String deepScan) {
+    return 'Слабый интернет? Включите «$deepScan» в настройках.';
+  }
+
+  @override
+  String failedBuiltInOff(String reset) {
+    return 'Встроенные методы выключены. Нажмите «$reset» в настройках, чтобы включить их.';
+  }
 
   @override
   String get configFeedbackQuestion => 'Как вам качество соединения?';
@@ -1615,4 +1657,99 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get crashLogRecovered => 'Ошибка ядра, приложение не закрылось';
+
+  @override
+  String get spokenDisconnecting => 'Отключение';
+
+  @override
+  String get spokenCoreDown => 'VPN не работает';
+
+  @override
+  String get spokenStopConnecting => 'Остановить подключение';
+
+  @override
+  String spokenConfigStep(int step, int total) {
+    return 'Конфиг $step из $total';
+  }
+
+  @override
+  String spokenConfigStepOnly(int step) {
+    return 'Конфиг $step';
+  }
+
+  @override
+  String spokenConnectedFor(int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours часа ',
+      many: '$hours часов ',
+      few: '$hours часа ',
+      one: '$hours час ',
+      zero: '',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes минуты',
+      many: '$minutes минут',
+      few: '$minutes минуты',
+      one: '$minutes минуту',
+    );
+    return 'Подключено уже $_temp0$_temp1';
+  }
+
+  @override
+  String spokenLocation(String country) {
+    return 'Местоположение: $country';
+  }
+
+  @override
+  String spokenPing(String ms) {
+    return 'Пинг в миллисекундах: $ms';
+  }
+
+  @override
+  String get spokenPingMeasuring => 'Измеряем пинг';
+
+  @override
+  String get spokenPingAgain => 'Измерить ещё раз';
+
+  @override
+  String get spokenStartSpeedTest => 'Начать тест скорости';
+
+  @override
+  String get spokenStopSpeedTest => 'Останавливает тест скорости';
+
+  @override
+  String get spokenRefresh => 'Обновить';
+
+  @override
+  String get spokenAdd => 'Добавить';
+
+  @override
+  String spokenRemove(String name) {
+    return 'Удалить $name';
+  }
+
+  @override
+  String get spokenShowPassword => 'Показать пароль';
+
+  @override
+  String get spokenHidePassword => 'Скрыть пароль';
+
+  @override
+  String get spokenNextStory => 'Следующая история';
+
+  @override
+  String get spokenPreviousStory => 'Предыдущая история';
+
+  @override
+  String get spokenAd => 'Реклама';
+
+  @override
+  String get spokenCopies => 'Скопировать';
+
+  @override
+  String get spokenCopied => 'Скопировано';
 }

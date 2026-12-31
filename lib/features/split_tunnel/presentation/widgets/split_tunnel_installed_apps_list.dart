@@ -87,9 +87,15 @@ class _AppIcon extends ConsumerWidget {
               height: size,
               cacheWidth: 96,
               gaplessPlayback: true,
+              excludeFromSemantics: true,
             )
           : svg != null
-          ? SvgPicture.memory(svg, width: size, height: size)
+          ? SvgPicture.memory(
+              svg,
+              width: size,
+              height: size,
+              excludeFromSemantics: true,
+            )
           : Icon(Icons.apps, size: size, color: Colors.grey[400]),
     );
   }

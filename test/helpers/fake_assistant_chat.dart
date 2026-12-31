@@ -57,6 +57,9 @@ class FakeAssistantChatApi implements AssistantChatApi {
   final forms = <ChatForm?>[];
   final ticketLogs = <String?>[];
 
+  /// The app settings each ticket got.
+  final ticketSettings = <String?>[];
+
   /// Whether each ticket was to follow the support form's turns.
   final ticketWaits = <bool>[];
   final solved = <int>[];
@@ -110,9 +113,11 @@ class FakeAssistantChatApi implements AssistantChatApi {
   Future<AssistantChat> openTicket(
     int? messageId, {
     String? logs,
+    String? settings,
     bool waits = false,
   }) async {
     ticketLogs.add(logs);
+    ticketSettings.add(settings);
     ticketWaits.add(waits);
     if (ticketError != null) throw ticketError!;
     tickets.add(messageId);

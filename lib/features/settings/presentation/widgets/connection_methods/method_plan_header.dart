@@ -129,7 +129,6 @@ class MethodPlanHeader extends StatelessWidget {
                   onFocusChange: onFocusChange,
                   borderRadius: BorderRadius.circular(8.r),
                   child: Semantics(
-                    button: true,
                     expanded: expanded,
                     child: Padding(
                       padding: EdgeInsetsDirectional.fromSTEB(
@@ -147,6 +146,7 @@ class MethodPlanHeader extends StatelessWidget {
               // it with Right (directional focus skips targets inside the
               // focused one).
               DefyxSwitch(
+                semanticLabel: title,
                 value: isOn,
                 onChanged: onToggle == null ? null : (_) => onToggle!(),
               ),

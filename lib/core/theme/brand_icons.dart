@@ -28,5 +28,10 @@ abstract final class BrandIcons {
       _svg(AppIconPaths.youtubePath, width, height);
 
   static SvgPicture _svg(String path, double? width, double? height) =>
-      SvgPicture.asset(path, width: width, height: height);
+      SvgPicture.asset(
+        path,
+        width: width,
+        height: height,
+        excludeFromSemantics: true,
+      );
 }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 
 /// What a story page does when the user acts on it.
 class StoryPageActions {
@@ -36,18 +38,31 @@ class StoryGestures extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return LayoutBuilder(
-      builder: (context, constraints) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapUp: (details) =>
-            details.localPosition.dx < constraints.maxWidth / 3
-            ? actions.previous()
-            : actions.next(),
-        onLongPressStart: (_) => actions.hold(true),
-        onLongPressEnd: (_) => actions.hold(false),
-        onVerticalDragEnd: (details) {
-          if ((details.primaryVelocity ?? 0) > 300) actions.close();
+      // A screen reader has no thirds to tap: pressing it is the next story
+      // and an action the one before.
+      builder: (context, constraints) => Semantics(
+        button: true,
+        label: l10n.spokenNextStory,
+        onTap: actions.next,
+        customSemanticsActions: {
+          CustomSemanticsAction(label: l10n.spokenPreviousStory):
+              actions.previous,
         },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTapUp: (details) =>
+              details.localPosition.dx < constraints.maxWidth / 3
+              ? actions.previous()
+              : actions.next(),
+          onLongPressStart: (_) => actions.hold(true),
+          onLongPressEnd: (_) => actions.hold(false),
+          onVerticalDragEnd: (details) {
+            if ((details.primaryVelocity ?? 0) > 300) actions.close();
+          },
+        ),
       ),
     );
   }

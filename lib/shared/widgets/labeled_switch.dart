@@ -42,7 +42,10 @@ class LabeledSwitch extends StatelessWidget {
         ],
       ),
     );
-    if (followLocale) return row;
-    return Directionality(textDirection: TextDirection.ltr, child: row);
+    // One element for screen readers: the label names the switch.
+    if (followLocale) return MergeSemantics(child: row);
+    return MergeSemantics(
+      child: Directionality(textDirection: TextDirection.ltr, child: row),
+    );
   }
 }

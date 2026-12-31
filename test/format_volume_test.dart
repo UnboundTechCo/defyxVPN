@@ -1,4 +1,4 @@
-import 'package:defyx_vpn/features/settings/presentation/widgets/marketplace/marketplace_usage_view.dart';
+import 'package:defyx_vpn/features/premium/domain/usage_volume.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

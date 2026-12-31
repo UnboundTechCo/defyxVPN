@@ -9,15 +9,22 @@ project(runner LANGUAGES CXX)
 add_executable(${BINARY_NAME} WIN32
   "flutter_window.cpp"
   "flutter_window_tray.cpp"
+  "flutter_window_view.cpp"
   "dxcore_bridge.cpp"
   "dxcore_gateway.cpp"
   "core_moves.cpp"
   "registry_manager.cpp"
   "vpn_channel_handler.cpp"
+  "vpn_channel_handler_core.cpp"
   "vpn_channel_handler_tray.cpp"
   "main.cpp"
   "utils.cpp"
   "win32_window.cpp"
+  "window_position.cpp"
+  "win32_window_messages.cpp"
+  "window_class_registrar.cpp"
+  "window_size.cpp"
+  "window_store.cpp"
   "system_proxy.cpp"
   "system_tray.cpp"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
@@ -61,19 +68,6 @@ if (EXISTS "${DXCORE_DLL_PATH}")
 else()
   message(WARNING "DXcore.dll not found at ${DXCORE_DLL_PATH}; skipping copy. Build the DLL first.")
 endif()
-
-# The network driver of the VPN and its license come with DXcore, from a later
-# version on. Both go next to the executable, unchanged: the license asks for it.
-foreach(DRIVER_FILE wintun.dll wintun-LICENSE.txt)
-  set(DRIVER_FILE_PATH "${CMAKE_CURRENT_LIST_DIR}/${DRIVER_FILE}")
-  if(EXISTS "${DRIVER_FILE_PATH}")
-    add_custom_command(TARGET ${BINARY_NAME} POST_BUILD
-      COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${DRIVER_FILE_PATH}"
-        "$<TARGET_FILE_DIR:${BINARY_NAME}>/${DRIVER_FILE}"
-    )
-  endif()
-endforeach()
 
 # Embed Windows gateway key from WINDOWS_KEY.txt into a generated header
 set(GATEWAY_KEY_FILE "${CMAKE_CURRENT_LIST_DIR}/WINDOWS_KEY.txt")

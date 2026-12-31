@@ -984,6 +984,30 @@ abstract class AppLocalizations {
   /// **'If your Premium subscriptions cannot be loaded due to internet restrictions and you\'re unable to connect using the available methods, you can import the file obtained from the Marketplace into the app.'**
   String get premiumImportDescription;
 
+  /// Account page, on an active plan: the date it ends, such as Mar 3, 2027
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String accountPlanValidUntil(String date);
+
+  /// Account page, on an active plan: how many countries it connects through
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 location} other{{count} locations}}'**
+  String accountPlanLocations(int count);
+
+  /// Account page, when the signed-in account has no plan that works now
+  ///
+  /// In en, this message translates to:
+  /// **'No active plan found.'**
+  String get accountNoActivePlan;
+
+  /// Account page, after accountNoActivePlan: a link to the Plans tab
+  ///
+  /// In en, this message translates to:
+  /// **'See plans'**
+  String get accountSeePlans;
+
   /// Premium trouble dialog - sign out prompt
   ///
   /// In en, this message translates to:
@@ -1301,6 +1325,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Switch server without changing location.'**
   String get marketplaceInfoJumpDescription;
+
+  /// Jump card in the marketplace info sheet, and toast after a tap on it, when a jump would find no other server: the button is off. 'Method' is one of the connection methods in the settings.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no other server in this country right now. Try another country or method.'**
+  String get marketplaceInfoJumpNoServer;
 
   /// Button that moves the subscription to another server in the same location
   ///
@@ -2502,6 +2532,12 @@ abstract class AppLocalizations {
   /// **'Our support team will read this chat and answer you here.'**
   String get assistantTicketBody;
 
+  /// In the ticket dialog, under its text: the app's settings are sent too, without names of apps or websites
+  ///
+  /// In en, this message translates to:
+  /// **'Your app settings go along, so we can help faster. Apps and sites you picked are only counted, not named.'**
+  String get assistantTicketSettings;
+
   /// Checkbox in the ticket dialog: attach the app's logs, cleaned on the device
   ///
   /// In en, this message translates to:
@@ -2633,6 +2669,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No internet. Check your Wi-Fi or mobile data.'**
   String get networkStatusOffline;
+
+  /// Under the status after a failed connect, while Deep Scan is off: it gives every method more time and goes on trying. deepScan is settingsDeepScan, the switch's name in the settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak internet? Turn on {deepScan} in the settings and try again.'**
+  String failedTryDeepScan(String deepScan);
+
+  /// Under the status after a failed connect, when the user has switched off every built-in connection method. reset is settingsResetToDefault, the button under the methods in the settings.
+  ///
+  /// In en, this message translates to:
+  /// **'The built-in methods are off. Tap {reset} in the settings to turn them on.'**
+  String failedBuiltInOff(String reset);
 
   /// Toast 9 seconds after a connect, asking whether the configuration in use works well
   ///
@@ -2939,6 +2987,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Core error, app kept running'**
   String get crashLogRecovered;
+
+  /// Screen readers: the VPN is disconnecting
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnecting'**
+  String get spokenDisconnecting;
+
+  /// Screen readers: the app's VPN part stopped working
+  ///
+  /// In en, this message translates to:
+  /// **'The VPN isn\'t working'**
+  String get spokenCoreDown;
+
+  /// Screen readers: name of the shield button while the app is trying to connect
+  ///
+  /// In en, this message translates to:
+  /// **'Stop connecting'**
+  String get spokenStopConnecting;
+
+  /// Screen readers: which config is being tried, out of how many
+  ///
+  /// In en, this message translates to:
+  /// **'Config {step} of {total}'**
+  String spokenConfigStep(int step, int total);
+
+  /// Screen readers: which config is being tried, when there is no telling how many there are
+  ///
+  /// In en, this message translates to:
+  /// **'Config {step}'**
+  String spokenConfigStepOnly(int step);
+
+  /// Screen readers: how long the VPN has been connected
+  ///
+  /// In en, this message translates to:
+  /// **'Connected for {hours, plural, =0{} =1{1 hour and } other{{hours} hours and }}{minutes, plural, =1{1 minute} other{{minutes} minutes}}'**
+  String spokenConnectedFor(int hours, int minutes);
+
+  /// Screen readers: the country the flag on the home screen shows
+  ///
+  /// In en, this message translates to:
+  /// **'Location: {country}'**
+  String spokenLocation(String country);
+
+  /// Screen readers: the ping on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'Ping: {ms} milliseconds'**
+  String spokenPing(String ms);
+
+  /// Screen readers: the ping on the home screen while it is measured
+  ///
+  /// In en, this message translates to:
+  /// **'Measuring the ping'**
+  String get spokenPingMeasuring;
+
+  /// Screen readers: what pressing the ping does
+  ///
+  /// In en, this message translates to:
+  /// **'Measures it again'**
+  String get spokenPingAgain;
+
+  /// Screen readers: name of the speed test's start button
+  ///
+  /// In en, this message translates to:
+  /// **'Start the speed test'**
+  String get spokenStartSpeedTest;
+
+  /// Screen readers: what pressing the speed gauge does while a test runs
+  ///
+  /// In en, this message translates to:
+  /// **'Stops the speed test'**
+  String get spokenStopSpeedTest;
+
+  /// Screen readers: name of a button with only a refresh icon
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get spokenRefresh;
+
+  /// Screen readers: name of a button with only a plus icon
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get spokenAdd;
+
+  /// Screen readers: name of the × button beside an entry
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String spokenRemove(String name);
+
+  /// Screen readers: name of the eye button in a password field
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get spokenShowPassword;
+
+  /// Screen readers: name of the eye button in a password field that shows the password
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get spokenHidePassword;
+
+  /// Screen readers: pressing a story opens the next one
+  ///
+  /// In en, this message translates to:
+  /// **'Next story'**
+  String get spokenNextStory;
+
+  /// Screen readers: action on a story that opens the one before it
+  ///
+  /// In en, this message translates to:
+  /// **'Previous story'**
+  String get spokenPreviousStory;
+
+  /// Screen readers: the ad on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'Ad'**
+  String get spokenAd;
+
+  /// Screen readers: what pressing a link to copy does
+  ///
+  /// In en, this message translates to:
+  /// **'Copies it'**
+  String get spokenCopies;
+
+  /// Screen readers: said once the link is copied
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get spokenCopied;
 }
 
 class _AppLocalizationsDelegate

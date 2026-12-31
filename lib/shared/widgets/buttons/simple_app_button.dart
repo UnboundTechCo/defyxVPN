@@ -42,6 +42,7 @@ class AppButton extends StatelessWidget {
                 height: 24.w,
                 width: 24.w,
                 child: CircularProgressIndicator(
+                  semanticsLabel: title,
                   strokeWidth: 2.5,
                   valueColor: AlwaysStoppedAnimation<Color>(textColor),
                 ),

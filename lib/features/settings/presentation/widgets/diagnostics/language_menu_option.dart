@@ -37,20 +37,24 @@ class LanguageMenuOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TvFocusRing(
-      child: InkWell(
-        onTap: onTap,
-        focusNode: focusNode,
-        child: Container(
-          width: double.infinity,
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-          color: selected ? const Color(0xFFF0F0F0) : Colors.transparent,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 15.sp,
-              fontFamily: AppTheme.fontFamily,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
-              color: Colors.black87,
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: InkWell(
+          onTap: onTap,
+          focusNode: focusNode,
+          child: Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+            color: selected ? const Color(0xFFF0F0F0) : Colors.transparent,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 15.sp,
+                fontFamily: AppTheme.fontFamily,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                color: Colors.black87,
+              ),
             ),
           ),
         ),

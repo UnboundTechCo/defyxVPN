@@ -10,6 +10,10 @@ class DefyxLogoText extends StatelessWidget {
 
   static const Color color = Color(0xFFFFC927);
 
+  /// The name as one word, for screen readers.
+  static String spoken(AppLocalizations l10n) =>
+      '${l10n.headerTitleFirst}${l10n.headerTitleRest}';
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -45,11 +49,14 @@ class DefyxLogoText extends StatelessWidget {
 class DefyxHeadline extends StatelessWidget {
   const DefyxHeadline({
     super.key,
+    required this.page,
     required this.first,
     required this.second,
     this.secondWeight = FontWeight.w400,
   });
 
+  /// The page's name. The headline doesn't say it, so screen readers do.
+  final String page;
   final String first;
   final String second;
   final FontWeight secondWeight;
@@ -62,35 +69,42 @@ class DefyxHeadline extends StatelessWidget {
       fontWeight: weight,
       color: Colors.white,
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            const DefyxLogoText(),
-            SizedBox(width: 6.w),
-            Flexible(
-              child: Text(
-                first,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.start,
-                style: style(FontWeight.w400),
+    final app = DefyxLogoText.spoken(AppLocalizations.of(context));
+    return Semantics(
+      container: true,
+      header: true,
+      label: '$page. $app $first $second',
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              const DefyxLogoText(),
+              SizedBox(width: 6.w),
+              Flexible(
+                child: Text(
+                  first,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.start,
+                  style: style(FontWeight.w400),
+                ),
               ),
-            ),
-          ],
-        ),
-        Text(
-          second,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.start,
-          style: style(secondWeight).copyWith(height: 1.1),
-        ),
-      ],
+            ],
+          ),
+          Text(
+            second,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.start,
+            style: style(secondWeight).copyWith(height: 1.1),
+          ),
+        ],
+      ),
     );
   }
 }

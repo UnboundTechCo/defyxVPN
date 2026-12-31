@@ -1,5 +1,6 @@
 import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/connection/ping_indicator.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -12,8 +13,11 @@ Future<bool> _shimmersAfter(WidgetTester tester, int seconds) async {
       overrides: [pingProvider.overrideWith((ref) => '0')],
       child: ScreenUtilInit(
         designSize: const Size(393, 852),
-        builder: (_, _) =>
-            const MaterialApp(home: Scaffold(body: PingIndicator())),
+        builder: (_, _) => const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: PingIndicator()),
+        ),
       ),
     ),
   );

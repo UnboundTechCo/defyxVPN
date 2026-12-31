@@ -11,35 +11,41 @@ class QuickMenuSocialRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return SizedBox(
       height: 44,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           SocialIconButton(
+            name: l10n.telegram,
             iconPath: AppIconPaths.telegramPath,
-            url: telegramChannelUrl(AppLocalizations.of(context).localeName),
+            url: telegramChannelUrl(l10n.localeName),
             iconWidth: 17.w,
             iconHeight: 17.w,
           ),
           SocialIconButton(
+            name: 'Instagram',
             iconPath: AppIconPaths.instagramPath,
             url: 'https://instagram.com/defyxvpn',
             iconWidth: 24.w,
             iconHeight: 24.w,
           ),
           SocialIconButton(
+            name: 'X',
             iconPath: AppIconPaths.xPath,
             url: 'https://x.com/defyxvpn',
             iconWidth: 20.w,
             iconHeight: 20.w,
           ),
           SocialIconButton(
+            name: 'Facebook',
             iconPath: AppIconPaths.facebookPath,
             url: 'https://www.facebook.com/profile.php?id=61584237212686',
             enable: false,
           ),
           SocialIconButton(
+            name: l10n.website,
             iconPath: AppIconPaths.websitePath,
             url: 'https://defyxvpn.com',
             iconWidth: 20.w,

@@ -11,6 +11,7 @@ class InsightsHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return DefyxHeadline(
+      page: l10n.insightsTitle,
       first: l10n.insightsHeadlineIs,
       second: l10n.insightsHeadlineTrust,
     );

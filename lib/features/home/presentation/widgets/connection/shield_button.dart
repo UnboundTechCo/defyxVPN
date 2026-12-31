@@ -1,9 +1,11 @@
 import 'package:defyx_vpn/core/theme/app_icons.dart';
 import 'package:defyx_vpn/core/tv/tv_support.dart';
+import 'package:defyx_vpn/features/home/presentation/spoken_connection.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/connection/shield_content.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/connection/shield_painters.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart'
     as vpn;
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 
@@ -31,6 +33,17 @@ class ShieldButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      container: true,
+      label: status.spokenAction(l10n),
+      value: status.spokenState(l10n),
+      enabled: status.shieldWorks,
+      child: _button(),
+    );
+  }
+
+  Widget _button() {
     // TvFocusable is the single focus stop for the remote (focused at launch
     // on TV) and draws the focus ring; the InkWell only handles touch.
     return TvFocusable(

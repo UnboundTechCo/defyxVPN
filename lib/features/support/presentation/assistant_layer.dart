@@ -10,6 +10,7 @@ import 'package:defyx_vpn/shared/layout/nav_bar_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 
 /// The Defyx Assistant over the home screen: a round glass button with a
 /// sparkle over the nav bar's info button, its "Do you need any help?" hint,
@@ -150,10 +151,14 @@ class _AssistantLayerState extends ConsumerState<AssistantLayer> {
           // A tap beside the chat closes it; the nav bar stays usable.
           if (open)
             Positioned.fill(
-              child: GestureDetector(
-                key: const ValueKey('assistant-barrier'),
-                behavior: HitTestBehavior.opaque,
-                onTap: () => _setOpen(false),
+              child: Semantics(
+                button: true,
+                label: AppLocalizations.of(context).close,
+                child: GestureDetector(
+                  key: const ValueKey('assistant-barrier'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _setOpen(false),
+                ),
               ),
             ),
           Positioned.fill(

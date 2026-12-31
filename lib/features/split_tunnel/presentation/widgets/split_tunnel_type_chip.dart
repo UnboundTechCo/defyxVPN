@@ -56,28 +56,35 @@ class SplitTunnelTypeChip extends StatelessWidget {
   }
 
   Widget _buildMenuButton(Widget chip) {
-    return PopupMenuButton<String>(
-      tooltip: '',
-      useRootNavigator: true,
-      padding: EdgeInsets.zero,
-      color: _chipColor,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-      onSelected: onSelected,
-      itemBuilder: (context) => [
-        for (final option in options)
-          PopupMenuItem<String>(
-            value: option,
-            child: Text(
-              option,
-              style: TextStyle(
-                fontSize: 17.sp,
-                fontFamily: AppTheme.fontFamily,
-                color: option == value ? const Color(0xFFFFC927) : Colors.white,
+    return Semantics(
+      button: true,
+      child: PopupMenuButton<String>(
+        tooltip: '',
+        useRootNavigator: true,
+        padding: EdgeInsets.zero,
+        color: _chipColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12.r),
+        ),
+        onSelected: onSelected,
+        itemBuilder: (context) => [
+          for (final option in options)
+            PopupMenuItem<String>(
+              value: option,
+              child: Text(
+                option,
+                style: TextStyle(
+                  fontSize: 17.sp,
+                  fontFamily: AppTheme.fontFamily,
+                  color: option == value
+                      ? const Color(0xFFFFC927)
+                      : Colors.white,
+                ),
               ),
             ),
-          ),
-      ],
-      child: chip,
+        ],
+        child: chip,
+      ),
     );
   }
 }
