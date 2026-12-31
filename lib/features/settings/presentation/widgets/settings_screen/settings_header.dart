@@ -9,6 +9,10 @@ class SettingsHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return DefyxHeadline(first: l10n.statusIs, second: l10n.statusYoursToShape);
+    return DefyxHeadline(
+      page: l10n.settings,
+      first: l10n.statusIs,
+      second: l10n.statusYoursToShape,
+    );
   }
 }

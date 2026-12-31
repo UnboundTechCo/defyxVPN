@@ -94,6 +94,18 @@ void main() {
     });
   }
 
+  test('each connection says in the log what skips the tunnel', () async {
+    await pickThenUse(SplitTunnelMode.excludeSelected);
+    final start = vpn.log.position;
+
+    await rulesOn('android');
+
+    expect(vpn.log.linesSince(start).lines, [
+      '[INFO] Split tunnel: skipping the VPN: 1 website',
+      '[INFO] Split tunnel: skipping the VPN: 2 sites of IR',
+    ]);
+  });
+
   test(
     'moved to another mode after picking, the country is not sent',
     () async {

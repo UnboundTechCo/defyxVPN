@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:defyx_vpn/app/shell/navbar/widgets/copyable_link.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -13,6 +14,8 @@ Future<void> _pump(WidgetTester tester, {required bool shown}) =>
       ScreenUtilInit(
         designSize: const Size(393, 852),
         builder: (_, _) => MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: shown ? const CopyableLink(text: 'defyxvpn.com') : null,
           ),
@@ -57,6 +60,9 @@ void main() {
     await _tap(tester);
     expect(copied, ['defyxvpn.com']);
     expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    // A screen reader says so too.
+    final link = tester.getSemantics(find.text('defyxvpn.com'));
+    expect(link.value, 'Copied');
 
     await tester.pump(const Duration(seconds: 1));
     expect(find.byIcon(Icons.content_copy), findsOneWidget);

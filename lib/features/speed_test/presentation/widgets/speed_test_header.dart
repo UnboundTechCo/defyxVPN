@@ -15,6 +15,7 @@ class SpeedTestHeader extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final ready = step == SpeedTestStep.ready;
     return DefyxHeadline(
+      page: l10n.speedTest,
       first: ready ? l10n.statusIsReady : l10n.statusIs,
       second: ready ? l10n.statusToSpeedTest : l10n.statusTestingSpeed,
       secondWeight: FontWeight.w700,

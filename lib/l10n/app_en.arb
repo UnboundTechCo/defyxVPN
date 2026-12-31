@@ -751,6 +751,24 @@
     "description": "Premium trouble dialog - import instructions"
   },
 
+  "accountPlanValidUntil": "Valid until {date}",
+  "@accountPlanValidUntil": {
+    "description": "Account page, on an active plan: the date it ends, such as Mar 3, 2027",
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "accountPlanLocations": "{count, plural, =1{1 location} other{{count} locations}}",
+  "@accountPlanLocations": {
+    "description": "Account page, on an active plan: how many countries it connects through",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "accountNoActivePlan": "No active plan found.",
+  "@accountNoActivePlan": {
+    "description": "Account page, when the signed-in account has no plan that works now"
+  },
+  "accountSeePlans": "See plans",
+  "@accountSeePlans": {
+    "description": "Account page, after accountNoActivePlan: a link to the Plans tab"
+  },
   "planningToExit": "Planning to exit?",
   "@planningToExit": {
     "description": "Premium trouble dialog - sign out prompt"
@@ -1028,6 +1046,11 @@
     "description": "Text of the jump card in the marketplace info sheet"
   },
 
+  "marketplaceInfoJumpNoServer": "There's no other server in this country right now. Try another country or method.",
+  "@marketplaceInfoJumpNoServer": {
+    "description": "Jump card in the marketplace info sheet, and toast after a tap on it, when a jump would find no other server: the button is off. 'Method' is one of the connection methods in the settings."
+  },
+
   "marketplaceInfoJump": "Jump",
   "@marketplaceInfoJump": {
     "description": "Button that moves the subscription to another server in the same location"
@@ -1099,7 +1122,7 @@
     "description": "Privacy notice item about the speed test. Shown as a list item; the app draws the bullet, so do not add one."
   },
 
-  "privacyNoticeUsageCount": "Once a day while you're connected, the app sends DefyxVPN's servers an anonymous count: the platform and whether it's a TV, the app version, where you got the app, on Android the key it was signed with, and whether you share usage statistics. No identifier, account or IP address is kept; it only tells us how many people use DefyxVPN and which copies of the app are ours.",
+  "privacyNoticeUsageCount": "Once a day while you're connected, the app sends DefyxVPN's servers an anonymous count: the platform and whether it's a TV, the app version, where you got the app, on Android the key it was signed with, and whether you share usage statistics. No identifier, account or IP address is kept; it only tells us how many people use DefyxVPN and which copies of the app are ours. A copy that isn't ours also sends its app name and package name.",
   "@privacyNoticeUsageCount": {
     "description": "Privacy notice item about the anonymous daily user count, sent whatever the user chooses below. Shown as a list item; the app draws the bullet, so do not add one."
   },
@@ -2042,6 +2065,11 @@
     "description": "Text of the dialog before a ticket is opened from the chat"
   },
 
+  "assistantTicketSettings": "Your app settings go along, so we can help faster. Apps and sites you picked are only counted, not named.",
+  "@assistantTicketSettings": {
+    "description": "In the ticket dialog, under its text: the app's settings are sent too, without names of apps or websites"
+  },
+
   "assistantAttachLogs": "Attach app logs (IPs, servers and keys are removed)",
   "@assistantAttachLogs": {
     "description": "Checkbox in the ticket dialog: attach the app's logs, cleaned on the device"
@@ -2139,6 +2167,26 @@
   "networkStatusOffline": "No internet. Check your Wi-Fi or mobile data.",
   "@networkStatusOffline": {
     "description": "Under the status after a failed connect, when the core found the device has no internet at all"
+  },
+  "failedTryDeepScan": "Weak internet? Turn on {deepScan} in the settings and try again.",
+  "@failedTryDeepScan": {
+    "description": "Under the status after a failed connect, while Deep Scan is off: it gives every method more time and goes on trying. deepScan is settingsDeepScan, the switch's name in the settings.",
+    "placeholders": {
+      "deepScan": {
+        "type": "String",
+        "example": "DEEP SCAN"
+      }
+    }
+  },
+  "failedBuiltInOff": "The built-in methods are off. Tap {reset} in the settings to turn them on.",
+  "@failedBuiltInOff": {
+    "description": "Under the status after a failed connect, when the user has switched off every built-in connection method. reset is settingsResetToDefault, the button under the methods in the settings.",
+    "placeholders": {
+      "reset": {
+        "type": "String",
+        "example": "RESET"
+      }
+    }
   },
   "configFeedbackQuestion": "How was your connection quality?",
   "@configFeedbackQuestion": {
@@ -2360,5 +2408,129 @@
   "crashLogRecovered": "Core error, app kept running",
   "@crashLogRecovered": {
     "description": "Crash Logs dialog: heading of an error the VPN core recovered from without ending the app"
+  },
+  "spokenDisconnecting": "Disconnecting",
+  "@spokenDisconnecting": {
+    "description": "Screen readers: the VPN is disconnecting"
+  },
+  "spokenCoreDown": "The VPN isn't working",
+  "@spokenCoreDown": {
+    "description": "Screen readers: the app's VPN part stopped working"
+  },
+  "spokenStopConnecting": "Stop connecting",
+  "@spokenStopConnecting": {
+    "description": "Screen readers: name of the shield button while the app is trying to connect"
+  },
+  "spokenConfigStep": "Config {step} of {total}",
+  "@spokenConfigStep": {
+    "description": "Screen readers: which config is being tried, out of how many",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "spokenConfigStepOnly": "Config {step}",
+  "@spokenConfigStepOnly": {
+    "description": "Screen readers: which config is being tried, when there is no telling how many there are",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "spokenConnectedFor": "Connected for {hours, plural, =0{} =1{1 hour and } other{{hours} hours and }}{minutes, plural, =1{1 minute} other{{minutes} minutes}}",
+  "@spokenConnectedFor": {
+    "description": "Screen readers: how long the VPN has been connected",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "spokenLocation": "Location: {country}",
+  "@spokenLocation": {
+    "description": "Screen readers: the country the flag on the home screen shows",
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "spokenPing": "Ping: {ms} milliseconds",
+  "@spokenPing": {
+    "description": "Screen readers: the ping on the home screen",
+    "placeholders": {
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "spokenPingMeasuring": "Measuring the ping",
+  "@spokenPingMeasuring": {
+    "description": "Screen readers: the ping on the home screen while it is measured"
+  },
+  "spokenPingAgain": "Measures it again",
+  "@spokenPingAgain": {
+    "description": "Screen readers: what pressing the ping does"
+  },
+  "spokenStartSpeedTest": "Start the speed test",
+  "@spokenStartSpeedTest": {
+    "description": "Screen readers: name of the speed test's start button"
+  },
+  "spokenStopSpeedTest": "Stops the speed test",
+  "@spokenStopSpeedTest": {
+    "description": "Screen readers: what pressing the speed gauge does while a test runs"
+  },
+  "spokenRefresh": "Refresh",
+  "@spokenRefresh": {
+    "description": "Screen readers: name of a button with only a refresh icon"
+  },
+  "spokenAdd": "Add",
+  "@spokenAdd": {
+    "description": "Screen readers: name of a button with only a plus icon"
+  },
+  "spokenRemove": "Remove {name}",
+  "@spokenRemove": {
+    "description": "Screen readers: name of the × button beside an entry",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "spokenShowPassword": "Show password",
+  "@spokenShowPassword": {
+    "description": "Screen readers: name of the eye button in a password field"
+  },
+  "spokenHidePassword": "Hide password",
+  "@spokenHidePassword": {
+    "description": "Screen readers: name of the eye button in a password field that shows the password"
+  },
+  "spokenNextStory": "Next story",
+  "@spokenNextStory": {
+    "description": "Screen readers: pressing a story opens the next one"
+  },
+  "spokenPreviousStory": "Previous story",
+  "@spokenPreviousStory": {
+    "description": "Screen readers: action on a story that opens the one before it"
+  },
+  "spokenAd": "Ad",
+  "@spokenAd": {
+    "description": "Screen readers: the ad on the home screen"
+  },
+  "spokenCopies": "Copies it",
+  "@spokenCopies": {
+    "description": "Screen readers: what pressing a link to copy does"
+  },
+  "spokenCopied": "Copied",
+  "@spokenCopied": {
+    "description": "Screen readers: said once the link is copied"
   }
 }

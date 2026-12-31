@@ -9,17 +9,22 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 /// "Open a ticket?" with the choice to attach the app's logs (cleaned on the
 /// device). Null when the user cancels, else whether to attach them.
 /// [waits]: the ticket takes the question as it is, then the user waits for
-/// the answer; else it opens a conversation.
-Future<bool?> askTicketLogs(BuildContext context, {bool waits = false}) =>
-    showDialog<bool>(
-      context: context,
-      builder: (_) => _TicketDialog(waits: waits),
-    );
+/// the answer; else it opens a conversation. [sharesSettings]: says that the
+/// app's settings go along.
+Future<bool?> askTicketLogs(
+  BuildContext context, {
+  bool waits = false,
+  bool sharesSettings = false,
+}) => showDialog<bool>(
+  context: context,
+  builder: (_) => _TicketDialog(waits: waits, sharesSettings: sharesSettings),
+);
 
 class _TicketDialog extends StatefulWidget {
-  const _TicketDialog({required this.waits});
+  const _TicketDialog({required this.waits, required this.sharesSettings});
 
   final bool waits;
+  final bool sharesSettings;
 
   @override
   State<_TicketDialog> createState() => _TicketDialogState();
@@ -52,6 +57,17 @@ class _TicketDialogState extends State<_TicketDialog> {
                 : l10n.assistantTicketBody,
             style: text(15.sp, FontWeight.w400),
           ),
+          if (widget.sharesSettings) ...[
+            SizedBox(height: 8.h),
+            Text(
+              l10n.assistantTicketSettings,
+              key: const ValueKey('chat-ticket-settings'),
+              style: text(
+                13.sp,
+                FontWeight.w400,
+              ).copyWith(color: Colors.black54),
+            ),
+          ],
           SizedBox(height: 12.h),
           _CheckRow(
             label: l10n.assistantAttachLogs,
@@ -99,20 +115,22 @@ class _CheckRow extends StatelessWidget {
     final textDirection = Directionality.of(context);
     return Directionality(
       textDirection: TextDirection.ltr,
-      child: Row(
-        children: [
-          Expanded(
-            child: GestureDetector(
-              onTap: () => onChanged(!value),
-              child: Text(label, textDirection: textDirection, style: style),
+      child: MergeSemantics(
+        child: Row(
+          children: [
+            Expanded(
+              child: GestureDetector(
+                onTap: () => onChanged(!value),
+                child: Text(label, textDirection: textDirection, style: style),
+              ),
             ),
-          ),
-          Checkbox(
-            key: const ValueKey('chat-attach-logs'),
-            value: value,
-            onChanged: (checked) => onChanged(checked ?? false),
-          ),
-        ],
+            Checkbox(
+              key: const ValueKey('chat-attach-logs'),
+              value: value,
+              onChanged: (checked) => onChanged(checked ?? false),
+            ),
+          ],
+        ),
       ),
     );
   }

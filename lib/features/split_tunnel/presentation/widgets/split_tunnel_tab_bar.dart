@@ -79,29 +79,36 @@ class _TabSegment extends StatelessWidget {
     return Expanded(
       child: TvFocusRing(
         borderRadius: BorderRadius.circular(100.r),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(100.r),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            padding: EdgeInsets.symmetric(vertical: 10.h),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: isSelected ? const Color(0xFF1D1D1D) : Colors.transparent,
-              borderRadius: BorderRadius.circular(100.r),
-            ),
-            child: Opacity(
-              opacity: onTap == null ? _disabledOpacity : 1,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: 15.sp,
-                    fontFamily: AppTheme.fontFamily,
-                    fontWeight: FontWeight.w400,
-                    color: Colors.white,
+        child: Semantics(
+          button: true,
+          selected: isSelected,
+          enabled: onTap != null,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(100.r),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              padding: EdgeInsets.symmetric(vertical: 10.h),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? const Color(0xFF1D1D1D)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(100.r),
+              ),
+              child: Opacity(
+                opacity: onTap == null ? _disabledOpacity : 1,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 15.sp,
+                      fontFamily: AppTheme.fontFamily,
+                      fontWeight: FontWeight.w400,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),

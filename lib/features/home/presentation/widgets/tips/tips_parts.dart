@@ -15,7 +15,12 @@ class TipsHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // TIPS icon and text
-        Image.asset('assets/icons/messages.png', width: 33.w, height: 33.h),
+        Image.asset(
+          'assets/icons/messages.png',
+          width: 33.w,
+          height: 33.h,
+          excludeFromSemantics: true,
+        ),
         SizedBox(width: 12.w),
         Text(
           l10n.tips,

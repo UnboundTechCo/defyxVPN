@@ -1,5 +1,21 @@
 # Insights, Premium and nav bar redesign: implementation plan
 
+> **Done.** All five parts are built, and in the app since 6.9.0 (25 December
+> 2026). 6.6.2 already had them, switched off in
+> `lib/core/config/app_features.dart`. This page stays as the record of what was
+> asked for; the code has moved on since. The open questions were settled like
+> this:
+>
+> 1. The DNS leak test uses a server of our own.
+> 2. The headline is the same with and without a connection, as in the design.
+> 3. The × on the Premium page fades out while scrolling (`FadeOnScroll`).
+> 4. TOP PROTOCOLS ranks by protected time.
+>
+> New since then: the location check can also say that the exit is in the
+> device's own country (`CheckResult.sameCountry`), which is no fault. A tap on
+> the lock connects, and every part explains itself. Insights is for everyone:
+> the Premium page no longer lists it.
+
 For the agent implementing this. Read `AGENTS.md` first; every rule there applies (RTL: menus
 never change sides, all strings in four `.arb` files with informal Persian, 200 lines max per
 Dart file, D-pad on TV, no IPs or configs in analytics, public repo).

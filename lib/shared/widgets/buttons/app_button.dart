@@ -66,6 +66,7 @@ class AppButton extends StatelessWidget {
                   height: config.loaderSize,
                   width: config.loaderSize,
                   child: CircularProgressIndicator(
+                    semanticsLabel: label,
                     strokeWidth: 2,
                     valueColor: AlwaysStoppedAnimation<Color>(palette.loader),
                   ),

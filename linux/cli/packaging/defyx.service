@@ -1,0 +1,22 @@
+[Unit]
+Description=Defyx VPN daemon
+Documentation=https://github.com/UnboundTechCo/defyxVPN
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/defyx daemon
+Restart=on-failure
+RestartSec=5
+RuntimeDirectory=defyx
+RuntimeDirectoryMode=0755
+StateDirectory=defyx
+StateDirectoryMode=0700
+CacheDirectory=defyx
+CacheDirectoryMode=0700
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

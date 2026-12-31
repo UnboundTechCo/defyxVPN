@@ -26,6 +26,7 @@ class ChatCollapseButton extends StatelessWidget {
           button: true,
           label: AppLocalizations.of(context).close,
           excludeSemantics: true,
+          onTap: onTap,
           child: TvFocusable(
             key: const ValueKey('assistant-close'),
             onTap: onTap,

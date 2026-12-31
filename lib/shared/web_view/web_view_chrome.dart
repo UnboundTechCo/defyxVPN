@@ -2,6 +2,7 @@ import 'package:defyx_vpn/core/theme/app_colors.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
 
 /// The web view's bar: a close button and [title].
 PreferredSizeWidget webViewAppBar(
@@ -14,6 +15,7 @@ PreferredSizeWidget webViewAppBar(
   elevation: 0,
   centerTitle: true,
   leading: IconButton(
+    tooltip: AppLocalizations.of(context).close,
     autofocus: autofocusClose,
     icon: const Icon(Icons.close, color: Colors.white),
     onPressed: () => Navigator.of(context).pop(),

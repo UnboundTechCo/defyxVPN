@@ -16,9 +16,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 /// selected circle is centred in the slot, reaching past it where the slot
 /// is narrower. The VPN tab is the pill as wide as its slot at [expansion]
 /// 1, and folds into an icon tab, its label fading out, as [expansion] goes
-/// to 0; its label stays its name for screen readers.
+/// to 0; [name] stays its name for screen readers.
 class DefyxNavItem extends StatelessWidget {
   final AppScreen screen;
+
+  /// The tab's name, for screen readers.
+  final String name;
   final String icon;
   final AppScreen current;
   final VoidCallback onTap;
@@ -39,6 +42,7 @@ class DefyxNavItem extends StatelessWidget {
   const DefyxNavItem({
     super.key,
     required this.screen,
+    required this.name,
     required this.icon,
     required this.current,
     required this.onTap,
@@ -99,7 +103,7 @@ class DefyxNavItem extends StatelessWidget {
       onTap: onTap,
       shape: shape,
       borderRadius: radius,
-      child: Semantics(selected: isSelected, label: label, child: background),
+      child: Semantics(selected: isSelected, label: name, child: background),
     );
   }
 

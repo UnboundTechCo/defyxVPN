@@ -35,6 +35,11 @@ class DXCoreBridge {
   void NetworkChanged(const std::string& link) const {
     if (lib_ && pNetworkChanged_) pNetworkChanged_(link.c_str());
   }
+  // The user's Like or Dislike of the connection in use; true when the core
+  // took it. A DLL too old for ratings takes none.
+  bool RateConnection(bool good) const {
+    return lib_ && pRateConnection_ && pRateConnection_(good ? 1 : 0) != 0;
+  }
   int StartTunnel();
   void SetSplitTunnel(const std::string& mode, const std::string& rules,
                       const std::string& apps);
@@ -73,6 +78,7 @@ class DXCoreBridge {
   using WinStartVPN_t = void (*)(const char*, const char*, const char*, int, int);
   using WinStopVPN_t = int (*)();
   using WinNetworkChanged_t = void (*)(const char*);
+  using WinRateConnection_t = int (*)(int);
   using WinStartTunnel_t = int (*)();
   using WinSetSplitTunnel_t = void (*)(const char*, const char*, const char*);
   using WinStopTunnel_t = void (*)();
@@ -102,6 +108,7 @@ class DXCoreBridge {
   WinStopVPN_t pStopVPN_ = nullptr;
   CoreMoves moves_;
   WinNetworkChanged_t pNetworkChanged_ = nullptr;
+  WinRateConnection_t pRateConnection_ = nullptr;
   WinStartTunnel_t pStartTunnel_ = nullptr;
   WinSetSplitTunnel_t pSetSplitTunnel_ = nullptr;
   WinStopTunnel_t pStopTunnel_ = nullptr;

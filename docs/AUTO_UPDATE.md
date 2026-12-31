@@ -3,7 +3,9 @@
 How Defyx updates itself on each platform, and the FlowLine field that
 lets builds from outside a store download and install their own updates.
 
-Code: `lib/features/app_update/`.
+Code: `lib/features/app_update/`. Downloading and installing by itself works
+from 6.9.2 on: the core of 6.9.0 leaves `downloads` out of what it hands to the
+app, and older versions open the download page.
 
 ## When the app offers an update
 
@@ -72,10 +74,9 @@ release that lacks any of the files below
   version newer than its own.
 - `urls`: the file's GitHub release download. The app reads it as a list
   and only uses `https`; the builder writes one URL.
-- `sha256` and `size` are GitHub's own digest and size of the file. FlowLine
-  is signed and DXcore checks it, so the hash can be trusted: a file that
-  doesn't match is thrown away. A release file without a digest is left
-  out.
+- `sha256` and `size` are GitHub's own digest and size of the file. A file
+  that doesn't match is thrown away. A release file without a digest is
+  left out.
 
 | Key | Release file |
 | --- | --- |

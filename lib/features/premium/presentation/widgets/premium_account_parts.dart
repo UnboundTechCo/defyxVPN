@@ -76,15 +76,18 @@ class AccountLink extends StatelessWidget {
   Widget build(BuildContext context) => TvFocusRing(
     borderRadius: BorderRadius.circular(4.r),
     ringOutset: 3,
-    child: InkWell(
-      onTap: onTap,
-      child: Text(
-        label.toUpperCase(),
-        style: TextStyle(
-          fontFamily: AppTheme.fontFamily,
-          fontSize: 14.sp,
-          height: 1.3,
-          color: color,
+    child: Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Text(
+          label.toUpperCase(),
+          style: TextStyle(
+            fontFamily: AppTheme.fontFamily,
+            fontSize: 14.sp,
+            height: 1.3,
+            color: color,
+          ),
         ),
       ),
     ),

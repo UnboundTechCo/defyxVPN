@@ -2,6 +2,7 @@ import 'package:defyx_vpn/features/connection_methods/application/flowline_setti
 import 'package:defyx_vpn/features/connection_methods/domain/apps_order.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/method_block_reorder.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/method_layout.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/method_section_models.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/users_order.dart';
 import 'package:defyx_vpn/features/settings/application/settings_factory.dart';
 import 'package:defyx_vpn/features/settings/application/settings_text.dart';
@@ -149,3 +150,10 @@ List<SettingsItem> activeConnectionMethods(SettingsGroup group) {
       .toList()
     ..sort((a, b) => (a.sortOrder ?? 0).compareTo(b.sortOrder ?? 0));
 }
+
+/// Whether [group] has built-in methods and DXcore may try none of them.
+bool builtInMethodsOff(SettingsGroup group) =>
+    splitNavigation(group.items).methods.any(_isBuiltIn) &&
+    !activeConnectionMethods(group).any(_isBuiltIn);
+
+bool _isBuiltIn(SettingsItem item) => item.section == MethodSection.builtIn;

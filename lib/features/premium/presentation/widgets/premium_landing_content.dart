@@ -79,6 +79,7 @@ class PremiumLandingContent extends StatelessWidget {
                 cacheHeight: decodeHeight(
                   256.h * MediaQuery.devicePixelRatioOf(context),
                 ),
+                excludeFromSemantics: true,
               ),
             ),
           ),

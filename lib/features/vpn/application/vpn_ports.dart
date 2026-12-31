@@ -14,5 +14,6 @@ abstract final class VpnPorts {
   static FlowlineSourcePort get flowline => _bridge;
   static InstalledAppsPort get installedApps => _bridge;
   static SecurityReportPort get securityReport => _bridge;
+  static ConnectionRatingPort get rating => _bridge;
   static NetworkProbePort get network => NetworkStatus();
 }

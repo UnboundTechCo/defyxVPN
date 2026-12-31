@@ -462,6 +462,22 @@ class AppLocalizationsZh extends AppLocalizations {
       '如果由于网络限制无法加载您的高级订阅，且无法通过现有连接方式连接，您可以将从商店获取的文件导入应用。';
 
   @override
+  String accountPlanValidUntil(String date) {
+    return '有效期至 $date';
+  }
+
+  @override
+  String accountPlanLocations(int count) {
+    return '$count 个位置';
+  }
+
+  @override
+  String get accountNoActivePlan => '未找到有效套餐。';
+
+  @override
+  String get accountSeePlans => '查看套餐';
+
+  @override
   String get planningToExit => '打算退出？';
 
   @override
@@ -629,6 +645,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marketplaceInfoJumpDescription => '在不更改位置的情况下切换服务器。';
 
   @override
+  String get marketplaceInfoJumpNoServer => '这个国家目前没有其他服务器。请换一个国家或连接方式试试。';
+
+  @override
   String get marketplaceInfoJump => '切换';
 
   @override
@@ -678,7 +697,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get privacyNoticeUsageCount =>
-      '连接期间，应用每天会向 DefyxVPN 的服务器发送一次匿名计数：平台及是否为电视、应用版本、您获取应用的渠道、应用的签名密钥（仅 Android），以及您是否发送使用统计。不会保存任何标识符、账户或 IP 地址，这只是让我们了解有多少人在使用 DefyxVPN，以及哪些安装包是我们发布的。';
+      '连接期间，应用每天会向 DefyxVPN 的服务器发送一次匿名计数：平台及是否为电视、应用版本、您获取应用的渠道、应用的签名密钥（仅 Android），以及您是否发送使用统计。不会保存任何标识符、账户或 IP 地址，这只是让我们了解有多少人在使用 DefyxVPN，以及哪些安装包是我们发布的。非我们发布的副本还会发送其应用名称和包名。';
 
   @override
   String get privacyNoticeOwnTraffic =>
@@ -1283,6 +1302,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get assistantTicketBody => '支持团队会阅读此聊天，并在这里回复您。';
 
   @override
+  String get assistantTicketSettings =>
+      '应用设置会一并发送，方便我们更快帮您。您选择的应用和网站只计数量，不会列出名称。';
+
+  @override
   String get assistantAttachLogs => '附上应用日志（IP、服务器和密钥会被删除）';
 
   @override
@@ -1354,6 +1377,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get networkStatusOffline => '没有网络连接，请检查 Wi-Fi 或移动数据。';
+
+  @override
+  String failedTryDeepScan(String deepScan) {
+    return '网络较弱？请在设置中打开“$deepScan”后重试。';
+  }
+
+  @override
+  String failedBuiltInOff(String reset) {
+    return '内置方式已全部关闭。请在设置中点击“$reset”重新开启。';
+  }
 
   @override
   String get configFeedbackQuestion => '您的连接质量如何？';
@@ -1513,4 +1546,93 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get crashLogRecovered => '核心错误，应用未退出';
+
+  @override
+  String get spokenDisconnecting => '正在断开连接';
+
+  @override
+  String get spokenCoreDown => 'VPN 无法工作';
+
+  @override
+  String get spokenStopConnecting => '停止连接';
+
+  @override
+  String spokenConfigStep(int step, int total) {
+    return '第 $step 个配置，共 $total 个';
+  }
+
+  @override
+  String spokenConfigStepOnly(int step) {
+    return '第 $step 个配置';
+  }
+
+  @override
+  String spokenConnectedFor(int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours 小时 ',
+      zero: '',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes 分钟',
+    );
+    return '已连接 $_temp0$_temp1';
+  }
+
+  @override
+  String spokenLocation(String country) {
+    return '位置：$country';
+  }
+
+  @override
+  String spokenPing(String ms) {
+    return '延迟：$ms 毫秒';
+  }
+
+  @override
+  String get spokenPingMeasuring => '正在测量延迟';
+
+  @override
+  String get spokenPingAgain => '重新测量';
+
+  @override
+  String get spokenStartSpeedTest => '开始速度测试';
+
+  @override
+  String get spokenStopSpeedTest => '停止速度测试';
+
+  @override
+  String get spokenRefresh => '刷新';
+
+  @override
+  String get spokenAdd => '添加';
+
+  @override
+  String spokenRemove(String name) {
+    return '移除 $name';
+  }
+
+  @override
+  String get spokenShowPassword => '显示密码';
+
+  @override
+  String get spokenHidePassword => '隐藏密码';
+
+  @override
+  String get spokenNextStory => '下一个故事';
+
+  @override
+  String get spokenPreviousStory => '上一个故事';
+
+  @override
+  String get spokenAd => '广告';
+
+  @override
+  String get spokenCopies => '复制';
+
+  @override
+  String get spokenCopied => '已复制';
 }

@@ -54,6 +54,17 @@ void main() {
       expect(settingsSaved, 1);
     });
 
+    test('tips and notifications are there once it says so', () async {
+      Iterable<String>? saved;
+      await FlowlineSaver(
+        storage,
+        onSettingsSaved: () => saved = storage.values.keys.toList(),
+      ).savePayload({
+        'tips': ['t1'],
+      });
+      expect(saved, containsAll([apiTipsKey, apiNotificationsKey]));
+    });
+
     test('keeps only this store\'s update files', () async {
       Map<String, Object> filesOf(String version) => {
         'version': version,

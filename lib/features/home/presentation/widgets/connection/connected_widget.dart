@@ -25,18 +25,20 @@ class ConnectedWidget extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          text,
-          key: ValueKey<String>(text),
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.start,
-          style: TextStyle(
-            fontSize: fontSize,
-            fontFamily: AppTheme.fontFamily,
-            fontWeight: FontWeight.w400,
-            color: textColor,
-            height: 1.1,
+        ExcludeSemantics(
+          child: Text(
+            text,
+            key: ValueKey<String>(text),
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.start,
+            style: TextStyle(
+              fontSize: fontSize,
+              fontFamily: AppTheme.fontFamily,
+              fontWeight: FontWeight.w400,
+              color: textColor,
+              height: 1.1,
+            ),
           ),
         ),
         Padding(

@@ -86,6 +86,7 @@ class StoryPage extends StatelessWidget {
                   'assets/images/story_top_shade.png',
                   height: top + 86.h,
                   fit: BoxFit.fill,
+                  excludeFromSemantics: true,
                 ),
               ),
             ),
@@ -104,7 +105,6 @@ class StoryPage extends StatelessWidget {
                   ),
                   SizedBox(width: 8.w),
                   Semantics(
-                    button: true,
                     label: l10n.close,
                     child: TvFocusable(
                       onTap: actions.close,
@@ -113,6 +113,7 @@ class StoryPage extends StatelessWidget {
                         'assets/icons/story_close.svg',
                         width: 24.w,
                         height: 24.w,
+                        excludeFromSemantics: true,
                       ),
                     ),
                   ),

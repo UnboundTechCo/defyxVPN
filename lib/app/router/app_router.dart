@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/app/desktop/column_barriers.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,8 +30,10 @@ final routerConfigProvider = Provider((ref) {
 });
 
 final routerProvider = Provider<GoRouter>((ref) {
+  final barriers = ref.watch(columnBarriersProvider);
   return GoRouter(
     navigatorKey: rootNavigatorKey,
+    observers: [barriers.observer()],
     initialLocation: DefyxVPNRoutes.splash.route,
     routes: [
       GoRoute(
@@ -38,6 +41,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const SplashScreen(),
       ),
       ShellRoute(
+        observers: [barriers.observer()],
         // Without a transition of its own: coming back to it from the Premium
         // page, which covers it, must not slide.
         pageBuilder: (context, state, child) => NoTransitionPage<void>(

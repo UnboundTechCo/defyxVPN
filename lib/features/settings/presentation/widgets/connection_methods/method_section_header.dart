@@ -50,7 +50,6 @@ class MethodSectionHeader extends StatelessWidget {
           onFocusChange: onFocusChange,
           borderRadius: BorderRadius.circular(8.r),
           child: Semantics(
-            button: true,
             expanded: expanded,
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),

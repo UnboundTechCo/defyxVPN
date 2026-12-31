@@ -16,6 +16,9 @@ name: Android & iOS & macOS & Linux & Windows Build with Store Uploads
 # ticked, from-run set to the run's number and the destination under only:
 # that sends the files of that run with the workflows as they are now.
 #
+# Google Play holds a release while it reviews one in the stores. To upload it
+# anyway, do the same with restart-review ticked and google-play under only.
+#
 # .github/scripts/plan_release.sh decides what a run does. A push to release
 # builds and publishes only a new version: one without a tag yet. The run
 # tags v<version> at its commit before anything is built, so no other commit
@@ -75,6 +78,10 @@ on:
           - snap-store
           - telegram
         default: all
+      restart-review:
+        description: "Google Play: upload to the testers even while it reviews a release in the stores, such as the TV app's. That review then starts over."
+        type: boolean
+        default: false
 
 jobs:
   plan:
@@ -248,11 +255,13 @@ jobs:
           sparse-checkout: .github/scripts/stores
           persist-credentials: false
 
-      # A release waits for a review in progress (re-run once done); a pre-release only warns.
+      # A release waits for a review in progress (re-run once done) unless
+      # restart-review is ticked; a pre-release only warns.
       - name: Leave a review in progress alone
         env:
           GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           PRERELEASE: ${{ needs.plan.outputs.prerelease }}
+          RESTART_REVIEW: ${{ inputs.restart-review }}
         run: node .github/scripts/stores/play_guard.mjs
 
       - name: Download the bundle

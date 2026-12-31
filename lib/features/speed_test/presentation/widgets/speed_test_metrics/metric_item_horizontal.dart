@@ -28,70 +28,72 @@ class MetricItemHorizontal extends StatelessWidget {
     final animationService = AnimationService();
     final bool hasValue = zeroIsValidValue ? true : value > 0;
 
-    return SizedBox(
-      height: 20.h,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Flexible(
-            child: Text(
-              label,
-              textAlign: TextAlign.start,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 12.sp,
-                fontFamily: AppTheme.fontFamily,
-                color: Colors.grey.shade500,
-                fontWeight: FontWeight.w600,
-                height: 1.0,
+    return MergeSemantics(
+      child: SizedBox(
+        height: 20.h,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Flexible(
+              child: Text(
+                label,
+                textAlign: TextAlign.start,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  fontFamily: AppTheme.fontFamily,
+                  color: Colors.grey.shade500,
+                  fontWeight: FontWeight.w600,
+                  height: 1.0,
+                ),
               ),
             ),
-          ),
-          SizedBox(width: 6.w),
-          hasValue
-              ? RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: numFormatNumber(value),
-                        style: TextStyle(
-                          fontSize: 15.sp,
-                          fontFamily: AppTheme.fontFamily,
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          height: 1.0,
+            SizedBox(width: 6.w),
+            hasValue
+                ? RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text: numFormatNumber(value),
+                          style: TextStyle(
+                            fontSize: 15.sp,
+                            fontFamily: AppTheme.fontFamily,
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            height: 1.0,
+                          ),
                         ),
-                      ),
-                      TextSpan(
-                        text: " $unit",
-                        style: TextStyle(
-                          fontSize: 13.sp,
-                          fontFamily: AppTheme.fontFamily,
-                          color: Colors.grey.shade500,
-                          height: 1.0,
+                        TextSpan(
+                          text: " $unit",
+                          style: TextStyle(
+                            fontSize: 13.sp,
+                            fontFamily: AppTheme.fontFamily,
+                            color: Colors.grey.shade500,
+                            height: 1.0,
+                          ),
                         ),
+                      ],
+                    ),
+                  )
+                : Shimmer.fromColors(
+                    baseColor: MetricStatusColors.base(connectionStatus),
+                    highlightColor: MetricStatusColors.highlight(
+                      connectionStatus,
+                    ),
+                    enabled: animationService.shouldAnimate(),
+                    child: Container(
+                      width: 57.w,
+                      height: 11.h,
+                      decoration: BoxDecoration(
+                        color: MetricStatusColors.base(connectionStatus),
+                        borderRadius: BorderRadius.circular(15.r),
                       ),
-                    ],
-                  ),
-                )
-              : Shimmer.fromColors(
-                  baseColor: MetricStatusColors.base(connectionStatus),
-                  highlightColor: MetricStatusColors.highlight(
-                    connectionStatus,
-                  ),
-                  enabled: animationService.shouldAnimate(),
-                  child: Container(
-                    width: 57.w,
-                    height: 11.h,
-                    decoration: BoxDecoration(
-                      color: MetricStatusColors.base(connectionStatus),
-                      borderRadius: BorderRadius.circular(15.r),
                     ),
                   ),
-                ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -79,6 +79,10 @@ class FakePremiumServer {
         segments[1] == 'usage-link') {
       usageLinks.add(segments.last);
       response.write(jsonEncode(marketplaceUsageJson));
+    } else if (request.method == 'GET' &&
+        segments.length == 3 &&
+        segments.last == 'usage') {
+      response.write(jsonEncode({...marketplaceUsageJson, 'devices': 5}));
     } else if (request.method == 'PATCH' &&
         request.uri.path == '/subscription/transfer-server') {
       transferBodies.add(jsonDecode(body));

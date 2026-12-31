@@ -53,6 +53,7 @@ class MethodLocationLeading extends StatelessWidget {
         width: width,
         height: height,
         fit: BoxFit.cover,
+        excludeFromSemantics: true,
       ),
     );
   }

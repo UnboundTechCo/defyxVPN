@@ -476,6 +476,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'If your Premium subscriptions cannot be loaded due to internet restrictions and you\'re unable to connect using the available methods, you can import the file obtained from the Marketplace into the app.';
 
   @override
+  String accountPlanValidUntil(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String accountPlanLocations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count locations',
+      one: '1 location',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountNoActivePlan => 'No active plan found.';
+
+  @override
+  String get accountSeePlans => 'See plans';
+
+  @override
   String get planningToExit => 'Planning to exit?';
 
   @override
@@ -652,6 +674,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Switch server without changing location.';
 
   @override
+  String get marketplaceInfoJumpNoServer =>
+      'There\'s no other server in this country right now. Try another country or method.';
+
+  @override
   String get marketplaceInfoJump => 'Jump';
 
   @override
@@ -706,7 +732,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyNoticeUsageCount =>
-      'Once a day while you\'re connected, the app sends DefyxVPN\'s servers an anonymous count: the platform and whether it\'s a TV, the app version, where you got the app, on Android the key it was signed with, and whether you share usage statistics. No identifier, account or IP address is kept; it only tells us how many people use DefyxVPN and which copies of the app are ours.';
+      'Once a day while you\'re connected, the app sends DefyxVPN\'s servers an anonymous count: the platform and whether it\'s a TV, the app version, where you got the app, on Android the key it was signed with, and whether you share usage statistics. No identifier, account or IP address is kept; it only tells us how many people use DefyxVPN and which copies of the app are ours. A copy that isn\'t ours also sends its app name and package name.';
 
   @override
   String get privacyNoticeOwnTraffic =>
@@ -1352,6 +1378,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Our support team will read this chat and answer you here.';
 
   @override
+  String get assistantTicketSettings =>
+      'Your app settings go along, so we can help faster. Apps and sites you picked are only counted, not named.';
+
+  @override
   String get assistantAttachLogs =>
       'Attach app logs (IPs, servers and keys are removed)';
 
@@ -1434,6 +1464,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get networkStatusOffline =>
       'No internet. Check your Wi-Fi or mobile data.';
+
+  @override
+  String failedTryDeepScan(String deepScan) {
+    return 'Weak internet? Turn on $deepScan in the settings and try again.';
+  }
+
+  @override
+  String failedBuiltInOff(String reset) {
+    return 'The built-in methods are off. Tap $reset in the settings to turn them on.';
+  }
 
   @override
   String get configFeedbackQuestion => 'How was your connection quality?';
@@ -1611,4 +1651,95 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get crashLogRecovered => 'Core error, app kept running';
+
+  @override
+  String get spokenDisconnecting => 'Disconnecting';
+
+  @override
+  String get spokenCoreDown => 'The VPN isn\'t working';
+
+  @override
+  String get spokenStopConnecting => 'Stop connecting';
+
+  @override
+  String spokenConfigStep(int step, int total) {
+    return 'Config $step of $total';
+  }
+
+  @override
+  String spokenConfigStepOnly(int step) {
+    return 'Config $step';
+  }
+
+  @override
+  String spokenConnectedFor(int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours hours and ',
+      one: '1 hour and ',
+      zero: '',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return 'Connected for $_temp0$_temp1';
+  }
+
+  @override
+  String spokenLocation(String country) {
+    return 'Location: $country';
+  }
+
+  @override
+  String spokenPing(String ms) {
+    return 'Ping: $ms milliseconds';
+  }
+
+  @override
+  String get spokenPingMeasuring => 'Measuring the ping';
+
+  @override
+  String get spokenPingAgain => 'Measures it again';
+
+  @override
+  String get spokenStartSpeedTest => 'Start the speed test';
+
+  @override
+  String get spokenStopSpeedTest => 'Stops the speed test';
+
+  @override
+  String get spokenRefresh => 'Refresh';
+
+  @override
+  String get spokenAdd => 'Add';
+
+  @override
+  String spokenRemove(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get spokenShowPassword => 'Show password';
+
+  @override
+  String get spokenHidePassword => 'Hide password';
+
+  @override
+  String get spokenNextStory => 'Next story';
+
+  @override
+  String get spokenPreviousStory => 'Previous story';
+
+  @override
+  String get spokenAd => 'Ad';
+
+  @override
+  String get spokenCopies => 'Copies it';
+
+  @override
+  String get spokenCopied => 'Copied';
 }

@@ -4,6 +4,8 @@ import 'package:defyx_vpn/features/home/presentation/widgets/connection/no_inter
 import 'package:defyx_vpn/features/home/presentation/widgets/connection/connected_widget.dart';
 import 'package:defyx_vpn/features/home/presentation/widgets/connection/default_state_widget.dart';
 
+/// The headline's second half and what goes with it. Its words are left out
+/// for screen readers: the header says the state (`spokenState`).
 class StateSpecificWidget extends StatelessWidget {
   final ConnectionStatus status;
   final String text;
@@ -24,10 +26,12 @@ class StateSpecificWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     switch (status) {
       case ConnectionStatus.noInternet:
-        return NoInternetWidget(
-          text: text,
-          textColor: color,
-          fontSize: fontSize,
+        return ExcludeSemantics(
+          child: NoInternetWidget(
+            text: text,
+            textColor: color,
+            fontSize: fontSize,
+          ),
         );
       case ConnectionStatus.connected:
         return ConnectedWidget(
@@ -37,11 +41,13 @@ class StateSpecificWidget extends StatelessWidget {
           onPingRefresh: onPingRefresh,
         );
       default:
-        return DefaultStateWidget(
-          text: text,
-          textColor: color,
-          fontSize: fontSize,
-          status: status,
+        return ExcludeSemantics(
+          child: DefaultStateWidget(
+            text: text,
+            textColor: color,
+            fontSize: fontSize,
+            status: status,
+          ),
         );
     }
   }

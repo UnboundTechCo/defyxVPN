@@ -140,27 +140,30 @@ class _PremiumWalletViewState extends State<PremiumWalletView>
                             isDisabled: widget.isLoading,
                           ),
                           SizedBox(width: 12.w),
-                          TvFocusable(
-                            onTap: () {
-                              if (isLoggedIn) {
-                                _refetchBalance(widget.ref);
-                              }
-                            },
-                            behavior: HitTestBehavior.deferToChild,
-                            shape: BoxShape.circle,
-                            child: Container(
-                              width: 40.w,
-                              height: 40.h,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.black.withValues(alpha: 0.6),
-                              ),
-                              child: RotationTransition(
-                                turns: _refreshController,
-                                child: Icon(
-                                  Icons.refresh,
-                                  color: Colors.white,
-                                  size: 20.w,
+                          Semantics(
+                            label: AppLocalizations.of(context).spokenRefresh,
+                            child: TvFocusable(
+                              onTap: () {
+                                if (isLoggedIn) {
+                                  _refetchBalance(widget.ref);
+                                }
+                              },
+                              behavior: HitTestBehavior.deferToChild,
+                              shape: BoxShape.circle,
+                              child: Container(
+                                width: 40.w,
+                                height: 40.h,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.black.withValues(alpha: 0.6),
+                                ),
+                                child: RotationTransition(
+                                  turns: _refreshController,
+                                  child: Icon(
+                                    Icons.refresh,
+                                    color: Colors.white,
+                                    size: 20.w,
+                                  ),
                                 ),
                               ),
                             ),

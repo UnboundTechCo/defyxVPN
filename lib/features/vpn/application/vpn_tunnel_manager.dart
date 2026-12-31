@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:defyx_vpn/features/split_tunnel/application/split_tunnel_provider.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/popular_app.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_config.dart';
+import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_log.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/desktop_tunnel_coordinator.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_context.dart';
@@ -30,6 +32,9 @@ class VpnTunnelManager {
         return await _vpn.bridge.grantVpnPermission();
       case "ios":
       case "macos":
+        // This starts a new tunnel process, so no tunnel is up in it yet.
+        // The system can end the one before without a word from the core.
+        _vpn.isReconnectMode = false;
         return await _vpn.bridge.connectVpn();
       case "windows":
       case "linux":
@@ -40,9 +45,7 @@ class VpnTunnelManager {
   }
 
   Future<bool> createTunnel() async {
-    final splitTunnel = await _vpn
-        .read(splitTunnelProvider.notifier)
-        .tunnelConfig();
+    final splitTunnel = await _loggedSplitTunnel();
 
     switch (_os) {
       case 'android':
@@ -67,6 +70,15 @@ class VpnTunnelManager {
       default:
         return true;
     }
+  }
+
+  /// The split tunnel config the tunnel takes, told to the app's log.
+  Future<SplitTunnelConfig> _loggedSplitTunnel() async {
+    final notifier = _vpn.read(splitTunnelProvider.notifier);
+    final saved = await notifier.loadedConfig();
+    final sent = await notifier.tunnelConfig();
+    splitTunnelLogLines(saved, sent).forEach(_vpn.log.addLog);
+    return sent;
   }
 
   /// Why the last [createTunnel] failed, where the platform tells.

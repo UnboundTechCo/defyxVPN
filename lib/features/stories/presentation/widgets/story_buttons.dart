@@ -31,7 +31,6 @@ class StoryCircleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      button: true,
       label: label,
       selected: selected,
       child: TvFocusable(
@@ -47,6 +46,7 @@ class StoryCircleButton extends StatelessWidget {
             'assets/icons/$icon.svg',
             width: 24.w,
             height: 24.w,
+            excludeFromSemantics: true,
           ),
         ),
       ),
@@ -104,6 +104,7 @@ class StoryReadMoreButton extends StatelessWidget {
                   'assets/icons/story_read_more.svg',
                   width: 24.w,
                   height: 24.w,
+                  excludeFromSemantics: true,
                 ),
               ),
             ],

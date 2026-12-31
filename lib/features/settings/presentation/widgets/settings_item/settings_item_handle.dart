@@ -41,6 +41,7 @@ class SettingsItemDragHandle extends StatelessWidget {
                 width: 24.w,
                 height: 24.h,
                 colorFilter: ColorFilter.mode(handleColor, BlendMode.srcIn),
+                excludeFromSemantics: true,
               ),
       ),
     );
@@ -62,6 +63,7 @@ class SettingsItemLeftIcon extends StatelessWidget {
         width: 24.w,
         height: 24.h,
         colorFilter: ColorFilter.mode(Colors.grey[400]!, BlendMode.srcIn),
+        excludeFromSemantics: true,
       ),
     );
   }

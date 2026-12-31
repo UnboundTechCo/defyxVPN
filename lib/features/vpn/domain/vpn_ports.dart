@@ -57,3 +57,9 @@ abstract interface class NetworkProbePort {
 abstract interface class SecurityReportPort {
   Future<SecurityReport> getSecurityReport();
 }
+
+/// The core's memory of which connections work well.
+abstract interface class ConnectionRatingPort {
+  /// Whether the core took it.
+  Future<bool> rateConnection({required bool good});
+}

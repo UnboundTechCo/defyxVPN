@@ -98,6 +98,32 @@ void main() {
     expect(analytics.methods, ['premium']);
   });
 
+  testWidgets('the core is told of a Like and a Dislike, and of nothing else', (
+    tester,
+  ) async {
+    for (final (icon, good) in [
+      (feedbackLike, true),
+      (feedbackDislike, false),
+    ]) {
+      final rating = RecordedRating();
+      await pumpConfigFeedback(tester, rating: rating);
+      await tester.pump(const Duration(seconds: 9));
+      await tester.pumpAndSettle();
+      expect(rating.ratings, isEmpty);
+      await tester.tap(icon);
+      await tester.pumpAndSettle();
+      expect(rating.ratings, [good]);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+
+    final unanswered = RecordedRating();
+    await pumpConfigFeedback(tester, rating: unanswered);
+    await tester.pump(const Duration(seconds: 9));
+    await tester.pumpAndSettle();
+    await feedbackTimesOut(tester);
+    expect(unanswered.ratings, isEmpty);
+  });
+
   testWidgets('a disconnect takes an unanswered toast away', (tester) async {
     final container = await pumpConfigFeedback(tester);
     await tester.pump(const Duration(seconds: 9));
