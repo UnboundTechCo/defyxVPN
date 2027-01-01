@@ -91,6 +91,17 @@ function Wait-Visible([System.Diagnostics.Process] $Process, [bool] $Visible, [i
   return $false
 }
 
+# An older version ran before, and left its files in the core's folder.
+$coreFolder = Join-Path $env:LOCALAPPDATA 'DefyxVPN\defyx'
+$lastFlowline = Join-Path $coreFolder 'flowline_cache.dfx'
+$oldFiles = (Join-Path $coreFolder 'old.dfx'), (Join-Path $coreFolder 'old\old.dfx')
+$preferences = Join-Path $env:APPDATA 'de.unboundtech.defyxvpn\DefyxVPN'
+New-Item -ItemType Directory -Force $preferences, (Split-Path $oldFiles[1]) | Out-Null
+Set-Content (Join-Path $preferences 'shared_preferences.json') `
+  '{"flutter.last_app_version":"0.0.1"}' -Encoding Ascii
+Set-Content (@($lastFlowline) + $oldFiles) 'left by 0.0.1' -Encoding Ascii
+Set-ItemProperty $oldFiles[0] IsReadOnly $true
+
 # "System Proxy" mode, with the proxy a killed run left on.
 New-Item 'HKCU:\Software\DefyxVPN' -Force | Out-Null
 Set-ItemProperty 'HKCU:\Software\DefyxVPN' ServiceMode 1 -Type DWord
@@ -101,6 +112,10 @@ $null = $process.Handle # keeps ExitCode readable after the end
 $opened = Wait-Visible $process $true 90
 Write-Check $opened "the window opens, in $env:USERPROFILE" (Get-ExitDetail $process)
 Write-Check (Test-ProxyOff) 'the start turns off the proxy a killed run left on'
+$left = @($oldFiles | Where-Object { Test-Path $_ })
+Write-Check ($left.Count -eq 0) 'an update clears the old files of the core' "$left"
+$kept = (Test-Path $lastFlowline) -and (Get-Content $lastFlowline) -eq 'left by 0.0.1'
+Write-Check $kept 'an update keeps the last downloaded flowline'
 
 if (-not $process.HasExited) {
   Set-CoreProxy

@@ -51,7 +51,9 @@ flowchart TD
    `minor` or `major`. It raises the version and the build number (Play needs
    a higher `versionCode` every time) and opens a pull request into `release`,
    titled `🚀 Build & Release | Defyx v<version>`. On `pre-release` it works
-   differently, see [Pre-release track](#pre-release-track).
+   differently, see [Pre-release track](#pre-release-track). To skip versions,
+   type one (`X.Y.Z`) under `version` instead: it has to be above the newest
+   release. The build number still counts on by itself.
 2. Merge the pull request. That push starts `build.yml`.
 3. Its first job, `plan`, decides whether anything is built at all: the
    version rules below, then the DXcore lock (see
