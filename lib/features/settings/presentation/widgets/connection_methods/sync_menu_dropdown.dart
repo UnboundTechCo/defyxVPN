@@ -1,3 +1,5 @@
+import 'package:defyx_vpn/core/theme/app_icons.dart';
+import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
@@ -7,6 +9,7 @@ import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/config_file_import.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/sync_menu_label.dart';
 
 class SyncMenuDropdown extends ConsumerStatefulWidget {
@@ -73,6 +76,28 @@ class _SyncMenuDropdownState extends ConsumerState<SyncMenuDropdown>
     if (_usingDpad && mounted) _triggerFocusNode.requestFocus();
   }
 
+  Future<void> _updateMethods() async {
+    // Read providers before awaiting: the fetch can outlive
+    // this widget, and `ref` throws once it is disposed.
+    final flowline = ref.read(flowlineServiceProvider);
+    final settings = ref.read(settingsProvider.notifier);
+    _closeMenu();
+    if (_animationService.shouldAnimate()) {
+      _rotationController.forward().then((_) {
+        _rotationController.reset();
+      });
+    }
+    await flowline.saveFlowline(offlineMode: false, forceUpdate: true);
+    await settings.updateSettingsBasedOnFlowLine();
+  }
+
+  void _importConfig() {
+    final flowline = ref.read(flowlineServiceProvider);
+    final l10n = AppLocalizations.of(context);
+    _closeMenu();
+    importConfigFile(flowline, l10n);
+  }
+
   /// Back closes an open menu instead of leaving the screen.
   Future<bool> _handleBackButton() async {
     if (!_menuController.isOpen) return false;
@@ -82,6 +107,14 @@ class _SyncMenuDropdownState extends ConsumerState<SyncMenuDropdown>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final itemStyle = TextStyle(
+      fontSize: 16.sp,
+      color: Colors.black,
+      fontWeight: FontWeight.w500,
+    );
+    // A TV has no app to pick a file with.
+    final canImport = !TvSupport.isTv;
     final menu = MenuAnchor(
       controller: _menuController,
       childFocusNode: _triggerFocusNode,
@@ -105,37 +138,31 @@ class _SyncMenuDropdownState extends ConsumerState<SyncMenuDropdown>
             children: [
               QuickMenuItem(
                 topBorderRadius: true,
-                bottomBorderRadius: true,
+                bottomBorderRadius: !canImport,
                 focusNode: _firstItemFocusNode,
-                title: AppLocalizations.of(context).updateMethods,
-                titleStyle: TextStyle(
-                  fontSize: 16.sp,
-                  color: Colors.black,
-                  fontWeight: FontWeight.w500,
-                ),
+                title: l10n.updateMethods,
+                titleStyle: itemStyle,
                 icon: Icon(
                   Icons.refresh,
                   size: 20.sp,
                   color: const Color(0xFF7B7B7B),
                 ),
-                onTap: () async {
-                  // Read providers before awaiting: the fetch can outlive
-                  // this widget, and `ref` throws once it is disposed.
-                  final flowline = ref.read(flowlineServiceProvider);
-                  final settings = ref.read(settingsProvider.notifier);
-                  _closeMenu();
-                  if (_animationService.shouldAnimate()) {
-                    _rotationController.forward().then((_) {
-                      _rotationController.reset();
-                    });
-                  }
-                  await flowline.saveFlowline(
-                    offlineMode: false,
-                    forceUpdate: true,
-                  );
-                  await settings.updateSettingsBasedOnFlowLine();
-                },
+                onTap: _updateMethods,
               ),
+              if (canImport) ...[
+                Divider(
+                  height: 1.h,
+                  thickness: 1,
+                  color: const Color(0x8080808C),
+                ),
+                QuickMenuItem(
+                  bottomBorderRadius: true,
+                  title: l10n.importConfig,
+                  titleStyle: itemStyle,
+                  icon: AppIcons.importConfig(width: 20, height: 20),
+                  onTap: _importConfig,
+                ),
+              ],
             ],
           ),
         ),

@@ -5,15 +5,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 class FlowLineState {
   final int step;
   final int totalSteps;
-  final String mode;
 
-  const FlowLineState({this.step = 0, this.totalSteps = 0, this.mode = ''});
+  const FlowLineState({this.step = 0, this.totalSteps = 0});
 
-  FlowLineState copyWith({int? step, int? totalSteps, String? mode}) {
+  FlowLineState copyWith({int? step, int? totalSteps}) {
     return FlowLineState(
       step: step ?? this.step,
       totalSteps: totalSteps ?? this.totalSteps,
-      mode: mode ?? this.mode,
     );
   }
 }
@@ -24,13 +22,6 @@ final flowLineProvider = NotifierProvider<FlowLineNotifier, FlowLineState>(
 
 class FlowLineNotifier extends Notifier<FlowLineState> {
   static const String _flowLineStepKey = 'flow_line_step';
-
-  /// Where [FlowLineState.mode] is saved. It's loaded asynchronously, so code
-  /// that runs at startup reads it from SharedPreferences.
-  static const String modeKey = 'flow_line_mode';
-
-  /// The mode while the methods come from an imported flowline file.
-  static const String importedMode = 'offline';
 
   @override
   FlowLineState build() {
@@ -43,9 +34,8 @@ class FlowLineNotifier extends Notifier<FlowLineState> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final savedStep = prefs.getInt(_flowLineStepKey);
-      final savedMode = prefs.getString(modeKey);
 
-      state = FlowLineState(step: savedStep ?? 0, mode: savedMode ?? '');
+      state = FlowLineState(step: savedStep ?? 0);
     } catch (e) {
       AppLog.error('Error loading saved flow line data: $e');
     }
@@ -78,11 +68,5 @@ class FlowLineNotifier extends Notifier<FlowLineState> {
   void resetStep() {
     state = const FlowLineState(step: 0);
     _saveStep();
-  }
-
-  Future<void> setMode(String mode) async {
-    state = state.copyWith(mode: mode);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(modeKey, mode);
   }
 }

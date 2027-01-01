@@ -121,6 +121,17 @@ A list the user never sorted (the built-in methods, or the countries of one plan
 
 This happens between connections, never during one. Dragging a row makes the list the user's (`builtInSorted`, `sortedPlans`), and so does switching a country on or off. The app then leaves the list alone until **Reset**, which puts every list back in the order above.
 
+Every change to the saved flowline goes through `SavedFlowline`, one after the other, so a fetch under way can't undo an import.
+
+**Import Config** (`importConfigFile`, in the sync menu under the methods; not on a TV, which has no app to pick files with) opens a `.dfx` file. The core checks and opens it. The Premium, Market and reward methods in it are saved with the mark `imported` (`imported_methods.dart`), next to the account's own:
+
+- They stay through every later update, sign-in, purchase and sign-out, until they expire or the user taps *Remove* in the note under the list (`ImportedConfigsNotice`). Updates never pause for them.
+- A plan's methods come and go together, by its `planId`: when the account has the same plan itself, its copy takes the imported one's place, and a newer file replaces an older one.
+- An imported Premium method shows its description, not its usage and server jump: the server gives those only to the account that bought it.
+- The file's built-in methods are replaced by the server's with the update that follows the import.
+- **The device counts among the owner's.** A file needs no sign-in, where devices are counted otherwise. So on each connect through an imported method of a plan, the app tells the backend (`POST /subscription/imported-device`, through the tunnel) the plan, its link and this device: its id, OS and name, as at sign-in (`ImportedDeviceTrigger`, `ImportedDeviceReport`). The entry it gets is kept with the methods (`importedDevice`).
+- When the plan is on as many devices as it allows, or the owner removed this one, its methods go from the list and a toast says why. The connection in use stays, so nobody is suddenly unprotected. Without an answer, the next connect asks again.
+
 ### Screen readers
 
 Blind users hear the app through VoiceOver (iPhone, Mac) or TalkBack (Android). What they hear is the semantics tree, and these rules keep it useful:

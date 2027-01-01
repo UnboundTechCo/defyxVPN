@@ -1,22 +1,33 @@
 import 'package:defyx_vpn/core/theme/app_icons.dart';
-import 'package:defyx_vpn/features/connection_methods/application/flow_line_provider.dart';
+import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
+import 'package:defyx_vpn/l10n/app_localizations.dart';
+import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:defyx_vpn/l10n/app_localizations.dart';
 
-class OfflineFlowlineWidget extends ConsumerStatefulWidget {
-  const OfflineFlowlineWidget({super.key});
+/// Says that some methods come from an imported file, and removes them.
+class ImportedConfigsNotice extends ConsumerWidget {
+  const ImportedConfigsNotice({super.key});
+
+  void _askToRemove(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    // Read now: the toast can outlive this widget.
+    final flowline = ref.read(flowlineServiceProvider);
+    ToastUtil.confirm(
+      l10n,
+      l10n.importedConfigsRemoveQuestion,
+      onConfirm: () async {
+        await flowline.removeImported();
+        // The core's own copy can still be the imported file.
+        await flowline.saveFlowline(offlineMode: false, forceUpdate: true);
+      },
+    );
+  }
 
   @override
-  ConsumerState<OfflineFlowlineWidget> createState() =>
-      _OfflineFlowlineWidgetState();
-}
-
-class _OfflineFlowlineWidgetState extends ConsumerState<OfflineFlowlineWidget> {
-  @override
-  Widget build(BuildContext context) {
-    final flowlineData = ref.watch(flowLineProvider.notifier);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       decoration: BoxDecoration(
         color: const Color(0xFFFFFFFF),
@@ -34,26 +45,23 @@ class _OfflineFlowlineWidgetState extends ConsumerState<OfflineFlowlineWidget> {
               color: const Color(0xFFFFEA9F),
               borderRadius: BorderRadius.circular(6.r),
             ),
-
             child: Center(
               child: AppIcons.vpnCloud(width: 24.w, height: 24.h),
             ),
           ),
-          Flexible(
+          Expanded(
             child: Text(
-              AppLocalizations.of(context).offlineFlowlineMessage,
+              l10n.importedConfigsNotice,
               style: TextStyle(fontSize: 14.sp, color: Colors.black87),
             ),
           ),
           TextButton(
-            onPressed: () {
-              flowlineData.setMode("online");
-            },
+            onPressed: () => _askToRemove(context, ref),
             style: TextButton.styleFrom(
               backgroundColor: const Color(0xFFF2F2F2),
               padding: EdgeInsets.all(10.h),
             ),
-            child: Text(AppLocalizations.of(context).offlineFlowlineUndo),
+            child: Text(l10n.importedConfigsRemove),
           ),
         ],
       ),

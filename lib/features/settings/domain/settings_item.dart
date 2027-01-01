@@ -40,6 +40,9 @@ class SettingsItem {
   /// When the method stops working, as an ISO 8601 date.
   final String? expireAt;
 
+  /// From a file the user imported, not from the server.
+  final bool isImported;
+
   const SettingsItem({
     required this.id,
     required this.title,
@@ -62,6 +65,7 @@ class SettingsItem {
     this.seller,
     this.features = const [],
     this.expireAt,
+    this.isImported = false,
   });
 
   DateTime? get expiresAt =>
@@ -94,6 +98,7 @@ class SettingsItem {
     String? seller,
     List<String>? features,
     String? expireAt,
+    bool? isImported,
   }) {
     return SettingsItem(
       id: id ?? this.id,
@@ -117,6 +122,7 @@ class SettingsItem {
       seller: seller ?? this.seller,
       features: features ?? this.features,
       expireAt: expireAt ?? this.expireAt,
+      isImported: isImported ?? this.isImported,
     );
   }
 
@@ -149,6 +155,7 @@ class SettingsItem {
           if (feature is String) feature,
       ],
       expireAt: json['expireAt'] as String?,
+      isImported: json['isImported'] as bool? ?? false,
     );
   }
 
@@ -175,6 +182,7 @@ class SettingsItem {
       'seller': seller,
       'features': features,
       'expireAt': expireAt,
+      'isImported': isImported,
     };
   }
 }

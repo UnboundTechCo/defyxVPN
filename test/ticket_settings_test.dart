@@ -99,13 +99,16 @@ void main() {
     expect(text, isNot(contains('Sara')));
   });
 
-  test("an imported file's own titles stay on the device", () {
+  test("an imported config's own title stays on the device", () {
     final text = _text(
-      tried: [_method("Sara's server"), _method('Work')],
+      tried: [
+        _method("Sara's server", kind: 'market'),
+        _method('Work'),
+      ],
       importedMethods: true,
     );
-    expect(text, contains('Methods on, in order: Imported ×2\n'));
-    expect(text, contains('Methods come from an imported file'));
+    expect(text, contains('Methods on, in order: Market, Work\n'));
+    expect(text, contains('Some methods come from an imported file'));
     expect(text, isNot(contains('Sara')));
   });
 
