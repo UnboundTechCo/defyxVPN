@@ -7,17 +7,20 @@ import 'dart:io';
 import 'package:android_id/android_id.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 
-/// This device as login JSON: its id, OS and name, each left out if unknown,
-/// and the fields in [plus].
-Future<String> describeThisDevice({Map<String, String> plus = const {}}) async {
+/// This device as login JSON, with the fields in [plus].
+Future<String> describeThisDevice({
+  Map<String, String> plus = const {},
+}) async => jsonEncode({...await thisDevice(), ...plus});
+
+/// This device's id, OS and name for the backend, each left out if unknown.
+Future<Map<String, String>> thisDevice() async {
   final id = await deviceIdOrNull();
   final name = await deviceName();
-  return jsonEncode({
+  return {
     'device_id': ?id,
     'os': Platform.operatingSystem,
     'device_name': ?name,
-    ...plus,
-  });
+  };
 }
 
 Future<String?> deviceIdOrNull() async {

@@ -648,6 +648,46 @@
     "description": "Sync menu - import configuration file option"
   },
 
+  "configImportDone": "Your config is in the list now.",
+  "@configImportDone": {
+    "description": "Toast after importing a config file: its configs are listed under the connection methods"
+  },
+
+  "configImportEmpty": "This file has no active config, only the built-in methods.",
+  "@configImportEmpty": {
+    "description": "Toast after importing a config file that holds no config, or only expired ones"
+  },
+
+  "configImportFailed": "This file can't be opened. Download it again and retry.",
+  "@configImportFailed": {
+    "description": "Toast when an imported config file is damaged or is not a Defyx file"
+  },
+
+  "importedConfigsNotice": "You imported configs from a file. When you use them, their owner sees this device in their list.",
+  "@importedConfigsNotice": {
+    "description": "Under the connection methods, while some of them come from an imported file"
+  },
+
+  "importedConfigsRemove": "REMOVE",
+  "@importedConfigsRemove": {
+    "description": "Button next to importedConfigsNotice: removes the imported configs"
+  },
+
+  "importedConfigsDeviceLimit": "This plan is already used on as many devices as it allows, so its configs were removed from your list.",
+  "@importedConfigsDeviceLimit": {
+    "description": "Toast after connecting with an imported config whose plan is on as many devices as it allows"
+  },
+
+  "importedConfigsDeviceRemoved": "The owner of these configs removed your device, so they were removed from your list.",
+  "@importedConfigsDeviceRemoved": {
+    "description": "Toast after connecting with an imported config whose owner removed this device from their device list"
+  },
+
+  "importedConfigsRemoveQuestion": "Remove the imported configs? To use them again, you need the file.",
+  "@importedConfigsRemoveQuestion": {
+    "description": "Asks before the imported configs are removed"
+  },
+
   "synchronization": "Synchronization",
   "@synchronization": {
     "description": "Sync menu label"

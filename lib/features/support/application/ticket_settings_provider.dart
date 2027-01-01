@@ -1,6 +1,6 @@
 import 'package:defyx_vpn/core/l10n/language_provider.dart';
 import 'package:defyx_vpn/core/logging/app_log.dart';
-import 'package:defyx_vpn/features/connection_methods/application/flow_line_provider.dart';
+import 'package:defyx_vpn/features/connection_methods/application/imported_methods_provider.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/method_section_models.dart';
 import 'package:defyx_vpn/features/settings/application/connection_method_group.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
@@ -45,7 +45,6 @@ Future<String> _read(Ref ref) async {
             item.section == MethodSection.builtIn)
           item,
     ],
-    importedMethods:
-        ref.read(flowLineProvider).mode == FlowLineNotifier.importedMode,
+    importedMethods: ref.read(hasImportedMethodsProvider),
   );
 }
