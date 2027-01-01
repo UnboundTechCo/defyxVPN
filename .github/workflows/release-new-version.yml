@@ -20,6 +20,9 @@ name: Release a New Version
 # release only through pull requests, and only organization admins may skip
 # that: a direct push from this workflow was rejected (GH013). Running this
 # again while the pull request is open replaces its version.
+#
+# "version" takes a typed X.Y.Z on either branch instead of raising one; the
+# build number counts on as always.
 
 on:
   workflow_dispatch:
@@ -33,6 +36,10 @@ on:
           - minor
           - major
         default: patch
+      version:
+        description: "Or type the version, X.Y.Z, above the newest release; the choice above then doesn't count"
+        type: string
+        default: ""
 
 concurrency:
   group: release-new-version
@@ -62,9 +69,14 @@ jobs:
       - name: Raise the version
         id: bump
         env:
-          BUMP: ${{ inputs.bump }}
+          BUMP: ${{ inputs.version && 'typed' || inputs.bump }}
+          TYPED: ${{ inputs.version }}
         run: |
           set -euo pipefail
+          if [ -n "$TYPED" ] && [[ ! $TYPED =~ ^(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}$ ]]; then
+            echo "::error::'$TYPED' is not a version such as 6.11.0."
+            exit 1
+          fi
           CURRENT=$(grep '^version: ' pubspec.yaml | cut -d' ' -f2)
           if [[ ! $CURRENT =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)\+([0-9]+)$ ]]; then
             echo "::error::Unexpected version in pubspec.yaml: $CURRENT"
@@ -94,11 +106,17 @@ jobs:
             build) [ "$GITHUB_REF_NAME" = pre-release ] ||
                      { echo "::error::A release needs a new version: pick patch, minor or major."; exit 1; } ;;
           esac
-          VERSION="$MAJOR.$MINOR.$PATCH"
+          VERSION=${TYPED:-$MAJOR.$MINOR.$PATCH}
+          if [ -n "$NEWEST" ] && [ "$(printf '%s\n%s\n' "$VERSION" "${NEWEST#v}" | sort -V | tail -n 1)" != "$VERSION" ]; then
+            echo "::error::$VERSION is not above $NEWEST, the newest release."
+            exit 1
+          fi
           # Play and TestFlight need a build number (versionCode) above any
           # they have seen, and releases and pre-releases (vX.Y.Z-pre.N)
-          # share them: count on from the newest published build.
-          for t in $NEWEST $(tags 'v*-pre.*' | tail -n 1); do
+          # share them: count on from the newest published build. A typed
+          # version may be below an older pre-release, so the newest build may
+          # be at neither tag, but the branch pre-release has it.
+          for t in $NEWEST $(tags 'v*-pre.*' | tail -n 1) pre-release; do
             b=$(gh api "repos/$GITHUB_REPOSITORY/contents/pubspec.yaml?ref=$t" --jq .content | base64 -d |
               sed -n 's/^version: *[0-9.]*+\([0-9][0-9]*\).*/\1/p')
             if [ -n "$b" ] && [ "$b" -gt "$BUILD" ]; then
@@ -139,7 +157,7 @@ jobs:
       - name: Open the pull request
         if: github.ref == 'refs/heads/release'
         env:
-          BUMP: ${{ inputs.bump }}
+          BUMP: ${{ inputs.version && 'typed by hand' || inputs.bump }}
           CURRENT: ${{ steps.bump.outputs.current }}
           NEW: ${{ steps.bump.outputs.new }}
           VERSION: ${{ steps.bump.outputs.version }}
