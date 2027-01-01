@@ -57,9 +57,10 @@ select_platform() {
   echo "6) Windows - GitHub"
   echo "7) macOS - TestFlight"
   echo "8) macOS - App Store"
-  echo "9) Exit"
+  echo "9) macOS - GitHub"
+  echo "0) Exit"
 
-  echo -n "Enter your choice (1-9): "
+  echo -n "Enter your choice (0-9): "
   read choice
   SELECTED_PLATFORM=$choice
 }
@@ -100,6 +101,8 @@ execute_build() {
         6) build_windows "github" || status=$? ;;
         7) build_macos "testFlight" || status=$? ;;
         8) build_macos "appStore" || status=$? ;;
+        9) build_macos "github" || status=$? ;;
+        0) exit 0 ;;
         *)
             echo -e "${RED}❌ Invalid choice${NC}"
             status=1

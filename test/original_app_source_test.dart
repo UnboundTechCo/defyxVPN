@@ -30,6 +30,13 @@ void main() {
     expect(_apkFor(const []), 'DefyxVPN-Android-universal.apk');
   });
 
+  test('the macOS DMG is a required self-update file', () {
+    final released = File(
+      '.github/scripts/stores/self_update_files.mjs',
+    ).readAsStringSync();
+    expect(released, contains("'DefyxVPN-macOS.dmg'"));
+  });
+
   // The name of a file a release doesn't have would answer 404.
   test('every APK is one a release must have', () {
     final released = File(

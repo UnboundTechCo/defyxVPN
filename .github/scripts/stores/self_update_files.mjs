@@ -8,7 +8,8 @@ export const SELF_UPDATE_FILES = [
   'DefyxVPN-Android-x86_64.apk',
   'DefyxVPN-Android-universal.apk',
   'DefyxVPN-Windows-Installer-x64.exe',
-  'DefyxVPN-Linux.AppImage'
+  'DefyxVPN-Linux.AppImage',
+  'DefyxVPN-macOS.dmg'
 ]
 
 const DIGEST = /^sha256:[0-9a-f]{64}$/

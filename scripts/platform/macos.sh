@@ -1,12 +1,106 @@
 #!/bin/bash
 
+import_developer_id_certificate() {
+    local temp="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
+    local keychain="$temp/defyx-developer-id.keychain-db"
+    local p12="$temp/defyx-developer-id.p12"
+    local keychains identity
+    printf '%s' "$MACOS_DEVELOPER_ID_CERTIFICATE_BASE64" | base64 -D > "$p12"
+    security create-keychain -p "" "$keychain"
+    security import "$p12" -k "$keychain" -P "${MACOS_DEVELOPER_ID_CERTIFICATE_PASSWORD:-}" \
+        -T /usr/bin/codesign -T /usr/bin/productsign
+    keychains=$(security list-keychains -d user | tr -d '"')
+    security list-keychains -d user -s "$keychain" $keychains
+    identity=$(security find-identity -v -p codesigning "$keychain" |
+        awk -F'"' '/Developer ID Application:/ {print $2; exit}')
+    if [ -z "$identity" ]; then
+        echo -e "${RED}❌ Developer ID Application certificate not found${NC}" >&2
+        return 1
+    fi
+    echo "$identity"
+}
+
+notarize_macos_dmg() {
+    local dmg_path=$1
+    if [ -z "${APPLE_ID:-}" ] || [ -z "${APPLE_APP_SPECIFIC_PASSWORD:-}" ] || [ -z "${APPLE_TEAM_ID:-}" ]; then
+        echo -e "${YELLOW}⚠️  Notarization secrets missing; DMG is not notarized${NC}"
+        return 0
+    fi
+    xcrun notarytool submit "$dmg_path" --apple-id "$APPLE_ID" \
+        --password "$APPLE_APP_SPECIFIC_PASSWORD" --team-id "$APPLE_TEAM_ID" --wait || {
+        echo -e "${RED}❌ macOS DMG notarization failed${NC}"
+        return 1
+    }
+    xcrun stapler staple "$dmg_path" || return 1
+}
+
 # TestFlight and the Mac App Store take the same upload, so both build types
 # end in one signed .pkg in build/macos/pkg. Upload it with Transporter.
+# The `github` build type builds a direct-distribution .dmg instead.
+build_macos_dmg() {
+    local macos_dir="$PROJECT_ROOT/macos"
+    local archive_path="$PROJECT_ROOT/build/macos/dmg/Runner.xcarchive"
+    local dmg_dir="$PROJECT_ROOT/build/macos/dmg"
+    local dmg_path="$dmg_dir/DefyxVPN-macOS.dmg"
+    local app
+
+    rm -rf "$archive_path" "$dmg_path"
+    mkdir -p "$dmg_dir"
+    xcodebuild \
+        -workspace "$macos_dir/Runner.xcworkspace" \
+        -scheme Runner \
+        -configuration Release \
+        -archivePath "$archive_path" \
+        ARCHS=arm64 \
+        ONLY_ACTIVE_ARCH=NO \
+        CODE_SIGNING_ALLOWED=NO \
+        CODE_SIGNING_REQUIRED=NO \
+        CODE_SIGN_IDENTITY=- \
+        archive || {
+        echo -e "${RED}❌ macOS DMG archive failed${NC}"
+        return 1
+    }
+
+    app=$(find "$archive_path/Products/Applications" -type d -name '*.app' -print -quit)
+    if [ -z "$app" ]; then
+        echo -e "${RED}❌ macOS DMG archive has no .app${NC}"
+        return 1
+    fi
+
+    local identity=""
+    if [ -n "${MACOS_DEVELOPER_ID_CERTIFICATE_BASE64:-}" ]; then
+        identity=$(import_developer_id_certificate) || return 1
+        codesign --deep --force --options runtime --timestamp \
+            --sign "$identity" "$app" || {
+            echo -e "${RED}❌ Developer ID app signing failed${NC}"
+            return 1
+        }
+        codesign --verify --deep --strict "$app" || return 1
+    else
+        echo -e "${YELLOW}⚠️  No Developer ID certificate secret; building unsigned DMG${NC}"
+    fi
+
+    hdiutil create -volname Defyx -srcfolder "$app" -ov -format UDZO \
+        "$dmg_path" || {
+        echo -e "${RED}❌ macOS DMG creation failed${NC}"
+        return 1
+    }
+    if [ -n "$identity" ]; then
+        codesign --force --timestamp --sign "$identity" "$dmg_path" || {
+            echo -e "${RED}❌ Developer ID DMG signing failed${NC}"
+            return 1
+        }
+        codesign --verify --strict "$dmg_path" || return 1
+        notarize_macos_dmg "$dmg_path"
+    fi
+    echo -e "${GREEN}✅ macOS DMG: $dmg_path${NC}"
+}
+
 build_macos() {
     local build_type=$1
     echo -e "${BLUE}💻 Building macOS for $build_type...${NC}"
 
-    if [ "$build_type" != "testFlight" ] && [ "$build_type" != "appStore" ]; then
+    if [ "$build_type" != "testFlight" ] && [ "$build_type" != "appStore" ] && [ "$build_type" != "github" ]; then
         echo -e "${RED}❌ Invalid macOS build type${NC}"
         exit 1
     fi
@@ -18,6 +112,11 @@ build_macos() {
     # Writes the Flutter settings and pods the archive needs, without building
     # the app twice.
     flutter build macos --release --config-only
+
+    if [ "$build_type" = "github" ]; then
+        build_macos_dmg
+        return
+    fi
 
     local macos_dir="$PROJECT_ROOT/macos"
     local archive_path="$PROJECT_ROOT/build/macos/archive/Runner.xcarchive"

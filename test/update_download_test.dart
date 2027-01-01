@@ -122,6 +122,8 @@ void main() {
       expect(sideloadFileKeys(SideloadInstall.linuxAppImage), [
         'linux-x64-appimage',
       ]);
+      expect(sideloadFileKeys(SideloadInstall.macosDmg), ['macos-arm64-dmg']);
+      expect(sideloadFileExtension(SideloadInstall.macosDmg), 'dmg');
       expect(sideloadFileKeys(SideloadInstall.none), isEmpty);
     });
   });
