@@ -67,6 +67,35 @@ void main() {
     );
   });
 
+  // The VPN stayed on for days without the app: the system's side of it kept
+  // the sums that each day ended with.
+  test('what the apps sent and received stays apart', () async {
+    await store.countData([run(1, 100, up: 20)]);
+    await store.countData([run(1, 100, up: 50)]);
+    final today = InsightsSummary.from(await store.load(), now).week.last;
+    expect(today.day, DateTime(2026, 12, 18));
+    expect(today.traffic, (up: 50, down: 100));
+  });
+
+  test('a run over midnight counts on each of its days', () async {
+    await store.countData([run(1, 100, own: 1, until: now)]);
+    final ends = [
+      run(1, 130, own: 2, until: DateTime(2026, 12, 18, 23, 58)),
+      run(1, 200, own: 2, until: DateTime(2026, 12, 19, 23, 58)),
+    ];
+    now = DateTime(2026, 12, 20, 9);
+    await store.countData([...ends, run(1, 205, own: 4)]);
+    // An earlier day told again changes nothing, then or later.
+    await store.countData([run(1, 205, own: 4), ends.first]);
+    await store.countData([run(1, 215, own: 4)]);
+    final summary = InsightsSummary.from(await store.load(), now);
+    expect(
+      [for (final d in summary.week.skip(4)) d.traffic],
+      [(up: 0, down: 130), (up: 0, down: 70), (up: 0, down: 15)],
+    );
+    expect(summary.data, (apps: 215, own: 4));
+  });
+
   test('after 14 days the data goes with its day', () async {
     await store.countData([run(1, 100)]);
     now = DateTime(2026, 12, 31, 10);

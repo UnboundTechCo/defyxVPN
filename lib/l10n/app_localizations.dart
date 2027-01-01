@@ -2418,6 +2418,36 @@ abstract class AppLocalizations {
   /// **'What your apps received and sent through Defyx in the last {days} days. Defyx itself needs data too, to find a connection and keep it. It can\'t count all of that, so it says \"at least\".'**
   String insightsDataUseInfo(int days);
 
+  /// Insights: label over the small card with two curves, what the apps sent and received in the last minute, and title of the sheet explaining it. Keep it short
+  ///
+  /// In en, this message translates to:
+  /// **'Live data usage'**
+  String get insightsLiveData;
+
+  /// Insights: sheet explaining insightsLiveData
+  ///
+  /// In en, this message translates to:
+  /// **'What your apps sent and received through Defyx in the last minute. While you\'re connected, it updates every few seconds.'**
+  String get insightsLiveDataInfo;
+
+  /// Insights: label over the small card with what the apps sent and received on each of the last 7 days, and title of the sheet explaining it. Keep it short
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly usage'**
+  String get insightsWeeklyUsage;
+
+  /// Insights: sheet explaining insightsWeeklyUsage
+  ///
+  /// In en, this message translates to:
+  /// **'What your apps sent and received through Defyx on each of the last {days} days. Tap a day to see its total.'**
+  String insightsWeeklyUsageInfo(int days);
+
+  /// Insights: under the lock on a card that only Premium users see, in capitals; a tap opens the Premium page. Screen readers hear it after the card's name, as in: Weekly usage: Premium only
+  ///
+  /// In en, this message translates to:
+  /// **'Premium only'**
+  String get insightsPremiumOnly;
+
   /// Insights: label of the card listing the methods used most
   ///
   /// In en, this message translates to:

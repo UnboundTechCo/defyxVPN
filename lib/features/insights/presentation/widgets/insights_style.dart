@@ -18,6 +18,12 @@ abstract final class InsightsStyle {
   /// brighter color stands out anywhere on it.
   static Color shareBar({required bool connected}) =>
       connected ? barSelected : bar;
+
+  /// What the apps sent and what they received. As [shareBar], the first is
+  /// brighter on the connected background.
+  static Color upload({required bool connected}) =>
+      connected ? barSelected : const Color(0xFF17C0C1);
+  static const Color download = headline;
   static const Color dayLabel = Color(0xFF9D9D9D);
   static const Color card = Color(0x10FFFFFF);
   static const Color tooltip = Color(0xFFE4E4E4);

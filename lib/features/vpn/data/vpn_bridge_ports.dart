@@ -67,6 +67,9 @@ class VpnBridgePorts
   Future<List<DataUse>> getDataUse() => _bridge.getDataUse();
 
   @override
+  Future<DataUse?> getLiveDataUse() => _bridge.getLiveDataUse();
+
+  @override
   Future<bool> rateConnection({required bool good}) =>
       _bridge.rateConnection(good: good);
 }

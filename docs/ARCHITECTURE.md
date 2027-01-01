@@ -40,7 +40,7 @@ A feature has only the layers it needs. The features are:
 | `premium` | Account, plans, purchases, the marketplace |
 | `home` | The main screen and the connect button |
 | `speed_test` | The speed test |
-| `insights` | Usage history, top connection methods and security checks |
+| `insights` | Usage history, live and weekly data usage (the weekly part of Premium), top connection methods and security checks |
 | `support` | The support chat |
 | `notifications` | The notices from `api.json` |
 | `stories` | Tips from `api.json`, shown full screen |

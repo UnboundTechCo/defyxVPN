@@ -1288,6 +1288,24 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
+  String get insightsLiveData => 'مصرف زنده';
+
+  @override
+  String get insightsLiveDataInfo =>
+      'اینکه برنامه‌هات توی یک دقیقه گذشته چقدر از طریق دیفیکس آپلود و دانلود کردن. تا وقتی وصلی، هر چند ثانیه به‌روز می‌شه.';
+
+  @override
+  String get insightsWeeklyUsage => 'مصرف هفتگی';
+
+  @override
+  String insightsWeeklyUsageInfo(int days) {
+    return 'اینکه برنامه‌هات توی هر کدوم از $days روز گذشته چقدر از طریق دیفیکس آپلود و دانلود کردن. روی هر روز بزن تا جمعش رو ببینی.';
+  }
+
+  @override
+  String get insightsPremiumOnly => 'فقط پریمیوم';
+
+  @override
   String get insightsTopProtocols => 'پروتکل‌های برتر';
 
   @override

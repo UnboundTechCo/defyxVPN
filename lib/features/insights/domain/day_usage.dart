@@ -8,7 +8,8 @@ class DayUsage {
     this.protectedSeconds = 0,
     this.methods = const {},
     this.exits = const {},
-    this.appsBytes = 0,
+    this.appsDown = 0,
+    this.appsUp = 0,
     this.ownBytes = 0,
   });
 
@@ -22,10 +23,13 @@ class DayUsage {
   /// Seconds protected per exit country code.
   final Map<String, int> exits;
 
-  /// What the apps received and sent, and what Defyx needed for itself, at
-  /// least: 0 also where that isn't known.
-  final int appsBytes;
+  /// What the apps received and what they sent, and what Defyx needed for
+  /// itself, at least: 0 also where that isn't known.
+  final int appsDown;
+  final int appsUp;
   final int ownBytes;
+
+  int get appsBytes => appsDown + appsUp;
 
   static String keyOf(DateTime time) =>
       '${time.year.toString().padLeft(4, '0')}-'
@@ -40,16 +44,18 @@ class DayUsage {
         protectedSeconds: protectedSeconds + seconds,
         methods: _add(methods, method, seconds),
         exits: _add(exits, exit, seconds),
-        appsBytes: appsBytes,
+        appsDown: appsDown,
+        appsUp: appsUp,
         ownBytes: ownBytes,
       );
 
-  DayUsage addData({required int apps, required int own}) => DayUsage(
+  DayUsage addData({int down = 0, int up = 0, int own = 0}) => DayUsage(
     day: day,
     protectedSeconds: protectedSeconds,
     methods: methods,
     exits: exits,
-    appsBytes: appsBytes + apps,
+    appsDown: appsDown + down,
+    appsUp: appsUp + up,
     ownBytes: ownBytes + own,
   );
 
@@ -63,7 +69,8 @@ class DayUsage {
     'p': protectedSeconds,
     'm': methods,
     'x': exits,
-    'a': appsBytes,
+    'a': appsDown,
+    'u': appsUp,
     'o': ownBytes,
   };
 
@@ -80,7 +87,8 @@ class DayUsage {
       protectedSeconds: number('p'),
       methods: _seconds(json['m']),
       exits: _seconds(json['x']),
-      appsBytes: number('a'),
+      appsDown: number('a'),
+      appsUp: number('u'),
       ownBytes: number('o'),
     );
   }

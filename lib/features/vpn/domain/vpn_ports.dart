@@ -64,6 +64,10 @@ abstract interface class DataUsePort {
   /// The core's runs this device still knows of, the running one last;
   /// empty where nothing counts.
   Future<List<DataUse>> getDataUse();
+
+  /// The running one as it stands now, to ask for every few seconds; null
+  /// where nothing counts.
+  Future<DataUse?> getLiveDataUse();
 }
 
 /// The core's memory of which connections work well.

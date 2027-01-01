@@ -28,6 +28,23 @@ void main() {
     expect(run.until, isNull);
   });
 
+  test('the running one alone, as it stands now', () async {
+    messenger.setMockMethodCallHandler(
+      channel,
+      (call) async => call.method == 'getLiveDataUse'
+          ? '{"since":1,"appsDown":5,"appsUp":2,"ownDown":null}'
+          : null,
+    );
+    final run = await VpnBridge().getLiveDataUse();
+    expect((run?.appsDown, run?.appsUp), (5, 2));
+
+    // The tunnel isn't up, or the platform doesn't know the question.
+    answer(() => null);
+    expect(await VpnBridge().getLiveDataUse(), isNull);
+    messenger.setMockMethodCallHandler(channel, null);
+    expect(await VpnBridge().getLiveDataUse(), isNull);
+  });
+
   test('ended runs come with when they ended', () async {
     answer(
       () =>

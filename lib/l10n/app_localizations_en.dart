@@ -1307,6 +1307,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get insightsLiveData => 'Live data usage';
+
+  @override
+  String get insightsLiveDataInfo =>
+      'What your apps sent and received through Defyx in the last minute. While you\'re connected, it updates every few seconds.';
+
+  @override
+  String get insightsWeeklyUsage => 'Weekly usage';
+
+  @override
+  String insightsWeeklyUsageInfo(int days) {
+    return 'What your apps sent and received through Defyx on each of the last $days days. Tap a day to see its total.';
+  }
+
+  @override
+  String get insightsPremiumOnly => 'Premium only';
+
+  @override
   String get insightsTopProtocols => 'Top protocols';
 
   @override
