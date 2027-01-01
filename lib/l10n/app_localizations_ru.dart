@@ -1322,8 +1322,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get insightsLiveData => 'Трафик сейчас';
 
   @override
-  String get insightsLiveDataInfo =>
-      'Сколько ваши приложения отправили и получили через Defyx за последнюю минуту. Пока вы подключены, обновляется каждые несколько секунд.';
+  String insightsLiveDataInfo(int seconds) {
+    return 'Сколько ваши приложения отправили и получили через Defyx за последние $seconds секунд. Пока вы подключены, обновляется каждые несколько секунд.';
+  }
 
   @override
   String get insightsWeeklyUsage => 'Трафик за неделю';

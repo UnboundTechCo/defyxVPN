@@ -79,11 +79,9 @@ class InsightsUsage extends StatelessWidget {
           textDirection: TextDirection.ltr,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: LiveDataCard(connected: connected)),
+            const Expanded(child: LiveDataCard()),
             SizedBox(width: 19.w),
-            Expanded(
-              child: WeeklyUsageCard(summary: summary, connected: connected),
-            ),
+            Expanded(child: WeeklyUsageCard(summary: summary)),
           ],
         ),
         if (DataUseCard.shows(summary.data)) ...[

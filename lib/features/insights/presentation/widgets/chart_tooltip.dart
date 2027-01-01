@@ -8,10 +8,12 @@ class ChartTooltip extends StatelessWidget {
   const ChartTooltip({
     super.key,
     this.icon = Icons.timer_outlined,
+    this.iconColor = InsightsStyle.tooltipText,
     required this.text,
   });
 
   final IconData icon;
+  final Color iconColor;
   final String text;
 
   static double get iconSize => 11.sp;
@@ -55,7 +57,7 @@ class ChartTooltip extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: iconSize, color: InsightsStyle.tooltipText),
+        Icon(icon, size: iconSize, color: iconColor),
         SizedBox(width: gap),
         Text(
           text,

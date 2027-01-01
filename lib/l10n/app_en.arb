@@ -1984,11 +1984,17 @@
   },
   "insightsLiveData": "Live data usage",
   "@insightsLiveData": {
-    "description": "Insights: label over the small card with two curves, what the apps sent and received in the last minute, and title of the sheet explaining it. Keep it short"
+    "description": "Insights: label over the small card with two curves, what the apps sent and received in the last seconds, and title of the sheet explaining it. Keep it short"
   },
-  "insightsLiveDataInfo": "What your apps sent and received through Defyx in the last minute. While you're connected, it updates every few seconds.",
+  "insightsLiveDataInfo": "What your apps sent and received through Defyx in the last {seconds} seconds. While you're connected, it updates every few seconds.",
   "@insightsLiveDataInfo": {
-    "description": "Insights: sheet explaining insightsLiveData"
+    "description": "Insights: sheet explaining insightsLiveData",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "25"
+      }
+    }
   },
   "insightsWeeklyUsage": "Weekly usage",
   "@insightsWeeklyUsage": {

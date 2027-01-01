@@ -6,16 +6,15 @@ import 'package:defyx_vpn/features/insights/presentation/widgets/insights_style.
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
-/// Two smooth curves over the last minute, the newest step on the right:
+/// Two smooth curves over the latest steps, the newest step on the right:
 /// what was sent and what was received, on one scale. Steps still to come
 /// are flat.
 class TrafficCurves extends CustomPainter {
-  const TrafficCurves(this.steps, {required this.upload});
+  const TrafficCurves(this.steps);
 
   final List<Traffic> steps;
-  final Color upload;
 
-  static const double _line = 2;
+  static const double _line = 3;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -45,16 +44,15 @@ class TrafficCurves extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = _line
-          ..strokeCap = StrokeCap.round
           ..color = color,
       );
     }
 
     draw(InsightsStyle.download, (s) => s.down);
-    draw(upload, (s) => s.up);
+    draw(InsightsStyle.upload, (s) => s.up);
   }
 
   @override
   bool shouldRepaint(TrafficCurves oldDelegate) =>
-      upload != oldDelegate.upload || !listEquals(steps, oldDelegate.steps);
+      !listEquals(steps, oldDelegate.steps);
 }

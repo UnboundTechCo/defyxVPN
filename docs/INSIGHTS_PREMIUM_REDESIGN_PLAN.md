@@ -15,7 +15,7 @@
 > device's own country (`CheckResult.sameCountry`), which is no fault. A tap on
 > the lock connects, and every part explains itself. Insights is for everyone:
 > the Premium page no longer lists it. One part of it is Premium since January
-> 2027: the weekly data usage, which lies under glass with a lock for others.
+> 2027: the weekly data usage, where others see a lock.
 
 For the agent implementing this. Read `AGENTS.md` first; every rule there applies (RTL: menus
 never change sides, all strings in four `.arb` files with informal Persian, 200 lines max per

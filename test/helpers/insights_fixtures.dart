@@ -52,18 +52,11 @@ InsightsHistory withData(InsightsHistory history, DateTime now) =>
       now: now,
     );
 
-/// A minute of 1.2 MB sent and 5.7 MB received.
+/// 1.2 MB sent and 5.7 MB received.
 const sampleLive = LiveData([
-  (up: 20000, down: 100000),
-  (up: 40000, down: 300000),
-  (up: 130000, down: 900000),
-  (up: 220000, down: 800000),
-  (up: 240000, down: 600000),
-  (up: 180000, down: 700000),
-  (up: 120000, down: 900000),
-  (up: 90000, down: 600000),
-  (up: 70000, down: 300000),
-  (up: 40000, down: 200000),
-  (up: 30000, down: 200000),
-  (up: 20000, down: 100000),
+  (up: 100000, down: 300000),
+  (up: 300000, down: 1500000),
+  (up: 400000, down: 1900000),
+  (up: 250000, down: 1200000),
+  (up: 150000, down: 800000),
 ]);

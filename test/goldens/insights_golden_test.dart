@@ -1,7 +1,7 @@
 // Golden: the Insights screen as Figma "Insights" draws it, secure
 // (connected abroad) and not secure (disconnected), in English and in
 // Persian, where the shield, the checks, the chart and the cards keep their
-// sides. Then the page's end, whose weekly usage is under glass without
+// sides. Then the page's end, whose weekly usage is locked without
 // Premium.
 import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
 import 'package:defyx_vpn/features/insights/presentation/insights_screen.dart';

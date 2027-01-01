@@ -1291,8 +1291,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get insightsLiveData => 'مصرف زنده';
 
   @override
-  String get insightsLiveDataInfo =>
-      'اینکه برنامه‌هات توی یک دقیقه گذشته چقدر از طریق دیفیکس آپلود و دانلود کردن. تا وقتی وصلی، هر چند ثانیه به‌روز می‌شه.';
+  String insightsLiveDataInfo(int seconds) {
+    return 'اینکه برنامه‌هات توی $seconds ثانیه گذشته چقدر از طریق دیفیکس آپلود و دانلود کردن. تا وقتی وصلی، هر چند ثانیه به‌روز می‌شه.';
+  }
 
   @override
   String get insightsWeeklyUsage => 'مصرف هفتگی';

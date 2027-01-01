@@ -69,7 +69,7 @@ void main() {
 
   testWidgets('each step has what came since the one before', (tester) async {
     await start(tester);
-    // What went through before isn't this minute's.
+    // What went through before isn't of now.
     expect(steps(), isEmpty);
     port.carry(down: 300, up: 20);
     await tester.pump(LiveData.step);
@@ -156,6 +156,6 @@ void main() {
 
     await tester.tap(text('LIVE DATA USAGE'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('in the last minute'), findsOneWidget);
+    expect(find.textContaining('in the last 25 seconds'), findsOneWidget);
   });
 }

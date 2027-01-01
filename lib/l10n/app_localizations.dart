@@ -2418,7 +2418,7 @@ abstract class AppLocalizations {
   /// **'What your apps received and sent through Defyx in the last {days} days. Defyx itself needs data too, to find a connection and keep it. It can\'t count all of that, so it says \"at least\".'**
   String insightsDataUseInfo(int days);
 
-  /// Insights: label over the small card with two curves, what the apps sent and received in the last minute, and title of the sheet explaining it. Keep it short
+  /// Insights: label over the small card with two curves, what the apps sent and received in the last seconds, and title of the sheet explaining it. Keep it short
   ///
   /// In en, this message translates to:
   /// **'Live data usage'**
@@ -2427,8 +2427,8 @@ abstract class AppLocalizations {
   /// Insights: sheet explaining insightsLiveData
   ///
   /// In en, this message translates to:
-  /// **'What your apps sent and received through Defyx in the last minute. While you\'re connected, it updates every few seconds.'**
-  String get insightsLiveDataInfo;
+  /// **'What your apps sent and received through Defyx in the last {seconds} seconds. While you\'re connected, it updates every few seconds.'**
+  String insightsLiveDataInfo(int seconds);
 
   /// Insights: label over the small card with what the apps sent and received on each of the last 7 days, and title of the sheet explaining it. Keep it short
   ///

@@ -1,7 +1,8 @@
 import 'package:defyx_vpn/features/insights/domain/insights_history.dart';
 import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/chart_tooltip.dart';
-import 'package:defyx_vpn/features/insights/presentation/widgets/premium_glass.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/premium_lock.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/usage_bars.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/usage_panel.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/weekly_usage_card.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/weekly_usage_day.dart';
@@ -14,11 +15,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'helpers/insights_harness.dart';
 
 // What the apps sent and received on each of the last seven days, which lies
-// under glass with a lock for users without Premium.
+// under a lock for users without Premium.
 void main() {
   final now = DateTime.now();
   final card = find.byType(WeeklyUsageCard);
-  final glass = find.byType(PremiumGlass);
+  final lock = find.byType(PremiumLock);
   final days = find.byType(WeeklyUsageDay);
 
   Finder inPill(String text) => find.descendant(
@@ -60,7 +61,7 @@ void main() {
   ) async {
     await show(tester);
     expect(days, findsNWidgets(7));
-    expect(glass, findsNothing);
+    expect(lock, findsNothing);
     expect(inPill('860 MB'), findsOneWidget);
     expect(
       find.bySemanticsLabel(RegExp('upload 400 MB, download 2 GB')),
@@ -71,36 +72,49 @@ void main() {
     expect(inPill('2.4 GB'), findsOneWidget);
   });
 
-  testWidgets(
-    'without Premium: a lock on glass, which opens the Premium page',
-    (tester) async {
-      await show(tester, premium: false);
-      expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
-      // The glass covers all of the chart, and nobody sees or hears an amount.
-      final covered = tester.getRect(glass);
-      for (var i = 0; i < 7; i++) {
-        final day = tester.getRect(days.at(i));
-        expect(covered.expandToInclude(day), covered);
-      }
-      expect(inPill('860 MB'), findsNothing);
-      expect(find.bySemanticsLabel(RegExp('download 2 GB')), findsNothing);
-      expect(
-        find.bySemanticsLabel('Weekly usage: Premium only'),
-        findsOneWidget,
-      );
+  testWidgets('without Premium: a lock, which opens the Premium page', (
+    tester,
+  ) async {
+    await show(tester, premium: false);
+    expect(lock, findsOneWidget);
+    // Nobody sees or hears anything of the days.
+    expect(days, findsNothing);
+    expect(inPill('860 MB'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('download 2 GB')), findsNothing);
+    expect(find.bySemanticsLabel('Weekly usage: Premium only'), findsOneWidget);
 
-      await tester.tapAt(covered.bottomLeft + const Offset(15, -15));
-      await tester.pumpAndSettle();
-      expect(find.text('premium page'), findsOneWidget);
-    },
-  );
+    // All of the card opens the page.
+    final covered = tester.getRect(lock);
+    await tester.tapAt(covered.bottomLeft + const Offset(15, -15));
+    await tester.pumpAndSettle();
+    expect(find.text('premium page'), findsOneWidget);
+  });
+
+  testWidgets('without Premium: the bars behind the lock stand where the '
+      'chart\'s do', (tester) async {
+    List<Rect> bars() => [
+      for (var i = 0; i < 7; i++)
+        tester.getRect(
+          find.descendant(of: card, matching: find.byType(UsageBars)).at(i),
+        ),
+    ];
+    await show(tester);
+    final chart = bars();
+    await tester.pumpWidget(const SizedBox());
+    await show(tester, premium: false);
+    for (final (i, locked) in bars().indexed) {
+      expect(locked, rectMoreOrLessEquals(chart[i], epsilon: 0.01));
+    }
+  });
 
   testWidgets('without Premium: the keyboard opens the Premium page too', (
     tester,
   ) async {
     await show(tester, premium: false);
     Focus.of(
-      tester.element(find.byIcon(Icons.lock_outline_rounded)),
+      tester.element(
+        find.descendant(of: lock, matching: find.text('PREMIUM ONLY')),
+      ),
     ).requestFocus();
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -111,7 +125,7 @@ void main() {
   testWidgets('no lock while the app doesn\'t know yet', (tester) async {
     await show(tester, premium: null);
     expect(card, findsOneWidget);
-    expect(glass, findsNothing);
+    expect(lock, findsNothing);
   });
 
   testWidgets('nothing counted yet: days without bars or a sum', (
