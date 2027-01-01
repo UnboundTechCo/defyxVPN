@@ -38,8 +38,10 @@ class SettingsItemTitle extends StatelessWidget {
     final isMarket = section == MethodSection.market;
     // A premium method's usage and server jump open from its premium badge
     // and, inside a plan, from each location's info icon. The SOS backup has
-    // no subscription link to show them for.
-    final showsUsage = isPremium && !(compact && item.isSos);
+    // no subscription link to show them for, and for an imported one the
+    // server would ask for the account that bought it.
+    final showsUsage =
+        isPremium && !item.isImported && !(compact && item.isSos);
     final title = methodTitle(titleOverride ?? item.title);
 
     /// The icons' name for screen readers: "About Germany".
@@ -66,13 +68,15 @@ class SettingsItemTitle extends StatelessWidget {
               key: premiumBadgeKey,
               canRequestFocus: false,
               child: about(AppIcons.premium(height: 18, width: 18)),
-              onTap: () => MarketplaceInfoSheet.show(context, item),
+              onTap: () => item.isImported
+                  ? _tellAbout(context)
+                  : MarketplaceInfoSheet.show(context, item),
             ),
           if (isMarket && !compact)
             InkWell(
               canRequestFocus: false,
               child: about(AppIcons.market(height: 18, width: 18)),
-              onTap: () => ToastUtil.showToast(item.description ?? ""),
+              onTap: () => _tellAbout(context),
             ),
           Flexible(
             fit: showsUsage ? FlexFit.tight : FlexFit.loose,
@@ -101,12 +105,18 @@ class SettingsItemTitle extends StatelessWidget {
               !isPremium &&
               item.description != null &&
               item.description!.isNotEmpty)
-            _infoIcon(
-              about,
-              onTap: () => ToastUtil.showToast(item.description ?? ""),
-            ),
+            _infoIcon(about, onTap: () => _tellAbout(context)),
         ],
       ),
+    );
+  }
+
+  void _tellAbout(BuildContext context) {
+    final description = item.description ?? '';
+    ToastUtil.showToast(
+      description.isEmpty && item.isImported
+          ? AppLocalizations.of(context).importedConfigsNotice
+          : description,
     );
   }
 

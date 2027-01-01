@@ -415,6 +415,36 @@ class AppLocalizationsFa extends AppLocalizations {
   String get importConfig => 'وارد کردن کانفیگ';
 
   @override
+  String get configImportDone => 'کانفیگت الان توی لیسته.';
+
+  @override
+  String get configImportEmpty =>
+      'توی این فایل کانفیگ فعالی نیست، فقط متدهای پیشفرض هست.';
+
+  @override
+  String get configImportFailed =>
+      'این فایل باز نمیشه. دوباره دانلودش کن و امتحان کن.';
+
+  @override
+  String get importedConfigsNotice =>
+      'از یه فایل کانفیگ وارد کردی. وقتی ازشون استفاده کنی، صاحبشون این دستگاه رو توی لیستش می‌بینه.';
+
+  @override
+  String get importedConfigsRemove => 'حذف';
+
+  @override
+  String get importedConfigsDeviceLimit =>
+      'این اشتراک روی همه‌ی دستگاه‌هایی که اجازه داره استفاده میشه، برای همین کانفیگ‌هاش از لیستت حذف شد.';
+
+  @override
+  String get importedConfigsDeviceRemoved =>
+      'صاحب این کانفیگ‌ها دستگاهت رو حذف کرده، برای همین از لیستت حذف شدن.';
+
+  @override
+  String get importedConfigsRemoveQuestion =>
+      'کانفیگ‌هایی که وارد کردی حذف بشن؟ برای استفاده‌ی دوباره، فایلشون رو لازم داری.';
+
+  @override
   String get synchronization => 'همگام‌سازی';
 
   @override

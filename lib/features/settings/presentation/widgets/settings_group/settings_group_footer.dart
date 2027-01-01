@@ -1,8 +1,8 @@
 import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:defyx_vpn/core/platform/haptics_provider.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
-import 'package:defyx_vpn/features/connection_methods/application/flow_line_provider.dart';
-import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/offline_flowline_widget.dart';
+import 'package:defyx_vpn/features/connection_methods/application/imported_methods_provider.dart';
+import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/imported_configs_notice.dart';
 import 'package:defyx_vpn/features/settings/presentation/widgets/connection_methods/sync_menu_dropdown.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
@@ -12,7 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// Under the connection methods: the sync menu, the reset button (its icon
-/// spins on reset) and, for an offline flowline, its details.
+/// spins on reset) and, while some come from an imported file, a note on it.
 class SettingsGroupFooter extends ConsumerStatefulWidget {
   const SettingsGroupFooter({super.key, required this.onReset});
 
@@ -63,7 +63,6 @@ class _SettingsGroupFooterState extends ConsumerState<SettingsGroupFooter>
 
   @override
   Widget build(BuildContext context) {
-    final flowlineData = ref.watch(flowLineProvider);
     return Padding(
       padding: EdgeInsets.only(top: 12.h),
       child: Column(
@@ -109,10 +108,10 @@ class _SettingsGroupFooterState extends ConsumerState<SettingsGroupFooter>
               ),
             ],
           ),
-          if (flowlineData.mode.isNotEmpty && flowlineData.mode != "online")
+          if (ref.watch(hasImportedMethodsProvider))
             Padding(
               padding: EdgeInsets.only(top: 12.h),
-              child: OfflineFlowlineWidget(),
+              child: const ImportedConfigsNotice(),
             ),
         ],
       ),

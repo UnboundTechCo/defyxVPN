@@ -15,6 +15,7 @@ What is wrong or unfinished in this repository, the most urgent first. Last comp
 | [The Windows installer isn't signed](#the-windows-installer-isnt-signed) | Next | the owner |
 | [GitHub still offers 6.6.2](#github-still-offers-662) | Next | the owner |
 | [Like and Dislike don't reach the core on iPhone and Mac](#like-and-dislike-dont-reach-the-core-on-iphone-and-mac) | Next | anyone |
+| [Import Config wasn't tried with a bought config](#import-config-wasnt-tried-with-a-bought-config) | Next | anyone |
 | [Some error messages are always English](#some-error-messages-are-always-english) | Next | anyone |
 | [Nobody gets the Snap](#nobody-gets-the-snap) | Later | the owner |
 | [The app ignores the phone's larger text](#the-app-ignores-the-phones-larger-text) | Later | anyone |
@@ -62,6 +63,14 @@ After connecting, the app asks *How was your connection quality?* and hands the 
 - **Where:** `TunnelCommands.swift` and `VPNPlugin.swift`, for iOS and for macOS.
 - **Fix:** Pass the channel method `rateConnection` on to the core's `RateConnection`, as `CoreMoves.swift` does for *Next*. Android's `CoreRating.kt` can then call it directly instead of by name.
 - **Done when:** after a Dislike, the next connection on the same network tries something else first, on every system.
+
+### Import Config wasn't tried with a bought config
+
+*Import Config* opens a `.dfx` file and adds the Premium and Market configs in it to the methods. Files made with test keys went through the core and the import, but no real one did, and nobody has tried it on a device. A file without such a config adds nothing, and the app says so.
+
+- **Where:** `lib/features/settings/presentation/widgets/connection_methods/config_file_import.dart`, `importFile` in `lib/features/connection_methods/application/flowline_service.dart`.
+- **Fix:** Import a real Premium and a real Market file on a phone and on a computer, before the release that brings it.
+- **Done when:** the config shows in the list, connects, and is still there after *Update Methods* and after signing in and out. The device shows in the owner's device list, and removing it there takes the config away at the next connect.
 
 ### Some error messages are always English
 
