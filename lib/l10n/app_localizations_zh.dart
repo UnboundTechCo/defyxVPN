@@ -41,7 +41,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get switchingMethod => '切换方式中';
+  String get switchingMethod => '正在切换方式';
 
   @override
   String get speedTest => '速度测试';
@@ -233,16 +233,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsDestination => '目的地';
 
   @override
-  String get settingsSplitTunnel => '拆分隧道';
+  String get settingsSplitTunnel => '分流隧道';
 
   @override
-  String get settingsKillSwitch => '终止开关';
+  String get settingsKillSwitch => '紧急断网开关';
 
   @override
   String get settingsDeepScan => '深度扫描';
 
   @override
-  String get settingsIncluded => '已包含';
+  String get settingsIncluded => '仅限所选';
 
   @override
   String get splitTunnelPreferences => '偏好设置';
@@ -330,7 +330,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get splitTunnelGeoSitesRetry => '重试';
 
   @override
-  String get settingsExcluded => '已排除';
+  String get settingsExcluded => '排除所选';
 
   @override
   String get settingsAtLeastOneCoreRequired => '至少需要启用一种连接方式';
