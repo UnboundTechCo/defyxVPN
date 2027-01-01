@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:defyx_vpn/features/premium/domain/sign_in_tokens.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/installed_app.dart';
 import 'package:defyx_vpn/features/vpn/data/vpn_bridge.dart';
+import 'package:defyx_vpn/features/vpn/domain/data_use.dart';
 import 'package:defyx_vpn/features/vpn/domain/security_report.dart';
 import 'package:defyx_vpn/features/vpn/domain/vpn_ports.dart';
 
@@ -16,6 +17,7 @@ class VpnBridgePorts
         FlowlineSourcePort,
         InstalledAppsPort,
         SecurityReportPort,
+        DataUsePort,
         ConnectionRatingPort {
   VpnBridgePorts([VpnBridge? bridge]) : _bridge = bridge ?? VpnBridge();
 
@@ -60,6 +62,12 @@ class VpnBridgePorts
 
   @override
   Future<SecurityReport> getSecurityReport() => _bridge.getSecurityReport();
+
+  @override
+  Future<List<DataUse>> getDataUse() => _bridge.getDataUse();
+
+  @override
+  Future<DataUse?> getLiveDataUse() => _bridge.getLiveDataUse();
 
   @override
   Future<bool> rateConnection({required bool good}) =>

@@ -12,9 +12,9 @@ import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// Says what the app sends and where. Usage statistics and crash reports
-/// are on by default and turned off in Settings › Diagnostics & Experiments.
-/// In the EU, the EEA, the UK and Switzerland they start off, and the notice
-/// asks with a checkbox, unticked (TelemetryConsent.asksConsent).
+/// are on by default and turned off in Settings › Privacy. In the EU, the EEA,
+/// the UK and Switzerland they start off, and the notice asks with a checkbox,
+/// unticked (TelemetryConsent.asksConsent).
 class PrivacyNoticeDialog extends StatefulWidget {
   final Future<bool> Function() onAccept;
 

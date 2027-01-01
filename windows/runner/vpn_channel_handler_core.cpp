@@ -1,5 +1,6 @@
 // What the app tells the core beside its commands: that the device moved to
 // another network, and the user's Like or Dislike of the connection in use.
+// And what it asks at any time: how much data went through.
 #include "vpn_channel_handler.h"
 
 #include <string>
@@ -31,6 +32,11 @@ bool VPNChannelHandler::TellCore(
   if (call.method_name() == "rateConnection") {
     const bool good = Argument(call, "good") == "true";
     result.Success(flutter::EncodableValue(dxcore_->RateConnection(good)));
+    return true;
+  }
+  if (call.method_name() == "getDataUse" ||
+      call.method_name() == "getLiveDataUse") {
+    result.Success(flutter::EncodableValue(dxcore_->GetDataUse()));
     return true;
   }
   return false;

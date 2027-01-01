@@ -34,17 +34,17 @@ A feature has only the layers it needs. The features are:
 |---|---|
 | `vpn` | Connecting and disconnecting, the native bridge, the mobile and desktop tunnels, connection state |
 | `connection_methods` | The flowline: connection methods, groups and steps |
-| `settings` | The settings screen and its stored groups (connection methods, traffic control) |
+| `settings` | The settings screen, its stored groups (connection methods, traffic control), and the panels Health checks and Privacy |
 | `split_tunnel` | Per-app and per-domain rules |
 | `ads` | Consent, the AdMob and in-house ad strategies, the ad box |
 | `premium` | Account, plans, purchases, the marketplace |
 | `home` | The main screen and the connect button |
 | `speed_test` | The speed test |
-| `insights` | Usage history, top connection methods and security checks |
+| `insights` | Usage history, live and weekly data usage (the weekly part of Premium), top connection methods and security checks |
 | `support` | The support chat |
 | `notifications` | The notices from `api.json` |
 | `stories` | Tips from `api.json`, shown full screen |
-| `logs` | The log viewer |
+| `logs` | The log viewer and the crashes kept on the device |
 | `app_update` | Update checks and dialogs |
 | `splash` | The splash screen |
 

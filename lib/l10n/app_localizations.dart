@@ -300,10 +300,10 @@ abstract class AppLocalizations {
   /// **'Logs copied to clipboard'**
   String get logsCopied;
 
-  /// App logs panel title
+  /// Settings page row, and title of the log it opens
   ///
   /// In en, this message translates to:
-  /// **'App Logs'**
+  /// **'Logs'**
   String get appLogs;
 
   /// App logs panel: shown when the log is empty, such as after clearing it
@@ -624,6 +624,54 @@ abstract class AppLocalizations {
   /// **'Search'**
   String get splitTunnelSearch;
 
+  /// Split tunnel options dropdown button
+  ///
+  /// In en, this message translates to:
+  /// **'OPTIONS'**
+  String get splitTunnelOptions;
+
+  /// Split tunnel options menu - import split tunnel selection
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get splitTunnelImportApps;
+
+  /// Split tunnel options menu - export split tunnel selection
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get splitTunnelExportApps;
+
+  /// Toast shown after split tunnel selection is copied
+  ///
+  /// In en, this message translates to:
+  /// **'Settings copied'**
+  String get splitTunnelAppsCopied;
+
+  /// Toast shown after split tunnel selection is imported
+  ///
+  /// In en, this message translates to:
+  /// **'Settings imported'**
+  String get splitTunnelAppsImported;
+
+  /// Error shown when clipboard contains no split tunnel selection
+  ///
+  /// In en, this message translates to:
+  /// **'No list on clipboard'**
+  String get splitTunnelAppsClipboardEmpty;
+
+  /// Error shown when clipboard read or write fails
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard unavailable'**
+  String get splitTunnelAppsClipboardFailed;
+
+  /// Error shown when import text cannot be parsed
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t import this list'**
+  String get splitTunnelAppsParseFailed;
+
   /// Split tunnel address input hint
   ///
   /// In en, this message translates to:
@@ -708,19 +756,31 @@ abstract class AppLocalizations {
   /// **'RESET'**
   String get settingsResetToDefault;
 
-  /// Settings entry - diagnostics and experiments
+  /// Settings page: title of the last group, with the language, haptic feedback and the ways to Health checks, Privacy and Logs. In capitals like the titles above it
   ///
   /// In en, this message translates to:
-  /// **'Diagnostics & Experiments'**
-  String get settingsDiagnosticsExperiments;
+  /// **'APP'**
+  String get settingsAppGroup;
 
-  /// Diagnostics dialog - automatic language detection option
+  /// Settings page row, and title of the panel it opens: the checks of the connection. Not a visit to the doctor
+  ///
+  /// In en, this message translates to:
+  /// **'Health checks'**
+  String get settingsHealthChecks;
+
+  /// Settings page row, and title of the panel it opens: what the app shares
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get settingsPrivacy;
+
+  /// Language menu: follow the language of the device
   ///
   /// In en, this message translates to:
   /// **'Auto Detect'**
   String get settingsAutoDetect;
 
-  /// Diagnostics dialog - haptic feedback toggle label
+  /// Settings page: haptic feedback switch
   ///
   /// In en, this message translates to:
   /// **'Haptic Feedback'**
@@ -923,6 +983,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Login failed. Please check your credentials and try again.'**
   String get loginFailed;
+
+  /// Toast when a login could not reach the server at all. 'Connect' is what the app's main button does: some networks block the server, and through the VPN it can be reached
+  ///
+  /// In en, this message translates to:
+  /// **'Our server can\'t be reached. Check your internet, or connect first and then log in.'**
+  String get loginServerUnreachable;
 
   /// Login success toast message
   ///
@@ -1145,6 +1211,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your connection seems slow or unstable.'**
   String get speedTestConnectionUnstable;
+
+  /// Speed test: the most data one test uses, shown under the headline before and during a test
+  ///
+  /// In en, this message translates to:
+  /// **'Uses up to about {megabytes} MB'**
+  String speedTestMayUse(int megabytes);
+
+  /// Speed test: the data the finished test used, shown under the headline after it
+  ///
+  /// In en, this message translates to:
+  /// **'This test used about {megabytes} MB'**
+  String speedTestUsed(int megabytes);
 
   /// TV remote hint under the connection method list: hold the remote's OK button on a method to start moving it
   ///
@@ -1389,7 +1467,7 @@ abstract class AppLocalizations {
   /// Privacy notice item about Firebase: on by default, turned off in Settings. Shown outside the EU, EEA, UK and Switzerland. Shown as a list item; the app draws the bullet, so do not add one.
   ///
   /// In en, this message translates to:
-  /// **'Usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.'**
+  /// **'Usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Privacy. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.'**
   String get privacyNoticeTelemetry;
 
   /// Privacy notice item about Firebase, shown in the EU, EEA, UK and Switzerland, where the notice asks with a checkbox below it. Shown as a list item; the app draws the bullet, so do not add one.
@@ -1404,10 +1482,10 @@ abstract class AppLocalizations {
   /// **'Share usage statistics and crash reports'**
   String get privacyNoticeShareDiagnostics;
 
-  /// Privacy notice hint under the consent checkbox. Use the names shown for Settings and for the Diagnostics & Experiments entry in this language.
+  /// Privacy notice hint under the consent checkbox. Use the names shown for Settings and for the Privacy row in this language.
   ///
   /// In en, this message translates to:
-  /// **'You can change this at any time in Settings › Diagnostics & Experiments.'**
+  /// **'You can change this at any time in Settings › Privacy.'**
   String get privacyNoticeChangeLater;
 
   /// Privacy notice item about AdMob. Shown as a list item; the app draws the bullet, so do not add one.
@@ -1452,11 +1530,17 @@ abstract class AppLocalizations {
   /// **'Got it'**
   String get privacyNoticeGotIt;
 
-  /// Diagnostics dialog - toggle for sending usage statistics and crash reports
+  /// Privacy: switch for sending usage statistics and crash reports
   ///
   /// In en, this message translates to:
   /// **'Share Diagnostics'**
   String get settingsShareDiagnostics;
+
+  /// Privacy: under the Share Diagnostics switch, what is sent
+  ///
+  /// In en, this message translates to:
+  /// **'Usage statistics and crash reports, with your internet provider\'s name, the connection method and the exit country.'**
+  String get settingsShareDiagnosticsNote;
 
   /// Call to action on our own (in-house) ad banner, shown above a bouncing down arrow on phones; also under a tip in the tip box that opens a link
   ///
@@ -2304,6 +2388,66 @@ abstract class AppLocalizations {
   /// **'Last {days} days activity'**
   String insightsActivityDays(int days);
 
+  /// Insights: label over the card with the data that went through Defyx in the last days, and title of the sheet explaining it
+  ///
+  /// In en, this message translates to:
+  /// **'Data use'**
+  String get insightsDataUse;
+
+  /// Insights, data use: the row with what the apps on this device received and sent through the VPN
+  ///
+  /// In en, this message translates to:
+  /// **'Your apps'**
+  String get insightsDataUseApps;
+
+  /// Insights, data use: the row with what Defyx needed for itself, to find a connection and keep it
+  ///
+  /// In en, this message translates to:
+  /// **'Defyx itself'**
+  String get insightsDataUseOwn;
+
+  /// Insights, data use: the amount in the row insightsDataUseOwn, which is never fully known
+  ///
+  /// In en, this message translates to:
+  /// **'at least {amount}'**
+  String insightsDataUseAtLeast(String amount);
+
+  /// Insights: sheet explaining insightsDataUse. The quoted word is the one of insightsDataUseAtLeast
+  ///
+  /// In en, this message translates to:
+  /// **'What your apps received and sent through Defyx in the last {days} days. Defyx itself needs data too, to find a connection and keep it. It can\'t count all of that, so it says \"at least\".'**
+  String insightsDataUseInfo(int days);
+
+  /// Insights: label over the small card with two curves, what the apps sent and received in the last seconds, and title of the sheet explaining it. Keep it short
+  ///
+  /// In en, this message translates to:
+  /// **'Live data usage'**
+  String get insightsLiveData;
+
+  /// Insights: sheet explaining insightsLiveData
+  ///
+  /// In en, this message translates to:
+  /// **'What your apps sent and received through Defyx in the last {seconds} seconds. While you\'re connected, it updates every few seconds.'**
+  String insightsLiveDataInfo(int seconds);
+
+  /// Insights: label over the small card with what the apps sent and received on each of the last 7 days, and title of the sheet explaining it. Keep it short
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly usage'**
+  String get insightsWeeklyUsage;
+
+  /// Insights: sheet explaining insightsWeeklyUsage
+  ///
+  /// In en, this message translates to:
+  /// **'What your apps sent and received through Defyx on each of the last {days} days. Tap a day to see its total.'**
+  String insightsWeeklyUsageInfo(int days);
+
+  /// Insights: under the lock on a card that only Premium users see, in capitals; a tap opens the Premium page. Screen readers hear it after the card's name, as in: Weekly usage: Premium only
+  ///
+  /// In en, this message translates to:
+  /// **'Premium only'**
+  String get insightsPremiumOnly;
+
   /// Insights: label of the card listing the methods used most
   ///
   /// In en, this message translates to:
@@ -2484,29 +2628,35 @@ abstract class AppLocalizations {
   /// **'Defyx Assistant is part of Premium: quick answers from our AI, and a support ticket to our team when you need a person.'**
   String get assistantPremiumOnly;
 
-  /// Switch under the chat: send the account (orders, payments, tickets) and device with each question
+  /// Privacy: switch that sends the account (balance, orders, payments, tickets) and device with each question to the assistant
   ///
   /// In en, this message translates to:
-  /// **'Share device info'**
+  /// **'Share account & device info'**
   String get assistantShareDetails;
 
-  /// Switch under the chat: allow anonymized chats to improve the assistant
+  /// Privacy: under the assistant's switch for account and device info, what it sees with each question
+  ///
+  /// In en, this message translates to:
+  /// **'When you ask the assistant, it sees your balance, orders, payments, tickets and device.'**
+  String get assistantShareDetailsNote;
+
+  /// Privacy: switch that allows anonymized chats to improve the assistant
   ///
   /// In en, this message translates to:
   /// **'Help improve AI'**
   String get assistantHelpImprove;
 
-  /// Diagnostics & Experiments: heading over the assistant's share and help-improve switches, shown in capitals
+  /// Privacy: under the Help improve AI switch
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymized chats help us improve the assistant.'**
+  String get assistantHelpImproveNote;
+
+  /// Privacy: heading over the assistant's two switches, shown in capitals
   ///
   /// In en, this message translates to:
   /// **'Assistant'**
   String get settingsAssistantSection;
-
-  /// Link under the assistant chat; opens Settings > Diagnostics & Experiments, where the assistant's share and help-improve switches are
-  ///
-  /// In en, this message translates to:
-  /// **'Sharing settings'**
-  String get assistantSharingSettings;
 
   /// Before More details under the assistant chat's text field
   ///
@@ -2700,11 +2850,29 @@ abstract class AppLocalizations {
   /// **'Dislike'**
   String get configFeedbackDislike;
 
-  /// Diagnostics & Experiments switch: ask for feedback on the configuration after a connect
+  /// Health checks: switch that lets the core check the connection's quality by itself, which uses a little data
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic checks'**
+  String get settingsQualityChecks;
+
+  /// Under the Automatic checks switch: what the checks are good for and what they cost
+  ///
+  /// In en, this message translates to:
+  /// **'Uses a little extra data to notice sooner when your connection gets slow or stops working, and offers the next config. At most a few MB a day. Pauses by itself on mobile data.'**
+  String get settingsQualityChecksNote;
+
+  /// Health checks: switch for the question how good the configuration is, after a connect
   ///
   /// In en, this message translates to:
   /// **'Connection feedback'**
   String get settingsConfigFeedback;
+
+  /// Health checks: under the Connection feedback switch
+  ///
+  /// In en, this message translates to:
+  /// **'Asks how good your connection is, shortly after you connect.'**
+  String get settingsConfigFeedbackNote;
 
   /// Toast while connected, and Android's VPN notification, when the core found the connection slow: offers the config navigator's next config
   ///
@@ -2946,7 +3114,7 @@ abstract class AppLocalizations {
   /// **'Send ticket'**
   String get supportFormTicketSend;
 
-  /// Diagnostics & Experiments row and dialog title: crashes of earlier runs kept on the device
+  /// Row under the title of the log, and dialog title: crashes of earlier runs kept on the device
   ///
   /// In en, this message translates to:
   /// **'Crash Logs'**

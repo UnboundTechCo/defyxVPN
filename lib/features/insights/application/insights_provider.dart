@@ -3,12 +3,17 @@ import 'package:defyx_vpn/core/tv/tv_support.dart';
 import 'package:defyx_vpn/features/insights/data/usage_history_store.dart';
 import 'package:defyx_vpn/features/insights/domain/home_region.dart';
 import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
+import 'package:defyx_vpn/features/vpn/application/vpn_ports.dart';
+import 'package:defyx_vpn/features/vpn/domain/vpn_ports.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 
 final usageHistoryStoreProvider = Provider<UsageHistoryStore>(
   (ref) => UsageHistoryStore(),
 );
+
+/// Where the data that went through is asked for; replaced in tests.
+final dataUsePortProvider = Provider<DataUsePort>((ref) => VpnPorts.dataUse);
 
 /// Whether this device keeps an Insights history. Not on TV, which is often
 /// shared, nor while Insights is hidden.

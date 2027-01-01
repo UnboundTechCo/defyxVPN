@@ -4,10 +4,12 @@ import 'dart:io';
 import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/platform/alert_service.dart';
 import 'package:defyx_vpn/features/speed_test/application/services/results_calculator_service.dart';
+import 'package:defyx_vpn/features/speed_test/application/speed_test_interruptions.dart';
 import 'package:defyx_vpn/features/speed_test/application/speed_test_measurements.dart';
 import 'package:defyx_vpn/features/speed_test/application/speed_test_run.dart';
 import 'package:defyx_vpn/features/speed_test/application/speed_test_state.dart';
 import 'package:defyx_vpn/features/speed_test/data/speed_test_client.dart';
+import 'package:defyx_vpn/features/speed_test/domain/speed_measurement_config.dart';
 import 'package:defyx_vpn/features/speed_test/domain/speed_test_result.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,11 +18,19 @@ final speedTestProvider = NotifierProvider<SpeedTestNotifier, SpeedTestState>(
   SpeedTestNotifier.new,
 );
 
+/// The server a test runs against.
+final speedTestServerProvider = Provider<String>(
+  (ref) => SpeedMeasurementConfig.baseUrl,
+);
+
 class SpeedTestNotifier extends Notifier<SpeedTestState> {
   final AlertService _alertService = AlertService();
   final Stopwatch _liveUpdateClock = Stopwatch();
+  late final SpeedTestInterruptions _interruptions = SpeedTestInterruptions(
+    ref,
+    onInterrupted: stopAndResetTest,
+  );
   SpeedTestRun? _run;
-  ProviderSubscription<ConnectionState>? _connectionSubscription;
   bool _disposed = false;
 
   @override
@@ -29,14 +39,14 @@ class SpeedTestNotifier extends Notifier<SpeedTestState> {
     ref.onDispose(() {
       _disposed = true;
       _cancelRun();
-      _stopConnectionMonitoring();
+      _interruptions.end();
     });
     return const SpeedTestState();
   }
 
   void stopAndResetTest() {
     _cancelRun();
-    _stopConnectionMonitoring();
+    _interruptions.end();
     state = const SpeedTestState();
     AppLog.debug('Speed test stopped and reset');
   }
@@ -48,13 +58,14 @@ class SpeedTestNotifier extends Notifier<SpeedTestState> {
     AppLog.debug('Cloudflare speed test started');
 
     state = const SpeedTestState(step: SpeedTestStep.loading);
-    _startConnectionMonitoring();
+    _interruptions.watch();
 
     SpeedTestClient? client;
     try {
       client = await SpeedTestClient.create(
         cancelToken: run.cancelToken,
         routeThroughVpnProxy: _shouldUseVpnProxy(),
+        baseUrl: ref.read(speedTestServerProvider),
       );
       await SpeedTestMeasurements(
         run: run,
@@ -65,7 +76,7 @@ class SpeedTestNotifier extends Notifier<SpeedTestState> {
       ).runAll();
       if (run.isCancelled) return;
 
-      _stopConnectionMonitoring();
+      _interruptions.end();
       final result = _finish(run);
 
       final loggingClient = client;
@@ -90,7 +101,7 @@ class SpeedTestNotifier extends Notifier<SpeedTestState> {
       );
     } finally {
       client?.close();
-      if (identical(_run, run)) _stopConnectionMonitoring();
+      if (identical(_run, run)) _interruptions.end();
     }
   }
 
@@ -116,28 +127,6 @@ class SpeedTestNotifier extends Notifier<SpeedTestState> {
         ref.read(connectionStateProvider).status == ConnectionStatus.connected;
     return connected &&
         (Platform.isAndroid || Platform.isWindows || Platform.isLinux);
-  }
-
-  void _startConnectionMonitoring() {
-    _connectionSubscription?.close();
-    _connectionSubscription = ref.listen<ConnectionState>(
-      connectionStateProvider,
-      (previous, next) {
-        final status = next.status;
-        AppLog.debug('Connection status during test: $status');
-
-        if (speedTestInterrupted(previous?.status, status) &&
-            speedTestRunning(state.step)) {
-          AppLog.warning('Connection changed during speed test, stopping...');
-          stopAndResetTest();
-        }
-      },
-    );
-  }
-
-  void _stopConnectionMonitoring() {
-    _connectionSubscription?.close();
-    _connectionSubscription = null;
   }
 
   void _setState(SpeedTestRun run, SpeedTestState next) {

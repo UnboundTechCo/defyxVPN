@@ -1,20 +1,31 @@
-import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/core/logging/log.dart';
-import 'package:defyx_vpn/core/tv/tv_support.dart';
+import 'package:defyx_vpn/features/logs/application/copied_logs.dart';
+import 'package:defyx_vpn/features/logs/application/crash_logs_provider.dart';
 import 'package:defyx_vpn/features/logs/application/log_viewer_notifier.dart';
+import 'package:defyx_vpn/features/logs/presentation/crash_log_list.dart';
+import 'package:defyx_vpn/features/logs/presentation/crash_logs_row.dart';
+import 'package:defyx_vpn/features/logs/presentation/log_dialog_buttons.dart';
 import 'package:defyx_vpn/features/logs/presentation/log_list_view.dart';
 import 'package:defyx_vpn/features/logs/presentation/log_popup_header.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
-import 'package:defyx_vpn/shared/widgets/buttons/app_button_enums.dart';
-import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+/// The log over the page: its newest lines, the way to the crashes kept on
+/// the device, if there are any, and a button that copies both for support.
 class LogPopupContent extends ConsumerStatefulWidget {
   const LogPopupContent({super.key});
+
+  static Future<void> show(BuildContext context) => showDialog<void>(
+    context: context,
+    builder: (context) => Dialog(
+      insetPadding: EdgeInsets.symmetric(horizontal: 24.w),
+      elevation: 0,
+      backgroundColor: Colors.transparent,
+      child: const LogPopupContent(),
+    ),
+  );
 
   @override
   ConsumerState<LogPopupContent> createState() => _LogPopupContentState();
@@ -45,76 +56,55 @@ class _LogPopupContentState extends ConsumerState<LogPopupContent> {
 
   @override
   Widget build(BuildContext context) {
-    final logsState = ref.watch(logsProvider);
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (scrollController.hasClients && logsState.logs.isNotEmpty) {
-        try {
-          // scrollController.animateTo(
-          //   scrollController.position.maxScrollExtent,
-          //   duration: const Duration(milliseconds: 200),
-          //   curve: Curves.easeOut,
-          // );
-        } catch (e) {
-          AppLog.error('Error scrolling to bottom: $e');
-        }
-      }
-    });
-
-    return Container(
-      padding: EdgeInsets.all(20.w),
-      constraints: BoxConstraints(
-        maxWidth: MediaQuery.of(context).size.width * 0.9,
-      ),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(15.r),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          LogPopupHeader(
-            isRefreshing: ref.read(logsProvider.notifier).isRefreshing(),
-          ),
-          SizedBox(height: 16.h),
-          LogListView(
-            logs: logsState.logs,
-            controller: scrollController,
-            onClear: () => ref.read(logsProvider.notifier).clearLogs(),
-          ),
-          SizedBox(height: 20.h),
-          Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  label: AppLocalizations.of(context).close,
-                  onPressed: () => Navigator.of(context).pop(),
-                  size: AppButtonSize.small,
-                  variant: AppButtonVariant.secondary,
-                  autofocus: TvSupport.isTv,
-                ),
-              ),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: AppButton(
-                  label: AppLocalizations.of(context).copyLogs,
-                  onPressed: () {
-                    Clipboard.setData(
-                      // The whole kept log, not only the lines shown.
-                      ClipboardData(text: Log().getLogs()),
-                    );
-                    ToastUtil.showToast(
-                      AppLocalizations.of(context).logsCopied,
-                    );
-                  },
-                  size: AppButtonSize.small,
-                  variant: AppButtonVariant.primary,
-                ),
-              ),
+    final l10n = AppLocalizations.of(context);
+    final logs = ref.watch(logsProvider).logs;
+    final crashes = ref.watch(crashLogsProvider).valueOrNull ?? const [];
+    // The crashes open over the log and are shorter than it: it hides
+    // meanwhile, and is back once they are closed.
+    return Visibility.maintain(
+      visible: ModalRoute.isCurrentOf(context) ?? true,
+      child: Container(
+        padding: EdgeInsets.all(20.w),
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width * 0.9,
+        ),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(15.r),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            LogPopupHeader(isRefreshing: _logs.isRefreshing()),
+            if (crashes.isEmpty)
+              SizedBox(height: 16.h)
+            else ...[
+              SizedBox(height: 12.h),
+              CrashLogsRow(count: crashes.length),
+              SizedBox(height: 8.h),
             ],
-          ),
-        ],
+            Flexible(
+              child: LogListView(
+                logs: logs,
+                controller: scrollController,
+                onClear: _logs.clearLogs,
+              ),
+            ),
+            SizedBox(height: 20.h),
+            LogDialogButtons(
+              text: () => copiedLogsText(
+                // The whole kept log, not only the lines shown.
+                log: Log().getLogs(),
+                crashes: crashes,
+                mostCrashes: crashesCopiedWithLog,
+                title: (kind) => crashLogTitle(l10n, kind),
+              ),
+              copied: l10n.logsCopied,
+              canCopy: logs.isNotEmpty || crashes.isNotEmpty,
+            ),
+          ],
+        ),
       ),
     );
   }

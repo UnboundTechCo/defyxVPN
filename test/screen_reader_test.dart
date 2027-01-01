@@ -93,15 +93,20 @@ void main() {
     await app.tap(find.text('GOLD'));
     expectUsable('settings');
 
-    await app.tap(find.text(l10n.settingsDiagnosticsExperiments.toUpperCase()));
-    expectUsable('diagnostics');
-    press(tester, l10n.language);
-    await app.wait(const Duration(seconds: 1));
-    expectUsable('languages');
-    await tester.binding.handlePopRoute();
-    await app.wait(const Duration(seconds: 1));
-    await tester.binding.handlePopRoute();
-    await app.wait(const Duration(seconds: 1));
+    for (final (title, page) in [
+      (l10n.language, 'languages'),
+      (l10n.settingsHealthChecks, 'health checks'),
+      (l10n.settingsPrivacy, 'privacy'),
+      (l10n.appLogs, 'logs'),
+    ]) {
+      await tester.ensureVisible(find.text(title.toUpperCase()));
+      await tester.pump();
+      press(tester, title.toUpperCase());
+      await app.wait(const Duration(seconds: 1));
+      expectUsable(page);
+      await tester.binding.handlePopRoute();
+      await app.wait(const Duration(seconds: 1));
+    }
 
     await app.tap(find.text(l10n.settingsSplitTunnel));
     expect(readScreen(tester), contains('OFF [checked, press]'));

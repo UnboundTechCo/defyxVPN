@@ -11,9 +11,11 @@ What is wrong or unfinished in this repository, the most urgent first. Last comp
 | Problem | When | Who |
 |---|---|---|
 | [Android's always-on VPN doesn't connect after a restart](#androids-always-on-vpn-doesnt-connect-after-a-restart) | Next | the owner decides |
+| [An iPhone has no internet when the user leaves the app while it connects](#an-iphone-has-no-internet-when-the-user-leaves-the-app-while-it-connects) | Next | anyone |
 | [The Windows installer isn't signed](#the-windows-installer-isnt-signed) | Next | the owner |
 | [GitHub still offers 6.6.2](#github-still-offers-662) | Next | the owner |
-| [Like and Dislike don't reach the core on iPhone and Mac](#like-and-dislike-dont-reach-the-core-on-iphone-and-mac) | Next | anyone, after the next core |
+| [Like and Dislike don't reach the core on iPhone and Mac](#like-and-dislike-dont-reach-the-core-on-iphone-and-mac) | Next | anyone |
+| [Some error messages are always English](#some-error-messages-are-always-english) | Next | anyone |
 | [Nobody gets the Snap](#nobody-gets-the-snap) | Later | the owner |
 | [The app ignores the phone's larger text](#the-app-ignores-the-phones-larger-text) | Later | anyone |
 | [The speed test shows no ads](#the-speed-test-shows-no-ads) | Later | the owner decides |
@@ -28,6 +30,14 @@ When the phone starts, Android starts our service, and the app does nothing with
 - **Where:** `onStartCommand` in `android/app/src/main/kotlin/com/defyx/defyx/VpnService.kt`.
 - **Fix:** One of two ways. Connect when Android asks for it, as its documentation says. Or tell Android that the app can't do always-on (`SUPPORTS_ALWAYS_ON` in the manifest). The second also takes away *Block connections without VPN*.
 - **Done when:** after a restart the VPN is up, or Android doesn't offer the switch.
+
+### An iPhone has no internet when the user leaves the app while it connects
+
+iOS sends everything into the VPN from the moment the user taps *Connect*. But the tunnel only starts to read it once the app heard "connected" and says so, and iOS stops an app some seconds after the user left it. Until they come back to the app, no page loads. Read in the code, not tried on a phone yet.
+
+- **Where:** `startTunnel` in `ios/PacketTunnel/PacketTunnelProvider.swift`; `onConnected` in `lib/features/vpn/application/vpn_connection_flow.dart`.
+- **Fix:** Send the split tunnel's settings along with `START_VPN`, and let the extension start the tunnel itself once it is connected. The Mac has the same code.
+- **Done when:** with a slow connection, the user taps *Connect*, goes to Safari at once, and pages load there as soon as the VPN is connected.
 
 ### The Windows installer isn't signed
 
@@ -47,11 +57,19 @@ Google Play and the Microsoft Store have 6.9.2. On GitHub the latest release is 
 
 ### Like and Dislike don't reach the core on iPhone and Mac
 
-After connecting, the app asks *How was your connection quality?* and hands the answer to the core, so that it chooses better the next time. The core in today's builds can't take it yet. With a newer one it works by itself on Android, Windows and Linux; iPhone and Mac need a call of their own, which only builds with that newer core.
+After connecting, the app asks *How was your connection quality?* and hands the answer to the core, so that it chooses better the next time. Since 6.11.0 it gets there on Android, Windows and Linux. iPhone and Mac still need a call of their own, because the core runs in the tunnel's process there.
 
 - **Where:** `TunnelCommands.swift` and `VPNPlugin.swift`, for iOS and for macOS.
-- **Fix:** Once `.github/dxcore.lock` names a core that has `RateConnection`, pass the channel method `rateConnection` on to it, as `CoreMoves.swift` does for *Next*. Android's `CoreRating.kt` can then call it directly instead of by name.
+- **Fix:** Pass the channel method `rateConnection` on to the core's `RateConnection`, as `CoreMoves.swift` does for *Next*. Android's `CoreRating.kt` can then call it directly instead of by name.
 - **Done when:** after a Dislike, the next connection on the same network tries something else first, on every system.
+
+### Some error messages are always English
+
+When a login or a Premium page gets no proper answer, the app shows a fixed English sentence such as *Connection timeout. Please check your connection.*, also to people who read Persian. Only a login that reaches no server says it in the app's language.
+
+- **Where:** `lib/features/premium/data/api/premium_api_errors.dart`, `premium_api_service.dart` beside it, `lib/features/premium/application/register.dart`.
+- **Fix:** Give each case a name, as `ApiException.serverUnreachable` has one, and take its words from the `.arb` files, as `login_error_text.dart` does. What the server itself says stays as it is.
+- **Done when:** in Persian and with the network off, every Premium page says in Persian what is wrong.
 
 ### Nobody gets the Snap
 
@@ -92,7 +110,24 @@ The code for them is commented out in four places, *after fixing ads issue*. Nob
 | Six secrets and a variable that nothing reads | [ENV_AND_SECRETS.md](ENV_AND_SECRETS.md#set-on-github-but-unused) | The owner deletes them |
 | Apple's certificates and profiles expire on 27 November 2027 | [ENV_AND_SECRETS.md](ENV_AND_SECRETS.md#expiry-and-rotation) | Renew them in October 2027 |
 | The Windows build removes Firebase by editing generated files | `windows/CMakeLists.txt`, the TODO | Find a cleaner way |
-| 7 native files are longer than 200 lines, the longest 800 | `MainActivity.kt`, `vpn_channel_handler.cpp`, `AppDelegate.swift` | Split one when you touch it |
+| 14 native files are longer than 200 lines, the longest 840 | `MainActivity.kt`, `vpn_channel_handler.cpp`, `AppDelegate.swift` | Split one when you touch it |
+| A file that no build uses | `linux/runner/defyx_linux_plugin.cc` | Delete it |
+
+## Ideas
+
+Nothing is broken without these, and none is decided: the owner picks. The best first.
+
+### Insights
+
+Everything stays on the device, as the page promises. New parts need a design first.
+
+| Idea | What it takes | Done when |
+|---|---|---|
+| **Compare with last week:** "12 GB this week, 20% more than last week" | Small. Compare the last 7 whole days with the 7 before them, as today isn't over yet. That needs 15 days, and `InsightsHistory.keepDays` is 14. | the line is right, and missing while there aren't two whole weeks to compare |
+| **Warn before a data limit:** the user sets one for the month and hears at 80%, for people who pay per GB | Larger. A sum for the month beside the 14 days, and a notification that also comes while the app is closed, so the platforms' own code has to check it. | the warning comes once a month, with the app closed too |
+| **A longer history for Premium:** 30 or 90 days | Medium. Keep more days, a chart that holds them, and a decision on what happens to them when Premium ends. `insightsPrivacyNote` says 14 days in all four languages. | Premium users see the longer time, and the note says the right number |
+| **Data for each connection method and country,** not only time | Medium. `DayUsage` keeps seconds for each, and the data only as one sum for the day. Each run's data has to be stored with its method and country. | the top lists can show GB, and they add up to the day's data |
+| **Weekly usage on the Premium page:** who taps the lock sees there what they would get | Small. One more entry in `premium_landing_content.dart`, in all four languages. | the page names it |
 
 ## Other plans
 

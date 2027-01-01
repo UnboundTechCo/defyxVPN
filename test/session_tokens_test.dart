@@ -83,6 +83,20 @@ void main() {
       expect(await sessions.accessToken(), 'access-2');
     });
 
+    test('tries again as soon as the VPN is up', () async {
+      final sessions = tokens();
+      await signIn(sessions);
+      expect(sessions.resume(), isFalse, reason: 'nothing failed yet');
+      rig.now = rig.now.add(const Duration(minutes: 15));
+      rig.server.answer = (_) => (502, const {});
+      expect(await sessions.accessToken(), 'access-1');
+
+      rig.server.answer = (_) => (201, freshPair);
+      expect(sessions.resume(), isTrue);
+      expect(await sessions.accessToken(), 'access-2');
+      expect(sessions.resume(), isFalse);
+    });
+
     test('signs out once the server says its session has ended', () async {
       final sessions = tokens();
       await signIn(sessions);

@@ -30,7 +30,7 @@ enum CrashLogKind {
 typedef CrashLog = ({CrashLogKind kind, DateTime at, String text});
 
 /// Keeps the crashes of earlier runs on the device, for the user to read in
-/// Settings › Diagnostics & Experiments. Reports leave the device only as
+/// Settings › Logs › Crash Logs. Reports leave the device only as
 /// PreviousCrashReports sends them, and are deleted once sent or while
 /// sharing is off; this copy never leaves the device, and only the newest
 /// [keptCrashes] of the last [keptFor] stay.

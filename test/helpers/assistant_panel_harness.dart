@@ -1,6 +1,3 @@
-import 'package:defyx_vpn/app/ports/app_feature_ui.dart';
-import 'package:defyx_vpn/core/l10n/language_provider.dart';
-import 'package:defyx_vpn/core/platform/haptics_provider.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/features/support/application/assistant_chat_provider.dart';
 import 'package:defyx_vpn/features/support/application/assistant_tickets.dart';
@@ -43,7 +40,7 @@ const testSettings = 'Kill switch: on';
 /// default), for a user with [premium] (who may open tickets) by default.
 /// Under a router, the Premium screen is a page reading "Premium screen".
 /// [desk]: the support form's server; without it the chat has no form.
-/// [sharesDetails]: "Share device info", as an earlier run saved it.
+/// [sharesDetails]: "Share account & device info", as an earlier run saved it.
 Future<void> pumpAssistantPanel(
   WidgetTester tester, {
   required AssistantChatApi? api,
@@ -58,7 +55,6 @@ Future<void> pumpAssistantPanel(
   SharedPreferences.setMockInitialValues({
     if (!sharesDetails) 'assistant_share_details': false,
   });
-  final prefs = await SharedPreferences.getInstance();
   final page = Scaffold(
     backgroundColor: Colors.indigo,
     body: Align(
@@ -97,10 +93,6 @@ Future<void> pumpAssistantPanel(
         ),
         ticketSettingsProvider.overrideWithValue(() async => testSettings),
         assistantTicketsAllowedProvider.overrideWithValue(premium),
-        // For Settings › Diagnostics & Experiments, which the chat links to.
-        hapticsProvider.overrideWith(() => HapticsNotifier(prefs)),
-        languageProvider.overrideWith(() => LanguageNotifier(prefs)),
-        ...appFeatureUiOverrides,
       ],
       child: ToastificationWrapper(
         child: ScreenUtilInit(

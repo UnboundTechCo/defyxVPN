@@ -5,9 +5,12 @@ import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/activity_chart.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/check_mark.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/check_row.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/data_use_card.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/live_data_card.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/security_checklist.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/security_shield.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/top_shares_card.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/weekly_usage_card.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:flutter/material.dart' hide ConnectionState;
 import 'package:flutter_test/flutter_test.dart';
@@ -30,7 +33,7 @@ const _screens = <(String, Size)>[
 
 void main() {
   final now = DateTime.now();
-  final weeks = InsightsSummary.from(sampleHistory(now), now);
+  final weeks = InsightsSummary.from(withData(sampleHistory(now), now), now);
 
   for (final (name, size) in _screens) {
     for (final language in ['en', 'fa']) {
@@ -46,8 +49,13 @@ void main() {
             summary: weeks,
             size: size,
             locale: Locale(language),
+            // The lock needs room too.
+            premium: status == ConnectionStatus.connected,
           );
           expect(tester.takeException(), isNull);
+          expect(find.byType(DataUseCard), findsOneWidget);
+          expect(find.byType(LiveDataCard), findsOneWidget);
+          expect(find.byType(WeeklyUsageCard), findsOneWidget);
         }
       });
     }
@@ -99,6 +107,9 @@ void main() {
     expect(find.byType(CheckRow), findsNWidgets(5));
     expect(find.byType(SecurityShield), findsOneWidget);
     expect(find.byType(ActivityChart), findsNothing);
+    expect(find.byType(DataUseCard), findsNothing);
+    expect(find.byType(LiveDataCard), findsNothing);
+    expect(find.byType(WeeklyUsageCard), findsNothing);
     expect(find.byType(TopSharesCard), findsNothing);
     expect(find.text('Clear history'), findsNothing);
   });

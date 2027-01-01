@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/core/logging/log.dart';
 import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
+import 'package:defyx_vpn/features/settings/application/quality_checks_setting.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flow_line_provider.dart';
@@ -57,6 +58,21 @@ void main() {
         'pattern': 'A,B',
         'deepScan': 'false',
       });
+    },
+  );
+
+  test(
+    'quality checks switched on reach startVPN at the next connect',
+    () async {
+      h.answers['connect'] = true;
+      h.answers['grantVpnPermission'] = true;
+      final checks = h.container.read(qualityChecksSettingProvider.notifier);
+      await checks.setEnabled(true);
+      addTearDown(() => checks.setEnabled(false));
+
+      await h.run(() => h.vpn.handleConnectionButton(h.ref));
+      final arguments = h.lastCall('startVPN').arguments as Map;
+      expect(arguments['flowLine'], endsWith(',"qualityChecks":true}'));
     },
   );
 

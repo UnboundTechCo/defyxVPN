@@ -3,7 +3,7 @@ import 'package:defyx_vpn/core/theme/brand_icons.dart';
 import 'package:defyx_vpn/shared/web_view/custom_webview_screen.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/introduction_dialog.dart';
 import 'package:defyx_vpn/shared/widgets/quick_menu_item.dart';
-import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_divider.dart';
+import 'package:defyx_vpn/shared/widgets/quick_menu_divider.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_footer.dart';
 import 'package:defyx_vpn/app/shell/navbar/widgets/quick_menu_social_row.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';

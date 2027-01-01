@@ -31,13 +31,12 @@ dart format . && flutter analyze && flutter test
 ## Repo rules
 
 - **RTL: menus never change sides; content follows the language.** Persian switches the app
-  to RTL. Menus, navbar, drawers, page headers and the main settings rows (with their switches
-  and icons) stay exactly where they are in English: wrap such layout in
-  `Directionality(textDirection: TextDirection.ltr, …)` as the existing widgets do
-  (`header_section.dart`, `settings_screen.dart`, switch thumbs); only the text inside follows
-  the locale. Content mirrors: the toast (icon right, actions left), the Insights shield and
-  checks, the Assistant's switch rows and the Diagnostics & Experiments dialog's rows (label
-  right, switch left, via `LabeledSwitch(followLocale: true)`). When a design card asks for RTL in content, follow it.
+  to RTL. Menus, navbar, drawers and page headers stay exactly where they are in English: wrap
+  such layout in `Directionality(textDirection: TextDirection.ltr, …)` as the existing widgets do
+  (`header_section.dart`, switch thumbs); only the text inside follows the locale. Content
+  mirrors: the toast (icon right, actions left), the Insights shield and checks, the settings
+  rows and the rows of the settings panels (label right, switch left; in a panel
+  `PanelSwitchRow`). When a design card asks for RTL in content, follow it.
   Check every UI change in `fa` and `en`.
 - Every user-facing string goes through `AppLocalizations`, added to all four `.arb` files.
 - Blind people use the app with VoiceOver and TalkBack: every control you add has a name for them,

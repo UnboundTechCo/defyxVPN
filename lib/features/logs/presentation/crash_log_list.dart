@@ -1,6 +1,6 @@
 import 'package:defyx_vpn/core/telemetry/crash/crash_log_archive.dart';
 import 'package:defyx_vpn/core/theme/app_theme.dart';
-import 'package:defyx_vpn/features/logs/application/crash_logs_provider.dart';
+import 'package:defyx_vpn/features/logs/application/copied_logs.dart';
 import 'package:defyx_vpn/features/logs/presentation/log_clear_button.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';

@@ -1,6 +1,8 @@
-import 'package:defyx_vpn/features/speed_test/application/services/bandwidth_measurement_service.dart';
+import 'package:defyx_vpn/features/speed_test/application/services/direction_measurement.dart';
+import 'package:defyx_vpn/features/speed_test/application/services/download_measurement.dart';
 import 'package:defyx_vpn/features/speed_test/application/services/latency_measurement_service.dart';
 import 'package:defyx_vpn/features/speed_test/application/services/results_calculator_service.dart';
+import 'package:defyx_vpn/features/speed_test/application/services/upload_measurement.dart';
 import 'package:defyx_vpn/features/speed_test/application/speed_test_run.dart';
 import 'package:defyx_vpn/features/speed_test/application/speed_test_state.dart';
 import 'package:defyx_vpn/features/speed_test/data/speed_test_client.dart';
@@ -30,68 +32,58 @@ class SpeedTestMeasurements {
   final void Function(SpeedTestState) _write;
 
   Future<void> runAll() async {
-    final run = _run;
-    final latency = LatencyMeasurementService(
+    _enter(MeasurementType.latency);
+    await LatencyMeasurementService(
       client: _client,
-      measurementId: run.measurementId,
-      samples: run.samples,
-      isCancelled: () => run.isCancelled,
+      measurementId: _run.measurementId,
+      samples: _run.samples,
+      isCancelled: () => _run.isCancelled,
       onSample: _publishResult,
+    ).run();
+
+    await _measure(
+      DownloadMeasurement(
+        client: _client,
+        run: _run,
+        onLiveSpeed: _publishLiveSpeed,
+      ),
+      (mbps) => _run.samples.downloadMbps = mbps,
     );
-
-    MeasurementType? phase;
-    BandwidthMeasurementService? bandwidth;
-
-    for (final step in SpeedMeasurementConfig.measurements) {
-      if (run.isCancelled) return;
-
-      if (step.type != phase) {
-        if (phase != null) await _endPhase(phase);
-        if (run.isCancelled) return;
-
-        phase = step.type;
-        bandwidth = phase == MeasurementType.latency
-            ? null
-            : BandwidthMeasurementService(
-                type: phase,
-                client: _client,
-                measurementId: run.measurementId,
-                samples: run.samples,
-                isCancelled: () => run.isCancelled,
-                onLiveSpeed: _publishLiveSpeed,
-                onSample: _publishResult,
-              );
-        _liveUpdateClock
-          ..stop()
-          ..reset();
-        _write(
-          _read().copyWith(step: speedTestStepFor(phase), currentSpeed: 0.0),
-        );
-      }
-
-      if (bandwidth == null) {
-        await latency.run(step);
-      } else {
-        await bandwidth.run(step);
-      }
-    }
-
-    if (phase != null && !run.isCancelled) await _endPhase(phase);
+    await _measure(
+      UploadMeasurement(
+        client: _client,
+        run: _run,
+        onLiveSpeed: _publishLiveSpeed,
+        roundTrip: Duration(
+          milliseconds: ResultsCalculatorService.medianLatency(_run.samples),
+        ),
+      ),
+      (mbps) => _run.samples.uploadMbps = mbps,
+    );
   }
 
-  /// Shows the final value of a direction for a moment, so the big number
-  /// ends on the same value as the result below it.
-  Future<void> _endPhase(MeasurementType phase) async {
-    if (phase == MeasurementType.latency) return;
-    final result = _read().result;
-    _write(
-      _read().copyWith(
-        currentSpeed: phase == MeasurementType.download
-            ? result.downloadSpeed
-            : result.uploadSpeed,
-      ),
-    );
+  Future<void> _measure(
+    DirectionMeasurement direction,
+    void Function(double mbps) keep,
+  ) async {
+    if (_run.isCancelled) return;
+    _enter(direction.type);
+    final mbps = await direction.measure();
+    if (_run.isCancelled) return;
+    keep(mbps);
+    _publishResult();
+    // The final value stays for a moment, so the big number ends on the
+    // same value as the result below it.
+    _write(_read().copyWith(currentSpeed: mbps));
     await Future<void>.delayed(SpeedMeasurementConfig.phaseResultHold);
+  }
+
+  /// Shows the step of [type], with nothing measured yet.
+  void _enter(MeasurementType type) {
+    _liveUpdateClock
+      ..stop()
+      ..reset();
+    _write(_read().copyWith(step: speedTestStepFor(type), currentSpeed: 0.0));
   }
 
   void _publishResult() {

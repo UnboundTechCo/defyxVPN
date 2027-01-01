@@ -111,7 +111,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logsCopied => 'Logs copied to clipboard';
 
   @override
-  String get appLogs => 'App Logs';
+  String get appLogs => 'Logs';
 
   @override
   String get appLogsEmpty => 'No logs yet.';
@@ -275,6 +275,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get splitTunnelSearch => 'Search';
 
   @override
+  String get splitTunnelOptions => 'OPTIONS';
+
+  @override
+  String get splitTunnelImportApps => 'Import';
+
+  @override
+  String get splitTunnelExportApps => 'Export';
+
+  @override
+  String get splitTunnelAppsCopied => 'Settings copied';
+
+  @override
+  String get splitTunnelAppsImported => 'Settings imported';
+
+  @override
+  String get splitTunnelAppsClipboardEmpty => 'No list on clipboard';
+
+  @override
+  String get splitTunnelAppsClipboardFailed => 'Clipboard unavailable';
+
+  @override
+  String get splitTunnelAppsParseFailed => 'Can\'t import this list';
+
+  @override
   String get splitTunnelAddressHint => 'type here ...';
 
   @override
@@ -321,7 +345,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsResetToDefault => 'RESET';
 
   @override
-  String get settingsDiagnosticsExperiments => 'Diagnostics & Experiments';
+  String get settingsAppGroup => 'APP';
+
+  @override
+  String get settingsHealthChecks => 'Health checks';
+
+  @override
+  String get settingsPrivacy => 'Privacy';
 
   @override
   String get settingsAutoDetect => 'Auto Detect';
@@ -440,6 +470,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get loginFailed =>
       'Login failed. Please check your credentials and try again.';
+
+  @override
+  String get loginServerUnreachable =>
+      'Our server can\'t be reached. Check your internet, or connect first and then log in.';
 
   @override
   String get loginSuccess => 'Login successful!';
@@ -572,6 +606,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get speedTestConnectionUnstable =>
       'Your connection seems slow or unstable.';
+
+  @override
+  String speedTestMayUse(int megabytes) {
+    return 'Uses up to about $megabytes MB';
+  }
+
+  @override
+  String speedTestUsed(int megabytes) {
+    return 'This test used about $megabytes MB';
+  }
 
   @override
   String get tvHoldOkToReorder => 'Hold OK to reorder';
@@ -708,7 +752,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyNoticeTelemetry =>
-      'Usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Diagnostics & Experiments. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.';
+      'Usage statistics and crash reports go to Google Firebase. They include your internet provider\'s name, the connection method and the country of the VPN exit. To stop this, turn off Share Diagnostics in Settings › Privacy. On Windows and Linux, DefyxVPN forwards crash diagnostics to Cloud Firestore.';
 
   @override
   String get privacyNoticeTelemetryOptIn =>
@@ -720,7 +764,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyNoticeChangeLater =>
-      'You can change this at any time in Settings › Diagnostics & Experiments.';
+      'You can change this at any time in Settings › Privacy.';
 
   @override
   String get privacyNoticeAds =>
@@ -751,6 +795,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsShareDiagnostics => 'Share Diagnostics';
+
+  @override
+  String get settingsShareDiagnosticsNote =>
+      'Usage statistics and crash reports, with your internet provider\'s name, the connection method and the exit country.';
 
   @override
   String get adTapToLearnMore => 'Tap to learn more';
@@ -1240,6 +1288,44 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get insightsDataUse => 'Data use';
+
+  @override
+  String get insightsDataUseApps => 'Your apps';
+
+  @override
+  String get insightsDataUseOwn => 'Defyx itself';
+
+  @override
+  String insightsDataUseAtLeast(String amount) {
+    return 'at least $amount';
+  }
+
+  @override
+  String insightsDataUseInfo(int days) {
+    return 'What your apps received and sent through Defyx in the last $days days. Defyx itself needs data too, to find a connection and keep it. It can\'t count all of that, so it says \"at least\".';
+  }
+
+  @override
+  String get insightsLiveData => 'Live data usage';
+
+  @override
+  String insightsLiveDataInfo(int seconds) {
+    return 'What your apps sent and received through Defyx in the last $seconds seconds. While you\'re connected, it updates every few seconds.';
+  }
+
+  @override
+  String get insightsWeeklyUsage => 'Weekly usage';
+
+  @override
+  String insightsWeeklyUsageInfo(int days) {
+    return 'What your apps sent and received through Defyx on each of the last $days days. Tap a day to see its total.';
+  }
+
+  @override
+  String get insightsPremiumOnly => 'Premium only';
+
+  @override
   String get insightsTopProtocols => 'Top protocols';
 
   @override
@@ -1353,16 +1439,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Defyx Assistant is part of Premium: quick answers from our AI, and a support ticket to our team when you need a person.';
 
   @override
-  String get assistantShareDetails => 'Share device info';
+  String get assistantShareDetails => 'Share account & device info';
+
+  @override
+  String get assistantShareDetailsNote =>
+      'When you ask the assistant, it sees your balance, orders, payments, tickets and device.';
 
   @override
   String get assistantHelpImprove => 'Help improve AI';
 
   @override
-  String get settingsAssistantSection => 'Assistant';
+  String get assistantHelpImproveNote =>
+      'Anonymized chats help us improve the assistant.';
 
   @override
-  String get assistantSharingSettings => 'Sharing settings';
+  String get settingsAssistantSection => 'Assistant';
 
   @override
   String get assistantAiShortNotice => 'AI Answers can be wrong!';
@@ -1485,7 +1576,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get configFeedbackDislike => 'Dislike';
 
   @override
+  String get settingsQualityChecks => 'Automatic checks';
+
+  @override
+  String get settingsQualityChecksNote =>
+      'Uses a little extra data to notice sooner when your connection gets slow or stops working, and offers the next config. At most a few MB a day. Pauses by itself on mobile data.';
+
+  @override
   String get settingsConfigFeedback => 'Connection feedback';
+
+  @override
+  String get settingsConfigFeedbackNote =>
+      'Asks how good your connection is, shortly after you connect.';
 
   @override
   String get slowConnectionOffer =>

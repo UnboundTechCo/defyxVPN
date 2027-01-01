@@ -6,6 +6,7 @@ import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dar
     as conn;
 
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_content.dart';
+import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_data_note.dart';
 import 'package:defyx_vpn/features/speed_test/presentation/widgets/speed_test_header.dart';
 import 'package:defyx_vpn/features/speed_test/application/speed_test_provider.dart';
 
@@ -32,34 +33,6 @@ class _SpeedTestScreenState extends ConsumerState<SpeedTestScreen> {
 
     // Initialization complete - all state management is handled by providers
   }
-
-  /*
-  // If needed, stop and reset the speed test
-  @override
-  void deactivate() {
-    Future.microtask(() {
-      if (mounted) {
-        ref.read(speedTestProvider.notifier).stopAndResetTest();
-      }
-    });
-    super.deactivate();
-  }
-  */
-
-  /*
-  @override
-  void dispose() {
-    // If needed, stop and reset the speed test
-    Future.microtask(() {
-      try {
-        ref.read(speedTestProvider.notifier).stopAndResetTest();
-      } catch (e) {
-        AppLog.error('Speed test provider already disposed: $e');
-      }
-    });
-    super.dispose();
-  }
-  */
 
   @override
   Widget build(BuildContext context) {
@@ -102,6 +75,8 @@ class _SpeedTestScreenState extends ConsumerState<SpeedTestScreen> {
                 children: [
                   SizedBox(height: 45.h),
                   SpeedTestHeader(step: speedTestState.step),
+                  SizedBox(height: 10.h),
+                  SpeedTestDataNote(state: speedTestState),
                   Expanded(
                     child: Padding(
                       padding: EdgeInsets.only(top: 30.h, bottom: 20.h),

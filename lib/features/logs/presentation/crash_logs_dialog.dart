@@ -1,23 +1,22 @@
 import 'package:defyx_vpn/core/theme/app_theme.dart';
-import 'package:defyx_vpn/core/tv/tv_support.dart';
+import 'package:defyx_vpn/features/logs/application/copied_logs.dart';
 import 'package:defyx_vpn/features/logs/application/crash_logs_provider.dart';
 import 'package:defyx_vpn/features/logs/presentation/crash_log_list.dart';
+import 'package:defyx_vpn/features/logs/presentation/log_dialog_buttons.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
-import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
-import 'package:defyx_vpn/shared/widgets/buttons/app_button_enums.dart';
-import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// The crashes of earlier runs kept on this device, to read, copy for
-/// support or clear. Opened from Settings › Diagnostics & Experiments.
+/// support or clear. Opened from the log.
 class CrashLogsDialog extends ConsumerWidget {
   const CrashLogsDialog({super.key});
 
   static Future<void> show(BuildContext context) => showDialog<void>(
     context: context,
+    // The log under it has darkened the page already.
+    barrierColor: Colors.transparent,
     builder: (context) => const CrashLogsDialog(),
   );
 
@@ -67,37 +66,13 @@ class CrashLogsDialog extends ConsumerWidget {
                 onClear: () => ref.read(crashLogsProvider.notifier).clear(),
               ),
             SizedBox(height: 20.h),
-            Row(
-              children: [
-                Expanded(
-                  child: AppButton(
-                    label: l10n.close,
-                    onPressed: () => Navigator.of(context).pop(),
-                    size: AppButtonSize.small,
-                    variant: AppButtonVariant.secondary,
-                    autofocus: TvSupport.isTv,
-                  ),
-                ),
-                SizedBox(width: 12.w),
-                Expanded(
-                  child: AppButton(
-                    label: l10n.copyLogs,
-                    isDisabled: kept.isEmpty,
-                    onPressed: kept.isEmpty
-                        ? null
-                        : () {
-                            final text = crashLogsText(
-                              kept,
-                              (kind) => crashLogTitle(l10n, kind),
-                            );
-                            Clipboard.setData(ClipboardData(text: text));
-                            ToastUtil.showToast(l10n.crashLogsCopied);
-                          },
-                    size: AppButtonSize.small,
-                    variant: AppButtonVariant.primary,
-                  ),
-                ),
-              ],
+            LogDialogButtons(
+              text: () => copiedLogsText(
+                crashes: kept,
+                title: (kind) => crashLogTitle(l10n, kind),
+              ),
+              copied: l10n.crashLogsCopied,
+              canCopy: kept.isNotEmpty,
             ),
           ],
         ),

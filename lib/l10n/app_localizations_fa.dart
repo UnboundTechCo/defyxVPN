@@ -111,7 +111,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get logsCopied => 'لاگ‌ها در کلیپ‌بورد کپی شد';
 
   @override
-  String get appLogs => 'لاگ‌های برنامه';
+  String get appLogs => 'لاگ‌ها';
 
   @override
   String get appLogsEmpty => 'هنوز لاگی ثبت نشده.';
@@ -275,6 +275,31 @@ class AppLocalizationsFa extends AppLocalizations {
   String get splitTunnelSearch => 'جستجو';
 
   @override
+  String get splitTunnelOptions => 'گزینه‌ها';
+
+  @override
+  String get splitTunnelImportApps => 'وارد کردن';
+
+  @override
+  String get splitTunnelExportApps => 'خروجی گرفتن';
+
+  @override
+  String get splitTunnelAppsCopied => 'تنظیمات کپی شد';
+
+  @override
+  String get splitTunnelAppsImported => 'تنظیمات وارد شد';
+
+  @override
+  String get splitTunnelAppsClipboardEmpty =>
+      'کلیپ‌بورد لیست تفکیک ترافیک نداره';
+
+  @override
+  String get splitTunnelAppsClipboardFailed => 'کلیپ‌بورد در دسترس نیست';
+
+  @override
+  String get splitTunnelAppsParseFailed => 'این لیست رو نمی‌تونم وارد کنم';
+
+  @override
   String get splitTunnelAddressHint => 'اینجا تایپ کن ...';
 
   @override
@@ -321,7 +346,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get settingsResetToDefault => 'ریست';
 
   @override
-  String get settingsDiagnosticsExperiments => 'عیب‌یابی و آزمایش‌ها';
+  String get settingsAppGroup => 'برنامه';
+
+  @override
+  String get settingsHealthChecks => 'بررسی سلامت اتصال';
+
+  @override
+  String get settingsPrivacy => 'حریم خصوصی';
 
   @override
   String get settingsAutoDetect => 'تشخیص خودکار';
@@ -440,6 +471,10 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get loginFailed =>
       'ورود ناموفق بود. لطفاً اطلاعات ورودت رو بررسی کن و دوباره تلاش کن.';
+
+  @override
+  String get loginServerUnreachable =>
+      'به سرورمون نرسیدیم. اینترنتت رو چک کن، یا اول وصل شو و بعد وارد شو.';
 
   @override
   String get loginSuccess => 'با موفقیت وارد شدی!';
@@ -566,6 +601,16 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get speedTestConnectionUnstable =>
       'اتصالت کند یا ناپایدار به نظر می‌رسه.';
+
+  @override
+  String speedTestMayUse(int megabytes) {
+    return 'حداکثر حدود $megabytes مگابایت مصرف می‌کنه';
+  }
+
+  @override
+  String speedTestUsed(int megabytes) {
+    return 'این تست حدود $megabytes مگابایت مصرف کرد';
+  }
 
   @override
   String get tvHoldOkToReorder => 'برای جابه‌جایی، دکمه OK رو نگه‌دار';
@@ -701,11 +746,11 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get privacyNoticeTelemetry =>
-      'آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره. اگه نخوای، می‌تونی «ارسال داده‌های عیب‌یابی» رو توی ترجیحات، بخش «عیب‌یابی و آزمایش‌ها»، خاموش کنی. در ویندوز و لینوکس، دیفیکس گزارش‌های خرابی را به سرویس Cloud Firestore می‌فرستد.';
+      'آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره. اگه نخوای، می‌تونی «ارسال داده‌های عیب‌یابی» رو توی ترجیحات، بخش «حریم خصوصی»، خاموش کنی. توی ویندوز و لینوکس، دیفیکس گزارش‌های خرابی رو به سرویس Cloud Firestore می‌فرسته.';
 
   @override
   String get privacyNoticeTelemetryOptIn =>
-      'فقط اگر پایین اجازه بدی: آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره. در ویندوز و لینوکس، دیفیکس گزارش‌های خرابی را به سرویس Cloud Firestore می‌فرستد.';
+      'فقط اگر پایین اجازه بدی: آمار استفاده و گزارش‌های خرابی به Google Firebase ارسال میشه. این داده‌ها اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN رو هم داره. توی ویندوز و لینوکس، دیفیکس گزارش‌های خرابی رو به سرویس Cloud Firestore می‌فرسته.';
 
   @override
   String get privacyNoticeShareDiagnostics =>
@@ -713,7 +758,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get privacyNoticeChangeLater =>
-      'هر وقت خواستی می‌تونی این انتخاب رو توی ترجیحات، بخش «عیب‌یابی و آزمایش‌ها»، عوض کنی.';
+      'هر وقت خواستی می‌تونی این انتخاب رو توی ترجیحات، بخش «حریم خصوصی»، عوض کنی.';
 
   @override
   String get privacyNoticeAds =>
@@ -744,6 +789,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get settingsShareDiagnostics => 'ارسال داده‌های عیب‌یابی';
+
+  @override
+  String get settingsShareDiagnosticsNote =>
+      'آمار استفاده و گزارش‌های خرابی، همراه با اسم ارائه‌دهنده اینترنتت، متد اتصال و کشور خروجی VPN.';
 
   @override
   String get adTapToLearnMore => 'برای اطلاعات بیشتر ضربه بزن';
@@ -1220,6 +1269,44 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
+  String get insightsDataUse => 'مصرف اینترنت';
+
+  @override
+  String get insightsDataUseApps => 'برنامه‌هات';
+
+  @override
+  String get insightsDataUseOwn => 'خود دیفیکس';
+
+  @override
+  String insightsDataUseAtLeast(String amount) {
+    return 'حداقل $amount';
+  }
+
+  @override
+  String insightsDataUseInfo(int days) {
+    return 'حجمی که برنامه‌هات توی $days روز گذشته از طریق دیفیکس دریافت و ارسال کردن. خود دیفیکس هم برای پیدا کردن اتصال و نگه داشتنش حجم مصرف می‌کنه. همه‌ش رو نمی‌تونه بشمره، واسه همین می‌گه «حداقل».';
+  }
+
+  @override
+  String get insightsLiveData => 'مصرف زنده';
+
+  @override
+  String insightsLiveDataInfo(int seconds) {
+    return 'اینکه برنامه‌هات توی $seconds ثانیه گذشته چقدر از طریق دیفیکس آپلود و دانلود کردن. تا وقتی وصلی، هر چند ثانیه به‌روز می‌شه.';
+  }
+
+  @override
+  String get insightsWeeklyUsage => 'مصرف هفتگی';
+
+  @override
+  String insightsWeeklyUsageInfo(int days) {
+    return 'اینکه برنامه‌هات توی هر کدوم از $days روز گذشته چقدر از طریق دیفیکس آپلود و دانلود کردن. روی هر روز بزن تا جمعش رو ببینی.';
+  }
+
+  @override
+  String get insightsPremiumOnly => 'فقط پریمیوم';
+
+  @override
   String get insightsTopProtocols => 'پروتکل‌های برتر';
 
   @override
@@ -1332,16 +1419,21 @@ class AppLocalizationsFa extends AppLocalizations {
       'دستیار دیفیکس جزو پریمیومه: جواب سریع از هوش مصنوعی‌مون، و هر وقت لازم شد تیکت به تیم پشتیبانی.';
 
   @override
-  String get assistantShareDetails => 'اطلاعات دستگاه رو بفرست';
+  String get assistantShareDetails => 'اطلاعات حساب و دستگاه رو بفرست';
+
+  @override
+  String get assistantShareDetailsNote =>
+      'وقتی از دستیار سؤال می‌پرسی، موجودی، سفارش‌ها، پرداخت‌ها، تیکت‌ها و مشخصات دستگاهت رو می‌بینه.';
 
   @override
   String get assistantHelpImprove => 'به بهتر شدن هوش مصنوعی کمک کن';
 
   @override
-  String get settingsAssistantSection => 'دستیار';
+  String get assistantHelpImproveNote =>
+      'گفتگوهای بی‌نام‌شده کمکمون می‌کنن دستیار رو بهتر کنیم.';
 
   @override
-  String get assistantSharingSettings => 'تنظیمات اشتراک‌گذاری';
+  String get settingsAssistantSection => 'دستیار';
 
   @override
   String get assistantAiShortNotice => 'جواب‌های هوش مصنوعی ممکنه اشتباه باشن!';
@@ -1458,7 +1550,18 @@ class AppLocalizationsFa extends AppLocalizations {
   String get configFeedbackDislike => 'خوب نیست';
 
   @override
+  String get settingsQualityChecks => 'بررسی خودکار';
+
+  @override
+  String get settingsQualityChecksNote =>
+      'یه کم حجم اضافه مصرف می‌کنه تا زودتر بفهمه اتصالت کند شده یا از کار افتاده، و کانفیگ بعدی رو بهت پیشنهاد بده. روزی حداکثر چند مگابایت. روی دیتای موبایل خودش خاموش می‌شه.';
+
+  @override
   String get settingsConfigFeedback => 'بازخورد اتصال';
+
+  @override
+  String get settingsConfigFeedbackNote =>
+      'کمی بعد از وصل شدن می‌پرسه کیفیت اتصالت چطوره.';
 
   @override
   String get slowConnectionOffer =>
