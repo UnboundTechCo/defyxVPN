@@ -648,6 +648,36 @@
     "description": "Sync menu - import configuration file option"
   },
 
+  "configImportDone": "Your config is in the list now.",
+  "@configImportDone": {
+    "description": "Toast after importing a config file: its configs are listed under the connection methods"
+  },
+
+  "configImportEmpty": "This file has no active config, only the built-in methods.",
+  "@configImportEmpty": {
+    "description": "Toast after importing a config file that holds no config, or only expired ones"
+  },
+
+  "configImportFailed": "This file can't be opened. Download it again and retry.",
+  "@configImportFailed": {
+    "description": "Toast when an imported config file is damaged or is not a Defyx file"
+  },
+
+  "importedConfigsNotice": "This list has configs from a file you imported.",
+  "@importedConfigsNotice": {
+    "description": "Under the connection methods, while some of them come from an imported file"
+  },
+
+  "importedConfigsRemove": "REMOVE",
+  "@importedConfigsRemove": {
+    "description": "Button next to importedConfigsNotice: removes the imported configs"
+  },
+
+  "importedConfigsRemoveQuestion": "Remove the imported configs? To use them again, you need the file.",
+  "@importedConfigsRemoveQuestion": {
+    "description": "Asks before the imported configs are removed"
+  },
+
   "synchronization": "Synchronization",
   "@synchronization": {
     "description": "Sync menu label"

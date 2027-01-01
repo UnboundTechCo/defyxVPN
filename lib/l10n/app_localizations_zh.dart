@@ -404,6 +404,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importConfig => '导入配置';
 
   @override
+  String get configImportDone => '您的配置已添加到列表。';
+
+  @override
+  String get configImportEmpty => '此文件中没有可用的配置，只有内置方法。';
+
+  @override
+  String get configImportFailed => '无法打开此文件。请重新下载后再试。';
+
+  @override
+  String get importedConfigsNotice => '此列表包含您从文件导入的配置。';
+
+  @override
+  String get importedConfigsRemove => '删除';
+
+  @override
+  String get importedConfigsRemoveQuestion => '要删除导入的配置吗？再次使用时需要该文件。';
+
+  @override
   String get synchronization => '同步';
 
   @override

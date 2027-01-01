@@ -121,6 +121,15 @@ A list the user never sorted (the built-in methods, or the countries of one plan
 
 This happens between connections, never during one. Dragging a row makes the list the user's (`builtInSorted`, `sortedPlans`), and so does switching a country on or off. The app then leaves the list alone until **Reset**, which puts every list back in the order above.
 
+Every change to the saved flowline goes through `SavedFlowline`, one after the other, so a fetch under way can't undo an import.
+
+**Import Config** (`importConfigFile`, in the sync menu under the methods; not on a TV, which has no app to pick files with) opens a `.dfx` file. The core checks and opens it. The Premium, Market and reward methods in it are saved with the mark `imported` (`imported_methods.dart`), next to the account's own:
+
+- They stay through every later update, sign-in, purchase and sign-out, until they expire or the user taps *Remove* in the note under the list (`ImportedConfigsNotice`). Updates never pause for them.
+- When the account gets the same config itself, its copy takes the imported one's place.
+- An imported Premium method shows its description, not its usage and server jump: the server gives those only to the account that bought it.
+- The file's built-in methods are replaced by the server's with the update that follows the import.
+
 ### Screen readers
 
 Blind users hear the app through VoiceOver (iPhone, Mac) or TalkBack (Android). What they hear is the semantics tree, and these rules keep it useful:

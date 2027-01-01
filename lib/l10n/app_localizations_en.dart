@@ -414,6 +414,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importConfig => 'Import Config';
 
   @override
+  String get configImportDone => 'Your config is in the list now.';
+
+  @override
+  String get configImportEmpty =>
+      'This file has no active config, only the built-in methods.';
+
+  @override
+  String get configImportFailed =>
+      'This file can\'t be opened. Download it again and retry.';
+
+  @override
+  String get importedConfigsNotice =>
+      'This list has configs from a file you imported.';
+
+  @override
+  String get importedConfigsRemove => 'REMOVE';
+
+  @override
+  String get importedConfigsRemoveQuestion =>
+      'Remove the imported configs? To use them again, you need the file.';
+
+  @override
   String get synchronization => 'Synchronization';
 
   @override

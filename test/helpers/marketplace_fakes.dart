@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:defyx_vpn/features/connection_methods/domain/flowline_import.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/flowline_service_interface.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/flowline_settings.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
@@ -102,7 +103,6 @@ class FakeMarketplaceFlowlineService implements IFlowlineService {
   @override
   Future<void> saveFlowline({
     required bool offlineMode,
-    String? flowLine,
     bool forceUpdate = false,
   }) async {
     saves.add((offlineMode: offlineMode, forceUpdate: forceUpdate));
@@ -128,6 +128,13 @@ class FakeMarketplaceFlowlineService implements IFlowlineService {
 
   @override
   Future<void> dropAccountMethods() async {}
+
+  @override
+  Future<FlowlineImport> importFile(String content) async =>
+      FlowlineImport.unreadable;
+
+  @override
+  Future<void> removeImported() async {}
 }
 
 class FakePremiumApiNotifier extends PremiumApiServiceNotifier {

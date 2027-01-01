@@ -414,6 +414,28 @@ class AppLocalizationsRu extends AppLocalizations {
   String get importConfig => 'Импорт конфигурации';
 
   @override
+  String get configImportDone => 'Конфигурация добавлена в список.';
+
+  @override
+  String get configImportEmpty =>
+      'В этом файле нет активной конфигурации, только встроенные методы.';
+
+  @override
+  String get configImportFailed =>
+      'Не удалось открыть файл. Скачайте его ещё раз и повторите.';
+
+  @override
+  String get importedConfigsNotice =>
+      'В этом списке есть конфигурации из импортированного вами файла.';
+
+  @override
+  String get importedConfigsRemove => 'УДАЛИТЬ';
+
+  @override
+  String get importedConfigsRemoveQuestion =>
+      'Удалить импортированные конфигурации? Чтобы снова ими пользоваться, понадобится файл.';
+
+  @override
   String get synchronization => 'Синхронизация';
 
   @override

@@ -1,20 +1,17 @@
-import 'dart:convert';
 import 'package:defyx_vpn/core/logging/app_log.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/flowline_import.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/flowline_service_interface.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/flowline_settings.dart';
 import 'package:defyx_vpn/features/connection_methods/application/account_methods_filter.dart';
-import 'package:defyx_vpn/features/connection_methods/application/account_methods_policy.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_loading.dart';
-import 'package:defyx_vpn/core/storage/secure_storage/changed_only_storage.dart';
-import 'package:defyx_vpn/features/connection_methods/application/flowline_saver.dart';
+import 'package:defyx_vpn/features/connection_methods/application/imported_methods.dart';
+import 'package:defyx_vpn/features/connection_methods/application/saved_flowline.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_settings_reader.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_interface.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ports.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
-import 'package:defyx_vpn/features/connection_methods/application/flow_line_provider.dart';
-import 'package:defyx_vpn/core/telemetry/crash/desktop_error_logger.dart';
 import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -37,16 +34,17 @@ class FlowlineService implements IFlowlineService {
   static final _updateFlowlinePerios =
       int.parse(dotenv.env['UPDATE_FLOWLINE_PERIOD'] ?? "60") * 1000;
 
-  late final _saver = FlowlineSaver(
-    ChangedOnlyStorage(_secureStorage),
+  late final _saved = SavedFlowline(
+    _secureStorage,
     onSettingsSaved: () {
       // The premium API's base URL can come from the flowline settings.
       _container.invalidate(premiumApiServiceProvider);
       _container.read(flowlineSettingsRevisionProvider.notifier).state++;
     },
+    onMethodsSaved: () => _container
+        .read(settingsProvider.notifier)
+        .updateSettingsBasedOnFlowLine(),
   );
-
-  late final _accountMethods = AccountMethodsPolicy(_secureStorage, _container);
 
   FlowlineService(this._secureStorage, this._container);
 
@@ -61,7 +59,10 @@ class FlowlineService implements IFlowlineService {
   Future<String> getCachedFlowLine() => _vpnBridge.getCachedFlowLine();
 
   @override
-  Future<void> dropAccountMethods() => _accountMethods.drop();
+  Future<void> dropAccountMethods() => _saved.dropAccountMethods();
+
+  @override
+  Future<void> removeImported() => _saved.removeImported();
 
   @override
   Future<String> decodeAndVerifyFlowline(String flowLine) =>
@@ -70,11 +71,9 @@ class FlowlineService implements IFlowlineService {
   @override
   Future<void> saveFlowline({
     required bool offlineMode,
-    String? flowLine,
     bool forceUpdate = false,
   }) async {
     final prefs = await SharedPreferences.getInstance();
-    final isImport = offlineMode && (flowLine?.isNotEmpty ?? false);
     final lastFlowlineUpdate = prefs.getInt(lastFlowlineUpdateKey) ?? 0;
     final shouldUpdate =
         (DateTime.now().millisecondsSinceEpoch - lastFlowlineUpdate) >
@@ -82,86 +81,42 @@ class FlowlineService implements IFlowlineService {
     if (!shouldUpdate && !offlineMode && !forceUpdate) {
       return;
     }
-    await _container
-        .read(flowlineLoadingProvider.notifier)
-        .track(() => _load(prefs, offlineMode, flowLine, isImport));
+    await _whileLoading(() => _load(prefs, offlineMode));
   }
 
-  Future<void> _load(
-    SharedPreferences prefs,
-    bool offlineMode,
-    String? flowLine,
-    bool isImport,
-  ) async {
-    final flowlineMode = _container.read(flowLineProvider).mode;
-
-    if (offlineMode) {
-      if (flowLine == null || flowLine.isEmpty) {
-        flowLine = await getCachedFlowLine();
-      } else {
-        // Pass to core for decoding and verification
-        final verifiedFlowLine = await decodeAndVerifyFlowline(flowLine);
-        if (verifiedFlowLine.isEmpty) {
-          AppLog.error('Flowline verification failed in core');
-          return;
-        }
-        _container.read(flowLineProvider.notifier).setMode("offline");
-        flowLine = verifiedFlowLine;
-      }
-    } else {
-      if (flowlineMode == "offline") {
-        flowLine = "";
-      } else {
-        flowLine = await getFlowline();
-      }
-    }
-
-    if (flowLine.isNotEmpty) {
-      try {
-        final decoded = json.decode(flowLine);
-
-        // A structurally-empty/placeholder blob (e.g. "{}") must never overwrite
-        // previously-saved good data (would corrupt flowLineKey with "null").
-        if (decoded is! Map || decoded['flowLine'] == null) {
-          AppLog.warning(
-            'Flowline payload has no flowLine data, skipping save',
-          );
-          return;
-        }
-
-        await _saver.savePayload(decoded);
-
-        // The cached flowline is the last one fetched, which can still hold
-        // the methods of an account that signed out while offline.
-        var methods = decoded['flowLine'];
-        if (!isImport &&
-            methods is List &&
-            await _accountMethods.keepsOut(prefs)) {
-          methods = withoutAccountMethods(methods);
-        }
-
-        await _saver.saveMethods(methods);
-        final settings = _container.read(settingsProvider.notifier);
-        await settings.updateSettingsBasedOnFlowLine();
-        if (!offlineMode) {
-          prefs.setInt(
-            lastFlowlineUpdateKey,
-            DateTime.now().millisecondsSinceEpoch,
-          );
-        }
-      } catch (e, stack) {
-        // Cached flowline may be from an incompatible older/newer schema; skip this write rather than crash startup.
-        AppLog.error('Failed to parse/save flowline: $e');
-        await DesktopErrorLogger().logError(
-          'FlowlineService.saveFlowline',
-          e,
-          stack,
-        );
-      }
-    } else {
+  Future<void> _load(SharedPreferences prefs, bool offlineMode) async {
+    final flowLine = offlineMode
+        ? await getCachedFlowLine()
+        : await getFlowline();
+    if (flowLine.isEmpty) {
       AppLog.warning('Flowline is empty, cannot save');
+      return;
+    }
+    final methods = await _saved.save(flowLine, fetched: !offlineMode);
+    if (methods != null && !offlineMode) {
+      await prefs.setInt(
+        lastFlowlineUpdateKey,
+        DateTime.now().millisecondsSinceEpoch,
+      );
     }
   }
+
+  @override
+  Future<FlowlineImport> importFile(String content) => _whileLoading(() async {
+    final flowLine = await decodeAndVerifyFlowline(content.trim());
+    final methods = flowLine.isEmpty
+        ? null
+        : await _saved.save(flowLine, fetched: false, isImport: true);
+    if (methods == null) return FlowlineImport.unreadable;
+
+    final now = DateTime.now();
+    return accountMethodsOf(methods).any((method) => !hasExpired(method, now))
+        ? FlowlineImport.configs
+        : FlowlineImport.noConfigs;
+  });
+
+  Future<T> _whileLoading<T>(Future<T> Function() load) =>
+      _container.read(flowlineLoadingProvider.notifier).track(load);
 
   @override
   Future<FlowlineSettings> getFlowlineSettings() async =>

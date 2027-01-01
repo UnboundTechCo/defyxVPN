@@ -19,6 +19,7 @@ abstract final class FlowlineItemFactory {
     String? seller,
     List<String> features = const [],
     String? expireAt,
+    bool isImported = false,
   }) {
     return SettingsItem(
       id: id ?? label + sortOrder.toString(),
@@ -38,6 +39,7 @@ abstract final class FlowlineItemFactory {
       seller: seller,
       features: features,
       expireAt: expireAt,
+      isImported: isImported,
     );
   }
 
@@ -77,6 +79,8 @@ abstract final class FlowlineItemFactory {
       ],
       // The backend already sends expire_at.
       expireAt: text('expireAt') ?? text('expire_at'),
+      // Set by the app itself (imported_methods.dart).
+      isImported: flow['imported'] == true,
     );
   }
 

@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/features/connection_methods/domain/flowline_import.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/flowline_service_interface.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/flowline_settings.dart';
 
@@ -6,11 +7,13 @@ class FakeFlowlineService implements IFlowlineService {
   final saves = <({bool offlineMode, bool forceUpdate})>[];
   int droppedAccountMethods = 0;
   bool failSaves = false;
+  FlowlineImport importOutcome = FlowlineImport.configs;
+  final imported = <String>[];
+  int removedImports = 0;
 
   @override
   Future<void> saveFlowline({
     required bool offlineMode,
-    String? flowLine,
     bool forceUpdate = false,
   }) async {
     saves.add((offlineMode: offlineMode, forceUpdate: forceUpdate));
@@ -19,6 +22,15 @@ class FakeFlowlineService implements IFlowlineService {
 
   @override
   Future<void> dropAccountMethods() async => droppedAccountMethods++;
+
+  @override
+  Future<FlowlineImport> importFile(String content) async {
+    imported.add(content);
+    return importOutcome;
+  }
+
+  @override
+  Future<void> removeImported() async => removedImports++;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

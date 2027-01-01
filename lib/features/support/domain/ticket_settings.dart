@@ -10,8 +10,8 @@ import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_log.dart';
 ///
 /// Says nothing about the person: apps, websites and addresses of split
 /// tunneling are only counted, and a method that isn't built in is named by
-/// its kind and country, never by its title or seller. With [importedMethods]
-/// the titles come from the user's own file, so none is named.
+/// its kind and country, never by its title or seller. [importedMethods]:
+/// whether any came from a file the user imported.
 String ticketSettingsText({
   required String language,
   required bool killSwitch,
@@ -27,7 +27,7 @@ String ticketSettingsText({
       if (!on.contains(item.id)) item,
   ];
   String named(List<SettingsItem> methods) =>
-      _named([for (final item in methods) _name(item, importedMethods)]);
+      _named([for (final item in methods) _name(item)]);
   return redactLog(
     [
       'Kill switch: ${_onOff(killSwitch)}',
@@ -35,7 +35,7 @@ String ticketSettingsText({
       'Split tunnel: ${splitTunnelInWords(splitTunnel)}',
       if (tried.isNotEmpty) 'Methods on, in order: ${named(tried)}',
       if (off.isNotEmpty) 'Built-in methods off: ${named(off)}',
-      if (importedMethods) 'Methods come from an imported file',
+      if (importedMethods) 'Some methods come from an imported file',
       'Language: $language',
     ].join('\n'),
   );
@@ -58,9 +58,9 @@ String _named(List<String> methods) {
   ].join(', ');
 }
 
-String _name(SettingsItem method, bool imported) {
+String _name(SettingsItem method) {
   final kind = switch (method.section) {
-    MethodSection.builtIn => imported ? 'Imported' : method.title,
+    MethodSection.builtIn => method.title,
     MethodSection.premium => 'Premium',
     MethodSection.market => 'Market',
     MethodSection.rewards => 'Reward',

@@ -876,6 +876,42 @@ abstract class AppLocalizations {
   /// **'Import Config'**
   String get importConfig;
 
+  /// Toast after importing a config file: its configs are listed under the connection methods
+  ///
+  /// In en, this message translates to:
+  /// **'Your config is in the list now.'**
+  String get configImportDone;
+
+  /// Toast after importing a config file that holds no config, or only expired ones
+  ///
+  /// In en, this message translates to:
+  /// **'This file has no active config, only the built-in methods.'**
+  String get configImportEmpty;
+
+  /// Toast when an imported config file is damaged or is not a Defyx file
+  ///
+  /// In en, this message translates to:
+  /// **'This file can\'t be opened. Download it again and retry.'**
+  String get configImportFailed;
+
+  /// Under the connection methods, while some of them come from an imported file
+  ///
+  /// In en, this message translates to:
+  /// **'This list has configs from a file you imported.'**
+  String get importedConfigsNotice;
+
+  /// Button next to importedConfigsNotice: removes the imported configs
+  ///
+  /// In en, this message translates to:
+  /// **'REMOVE'**
+  String get importedConfigsRemove;
+
+  /// Asks before the imported configs are removed
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the imported configs? To use them again, you need the file.'**
+  String get importedConfigsRemoveQuestion;
+
   /// Sync menu label
   ///
   /// In en, this message translates to:
