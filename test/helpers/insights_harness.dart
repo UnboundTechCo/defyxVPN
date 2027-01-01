@@ -2,8 +2,11 @@ import 'package:defyx_vpn/app/app_frame.dart';
 import 'package:defyx_vpn/core/navigation/app_routes.dart';
 import 'package:defyx_vpn/features/home/application/main_screen_provider.dart';
 import 'package:defyx_vpn/features/insights/application/insights_provider.dart';
+import 'package:defyx_vpn/features/insights/application/live_data_provider.dart';
 import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
+import 'package:defyx_vpn/features/insights/domain/live_data.dart';
 import 'package:defyx_vpn/features/insights/presentation/insights_screen.dart';
+import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/security_report_provider.dart';
 import 'package:defyx_vpn/features/vpn/domain/security_report.dart';
@@ -28,16 +31,30 @@ class _FixedConnection extends ConnectionStateNotifier {
   ConnectionState build() => ConnectionState(status: status);
 }
 
+class _FixedLive extends LiveDataNotifier {
+  _FixedLive(this.live);
+
+  final LiveData live;
+
+  @override
+  LiveData build() => live;
+}
+
 /// The screen's providers, fixed: [status], [summary], at home in Iran
 /// and leaving from Germany, with the core's [report], its last word, or
-/// asking [reportPort] for it as the app does.
+/// asking [reportPort] for it as the app does. [premium] is null while the
+/// app doesn't know yet.
 List<Override> insightsOverrides(
   ConnectionStatus status,
   InsightsSummary summary, {
   bool history = true,
   SecurityReport report = SecurityReport.unmeasured,
   SecurityReportPort? reportPort,
+  bool? premium = true,
+  LiveData live = const LiveData(),
 }) => [
+  liveDataProvider.overrideWith(() => _FixedLive(live)),
+  premiumStatusProvider.overrideWithValue(premium),
   if (reportPort != null)
     securityReportPortProvider.overrideWithValue(reportPort)
   else ...[
@@ -64,6 +81,8 @@ Future<void> pumpInsights(
   bool history = true,
   SecurityReport report = SecurityReport.unmeasured,
   SecurityReportPort? reportPort,
+  bool? premium = true,
+  LiveData live = const LiveData(),
   List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = size;
@@ -84,6 +103,10 @@ Future<void> pumpInsights(
         path: DefyxVPNRoutes.main.route,
         builder: (_, _) => const Text('home'),
       ),
+      GoRoute(
+        path: DefyxVPNRoutes.premium.route,
+        builder: (_, _) => const Text('premium page'),
+      ),
     ],
   );
   await tester.pumpWidget(
@@ -95,6 +118,8 @@ Future<void> pumpInsights(
           history: history,
           report: report,
           reportPort: reportPort,
+          premium: premium,
+          live: live,
         ),
         ...overrides,
       ],

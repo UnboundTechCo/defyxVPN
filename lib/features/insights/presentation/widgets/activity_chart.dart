@@ -2,12 +2,12 @@ import 'dart:math' as math;
 
 import 'package:defyx_vpn/features/insights/domain/insights_summary.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/activity_bar.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/chart_date.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/chart_tooltip.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_style.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:intl/intl.dart' show DateFormat;
 
 /// Time protected on each day, oldest left. The bars grow in when it
 /// opens; tapping a day selects it and moves the pill with its time there.
@@ -107,14 +107,8 @@ class _ActivityChartState extends State<ActivityChart> {
   ) {
     final l10n = AppLocalizations.of(context);
     final day = widget.summary.days[i];
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    String format(String pattern, String fallback) {
-      try {
-        return DateFormat(pattern, locale).format(day);
-      } catch (_) {
-        return fallback;
-      }
-    }
+    String format(String pattern, String fallback) =>
+        chartDate(context, day, pattern, fallback);
 
     final time = InsightsStyle.duration(l10n, widget.summary.daily[i]);
     return ActivityBar(

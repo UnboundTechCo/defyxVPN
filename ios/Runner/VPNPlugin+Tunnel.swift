@@ -97,6 +97,13 @@ extension VpnPlugin {
         }
     }
 
+    /// What the kept runs have only once a minute, straight from the tunnel.
+    func getLiveDataUse(_ result: @escaping FlutterResult) {
+        VpnService.shared.sendTunnelMessage(["command": "GET_DATA_USE"]) { response in
+            DispatchQueue.main.async { result(response) }
+        }
+    }
+
     func isTunnelRunning(_ result: @escaping FlutterResult) {
         result(getIsTunnelRunning())
     }

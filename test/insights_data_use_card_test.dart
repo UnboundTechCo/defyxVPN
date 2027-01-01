@@ -14,6 +14,9 @@ import 'helpers/insights_harness.dart';
 void main() {
   final now = DateTime.now();
   final card = find.byType(DataUseCard);
+  // The weekly usage has today's amount too.
+  Finder inCard(String text) =>
+      find.descendant(of: card, matching: find.text(text));
 
   Future<void> show(
     WidgetTester tester,
@@ -38,7 +41,7 @@ void main() {
     await show(tester, 2400000000, own: 3200000);
     expect(find.text('DATA USE'), findsOneWidget);
     expect(find.text('Your apps'), findsOneWidget);
-    expect(find.text('2.4 GB'), findsOneWidget);
+    expect(inCard('2.4 GB'), findsOneWidget);
     expect(find.text('Defyx itself'), findsOneWidget);
     expect(find.text('at least 3.2 MB'), findsOneWidget);
   });
@@ -47,7 +50,7 @@ void main() {
     tester,
   ) async {
     await show(tester, 860000000);
-    expect(find.text('860 MB'), findsOneWidget);
+    expect(inCard('860 MB'), findsOneWidget);
     expect(find.text('Defyx itself'), findsNothing);
   });
 
@@ -61,6 +64,7 @@ void main() {
 
   testWidgets('a tap says what it means', (tester) async {
     await show(tester, 860000000);
+    await tester.ensureVisible(find.text('DATA USE'));
     await tester.tap(find.text('DATA USE'));
     await tester.pumpAndSettle();
     expect(find.textContaining('in the last 14 days'), findsOneWidget);
@@ -70,7 +74,7 @@ void main() {
     await show(tester, 2400000000, own: 3200000, language: 'fa');
     expect(find.text('حداقل 3.2 مگ'), findsOneWidget);
     final name = tester.getRect(find.text('برنامه‌هات'));
-    final amount = tester.getRect(find.text('2.4 گیگ'));
+    final amount = tester.getRect(inCard('2.4 گیگ'));
     expect(amount.right, lessThan(name.left));
   });
 

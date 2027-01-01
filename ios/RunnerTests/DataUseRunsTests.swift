@@ -50,6 +50,29 @@ class DataUseRunsTests: XCTestCase {
       UserDefaults(suiteName: group)?.stringArray(forKey: "data_use"), [run(7, 3, until: 9)])
   }
 
+  // The app isn't opened for two days while the VPN stays on: each day keeps
+  // what went through on it, and the app reads each of the past ones once.
+  func testARunOverMidnightKeepsWhatEachDayEndedWith() {
+    let day = 86_400_000
+    let noon = Int(Calendar.current.startOfDay(for: Date()).timeIntervalSince1970) * 1000 + day / 2
+    keep(since: 1, down: 10, at: noon - 1)
+    keep(since: 1, down: 20, at: noon)
+    keep(since: 1, down: 50, at: noon + day)
+    keep(since: 1, down: 60, at: noon + 2 * day)
+    let today = run(1, 60, until: noon + 2 * day)
+    XCTAssertEqual(
+      runs.read(),
+      "[\(run(1, 20, until: noon)),\(run(1, 50, until: noon + day)),\(today)]")
+    XCTAssertEqual(runs.read(), "[\(today)]")
+
+    // The run's own end is still told, though its days were read before.
+    keep(since: 1, down: 70, at: noon + 2 * day + 1)
+    keep(since: 9, down: 1, at: noon + 2 * day + 2)
+    XCTAssertEqual(
+      runs.read(),
+      "[\(run(1, 70, until: noon + 2 * day + 1)),\(run(9, 1, until: noon + 2 * day + 2))]")
+  }
+
   // A run is told by its start alone, so a clock that was set back loses none.
   func testAnEarlierStartIsAnotherRun() {
     keep(since: 7, down: 2, at: 8)

@@ -19,6 +19,9 @@ class _Port implements DataUsePort {
   Future<List<DataUse>> getDataUse() async => [
     DataUse(since: 1, appsDown: 10 * ++asked),
   ];
+
+  @override
+  Future<DataUse?> getLiveDataUse() async => null;
 }
 
 class _Connection extends ConnectionStateNotifier {

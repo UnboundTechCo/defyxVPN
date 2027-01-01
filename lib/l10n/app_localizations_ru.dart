@@ -1319,6 +1319,25 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get insightsLiveData => 'Трафик сейчас';
+
+  @override
+  String insightsLiveDataInfo(int seconds) {
+    return 'Сколько ваши приложения отправили и получили через Defyx за последние $seconds секунд. Пока вы подключены, обновляется каждые несколько секунд.';
+  }
+
+  @override
+  String get insightsWeeklyUsage => 'Трафик за неделю';
+
+  @override
+  String insightsWeeklyUsageInfo(int days) {
+    return 'Сколько ваши приложения отправили и получили через Defyx в каждый из последних $days дней. Нажмите на день, чтобы увидеть сумму.';
+  }
+
+  @override
+  String get insightsPremiumOnly => 'Только Премиум';
+
+  @override
   String get insightsTopProtocols => 'Топ протоколов';
 
   @override

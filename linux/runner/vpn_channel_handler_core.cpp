@@ -24,7 +24,7 @@ bool VPNChannelHandler::TellCore(FlMethodCall *method_call)
         FinishWithBool(method_call, defyx_core::RateConnection(good));
         return true;
     }
-    if (strcmp(method, "getDataUse") == 0)
+    if (strcmp(method, "getDataUse") == 0 || strcmp(method, "getLiveDataUse") == 0)
     {
         FinishWithString(method_call, defyx_core::GetDataUse());
         return true;

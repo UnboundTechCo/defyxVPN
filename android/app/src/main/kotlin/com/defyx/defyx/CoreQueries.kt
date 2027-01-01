@@ -26,6 +26,7 @@ internal object CoreQueries {
             // JSON booleans, each null when the core didn't measure it.
             "getSecurityReport" -> answer(result, UNMEASURED_REPORT) { Android.securityReport() }
             "getDataUse" -> answer(result, "") { DataUse.tell(context) }
+            "getLiveDataUse" -> answer(result, "") { DataUse.count().orEmpty() }
             "rateConnection" -> {
                 val good = call.argument<String>("good") == "true"
                 answer(result, false) { CoreRating.rate(good) }

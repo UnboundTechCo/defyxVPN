@@ -12,6 +12,7 @@ add_executable(${BINARY_NAME} WIN32
   "flutter_window_view.cpp"
   "dxcore_bridge.cpp"
   "dxcore_gateway.cpp"
+  "core_cache_folder.cpp"
   "core_moves.cpp"
   "registry_manager.cpp"
   "vpn_channel_handler.cpp"

@@ -34,7 +34,7 @@ final class TunnelCommands {
         case "MEASURE_PING", "GET_FLOW_LINE", "GET_CACHED_FLOW_LINE", "DECODE_VERIFY_FLOWLINE",
             "SET_ASN_NAME":
             lookups.async { reply(Self.lookupReply(command, dict)) }
-        case "GET_FLAG", "GET_SECURITY_REPORT":
+        case "GET_FLAG", "GET_SECURITY_REPORT", "GET_DATA_USE":
             CoreReplies.reply(to: command) { reply($0) }
         default:
             os_log("⚠️ Unknown command received.")

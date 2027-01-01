@@ -1,5 +1,3 @@
-import 'dart:math' show max;
-
 import 'package:defyx_vpn/features/insights/domain/day_usage.dart';
 import 'package:defyx_vpn/features/vpn/domain/data_use.dart';
 
@@ -38,21 +36,35 @@ class InsightsHistory {
 
   /// Adds what the core's [runs] carried beyond [counted], their sums that
   /// are in here already: of an ended run on the day it ended, of the running
-  /// one on [now]'s.
+  /// one on [now]'s. A run may be there several times, with its sums at the
+  /// end of each day it went on for.
   InsightsHistory addData(
     List<DataUse> runs, {
     required List<DataUse> counted,
     required DateTime now,
   }) {
     var history = this;
+    final most = <int, DataUse>{};
+    // What [run] has more than any of its sums before.
+    DayUsage growth(DataUse run) {
+      final before = most[run.since] ?? DataUse(since: run.since);
+      final now = most[run.since] = before.atLeast(run);
+      return DayUsage(
+        day: '',
+        appsDown: now.appsDown - before.appsDown,
+        appsUp: now.appsUp - before.appsUp,
+        ownBytes: (now.ownDown ?? 0) - (before.ownDown ?? 0),
+      );
+    }
+
+    counted.forEach(growth);
     for (final run in runs) {
-      final before = counted.where((c) => c.since == run.since).firstOrNull;
-      final apps = max(0, run.apps - (before?.apps ?? 0));
-      final own = max(0, (run.ownDown ?? 0) - (before?.ownDown ?? 0));
-      if (apps + own == 0) continue;
+      final more = growth(run);
+      if (more.appsBytes + more.ownBytes == 0) continue;
       history = history._updateDay(
         run.until ?? now,
-        (d) => d.addData(apps: apps, own: own),
+        (d) =>
+            d.addData(down: more.appsDown, up: more.appsUp, own: more.ownBytes),
       );
     }
     return history;

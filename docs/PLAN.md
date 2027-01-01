@@ -113,6 +113,22 @@ The code for them is commented out in four places, *after fixing ads issue*. Nob
 | 14 native files are longer than 200 lines, the longest 840 | `MainActivity.kt`, `vpn_channel_handler.cpp`, `AppDelegate.swift` | Split one when you touch it |
 | A file that no build uses | `linux/runner/defyx_linux_plugin.cc` | Delete it |
 
+## Ideas
+
+Nothing is broken without these, and none is decided: the owner picks. The best first.
+
+### Insights
+
+Everything stays on the device, as the page promises. New parts need a design first.
+
+| Idea | What it takes | Done when |
+|---|---|---|
+| **Compare with last week:** "12 GB this week, 20% more than last week" | Small. Compare the last 7 whole days with the 7 before them, as today isn't over yet. That needs 15 days, and `InsightsHistory.keepDays` is 14. | the line is right, and missing while there aren't two whole weeks to compare |
+| **Warn before a data limit:** the user sets one for the month and hears at 80%, for people who pay per GB | Larger. A sum for the month beside the 14 days, and a notification that also comes while the app is closed, so the platforms' own code has to check it. | the warning comes once a month, with the app closed too |
+| **A longer history for Premium:** 30 or 90 days | Medium. Keep more days, a chart that holds them, and a decision on what happens to them when Premium ends. `insightsPrivacyNote` says 14 days in all four languages. | Premium users see the longer time, and the note says the right number |
+| **Data for each connection method and country,** not only time | Medium. `DayUsage` keeps seconds for each, and the data only as one sum for the day. Each run's data has to be stored with its method and country. | the top lists can show GB, and they add up to the day's data |
+| **Weekly usage on the Premium page:** who taps the lock sees there what they would get | Small. One more entry in `premium_landing_content.dart`, in all four languages. | the page names it |
+
 ## Other plans
 
 - Finished, kept for the record: [Insights](INSIGHTS_PREMIUM_REDESIGN_PLAN.md), [support chat](SUPPORT_CHAT_PLAN.md), [refactoring](refactoring/REFACTORING_PLAN.md)

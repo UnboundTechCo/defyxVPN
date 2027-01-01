@@ -36,7 +36,7 @@ internal object DataUse {
     fun tell(context: Context): String {
         val running = count() ?: return ""
         follow(context)
-        return runs.tell(running).also { keep() }
+        return runs.tell(running, System.currentTimeMillis()).also { keep() }
     }
 
     @Synchronized
@@ -66,5 +66,6 @@ internal object DataUse {
         prefs?.edit()?.putString(KEY, lines.joinToString("\n"))?.apply()
     }
 
-    private fun count(): String? = (dataUse?.invoke(null) as? String)?.takeIf { it.isNotEmpty() }
+    /** The running sums as the core has them now, null when it doesn't count. */
+    fun count(): String? = (dataUse?.invoke(null) as? String)?.takeIf { it.isNotEmpty() }
 }
