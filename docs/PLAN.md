@@ -70,7 +70,7 @@ After connecting, the app asks *How was your connection quality?* and hands the 
 
 - **Where:** `lib/features/settings/presentation/widgets/connection_methods/config_file_import.dart`, `importFile` in `lib/features/connection_methods/application/flowline_service.dart`.
 - **Fix:** Once the files carry the bought config as a connection method, import one on a phone and on a computer.
-- **Done when:** the config shows in the list, connects, and is still there after *Update Methods* and after signing in and out.
+- **Done when:** the config shows in the list, connects, and is still there after *Update Methods* and after signing in and out. The device shows in the owner's device list, and removing it there takes the config away at the next connect.
 
 ### Some error messages are always English
 

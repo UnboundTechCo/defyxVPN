@@ -22,7 +22,7 @@ class AccountMethodsPolicy {
     required bool fetched,
     List<Map<String, dynamic>> added = const [],
   }) async {
-    final saved = await _saved();
+    final saved = await savedMethods();
     final List<dynamic> methods;
     if (!await _signedIn()) {
       methods = withoutAccountMethods(loaded);
@@ -44,7 +44,7 @@ class AccountMethodsPolicy {
   /// The saved methods once nobody is signed in any more, or null when
   /// nothing changes.
   Future<List<dynamic>?> signedOutMethods() async {
-    final saved = await _saved();
+    final saved = await savedMethods();
     if (saved == null || await _signedIn()) return null;
     final kept = [
       for (final method in saved)
@@ -55,19 +55,13 @@ class AccountMethodsPolicy {
     return kept.length == saved.length ? null : kept;
   }
 
-  /// The saved methods without those from imported files, or null when none
-  /// are saved.
-  Future<List<dynamic>?> methodsWithoutImports() async {
-    final saved = await _saved();
-    return saved == null ? null : withoutImportedMethods(saved);
-  }
-
   /// Reads the token as it is: asking for a fresh one can sign out, and
   /// signing out waits for the save this is a part of.
   Future<bool> _signedIn() async =>
       (await _storage.read(premiumTokenKey) ?? '').isNotEmpty;
 
-  Future<List<dynamic>?> _saved() async {
+  /// The methods as saved, or null when none are.
+  Future<List<dynamic>?> savedMethods() async {
     final saved = await _storage.read(flowLineKey);
     if (saved == null || saved.isEmpty) return null;
     try {

@@ -55,6 +55,7 @@ class FlowlineRig {
   static Future<FlowlineRig> start({
     bool signedIn = false,
     List<Map<String, dynamic>>? saved,
+    List<Override> overrides = const [],
   }) async {
     final rig = FlowlineRig._();
     SharedPreferences.setMockInitialValues({});
@@ -69,7 +70,10 @@ class FlowlineRig {
     addTearDown(() => messenger.setMockMethodCallHandler(_core, null));
 
     rig.container = ProviderContainer(
-      overrides: [secureStorageProvider.overrideWithValue(rig.storage)],
+      overrides: [
+        secureStorageProvider.overrideWithValue(rig.storage),
+        ...overrides,
+      ],
     );
     addTearDown(rig.container.dispose);
     await rig.container.read(authProvider.future);

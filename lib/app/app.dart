@@ -23,6 +23,7 @@ import 'package:defyx_vpn/core/platform/animation_service.dart';
 import 'package:defyx_vpn/core/platform/alert_service.dart';
 import 'package:defyx_vpn/app/bootstrap/channel_invite_trigger.dart';
 import 'package:defyx_vpn/app/bootstrap/crash_context.dart';
+import 'package:defyx_vpn/app/bootstrap/imported_device_trigger.dart';
 import 'package:defyx_vpn/app/bootstrap/usage_count_trigger.dart';
 import 'package:defyx_vpn/app/shell/vpn_notice_texts.dart';
 import 'package:defyx_vpn/app/shell/vpn_tile.dart';
@@ -67,6 +68,8 @@ class _AppState extends ConsumerState<App> {
     CrashContext.attach(ref);
     // The anonymous once-a-day user count, on connect.
     UsageCountTrigger.attach(ref);
+    // A device with an imported config counts among its owner's devices.
+    ImportedDeviceTrigger.attach(ref);
     // The one invitation to our Telegram channel, after the first connect.
     ChannelInviteTrigger.attach(ref);
     // Each connection, kept on the device for the Insights screen.

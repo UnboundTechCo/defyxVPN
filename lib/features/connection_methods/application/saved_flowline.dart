@@ -62,11 +62,17 @@ class SavedFlowline {
     if (kept != null) await _saveMethods(kept);
   });
 
-  /// Removes every method that came from an imported file.
-  Future<void> removeImported() => _inTurn('removeImported', () async {
-    final kept = await _policy.methodsWithoutImports();
-    if (kept != null) await _saveMethods(kept);
+  /// Saves the methods as [change] makes them; [name] is for the log.
+  Future<void> change(
+    String name,
+    List<dynamic> Function(List<dynamic> saved) change,
+  ) => _inTurn(name, () async {
+    final saved = await _policy.savedMethods();
+    if (saved != null) await _saveMethods(change(saved));
   });
+
+  Future<List<dynamic>> methods() async =>
+      await _inTurn('methods', _policy.savedMethods) ?? const [];
 
   Future<void> _saveMethods(List<dynamic> methods) async {
     await _saver.saveMethods(methods);

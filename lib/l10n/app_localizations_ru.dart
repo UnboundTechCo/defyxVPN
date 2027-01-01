@@ -426,10 +426,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get importedConfigsNotice =>
-      'В этом списке есть конфигурации из импортированного вами файла.';
+      'Вы импортировали конфигурации из файла. Когда вы ими пользуетесь, владелец видит это устройство в своём списке.';
 
   @override
   String get importedConfigsRemove => 'УДАЛИТЬ';
+
+  @override
+  String get importedConfigsDeviceLimit =>
+      'Этот тариф уже используется на максимальном числе устройств, поэтому его конфигурации удалены из вашего списка.';
+
+  @override
+  String get importedConfigsDeviceRemoved =>
+      'Владелец этих конфигураций удалил ваше устройство, поэтому они удалены из вашего списка.';
 
   @override
   String get importedConfigsRemoveQuestion =>

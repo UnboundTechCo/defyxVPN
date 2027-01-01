@@ -426,10 +426,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importedConfigsNotice =>
-      'This list has configs from a file you imported.';
+      'You imported configs from a file. When you use them, their owner sees this device in their list.';
 
   @override
   String get importedConfigsRemove => 'REMOVE';
+
+  @override
+  String get importedConfigsDeviceLimit =>
+      'This plan is already used on as many devices as it allows, so its configs were removed from your list.';
+
+  @override
+  String get importedConfigsDeviceRemoved =>
+      'The owner of these configs removed your device, so they were removed from your list.';
 
   @override
   String get importedConfigsRemoveQuestion =>

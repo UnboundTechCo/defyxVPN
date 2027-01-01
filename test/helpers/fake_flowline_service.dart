@@ -1,6 +1,7 @@
 import 'package:defyx_vpn/features/connection_methods/domain/flowline_import.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/flowline_service_interface.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/flowline_settings.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/imported_plan.dart';
 
 /// Records what the VPN asks of the flowline service; never reaches a server.
 class FakeFlowlineService implements IFlowlineService {
@@ -30,7 +31,10 @@ class FakeFlowlineService implements IFlowlineService {
   }
 
   @override
-  Future<void> removeImported() async => removedImports++;
+  Future<void> removeImported({String? planId}) async => removedImports++;
+
+  @override
+  Future<ImportedPlan?> importedPlan(String method) async => null;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

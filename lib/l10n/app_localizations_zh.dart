@@ -413,10 +413,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get configImportFailed => '无法打开此文件。请重新下载后再试。';
 
   @override
-  String get importedConfigsNotice => '此列表包含您从文件导入的配置。';
+  String get importedConfigsNotice => '您从文件导入了配置。使用时，其所有者会在设备列表中看到此设备。';
 
   @override
   String get importedConfigsRemove => '删除';
+
+  @override
+  String get importedConfigsDeviceLimit => '此套餐使用的设备数已达上限，因此其配置已从您的列表中移除。';
+
+  @override
+  String get importedConfigsDeviceRemoved => '这些配置的所有者移除了您的设备，因此它们已从您的列表中移除。';
 
   @override
   String get importedConfigsRemoveQuestion => '要删除导入的配置吗？再次使用时需要该文件。';

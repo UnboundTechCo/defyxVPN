@@ -427,10 +427,18 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get importedConfigsNotice =>
-      'این لیست کانفیگ‌هایی داره که از فایل وارد کردی.';
+      'از یه فایل کانفیگ وارد کردی. وقتی ازشون استفاده کنی، صاحبشون این دستگاه رو توی لیستش می‌بینه.';
 
   @override
   String get importedConfigsRemove => 'حذف';
+
+  @override
+  String get importedConfigsDeviceLimit =>
+      'این اشتراک روی همه‌ی دستگاه‌هایی که اجازه داره استفاده میشه، برای همین کانفیگ‌هاش از لیستت حذف شد.';
+
+  @override
+  String get importedConfigsDeviceRemoved =>
+      'صاحب این کانفیگ‌ها دستگاهت رو حذف کرده، برای همین از لیستت حذف شدن.';
 
   @override
   String get importedConfigsRemoveQuestion =>

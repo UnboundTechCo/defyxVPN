@@ -897,7 +897,7 @@ abstract class AppLocalizations {
   /// Under the connection methods, while some of them come from an imported file
   ///
   /// In en, this message translates to:
-  /// **'This list has configs from a file you imported.'**
+  /// **'You imported configs from a file. When you use them, their owner sees this device in their list.'**
   String get importedConfigsNotice;
 
   /// Button next to importedConfigsNotice: removes the imported configs
@@ -905,6 +905,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'REMOVE'**
   String get importedConfigsRemove;
+
+  /// Toast after connecting with an imported config whose plan is on as many devices as it allows
+  ///
+  /// In en, this message translates to:
+  /// **'This plan is already used on as many devices as it allows, so its configs were removed from your list.'**
+  String get importedConfigsDeviceLimit;
+
+  /// Toast after connecting with an imported config whose owner removed this device from their device list
+  ///
+  /// In en, this message translates to:
+  /// **'The owner of these configs removed your device, so they were removed from your list.'**
+  String get importedConfigsDeviceRemoved;
 
   /// Asks before the imported configs are removed
   ///

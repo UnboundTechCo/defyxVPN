@@ -2,9 +2,11 @@ import 'package:defyx_vpn/core/logging/app_log.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/flowline_import.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/flowline_service_interface.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/flowline_settings.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/imported_plan.dart';
 import 'package:defyx_vpn/features/connection_methods/application/account_methods_filter.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_loading.dart';
 import 'package:defyx_vpn/features/connection_methods/application/imported_methods.dart';
+import 'package:defyx_vpn/features/connection_methods/application/imported_plan_methods.dart';
 import 'package:defyx_vpn/features/connection_methods/application/saved_flowline.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_settings_reader.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage.dart';
@@ -62,7 +64,22 @@ class FlowlineService implements IFlowlineService {
   Future<void> dropAccountMethods() => _saved.dropAccountMethods();
 
   @override
-  Future<void> removeImported() => _saved.removeImported();
+  Future<void> removeImported({String? planId}) => _saved.change(
+    'removeImported',
+    (saved) => planId == null
+        ? withoutImportedMethods(saved)
+        : withoutImportedPlan(saved, planId),
+  );
+
+  @override
+  Future<ImportedPlan?> importedPlan(String method) async =>
+      importedPlanOf(await _saved.methods(), method);
+
+  @override
+  Future<void> countedAs(String planId, int deviceId) => _saved.change(
+    'countedAs',
+    (saved) => withImportedDevice(saved, planId, deviceId),
+  );
 
   @override
   Future<String> decodeAndVerifyFlowline(String flowLine) =>

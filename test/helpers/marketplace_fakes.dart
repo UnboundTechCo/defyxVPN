@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:defyx_vpn/features/connection_methods/domain/flowline_import.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/flowline_service_interface.dart';
 import 'package:defyx_vpn/features/connection_methods/domain/flowline_settings.dart';
+import 'package:defyx_vpn/features/connection_methods/domain/imported_plan.dart';
 import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart';
 import 'package:defyx_vpn/features/premium/application/premium_api_provider.dart';
 import 'package:defyx_vpn/features/premium/data/api/premium_api_service.dart';
@@ -134,7 +135,13 @@ class FakeMarketplaceFlowlineService implements IFlowlineService {
       FlowlineImport.unreadable;
 
   @override
-  Future<void> removeImported() async {}
+  Future<void> removeImported({String? planId}) async {}
+
+  @override
+  Future<ImportedPlan?> importedPlan(String method) async => null;
+
+  @override
+  Future<void> countedAs(String planId, int deviceId) async {}
 }
 
 class FakePremiumApiNotifier extends PremiumApiServiceNotifier {
