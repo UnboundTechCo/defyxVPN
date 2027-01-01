@@ -1239,6 +1239,25 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get insightsLiveData => '实时流量';
+
+  @override
+  String insightsLiveDataInfo(int seconds) {
+    return '过去 $seconds 秒里你的应用通过 Defyx 发送和接收的流量。连接期间每隔几秒更新一次。';
+  }
+
+  @override
+  String get insightsWeeklyUsage => '每周流量';
+
+  @override
+  String insightsWeeklyUsageInfo(int days) {
+    return '过去 $days 天里你的应用每天通过 Defyx 发送和接收的流量。点击某一天查看总量。';
+  }
+
+  @override
+  String get insightsPremiumOnly => '仅限高级版';
+
+  @override
   String get insightsTopProtocols => '常用协议';
 
   @override

@@ -34,7 +34,8 @@ bool VPNChannelHandler::TellCore(
     result.Success(flutter::EncodableValue(dxcore_->RateConnection(good)));
     return true;
   }
-  if (call.method_name() == "getDataUse") {
+  if (call.method_name() == "getDataUse" ||
+      call.method_name() == "getLiveDataUse") {
     result.Success(flutter::EncodableValue(dxcore_->GetDataUse()));
     return true;
   }

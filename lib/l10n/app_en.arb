@@ -1982,6 +1982,38 @@
       }
     }
   },
+  "insightsLiveData": "Live data usage",
+  "@insightsLiveData": {
+    "description": "Insights: label over the small card with two curves, what the apps sent and received in the last seconds, and title of the sheet explaining it. Keep it short"
+  },
+  "insightsLiveDataInfo": "What your apps sent and received through Defyx in the last {seconds} seconds. While you're connected, it updates every few seconds.",
+  "@insightsLiveDataInfo": {
+    "description": "Insights: sheet explaining insightsLiveData",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "25"
+      }
+    }
+  },
+  "insightsWeeklyUsage": "Weekly usage",
+  "@insightsWeeklyUsage": {
+    "description": "Insights: label over the small card with what the apps sent and received on each of the last 7 days, and title of the sheet explaining it. Keep it short"
+  },
+  "insightsWeeklyUsageInfo": "What your apps sent and received through Defyx on each of the last {days} days. Tap a day to see its total.",
+  "@insightsWeeklyUsageInfo": {
+    "description": "Insights: sheet explaining insightsWeeklyUsage",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "7"
+      }
+    }
+  },
+  "insightsPremiumOnly": "Premium only",
+  "@insightsPremiumOnly": {
+    "description": "Insights: under the lock on a card that only Premium users see, in capitals; a tap opens the Premium page. Screen readers hear it after the card's name, as in: Weekly usage: Premium only"
+  },
   "insightsTopProtocols": "Top protocols",
   "@insightsTopProtocols": {
     "description": "Insights: label of the card listing the methods used most"

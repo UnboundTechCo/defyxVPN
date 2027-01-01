@@ -1,11 +1,19 @@
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_style.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/locale_text_direction.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// The light pill by the selected bar: a stopwatch and the day's time.
+/// The light pill by the selected bar: an [icon] and the day's amount.
 class ChartTooltip extends StatelessWidget {
-  const ChartTooltip({super.key, required this.text});
+  const ChartTooltip({
+    super.key,
+    this.icon = Icons.timer_outlined,
+    this.iconColor = InsightsStyle.tooltipText,
+    required this.text,
+  });
 
+  final IconData icon;
+  final Color iconColor;
   final String text;
 
   static double get iconSize => 11.sp;
@@ -49,13 +57,14 @@ class ChartTooltip extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          Icons.timer_outlined,
-          size: iconSize,
-          color: InsightsStyle.tooltipText,
-        ),
+        Icon(icon, size: iconSize, color: iconColor),
         SizedBox(width: gap),
-        Text(text, maxLines: 1, style: style()),
+        Text(
+          text,
+          maxLines: 1,
+          textDirection: localeTextDirection(context),
+          style: style(),
+        ),
       ],
     ),
   );

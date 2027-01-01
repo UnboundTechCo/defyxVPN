@@ -30,6 +30,17 @@ class DataUse {
   /// Received and sent together.
   int get apps => appsDown + appsUp;
 
+  /// This run with each sum no less than in [other], its sums at another
+  /// time.
+  DataUse atLeast(DataUse other) => DataUse(
+    since: since,
+    appsDown: max(appsDown, other.appsDown),
+    appsUp: max(appsUp, other.appsUp),
+    ownDown: ownDown == null && other.ownDown == null
+        ? null
+        : max(ownDown ?? 0, other.ownDown ?? 0),
+  );
+
   /// The runs in the platform's answer: one as JSON, or a list of them.
   /// Empty for anything else, as from a core too old to count.
   static List<DataUse> parse(Object? raw) {

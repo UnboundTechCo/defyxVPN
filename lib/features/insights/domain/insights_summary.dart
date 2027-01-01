@@ -1,6 +1,7 @@
 import 'package:defyx_vpn/features/insights/domain/day_usage.dart';
 import 'package:defyx_vpn/features/insights/domain/insights_history.dart';
 import 'package:defyx_vpn/features/insights/domain/protocol_name.dart';
+import 'package:defyx_vpn/features/insights/domain/traffic.dart';
 
 /// One row of a "top" list: a method or a country and the time protected
 /// through it. A null [name] stands for all the rest together ("Other").
@@ -17,10 +18,13 @@ class InsightsSummary {
     required this.daily,
     required this.protocols,
     required this.locations,
+    required this.week,
     this.data = (apps: 0, own: 0),
   });
 
   static const int dayCount = InsightsHistory.keepDays;
+
+  static const int weekDays = 7;
 
   /// The most rows a top list shows; past it, the last row sums the rest.
   static const int shareRows = 5;
@@ -37,6 +41,10 @@ class InsightsSummary {
 
   /// Exit countries by time protected, most first.
   final List<UsageShare> locations;
+
+  /// What the apps sent and received on each of the last [weekDays] days,
+  /// oldest first; the last is today.
+  final List<({DateTime day, Traffic traffic})> week;
 
   /// The data of all [days] together.
   final UsedData data;
@@ -61,6 +69,13 @@ class InsightsSummary {
         for (final d in recent) d.methods,
       ], nameOf: protocolName),
       locations: _top([for (final d in recent) d.exits]),
+      week: [
+        for (var i = dayCount - weekDays; i < dayCount; i++)
+          (
+            day: days[i],
+            traffic: (up: recent[i].appsUp, down: recent[i].appsDown),
+          ),
+      ],
       data: (
         apps: recent.fold(0, (sum, d) => sum + d.appsBytes),
         own: recent.fold(0, (sum, d) => sum + d.ownBytes),

@@ -4,14 +4,16 @@ import 'package:defyx_vpn/features/insights/presentation/widgets/data_use_card.d
 import 'package:defyx_vpn/features/insights/presentation/widgets/history_footer.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_explainer.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_style.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/live_data_card.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/top_shares_card.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/weekly_usage_card.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// The days on this device: time protected each day, how much data went
-/// through, the methods and the countries it went through, then where it is
-/// kept and how to clear it.
+/// The days on this device: time protected each day, the methods and the
+/// countries it went through, how much data goes through now, went through
+/// each day and in all, then where it is kept and how to clear it.
 class InsightsUsage extends StatelessWidget {
   const InsightsUsage({
     super.key,
@@ -47,10 +49,6 @@ class InsightsUsage extends StatelessWidget {
           ],
         ),
         SizedBox(height: 22.h),
-        if (DataUseCard.shows(summary.data)) ...[
-          DataUseCard(data: summary.data),
-          SizedBox(height: 22.h),
-        ],
         // Protocols left, locations right, in every locale.
         Row(
           textDirection: TextDirection.ltr,
@@ -75,6 +73,21 @@ class InsightsUsage extends StatelessWidget {
             ),
           ],
         ),
+        SizedBox(height: 22.h),
+        // Left and right as the cards above.
+        Row(
+          textDirection: TextDirection.ltr,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Expanded(child: LiveDataCard()),
+            SizedBox(width: 19.w),
+            Expanded(child: WeeklyUsageCard(summary: summary)),
+          ],
+        ),
+        if (DataUseCard.shows(summary.data)) ...[
+          SizedBox(height: 22.h),
+          DataUseCard(data: summary.data),
+        ],
         SizedBox(height: 24.h),
         const HistoryFooter(),
       ],
