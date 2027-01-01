@@ -1,4 +1,5 @@
 import { jsonClient, StoreError } from './http.mjs'
+import { withChanges } from './release_body.mjs'
 import { missingSelfUpdateFiles } from './self_update_files.mjs'
 
 export const connectGitHub = (token, repo) =>
@@ -21,14 +22,19 @@ export const readRelease = async (github, tag) => {
 
 /**
  * Makes the pre-release the latest full release, which defyxAPI then offers
- * to every GitHub build as its update: only with all self-update files.
+ * to every GitHub build as its update: only with all self-update files. The
+ * notes, when given, go under its "What's Changed".
  */
-export const promoteGitHub = async (github, tag) => {
-  const { id, draft, assets } = await github('GET', `/releases/tags/${tag}`)
+export const promoteGitHub = async (github, tag, notes) => {
+  const { id, draft, assets, body } = await github('GET', `/releases/tags/${tag}`)
   if (draft || assets.length === 0) throw new StoreError(`GitHub: ${tag} is not published with its files`)
   const missing = missingSelfUpdateFiles(assets)
   if (missing.length > 0) throw new StoreError(`GitHub: ${tag} lacks ${missing.join(', ')}`)
-  await github('PATCH', `/releases/${id}`, { prerelease: false, make_latest: 'true' })
+  await github('PATCH', `/releases/${id}`, {
+    prerelease: false,
+    make_latest: 'true',
+    ...(notes && { body: withChanges(body, notes) })
+  })
 }
 
 export const githubStatus = async (github, tag) => {

@@ -16,6 +16,7 @@ What is wrong or unfinished in this repository, the most urgent first. Last comp
 | [GitHub still offers 6.6.2](#github-still-offers-662) | Next | the owner |
 | [Like and Dislike don't reach the core on iPhone and Mac](#like-and-dislike-dont-reach-the-core-on-iphone-and-mac) | Next | anyone |
 | [Some error messages are always English](#some-error-messages-are-always-english) | Next | anyone |
+| [The Microsoft Store gets no release notes](#the-microsoft-store-gets-no-release-notes) | Next | anyone |
 | [Nobody gets the Snap](#nobody-gets-the-snap) | Later | the owner |
 | [The app ignores the phone's larger text](#the-app-ignores-the-phones-larger-text) | Later | anyone |
 | [The speed test shows no ads](#the-speed-test-shows-no-ads) | Later | the owner decides |
@@ -70,6 +71,14 @@ When a login or a Premium page gets no proper answer, the app shows a fixed Engl
 - **Where:** `lib/features/premium/data/api/premium_api_errors.dart`, `premium_api_service.dart` beside it, `lib/features/premium/application/register.dart`.
 - **Fix:** Give each case a name, as `ApiException.serverUnreachable` has one, and take its words from the `.arb` files, as `login_error_text.dart` does. What the server itself says stays as it is.
 - **Done when:** in Persian and with the network off, every Premium page says in Persian what is wrong.
+
+### The Microsoft Store gets no release notes
+
+Promoting a release gives its notes to Google Play, the App Store, TestFlight and the GitHub release, but not to the Microsoft Store. `build.yml` submits with `msstore publish`, which takes no notes, and with `--noCommit` the new package was lost.
+
+- **Where:** job `microsoft-store` in `.github/workflows/build.yml`; `submitMicrosoft` in `.github/scripts/stores/github.mjs`.
+- **Fix:** Pass the notes from `submitMicrosoft` to that job and write them to the submission's `listings.<language>.baseListing.releaseNotes` through the Store submission API before it is committed, or submit through that API instead of the CLI.
+- **Done when:** the Microsoft Store shows the notes of a release promoted from market-backend's Releases page.
 
 ### Nobody gets the Snap
 

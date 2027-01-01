@@ -81,8 +81,8 @@ const actions = {
       const { state } = await microsoftStatus(microsoft, release)
       if (['idle', 'failed', 'rejected', 'draft'].includes(state)) await submitMicrosoft(github, release)
     },
-    github: () => promoteGitHub(github, release.tag),
-    github_beta: () => publishPreRelease(github, release.tag)
+    github: () => promoteGitHub(github, release.tag, release.notes),
+    github_beta: () => publishPreRelease(github, release.tag, release.notes)
   },
   rollout: {
     play: (play, destinations) => changeRollout(play, destinations, release),

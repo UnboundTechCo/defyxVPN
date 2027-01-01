@@ -414,6 +414,11 @@ draft.
 A re-run replaces the files. Once the release has been promoted to a full
 release, its files are left as they are, with a warning.
 
+Its *What's Changed* section starts with a placeholder. Promoting the release
+(`github`, or `github_beta` for a pre-release) puts the notes that
+`promote.yml` was given in its place: the English lines, then the Persian ones
+right to left (`release_body.mjs`). Promoting again replaces them.
+
 ### Google Play (job `google-play`)
 
 Uploads the phone AAB to the track `internal`, then the TV AAB to
