@@ -66,10 +66,10 @@ After connecting, the app asks *How was your connection quality?* and hands the 
 
 ### Import Config wasn't tried with a bought config
 
-*Import Config* opens a `.dfx` file and adds the Premium and Market configs in it to the methods. Only tests have run it so far, with a stand-in for the core and for the file picker. A file without such a config adds nothing, and the app says so.
+*Import Config* opens a `.dfx` file and adds the Premium and Market configs in it to the methods. Files made with test keys went through the core and the import, but no real one did, and nobody has tried it on a device. A file without such a config adds nothing, and the app says so.
 
 - **Where:** `lib/features/settings/presentation/widgets/connection_methods/config_file_import.dart`, `importFile` in `lib/features/connection_methods/application/flowline_service.dart`.
-- **Fix:** Once the files carry the bought config as a connection method, import one on a phone and on a computer.
+- **Fix:** Import a real Premium and a real Market file on a phone and on a computer, before the release that brings it.
 - **Done when:** the config shows in the list, connects, and is still there after *Update Methods* and after signing in and out. The device shows in the owner's device list, and removing it there takes the config away at the next connect.
 
 ### Some error messages are always English

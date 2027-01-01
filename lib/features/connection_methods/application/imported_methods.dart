@@ -21,19 +21,19 @@ List<dynamic> withoutImportedMethods(List<dynamic> methods) => [
 ];
 
 /// The [imported] methods, marked, in front of [methods]: without those that
-/// have expired by [now] or are in [methods] already, and each with a name of
-/// its own, as the core tells methods apart by their name.
+/// have expired by [now] or whose config is in [methods] already, and each with
+/// a name of its own, as the core tells methods apart by their name.
 List<dynamic> withImportedMethods(
   List<dynamic> methods,
   List<Map<String, dynamic>> imported,
   DateTime now,
 ) {
   final others = methods.whereType<Map<String, dynamic>>();
-  final configs = {for (final method in others) _configOf(method)};
+  final listed = {for (final method in others) _configOf(method)};
   final names = {for (final method in others) '${method['label']}'};
   return [
     for (final method in imported)
-      if (!hasExpired(method, now) && configs.add(_configOf(method)))
+      if (!hasExpired(method, now) && !listed.contains(_configOf(method)))
         {...method, 'label': _freeName(method, names), importedField: true},
     ...methods,
   ];
@@ -56,13 +56,12 @@ List<Map<String, dynamic>> withNewImports(
 bool hasExpired(Map<String, dynamic> method, DateTime now) =>
     FlowlineItemFactory.fromFlow(method, sortOrder: 0).isExpiredAt(now);
 
-/// Which config [method] is, whatever its name: a part of a subscription, or
-/// without one the addresses it connects to.
+/// Which config [method] belongs to, whatever its name: a subscription, all of
+/// whose methods come and go together, or without one the addresses it
+/// connects to.
 String _configOf(Map<String, dynamic> method) {
-  final planId = method['planId'];
-  if (planId != null && '$planId'.isNotEmpty) {
-    return jsonEncode(['$planId', method['country'], method['sos'] == true]);
-  }
+  final planId = '${method['planId'] ?? ''}';
+  if (planId.isNotEmpty) return planId;
   final steps = method['steps'];
   final urls = [
     if (steps is List)

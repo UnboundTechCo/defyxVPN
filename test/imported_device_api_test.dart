@@ -30,7 +30,7 @@ void main() {
 
     expect(first, isA<DeviceCounted>().having((a) => a.id, 'id', 55));
     final [asked, askedAgain] = server.seen;
-    expect(asked.path, endsWith('/subscription/imported-device'));
+    expect(asked.path, '/subscription/imported-device');
     expect(asked.auth, isNull);
     expect(asked.body, {
       'subscription_id': '7',

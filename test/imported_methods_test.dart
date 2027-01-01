@@ -79,10 +79,21 @@ void main() {
 
   test('a file brought again replaces its config, and keeps the others', () {
     final before = [
-      _config('A', 'https://a', {'planId': '1'}),
-      _config('B', 'https://b'),
+      _config('A DE', 'https://a', {'planId': '1', 'country': 'DE'}),
+      _config('A NL', 'https://b', {'planId': '1', 'country': 'NL'}),
+      _config('B', 'https://c'),
     ];
-    final again = _config('A', 'https://moved', {'planId': '1'});
+    // The subscription has no server in the Netherlands any more.
+    final again = _config('A DE', 'https://moved', {'planId': '1'});
     expect(withNewImports(before, [again]), [before.last, again]);
+  });
+
+  test('two servers of a plan in one country both stay', () {
+    final germany = {'planId': '7', 'country': 'DE'};
+    final imported = [
+      _config('Gold DE', 'https://de1', germany),
+      _config('Gold DE', 'https://de2', germany),
+    ];
+    expect(_added([], imported), ['Gold DE', 'Gold DE 2']);
   });
 }
