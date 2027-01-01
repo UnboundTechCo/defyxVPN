@@ -82,7 +82,7 @@ void main(List<String> arguments) async {
 
   // On Windows/Linux, the native VPN engine cache can hold data from an older
   // app version that the current version can't parse. Clear it on upgrade so
-  // stale cache never blocks startup (any cached offline flowline is refetched).
+  // stale cache never blocks startup. The last downloaded flowline is kept.
   if (prefs != null && (Platform.isWindows || Platform.isLinux)) {
     try {
       final currentVersion = (await PackageInfo.fromPlatform()).version;

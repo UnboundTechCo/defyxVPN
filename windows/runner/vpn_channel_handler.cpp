@@ -3,34 +3,11 @@
 #include <cstdint>
 #include <thread>
 #include <utility>
+#include "core_cache_folder.h"
 #include "dxcore_bridge.h"
 #include "system_tray.h"
 
 namespace {
-
-// Recursively deletes a directory's contents (but not the directory itself).
-void DeleteDirectoryContentsRecursive(const std::wstring& dir) {
-  std::wstring pattern = dir + L"\\*";
-  WIN32_FIND_DATAW find_data;
-  HANDLE find_handle = FindFirstFileW(pattern.c_str(), &find_data);
-  if (find_handle == INVALID_HANDLE_VALUE) return;
-
-  do {
-    const std::wstring name = find_data.cFileName;
-    if (name == L"." || name == L"..") continue;
-
-    const std::wstring full_path = dir + L"\\" + name;
-    if (find_data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
-      DeleteDirectoryContentsRecursive(full_path);
-      RemoveDirectoryW(full_path.c_str());
-    } else {
-      SetFileAttributesW(full_path.c_str(), FILE_ATTRIBUTE_NORMAL);
-      DeleteFileW(full_path.c_str());
-    }
-  } while (FindNextFileW(find_handle, &find_data));
-
-  FindClose(find_handle);
-}
 
 std::string WideToUtf8(const std::wstring& w) {
   if (w.empty()) return std::string();
@@ -508,9 +485,7 @@ void VPNChannelHandler::SetupMethodChannel() {
           } else {
             cache_dir_w = L"C:\\Windows\\Temp\\DefyxVPN\\defyx";
           }
-          DeleteDirectoryContentsRecursive(cache_dir_w);
-          CreateDirectoryW((std::wstring(cache_dir_w.substr(0, cache_dir_w.find_last_of(L"\\")))).c_str(), NULL);
-          CreateDirectoryW(cache_dir_w.c_str(), NULL);
+          ClearCoreCacheFolder(cache_dir_w);
           result->Success(flutter::EncodableValue(true));
           return;
         }
