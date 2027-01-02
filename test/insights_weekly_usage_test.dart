@@ -19,7 +19,7 @@ import 'helpers/insights_harness.dart';
 void main() {
   final now = DateTime.now();
   final card = find.byType(WeeklyUsageCard);
-  final lock = find.byType(PremiumLock);
+  final lock = find.descendant(of: card, matching: find.byType(PremiumLock));
   final days = find.byType(WeeklyUsageDay);
 
   Finder inPill(String text) => find.descendant(
