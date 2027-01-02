@@ -947,6 +947,16 @@
     "description": "Premium widget - login/register prompt"
   },
 
+  "premiumActive": "PREMIUM ACTIVE",
+  "@premiumActive": {
+    "description": "Premium widget - in place of loginOrRegister while Premium methods from an imported file are in the list"
+  },
+
+  "premiumFromFileNote": "You're using Premium from a file. Sign in only if it's your own account.",
+  "@premiumFromFileNote": {
+    "description": "Above the login, for somebody who is signed out and has Premium from an imported file"
+  },
+
   "loginByCode": "Login by code",
   "@loginByCode": {
     "description": "Login by code button text"

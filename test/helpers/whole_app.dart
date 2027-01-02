@@ -27,7 +27,7 @@ import 'plans_on_demand_api.dart';
 import 'selling_premium_api.dart';
 
 /// The whole app as main.dart starts it: new on a phone, for a customer who
-/// is signed in. Only what a test has no device for stands in: the core
+/// is signed in, or not. Only what a test has no device for stands in: the core
 /// behind the method channel, the key store and the Premium server.
 ///
 /// One per test file: the app has one VPN, set up when it is first asked for.
@@ -39,7 +39,7 @@ class WholeApp {
 
   final WidgetTester _tester;
   final premium = PlansOnDemandApi();
-  final _storage = FakeSecureStorage()..values[premiumTokenKey] = 'token';
+  final _storage = FakeSecureStorage();
   final _calls = <MethodCall>[];
   late final MockStreamHandlerEventSink _core;
 
@@ -47,8 +47,11 @@ class WholeApp {
   static Future<WholeApp> open(
     WidgetTester tester, {
     required List<Map<String, Object>> methods,
+    bool signedIn = true,
   }) async {
-    final app = WholeApp._(tester)
+    final app = WholeApp._(tester);
+    if (signedIn) app._storage.values[premiumTokenKey] = 'token';
+    app
       .._standInForPhone()
       .._standInForCore(methods);
     final prefs = await SharedPreferences.getInstance();
@@ -117,6 +120,8 @@ class WholeApp {
         _calls.add(call);
         return switch (call.method) {
           'getFlowLine' => jsonEncode({'flowLine': methods}),
+          // A file holds its text as it is, without a seal.
+          'decodeAndVerifyFlowline' => (call.arguments as Map)['flowLine'],
           'prepareVPN' || 'grantVpnPermission' || 'connect' => true,
           // Asked on Linux and Windows only, before anything else.
           'verifyGateway' => true,

@@ -188,6 +188,8 @@
   "marketplaceDescription": "Получите премиум-доступ к VPN с\nбыстрыми и надежными подключениями.",
   "loggedIn": "ВХОД ВЫПОЛНЕН",
   "loginOrRegister": "ВОЙТИ ИЛИ ЗАРЕГИСТРИРОВАТЬСЯ",
+  "premiumActive": "PREMIUM АКТИВЕН",
+  "premiumFromFileNote": "Вы пользуетесь Premium из файла. Входите, только если это ваш собственный аккаунт.",
   "loginByCode": "Войти по коду",
   "backToLoginByEmail": "Вернуться к входу по электронной почте",
   "connectionRequired": "Требуется подключение",

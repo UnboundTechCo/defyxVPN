@@ -127,6 +127,7 @@ Every change to the saved flowline goes through `SavedFlowline`, one after the o
 
 - They stay through every later update, sign-in, purchase and sign-out, until they expire or the user taps *Remove* in the note under the list (`ImportedConfigsNotice`). Updates never pause for them.
 - A plan's methods come and go together, by its `planId`: when the account has the same plan itself, its copy takes the imported one's place, and a newer file replaces an older one.
+- **A file is no sign-in.** Whoever has it would otherwise get into its owner's account. Premium works all the same, without ads, and the app says so (`premiumFromFileProvider`): the Premium card in Preferences shows *Premium active* instead of *Login or register*, and a note above the login says that only the plan's owner needs it.
 - An imported Premium method shows its description, not its usage and server jump: the server gives those only to the account that bought it.
 - The file's built-in methods are replaced by the server's with the update that follows the import.
 - **The device counts among the owner's.** A file needs no sign-in, where devices are counted otherwise. So on each connect through an imported method of a plan, the app tells the backend (`POST /subscription/imported-device`, through the tunnel) the plan, its link and this device: its id, OS and name, as at sign-in (`ImportedDeviceTrigger`, `ImportedDeviceReport`). The entry it gets is kept with the methods (`importedDevice`).

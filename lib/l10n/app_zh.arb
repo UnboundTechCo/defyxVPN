@@ -188,6 +188,8 @@
   "marketplaceDescription": "获得快速可靠的高级\nVPN访问权限。",
   "loggedIn": "已登录",
   "loginOrRegister": "登录或注册",
+  "premiumActive": "高级版已启用",
+  "premiumFromFileNote": "您正在使用文件中的高级版。仅当这是您自己的账户时才需要登录。",
   "loginByCode": "使用代码登录",
   "backToLoginByEmail": "返回电子邮件登录",
   "connectionRequired": "需要连接",
