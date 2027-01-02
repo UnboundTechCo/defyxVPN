@@ -40,8 +40,15 @@ class ImportedDeviceApi {
         },
       );
       final body = response.data;
-      final id = body is Map ? body['login_device_id'] : null;
-      return DeviceCounted(id is int ? id : null);
+      if (body is! Map) return const DeviceCounted(null);
+      final id = body['login_device_id'];
+      final methods = body['flowLine'];
+      return DeviceCounted(
+        id is int ? id : null,
+        methods: [
+          if (methods is List) ...methods.whereType<Map<String, dynamic>>(),
+        ],
+      );
     } on DioException catch (e) {
       // Nothing else of it: the request holds the link.
       AppLog.debug(

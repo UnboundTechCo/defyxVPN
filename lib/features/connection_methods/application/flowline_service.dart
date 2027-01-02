@@ -72,13 +72,22 @@ class FlowlineService implements IFlowlineService {
   );
 
   @override
-  Future<ImportedPlan?> importedPlan(String method) async =>
-      importedPlanOf(await _saved.methods(), method);
+  Future<List<ImportedPlan>> importedPlans(String method) async =>
+      plansToAskAbout(await _saved.methods(), method);
 
   @override
-  Future<void> countedAs(String planId, int deviceId) => _saved.change(
+  Future<void> countedAs(
+    String planId,
+    int deviceId, {
+    List<Map<String, dynamic>> current = const [],
+  }) => _saved.change(
     'countedAs',
-    (saved) => withImportedDevice(saved, planId, deviceId),
+    (saved) => withCurrentPlan(
+      withImportedDevice(saved, planId, deviceId),
+      planId,
+      current,
+      deviceId,
+    ),
   );
 
   @override

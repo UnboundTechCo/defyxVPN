@@ -34,7 +34,7 @@ class FakeFlowlineService implements IFlowlineService {
   Future<void> removeImported({String? planId}) async => removedImports++;
 
   @override
-  Future<ImportedPlan?> importedPlan(String method) async => null;
+  Future<List<ImportedPlan>> importedPlans(String method) async => const [];
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

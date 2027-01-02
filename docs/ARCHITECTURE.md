@@ -130,6 +130,7 @@ Every change to the saved flowline goes through `SavedFlowline`, one after the o
 - An imported Premium method shows its description, not its usage and server jump: the server gives those only to the account that bought it.
 - The file's built-in methods are replaced by the server's with the update that follows the import.
 - **The device counts among the owner's.** A file needs no sign-in, where devices are counted otherwise. So on each connect through an imported method of a plan, the app tells the backend (`POST /subscription/imported-device`, through the tunnel) the plan, its link and this device: its id, OS and name, as at sign-in (`ImportedDeviceTrigger`, `ImportedDeviceReport`). The entry it gets is kept with the methods (`importedDevice`).
+- **A file is a copy, the plan isn't.** The answer brings the plan's methods as they are now (`flowLine`), and they take the place of the imported ones (`withCurrentPlan`). So a renewal or a move to another server reaches the device without a new file. For a plan that counts the device already, the app asks on every connect, also through another method: one whose servers are gone can't be the one in use. Without `flowLine` in the answer the methods stay as they are. A plan that has run out isn't refreshed: that takes a new file.
 - When the plan is on as many devices as it allows, or the owner removed this one, its methods go from the list and a toast says why. The connection in use stays, so nobody is suddenly unprotected. Without an answer, the next connect asks again.
 
 ### Screen readers

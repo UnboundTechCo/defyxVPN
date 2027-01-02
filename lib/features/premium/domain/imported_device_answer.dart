@@ -5,9 +5,13 @@ sealed class ImportedDeviceAnswer {
 
 /// The device counts among those of the config's owner, as entry [id].
 class DeviceCounted extends ImportedDeviceAnswer {
-  const DeviceCounted(this.id);
+  const DeviceCounted(this.id, {this.methods = const []});
 
   final int? id;
+
+  /// What the plan has now, as in a new file. None from an older backend, or
+  /// while it can't read them all.
+  final List<Map<String, dynamic>> methods;
 }
 
 /// The plan is on as many devices as it allows.
