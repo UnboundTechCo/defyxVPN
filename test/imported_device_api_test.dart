@@ -41,6 +41,30 @@ void main() {
     expect(askedAgain.body['login_device_id'], 55);
   });
 
+  test('brings what the plan has now, if the backend says it', () async {
+    final method = {'label': 'Gold DE', 'planId': '7', 'steps': <Object>[]};
+    server.answer = (_) => (
+      200,
+      {
+        'login_device_id': 55,
+        'flowLine': [method, 'nonsense'],
+      },
+    );
+    final answer = await register();
+    expect(
+      answer,
+      isA<DeviceCounted>().having((a) => a.methods, 'methods', [method]),
+    );
+
+    for (final odd in [null, 'text', <String, Object>{}]) {
+      server.answer = (_) => (200, {'login_device_id': 55, 'flowLine': odd});
+      expect(
+        await register(),
+        isA<DeviceCounted>().having((a) => a.methods, 'methods', isEmpty),
+      );
+    }
+  });
+
   test('a full plan and a removed device', () async {
     server.answer = (_) =>
         (403, {'code': 'DEVICE_LIMIT_REACHED', 'device_limit': 2});

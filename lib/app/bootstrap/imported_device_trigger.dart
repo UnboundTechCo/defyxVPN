@@ -10,9 +10,9 @@ import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Counts this device for an imported config (ImportedDeviceReport) on each
-/// connect through one, and says why when the config had to go. Only while
-/// connected, so it leaves through the tunnel.
+/// Counts this device for its imported configs (ImportedDeviceReport) on each
+/// connect, and says why when one had to go. Only while connected, so it
+/// leaves through the tunnel.
 class ImportedDeviceTrigger {
   ImportedDeviceTrigger._();
 
@@ -33,17 +33,20 @@ class ImportedDeviceTrigger {
 
   static Future<void> _report(WidgetRef ref, String method) async {
     try {
-      final answer = await ref.read(importedDeviceReportProvider).send(method);
+      final answers = await ref.read(importedDeviceReportProvider).send(method);
       if (!ref.context.mounted) return;
       final l10n = lookupAppLocalizations(
         ref.read(languageProvider).language.locale,
       );
-      final reason = switch (answer) {
-        DeviceLimitReached() => l10n.importedConfigsDeviceLimit,
-        DeviceRemoved() => l10n.importedConfigsDeviceRemoved,
-        DeviceCounted() || null => null,
+      final reasons = {
+        for (final answer in answers)
+          ?switch (answer) {
+            DeviceLimitReached() => l10n.importedConfigsDeviceLimit,
+            DeviceRemoved() => l10n.importedConfigsDeviceRemoved,
+            DeviceCounted() => null,
+          },
       };
-      if (reason != null) ToastUtil.showToast(reason);
+      reasons.forEach(ToastUtil.showToast);
     } catch (e) {
       AppLog.error('Imported device report failed: $e');
     }

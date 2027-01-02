@@ -62,13 +62,16 @@ class SavedFlowline {
     if (kept != null) await _saveMethods(kept);
   });
 
-  /// Saves the methods as [change] makes them; [name] is for the log.
+  /// Saves the methods as [change] makes them, if that changes any; [name] is
+  /// for the log.
   Future<void> change(
     String name,
     List<dynamic> Function(List<dynamic> saved) change,
   ) => _inTurn(name, () async {
     final saved = await _policy.savedMethods();
-    if (saved != null) await _saveMethods(change(saved));
+    if (saved == null) return;
+    final changed = change(saved);
+    if (json.encode(changed) != json.encode(saved)) await _saveMethods(changed);
   });
 
   Future<List<dynamic>> methods() async =>

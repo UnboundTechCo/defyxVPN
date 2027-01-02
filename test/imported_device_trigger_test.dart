@@ -17,12 +17,12 @@ import 'package:toastification/toastification.dart';
 
 class _FakeReport implements ImportedDeviceReport {
   final sent = <String>[];
-  ImportedDeviceAnswer? answer;
+  List<ImportedDeviceAnswer> answers = const [];
 
   @override
-  Future<ImportedDeviceAnswer?> send(String method) async {
+  Future<List<ImportedDeviceAnswer>> send(String method) async {
     sent.add(method);
-    return answer;
+    return answers;
   }
 }
 
@@ -108,7 +108,8 @@ void main() {
   ]) {
     testWidgets('$answer: says why the config is gone', (tester) async {
       await pump(tester);
-      report.answer = answer;
+      // Of two plans, one still counts the device.
+      report.answers = [const DeviceCounted(1), answer, answer];
       use('Gold DE');
       await connect(tester);
       expect(find.text(message), findsOneWidget);
