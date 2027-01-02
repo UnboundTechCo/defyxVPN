@@ -93,6 +93,7 @@ The work is done by parts that share a `VpnContext`, which holds the provider co
 | `VpnConnectionFlow` | Network check, permission, starting the core; the core's "connecting", "connected" and "failed" reports |
 | `VpnTunnelManager` | The system tunnel per platform: permission, create, close, kill switch |
 | `DesktopTunnelCoordinator` | The elevated tunnel process on Windows and Linux |
+| `AppleTunnelWatch` | iPhone and Mac: ends an attempt whose tunnel is gone. The core runs in the tunnel, so it can't say so itself |
 | `VpnStopFlow` | Cancelling or disconnecting from the UI |
 | `VpnEventHandler` | Parsing the core's progress events (`Data: ...` lines), including the token-expiry debounce |
 | `VpnTelemetry` | Core analytics messages and Go crash events |

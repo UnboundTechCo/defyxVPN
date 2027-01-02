@@ -122,7 +122,10 @@ class WholeApp {
           'getFlowLine' => jsonEncode({'flowLine': methods}),
           // A file holds its text as it is, without a seal.
           'decodeAndVerifyFlowline' => (call.arguments as Map)['flowLine'],
-          'prepareVPN' || 'grantVpnPermission' || 'connect' => true,
+          'prepareVPN' ||
+          'grantVpnPermission' ||
+          'connect' ||
+          'isTunnelRunning' => true,
           // Asked on Linux and Windows only, before anything else.
           'verifyGateway' => true,
           'calculatePing' => 85,

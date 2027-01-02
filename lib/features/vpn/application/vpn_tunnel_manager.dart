@@ -4,6 +4,7 @@ import 'package:defyx_vpn/features/split_tunnel/application/split_tunnel_provide
 import 'package:defyx_vpn/features/split_tunnel/domain/popular_app.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_config.dart';
 import 'package:defyx_vpn/features/split_tunnel/domain/split_tunnel_log.dart';
+import 'package:defyx_vpn/features/vpn/application/apple_tunnel_watch.dart';
 import 'package:defyx_vpn/features/vpn/application/connection_state_provider.dart';
 import 'package:defyx_vpn/features/vpn/application/desktop_tunnel_coordinator.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_context.dart';
@@ -14,10 +15,12 @@ import 'package:flutter/foundation.dart';
 class VpnTunnelManager {
   VpnTunnelManager(this._vpn) {
     desktop = DesktopTunnelCoordinator(_vpn, onTunnelFailed: onTunnelFailed);
+    appleWatch = AppleTunnelWatch(_vpn, onTunnelFailed: onTunnelFailed);
   }
 
   final VpnContext _vpn;
   late final DesktopTunnelCoordinator desktop;
+  late final AppleTunnelWatch appleWatch;
 
   /// Pins the platform in tests, which otherwise follow the host: the Linux
   /// CI runner would take the desktop path.
@@ -35,6 +38,7 @@ class VpnTunnelManager {
         // This starts a new tunnel process, so no tunnel is up in it yet.
         // The system can end the one before without a word from the core.
         _vpn.isReconnectMode = false;
+        appleWatch.start();
         return await _vpn.bridge.connectVpn();
       case "windows":
       case "linux":
