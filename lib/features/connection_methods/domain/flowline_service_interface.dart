@@ -22,12 +22,18 @@ abstract interface class IFlowlineService {
   /// [planId], or all of them.
   Future<void> removeImported({String? planId});
 
-  /// The plan of the imported method called [method], or null when that one
-  /// isn't imported.
-  Future<ImportedPlan?> importedPlan(String method);
+  /// The imported plans to ask the backend about once connected through
+  /// [method]: its own, if it is imported, and those that count this device.
+  Future<List<ImportedPlan>> importedPlans(String method);
 
-  /// Keeps this device's entry among the devices of the imported plan's owner.
-  Future<void> countedAs(String planId, int deviceId);
+  /// Keeps this device's entry among the devices of the imported plan's owner,
+  /// and puts the plan's [current] methods, if any, in place of the imported
+  /// ones.
+  Future<void> countedAs(
+    String planId,
+    int deviceId, {
+    List<Map<String, dynamic>> current = const [],
+  });
 
   Future<FlowlineSettings> getFlowlineSettings();
 

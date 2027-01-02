@@ -34,7 +34,7 @@ List<dynamic> withImportedMethods(
   return [
     for (final method in imported)
       if (!hasExpired(method, now) && !listed.contains(_configOf(method)))
-        {...method, 'label': _freeName(method, names), importedField: true},
+        {...method, 'label': freeName(method, names), importedField: true},
     ...methods,
   ];
 }
@@ -74,7 +74,7 @@ String _configOf(Map<String, dynamic> method) {
 /// The name of [method], changed only where the core couldn't tell it apart:
 /// it gets the methods to try as one line with commas, and ignores case. Adds
 /// the name to [names].
-String _freeName(Map<String, dynamic> method, Set<String> names) {
+String freeName(Map<String, dynamic> method, Set<String> names) {
   final name = '${method['label'] ?? ''}'
       .replaceAll(RegExp(r'[,\s]+'), ' ')
       .trim();

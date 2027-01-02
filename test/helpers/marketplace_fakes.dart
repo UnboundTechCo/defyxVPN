@@ -138,10 +138,14 @@ class FakeMarketplaceFlowlineService implements IFlowlineService {
   Future<void> removeImported({String? planId}) async {}
 
   @override
-  Future<ImportedPlan?> importedPlan(String method) async => null;
+  Future<List<ImportedPlan>> importedPlans(String method) async => const [];
 
   @override
-  Future<void> countedAs(String planId, int deviceId) async {}
+  Future<void> countedAs(
+    String planId,
+    int deviceId, {
+    List<Map<String, dynamic>> current = const [],
+  }) async {}
 }
 
 class FakePremiumApiNotifier extends PremiumApiServiceNotifier {
