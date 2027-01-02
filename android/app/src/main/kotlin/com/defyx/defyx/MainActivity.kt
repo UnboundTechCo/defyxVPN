@@ -272,8 +272,6 @@ class MainActivity : FlutterActivity() {
                 "moveToBackground" -> result.success(moveTaskToBack(true))
                 "isTunnelRunning" -> isTunnelRunning(result)
                 "calculatePing" -> calculatePing(result)
-                "getFlag", "getSecurityReport", "getDataUse", "rateConnection" ->
-                    CoreQueries.take(call, this, result)
                 "startVPN" -> startVPN(call.arguments as? Map<String, Any>, result)
                 "stopVPN" -> stopVPN(result)
                 "nextStep", "previousStep", "nextConfig", "previousConfig" ->
@@ -305,7 +303,7 @@ class MainActivity : FlutterActivity() {
                     VpnTileService.setPremium(this, call.argument<Boolean>("premium") == true)
                     result.success(null)
                 }
-                else -> result.notImplemented()
+                else -> CoreQueries.take(call, this, result)
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error handling method call: ${call.method}", e)

@@ -13,7 +13,8 @@ import kotlinx.coroutines.withContext
  * The core's answers about the connection for the Flutter side: the exit
  * country, the security report, the data that went through, and whether it
  * took the user's rating. Each is asked off the main thread and answered on
- * it; a failure gives its "don't know" answer.
+ * it; a failure gives its "don't know" answer. MainActivity passes on every
+ * call it doesn't know itself, so a new question is named only here.
  */
 internal object CoreQueries {
     /** The security report with nothing measured. */
