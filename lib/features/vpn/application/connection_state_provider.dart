@@ -53,6 +53,11 @@ final connectionStateProvider =
       ConnectionStateNotifier.new,
     );
 
+/// Goes up by one each time the system says that its VPN is down while the
+/// app still connects. AppleTunnelWatch acts on it; on Android the tunnel
+/// only opens after the core connected.
+final tunnelEndsWhileConnectingProvider = StateProvider<int>((ref) => 0);
+
 class ConnectionStateNotifier extends Notifier<ConnectionState> {
   static const String _connectionStatusKey = 'connection_status';
   static const String _connectedAtKey = 'connected_at';
@@ -93,19 +98,12 @@ class ConnectionStateNotifier extends Notifier<ConnectionState> {
           if (statusEvent.containsKey('status')) {
             final String vpnStatus = statusEvent['status'] as String;
             AppLog.debug('VPN status: $vpnStatus');
-            // Update the state based on the VPN status from iOS
+            if (vpnStatus != 'disconnected') return;
             switch (state.status) {
-              case ConnectionStatus.analyzing:
-                break;
-              case ConnectionStatus.error:
-                break;
-              case ConnectionStatus.noInternet:
-                break;
               case ConnectionStatus.connected:
-                if (vpnStatus == "disconnected") {
-                  setDisconnected();
-                }
-                break;
+                setDisconnected();
+              case ConnectionStatus.analyzing:
+                ref.read(tunnelEndsWhileConnectingProvider.notifier).state++;
               default:
                 break;
             }

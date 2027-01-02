@@ -167,6 +167,7 @@ class VpnHarness {
   void reset() {
     calls.clear();
     answers.clear();
+    answers['isTunnelRunning'] = true; // as after every 'connect'
     flowline.saves.clear();
     flowline.failSaves = false;
     connectivity = ['wifi'];

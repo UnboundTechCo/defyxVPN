@@ -618,6 +618,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginOrRegister => 'LOGIN OR REGISTER';
 
   @override
+  String get premiumActive => 'PREMIUM ACTIVE';
+
+  @override
+  String get premiumFromFileNote =>
+      'You\'re using Premium from a file. Sign in only if it\'s your own account.';
+
+  @override
   String get loginByCode => 'Login by code';
 
   @override

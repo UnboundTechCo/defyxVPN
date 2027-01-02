@@ -1224,6 +1224,18 @@ abstract class AppLocalizations {
   /// **'LOGIN OR REGISTER'**
   String get loginOrRegister;
 
+  /// Premium widget - in place of loginOrRegister while Premium methods from an imported file are in the list
+  ///
+  /// In en, this message translates to:
+  /// **'PREMIUM ACTIVE'**
+  String get premiumActive;
+
+  /// Above the login, for somebody who is signed out and has Premium from an imported file
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re using Premium from a file. Sign in only if it\'s your own account.'**
+  String get premiumFromFileNote;
+
   /// Login by code button text
   ///
   /// In en, this message translates to:

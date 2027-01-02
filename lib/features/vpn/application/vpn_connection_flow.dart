@@ -107,6 +107,7 @@ class VpnConnectionFlow {
       if (status != ConnectionStatus.connected &&
           status != ConnectionStatus.error) {
         _vpn.connection.setAnalyzing();
+        await _tunnels.appleWatch.check();
       }
     } catch (e, stack) {
       // Report VPN start error

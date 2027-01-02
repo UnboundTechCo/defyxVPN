@@ -1,3 +1,4 @@
+import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/features/settings/domain/settings_constants.dart';
 import 'package:defyx_vpn/features/settings/application/settings_provider.dart';
 import 'package:defyx_vpn/features/settings/application/settings_state.dart';
@@ -16,6 +17,19 @@ bool? premiumStatusOf(SettingsState settings) {
 final premiumStatusProvider = Provider<bool?>(
   (ref) => premiumStatusOf(ref.watch(settingsProvider)),
 );
+
+/// Whether Premium works without a sign-in, as its methods came from a file the
+/// user imported. Those of an account that just signed out don't count, and
+/// neither does anything while it isn't known yet who is signed in.
+final premiumFromFileProvider = Provider<bool>((ref) {
+  if (ref.watch(authProvider).valueOrNull?.isLoggedIn ?? true) return false;
+  final methods = ref.watch(
+    settingsProvider.select(
+      (settings) => settings.groups[SettingsGroupId.connectionMethod]?.items,
+    ),
+  );
+  return methods?.any((item) => item.isPremium && item.isImported) ?? false;
+});
 
 /// Whether ads may be requested or shown: only once the user is known not to
 /// be premium. Premium users see no ads at all - not AdMob, not in-house, not

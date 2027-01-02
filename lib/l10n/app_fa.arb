@@ -188,6 +188,8 @@
   "marketplaceDescription": "دسترسی VPN پریمیوم با\nاتصال سریع و پایدار.",
   "loggedIn": "وارد شدین",
   "loginOrRegister": "ورود یا ثبت‌نام",
+  "premiumActive": "پریمیوم فعاله",
+  "premiumFromFileNote": "پریمیومت از یه فایل اومده. فقط اگه حساب خودته وارد شو.",
   "loginByCode": "ورود با کد",
   "backToLoginByEmail": "بازگشت به ورود با ایمیل",
   "connectionRequired": "اتصال لازم است",

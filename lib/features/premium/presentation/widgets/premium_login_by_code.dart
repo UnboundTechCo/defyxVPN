@@ -3,13 +3,13 @@ import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
 import 'package:defyx_vpn/shared/widgets/buttons/app_button_enums.dart';
 import 'package:defyx_vpn/shared/widgets/app_text_field.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
-import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ports.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/features/premium/application/register.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/login_error_text.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/login_intro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -70,7 +70,6 @@ class _PremiumLoginByCodeState extends ConsumerState<PremiumLoginByCode> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final fontSize = (16.0 * (1.sw / 375.0)).clamp(14.0, 18.0).toDouble();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -82,15 +81,7 @@ class _PremiumLoginByCodeState extends ConsumerState<PremiumLoginByCode> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  l10n.premiumLoginByCodeDescription,
-                  style: TextStyle(
-                    fontSize: fontSize,
-                    fontFamily: AppTheme.fontFamily,
-                    color: Colors.black.withValues(alpha: 0.5),
-                    height: 1.4,
-                  ),
-                ),
+                LoginIntro(l10n.premiumLoginByCodeDescription),
                 SizedBox(height: 24.h),
                 AppTextField(
                   controller: _codeController,

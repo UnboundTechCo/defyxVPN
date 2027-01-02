@@ -4,6 +4,7 @@ import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_const.dart'
 import 'package:defyx_vpn/core/theme/app_icons.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
+import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
 import 'package:defyx_vpn/shared/widgets/tv_focusable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +20,8 @@ final isLoggedInProvider = FutureProvider<bool>((ref) async {
 });
 
 class SettingsPremiumWidget extends ConsumerWidget {
+  static const _good = Color(0xFFA3FF8C);
+
   final WidgetRef ref;
   final bool shouldExecuteAction;
   final bool Function()? onTapBefore;
@@ -47,6 +50,11 @@ class SettingsPremiumWidget extends ConsumerWidget {
       loading: () => const CircularProgressIndicator(),
       error: (e, st) => Text(l10n.error),
       data: (authData) {
+        final (status, statusColor) = authData.isLoggedIn
+            ? (l10n.loggedIn, _good)
+            : ref.watch(premiumFromFileProvider)
+            ? (l10n.premiumActive, _good)
+            : (l10n.loginOrRegister, const Color(0xFFFF9A9A));
         return Row(
           children: [
             Column(
@@ -86,21 +94,10 @@ class SettingsPremiumWidget extends ConsumerWidget {
                     ),
                     SizedBox(width: 4.w),
 
-                    authData.isLoggedIn
-                        ? Text(
-                            l10n.loggedIn,
-                            style: TextStyle(
-                              fontSize: 12.sp,
-                              color: const Color(0xFFA3FF8C),
-                            ),
-                          )
-                        : Text(
-                            l10n.loginOrRegister,
-                            style: TextStyle(
-                              fontSize: 12.sp,
-                              color: const Color(0xFFFF9A9A),
-                            ),
-                          ),
+                    Text(
+                      status,
+                      style: TextStyle(fontSize: 12.sp, color: statusColor),
+                    ),
                   ],
                 ),
               ],

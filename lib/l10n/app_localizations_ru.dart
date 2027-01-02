@@ -622,6 +622,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loginOrRegister => 'ВОЙТИ ИЛИ ЗАРЕГИСТРИРОВАТЬСЯ';
 
   @override
+  String get premiumActive => 'PREMIUM АКТИВЕН';
+
+  @override
+  String get premiumFromFileNote =>
+      'Вы пользуетесь Premium из файла. Входите, только если это ваш собственный аккаунт.';
+
+  @override
   String get loginByCode => 'Войти по коду';
 
   @override

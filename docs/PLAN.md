@@ -10,12 +10,13 @@ What is wrong or unfinished in this repository, the most urgent first. Last comp
 
 | Problem | When | Who |
 |---|---|---|
+| [UDP through some servers closes the app](#udp-through-some-servers-closes-the-app) | Now | the owner releases |
+| [The app refuses every Defyx file](#the-app-refuses-every-defyx-file) | Now | the owner releases |
 | [Android's always-on VPN doesn't connect after a restart](#androids-always-on-vpn-doesnt-connect-after-a-restart) | Next | the owner decides |
 | [An iPhone has no internet when the user leaves the app while it connects](#an-iphone-has-no-internet-when-the-user-leaves-the-app-while-it-connects) | Next | anyone |
 | [The Windows installer isn't signed](#the-windows-installer-isnt-signed) | Next | the owner |
 | [GitHub still offers 6.6.2](#github-still-offers-662) | Next | the owner |
 | [Like and Dislike don't reach the core on iPhone and Mac](#like-and-dislike-dont-reach-the-core-on-iphone-and-mac) | Next | anyone |
-| [Import Config wasn't tried with a bought config](#import-config-wasnt-tried-with-a-bought-config) | Next | anyone |
 | [Some error messages are always English](#some-error-messages-are-always-english) | Next | anyone |
 | [Nobody gets the Snap](#nobody-gets-the-snap) | Later | the owner |
 | [The app ignores the phone's larger text](#the-app-ignores-the-phones-larger-text) | Later | anyone |
@@ -23,6 +24,22 @@ What is wrong or unfinished in this repository, the most urgent first. Last comp
 | [Pull requests from outside wait without an answer](#pull-requests-from-outside-wait-without-an-answer) | Later | a maintainer |
 
 **Now:** people, money or safety are at risk, or it is a quick check. **Next:** when somebody works here next. **Later:** nothing breaks without it.
+
+### UDP through some servers closes the app
+
+While the phone is connected through a VLESS server with Vision, a call, a game or another app's UDP can end the whole app, and the VPN with it. A tester's Android log of 2 January 2027 shows it. 6.11.0 to 6.12.1 have it on every platform.
+
+- **Where:** DXcore r7.4.1 and r7.4.2, in `.github/dxcore.lock`.
+- **Fix:** It is fixed on DXcore's `dev` since 2 January 2027. Release the core, pin it with the *Update DXcore lock* workflow, then release the app.
+- **Done when:** a released app has a core with the fix, and a call through such a server works on an Android phone.
+
+### The app refuses every Defyx file
+
+*Import Config* says that it can't read the file, whatever bought config is in it. A tester saw it on 2 January 2027 with a file from the Mini App, in 6.12.1 on Android. The cores that GitHub builds can't read the key that such files are signed with, so they trust none of them. Cores built on a Mac can, which is why it wasn't noticed. The server and the file are fine.
+
+- **Where:** DXcore up to r7.4.2, in `.github/dxcore.lock`. The app needs no change.
+- **Fix:** It is fixed on DXcore's `dev` since 2 January 2027. It comes with the same core release as the entry above.
+- **Done when:** a real Premium and a real Market file were imported in a released app, on a phone and on a computer. The config shows in the list, connects, and is still there after *Update Methods* and after signing in and out. The device shows in the owner's device list, and removing it there takes the config away at the next connect.
 
 ### Android's always-on VPN doesn't connect after a restart
 
@@ -63,14 +80,6 @@ After connecting, the app asks *How was your connection quality?* and hands the 
 - **Where:** `TunnelCommands.swift` and `VPNPlugin.swift`, for iOS and for macOS.
 - **Fix:** Pass the channel method `rateConnection` on to the core's `RateConnection`, as `CoreMoves.swift` does for *Next*. Android's `CoreRating.kt` can then call it directly instead of by name.
 - **Done when:** after a Dislike, the next connection on the same network tries something else first, on every system.
-
-### Import Config wasn't tried with a bought config
-
-*Import Config* opens a `.dfx` file and adds the Premium and Market configs in it to the methods. Files made with test keys went through the core and the import, but no real one did, and nobody has tried it on a device. A file without such a config adds nothing, and the app says so.
-
-- **Where:** `lib/features/settings/presentation/widgets/connection_methods/config_file_import.dart`, `importFile` in `lib/features/connection_methods/application/flowline_service.dart`.
-- **Fix:** Import a real Premium and a real Market file on a phone and on a computer, before the release that brings it.
-- **Done when:** the config shows in the list, connects, and is still there after *Update Methods* and after signing in and out. The device shows in the owner's device list, and removing it there takes the config away at the next connect.
 
 ### Some error messages are always English
 
