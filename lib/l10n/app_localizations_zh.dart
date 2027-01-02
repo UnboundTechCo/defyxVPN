@@ -589,6 +589,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loginOrRegister => '登录或注册';
 
   @override
+  String get premiumActive => '高级版已启用';
+
+  @override
+  String get premiumFromFileNote => '您正在使用文件中的高级版。仅当这是您自己的账户时才需要登录。';
+
+  @override
   String get loginByCode => '使用代码登录';
 
   @override

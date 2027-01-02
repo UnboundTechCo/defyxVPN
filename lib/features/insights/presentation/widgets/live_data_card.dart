@@ -2,59 +2,76 @@ import 'package:defyx_vpn/features/insights/application/live_data_provider.dart'
 import 'package:defyx_vpn/features/insights/domain/live_data.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/data_use_card.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/insights_style.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/live_data_locked.dart';
+import 'package:defyx_vpn/features/insights/presentation/widgets/premium_lock.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/traffic_curves.dart';
 import 'package:defyx_vpn/features/insights/presentation/widgets/usage_panel.dart';
+import 'package:defyx_vpn/features/premium/application/premium_provider.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// What the apps sent and received lately: a curve for each, and
-/// how much it was.
+/// What the apps sent and received lately. Part of Premium: users known not
+/// to have it see a lock instead.
 class LiveDataCard extends ConsumerWidget {
   const LiveDataCard({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final live = ref.watch(liveDataProvider);
-    final total = live.total;
+    final locked = ref.watch(premiumStatusProvider) == false;
     return UsagePanel(
       title: l10n.insightsLiveData,
       info: l10n.insightsLiveDataInfo(LiveData.covered.inSeconds),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(height: 3.h),
-          SizedBox(
-            height: 55.h,
-            child: RepaintBoundary(
-              child: CustomPaint(painter: TrafficCurves(live.steps)),
-            ),
+      cover: locked ? PremiumLock(name: l10n.insightsLiveData) : null,
+      child: locked ? const LiveDataLocked() : const _LiveDataChart(),
+    );
+  }
+}
+
+/// A curve for each, and how much it was. Only while it shows is the core
+/// asked, so never behind the lock.
+class _LiveDataChart extends ConsumerWidget {
+  const _LiveDataChart();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final live = ref.watch(liveDataProvider);
+    final total = live.total;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(height: 3.h),
+        SizedBox(
+          height: 55.h,
+          child: RepaintBoundary(
+            child: CustomPaint(painter: TrafficCurves(live.steps)),
           ),
-          SizedBox(height: 14.h),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Row(
-              textDirection: TextDirection.ltr,
-              children: [
-                _Amount(
-                  InsightsStyle.upload,
-                  DataUseCard.amount(l10n, total.up),
-                  l10n.upload,
-                ),
-                SizedBox(width: 10.w),
-                _Amount(
-                  InsightsStyle.download,
-                  DataUseCard.amount(l10n, total.down),
-                  l10n.download,
-                ),
-              ],
-            ),
+        ),
+        SizedBox(height: 14.h),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Row(
+            textDirection: TextDirection.ltr,
+            children: [
+              _Amount(
+                InsightsStyle.upload,
+                DataUseCard.amount(l10n, total.up),
+                l10n.upload,
+              ),
+              SizedBox(width: 10.w),
+              _Amount(
+                InsightsStyle.download,
+                DataUseCard.amount(l10n, total.down),
+                l10n.download,
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

@@ -613,6 +613,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get loginOrRegister => 'ورود یا ثبت‌نام';
 
   @override
+  String get premiumActive => 'پریمیوم فعاله';
+
+  @override
+  String get premiumFromFileNote =>
+      'پریمیومت از یه فایل اومده. فقط اگه حساب خودته وارد شو.';
+
+  @override
   String get loginByCode => 'ورود با کد';
 
   @override

@@ -5,13 +5,13 @@ import 'package:defyx_vpn/shared/widgets/buttons/app_button.dart';
 import 'package:defyx_vpn/shared/widgets/buttons/app_button_enums.dart';
 import 'package:defyx_vpn/shared/widgets/app_text_field.dart';
 import 'package:defyx_vpn/features/connection_methods/application/flowline_service.dart';
-import 'package:defyx_vpn/core/theme/app_theme.dart';
 import 'package:defyx_vpn/shared/widgets/toast_util.dart';
 import 'package:defyx_vpn/l10n/app_localizations.dart';
 import 'package:defyx_vpn/features/premium/application/register.dart';
 import 'package:defyx_vpn/features/vpn/application/vpn_ports.dart';
 import 'package:defyx_vpn/features/premium/application/auth_provider.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/login_error_text.dart';
+import 'package:defyx_vpn/features/premium/presentation/widgets/login_intro.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/login_validators.dart';
 import 'package:defyx_vpn/features/premium/presentation/widgets/premium_sign_up_row.dart';
 import 'package:defyx_vpn/shared/web_view/custom_webview_screen.dart';
@@ -114,7 +114,6 @@ class _PremiumLoginState extends State<PremiumLogin> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final fontSize = (16.0 * (1.sw / 375.0)).clamp(14.0, 18.0).toDouble();
     final isApple = Platform.isIOS || Platform.isMacOS;
     return Scaffold(
       backgroundColor: Colors.white,
@@ -127,15 +126,7 @@ class _PremiumLoginState extends State<PremiumLogin> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(height: 20.h),
-                Text(
-                  l10n.premiumLoginDescription,
-                  style: TextStyle(
-                    fontSize: fontSize,
-                    fontFamily: AppTheme.fontFamily,
-                    color: Colors.black.withValues(alpha: 0.5),
-                    height: 1.4,
-                  ),
-                ),
+                LoginIntro(l10n.premiumLoginDescription),
                 SizedBox(height: 20.h),
                 AppTextField(
                   controller: _emailController,

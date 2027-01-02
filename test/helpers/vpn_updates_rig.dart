@@ -1,7 +1,8 @@
 // A VPN on a fake core for the tests of how it handles the core's
 // progress messages: the messages are sent through [VpnUpdatesRig.core],
-// and [VpnUpdatesRig.startVpn], [VpnUpdatesRig.tunnelGate] and
-// [VpnUpdatesRig.pingGate] hold the platform calls back while set.
+// and [VpnUpdatesRig.startVpn], [VpnUpdatesRig.tunnelGate],
+// [VpnUpdatesRig.pingGate] and [VpnUpdatesRig.stopGate] hold the platform
+// calls back while set.
 
 import 'dart:async';
 import 'dart:convert';
@@ -50,11 +51,16 @@ class VpnUpdatesRig {
   late ProviderContainer container;
   late VPN vpn;
   late MockStreamHandlerEventSink core;
+
+  /// What the system says of its VPN.
+  late MockStreamHandlerEventSink system;
   Completer<void>? startVpn;
   Completer<void>? tunnelGate;
   Completer<void>? pingGate;
+  Completer<void>? stopGate;
   var startVpnThrows = false;
   var tunnelFails = false;
+  var tunnelRuns = true;
   String? tunnelError;
   final analytics = RecordedAnalytics();
 
@@ -80,8 +86,11 @@ class VpnUpdatesRig {
 
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockStreamHandler(
+      const EventChannel('com.defyx.vpn_events'),
+      MockStreamHandler.inline(onListen: (_, events) => system = events),
+    );
     for (final name in [
-      'com.defyx.vpn_events',
       'com.defyx.crash_events',
       'dev.fluttercommunity.plus/charging',
     ]) {
@@ -109,6 +118,11 @@ class VpnUpdatesRig {
         case 'isVpnModeEnabled':
           await tunnelGate?.future;
           return call.method == 'startTunnel' && !tunnelFails;
+        case 'stopVPN':
+          await stopGate?.future;
+          return null;
+        case 'isTunnelRunning':
+          return tunnelRuns;
         case 'getLastTunnelError':
           return tunnelError;
         case 'connect':
@@ -143,8 +157,10 @@ class VpnUpdatesRig {
     startVpn = null;
     tunnelGate = null;
     pingGate = null;
+    stopGate = null;
     startVpnThrows = false;
     tunnelFails = false;
+    tunnelRuns = true;
     tunnelError = null;
     container.read(connectionStateProvider.notifier).setDisconnected();
   }
