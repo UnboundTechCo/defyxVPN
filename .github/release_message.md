@@ -97,6 +97,12 @@
             <img
               src="https://img.shields.io/badge/macOS-Apple Store-F0F0F1.svg?logo=apple" />
           </a>
+          <br />
+          <a
+            href="https://github.com/UnboundTechCo/defyxVPN/releases/download/RELEASE_TAG/DefyxVPN-macOS.dmg">
+            <img
+              src="https://img.shields.io/badge/macOS-DMG-0C88D8.svg?logo=apple" />
+          </a>
         </td>
         <td valign="top">12.5 or later<br />Apple M1 chip or later</td>
       </tr>

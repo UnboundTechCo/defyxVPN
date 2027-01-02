@@ -23,6 +23,7 @@ launch when recommended).
 | GitHub APK (`github`, Android) | The app downloads the APK named in FlowLine `downloads`, checks its SHA-256 and opens Android's installer. The first time, Android asks the user to allow installs from Defyx. Android installs it only if it is signed with the same key. |
 | Windows installer (`github`, installed by Inno Setup) | The app downloads the installer, checks its SHA-256, disconnects the VPN, runs it silently as admin (`/VERYSILENT /RELAUNCH=1`) and quits; the installer starts the new version. |
 | Linux AppImage (`github`, run as an AppImage) | The app downloads the AppImage, checks its SHA-256, disconnects the VPN, swaps the file in place and starts the new one. |
+| macOS DMG (`github`, installed from the macOS DMG) | The app downloads the DMG, checks its SHA-256, and opens it. The user replaces the app from the mounted disk image. |
 | App Store, TestFlight (iOS, macOS) | Opens the store page; Apple doesn't let apps install their own updates. |
 | Microsoft Store | Opens the Store page; the Store updates the app itself. |
 | Windows zip, Linux `.deb` / `.rpm` | Opens the GitHub download page; the app can't replace these itself. |
@@ -86,6 +87,7 @@ release that lacks any of the files below
 | `android-universal` | `DefyxVPN-Android-universal.apk` (used when no ABI matches) |
 | `windows-x64-installer` | `DefyxVPN-Windows-Installer-x64.exe` |
 | `linux-x64-appimage` | `DefyxVPN-Linux.AppImage` |
+| `macos-arm64-dmg` | `DefyxVPN-macOS.dmg` |
 
 A missing key just means that platform opens the download page.
 

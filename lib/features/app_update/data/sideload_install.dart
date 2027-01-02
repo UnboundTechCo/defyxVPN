@@ -8,7 +8,8 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// How this copy was installed, for a [buildType] of `github`: only the
-/// APK, the Windows installer and the AppImage can replace themselves.
+/// APK, the Windows installer, the AppImage and the macOS DMG can replace
+/// themselves.
 SideloadInstall detectSideloadInstall(String buildType) {
   if (buildType != 'github') return SideloadInstall.none;
   if (Platform.isAndroid) return SideloadInstall.androidApk;
@@ -18,6 +19,7 @@ SideloadInstall detectSideloadInstall(String buildType) {
   if (Platform.isLinux && appImagePath() != null) {
     return SideloadInstall.linuxAppImage;
   }
+  if (Platform.isMacOS) return SideloadInstall.macosDmg;
   return SideloadInstall.none;
 }
 

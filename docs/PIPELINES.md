@@ -15,7 +15,7 @@ CI.
 | Update DXcore lock | `update-dxcore-lock.yml` | Called by `build.yml`, or manual (pick `into`: `pre-release` or `release`) | Pins the newest DXcore that branch takes (on `pre-release` pre-releases too) through a pull request into it |
 | Android | `android.yml` | Called by `build.yml` | Play AABs (phone + TV) and GitHub APKs |
 | iOS | `ios.yml` | Called by `build.yml` | Signed IPA |
-| macOS | `macos.yml` | Called by `build.yml` | Signed `.pkg` |
+| macOS | `macos.yml` | Called by `build.yml` | Signed `.pkg` and macOS `.dmg` |
 | Windows (GitHub) | `windows.yml` | Called by `build.yml` | Portable zip and Inno Setup installer |
 | Windows Store | `windows-store.yml` | Called by `build.yml` | MSIX |
 | Linux | `linux.yml` | Called by `build.yml` | AppImage, `.deb`, `.rpm` via fastforge |
@@ -343,8 +343,11 @@ builds the IPA through `build_release.sh` (App Store), attests it and uploads
 
 ### macOS (`macos.yml`, macos-26)
 
-Same pattern, producing a signed `.pkg` (artifacts `macos-release`,
-`macos-dsyms`). After unpacking `MacDXcore.xcframework` it checks that the
+Same pattern, producing a signed `.pkg` (artifact `macos-release`) and a
+macOS DMG (artifact `macos-dmg`) plus `macos-dsyms`. The DMG is
+Developer ID signed when `MACOS_DEVELOPER_ID_CERTIFICATE_BASE64` is available;
+otherwise it is unsigned. Optional Apple notary secrets notarize it. After
+unpacking `MacDXcore.xcframework` it checks that the
 core's minimum macOS (`minos`) is not newer than the app's single
 `MACOSX_DEPLOYMENT_TARGET` (the Controls extension, which needs macOS 26 and
 does not link the core, is ignored). If it is, the build fails and tells you

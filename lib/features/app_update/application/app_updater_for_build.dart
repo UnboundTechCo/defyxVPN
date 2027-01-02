@@ -6,6 +6,7 @@ import 'package:defyx_vpn/core/storage/secure_storage/secure_storage_interface.d
 import 'package:defyx_vpn/features/app_update/application/app_updater.dart';
 import 'package:defyx_vpn/features/app_update/data/android_apk_installer.dart';
 import 'package:defyx_vpn/features/app_update/data/appimage_replacer.dart';
+import 'package:defyx_vpn/features/app_update/data/macos_dmg_opener.dart';
 import 'package:defyx_vpn/features/app_update/data/play_in_app_update_gateway.dart';
 import 'package:defyx_vpn/features/app_update/data/sideload_install.dart';
 import 'package:defyx_vpn/features/app_update/data/sideload_update_gateway.dart';
@@ -72,6 +73,8 @@ PackageInstaller? _installerFor(SideloadInstall install) {
     case SideloadInstall.linuxAppImage:
       final path = appImagePath();
       return path == null ? null : AppImageReplacer(path);
+    case SideloadInstall.macosDmg:
+      return const MacDmgOpener();
     case SideloadInstall.none:
       return null;
   }

@@ -207,11 +207,11 @@ jobs:
 
   github-release:
     name: GitHub release (pre-release)
-    needs: [plan, android, windows, linux]
+    needs: [plan, android, windows, linux, macos]
     if: >-
       ${{ !cancelled() && needs.plan.outputs.publish == 'true'
       && contains(needs.plan.outputs.destinations, '"github-release"')
-      && (needs.plan.outputs.from-run != '' || (needs.android.result == 'success' && needs.windows.result == 'success' && needs.linux.result == 'success')) }}
+      && (needs.plan.outputs.from-run != '' || (needs.android.result == 'success' && needs.windows.result == 'success' && needs.linux.result == 'success' && needs.macos.result == 'success')) }}
     uses: ./.github/workflows/github-release.yml
     with:
       tag: ${{ needs.plan.outputs.tag }}

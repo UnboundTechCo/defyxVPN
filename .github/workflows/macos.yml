@@ -1,6 +1,7 @@
 name: Build macOS
 
-# Builds and signs the .pkg and keeps it as the macos-release artifact.
+# Builds and signs the .pkg and keeps it as macos-release. Also builds the
+# macOS DMG as macos-dmg; its optional Developer ID secret signs it.
 # build.yml uploads it to TestFlight in a job of its own.
 
 on:
@@ -29,6 +30,7 @@ jobs:
           FIREBASE_IOS_APP_ID: ${{ secrets.FIREBASE_IOS_APP_ID }}
           FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
           FIREBASE_PROJECT_NUMBER: ${{ secrets.FIREBASE_PROJECT_NUMBER }}
+          MACOS_DEVELOPER_ID_CERTIFICATE_BASE64: ${{ secrets.MACOS_DEVELOPER_ID_CERTIFICATE_BASE64 }}
         run: |
           required=(IOS_BUILD_CERTIFICATE_BASE64 IOS_BUILD_CERTIFICATE_PASSWORD
                     MACOS_INSTALLER_CERTIFICATE_BASE64 MACOS_INSTALLER_CERTIFICATE_PASSWORD
@@ -140,6 +142,48 @@ jobs:
           fi
           echo "path=${pkgs[0]}" >> "$GITHUB_OUTPUT"
 
+      - name: Keep package for the DMG build
+        env:
+          PKG_PATH: ${{ steps.pkg.outputs.path }}
+        run: |
+          cp "$PKG_PATH" "$RUNNER_TEMP/macos-package.pkg"
+          rm -rf "$RUNNER_TEMP/macos-dsyms"
+          cp -R build/macos/archive/Runner.xcarchive/dSYMs "$RUNNER_TEMP/macos-dsyms"
+
+      - name: Build macOS DMG
+        env:
+          MACOS_DEVELOPER_ID_CERTIFICATE_BASE64: ${{ secrets.MACOS_DEVELOPER_ID_CERTIFICATE_BASE64 }}
+          MACOS_DEVELOPER_ID_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_DEVELOPER_ID_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          bash scripts/build_release.sh <<EOF
+          2
+          9
+          4
+          EOF
+
+      - name: Find macOS DMG
+        id: dmg
+        run: |
+          shopt -s nullglob
+          dmgs=(build/macos/dmg/*.dmg)
+          if [ ${#dmgs[@]} -ne 1 ]; then
+            echo "::error::Expected one .dmg in build/macos/dmg, found ${#dmgs[@]}"
+            exit 1
+          fi
+          echo "path=${dmgs[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore package and dSYMs
+        env:
+          PKG_PATH: ${{ steps.pkg.outputs.path }}
+        run: |
+          mkdir -p build/macos/pkg build/macos/archive/Runner.xcarchive
+          cp "$RUNNER_TEMP/macos-package.pkg" "$PKG_PATH"
+          rm -rf build/macos/archive/Runner.xcarchive/dSYMs
+          cp -R "$RUNNER_TEMP/macos-dsyms" build/macos/archive/Runner.xcarchive/dSYMs
+
       - name: Attest build provenance
         uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
         with:
@@ -152,6 +196,18 @@ jobs:
           # A re-run replaces what an earlier attempt uploaded.
           overwrite: true
           path: ${{ steps.pkg.outputs.path }}
+
+      - name: Attest DMG provenance
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        with:
+          subject-path: ${{ steps.dmg.outputs.path }}
+
+      - name: Upload macOS DMG artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos-dmg
+          overwrite: true
+          path: ${{ steps.dmg.outputs.path }}
 
       - name: Upload dSYMs artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
