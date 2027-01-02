@@ -10,9 +10,15 @@ import 'package:flutter/material.dart';
 /// what was sent and what was received, on one scale. Steps still to come
 /// are flat.
 class TrafficCurves extends CustomPainter {
-  const TrafficCurves(this.steps);
+  const TrafficCurves(
+    this.steps, {
+    this.upColor = InsightsStyle.upload,
+    this.downColor = InsightsStyle.download,
+  });
 
   final List<Traffic> steps;
+  final Color upColor;
+  final Color downColor;
 
   static const double _line = 3;
 
@@ -48,11 +54,13 @@ class TrafficCurves extends CustomPainter {
       );
     }
 
-    draw(InsightsStyle.download, (s) => s.down);
-    draw(InsightsStyle.upload, (s) => s.up);
+    draw(downColor, (s) => s.down);
+    draw(upColor, (s) => s.up);
   }
 
   @override
   bool shouldRepaint(TrafficCurves oldDelegate) =>
-      !listEquals(steps, oldDelegate.steps);
+      !listEquals(steps, oldDelegate.steps) ||
+      upColor != oldDelegate.upColor ||
+      downColor != oldDelegate.downColor;
 }

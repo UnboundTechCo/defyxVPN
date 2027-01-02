@@ -136,7 +136,7 @@ Everything stays on the device, as the page promises. New parts need a design fi
 | **Warn before a data limit:** the user sets one for the month and hears at 80%, for people who pay per GB | Larger. A sum for the month beside the 14 days, and a notification that also comes while the app is closed, so the platforms' own code has to check it. | the warning comes once a month, with the app closed too |
 | **A longer history for Premium:** 30 or 90 days | Medium. Keep more days, a chart that holds them, and a decision on what happens to them when Premium ends. `insightsPrivacyNote` says 14 days in all four languages. | Premium users see the longer time, and the note says the right number |
 | **Data for each connection method and country,** not only time | Medium. `DayUsage` keeps seconds for each, and the data only as one sum for the day. Each run's data has to be stored with its method and country. | the top lists can show GB, and they add up to the day's data |
-| **Weekly usage on the Premium page:** who taps the lock sees there what they would get | Small. One more entry in `premium_landing_content.dart`, in all four languages. | the page names it |
+| **Live and weekly usage on the Premium page:** who taps a lock sees there what they would get | Small. One more entry in `premium_landing_content.dart`, in all four languages. | the page names both |
 
 ## Other plans
 
