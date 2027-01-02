@@ -11,7 +11,7 @@ What is wrong or unfinished in this repository, the most urgent first. Last comp
 | Problem | When | Who |
 |---|---|---|
 | [UDP through some servers closes the app](#udp-through-some-servers-closes-the-app) | Now | the owner releases |
-| [The app refuses a Defyx file from the Mini App](#the-app-refuses-a-defyx-file-from-the-mini-app) | Now | the owner |
+| [The app refuses every Defyx file](#the-app-refuses-every-defyx-file) | Now | the owner releases |
 | [Android's always-on VPN doesn't connect after a restart](#androids-always-on-vpn-doesnt-connect-after-a-restart) | Next | the owner decides |
 | [An iPhone has no internet when the user leaves the app while it connects](#an-iphone-has-no-internet-when-the-user-leaves-the-app-while-it-connects) | Next | anyone |
 | [The Windows installer isn't signed](#the-windows-installer-isnt-signed) | Next | the owner |
@@ -33,13 +33,13 @@ While the phone is connected through a VLESS server with Vision, a call, a game 
 - **Fix:** It is fixed on DXcore's `dev` since 2 January 2027. Release the core, pin it with the *Update DXcore lock* workflow, then release the app.
 - **Done when:** a released app has a core with the fix, and a call through such a server works on an Android phone.
 
-### The app refuses a Defyx file from the Mini App
+### The app refuses every Defyx file
 
-On 2 January 2027 a tester imported a file from the Mini App in 6.12.1 on Android. The app said that it can't read the file. The core reads the file, but doesn't know who signed it. Files made with test keys work, and Android hands the file over unchanged. So the likely cause is that the server signs with another key than the one the released apps know. Nobody has compared the two yet.
+*Import Config* says that it can't read the file, whatever bought config is in it. A tester saw it on 2 January 2027 with a file from the Mini App, in 6.12.1 on Android. The cores that GitHub builds can't read the key that such files are signed with, so they trust none of them. Cores built on a Mac can, which is why it wasn't noticed. The server and the file are fine.
 
-- **Where:** the server's signing key. In the app `importFile` in `lib/features/connection_methods/application/flowline_service.dart`, which needs no change for this.
-- **Fix:** Check a real file against the key in the released core. If it differs, sign on the server with the key that the apps know. Then every released app opens the files, without an update.
-- **Done when:** a real Premium and a real Market file were imported on a phone and on a computer. The config shows in the list, connects, and is still there after *Update Methods* and after signing in and out. The device shows in the owner's device list, and removing it there takes the config away at the next connect.
+- **Where:** DXcore up to r7.4.2, in `.github/dxcore.lock`. The app needs no change.
+- **Fix:** It is fixed on DXcore's `dev` since 2 January 2027. It comes with the same core release as the entry above.
+- **Done when:** a real Premium and a real Market file were imported in a released app, on a phone and on a computer. The config shows in the list, connects, and is still there after *Update Methods* and after signing in and out. The device shows in the owner's device list, and removing it there takes the config away at the next connect.
 
 ### Android's always-on VPN doesn't connect after a restart
 
